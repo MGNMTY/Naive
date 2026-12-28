@@ -1,0 +1,25 @@
+{
+  "id": "EE-676",
+  "date": "2026-12-27",
+  "decision": "A founder may let a second person into their business by email, as a co-founder or as a colleague. A co-founder may do everything the founder may. A colleague may read and write, but what needs a yes waits for a founder. The person first proves that the address is theirs. A founder can end their access at any time, along with their AI's. Added by the agents, for the build, and not named in the question: the letter carries no right by itself, a founder can take an invitation back before it is used, only a founder in person invites somebody or ends an access and never an AI, somebody who comes back gets new keys, and a business never loses its last founder. Records that an earlier decision keeps for certain people stay so: may read and write does not open them to a colleague. It follows from the words about a co-founder, and Torian was not asked it by itself, that a co-founder can also let people in and end the access of another founder. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 17:40Z, as number 14 of a list: \"may a founder let a second person into their business by email? A co-founder may do everything the founder may. A colleague may read and write, but what needs a yes waits for a founder. The person first proves the address is theirs, and a founder can end their access at any time, along with their AI's.\" The list says \"I recommend yes to both\" (cmsg_01TRojivaFzywKqAKrsycdv8QCenLGSNTMURSkNqTWLSSW). At 17:41Z he answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8QX363idzp6kEUg1dHRRhSZ). Until now nobody could be let into a business after it began: people are written in once, when it is made. EE-650 already says that a colleague's change to a record such as a contract waits for somebody who may approve it.",
+  "status": "in-force",
+  "related": [
+    "EE-342",
+    "EE-635",
+    "EE-650"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B14-operators/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody let into a business who did not prove the address the letter went to, a colleague's change that counts though it needs a founder's yes, or a key of somebody, or of their AI, that still opens the business after a founder ended their access.",
+    "owner": "F-master"
+  }
+}

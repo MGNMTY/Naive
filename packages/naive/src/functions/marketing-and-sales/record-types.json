@@ -1775,6 +1775,9 @@
               "reached": { "type": "integer", "minimum": 0, "description": "How many got this far, counted from that record" },
               "as_of": { "type": "string", "format": "date" },
               "pain": { "type": "string", "description": "What breaks here, as observed rather than as feared" },
+              "moment_that_matters": { "type": "boolean", "description": "Whether this stage decides if the customer stays" },
+              "thinks_and_feels": { "type": "string", "minLength": 1, "description": "What the customer thinks and feels here" },
+              "pain": { "type": "string", "description": "What breaks here, as observed rather than as feared" },
               "starts_when": {
                 "type": "string",
                 "description": "The event that starts this stage for a person, such as joining, a first purchase or 60 days with no order"

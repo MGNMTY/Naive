@@ -1,0 +1,197 @@
+{
+  "id": "2026-12-26-record-types-strategy-and-products",
+  "date": "2026-12-26",
+  "about": "Plans two builds, strategy-record-types and products-record-types: the record types the two registers need and the data model lacks. Question: do the registers need the ten and five types drafted on December 23? No: of the twelve that bear on a register, seven pass the rule for what a record is and every one of the seven overlaps a type that exists, and five fail as a document or a computation. Four types no draft covers hold the seven of eight contents that have no holder and can have one. Delete: nothing; the drafts never reached main. Simplify: one set of eight rules for every function, in one module, four that ask a thing is there by name and four that ask what the built type is. Accelerate: the acceptance tests read the data model, the schemas and the register, and need no database. Automate: each test is a step of test.ts and is frozen in its build record.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/needed-record-types*",
+      "verdict": "add",
+      "why": "The eight rules a needed record type is held to and their test, the readers of what is built, one frozen specification and one acceptance test for each of the two functions, and the test that holds the specifications to themselves."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Names the eight new files."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/record-types-needed.md",
+      "verdict": "add",
+      "why": "The vetting of Strategy's December 23 drafts, the three types no draft covers and the open choices."
+    },
+    {
+      "paths": "packages/naive/src/functions/products/record-types-needed.md",
+      "verdict": "add",
+      "why": "The vetting of Products' December 23 drafts, the one type no draft covers and the open choices."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/README.md",
+      "verdict": "keep",
+      "why": "Each of the two names its new page."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/record-types.json",
+      "verdict": "keep",
+      "why": "The three types are added here by the builder, after the specification is agreed."
+    },
+    {
+      "paths": "packages/naive/src/functions/products/record-types.json",
+      "verdict": "add",
+      "why": "Products has no catalog of its own types yet. The builder adds it with warranty-claim-code, after the specification is agreed."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/document-contents.json",
+      "verdict": "keep",
+      "why": "The builder marks the seven contents held and lowers each baseline."
+    },
+    {
+      "paths": "packages/naive/src/functions/shared/owed.ts",
+      "verdict": "keep",
+      "why": "initiative-performance leaves the owed names when it becomes a stored type."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The generators write each type's schema, data-model entry and module; nobody edits them by hand."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the four new tests: the rules, the specifications held to themselves, and the two acceptance tests."
+    },
+    {
+      "paths": "docs/master/builds/*-record-types.json",
+      "verdict": "add",
+      "why": "The two build records."
+    },
+    {
+      "paths": "packages/naive/src/functions/**/element.ts",
+      "verdict": "keep",
+      "why": "An element that named the owed work item names the project record (EE-615), the elements of the customer experience strategy name it as a compiled document, and Strategy's elements take the reading of an initiative from its record type."
+    },
+    {
+      "paths": "packages/naive/src/functions/capabilities/record-types.json",
+      "verdict": "keep",
+      "why": "The project record type leaves Capabilities' catalog, because Products' build work is kept on it too (EE-615)."
+    },
+    {
+      "paths": "packages/naive/src/functions/shared/record-types.json",
+      "verdict": "keep",
+      "why": "The project record type is listed here, with the initiative it carries out."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/our-definitions.ts",
+      "verdict": "keep",
+      "why": "Our definitions say project where they said work item, and say the customer experience strategy is compiled."
+    },
+    {
+      "paths": "packages/naive/src/functions/tools.json",
+      "verdict": "keep",
+      "why": "The product anatomy tool no longer names the dropped record of the core product (EE-615)."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/venture-anatomy.json",
+      "verdict": "keep",
+      "why": "The product part no longer names the dropped record of the core product (EE-615)."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/level-1-contract.ts",
+      "verdict": "keep",
+      "why": "The customer experience strategy is owed as a document kind, not as a record type."
+    },
+    {
+      "paths": "packages/naive/src/engine/generators/*",
+      "verdict": "keep",
+      "why": "The generators write one module for each new record type and for project, and the gaps list loses the types that now exist."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/blocks.ts",
+      "verdict": "keep",
+      "why": "Generated: the node kinds of the new record types."
+    },
+    {
+      "paths": "packages/naive/src/engine/freshness.json",
+      "verdict": "keep",
+      "why": "Generated beside each new record type."
+    },
+    {
+      "paths": "packages/naive/src/engine/need-now.json",
+      "verdict": "keep",
+      "why": "Generated beside each new record type."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-ventures.ts",
+      "verdict": "keep",
+      "why": "A reading of an initiative names an initiative and a metric the business holds."
+    },
+    {
+      "paths": "packages/naive/src/checks/test.ts",
+      "verdict": "keep",
+      "why": "The case for that rule of check-ventures.ts."
+    },
+    {
+      "paths": "packages/naive/src/checks/graph-coverage.json",
+      "verdict": "keep",
+      "why": "The new record types are on the graph."
+    },
+    {
+      "paths": "packages/naive/src/checks/owed-names.json",
+      "verdict": "keep",
+      "why": "The names that are no longer owed leave the list."
+    },
+    {
+      "paths": "packages/naive/src/checks/record-placement.json",
+      "verdict": "keep",
+      "why": "Where the records of the new types are kept."
+    },
+    {
+      "paths": "packages/naive/src/checks/source-roles.json",
+      "verdict": "keep",
+      "why": "The role of each new source file."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/*",
+      "verdict": "keep",
+      "why": "Generated from the graph tables and the record placement, which the new types change."
+    },
+    {
+      "paths": "packages/naive/library/packages/*/package.json",
+      "verdict": "keep",
+      "why": "The product and strategy packages list the new record types."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/product-status-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test of the hold on a product's or a capability's status (EE-660)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/view-draft-test.ts",
+      "verdict": "keep",
+      "why": "A product's status now starts at proposed, so the list of options the test reads has four."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/migrate-venture.ts",
+      "verdict": "keep",
+      "why": "Records brought in from files are written as the agent that planned them, so a live product stays a draft until a person accepts it (EE-660)."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-product-status.json",
+      "verdict": "add",
+      "why": "The model of the status of a product and a capability, as a case of the corpus."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/kind-contract*.ts",
+      "verdict": "keep",
+      "why": "An event open to anyone passes only when a decision in force names that event (EE-348, EE-660), with its test."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-design-docs-contracts.ts",
+      "verdict": "keep",
+      "why": "The design check reads the decisions, which that rule needs."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Names the view the product-status model sits in."
+    }
+  ]
+}

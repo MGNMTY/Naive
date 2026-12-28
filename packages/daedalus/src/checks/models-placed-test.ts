@@ -14,6 +14,7 @@ const WAS = `${MASTER}/models`;
 
 /** Every model this move places: its folder name, and the folder under docs/master it now sits in. */
 export const PLACED: readonly (readonly [string, string])[] = [
+  ["ask-first", "B15-programs"],
   ["action-effects", "B15-programs"],
   ["activity", "B15-programs"],
   ["ai-share", "B9-documents-and-snapshots"],
@@ -36,7 +37,6 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["channels", "C5-channels-activities-conversations-identity-and-con"],
   ["check-run", "daedalus"],
   ["claim", "daedalus"],
-  ["component", "B9-documents-and-snapshots"],
   ["consumer", "daedalus"],
   ["copy", "B9-documents-and-snapshots"],
   ["customer-interactions", "B17-nouns-definitions-and-metrics"],
@@ -94,6 +94,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["port-contract", "daedalus"],
   ["prereq-lock", "B7-ownership-and-master-records"],
   ["publish", "B9-documents-and-snapshots"],
+  ["quotes", "daedalus"],
   ["realizes", "daedalus"],
   ["readiness", "daedalus"],
   ["recipe", "B15-programs"],
@@ -111,6 +112,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["scope", "D1-the-levels-in-effect"],
   ["snapshot", "B9-documents-and-snapshots"],
   ["spec-life", "daedalus"],
+  ["sandbox-sync", "D4-durability-cluster-and-workers"],
   ["staffing", "D4-durability-cluster-and-workers"],
   ["staleness", "B15-programs"],
   ["start", "C1-the-venture-and-the-13-functions"],

@@ -51,7 +51,7 @@ Every command below is dispatched from [`cli/naive.ts`](./cli/naive.ts) or [`cli
 - `POST /ventures/<venture>/views/draft`, with `{ record, request, layout? }`, drafts a saved view from a person's words through [`../engine/view-draft.ts`](../engine/README.md). The prompt carries only the record type's columns, the saved-view schema and the request, never a record, and a record type that is private as a whole is refused with 422. The harness is asked through the process service ([`../core/effect/process.ts`](../core/effect/README.md)) and `route` runs that Effect, because the API is an entry point: `draftPlan` builds everything before the call out and `draftAnswer` checks what came back. With no `NAIVE_AGENT_CMD` the answer is `{ view: null, prompt }`; with one it is `{ view, problems }`, the view stamped `drafted_by` as the agent, owned by `x-mentura-actor` and checked against the schema and `viewProblems`. A reply with no JSON object is a 502, and nothing is written: saving is a PUT to `views/<id>`, which meets the gate.
 - `mentura withdraw <decision> --by <person> [--duplicate-of <other>]` withdraws an open decision, as a duplicate of another when it asks the same question (EE-185).
 - `mentura withdraw <decision> --by <person> --option <id>` is the same command for one of its options, leaving the decision open; nothing is removed either way (EE-211).
-- `mentura option add <decision> --input <file.json>` puts one more idea on an open decision, as an agent or, with `--by`, as a person; a person adding a withdrawn id puts that idea back.
+- `mentura option add <decision> --input <file.json>` puts one more idea on an open decision, as an agent or, with `--by`, as a person; a person adding a withdrawn id puts that idea back. An agent's option that is the whole of a target architecture is refused, naming `naive target propose --part <file.json>`.
 - `mentura reopen <decision> --by <person> [--why <text>] [--override]` reopens a decided decision, freely in Discovery and Validation and with `--override` after that or for a one-way door.
 - `naive goals [list]`, `naive goals show <id>`, `naive goals history <id>` and `naive goals status <id> <status> --by <person>` run [`goals.ts`](../engine/goals.ts): the goal tree with the goals waiting as held drafts, one goal as it is or as it stood (`--at <iso>`), every version from the provenance log and the blob store, and a person settling a goal (EE-210).
 - `naive features [list|report <id>] [--json] [--md]` runs [`feature-report.ts`](../engine/feature-report.ts): the venture's features by product and category, or one feature's report from its records, with a hole for each fact no record holds (EE-228).
@@ -148,9 +148,11 @@ The site harness (`harness/site.ts`) and `cli/naive.ts` write a venture's record
 
 With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` work on the business that `NAIVE_KEY` opens, on Postgres, and read no business folder ([`signed-in.ts`](./signed-in.ts)). An assistant holds a key of its own, which can start a process and read its questions and cannot answer one. The database's address stays on a server: signing in to a server of ours over HTTP is not built. When a harness can open links and `NAIVE_PAGE_URL` names Naive's page, the first open question is put in the harness's own window as a link, and what the harness says back is never an answer ([`mcp/ask-person.ts`](./mcp/ask-person.ts), EE-554). The page itself is not built.
 
+The call that put a link ends after three seconds at most, and the link stays. So nobody has to open it before the other calls of that window are answered.
+
 - `naive process` lists every question that waits on a person: which process, about which record by its name, what is asked in full, and what a yes may fill in.
 - `naive process <id> [--for <record>]` starts a process, such as 6.2.2, or carries it on, and shows what it asks. One that runs once for each record of a type takes in what is new and then runs for each record that is due, or for the one `--for` names by its name or id.
-- `naive process yes <question> --by <you> [--set <field>=<value>]...`, `naive process no <question> --by <you> [--why "<your words>"]`, and `naive process retry|end <question> --by <you>` answer one question, named by the code printed beside it. `--set targets.t1.at_least=40` changes one part of one line, and nothing after the `=` takes the line out. `end` closes the run at any question.
+- `naive process yes <question> --by <you> [--set <field>=<value>]...`, `naive process no <question> --by <you> [--why "<your words>"]`, and `naive process retry|end <question> --by <you>` answer one question, named by the code printed beside it. When two processes lack one record, the list asks for it once, and the code either process shows answers it. `--set targets.t1.at_least=40` changes one part of one line, and nothing after the `=` takes the line out. `end` closes the run at any question.
 - An assistant does the first two through the MCP server's `mentura_process`, in any harness that connects it, and gets the same words back. The tool takes no answer, so a question is always answered by the person, in their own terminal.
 - `naive process now` says only what cannot wait, such as a system that is down. `naive due` and `naive process` say it first too.
 - `--by` takes a first name where only one person of the business has it.
@@ -162,6 +164,7 @@ Only a person answers: `--by` or `MENTURA_PERSON` passes the same check a decisi
 An answer that is refused changes nothing.
 A process that needs a record only a person can give, or an AI model it cannot use, does what it can and then asks for it: what is missing, what waits on it, and each field to fill in or how to fix the tool (EE-544, [what a run lacks](../../../../docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md)). A yes writes the record as yours and the run goes on. A no keeps the question open without putting it again.
 It exits 0 when what ran is done, 1 when a run ended or stopped short, 2 when it refused, and 5 when a question waits or another process holds the run; a list of questions alone exits 0.
+When a run finishes, ends or stops, it says how many tokens the model used for it. A request that got no answer is named as unknown.
 `--fixtures <file>` answers in place of the model from saved answers.
 `naive due`, `naive loop plan` and `naive loop tick` end with how many questions wait.
 Tests: [`tests/process-test.ts`](./tests/process-test.ts) and [`tests/process-lacks-test.ts`](./tests/process-lacks-test.ts).
@@ -225,6 +228,7 @@ An edit to a section bound to `venture.json` goes through the view of the ventur
 A question a person edited is left on the page by the next render, including when the decision record has moved. `folders-test.ts` tests that a drafted question is kept.
 
 Not built: keeping a person's attempted answer to a question anywhere but their editor and git. `folders-read-test.ts` tests it on the coaching example.
+`folders-read-late-test.ts` runs that test again with everything the watch prints held back 15 seconds.
 
 ## The rules a person's agents read
 

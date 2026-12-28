@@ -31,12 +31,13 @@ import { settled, type Element } from "../functions/metamodel/element.ts";
 import { controlProblems, everyAction, fanOut, follows, readFanOut, startEdges, type AsWritten } from "../engine/action-controls.ts";
 import type { CauseEdge } from "../engine/action-effects.ts";
 import type { CodeStep } from "../engine/program/code.ts";
+import { completerOf, leavesOf } from "../engine/program/ask-first.ts";
 import { readsWhole } from "../engine/program/facts.ts";
 import { isVentureView } from "../engine/venture-views.ts";
-import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
+import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Check, type Guard, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
-import { isRecordRef } from "../records/record-type.ts";
+import { isRecordRef, type RecordHandle } from "../records/record-type.ts";
 import { cyclesOf } from "./check-requirements.ts";
 import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
@@ -181,6 +182,17 @@ export const subjectProblems = (p: Program, typeOf: TypeOf): string[] => {
   ];
 };
 
+/** What is wrong with the fields a program leaves to a person (EE-582): a later person task of the same activity must create the same record type and ask for each of them, or the record is never written. */
+export const leavingProblems = (p: Program): string[] => Object.values(p.activities).flatMap((a) => Object.entries(a.tasks).flatMap(([id, t]) => {
+  const leaves = leavesOf(t);
+  if (leaves === null) return [];
+  if (!("act" in t) || t.act?.act !== "create") return [`${id}: leaves fields to a person and creates no record, so there is nothing for them to complete (EE-582)`];
+  const by = completerOf(a, id), named = leaves.length ? `leaves ${leaves.join(" and ")} of ${t.act.record.id} to a person` : `leaves ${t.act.record.id} to a person's yes`;
+  if (!by) return [`${id}: ${named}, and no person task after it in the activity creates a ${t.act.record.id}, so it is never written (EE-582)`];
+  const asked = [...by.task.fill ?? [], ...by.task.mayFill ?? []], short = leaves.filter((k) => !asked.includes(k));
+  return short.length ? [`${by.id}: does not ask for ${short.join(" and ")}, which ${id} leaves to it, so the record is never complete (EE-582)`] : [];
+}));
+
 /**
  * The keys of a record type a program's tasks own (`owns`), or null when it writes the whole record: by a task that names
  * no keys, by a sources task, which writes back what it read, or carried. Pure.
@@ -232,21 +244,61 @@ const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => s
 };
 
 /**
+ * The places a program works from, so that another program's record there gives it something new to do. Two reads are left
+ * out, because they see only what the program wrote itself: a task, a guard or a check that reads back its own process's
+ * records (`own` and `ownRaised` in ../engine/program/acts.ts, which `ofOwn` and the runner hold it to), and an exit check that looks whether the records its own
+ * activity's tasks write stand. Pure.
+ */
+const worksFrom = (p: Program): readonly string[] => {
+  // A guard that names another process as its own is counted in full, because what it sees is not this program's.
+  const others = (g: Guard | Check): readonly string[] => (g.ownOf?.process === p.id ? g.reads.filter((place) => !g.ownOf?.places.has(place)) : g.reads);
+  const activities = Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
+    const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
+    return [id, {
+      ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
+      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, (t.kind === "compute" || t.kind === "generate") && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
+    }];
+  }));
+  return placesOf({ ...p, activities }).reads;
+};
+
+/**
+ * For each program and a record it has to have: the one other program that can write the first of that type, or none when
+ * several can. A program that has to have one itself never writes the first. Pure.
+ */
+const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program, r: RecordHandle) => string | undefined) => {
+  const makes = new Map<string, string[]>(), standsOn = new Map(programs.map((p) => [p.id, new Set((p.requires?.records ?? []).map((r) => r.id))]));
+  for (const p of programs) {
+    const { writes, carried } = placesOf(p);
+    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) makes.set(type, [...(makes.get(type) ?? []), p.id]);
+  }
+  return (p, r) => {
+    const first = (makes.get(r.id) ?? []).filter((id) => id !== p.id && !standsOn.get(id)?.has(r.id));
+    return first.length === 1 ? first[0] : undefined;
+  };
+};
+
+/**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
- * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
+ * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
-export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
-  const { reads, writes, carried } = placesOf(p);
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
+  const { writes, carried } = placesOf(p), reads = worksFrom(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
+  const tasked = new Set(typed(writes)), planned = new Set([...carries].filter((type) => !tasked.has(type)));
+  const waits = (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t] : []);
   return [p.id, {
     writes: written,
+    planned,
     reads: new Set(typed(reads)),
-    listens: new Set((p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t.type.id] : [])),
+    listens: new Set(waits.map((t) => t.type.id)),
+    wakes: new Map(waits.filter((t) => waits.every((u) => u.type.id !== t.type.id || u.fields)).map((t) => [t.type.id, waits.flatMap((u) => u.type.id === t.type.id ? u.fields ?? [] : [])])),
+    sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
-    after: new Set<string>(p.requires?.meetings ?? []),
+    after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => firstMaker(p, r) ?? [])]),
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),
@@ -291,6 +343,22 @@ export const unionCycles = (programs: readonly Program[], typeOf: TypeOf = (plac
   return cyclesOf([...edges.keys()], next).map((keys) => simpleOf(keys.map((k) => edges.get(k)!)));
 };
 
+/** The records a program reads back as its own by how their ids begin (`own` in ../engine/program/acts.ts), each with those beginnings. */
+const ownNames = (p: Program): readonly { readonly place: string; readonly ids: readonly string[] }[] => Object.values(p.activities).flatMap((a) =>
+  [a.entry.ownOf?.places, a.exit.ownOf?.places, ...Object.values(a.tasks).map((t) => (t.kind === "compute" || t.kind === "generate" ? t.ownOf : undefined))].flatMap((places) => [...(places ?? [])].flatMap(([place, o]) => ("ids" in o ? [{ place, ids: o.ids }] : []))));
+
+/**
+ * The reads of a program's own records that another program's records would come in with: the way their ids begin is the
+ * start of the other's, or the other's is the start of theirs. Such a read is left out of what starts the program
+ * again, so it has to see nobody else's. A program that says of no record how it is named is not found here. Pure.
+ */
+export const ownNameProblems = (programs: readonly Program[], typeOf: TypeOf = (place) => place): string[] => {
+  const written = asWritten(programs, typeOf);
+  return [...new Set(programs.flatMap((p) => ownNames(p).flatMap(({ place, ids }) => { const type = typeOf(place) ?? place; return [...written].flatMap(([id, w]) =>
+    id === p.id ? [] : (w.ids?.get(type) ?? []).flatMap((theirs) => ids.filter((mine) => theirs.startsWith(mine) || mine.startsWith(theirs)).map((mine) =>
+      `${p.id}: reads back each ${type} whose id begins with ${mine} as its own, and ${id} names its own ${theirs}; give one of them a beginning that is not the start of the other`))); })))];
+};
+
 /** Each loop of `unionCycles` as the line the check fails with: the programs around it, each edge with its kind and record type. Pure. */
 export const unionProblems = (programs: readonly Program[], typeOf: TypeOf = (place) => place): string[] =>
   unionCycles(programs, typeOf).map((c) => `loop across causes ${c.map((e) => `${e.from} -(${e.cause}, ${e.record})-> `).join("")}${c[0]!.from}: each program starts the next, with no schedule or person step between (B15 AE-1)`);
@@ -312,7 +380,7 @@ export const programProblems = (programs: readonly Program[], elements: readonly
       if (act.entry !== unwritten && act.exit === unchecked) problems.push(`${a}: it can start and nothing says when it is done, so a person would be asked about work nobody wrote. Keep its entry unwritten until its exit check is there`);
       for (const t of Object.keys(act.tasks)) if (!kids(a).includes(t) && !numbered(a, t)) problems.push(`${a}: task ${t} is neither a level 5 child nor numbered ${a}.N<k>`);
     }
-    problems.push(...contractProblems(p, byId.get(p.id), typeOf), ...subjectProblems(p, typeOf));
+    problems.push(...contractProblems(p, byId.get(p.id), typeOf), ...subjectProblems(p, typeOf), ...leavingProblems(p));
   }
   for (const e of elements) if (e.level === 3 && !seen.has(e.id)) problems.push(`${e.id}: a level 3 process with no program; run node packages/naive/importers/generate-programs.ts`);
   const uses = new Map<string, number>();
@@ -356,7 +424,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const typeOf = (place: string) => typeOfPlace(table, place);
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
   const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...ownNameProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });

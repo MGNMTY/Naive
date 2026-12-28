@@ -60,8 +60,9 @@ Built. A program's `triggers` are the three kinds ([`ProgramTrigger`](../../../p
 6. **Model answers are tested like code.** Every generate and judge step keeps recorded fixtures (input, prompt version, answer), replayed in tests with no model call. Each prompt has an evaluation set. A prompt or model change runs it, and a lower score fails the check.
 7. **Every run has a budget** in tokens, money and wall time, set per process ([B11](../B11-outcomes-and-cost-metering/README.md)). A step that would pass it stops before calling, and the run waits for a person to raise the budget or end the run.
 8. **Ending a run part way.** A person may end a run (section 5). The run and its drafted outputs are marked abandoned under the one retire act ([8.7](#87-one-retire-act-for-everything-that-ends)), confirmed outputs stay, sent messages cannot be unsent (so send holds for approval), and the run records why it ended.
+9. **Words that are only fixed phrases (EE-619).** Where the text of a request is only fixed phrases put together with what the records say, a compute step writes it and no model is asked. A model stays where its words add something: it weighs, sums up, or puts a choice to a person. A fact the text needs that is not on record is said to be not on record, and where no person holds a role in the team plan, the text says so. This holds in every function.
 
-Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run. A send step's hold is released only by a person's approval act.
+Smaller rules: the run's idempotency key is process plus subject (`Workflow.make` `idempotencyKey`), so a trigger arriving twice joins the existing run. A send step's hold is released by a person's approval act, or by a limit the business set (EE-542).
 
 ### 8.5 Every wait on a person is a person step
 
@@ -290,7 +291,7 @@ End state: the founder's answer lands on the program it was asked under, new run
 | 6 | answered | [8.4](#84-the-other-rules), smaller rules (the idempotency key) |
 | 7 | answered | [8.4](#84-the-other-rules) rule 6 |
 | 8 | answered | [8.4](#84-the-other-rules) rule 7 |
-| 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves) |
+| 9 | answered | [8.4](#84-the-other-rules), smaller rules (a send holds until a person approves it or a limit allows it) |
 | 10 | answered | [8.4](#84-the-other-rules), smaller rules (one run per process and subject) |
 | 11 | answered | [8.4](#84-the-other-rules) rule 8 and [8.7](#87-one-retire-act-for-everything-that-ends), model [Retire](models/retire/Retire.tla) |
 | 12 | answered | [What it is](#what-it-is) rule 4 (one performer by rule), and the operator layer, a draft that is not on main yet |
@@ -313,14 +314,20 @@ Three kinds carry a run on the graph today. Their build contracts are [the workf
 | [`WorkflowWait.tla`](models/workflow-run/WorkflowWait.tla) `WorkflowWait`, `WorkflowWaitDurable` | the run waits on a person's step and reads an answer first | hold, 2,866 distinct states |
 | `WorkflowWaitSkip` | a person's step is skipped for a person (shipped) | `PersonSettlesTheirStep` breaks |
 | `WorkflowWaitNoAnswerFirst` | the run waits without reading an answer already given | `NeverWaitsOnAnAnsweredPerson` breaks |
-| [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 265,478 distinct states |
+| `WorkflowWaitOldReply` | the process that picks a run up takes the last process's stored reply for the run's present state | `NeverWaitsOnAnAnsweredPerson` breaks |
+| [`Loop.tla`](models/loop/Loop.tla) `LoopExact` | the occurrence key keeps the whole time, and the tick keeps a journal | holds, 303,692 distinct states |
 | `Loop` | the key drops the seconds | `EachAnswerActsOnce` breaks |
 | `LoopNoJournal` | no journal, so a crash loses a started occurrence | `NoneLost` breaks |
 | `LoopRetryAnyFailure` | the tick retries any failure, not only a start that did not run | `NoDoubleRun` breaks |
+| `LoopTrustsExit` | the tick takes a run that returned as recorded and does not look in the run log | `NoneLost` breaks |
+| `LoopRetriesKilled` | the tick reads a killed run as one that did not start | `NoDoubleRun` breaks |
 | [`Recipe.tla`](models/recipe/Recipe.tla) `Recipe`, `Chart` | all three repairs: hold, unmask and once | hold |
 | `ShippedGate` | a gate that passes `recipes/**` for agents | `OnlyAPersonMakesLive` breaks |
 | `ShippedMask` | an agent that says it is a person | `OnlyAPersonMakesLive` breaks |
 | `ShippedRollback` | the monitor files a second rollback question | `OneOpenRollbackPerLive` breaks |
+| [`Landing.tla`](models/recipe/Landing.tla) `Landing` | a process killed at any write of a landing, and others that take over its lock | holds, 1,746 distinct states |
+| `LandingNoJournal` | the landing is not written down first | `EveryLiveRecipeIsLogged` breaks |
+| `LandingAnyLock` | a waiter removes whatever lock is there, not only the dead one | `OneAtATime` breaks |
 
 #### Runtime view: two processes pick up one run (the Concurrent bug path)
 
@@ -328,9 +335,9 @@ Trigger: a loop tick and a person both start the same due workflow for one subje
 
 1. Process 1 claims the run: workflow-run, absent to running. Process 2 finds the claim and stops.
 2. The runner settles step 1 and stores its result. A crash here resumes from storage (`ConcurrentClaimedCrash` holds).
-3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`).
+3. The runner reaches a person's step, files one decision, and waits: running to waiting. The person answers, and the run goes on (`WorkflowWait`). Skipping the step instead breaks `PersonSettlesTheirStep` (`WorkflowWaitSkip`). On a durable engine the reply that the run is suspended outlives the process, so the process that picks the run up wakes it and reads again. Taking the old reply for the present state (`WorkflowWaitOldReply`) leaves an answered run waiting.
 4. The last step settles: waiting to running to finished.
-5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice.
+5. Failure path (`Concurrent`): with no claim, both processes run step 1 and `OneProcessPerRun` breaks. The loop's own bug paths are the same kind of double act: a coarse key (`Loop`) lets one answer start two runs, and a retry of any failure (`LoopRetryAnyFailure`) runs a started workflow twice, and so does reading a killed process, which has no exit code, as one that did not start (`LoopRetriesKilled`). The opposite fault is a start that leaves no trace: a tick that trusts the exit of a run that stopped part way (`LoopTrustsExit`) breaks `NoneLost`, so the tick looks in the run log and records the run failed.
 
 ```mermaid
 sequenceDiagram
@@ -382,6 +389,8 @@ Shape (pstack architect). A: a person step after each task. B: the run sees its 
 7. Two guarded records are never each built on the other, because neither could be accepted first. The door is not asked, and the task is told why.
 8. A program asks once for each activity by placing its person task after the tasks that fill the record. The runner adds no question and removes none.
 9. A yes given outside the run, on a guarded draft built on another, is that person's own act. It makes the draft live, whatever it was built on.
+10. A draft the door holds may be one that no task of its activity asks a person about, for example when the business wants to approve every request itself. When the activity's check fails, and would pass if those drafts were live, a yes is all that is missing. The run then asks for it once and goes on after the answer (`askToLetThrough` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)). Work that would not pass with a yes either is tried again first. A no says why, and the work is done again with that reason. The same words are never asked about twice, so work that can only give them again ends at the question whether to try again. Where a person task of the activity asks about that record type, its own rule says when, and nothing is asked beside it.
+11. A draft that a later task writes again is still the run's own, and what was built on it stays built on it. In a folder it keeps its file. On Postgres it is another draft with another name, so the run carries the new name over ([`refill-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/refill-on-postgres-test.ts)). The record it becomes rests on what every task of the draft read, and a record built on the draft rests on the version the draft became.
 
 Model [`HeldChain.tla`](models/held-chain/README.md).
 
@@ -421,9 +430,9 @@ The walk from draft to answer, with each bug path, is the [runtime view](models/
 
 ### 8.14 The models of this view
 
-All 115 TLC configurations across the 22 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 120 TLC configurations across the 22 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (115 total) |
+| Model | What it checks | Verified TLC configs (120 total) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
@@ -438,8 +447,8 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
 | [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
-| [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg` and `LoopRetryAnyFailure.cfg` break |
-| [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break |
+| [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg` and `LoopRetriesKilled.cfg` break |
+| [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break. `Landing.cfg` holds; `LandingNoJournal.cfg` and `LandingAnyLock.cfg` break |
 | [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
 | [subject-runs](models/subject-runs/README.md) | One run per subject: nobody is held up, no change is missed ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sr-design.cfg` and `sr-chart.cfg` hold; `sr-onerun.cfg`, `sr-memory.cfg`, `sr-end.cfg`, `sr-all.cfg` and `sr-second.cfg` break |
 | [subject-question](models/subject-question/README.md) | One question for every subject that is due ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sq-design.cfg` holds; `sq-each.cfg`, `sq-joins.cfg` and `sq-unkeyed.cfg` break |
@@ -447,3 +456,9 @@ All 115 TLC configurations across the 22 model folders were verified with TLC (s
 | [one-task-call](models/one-task-call/OneTaskCall.tla) | One task called on its own: its record is made once, only that task runs, and a wait always has a request behind it ([work that runs alone](work-that-runs-alone.md)) | `otc-design.cfg` holds; `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` break |
 | [held-chain](models/held-chain/README.md) | What a run builds on its own held draft waits, goes live or ends with it ([run-lifecycle.md](#813-what-a-run-builds-on-its-own-held-draft)) | `hc-design.cfg` and `hc-keeps.cfg` hold; `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` break |
 | [web-search](models/web-search/README.md) | One web search: only Naive runs it, within the month's limit, and only a page Naive opened is proof ([searching the web](searching-the-web.md#7-model)) | `ws-design.cfg` holds; `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` break |
+| [ask-first](models/ask-first/README.md) | A new record that lacks what only a person can say ([asking before a record exists](asking-before-a-record-exists.md)) | `af-design.cfg` holds; `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` break |
+
+### How the draft's open points were settled
+
+- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
+- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).

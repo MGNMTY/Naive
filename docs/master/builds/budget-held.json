@@ -1,0 +1,41 @@
+{
+  "id": "budget-held",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-542"
+  ],
+  "no_design": "It adds no part of its own: the Finance view says a person commits the budget, and the gate already holds an agent's write of a record type whose decision class asks for a person.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.9",
+        "case": "a budget Finance's agent makes waits for a person and is live once a person accepts it",
+        "test": "packages/naive/src/router/budget-held-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "an agent's change to a budget's lines, an amount or anything else waits and the budget stays as it was",
+        "test": "packages/naive/src/router/budget-held-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a budget already on file still reads, a person changes it at once and an agent does not",
+        "test": "packages/naive/src/router/budget-held-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/router/budget-held-test.ts"
+    ],
+    "skeleton": "8edf9ded82ef7dc65f10b24642eb68f2a56faeb6",
+    "frozen": [
+      "packages/naive/src/router/budget-held-test.ts"
+    ],
+    "agreed_by": "EE-615"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "EE-588",
+  "date": "2026-12-26",
+  "decision": "A business can make Naive's rules stricter, and never looser. The rules meant are the ones of the rules layer, written in SHACL, that say what must be true of a business's records (EE-550). A business may add a rule or tighten one, and can neither turn one of Naive's off nor weaken it. Proposed, and not agreed by Torian: a founder can accept one finding, with a reason that is kept. Not built: a business cannot change a rule yet.",
+  "why": "Torian was asked on 2026-12-26 at 15:51Z, as point 24 of a list with a recommendation each (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26), and answered at 15:52Z: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). The recommendation was the agent's. Accepting one finding was in the longer question of 02:11Z (cmsg_01TRojivaFzywKqAKrsycdv8G83etwkWnKw2xro5fMNeSa) and left out of the one he answered, so it stays a proposal.",
+  "status": "in-force",
+  "related": [
+    "EE-550"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A business that turns off or weakens one of Naive's rules.",
+    "owner": "F-master"
+  }
+}

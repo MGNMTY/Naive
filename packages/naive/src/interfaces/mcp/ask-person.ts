@@ -12,7 +12,7 @@
 //
 // Not built: the page itself, the email after 15 minutes (AP-4), the form for a choice Naive may make itself, and the
 // newest version of MCP, where a question can only be the answer to a call.
-import { Effect, Option } from "effect";
+import { Effect, Fiber, Option } from "effect";
 import { openQuestions } from "../../engine/program/questions.ts";
 
 /** What a harness can put to a person. */
@@ -35,7 +35,7 @@ export type Window = {
   readonly wasPut: (id: string) => boolean;
 };
 
-/** How long a link is left in the window. A harness ends a silent call over HTTP after five minutes. */
+/** How long a link is left in the window. */
 export const PATIENCE = "4 minutes";
 
 export const windowOver = (abilities: Abilities, send: (message: unknown) => void, patience: typeof PATIENCE | `${number} millis` = PATIENCE): { readonly window: Window; readonly heard: (message: unknown) => boolean } => {
@@ -73,6 +73,10 @@ const SAYS: Readonly<Record<Heard, string>> = {
   nothing: "Nobody answered in the harness. The question stays open, and this is not a no.",
 };
 
+/** How long a call waits to hear what became of the link it put. */
+const HELD = "3 seconds";
+const LEFT = "The link is in the person's window, and nobody has opened it yet. The question is open until the person settles it on the page. Ask again later what waits.";
+
 /**
  * Puts the first question that was not put in this window before, and one only: the page shows them all (AP-9). Answers
  * with what the harness's model is told, or null when nothing was put. `page` is where Naive's page is.
@@ -84,8 +88,11 @@ export const putFirst = Effect.fn("putFirst")(function* (window: Window, page: s
   if (!window.abilities.link) return `The person answers on Naive's page: ${url}`;
   const more = questions.length - 1;
   // No word of the business goes into the link's message, because a harness may keep it (AP-7).
-  const heard = yield* window.put({ id: q.code, url, message: `"${q.process}" needs you. Open Naive's page to answer.${more ? ` ${more === 1 ? "One more question waits" : `${more} more questions wait`} there.` : ""}` });
-  return `${SAYS[heard]} The page: ${url}`;
+  const asked = yield* Effect.forkDetach(window.put({ id: q.code, url, message: `"${q.process}" needs you. Open Naive's page to answer.${more ? ` ${more === 1 ? "One more question waits" : `${more} more questions wait`} there.` : ""}` }));
+  // The link stays in the window for as long as it may. The call that put it does not wait for the person, because no
+  // other call in that window is answered until it ends (H-17).
+  const heard = yield* Fiber.join(asked).pipe(Effect.timeoutOption(HELD));
+  return `${Option.match(heard, { onNone: () => LEFT, onSome: (h) => SAYS[h] })} The page: ${url}`;
 });
 
 /** Where Naive's page is, or null while there is none, and then questions are text as they were. An address with a scheme a harness would not open counts as none. */

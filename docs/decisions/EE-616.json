@@ -1,0 +1,25 @@
+{
+  "id": "EE-616",
+  "date": "2026-12-26",
+  "decision": "The build records-and-documents may merge although its plan was written after its code, and no other build may use this decision. The build is the checks on what a record type owes and on what each document must contain, and two models: a dated master record, and a record shown again at a phase gate. The tables worked out from a record type's schema are part of the first check, because it reads them to tell whether a record type keeps what its class owes. The build record, its five-step entry and the pull request say openly that they were written after the work.",
+  "why": "The code and its tests were written together on 2026-12-26 on another branch, on top of database work it turned out not to need, and were cut from it so that the branches waiting behind it need not wait for a database. The order of a build in the Build readiness view (D11) is plan, failing tests, code. Here the tests and the code are put in that order afterwards, and nobody wrote the tests first. EE-565 allowed the same for the build kernel-out and says no other build may use it, so this one was asked. The question was put to Torian on 2026-12-26 at 19:44Z as number 14 of a list, with a yes recommended: \"May the same go for the checks on records and documents, and the two models behind them (dated records, and revisiting a record at a phase gate)?\", where \"the same\" is number 13's \"merge, although their specifications were written after the code\" (cmsg_01TRojivaFzywKqAKrsycdv8DT2X49SgLEsqX81MtK49DM). At 19:54Z he answered: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). The question did not name the tables; the agents count them as part of the checks because the check on record types reads them, which the pull request that brings the code can show.",
+  "status": "in-force",
+  "related": [
+    "EE-565",
+    "EE-184",
+    "EE-546"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/five-step/2026-12-26-records-and-documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build other than records-and-documents that cites this decision for a record written after its change.",
+    "owner": "F-master"
+  }
+}
