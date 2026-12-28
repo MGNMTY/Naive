@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-312",
-    "EE-300"
+    "EE-300",
+    "EE-698"
   ],
-  "no_design": "a fix: only a person approves or publishes a document and an agent's attempt is held or refused (EE-312), and what a person approved stays what they approved (EE-300), and the door never asked the document kind about an artifact write",
+  "no_design": "a fix: only a person approves or publishes a document and an agent's attempt is held or refused (EE-312), and what a person approved stays what they approved (EE-300), and the door never asked the document kind about an artifact write. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
