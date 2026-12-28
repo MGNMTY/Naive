@@ -182,6 +182,7 @@
     "essence-build-things",
     "people-list-keeps-a-founder",
     "people-founder-on-postgres",
+    "terminal-on-postgres",
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
