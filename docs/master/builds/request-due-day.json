@@ -1,0 +1,48 @@
+{
+  "id": "request-due-day",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-345"
+  ],
+  "no_design": "It adds the due day to the one naming rule of the inputs view, section 4.3: the request keeps its states, its lifecycle and its model, and no record type or kind is added.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B8 4.3",
+        "case": "the same thing falling due on another day has another name, and on the same day the same name",
+        "test": "packages/naive/src/engine/program/request-due-test.ts"
+      },
+      {
+        "source": "B8 4.3",
+        "case": "a due day the record does not hold leaves the name without one, and one that is no day is refused",
+        "test": "packages/naive/src/engine/program/request-due-test.ts"
+      },
+      {
+        "source": "B8 4.3",
+        "case": "no record's id can be read as a due day",
+        "test": "packages/naive/src/engine/program/request-due-test.ts"
+      },
+      {
+        "source": "EE-544",
+        "case": "a record a person states leaves a request that falls due again open",
+        "test": "packages/naive/src/engine/program/request-due-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/request-due-test.ts"
+    ],
+    "skeleton": "609dc90c3d73ae73354698b2e545f851a1f5f9f7",
+    "frozen": [
+      "packages/naive/src/engine/program/request-due-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KNKDhauMMj29N1agywFW8G"
+  }
+}

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/proofs-and-conformance/README.md",
-  "anchor": "bdd4d42da6bc8684",
-  "owner": "F-master",
-  "text": "| [EE-497](../../../decisions/EE-497.json) the kernel owns its Lean project, core Lean only | the kernel's `lean-toolchain` and CI job (not built) |"
-}

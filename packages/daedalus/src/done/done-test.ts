@@ -7,7 +7,7 @@ import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { runPromise } from "../../../kernel/src/ports/run.ts";
+import { runPromise } from "../../../effect-base/src/run.ts";
 import { checksSaid, compare, failingOf, lowerList, summaryOf, type Listed, type Ruled } from "./cli.ts";
 import { ITEMS } from "./items.ts";
 import { proveAll, verdictOf, waitsOf, type Standing } from "./prove.ts";

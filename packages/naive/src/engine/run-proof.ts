@@ -72,7 +72,7 @@ import { readRuns, routeMatches, type WorkflowRun } from "./due.ts";
 import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
 import { chainText, checkRunChain } from "../platform/run-chain.ts";
 import type { FunctionWorkflow } from "../records/types/records.d.ts";
-import type { Instant } from "../../../kernel/src/machine/machine.ts";
+import type { Instant } from "../../../statechart/src/machine.ts";
 import { runStateOf, type RunSeen, type RunState } from "./kinds/workflow-run.ts";
 import { joinsOf } from "./workflow-group.ts";
 import { runsInFlight } from "./workflow-wait.ts";

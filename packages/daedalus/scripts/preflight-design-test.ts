@@ -4,7 +4,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Schema } from "effect";
-import { ProcessFake } from "../../kernel/src/ports/process.ts";
+import { ProcessFake } from "../../effect-base/src/process.ts";
 import { BuildRecord, designNodes, preflight, report } from "./preflight.ts";
 
 const spec = { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: ["t-test.ts"], skeleton: "abc", frozen: [], agreed_by: "EE-1" };

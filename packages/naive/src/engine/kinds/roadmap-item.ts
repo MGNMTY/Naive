@@ -29,8 +29,8 @@
 //             every output it names is accepted
 // packages/daedalus/scripts/roadmap-state.ts reads the records and asks this rule for each item.
 
-import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
+import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { describe } from "../../../../statechart/src/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 /** Earliest first, as a phase rolls up; standing is last and never counts toward a phase. */

@@ -2,8 +2,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { Effect, Layer } from "effect";
-import { MemoryFs } from "../../kernel/src/ports/fs.ts";
-import { ProcessFake } from "../../kernel/src/ports/process.ts";
+import { MemoryFs } from "../../effect-base/src/fs.ts";
+import { ProcessFake } from "../../effect-base/src/process.ts";
 import { checkDeletions, compare, lowerList, undone, type Entry, type Pending } from "./deletions.ts";
 
 const entry: Entry = { id: "e1", lines: [

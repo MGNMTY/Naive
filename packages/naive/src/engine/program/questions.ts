@@ -10,6 +10,7 @@ import type { ProgramFact } from "./facts.ts";
 import { Keeper } from "./keeper.ts";
 import { plainOf, theirs, toolId, toolText } from "./lacks.ts";
 import { readProgramFacts } from "./read-facts.ts";
+import { readType } from "./records.ts";
 import type { AskedRecord, Question, Said, TraceLine, WaitAnswer } from "./run.ts";
 
 /** One question put to a person: a yes or a no to one record, or whether a run out of tries should try again. */
@@ -23,6 +24,8 @@ export type Lacking = { readonly waits: readonly string[]; readonly later: strin
 export type OpenQuestion = {
   readonly code: string; readonly program: ProgramFact; readonly subject: string | null; readonly activity: string; readonly task: string | null;
   readonly run: string; readonly wait: string; readonly since: string; readonly freed: string | null; readonly asks: Asked; readonly lacks?: Lacking;
+  /** The same question as each other run that waits on the record asks it, so its code answers it too. */
+  readonly also?: readonly OpenQuestion[];
 };
 
 /** A question's code: 5 letters and digits, with none that read alike. Pure. */
@@ -46,13 +49,16 @@ export const openQuestions = Effect.fnUntraced(function* (dir: string, only: { r
     if (q.kind === "retry") { out.push({ ...at, code: codeOf([r.id, wait]), asks: q }); continue; }
     if (q.kind === "lacks") {
       const add = (id: string, code: readonly unknown[], lacks: Lacking, asks: Asked): void => {
-        // Several runs may wait on one record. It is asked for once, and the question names all of them.
+        // Several runs may wait on one record. It is asked for once, and the question names all of them and keeps each one's own.
         const had = out.findIndex((x) => x.lacks && !x.lacks.tool && x.asks.kind === "confirm" && x.asks.record.id === id), first = out[had];
-        if (first?.lacks && !lacks.tool) out[had] = { ...first, lacks: { ...first.lacks, waits: [...new Set([...first.lacks.waits, ...lacks.waits])] } };
-        else out.push({ ...at, code: codeOf([r.id, ...code]), asks, lacks });
+        const own = { ...at, code: codeOf([r.id, ...code]), asks, lacks };
+        if (first?.lacks && !lacks.tool) out[had] = { ...first, lacks: { ...first.lacks, later: first.lacks.later ?? lacks.later, waits: [...new Set([...first.lacks.waits, ...lacks.waits])] }, also: [...(first.also ?? []), own] };
+        else out.push(own);
       };
       const back = (x: { readonly back?: string }) => (x.back === undefined ? {} : { back: x.back });
-      for (const s of q.records) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
+      // A record another run's answer has written since is not asked for again, so a second answer never writes over the first.
+      const lacking = yield* Effect.filter(q.records, (s) => Effect.map(readType(dir, s.place), (live) => !live.length));
+      for (const s of lacking) add(s.place, [s.place, s.value, s.back ?? null], { waits: s.waits, later: s.later ?? null, tool: false },
         { kind: "confirm", text: `${capital(plainOf(s.type))} is not written down yet, and only a person can give the first one.`, type: s.type, schema: s.schema, fill: s.fill, why: false, record: { id: s.place, value: s.value, ...back(s) } });
       for (const t of q.tools) add(toolId(t.lack.tool), [t.lack, t.back ?? null, t.seen], { waits: t.waits, later: t.later ?? null, tool: true, ...(theirs(t.lack) ? {} : { told: true as const }) },
         { kind: "confirm", text: toolText(t.lack), type: "tool", schema: null, ...(t.lack.tool === "search" && theirs(t.lack) ? { fill: ["service"], mayFill: ["service"] } : { fill: [] }), why: false, record: { id: toolId(t.lack.tool), value: {}, ...back(t) } });
@@ -71,6 +77,12 @@ export const waitingLine = Effect.fnUntraced(function* (dir: string) {
   const n = (yield* openQuestions(dir)).filter((q) => !q.lacks?.later && !q.lacks?.told).length;
   return n ? `${n === 1 ? "1 question waits" : `${n} questions wait`} on you: naive process shows ${n === 1 ? "it" : "them"} and how to answer.` : null;
 });
+
+/** The question a code names, as the run that showed the code asks it, or null when none or more than one has it. Pure. */
+export const questionOf = (questions: readonly OpenQuestion[], code: string): OpenQuestion | null => {
+  const found = questions.flatMap((q) => [q, ...(q.also ?? [])]).filter((q) => q.code === code.toLowerCase());
+  return found.length === 1 ? found[0]! : null;
+};
 
 /** A person's answer to one question, as the run takes it. Pure. */
 export const answerTo = (q: OpenQuestion, said: Said | "retry" | "end", by: string): WaitAnswer =>

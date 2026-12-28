@@ -1,0 +1,23 @@
+{
+  "id": "EE-688",
+  "date": "2026-12-26",
+  "decision": "The note that a step has read a record includes that record's id, so two records of one type are never taken for each other. The agents added where it shows: every change, every answer and every key that comes from such a note names the id. Not on main.",
+  "why": "Torian was asked on 2026-12-26 at 19:44Z as number 21 of a list, with a yes recommended: \"May the note that a step has read a record include that record's id? Today two records of the same type can be mixed up.\" (cmsg_01TRojivaFzywKqAKrsycdv83LFeL1s17SozQCz6CBwpdu). At 19:54Z Torian answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). Without the id, two records of one type at the same version gave one key.",
+  "status": "in-force",
+  "related": [
+    "EE-543"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A change to one record is taken for a change to another record of the same type.",
+    "owner": "F-master"
+  }
+}

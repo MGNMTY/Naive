@@ -1,0 +1,41 @@
+{
+  "id": "processes-start-on-their-records",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-604"
+  ],
+  "no_design": "It adds no part: it takes the waits between processes out of 338 programs, and one rule and its test keep them out. What a run does when a record is missing was there before (EE-544).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a process waits for another process or for a record that its own code never reads, and no law or decision says why",
+        "test": "packages/naive/src/engine/program/waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "nothing locks the order any more, and a new business is still told to begin with Strategy",
+        "test": "packages/naive/src/engine/due-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two processes write one record, and the only order between them was the wait",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/waits-test.ts"
+    ],
+    "skeleton": "257eb2d0bab11a73a6a3b109626ff75e56c3c1f7",
+    "frozen": [
+      "packages/naive/src/engine/program/waits-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}

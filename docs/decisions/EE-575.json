@@ -1,0 +1,25 @@
+{
+  "id": "EE-575",
+  "date": "2026-12-24",
+  "decision": "This narrows EE-387 to agree with EE-542 (5). EE-387 says an act signed by a person is the only class that can decide. That part no longer holds. Naive also decides, within a limit the business has set. EE-387 already lets the gate accept a draft on a person's word or on a rule, and a limit is such a rule: a draft within it is accepted without waiting for a person, and the decision records who or what made it, on which inputs and under which limit. The limits themselves are set by a person's signed act. A person is still asked where the law needs one or where the business has said so. A draft with no limit that covers it is held, as before. The three entry classes, the one door, and the rules for observations and imports stand as EE-387 says. An observation still decides nothing. Not built: the limits.",
+  "why": "On 2026-12-24 at 06:19Z the agent listed \"Only a person decides\" as a premise that works against autonomy, found on 80 lines of the designs and code, and recommended: \"Naive decides and acts on its own within limits the business sets\" (cmsg_01TRojivaFzywKqAKrsycdv8SkEhJj4nbb6nqPgh63KNde). Torian agreed at 07:32Z: \"go with your recommendation for number 5\" (cmsg_01TRojivaFzywKqAKrsycdv8VgwwbFRt6YmtjJEjT9K4D6). EE-542 names EE-387 as related and never said which of its words go. This record says it. Reading a limit as the rule EE-387 already allows, that a person sets the limits, and that a draft outside every limit is held are the agent's, and Torian has not been asked about them.",
+  "status": "in-force",
+  "related": [
+    "EE-387",
+    "EE-542",
+    "EE-531"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A design or code path that holds a draft for a person though a limit covers it and neither the law nor the business asks for one, or that decides with no limit, or that does not record the limit it decided under.",
+    "owner": "F-master"
+  }
+}

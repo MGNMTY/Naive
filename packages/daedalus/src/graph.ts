@@ -8,7 +8,7 @@
 // A manifest naming a view that is not on main gets no edge: that module is an orphan. Pure.
 
 import { Graph } from "effect";
-import type { NodeId } from "../../kernel/src/machine/machine.ts";
+import type { NodeId } from "../../statechart/src/machine.ts";
 import type { ModuleState } from "./kinds.ts";
 import type { Placement } from "./placement.ts";
 
