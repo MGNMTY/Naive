@@ -3,7 +3,6 @@
 
 import { e6_2_4 } from "./element.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E6_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { refundAuthorized } from "./6.2.4.2-process-return-and-record-reason/refund-authorized.ts";
@@ -26,6 +25,5 @@ export const program = process(e6_2_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E6_1_1] },
   writes: [DecisionRecord, SupportCase],
 });

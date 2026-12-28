@@ -1,0 +1,28 @@
+[
+  {
+    "id": "document-contents-hold",
+    "check": "daedalus:document-contents",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every content item a register says is held names a field that a record the activity writes really defines.",
+    "expect": "pass"
+  },
+  {
+    "id": "document-contents-no-such-field",
+    "check": "daedalus:document-contents",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "An item Strategy's register says is held is pointed at a field the competitor schema does not define, which is a covered count inflated by a claim no record can carry.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/strategy/document-contents.json",
+        "from": "\"competitor.basis\"",
+        "to": "\"competitor.no_such_field\""
+      }
+    ],
+    "expect": "fail",
+    "says": "names competitor.no_such_field, which the competitor schema does not define"
+  }
+]
