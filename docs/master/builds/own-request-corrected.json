@@ -1,0 +1,58 @@
+{
+  "id": "own-request-corrected",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-345"
+  ],
+  "no_design": "a fix: the rule that a second ask joins the first (docs/master/B8-inputs-import-fail-request section 4.1) also took a process's correction of its own request for a second ask in a folder, kept the old words and answered ok. On Postgres the correction was kept, and an element that had joined was dropped from it. Another thread tried a patch for the folder on its own computer before this test was written. This branch starts from the failing test, and its code is written after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/requests.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-345",
+        "case": "a process that puts new facts in a request it raised itself corrects it: its words and sources replace the old ones, and a second run changes nothing",
+        "test": "packages/naive/src/interfaces/tests/request-correct-test.ts"
+      },
+      {
+        "source": "ImportRequest.tla OneRequest",
+        "case": "an element that joined the corrected request stays named, with the sources it brought",
+        "test": "packages/naive/src/interfaces/tests/request-correct-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "a request another process raised is left as it stands",
+        "test": "packages/naive/src/interfaces/tests/request-correct-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "a correction the gate holds for a person waits in the new words, and the next one replaces it",
+        "test": "packages/naive/src/interfaces/tests/request-correct-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "a caller that says it corrects is not believed, and its ask joins as a second ask",
+        "test": "packages/naive/src/interfaces/tests/request-correct-test.ts"
+      },
+      {
+        "source": "EE-345",
+        "case": "the same process on Postgres leaves the same request as in a folder",
+        "test": "packages/naive/src/interfaces/tests/request-correct-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/request-correct-test.ts"
+    ],
+    "skeleton": "fcaa642476a4439697646238d512c7433e8e4057",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/request-correct-test.ts"
+    ],
+    "agreed_by": "EE-748"
+  }
+}
