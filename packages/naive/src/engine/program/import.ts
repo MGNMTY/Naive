@@ -1,6 +1,6 @@
 // Importing a record (the inputs view, EE-345): a program reads a record type it names by its imported handle, and a
 // missing one is not silence. A missing required input fails with the tagged error RecordMissing and writes one
-// request for its record type, `wants-<record type>` at the request type's route, through the door. A second importer
+// request for its record type, named by ./request-id.ts, at the request type's route, through the door. A second importer
 // of the same missing type joins that request by adding itself to `basis`, so there is one request per missing type
 // (models/import-request/ImportRequest.tla, OneRequest; NoDedupe.cfg is the bug). The same importer asking again
 // writes nothing. A missing optional input returns Option.none, and the caller lowers its output's grade with the
@@ -18,6 +18,7 @@ import type { VentureServices } from "../../core/effect/runtime.ts";
 import type { Owed, RecordRef } from "../../records/record-type.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { recordsOf } from "./records.ts";
+import { requestIdFor } from "./request-id.ts";
 
 /** A record type as code names it: the handle its module exports. An owed name has no records to import. */
 export type Handle = Exclude<RecordRef, Owed<string>>;
@@ -52,10 +53,8 @@ export class RecordMissing extends Data.TaggedError("RecordMissing")<{
   readonly message: string;
 }> {}
 
-/** The id of the one request a missing record type raises: `wants-<record type>`. Pure. */
-export function requestIdFor(type: Handle): string {
-  return `wants-${type.id}`;
-}
+// Kept here for whoever imports it beside `importRecord`; the name is made in ./request-id.ts.
+export { requestIdFor };
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 

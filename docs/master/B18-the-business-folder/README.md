@@ -97,7 +97,7 @@ How the folder meets each face, one row per aspect. Each row names its binding.
 
 ## 2. Layout
 
-The layout is B7's, unchanged: one folder per function, each process group's master record as one JSON file, and transactional records one file per instance in a folder named after the record type. Folders and files are named, never numbered. Every file's path is its record's route, except a decision's.
+The layout is B7's, unchanged: one folder per function, and each record a file of its own under its owner, with transactional records one file per instance in a folder named after the record type. No file gathers a process group's records ([EE-641](../../decisions/EE-641.json)). Folders and files are named, never numbered. Every file's path is its record's route, except a decision's.
 
 A decision lives in one of two places (EE-054, [B6](../B6-decisions/README.md)): the top-level `decisions/` folder, or a `decisions/` folder beside what it decides, so beside the function that owns it. The decision about who the first customer is may sit in `strategy/decisions/` or in `decisions/`, and a folder holds it in one of the two. [`folder-files.ts`](../../../packages/naive/src/engine/folder-files.ts) lists the folder's records, decisions from both places included, in the order of their paths; that list is what an upload is to read.
 The router's `decisions/[id]` route names only the top-level folder's files, so writing or reading a decision beside its function by that route is not built ([section 11](#11-open-work)).
@@ -129,7 +129,7 @@ One command checks a folder against the conventions with no part of the Naive pl
 - a decision that claims decided names the person who decided it, in `provenance.approved_by` or the older `decided_by`, because until the business sets limits (EE-542) only a person decides ([B6 section 5](../B6-decisions/README.md#5-the-decision-node-who-moves-a-decision)); the agent that drafted it is no person, and a signer marked `unverified` passes, because nothing in a folder is signed (section 3);
 - the acts log, when present, replays through each record's kind without a refused move, in date order, and ends in the state the record claims. A line is `{ "at", "who", "as": "person" | "agent", "event", "record" }`, with `record` the record's path.
 
-That every reference names a record in the folder is not checked (not built). The data model declares 522 references (`refs`), each a field and the record type it names, but not how a value names its target: by the target's `id`, its file name, an item of a list record, or an entry of a catalog the Naive platform ships. Reading every value as a folder record's `id` or file name gave false findings on all five examples.
+That every reference names a record in the folder is not part of `naive folder check` (not built). [`check-record-references.ts`](../../../packages/naive/src/checks/check-record-references.ts) checks it on a business, and `naive check` runs that.
 
 It also warns, and never fails, when the folder sits in a git repository and a record outside `_private/` holds what looks like a person's contact details: an email address or a phone number. Where a business keeps its people is its own choice (EE-350), but a git repository keeps every committed line in its history, so the warning names the file and says to move the name and contact into `_private/` and keep `_private/` out of git. The patterns are text patterns, not a guarantee; a public business address warns too, and the person may leave it. Import keeps the box's own access rules either way ([B12](../B12-authority-and-threat-model/README.md)).
 
@@ -214,7 +214,7 @@ Failure paths, one per bug config of the model:
 
 | View | Relationship |
 |---|---|
-| The ownership view | The layout: one folder per function, master records and per-instance folders, every path a route. |
+| The ownership view | The layout: one folder per function, a file per record, every path a route. |
 | The output types view | The record schemas each file decodes against. |
 | The hosted Naive platform view | Upload, the founding act, the replay and export (its section 10). |
 | The authority view | Person-only records wait for a signature inside the box. |

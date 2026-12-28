@@ -1,0 +1,23 @@
+{
+  "id": "EE-657",
+  "date": "2026-12-27",
+  "decision": "When a business is kept in the database, the terminal's commands to see a decision, answer it and write a record work there too, signed with the founder's name. Not built on main.",
+  "why": "Torian, 2026-12-27 03:17Z, \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ), to question 25, asked at 02:15Z with yes recommended (cmsg_01TRojivaFzywKqAKrsycdv83NzMypZkKqk3t7Ms7KguzK): \"Commands on Postgres: when a business is kept in the database, may the terminal's commands to see a decision, answer it and write a record work there too, signed with the founder's name? They already pass with a local Postgres.\" The agents added the rest: the key says who acts, so the name typed has to be the name, first name or id of whoever is signed in; the founder's AI answers no decision and writes no record this way; and a record command that does not work there yet is refused and changes nothing in the folder.",
+  "status": "in-force",
+  "related": [
+    "EE-546"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/interfaces/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record command typed for a business kept in the database that reads or changes the folder instead, or that writes there in the name of somebody who is not signed in.",
+    "owner": "F-master"
+  }
+}

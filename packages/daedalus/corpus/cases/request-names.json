@@ -1,0 +1,33 @@
+[
+  {
+    "id": "request-names-made-by-the-function-pass",
+    "check": "daedalus:request-names",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A request named by requestIdFor after the record wanted and the deal it is about adds nothing to the list.",
+    "edits": [
+      {
+        "write": "packages/naive/src/functions/strategy/canary-case.ts",
+        "text": "// The request of Strategy 1.1.5, named after the record wanted.\nimport { requestIdFor } from \"../../engine/program/request-id.ts\";\nimport { CorporateTransaction } from \"../../records/types/corporate-transaction.record.ts\";\nimport { Ownership } from \"../../records/types/ownership.record.ts\";\nexport const ask = (deal: string) => {\n  const id = requestIdFor(Ownership, { type: CorporateTransaction, id: deal });\n  return { id, value: { id, wants: \"ownership\", about: \"Carry out the deal\", from: \"1.1.5.3\", status: \"requested\" } };\n};\n"
+      }
+    ],
+    "expect": "pass"
+  },
+  {
+    "id": "request-names-after-the-asker-fail",
+    "check": "daedalus:request-names",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "A request named after the activity that asks is refused.",
+    "edits": [
+      {
+        "write": "packages/naive/src/functions/strategy/canary-case.ts",
+        "text": "// The request of Strategy 1.1.5, named after the activity that asks for it.\nexport const ask = (deal: string) => {\n  const id = `asks-1-1-5-3-${deal}`;\n  return { id, value: { id, wants: \"ownership\", about: \"Carry out the deal\", from: \"1.1.5.3\", status: \"requested\" } };\n};\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "names a request by"
+  }
+]
