@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Supply Chain's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Every content of a row that cites a published document was compared with that document, except in 8 rows whose site refuses programs, where the note says it is not settled: where it, or a part of it, is not there, its note says so and says where it comes from. That was done by reading; no check repeats it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
+ "note": "What each of Supply Chain's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Every content of a row that cites a published document was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. That was done by reading; no check repeats it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
  "function": "supply-chain",
  "baseline": {
   "items": 890,
@@ -930,7 +930,7 @@
      "item": "What is in stock now for each product",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.on_hand holds it and inventory-item.product ties it to the product; this activity writes no record that exists. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inventory-item.on_hand holds it and inventory-item.product ties it to the product; this activity writes no record that exists",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -938,7 +938,7 @@
      "item": "The minimum stock kept back and never promised",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.reorder_point is the level at which more is ordered, not a floor kept in reserve; the drafted type covers it, new type: distribution-limit. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inventory-item.reorder_point is the level at which more is ordered, not a floor kept in reserve; the drafted type covers it, new type: distribution-limit. Part of this is not in the source of this row (that it is never promised): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -946,7 +946,7 @@
      "item": "What will be finished in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "production-order.quantity and scheduled_start exist, but nothing says when the units will be ready; production-order.scheduled_finish now holds it, on a record this activity does not write. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.quantity and scheduled_start exist, but nothing says when the units will be ready; production-order.scheduled_finish now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "production-order"
     },
@@ -954,7 +954,7 @@
      "item": "What suppliers will deliver in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "purchase-order.lines[].quantity and purchase-order.delivery_date hold what is on the way and when. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "purchase-order.lines[].quantity and purchase-order.delivery_date hold what is on the way and when. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -962,7 +962,7 @@
      "item": "What is already promised to customers in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "sales-order.lines[].quantity and sales-order.delivery.promised_by hold it. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "sales-order.lines[].quantity and sales-order.delivery.promised_by hold it",
      "fields": [],
      "holder": "sales-order"
     },
@@ -970,7 +970,7 @@
      "item": "What is still free to promise in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
      "fields": [],
      "holder": "production-order"
     },
@@ -978,7 +978,7 @@
      "item": "The date inside which no more orders are taken",
      "state": "absent",
      "fix": "add-field",
-     "note": "production-order and sales-order carry dates for single orders, not a rule for all of them; the cut-off sits with the capacity and control rules, new type: production-strategy. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order and sales-order carry dates for single orders, not a rule for all of them; the cut-off sits with the capacity and control rules, new type: production-strategy",
      "fields": [],
      "holder": null
     }
@@ -1333,7 +1333,7 @@
      "item": "Which materials stop the work when they run out",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point and kind say nothing about what happens without the item; inventory-item.criticality now holds it, on a record this activity does not write. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inventory-item.reorder_point and kind say nothing about what happens without the item; inventory-item.criticality now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -1341,7 +1341,7 @@
      "item": "Why each is hard to replace, such as one source or a long wait",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier.single_source, lead_time_days and risk_class hold the reasons, read through inventory-item.supplier. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "supplier.single_source, lead_time_days and risk_class hold the reasons, read through inventory-item.supplier. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -1349,7 +1349,7 @@
      "item": "How much of each is needed in each period",
      "state": "held",
      "fix": null,
-     "note": "procurement-plan.demand[] holds the need item by item with its date. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "procurement-plan.demand[] holds the need item by item with its date",
      "fields": [
       "procurement-plan.demand[].item",
       "procurement-plan.demand[].quantity",
@@ -1360,7 +1360,7 @@
      "item": "What each supplier can make of it in a normal, a lean and a peak period",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.moq is the least it will sell and lead_time_days how long it takes, neither of them how much it can make; the drafted type covers it, new type: supplier-capacity. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "supplier.moq is the least it will sell and lead_time_days how long it takes, neither of them how much it can make; the drafted type covers it, new type: supplier-capacity. Part of this is not in the source of this row (the lean period): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -1368,7 +1368,7 @@
      "item": "How much of that is already taken by other customers",
      "state": "absent",
      "fix": "add-field",
-     "note": "no field on supplier says what share is open to this business; the drafted type covers it, new type: supplier-capacity. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "no field on supplier says what share is open to this business; the drafted type covers it, new type: supplier-capacity",
      "fields": [],
      "holder": null
     },
@@ -1376,7 +1376,7 @@
      "item": "The step at the supplier that limits its output",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.risk_class can say bottleneck but means the Kraljic class of what is bought, not a slow step in the factory; the drafted type covers it, new type: supplier-capacity. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "supplier.risk_class can say bottleneck but means the Kraljic class of what is bought, not a slow step in the factory; the drafted type covers it, new type: supplier-capacity",
      "fields": [],
      "holder": null
     },
@@ -1384,7 +1384,7 @@
      "item": "Where the need is more than the supplier can make",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from procurement-plan.demand[].quantity and the supplier's capacity, never stored; the missing raw fact is that capacity; the drafted type covers it, new type: supplier-capacity. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "computed from procurement-plan.demand[].quantity and the supplier's capacity, never stored; the missing raw fact is that capacity; the drafted type covers it, new type: supplier-capacity",
      "fields": [],
      "holder": null
     }
@@ -1703,7 +1703,7 @@
      "item": "How many of each product to make in each week",
      "state": "held",
      "fix": null,
-     "note": "production-order.product, quantity and scheduled_start hold it, so the schedule is the planned orders read week by week. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.product, quantity and scheduled_start hold it, so the schedule is the planned orders read week by week",
      "fields": [
       "production-order.product",
       "production-order.quantity",
@@ -1714,7 +1714,7 @@
      "item": "Which orders are firm and which are still only planned",
      "state": "held",
      "fix": null,
-     "note": "production-order.status tells planned from approved, and only a person approves. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.status tells planned from approved, and only a person approves",
      "fields": [
       "production-order.status"
      ]
@@ -1723,7 +1723,7 @@
      "item": "The demand each week has to meet, forecast or ordered",
      "state": "absent",
      "fix": "other-record",
-     "note": "forecast.lines[].quantity holds the forecast and sales-order.lines[].quantity what is booked. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "forecast.lines[].quantity holds the forecast and sales-order.lines[].quantity what is booked",
      "fields": [],
      "holder": "forecast"
     },
@@ -1731,7 +1731,7 @@
      "item": "Which forecast, orders and materials plan each order rests on",
      "state": "held",
      "fix": null,
-     "note": "production-order.basis holds it: the records the order was raised from, as type/id: the forecast, the sales orders it serves and the materials plan. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.basis holds it: the records the order was raised from, as type/id: the forecast, the sales orders it serves and the materials plan. Part of this is not in the source of this row (the materials plan, and a link from each order to what it rests on): our own addition.",
      "fields": [
       "production-order.basis"
      ]
@@ -1740,7 +1740,7 @@
      "item": "The day each order must be ready and the day it will be",
      "state": "held",
      "fix": null,
-     "note": "production-order.needed_by holds it: the date the units must be ready, which the order is late against; production-order.scheduled_finish holds it: the date the units are planned to be ready; production-order.scheduled_start holds the rest. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.needed_by holds it: the date the units must be ready, which the order is late against; production-order.scheduled_finish holds it: the date the units are planned to be ready; production-order.scheduled_start holds the rest. Part of this is not in the source of this row (the day each order must be ready, set beside the day it will be): our own addition.",
      "fields": [
       "production-order.scheduled_start",
       "production-order.needed_by",
@@ -1751,7 +1751,7 @@
      "item": "The stock expected at the end of each week",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from inventory-item.on_hand, production-order.quantity and forecast.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "computed from inventory-item.on_hand, production-order.quantity and forecast.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
      "fields": [],
      "holder": "production-order"
     },
@@ -1759,7 +1759,7 @@
      "item": "Whether the plant can carry the load each week",
      "state": "absent",
      "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes gives the load, but no record says how much the plant can do in a week, new type: production-strategy. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "bill-of-materials.assembly_minutes gives the load, but no record says how much the plant can do in a week, new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1767,7 +1767,7 @@
      "item": "The people needed each week",
      "state": "absent",
      "fix": "other-record",
-     "note": "shift-schedule.shifts[].role, starts and ends hold who is planned for when. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "shift-schedule.shifts[].role, starts and ends hold who is planned for when. Part of this is not in the source of this row (the people needed, as distinct from hours of labour): from APQC's definition of the activity.",
      "fields": [],
      "holder": "shift-schedule"
     }
@@ -4760,7 +4760,7 @@
    "document": "Request for quotation",
    "alternative": "Quote comparison sheet, one column per supplier asked",
    "basis": "sourced",
-   "source": "https://www.forgov.qld.gov.au/__data/assets/word_doc/0037/916777/ggs-request-for-quote-template-july-2026.docx",
+   "source": "https://www.noedhjaelp.dk/wp-content/uploads/sites/2/2021/11/sup-2-rfq-for-supplies-july2021.docx",
    "writes": [
     "requisition"
    ],
@@ -4769,7 +4769,7 @@
      "item": "What is wanted, item by item, with quantity and unit",
      "state": "held",
      "fix": null,
-     "note": "requisition.lines[] holds a description, a quantity and a unit for each item to be quoted. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "requisition.lines[] holds a description, a quantity and a unit for each item to be quoted. Part of this is not in the source of this row (the unit): our own addition.",
      "fields": [
       "requisition.lines[].description",
       "requisition.lines[].quantity",
@@ -4780,7 +4780,7 @@
      "item": "The specification each item must meet",
      "state": "partly",
      "fix": "add-field",
-     "note": "lines[].description is a free line that may mention a requirement; targets and the test they are read against belong to new type: quality-standard. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "lines[].description is a free line that may mention a requirement; targets and the test they are read against belong to new type: quality-standard.",
      "fields": [
       "requisition.lines[].description"
      ],
@@ -4790,7 +4790,7 @@
      "item": "Where and by when it must be delivered",
      "state": "held",
      "fix": null,
-     "note": "requisition.deliver_to holds it: where the goods or service are needed: a site or place name; requisition.needed_by holds the rest. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "requisition.deliver_to holds it: where the goods or service are needed: a site or place name; requisition.needed_by holds the rest.",
      "fields": [
       "requisition.needed_by",
       "requisition.deliver_to"
@@ -4800,7 +4800,7 @@
      "item": "Which suppliers are asked to quote",
      "state": "absent",
      "fix": "add-field",
-     "note": "requisition.suggested_supplier names one proposal, not the list asked; quote has direction requested and supplier but no field naming the requisition it is for; the drafted type covers it, new type: request-for-quotation. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "requisition.suggested_supplier names one proposal, not the list asked; quote has direction requested and supplier but no field naming the requisition it is for; the drafted type covers it, new type: request-for-quotation. Part of this is not in the source of this row (the list of everyone asked): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4808,7 +4808,7 @@
      "item": "The closing date for quotes",
      "state": "absent",
      "fix": "add-field",
-     "note": "requisition.needed_by is the delivery date and quote.valid_until is the last day a price holds; no field holds the date answers are due; the drafted type covers it, new type: request-for-quotation. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "requisition.needed_by is the delivery date and quote.valid_until is the last day a price holds; no field holds the date answers are due; the drafted type covers it, new type: request-for-quotation.",
      "fields": [],
      "holder": null
     },
@@ -4816,7 +4816,7 @@
      "item": "How the quotes will be judged",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field of requisition or quote lists criteria; requisition.note is free text; the drafted type covers it, new type: request-for-quotation. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "No field of requisition or quote lists criteria; requisition.note is free text; the drafted type covers it, new type: request-for-quotation.",
      "fields": [],
      "holder": null
     },
@@ -4824,7 +4824,7 @@
      "item": "The payment, delivery and contract terms a supplier must accept",
      "state": "absent",
      "fix": "other-record",
-     "note": "quote.terms holds the payment and delivery terms of a requested quote; requisition has no terms field. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "quote.terms holds the payment and delivery terms of a requested quote; requisition has no terms field.",
      "fields": [],
      "holder": "quote"
     }
@@ -5872,14 +5872,14 @@
    "document": "Corrective maintenance request",
    "alternative": "Breakdown work order",
    "basis": "sourced",
-   "source": "https://iris.who.int/server/api/core/bitstreams/e5a3afa2-3eb0-41a0-820f-edb2032c41bb/content",
+   "source": "https://www.mangoapps.com/templates/forms/maintenance-work-order-request-form",
    "writes": [],
    "contents": [
     {
      "item": "The machine that failed and where it stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.asset names the register item, whose fixed-asset.location gives the place; this activity writes nothing stored. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.asset names the register item, whose fixed-asset.location gives the place; this activity writes nothing stored.",
      "fields": [],
      "holder": "work-order"
     },
@@ -5887,7 +5887,7 @@
      "item": "What is wrong, as the person who saw it describes it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.failure.mode holds how the item failed to do its job. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.failure.mode holds how the item failed to do its job.",
      "fields": [],
      "holder": "work-order"
     },
@@ -5895,7 +5895,7 @@
      "item": "When it was noticed and who reported it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.failure.detected and requested_by hold the date and the person. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.failure.detected and requested_by hold the date and the person.",
      "fields": [],
      "holder": "work-order"
     },
@@ -5903,7 +5903,7 @@
      "item": "How urgent it is, judged by what the failure puts at stake",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.priority runs from immediate, where work stops until it is done, down to low. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.priority runs from immediate, where work stops until it is done, down to low.",
      "fields": [],
      "holder": "work-order"
     },
@@ -5911,7 +5911,7 @@
      "item": "Whether the machine may still be used meanwhile",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.status turns to in-repair when the machine is out of use. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "fixed-asset.status turns to in-repair when the machine is out of use. Part of this is not in the source of this row (whether it is allowed to run): our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -5919,7 +5919,7 @@
      "item": "The production orders that stand still until it is fixed",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from the failed work-order.asset and the line of each open order, never stored; production-order names no line; the raw fact is now on production-order.line. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "computed from the failed work-order.asset and the line of each open order, never stored; production-order names no line; the raw fact is now on production-order.line. Part of this is not in the source of this row (which production orders stand still): our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -5927,7 +5927,7 @@
      "item": "Who is qualified to fix it and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.supplier, licensed_work and due hold the repairer, whether a licence is needed and the date. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.supplier, licensed_work and due hold the repairer, whether a licence is needed and the date. Part of this is not in the source of this row (who is qualified): from APQC's definition of the activity.",
      "fields": [],
      "holder": "work-order"
     }
@@ -6206,14 +6206,14 @@
    "document": "Maintenance issue report",
    "alternative": "Work order form with service and follow-up record",
    "basis": "sourced",
-   "source": "https://iris.who.int/server/api/core/bitstreams/e5a3afa2-3eb0-41a0-820f-edb2032c41bb/content",
+   "source": "https://www.projectmanager.com/blog/downtime-report",
    "writes": [],
    "contents": [
     {
      "item": "The machine, the fault found and who found it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.asset, failure.mode and requested_by hold the three; this activity writes nothing stored. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.asset, failure.mode and requested_by hold the three; this activity writes nothing stored. Part of this is not in the source of this row (who found the fault): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6221,7 +6221,7 @@
      "item": "Which planned job was missed or late, and the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "late is computed from work-order.due and performed.finished; no field of work-order holds the reason. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "late is computed from work-order.due and performed.finished; no field of work-order holds the reason. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6229,7 +6229,7 @@
      "item": "Whether the machine was taken out of use or may still run",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.status tells in-use from in-repair. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "fixed-asset.status tells in-use from in-repair. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -6237,7 +6237,7 @@
      "item": "How long production stood still for each fault and the units lost",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.performed.downtime_days counts whole days the item was out; no field of production-order holds a stop with its start, end and units lost; the drafted type covers it, new type: plant-event. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.performed.downtime_days counts whole days the item was out; no field of production-order holds a stop with its start, end and units lost; the drafted type covers it, new type: plant-event.",
      "fields": [],
      "holder": null
     },
@@ -6245,7 +6245,7 @@
      "item": "What was done about it and whether that cured it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.performed.result says what was found and what was done. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "work-order.performed.result says what was found and what was done. Part of this is not in the source of this row (whether that cured it): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6253,7 +6253,7 @@
      "item": "Follow-up work still to be done and its date",
      "state": "absent",
      "fix": "other-record",
-     "note": "a further work-order with summary and due holds it; performed.next_due covers only the same work repeated. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "a further work-order with summary and due holds it; performed.next_due covers only the same work repeated. Part of this is not in the source of this row (repair work still open and its date): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6261,7 +6261,7 @@
      "item": "Faults that keep coming back on one machine",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from work-order.asset and failure.mode over the past work orders, never stored. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "computed from work-order.asset and failure.mode over the past work orders, never stored.",
      "fields": [],
      "holder": "work-order"
     }
@@ -6274,7 +6274,7 @@
    "document": "Rework order",
    "alternative": "Nonconformance report with a rework disposition",
    "basis": "sourced",
-   "source": "https://cdn.lanl.gov/files/2276-1_ad6d0.pdf",
+   "source": "https://www.mangoapps.com/templates/forms/rework-authorization-and-tracking-log",
    "writes": [
     "production-order"
    ],
@@ -6283,7 +6283,7 @@
      "item": "The lot the defective units came from",
      "state": "held",
      "fix": null,
-     "note": "production-order.rework_of holds it: the lot id whose defective units this order makes good or makes again. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.rework_of holds it: the lot id whose defective units this order makes good or makes again.",
      "fields": [
       "production-order.rework_of"
      ]
@@ -6292,7 +6292,7 @@
      "item": "What was wrong, against which requirement, on how many units",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.acceptance states the whole standard and defects is one count; no field says which requirement failed or what was found; inspection.readings now holds it, on a record this activity does not write. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inspection.acceptance states the whole standard and defects is one count; no field says which requirement failed or what was found; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the requirement it fails): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -6300,7 +6300,7 @@
      "item": "The decision to rework, scrap or accept, and who made it",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.verdict has rework, reject and accept-with-concession, and inspected_by names the person; this activity does not write it. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inspection.verdict has rework, reject and accept-with-concession, and inspected_by names the person; this activity does not write it. Part of this is not in the source of this row (the choice to scrap or accept instead): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -6308,7 +6308,7 @@
      "item": "How many units are to be made good or made again",
      "state": "held",
      "fix": null,
-     "note": "production-order.quantity on the rework order is the number it is to make. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.quantity on the rework order is the number it is to make. Part of this is not in the source of this row (units made again): from APQC's definition of the activity.",
      "fields": [
       "production-order.quantity"
      ]
@@ -6317,7 +6317,7 @@
      "item": "The steps that put the units right",
      "state": "held",
      "fix": null,
-     "note": "production-order.operations holds it: the operations of this order in the order they run: planned when it is scheduled, actual as it is made (ISA-95 segment requirement and segment response). Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.operations holds it: the operations of this order in the order they run: planned when it is scheduled, actual as it is made (ISA-95 segment requirement and segment response).",
      "fields": [
       "production-order.operations"
      ]
@@ -6326,7 +6326,7 @@
      "item": "What caused the defect",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.root_cause names the condition that let it happen. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "corrective-action.root_cause names the condition that let it happen. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -6334,7 +6334,7 @@
      "item": "The second inspection, to the same standard, with its result",
      "state": "absent",
      "fix": "other-record",
-     "note": "a new inspection of the reworked lot holds acceptance and verdict; this activity does not write it. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "a new inspection of the reworked lot holds acceptance and verdict; this activity does not write it. Part of this is not in the source of this row (that it is held to the same standard): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -6342,7 +6342,7 @@
      "item": "How many were made good and how many were lost",
      "state": "held",
      "fix": null,
-     "note": "production-order.reworked holds it: how many of the units counted in scrapped were set aside to be made good, not thrown away, so first pass yield is still produced over produced plus scrapped; production-order.produced and production-order.scrapped hold the rest. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "production-order.reworked holds it: how many of the units counted in scrapped were set aside to be made good, not thrown away, so first pass yield is still produced over produced plus scrapped; production-order.produced and production-order.scrapped hold the rest. Not in the source of this row: our own addition.",
      "fields": [
       "production-order.produced",
       "production-order.scrapped",
@@ -8016,7 +8016,7 @@
      "item": "The item, quantity and lot being decided on",
      "state": "held",
      "fix": null,
-     "note": "shipment.lines[] of the return holds all three. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "shipment.lines[] of the return holds all three. Part of this is not in the source of this row (the lot): our own addition.",
      "fields": [
       "shipment.lines[].item",
       "shipment.lines[].quantity",
@@ -8027,7 +8027,7 @@
      "item": "What is wrong with it, read against what it should be",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.acceptance, defects and verdict hold a check of the item or lot against its standard; this activity writes no inspection. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inspection.acceptance, defects and verdict hold a check of the item or lot against its standard; this activity writes no inspection",
      "fields": [],
      "holder": "inspection"
     },
@@ -8035,7 +8035,7 @@
      "item": "What it becomes: restocked, repaired, salvaged for parts, sent to the supplier, given away or scrapped",
      "state": "held",
      "fix": null,
-     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why. Part of this is not in the source of this row (salvaged for parts, and given away): our own addition.",
      "fields": [
       "shipment.lines[].disposition"
      ]
@@ -8044,7 +8044,7 @@
      "item": "Why that is the right choice for this product in this condition",
      "state": "held",
      "fix": null,
-     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why",
      "fields": [
       "shipment.lines[].disposition"
      ]
@@ -8053,7 +8053,7 @@
      "item": "What the repair or disposal would cost, to set against a like item",
      "state": "held",
      "fix": null,
-     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why. Not in the source of this row: our own addition.",
      "fields": [
       "shipment.lines[].disposition"
      ]
@@ -8062,7 +8062,7 @@
      "item": "Whether a like item is in stock to send instead",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from stock-count.quantity and later shipment.lines[].quantity, never stored. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "computed from stock-count.quantity and later shipment.lines[].quantity, never stored. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "stock-count"
     },
@@ -8070,7 +8070,7 @@
      "item": "Who decided and on what day",
      "state": "held",
      "fix": null,
-     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "shipment.lines[].disposition holds it: what the units of a returned line become and why",
      "fields": [
       "shipment.lines[].disposition"
      ]
@@ -8079,7 +8079,7 @@
      "item": "Proof that a repaired unit was tested before it went back to stock",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.verdict, inspected_by and certificate hold the retest; shipment cannot. Not settled: the site of this row's source refuses programs, so a person has to open it to say whether this is there.",
+     "note": "inspection.verdict, inspected_by and certificate hold the retest; shipment cannot",
      "fields": [],
      "holder": "inspection"
     }
