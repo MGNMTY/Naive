@@ -93,12 +93,13 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
   };
   // A process that is one piece of work holds it as its first activity, so its tasks are numbered below that.
   const at = processOf(form.activity) === form.activity ? taskId(form.activity, 1) : form.activity;
-  const reads = form.reads, mayRead = [...form.mayRead ?? [], k.record], places = [...reads, ...mayRead].map(placeOf);
+  // Where a record that calls for something is not there, nothing is called for, so only what somebody is asked for is needed.
+  const needs = form.needs ?? [], mayRead = [...form.reads.filter((r) => !needs.some((n) => n.id === r.id)), ...form.mayRead ?? [], k.record], places = [...form.reads, ...form.mayRead ?? [], k.record].map(placeOf);
   return activity({
     title: form.title,
     // The entry reads what this activity writes as well, because a run that waits on no record at all counts as failed. It
     // opens again when a sibling lets go of a request this one still wants, so what is left to do is looked at each time.
-    entry: { says: form.opens, reads: [...(form.needs ?? []).map(placeOf), place], holds: (f) => missing(f).length + stale(f).length > 0 },
+    entry: { says: form.opens, reads: [...needs.map(placeOf), place], holds: (f) => missing(f).length + stale(f).length > 0 },
     exit: { says: `wherever ${form.opens}, it is written, and nothing open says more than the records do`, reads: places, check: (f) => {
       const left = [...missing(f), ...stale(f)].map((r) => r.id);
       if (left.length) return { ok: false, why: `not as the records stand: ${left.join(", ")}` };
@@ -106,8 +107,8 @@ const built = <C>(form: Form<C>, k: Kind<C>): Activity => {
       return { ok: true, why: now.length ? `the records call for ${now.join(", ")}, and each is there` : "the records call for nothing" };
     } },
     tasks: {
-      [taskId(at, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads, mayRead, compute: missing }),
-      [taskId(at, 2)]: task.code.compute({ title: "Word again what is still open", act: k.word, reads, mayRead, compute: stale }),
+      [taskId(at, 1)]: task.code.compute({ title: "Draw up what the records call for", act: k.draw, reads: needs, mayRead, compute: missing }),
+      [taskId(at, 2)]: task.code.compute({ title: "Word again what is still open", act: k.word, reads: needs, mayRead, compute: stale }),
     },
   });
 };
