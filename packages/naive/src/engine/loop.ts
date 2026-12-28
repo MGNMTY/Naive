@@ -72,7 +72,6 @@ import type { IoError, NaiveError, ParseError } from "../core/effect/errors.ts";
 import { NaiveConfig, configOf } from "../core/effect/config.ts";
 import type { NaiveConfig as NaiveConfigRecord } from "../records/types/records.d.ts";
 import { runMain } from "../core/effect/run.ts";
-import type { VentureServices } from "../core/effect/runtime.ts";
 import { actingAgent, agentFromEnv, recordEffect, withLockFileEffect } from "../core/provenance.ts";
 import { NO_MODEL, modelSettings } from "../core/effect/model.ts";
 import { ventureFile } from "../core/venture-paths.ts";
@@ -530,7 +529,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const usage = "usage: node packages/naive/src/engine/loop.ts <venture dir> [plan] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> tick [--max <n>] [--at <iso>] [--json]\n       node packages/naive/src/engine/loop.ts <venture dir> watch [--every <duration>] [--max <n>]\n       node packages/naive/src/engine/loop.ts <venture dir> mode [<manual|ask|auto> [--function <id> | --workflow <function>/<process>] --by <person>]";
   const line = (s: LoopStep, did?: string): string => `${(did && did !== "nothing" ? did : s.action).padEnd(15)} ${(s.subject === null ? s.workflow : `${s.workflow} ${s.subject}`).padEnd(44)} ${s.why}`;
   const tellWaiting = Effect.fnUntraced(function* (dir: string) { const said = yield* waitingLine(dir); if (said) console.log(said); });
-  const program: Effect.Effect<void, NaiveError, VentureServices> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files" | "naive/NaiveConfig"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (max !== undefined && !(Number.isInteger(max) && max >= 0))) return yield* new CannotRun({ message: usage });
     const now = new Date(at).toISOString();
     if (cmd === "plan") {

@@ -67,7 +67,6 @@ import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { CannotRun, IoError, Refused } from "../core/effect/errors.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { runMain } from "../core/effect/run.ts";
-import type { VentureServices } from "../core/effect/runtime.ts";
 import { readBlobEffect } from "../core/blobs.ts";
 import { entriesEffect } from "../core/provenance.ts";
 import { freshKey } from "../core/timeline-port.ts";
@@ -566,7 +565,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const [dir, cmd, target] = args.filter((a, i) => !a.startsWith("--") && !valued.includes(args[i - 1]));
   const at = flag("--at") ?? clockNow().toISOString();
   const usage = "usage: naive due [<function>] [--at <iso>] [--all] [--json]\n       naive due record <function>/<process> [--for <subject id>] [--outcome done|failed|skipped] [--by <who>] [--at <iso>] [--steps a,b] [--run <id> --started <iso> --results <file.json>]";
-  const program: Effect.Effect<void, NaiveError, VentureServices> = Effect.gen(function* () {
+  const program: Effect.Effect<void, NaiveError, "kernel/Files"> = Effect.gen(function* () {
     if (!dir || Number.isNaN(Date.parse(at)) || (cmd === "record" && !target)) return yield* new CannotRun({ message: usage });
     // A function may be named alone, as `naive due products`, because that is what a founder types.
     const only = flag("--function") ?? (cmd === "record" ? undefined : cmd), known = [...new Set(programFacts().programs.map((p) => p.function))].toSorted();
