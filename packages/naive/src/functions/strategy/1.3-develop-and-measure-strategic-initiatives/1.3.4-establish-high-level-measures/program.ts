@@ -2,11 +2,9 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e1_3_4 } from "./element.ts";
-import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
-import { REGISTERED_FIRST } from "../../registered-first.ts";
 
 export const program = process(e1_3_4, {
   title: "Establish high-level measures",
@@ -31,6 +29,5 @@ export const program = process(e1_3_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { records: [PreRegistration], because: REGISTERED_FIRST },
   writes: [DecisionRecord, Goal],
 });
