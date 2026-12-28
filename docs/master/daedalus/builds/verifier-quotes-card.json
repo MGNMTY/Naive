@@ -1,0 +1,46 @@
+{
+  "id": "verifier-quotes-card",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-661"
+  ],
+  "no_design": "It lets the script that compares quotes read one more kind of message and touches no layer of a business. The order of events stays the one modeled in docs/master/daedalus/models/quotes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-661",
+        "case": "a record that rests on a card passes only when it quotes the whole label of the option the person chose",
+        "test": "packages/daedalus/scripts/ship/quotes-card-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a card that a Claude closed or withdrew is no choice of a person",
+        "test": "packages/daedalus/scripts/ship/quotes-card-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "a choice of another card, or of a card nobody opened, does not count",
+        "test": "packages/daedalus/scripts/ship/quotes-card-test.ts"
+      },
+      {
+        "source": "EE-661",
+        "case": "the card's words are compared as they read, and one changed word fails",
+        "test": "packages/daedalus/scripts/ship/quotes-card-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/quotes-card-test.ts"
+    ],
+    "skeleton": "8ba5fc3f7dec005eecb9151e59452e42a12194ec",
+    "frozen": [
+      "packages/daedalus/scripts/ship/quotes-card-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ"
+  }
+}
