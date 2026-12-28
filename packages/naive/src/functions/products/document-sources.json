@@ -1,0 +1,764 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "products",
+ "entries": [
+  {
+   "activity": "2.1.1.1",
+   "url": "https://marketintelligencetools.com/templates/downloads/bcg-matrix-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "PRODUCT LINE",
+    "MARKET DEFINITION",
+    "MARKET LAST YEAR ($M)",
+    "MARKET THIS YEAR ($M)",
+    "LARGEST COMPETITOR SHARE",
+    "RELATIVE MARKET SHARE",
+    "QUADRANT",
+    "SUGGESTED MOVE"
+   ]
+  },
+  {
+   "activity": "2.1.1.2",
+   "url": "https://www.smartsheet.com/sites/default/files/IC-Phase-Gate-Review-Template-10533.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "MUST MEET CRITERIA",
+    "SHOULD MEET CRITERIA",
+    "STRATEGIC",
+    "MARKET ATTRACTIVENESS",
+    "TECHNICAL FEASIBILITY",
+    "PRODUCT/SERVICE ADVANTAGE",
+    "REGULATORY",
+    "COMMENTS"
+   ]
+  },
+  {
+   "activity": "2.1.1.3",
+   "url": "https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/",
+   "opened": "2026-12-28",
+   "headings": [
+    "RICE: Four factors for assessing priority",
+    "Reach",
+    "Impact",
+    "Confidence",
+    "Effort",
+    "How is a RICE score calculated?",
+    "How to use RICE scores effectively"
+   ]
+  },
+  {
+   "activity": "2.1.1.5",
+   "url": "https://marketintelligencetools.com/templates/downloads/product-roadmap-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Vision & goals",
+    "Initiatives",
+    "Start quarter",
+    "End quarter",
+    "NOW-NEXT-LATER BOARD",
+    "TIMELINE",
+    "Milestones",
+    "Review log"
+   ]
+  },
+  {
+   "activity": "2.1.1.6",
+   "url": "https://marketintelligencetools.com/templates/downloads/project-management-plan-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "2. Objectives",
+    "3. Scope",
+    "4. Deliverables and milestones",
+    "5. Schedule",
+    "6. Roles and responsibilities",
+    "7. Budget and resources",
+    "9. Risk management",
+    "10. Change control"
+   ]
+  },
+  {
+   "activity": "2.1.2.1",
+   "url": "https://marketintelligencetools.com/templates/downloads/go-to-market-plan-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Target audience & segment",
+    "Buyer personas",
+    "Core value proposition",
+    "Pricing model",
+    "Primary channel",
+    "Customer acquisition cost target",
+    "90-day pipeline goal",
+    "Market share target"
+   ]
+  },
+  {
+   "activity": "2.1.2.2",
+   "url": "https://marketintelligencetools.com/templates/downloads/product-launch-checklist-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Phase 1: Pre-Launch Planning",
+    "Phase 2: Go-to-Market Strategy and Launch Assets",
+    "Phase 3: Launch Execution",
+    "Phase 4: Post-Launch Analysis",
+    "TASK OWNER STATUS"
+   ]
+  },
+  {
+   "activity": "2.1.2.3",
+   "url": "https://www.gov.uk/service-manual/agile-delivery/retiring-your-service",
+   "opened": "2026-12-28",
+   "headings": [
+    "Consider user needs",
+    "If a new service will meet the need",
+    "Telling your users",
+    "Make a plan to redirect traffic",
+    "Protecting information"
+   ]
+  },
+  {
+   "activity": "2.1.2.4",
+   "url": "https://marketintelligencetools.com/templates/downloads/kpi-report-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "KPI register",
+    "Unit",
+    "Direction",
+    "Owner",
+    "Definition / formula",
+    "Data source",
+    "Reporting frequency",
+    "Status rules"
+   ]
+  },
+  {
+   "activity": "2.1.2.5",
+   "url": "https://www.itu.int/en/itu-d/projects/documents/templatepostimplementationreview.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2. Scope of Review",
+    "3. Results Achievement",
+    "4. Financial Status",
+    "5. Findings",
+    "6. Lessons Learned",
+    "7. Conclusions",
+    "8. Recommendations"
+   ]
+  },
+  {
+   "activity": "2.1.3.1",
+   "url": "https://www.wipo.int/sme/en/ip-audit.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Getting ready for an IP audit",
+    "Carrying out an IP audit",
+    "Inventory",
+    "Ownership and other rights",
+    "Who’s using your IP?",
+    "Third party IP",
+    "IP Valuation",
+    "Policy review"
+   ]
+  },
+  {
+   "activity": "2.1.3.2",
+   "url": "https://raw.githubusercontent.com/OpenChain-Project/License-Compliance-Specification/master/Official/en/2.1/openchainspec-2.1.md",
+   "opened": "2026-12-28",
+   "headings": [
+    "3.1.5 - License obligations",
+    "3.3 - Open source content review and approval",
+    "3.3.1 - Bill of materials",
+    "3.3.2 - License compliance",
+    "3.4.1 - Compliance artifacts",
+    "3.5.1 - Contributions"
+   ]
+  },
+  {
+   "activity": "2.1.3.3",
+   "url": "https://www.research.fsu.edu/media/4783/invention-disclosure-form-blank.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SECTION I: DISCLOSURE TYPE",
+    "2a. DESCRIPTIVE TITLE.",
+    "2c. PRIOR EXISTING TECHNOLOGY.",
+    "2e. COMMERCIAL INTEREST/INDUSTRY PARTNERS.",
+    "3a. PUBLIC DISCLOSURE.",
+    "3b. PRIOR AGREEMENTS.",
+    "4a. CONTRACTS AND GRANTS.",
+    "5a. INVENTORS."
+   ]
+  },
+  {
+   "activity": "2.1.3.4",
+   "url": "https://xmlpress.net/wp-content/uploads/2009/09/docplan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Objectives",
+    "Overview of Deliverables",
+    "Schedule",
+    "Assumptions",
+    "Risks and Contingencies",
+    "Resources",
+    "Approvals"
+   ]
+  },
+  {
+   "activity": "2.1.3.5",
+   "url": "https://marketintelligencetools.com/templates/downloads/compliance-report-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scope and methodology",
+    "Requirements register",
+    "Controls tested",
+    "Findings log",
+    "Corrective action plan",
+    "Attestation and sign-off",
+    "Evidence index and references"
+   ]
+  },
+  {
+   "activity": "2.1.4.1",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-register-new-items",
+   "opened": "2026-12-28",
+   "headings": [
+    "Types of items",
+    "Inventory costing",
+    "Categories, attributes, and variants",
+    "Set up item substitutions",
+    "Replenishment",
+    "Primary and alternate vendors",
+    "Manage inventory in warehouses",
+    "Planning"
+   ]
+  },
+  {
+   "activity": "2.1.4.2",
+   "url": "https://www.smartsheet.com/sites/default/files/IC-Bill-of-Materials-Template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "PART NUMBER",
+    "PART NAME",
+    "DESCRIPTION",
+    "UNIT COST",
+    "PRODUCT NAME",
+    "APPROVED BY",
+    "DATE OF APPROVAL",
+    "TOTAL COST"
+   ]
+  },
+  {
+   "activity": "2.1.4.3",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/business-central/production-how-to-create-routings",
+   "opened": "2026-12-28",
+   "headings": [
+    "To create a routing",
+    "To create routing links",
+    "To assign personnel, tools, and quality measures to routing operations",
+    "To create a new version of a routing",
+    "Time fields on routing lines",
+    "Routing scrap",
+    "Set up parallel operations in a routing"
+   ]
+  },
+  {
+   "activity": "2.1.4.7",
+   "url": "https://www.designingbuildings.co.uk/wiki/How_to_write_an_inspection_and_test_plan",
+   "opened": "2026-12-28",
+   "headings": [
+    "Step 1: Scope",
+    "Step 2: Determine the criteria / gather the relevant documents",
+    "Step 3: Work out the stages of the delivery",
+    "Step 4 & 5: Detail each individual item on the ITP",
+    "Assurance Activity",
+    "Activity Ownership & Resource"
+   ]
+  },
+  {
+   "activity": "2.1.4.9",
+   "url": "https://ref.gs1.org/standards/global-traceability",
+   "opened": "2026-12-28",
+   "headings": [
+    "Traceability data within an organisation",
+    "Precision of traceability data",
+    "Sensitivity of traceability data",
+    "Traceable objects",
+    "Traceability parties",
+    "Traceability locations",
+    "Data recording requirements (relation data and CTEs)",
+    "Data sharing requirements"
+   ]
+  },
+  {
+   "activity": "2.1.4.10",
+   "url": "https://www.ucalgary.ca/legal-services/sites/default/files/teams/1/Forms-Request-to-Access-Personal-Information-for-Research-Purposes-June-2024.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identification of Researcher / Principal Investigator / Requestor",
+    "Data / Records Request Detail",
+    "Description of the Project",
+    "Confidentiality , Storage, and Information Security",
+    "Access Request Decision",
+    "Conditions for Approval",
+    "Reason for Denial"
+   ]
+  },
+  {
+   "activity": "2.2.1.1",
+   "url": "https://marketintelligencetools.com/templates/downloads/trend-report-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title and scope",
+    "Scope and methodology",
+    "Key trends",
+    "Drivers and market dynamics",
+    "Emerging trends watchlist",
+    "Implications and recommendations",
+    "Sources and appendix"
+   ]
+  },
+  {
+   "activity": "2.2.1.2",
+   "url": "https://marketintelligencetools.com/templates/downloads/research-brief-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project overview",
+    "Business objective",
+    "Research objectives",
+    "Methodology preferences",
+    "Deliverables",
+    "Timeline",
+    "Budget",
+    "Contacts and requirements"
+   ]
+  },
+  {
+   "activity": "2.2.1.3",
+   "url": "https://marketintelligencetools.com/templates/downloads/feasibility-analysis-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Overview",
+    "Feasibility Scorecard",
+    "Financials",
+    "Sensitivity Analysis",
+    "Risk Register",
+    "Assumptions Log",
+    "EVIDENCE / RATIONALE",
+    "Kill criteria"
+   ]
+  },
+  {
+   "activity": "2.2.2.1",
+   "url": "https://marketintelligencetools.com/templates/downloads/needs-assessment-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Evidence Log",
+    "Needs Register",
+    "Action Plan",
+    "Decision it feeds",
+    "STAKEHOLDER GROUP",
+    "SUCCESS METRIC"
+   ]
+  },
+  {
+   "activity": "2.2.2.2",
+   "url": "https://marketintelligencetools.com/templates/downloads/prioritization-matrix-template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Criteria and weights",
+    "Prioritization matrix",
+    "Impact effort quadrant chart",
+    "Strategic fit (1-5)",
+    "Person-weeks",
+    "Weighted score",
+    "Within capacity"
+   ]
+  },
+  {
+   "activity": "2.2.2.3",
+   "url": "https://marketintelligencetools.com/templates/downloads/gap-analysis-template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Gap register",
+    "Focus area",
+    "Root cause",
+    "Due date",
+    "% of gap closed",
+    "Scoring scales"
+   ]
+  },
+  {
+   "activity": "2.2.2.4",
+   "url": "https://marketintelligencetools.com/templates/downloads/value-proposition-canvas-template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Customer Profile",
+    "Importance (1-5)",
+    "Evidence source",
+    "Validated (Y/N)",
+    "Value Map",
+    "Addresses (profile ID)",
+    "PRODUCTS AND SERVICES",
+    "PAIN RELIEVERS"
+   ]
+  },
+  {
+   "activity": "2.2.3.1",
+   "url": "https://www.productmarketingalliance.com/content/files/2024/09/Product-requirements-document-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Personas",
+    "Feature description",
+    "Pain point",
+    "Remedy",
+    "System & Environment requirements",
+    "Assumptions, Constraints, Dependencies",
+    "Release date",
+    "Milestones"
+   ]
+  },
+  {
+   "activity": "2.2.3.2",
+   "url": "https://smartsheet.com/file/ic-itil-slaola-service-level-agreementoperational-level-agreement-template-10615pdfpdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SERVICE NAME",
+    "SERVICE CONTRACT EFFECTIVE DATES",
+    "SCOPE",
+    "RESPONSIBILITIES",
+    "OBJECTIVES",
+    "SEVERITY RESPONSE TIME",
+    "COMMUNICATION",
+    "MEASUREMENTS"
+   ]
+  },
+  {
+   "activity": "2.2.3.3",
+   "url": "https://marketintelligencetools.com/templates/downloads/white-space-analysis-template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "BUYING CENTER",
+    "Cell Scoring",
+    "DEAL SIZE (1-5)",
+    "WIN PROBABILITY (1-5)",
+    "TIME TO CLOSE (1-5)",
+    "PRIORITY SCORE",
+    "CLASSIFICATION"
+   ]
+  },
+  {
+   "activity": "2.3.1.1",
+   "url": "https://doit.maryland.gov/MITDP-Oversight/Documents/Project%20Charter.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose/Project Justification",
+    "Scope Statement",
+    "Objectives and success criteria",
+    "Preliminary Risk Statement",
+    "Milestone Schedule",
+    "Estimated Budget",
+    "Project Resources",
+    "Project Governance Requirements"
+   ]
+  },
+  {
+   "activity": "2.3.1.2",
+   "url": "https://marketintelligencetools.com/templates/downloads/business-case-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "3. Strategic alignment",
+    "5. Options analysis",
+    "6. Cost estimates",
+    "7. Expected benefits",
+    "8. Financial analysis",
+    "9. Risk register",
+    "10. Implementation plan",
+    "11. Recommendation and approval"
+   ]
+  },
+  {
+   "activity": "2.3.1.3",
+   "url": "https://bmedesign.engr.wisc.edu/files/course/pds/ProductDesignSpecification(PDS)guidelines.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Client requirements",
+    "Design requirements",
+    "1. Physical and Operational Characteristics",
+    "Accuracy and Reliability",
+    "Life in Service",
+    "2. Production Characteristics",
+    "Target Product Cost",
+    "Standards and Specifications"
+   ]
+  },
+  {
+   "activity": "2.3.1.6",
+   "url": "https://courses.grainger.illinois.edu/me170/fa2019/PDS.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "1. Performance",
+    "4. Maintenance",
+    "5. Target Costs",
+    "17. Ergonomics",
+    "22. Timescales",
+    "23. Testing",
+    "24. Safety",
+    "27. Patents, Literature,"
+   ]
+  },
+  {
+   "activity": "2.3.1.7",
+   "url": "https://innolitics.com/articles/fda-guidance-design-control-guidance/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section E. Design review",
+    "Number and Type of Reviews",
+    "Selection of Reviewers",
+    "Design Review Procedures",
+    "Resolution of concerns",
+    "Implementation of corrective actions",
+    "Relationship of Design Review to Verification and Validation"
+   ]
+  },
+  {
+   "activity": "2.3.1.8",
+   "url": "https://www.nasa.gov/reference/4-4-design-solution-definition/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Define Alternative Design Solutions",
+    "Select the Best Design Solution Alternative",
+    "Fully Describe the Design Solution",
+    "Verify the Design Solution",
+    "The System External Interface Specifications",
+    "The End-Product Specifications",
+    "Initial Subsystem Specifications",
+    "Product Verification Plan"
+   ]
+  },
+  {
+   "activity": "2.3.1.9",
+   "url": "https://www.thedroidsonroids.com/wp-content/uploads/2025/06/Proof-of-Concept-Template-.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project objective",
+    "Scope",
+    "Criteria for success",
+    "Methodology",
+    "Schedule",
+    "Resources",
+    "Risks",
+    "Reporting"
+   ]
+  },
+  {
+   "activity": "2.3.1.12",
+   "url": "https://doit.maryland.gov/MITDP-Oversight/Documents/Test%20Summary%20Report.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary Assessment",
+    "Table 1 - Test Case Summary Results",
+    "Detailed Test Results",
+    "Variances",
+    "Resolved Test Incidents",
+    "Unresolved Test Incidents",
+    "Recommendations",
+    "Appendix E: Approvals"
+   ]
+  },
+  {
+   "activity": "2.3.1.14",
+   "url": "https://media3.bsh-group.com/Documents/16001648_SupplierQualityAssuranceManual_V1_EN.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "3.1.3.1 Feasibility Commitment",
+    "3.1.3.2 Tooling / Capacity planning",
+    "3.1.3.6 Packaging specification and concept",
+    "3.1.3.9 Design release",
+    "3.6 Prototype manufacturing",
+    "4.2 Contractual basis",
+    "4.4 Supplier's test report",
+    "Annex 2: Template Feasibility Commitment"
+   ]
+  },
+  {
+   "activity": "2.3.2.1",
+   "url": "https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis",
+   "opened": "2026-12-28",
+   "headings": [
+    "Use market research to find customers",
+    "Demand",
+    "Market size",
+    "Economic indicators",
+    "Location",
+    "Market saturation",
+    "Pricing",
+    "Use competitive analysis to find a market advantage"
+   ]
+  },
+  {
+   "activity": "2.3.2.2",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7742.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "PARTICIPANTS",
+    "STUDY DESIGN",
+    "TASKS",
+    "USABILITY METRICS",
+    "DATA ANALYSIS AND REPORTING",
+    "DISCUSSION OF THE FINDINGS",
+    "MAJOR FINDINGS",
+    "AREAS FOR IMPROVEMENT"
+   ]
+  },
+  {
+   "activity": "2.3.2.3",
+   "url": "https://www.smartsheet.com/sites/default/files/IC-Phase-Gate-Review-Template-10533.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "MUST MEET CRITERIA",
+    "SHOULD MEET CRITERIA",
+    "STRATEGIC",
+    "PRODUCT/SERVICE ADVANTAGE",
+    "MARKET ATTRACTIVENESS",
+    "TECHNICAL FEASIBILITY",
+    "REGULATORY",
+    "COMMENTS"
+   ]
+  },
+  {
+   "activity": "2.3.2.4",
+   "url": "https://www.nasa.gov/reference/4-2-technical-requirements-definition/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Define Requirements in Acceptable Statements",
+    "Validate Technical Requirements",
+    "Define MOPs and TPMs",
+    "Establish Technical Requirement Baseline",
+    "Validated Technical Requirements",
+    "Measures of Performance",
+    "Technical Performance Measures"
+   ]
+  },
+  {
+   "activity": "2.3.3.3",
+   "url": "https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Engineering%20Change%20Notice.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ORIGINAL PART/DRAWING NAME/NO.",
+    "CHANGED PART/DRAWING NAME/NO.",
+    "REASON FOR CHANGE",
+    "DESCRIPTION OF CHANGE",
+    "AFFECTED DOCUMENTS & PARTS",
+    "APPROVAL",
+    "EXECUTION"
+   ]
+  },
+  {
+   "activity": "2.3.3.4",
+   "url": "https://gmp-compliance.org/files/guidemgr/ghtf-sg3-n99-10-2004-qms-process-guidance-04010.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Protocol development",
+    "Installation qualification (IQ)",
+    "Operational qualification - (OQ)",
+    "Performance qualification - (PQ)",
+    "Final report",
+    "Examples of reasons for revalidation"
+   ]
+  },
+  {
+   "activity": "2.3.3.5",
+   "url": "https://sre.google/sre-book/launch-checklist/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Volume estimates, capacity, and performance",
+    "System reliability and failover",
+    "Monitoring and server management",
+    "Security",
+    "Growth issues",
+    "External dependencies",
+    "Schedule and rollout planning",
+    "Architecture"
+   ]
+  },
+  {
+   "activity": "2.3.4.1",
+   "url": "https://www.law.cornell.edu/cfr/text/16/701.3",
+   "opened": "2026-12-28",
+   "headings": [
+    "§ 701.3 Written warranty terms.",
+    "PART 701—DISCLOSURE OF WRITTEN CONSUMER PRODUCT WARRANTY TERMS AND CONDITIONS",
+    "SUBCHAPTER G—RULES, REGULATIONS, STATEMENTS AND INTERPRETATIONS UNDER THE MAGNUSON-MOSS WARRANTY ACT"
+   ]
+  },
+  {
+   "activity": "2.3.4.2",
+   "url": "https://prevostcar.com/sites/default/files/2026-04/Prevost%20Warranty%20Procedure%200426.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Warranty process description",
+    "Warranty policies/Limitations",
+    "Claim reimbursement policy",
+    "Claim type: Vehicle standard warranty",
+    "Claim type: Campaign claim",
+    "Claim type: Parts warranty",
+    "Online warranty system - Labor & Other costs",
+    "Shipping instructions"
+   ]
+  },
+  {
+   "activity": "2.3.4.3",
+   "url": "https://media3.bsh-group.com/Documents/16001648_SupplierQualityAssuranceManual_V1_EN.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Quality targets",
+    "Zero-hours failure rate (0h ppm)",
+    "Warranty failure rate",
+    "Reporting by BSH to the supplier",
+    "Complaints procedure",
+    "Problem-solving process using 8D",
+    "Renewed delivery of returned PRODUCTS"
+   ]
+  },
+  {
+   "activity": "2.3.4.4",
+   "url": "https://www.ftc.gov/business-guidance/resources/businesspersons-guide-federal-warranty-law",
+   "opened": "2026-12-28",
+   "headings": [
+    "Titling Written Warranties as \"Full\" or \"Limited\"",
+    "Making Warranties Available Prior to Sale",
+    "How to Advertise a Satisfaction Guarantee",
+    "How to Advertise a Lifetime Warranty or Guarantee",
+    "Offering Service Contracts",
+    "Statement of Terms and Conditions",
+    "Disclaimer or Limitation of Implied Warranties"
+   ]
+  },
+  {
+   "activity": "2.3.4.5",
+   "url": "https://www.law.cornell.edu/cfr/text/16/702.3",
+   "opened": "2026-12-28",
+   "headings": [
+    "§ 702.3 Pre-sale availability of written warranty terms.",
+    "Duties of seller",
+    "Duties of the warrantor",
+    "Catalog and mail order sales",
+    "Door-to-door sales"
+   ]
+  },
+  {
+   "activity": "2.3.5",
+   "url": "https://www.cpsc.gov/s3fs-public/8002.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Preparing For a Product Recall",
+    "Elements of a Recall",
+    "Communicating Recall Information",
+    "Designating A Recall Coordinator",
+    "Role Of The Recall Coordinator",
+    "Records Maintenance",
+    "Distribution records",
+    "Production records"
+   ]
+  }
+ ]
+}

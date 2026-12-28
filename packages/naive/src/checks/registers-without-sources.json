@@ -1,4 +1,4 @@
 {
   "says": "The functions whose document register has no document-sources.json yet, the file with the headings found in each document the register cites (EE-746). They were on main before the check began. The list may only shrink: note the headings, then take the name out. packages/naive/src/checks/check-document-sources.ts reads it.",
-  "functions": ["products", "strategy"]
+  "functions": []
 }

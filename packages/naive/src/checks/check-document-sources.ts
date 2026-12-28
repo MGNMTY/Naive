@@ -37,7 +37,7 @@ import { runMain } from "../core/effect/run.ts";
 import { notRead, urlProblem } from "../engine/program/sources.ts";
 import { localDate, now } from "../platform/clock.ts";
 import { type Register, registersIn } from "./check-document-contents.ts";
-import without from "./registers-without-sources.json" with { type: "json" };
+import listed from "./registers-without-sources.json" with { type: "json" };
 import { plain, sourceText } from "./source-text.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
@@ -110,8 +110,8 @@ export const OpenerLive: Layer.Layer<"naive/checks/Opener"> = Layer.effect(Opene
 /** The list of registers with no `document-sources.json` yet. */
 type Without = { readonly says: string; readonly functions: readonly string[] };
 const WITHOUT_AT = "packages/naive/src/checks/registers-without-sources.json";
-/** Registers with no `document-sources.json` yet. It may only shrink. */
-export const WITHOUT: Without["functions"] = without.functions;
+/** That list in this repository. It may only shrink. */
+export const WITHOUT: Without["functions"] = listed.functions;
 
 /** The functions that joined the list since the base. A base that has no such list is from before the check. Pure. */
 const joined = (before: Without | null, now: readonly string[]): readonly string[] =>
@@ -257,8 +257,10 @@ export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* 
     open.push(...toOpen(from, to));
     ask.push(...toAsk(from, to));
   }
-  findings.push(...unnoted(registers, WITHOUT));
-  if (base !== null) findings.push(...joined((yield* onBase(at, base, WITHOUT_AT)) as Without | null, WITHOUT));
+  // The list of the folder the check is run on, as its registers are. A folder with no list has no register left without.
+  const without = (yield* fs.exists(join(at, WITHOUT_AT))) ? ((yield* readJson(join(at, WITHOUT_AT))) as Without).functions : [];
+  findings.push(...unnoted(registers, without));
+  if (base !== null) findings.push(...joined((yield* onBase(at, base, WITHOUT_AT)) as Without | null, without));
   const reads = [...yield* readEntries(open), ...yield* Effect.forEach(ask, askEntry, { concurrency: 2 })];
   return { findings: findings as readonly string[], reads, entries, byHand, registers: registers.length };
 });
@@ -299,7 +301,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!bad && !r.findings.length) {
       console.log(`pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`);
       console.log(`pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`);
-      console.log(`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`);
+      if (WITHOUT.length) console.log(`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`);
     }
     process.exit(bad || r.findings.length ? 1 : 0);
   }

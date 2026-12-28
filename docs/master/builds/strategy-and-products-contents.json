@@ -31,7 +31,7 @@
     "acceptance": [
       "packages/naive/src/checks/registers-with-headings-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2bc883b22510f720c433976c7949b04f3ccdde11",
     "frozen": [
       "packages/naive/src/checks/registers-with-headings-test.ts"
     ],

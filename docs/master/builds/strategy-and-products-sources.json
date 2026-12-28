@@ -43,11 +43,19 @@
       "packages/naive/src/checks/registers-with-headings-test.ts",
       "packages/naive/src/checks/check-document-sources-run-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "0333a13b7e6dbf15436be29561f12c2275ae829a",
     "frozen": [
       "packages/naive/src/checks/registers-with-headings-test.ts",
       "packages/naive/src/checks/check-document-sources-run-test.ts"
     ],
-    "agreed_by": "EE-746"
+    "agreed_by": "EE-746",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-document-sources-run-test.ts",
+        "at": "41b9687ce73d1e1185321726c7b9addf7ff89e8c",
+        "what": "The small repository of this test now holds its own list of registers without headings, because strategy and products leave this repository's list. It asks for all it asked before, and for one thing more: a register whose name was taken out of the list before it has headings fails by name. Of the kinds the decision names, this is housekeeping and an extra case",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
