@@ -1,0 +1,43 @@
+{
+ "id": "document-sources-asked-again",
+ "realizes": [
+  "C1"
+ ],
+ "five_step": "2026-12-28-document-sources",
+ "decisions": [
+  "EE-703",
+  "EE-746"
+ ],
+ "no_design": "A correction of check-document-sources.ts. A site can answer once with status 200 and a page of its own in place of the document. The check then named every heading as missing and did not say what had come. Now it asks once more when an answer holds none of the headings, and says how what came begins. A document that holds some of its headings and lacks others is still asked for once.",
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [
+   "tools/repos/effect/packages/effect/src/Effect.ts"
+  ],
+  "edge_cases": [
+   {
+    "source": "C1",
+    "case": "an answer that holds none of the headings is asked for once more, and passes when the document comes",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "an answer that holds none of them twice fails, and says how what came begins",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a document that lacks one heading is not asked for again",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/naive/src/checks/check-document-sources-run-test.ts"
+  ],
+  "frozen": [
+   "packages/naive/src/checks/check-document-sources-run-test.ts"
+  ],
+  "agreed_by": "EE-746"
+ }
+}
