@@ -156,6 +156,16 @@ describe("what a run lacks", { concurrency: 3 }, () => {
     } finally { far.server.close(); }
   });
 
+  test("a run a person ends says what it asked of a model and never got", async () => {
+    const far = await farSide(503, () => JSON.stringify({ error: { message: "overloaded" } }));
+    try {
+      const dir = business(STATED), r = await naive(dir, ["1.1.1"], far.env);
+      assert.doesNotMatch(r.text, /tokens|got no answer/, "a question comes alone");
+      const over = await naive(dir, ["end", codeOf(r.text, /AI model/i), "--by", PERSON], far.env);
+      assert.match(over.text, new RegExp(`Ended[^]*${far.calls()} requests? got no answer, and what (it|they) used is unknown`));
+    } finally { far.server.close(); }
+  });
+
   test("RL-11: the tool is read again right before each call, so one that was taken away since is never called", async () => {
     const far = await farSide(401, () => JSON.stringify({ error: { message: "no" } }));
     try {
