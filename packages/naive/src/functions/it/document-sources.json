@@ -227,15 +227,17 @@
   },
   {
    "activity": "8.1.4.6",
-   "url": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/04436b77-e55c-46b1-850e-68b2d7ba7fde",
+   "url": "https://www.leg.mn.gov/docs/2010/mandated/100754.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "Benefits forecast",
-    "Benefit Map",
-    "Measure and Schedule",
-    "Measurement Approach",
-    "Threats and dependencies",
-    "Scale of financial"
+    "Future Direction of Information Systems",
+    "Current Information Systems Situation",
+    "Gap between Current Situation and Future Direction",
+    "Action Plan",
+    "Proposed Initiatives",
+    "Anticipated Outcomes",
+    "Staging",
+    "Performance Measurements"
    ]
   },
   {
@@ -461,14 +463,17 @@
   },
   {
    "activity": "8.1.7.2",
-   "url": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/957b21e8-05a2-48d7-977f-8d6635c22351",
+   "url": "https://www.enlighta.com/blog/vendor-sla-management/",
    "opened": "2026-12-28",
    "headings": [
-    "REPEAT KPI FAILURES AND RELATED KPI FAILURES",
-    "PERFORMANCE MONITORING AND PERFORMANCE REVIEW",
-    "Performance Monitoring Report",
-    "PERFORMANCE RECORDS",
-    "SERVICE POINTS"
+    "Contractual target",
+    "Actual result and unit",
+    "Exception and business impact",
+    "Action owner and corrective action",
+    "Due date and resolution date",
+    "Step 6: Review Trends and Recurring Issues",
+    "What Happens When a Vendor Breaches an SLA?",
+    "Breach and Exception Management"
    ]
   },
   {
@@ -1653,17 +1658,17 @@
   },
   {
    "activity": "8.3.7.3",
-   "url": "https://www.maine.gov/oit/sites/maine.gov.oit/files/inline-files/change-management-policy.pdf",
+   "url": "https://www.clemson.edu/ccit/cybersecurity/policy/change-mgt-policy.html",
    "opened": "2026-12-28",
    "headings": [
-    "Types of RFCs",
-    "Emergency Change RFCs (E-RFCs)",
-    "Testing and Evaluation",
-    "Authorization Decisions",
-    "Post-Implementation Review",
-    "Prohibition of Unauthorized Changes",
-    "Biannual CAB Audit",
-    "Normal Change RFCs: Required Information in the Enterprise Ticketing System"
+    "Post Implementation Review (PIR)",
+    "Unauthorized Changes",
+    "Emergency Changes",
+    "Approval Process",
+    "Required Documentation",
+    "Standard Change (Pre-Approvals)",
+    "Risk Scorecard",
+    "Trend Analysis & Metrics"
    ]
   },
   {
@@ -1738,16 +1743,17 @@
   },
   {
    "activity": "8.3.8.3",
-   "url": "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%203rd%20Party%20-%20System%20User%20Access%20Request%2008.07.2024.pdf",
+   "url": "https://www.c7f.navy.mil/Portals/8/CENTRIXS-K%20SAAR%202022%20-%20Blank_2.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "Type of Request",
-    "Individual User Information",
-    "System Access Request, Modification, or Revocation(s)",
-    "Justification",
-    "System User Agreement",
-    "Manager Authorization",
-    "Entity Security Administrator & Contract / Program Manager Authorization"
+    "TYPE OF REQUEST",
+    "SYSTEM NAME (Platform or Applications)",
+    "JUSTIFICATION FOR ACCESS",
+    "TYPE OF ACCESS REQUESTED",
+    "VERIFICATION OF NEED TO KNOW",
+    "ACCESS EXPIRATION DATE",
+    "SUPERVISOR SIGNATURE",
+    "DATE PROCESSED"
    ]
   },
   {
@@ -2096,15 +2102,16 @@
   },
   {
    "activity": "8.5.1.7",
-   "url": "https://www.maine.gov/oit/policies/waiver.pdf",
+   "url": "https://www.in.gov/iot/files/P.09_Exceptions_Management_Policy_32520261230PM.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "Applicability & Definitions",
-    "Responsibilities",
-    "State the duration of the waiver",
-    "Exit Strategy",
-    "Enterprise Waiver Application Inventory",
-    "Waiver Close Out"
+    "Exceptions Management Policy",
+    "3.1 Request Management",
+    "The Policy or Standard for which the Exception is needed",
+    "The business justification and impact, including precise details",
+    "The identified risks",
+    "3.2 Acknowledgement",
+    "5. Ultimate Authority"
    ]
   },
   {
@@ -2454,15 +2461,17 @@
   },
   {
    "activity": "8.6.2.6",
-   "url": "https://confluence.cornell.edu/x/RIOF",
+   "url": "https://hyperping.com/blog/outage-notification-templates",
    "opened": "2026-12-28",
    "headings": [
-    "CIT planned service outage template",
-    "Purpose: Announce planned service outages",
-    "Date, start and end times of the outage, and services affected",
-    "Specify which groups of people and platforms are affected",
-    "Why the outage is needed",
-    "DISTRIBUTION DISCLAIMER"
+    "What every outage notification must contain",
+    "When to send outage notifications and how often",
+    "Who is affected",
+    "Planned outage notification template",
+    "Scheduled maintenance notice",
+    "Expected downtime",
+    "What you should do",
+    "What still works"
    ]
   },
   {
@@ -2779,15 +2788,16 @@
   },
   {
    "activity": "8.6.5.6",
-   "url": "https://www.fin.gov.nt.ca/sites/fin/files/operations_readiness_checklist.docx",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/transition-to-support-scope",
    "opened": "2026-12-28",
    "headings": [
-    "OPERATIONS READINESS CHECKLIST",
-    "System Name",
-    "Knowledge Transfer",
-    "Is the operations team trained and familiar with all these tools and processes?",
-    "Have new support positions been filled through appropriate competitions?",
-    "Are training roles, schedules and materials ready and available to the operations team?"
+    "Define the support scope",
+    "Dynamics 365 application-level security and access management",
+    "Group- and company-level security and access management",
+    "Support organization roles and resources needed",
+    "Skills required to support the environments",
+    "Performance management",
+    "Business processes"
    ]
   },
   {
@@ -2907,17 +2917,17 @@
   },
   {
    "activity": "8.7.2.5",
-   "url": "https://risk.web.baylor.edu/public/documents/its-support-policy/view",
+   "url": "https://hawaii.edu/askus/588",
    "opened": "2026-12-28",
    "headings": [
-    "Who is affected by this policy",
-    "Technology affected by this policy",
-    "ITS Support Levels",
-    "Full Support",
-    "Limited Support",
-    "No Support",
-    "ITS Support Services",
-    "Sanctions"
+    "ITS Help Desk Computer Support Policy",
+    "Supported Users",
+    "Technical Support Provided",
+    "Supported Computing Devices",
+    "Operating System (OS) Support",
+    "Software Support",
+    "Limited Hardware Support",
+    "Server Support"
    ]
   },
   {
@@ -3012,16 +3022,17 @@
   },
   {
    "activity": "8.7.5.1",
-   "url": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/7e45027b-fddc-4d0c-9217-a22c378afe5e",
+   "url": "https://www.fixify.com/it-help-desk-benchmark-report-2026",
    "opened": "2026-12-28",
    "headings": [
-    "Volume Overview",
-    "Volume Breakdown",
-    "Average Handling Time",
-    "Incident & Service Request Overview",
-    "Incident & Service Request Breakdown",
-    "Password Reset Request",
-    "Problem Management"
+    "What hours of the day do tickets come in?",
+    "What days of the week are busiest?",
+    "What months of the year are busiest?",
+    "What categories do tickets fall into?",
+    "What are the most common use cases?",
+    "How many tickets block employee productivity?",
+    "Which applications generate the most tickets?",
+    "Response & resolution benchmarks"
    ]
   },
   {

@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of IT's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Every content of a row that cites a published document was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks, or, with no holder, a record type that does not exist yet, named in the note) or drop (not ours to hold).",
+ "note": "What each of IT's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. document-sources.json holds the headings found in each. Where a content, or a part of it, is not in that document, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks, or, with no holder, a record type that does not exist yet, named in the note) or drop (not ours to hold).",
  "function": "it",
  "baseline": {
   "items": 1826,
@@ -65,7 +65,7 @@
      "item": "Where each group works and the devices it works from",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.custodian names who holds each device and fixed-asset.location where it is kept, so a group's devices and places are read through its people. Part of this is not in the source of this row (the devices each group works from): our own addition.",
+     "note": "fixed-asset.custodian names who holds each device and fixed-asset.location where it is kept, so a group's devices and places are read through its people. Part of this is not in the source of this row (the devices of the groups other than the technologists): our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -442,7 +442,7 @@
      "item": "The business goal each expectation comes from",
      "state": "absent",
      "fix": "other-record",
-     "note": "requirement.derives_from[] takes the goal or measure ids behind what is expected, so an expectation with no goal behind it shows at once.",
+     "note": "requirement.derives_from[] takes the goal or measure ids behind what is expected, so an expectation with no goal behind it shows at once. Part of this is not in the source of this row (which goal each expectation comes from): our own addition.",
      "fields": [],
      "holder": "requirement"
     },
@@ -589,7 +589,7 @@
      "item": "Who will answer for it, and whether it is bought or run by the business",
      "state": "held",
      "fix": null,
-     "note": "service.owner names who answers for it, and service.supplier is filled only when the service is bought from outside. Part of this is not in the source of this row (whether it is bought or run by the business): our own addition.",
+     "note": "service.owner names who answers for it, and service.supplier is filled only when the service is bought from outside. Part of this is not in the source of this row (whether the whole service is bought in or run by the business): our own addition.",
      "fields": [
       "service.owner",
       "service.supplier"
@@ -617,7 +617,7 @@
      "item": "The steps by which it will be run from day to day",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].do holds the working procedure in order, in a process kept as a draft until the service opens. Part of this is not in the source of this row (the daily running steps): our own addition.",
+     "note": "process.steps[].do holds the working procedure in order, in a process kept as a draft until the service opens. Part of this is not in the source of this row (the order of the running steps through an ordinary day): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -738,7 +738,7 @@
      "item": "The one pressing concern of each group that its message answers",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds it; drafted internal-message would, in its worry and offer, because project-stakeholder-register.interest covers only a project or change and not a service that simply runs. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "No record type in the model holds it; drafted internal-message would, in its worry and offer, because project-stakeholder-register.interest covers only a project or change and not a service that simply runs. Part of this is not in the source of this row (a message that answers the group's own concern): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -838,7 +838,7 @@
      "item": "Who writes the messages and whether a person approves them first",
      "state": "absent",
      "fix": "other-record",
-     "note": "activity-assignments.activities names who performs an activity and whether a person approves it, and this activity can be one of its keys.",
+     "note": "activity-assignments.activities names who performs an activity and whether a person approves it, and this activity can be one of its keys. Part of this is not in the source of this row (who writes the messages): our own addition.",
      "fields": [],
      "holder": "activity-assignments"
     },
@@ -900,7 +900,7 @@
      "item": "The roles the new way of working needs and which are still empty",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan.roles[].occupant says person or agent and team-plan.recruiting[].kind says how an empty seat will be filled. Part of this is not in the source of this row (which roles are still empty): our own addition.",
+     "note": "team-plan.roles[].occupant says person or agent and team-plan.recruiting[].kind says how an empty seat will be filled. Part of this is not in the source of this row (a mark on every role saying whether it is filled or empty): our own addition.",
      "fields": [],
      "holder": "team-plan"
     },
@@ -974,7 +974,7 @@
      "item": "What they want from the systems and what they get today",
      "state": "held",
      "fix": null,
-     "note": "it-customer-need.wants and it-customer-need.gets hold it: What they want to be able to do, said as the result and not as a tool to buy / What they get today, with the figure where there is one. It says so when they get nothing. Part of this is not in the source of this row (what they get from the systems today): from APQC's definition of the activity.",
+     "note": "it-customer-need.wants and it-customer-need.gets hold it: What they want to be able to do, said as the result and not as a tool to buy / What they get today, with the figure where there is one. It says so when they get nothing. Part of this is not in the source of this row (how well the systems in use today serve them): from APQC's definition of the activity.",
      "fields": [
       "it-customer-need.wants",
       "it-customer-need.gets"
@@ -1061,7 +1061,7 @@
      "item": "Whether to close the gap, live with it or come back to it, and why",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds the choice, and a status of deferred covers the gap that is put off. Not in the source of this row: our own addition.",
+     "note": "decision-record.answer holds the choice, and a status of deferred covers the gap that is put off. Part of this is not in the source of this row (the choice to live with a gap, and the reason for each choice): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -1099,7 +1099,7 @@
      "item": "Each opportunity, what pointed to it and what could be done",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds it; drafted it-opportunity would, in its signs and could_do, because opportunity is a sale in the pipeline and product-capability belongs to a product. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "No record type in the model holds it; drafted it-opportunity would, in its signs and could_do, because opportunity is a sale in the pipeline and product-capability belongs to a product. Part of this is not in the source of this row (what pointed to each opportunity): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -1139,7 +1139,7 @@
      "item": "What could go wrong with each",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.related[] can point at the thing a risk concerns, and risk.impact gives the range of cost to set against the gain.",
+     "note": "risk.related[] can point at the thing a risk concerns, and risk.impact gives the range of cost to set against the gain. Part of this is not in the source of this row (what could go wrong; the source asks only for a rating): our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -1147,7 +1147,7 @@
      "item": "Which are taken up now, and why the rest are dropped",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer names what was taken and decision-record.candidates[].withdrawn_why keeps the reason an idea left the table. Part of this is not in the source of this row (why the rest are dropped): our own addition.",
+     "note": "decision-record.answer names what was taken and decision-record.candidates[].withdrawn_why keeps the reason an idea left the table. Part of this is not in the source of this row (the reason written down for each one dropped): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1169,7 +1169,7 @@
      "item": "What any design has to satisfy",
      "state": "absent",
      "fix": "other-record",
-     "note": "requirement.statement and requirement.verified_by.ref give each thing to satisfy and the test it will face. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "requirement.statement and requirement.verified_by.ref give each thing to satisfy and the test it will face. Part of this is not in the source of this row (requirements every design must meet, apart from the criteria it is scored on): from APQC's definition of the activity.",
      "fields": [],
      "holder": "requirement"
     },
@@ -1239,14 +1239,14 @@
    "document": "IT outcomes in priority order",
    "alternative": "Benefit profiles with a ranking",
    "basis": "sourced",
-   "source": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/04436b77-e55c-46b1-850e-68b2d7ba7fde",
+   "source": "https://www.leg.mn.gov/docs/2010/mandated/100754.pdf",
    "writes": [],
    "contents": [
     {
      "item": "Each outcome IT is meant to bring about, said as a result and not as a system",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.statement holds the result in one sentence and goal.end_state what is then true, before any project is chosen to reach it.",
+     "note": "goal.statement holds the result in one sentence and goal.end_state what is then true, before any project is chosen to reach it. Part of this is not in the source of this row (each outcome on its own, worded as a result and not a system): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -1254,7 +1254,7 @@
      "item": "Where each outcome stands now and where it should get to",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.target.value holds the line to reach, and the readings of the same metric hold where it stands. Part of this is not in the source of this row (where each stands now): our own addition.",
+     "note": "metric.target.value holds the line to reach, and the readings of the same metric hold where it stands. Part of this is not in the source of this row (the present standing and the target of each single outcome): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -1262,7 +1262,7 @@
      "item": "The tests of need, effect and economy the outcomes are ranked on",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its criteria, here how much the business needs the outcome, how well it would work and what it takes to get, because goal and metric say where to go and never which first. Part of this is not in the source of this row (the test of need, and ranking on the tests): from APQC's definition of the activity.",
+     "note": "No record type in the model holds it; drafted ranking would, in its criteria, here how much the business needs the outcome, how well it would work and what it takes to get, because goal and metric say where to go and never which first. Part of this is not in the source of this row (need as a test of rank): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -1270,7 +1270,7 @@
      "item": "How each outcome scored and the order that gives",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds it; drafted ranking would, in its items[].scores, from which the order is worked out when read, because requirement.weight ranks requirements and goal has no rank at all. Part of this is not in the source of this row (the order the scores give): from APQC's definition of the activity.",
+     "note": "No record type in the model holds it; drafted ranking would, in its items[].scores, from which the order is worked out when read, because requirement.weight ranks requirements and goal has no rank at all. Part of this is not in the source of this row (the score of each outcome): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1278,7 +1278,7 @@
      "item": "Why the order came out this way",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.provenance.reasons[].claim freezes the reasons a person approved the order on. Part of this is not in the source of this row (the reason for the order): our own addition.",
+     "note": "decision-record.provenance.reasons[].claim freezes the reasons a person approved the order on. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -1286,7 +1286,7 @@
      "item": "Which outcomes are pursued now and which wait",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.status separates active from proposed and dropped, and goal.cycle.quarter says when a chosen one is due for work. Not in the source of this row: our own addition.",
+     "note": "goal.status separates active from proposed and dropped, and goal.cycle.quarter says when a chosen one is due for work.",
      "fields": [],
      "holder": "goal"
     },
@@ -1294,7 +1294,7 @@
      "item": "Whether the people have the hours to pursue the ones chosen",
      "state": "absent",
      "fix": "other-record",
-     "note": "people.people[].hours_per_week gives each person's hours, which for a solo founder is the limit that decides how many outcomes can be active. Not in the source of this row: our own addition.",
+     "note": "people.people[].hours_per_week gives each person's hours, which for a solo founder is the limit that decides how many outcomes can be active. Part of this is not in the source of this row (the hours people have free for the chosen outcomes): our own addition.",
      "fields": [],
      "holder": "people"
     }
@@ -1360,7 +1360,7 @@
      "item": "The benefits, each with the measure that would show it",
      "state": "held",
      "fix": null,
-     "note": "project.benefits[].metric and project.benefits[].target tie each benefit to a number somebody can read later. Part of this is not in the source of this row (the measure that would show each benefit): our own addition.",
+     "note": "project.benefits[].metric and project.benefits[].target tie each benefit to a number somebody can read later. Part of this is not in the source of this row (a measure for the benefits that are not money): our own addition.",
      "fields": [
       "project.benefits[].target"
      ]
@@ -1400,7 +1400,7 @@
      "item": "The questions the case cannot be approved without answering, and which decision they are for",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.question holds what is asked and research-synthesis.informs[] the decision it is written for. Part of this is not in the source of this row (the questions that must be answered first): our own addition.",
+     "note": "research-synthesis.question holds what is asked and research-synthesis.informs[] the decision it is written for. Part of this is not in the source of this row (the conditions written as a list of questions to be answered): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -1424,7 +1424,7 @@
      "item": "Whether a small trial showed the solution works with the systems already in place",
      "state": "held",
      "fix": null,
-     "note": "system-test.kind, system-test.configuration_items and system-test.result hold it: Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / The systems and devices that are tried or that it has to work with, and the environment it is tried in / The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen. Part of this is not in the source of this row (whether it worked with the systems already in place): our own addition.",
+     "note": "system-test.kind, system-test.configuration_items and system-test.result hold it: Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again / The systems and devices that are tried or that it has to work with, and the environment it is tried in / The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen. Part of this is not in the source of this row (the result of a trial run beside the systems already in place): our own addition.",
      "fields": [
       "system-test.kind",
       "system-test.configuration_items",
@@ -1503,7 +1503,7 @@
      "item": "What each piece of work must wait for",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds it; drafted project-dependency would, in its needer.initiative and giver.initiative with needed_by, without which the roadmap shows dates but not why one date moves another; strategic-initiative names no other work it waits for. Not in the source of this row: our own addition.",
+     "note": "No record type in the model holds it; drafted project-dependency would, in its needer.initiative and giver.initiative with needed_by, without which the roadmap shows dates but not why one date moves another; strategic-initiative names no other work it waits for. Part of this is not in the source of this row (what each piece waits for from the other pieces): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -1566,7 +1566,7 @@
      "item": "The goal that makes each requirement worth paying for",
      "state": "held",
      "fix": null,
-     "note": "requirement.derives_from[] lists the goal or measure ids the requirement comes from, so a need with no goal behind it shows at once. Part of this is not in the source of this row (A goal tied to each requirement): our own addition.",
+     "note": "requirement.derives_from[] lists the goal or measure ids the requirement comes from, so a need with no goal behind it shows at once. Part of this is not in the source of this row (the goal behind each requirement that is not a constraint): our own addition.",
      "fields": [
       "requirement.derives_from[]"
      ]
@@ -1575,7 +1575,7 @@
      "item": "What the business loses when the service is poor or down",
      "state": "absent",
      "fix": "other-record",
-     "note": "service.outage_impact holds what the business loses as an outage goes on; description says only what the service does for its users. Not in the source of this row: our own addition.",
+     "note": "service.outage_impact holds what the business loses as an outage goes on; description says only what the service does for its users. Part of this is not in the source of this row (the loss for each service, worked out for this business): our own addition.",
      "fields": [],
      "holder": "service"
     },
@@ -1639,7 +1639,7 @@
      "item": "The hires, launches and customer growth the figures take for granted",
      "state": "held",
      "fix": null,
-     "note": "forecast.assumptions[] holds what has to be true for the figures to hold, one plain sentence each. Part of this is not in the source of this row (the hires, launches and customer growth themselves): our own addition.",
+     "note": "forecast.assumptions[] holds what has to be true for the figures to hold, one plain sentence each. Part of this is not in the source of this row (product launches and customer growth, named as assumptions): our own addition.",
      "fields": [
       "forecast.assumptions[]"
      ]
@@ -1704,7 +1704,7 @@
      "item": "What a person gets with the service and what is not part of it",
      "state": "held",
      "fix": null,
-     "note": "service.excludes holds what the service does not cover, one each; description can say what is given but nothing states the edge of it. Not in the source of this row: our own addition.",
+     "note": "service.excludes holds what the service does not cover, one each; description can say what is given but nothing states the edge of it. Part of this is not in the source of this row (what is not part of the service): our own addition.",
      "fields": [
       "service.excludes",
       "service.description"
@@ -1821,7 +1821,7 @@
      "item": "What the service reached before the target was set",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from metric-reading.value for the periods before the target began, so a stretch can be told from a promise already kept",
+     "note": "computed from metric-reading.value for the periods before the target began, so a stretch can be told from a promise already kept. Part of this is not in the source of this row (the figure reached; the source says only where it came from): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -1998,7 +1998,7 @@
      "item": "What is done for the people let down by a miss",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-level.remedy holds what the customer gets when a target is missed, which inside the business is an explanation or a fix rather than money. Not in the source of this row: our own addition.",
+     "note": "service-level.remedy holds what the customer gets when a target is missed, which inside the business is an explanation or a fix rather than money. Part of this is not in the source of this row (a credit or other making good for the people let down): our own addition.",
      "fields": [],
      "holder": "service-level"
     }
@@ -2249,7 +2249,7 @@
      "item": "The work the group does on an ordinary day, in order",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].do holds the working procedure in order, one entry per step. Part of this is not in the source of this row (the ordinary day as a whole, in order): our own addition.",
+     "note": "process.steps[].do holds the working procedure in order, one entry per step. Part of this is not in the source of this row (the order in which the tasks of the day come): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -2257,7 +2257,7 @@
      "item": "Which service or system each step of that work uses",
      "state": "absent",
      "fix": "add-field",
-     "note": "process gains steps[].uses, the service or configuration item ids a step needs; steps[] name the role that acts and never the tool. Part of this is not in the source of this row (the system used at each step): our own addition.",
+     "note": "process gains steps[].uses, the service or configuration item ids a step needs; steps[] name the role that acts and never the tool. Part of this is not in the source of this row (the system used at each step of work outside this one product): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -2265,7 +2265,7 @@
      "item": "Where people work around a system or copy by hand between two",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted role-activity-diagram would, in its activities when it shows the work as done, and in its troubles; process.steps records only what should happen. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds it; drafted role-activity-diagram would, in its activities when it shows the work as done, and in its troubles; process.steps records only what should happen. Part of this is not in the source of this row (a field that asks for workarounds or copying between two systems): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2396,7 +2396,7 @@
      "item": "Whether it is about what a system does, how well it runs, its equipment, its software or its data",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-customer-need would, in its kind, which sorts what a system does, how well and with what means; requirement.framework names a way of thinking and requirement.constrains the functions it binds. Part of this is not in the source of this row (equipment and software as kinds of requirement): from APQC's definition of the activity.",
+     "note": "no record type in the model holds it; drafted it-customer-need would, in its kind, which sorts what a system does, how well and with what means; requirement.framework names a way of thinking and requirement.constrains the functions it binds. Part of this is not in the source of this row (a field that marks a requirement as equipment or software): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -2444,7 +2444,7 @@
      "item": "What was changed after it was agreed, and by whom",
      "state": "absent",
      "fix": "drop",
-     "note": "the version history already keeps every earlier wording with who changed it and when, so a list of changes on the requirement would store it twice. Part of this is not in the source of this row (by whom each change was made): our own addition.",
+     "note": "the version history already keeps every earlier wording with who changed it and when, so a list of changes on the requirement would store it twice. Part of this is not in the source of this row (who made the change to each single requirement): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -2525,7 +2525,7 @@
    "document": "SLA breach triage log with rectification plans",
    "alternative": "Corrective action report written for each serious breach",
    "basis": "sourced",
-   "source": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/957b21e8-05a2-48d7-977f-8d6635c22351",
+   "source": "https://www.enlighta.com/blog/vendor-sla-management/",
    "writes": [
     "decision-record"
    ],
@@ -2534,7 +2534,7 @@
      "item": "Each missed target and by how much it was missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.criterion holds the line that should have been met and condition what was found, and a service review is one of the sources it allows for",
+     "note": "audit-finding.criterion holds the line that should have been met and condition what was found, and a service review is one of the sources it allows for.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -2542,7 +2542,7 @@
      "item": "Who was hurt by the miss and how badly",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.effect holds what it costs or risks; grade follows audit wording and does not measure harm to users. Part of this is not in the source of this row (who was hurt by each missed target): our own addition.",
+     "note": "audit-finding.effect holds what it costs or risks; grade follows audit wording and does not measure harm to users.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -2550,7 +2550,7 @@
      "item": "Whether the same target was missed before",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from metric-reading.value of the earlier periods set against the same target, so a repeat shows without anybody marking it",
+     "note": "computed from metric-reading.value of the earlier periods set against the same target, so a repeat shows without anybody marking it.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -2558,7 +2558,7 @@
      "item": "The order the breaches will be worked in",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items scored on harm and repetition; audit-finding.due gives a date but two breaches can share one. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "no record type in the model holds it; drafted ranking would, in its items scored on harm and repetition; audit-finding.due gives a date but two breaches can share one. Part of this is not in the source of this row (the order in which the breaches will be worked): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -2566,7 +2566,7 @@
      "item": "The incidents and faults behind each miss",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from incident.services[] and incident.reported_at within the period of the miss, so the failures behind it are found and not copied",
+     "note": "computed from incident.services[] and incident.reported_at within the period of the miss, so the failures behind it are found and not copied. Part of this is not in the source of this row (the particular incidents behind each miss): our own addition.",
      "fields": [],
      "holder": "incident"
     },
@@ -2574,7 +2574,7 @@
      "item": "The choice for each breach: fix the cause, live with it or change the promise",
      "state": "held",
      "fix": null,
-     "note": "decision-record.answer holds what a person chose from options[], which is the breach decision this activity was designed to write. Not in the source of this row: our own addition.",
+     "note": "decision-record.answer holds what a person chose from options[], which is the breach decision this activity was designed to write. Part of this is not in the source of this row (a choice recorded for each breach, with living with it as an option): our own addition.",
      "fields": [
       "decision-record.answer"
      ]
@@ -2583,7 +2583,7 @@
      "item": "The steps that put it right, each with one name and a date",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[].due sits beside the step and its one owner, with containment[] for what is stopped at once. Part of this is not in the source of this row (one name and a date for each step): our own addition.",
+     "note": "corrective-action.steps[].due sits beside the step and its one owner, with containment[] for what is stopped at once.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -2591,7 +2591,7 @@
      "item": "The day someone checked that the fix held",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.verified_on is defined as when somebody checked that the action worked, by someone other than the person who did it. Not in the source of this row: our own addition.",
+     "note": "corrective-action.verified_on is defined as when somebody checked that the action worked, by someone other than the person who did it. Part of this is not in the source of this row (the day the check was made): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -2705,7 +2705,7 @@
      "item": "The services added, changed or withdrawn since the last report",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.services[] with its outcome lists what was changed in the period; service.status shows only where a service stands today",
+     "note": "change-request.services[] with its outcome lists what was changed in the period; service.status shows only where a service stands today. Part of this is not in the source of this row (services added or withdrawn; the source lists changes to one system): our own addition.",
      "fields": [],
      "holder": "change-request"
     },
@@ -2713,7 +2713,7 @@
      "item": "The long failures, why they happened and what stops them happening again",
      "state": "absent",
      "fix": "other-record",
-     "note": "incident.cause and incident.resolution hold both, with the postmortem id where one was written. Part of this is not in the source of this row (why they happened and what stops them happening again): our own addition.",
+     "note": "incident.cause and incident.resolution hold both, with the postmortem id where one was written. Part of this is not in the source of this row (the cause and lasting cure of an outage, as against a software fault): our own addition.",
      "fields": [],
      "holder": "incident"
     },
@@ -3085,7 +3085,7 @@
      "item": "Which rule gives way when speed or cost pulls against another",
      "state": "held",
      "fix": null,
-     "note": "The precedence number puts the rules in order for exactly the times when two of them pull apart. Not in the source of this row: our own addition.",
+     "note": "The precedence number puts the rules in order for exactly the times when two of them pull apart. Part of this is not in the source of this row (which rule gives way when speed or cost pulls against another, for most rules): our own addition.",
      "fields": [
       "architecture-principle.precedence"
      ]
@@ -3272,7 +3272,7 @@
      "item": "The full amount approved for IT over the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "budget.lines[].amount added up over the software, hosting and other IT categories gives the approved total",
+     "note": "budget.lines[].amount added up over the software, hosting and other IT categories gives the approved total. Part of this is not in the source of this row (the whole amount approved; the source has a share for each project): our own addition.",
      "fields": [],
      "holder": "budget"
     },
@@ -3478,7 +3478,7 @@
      "item": "The latest day a project can start before a support date or a legal date is missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from obligation.due_date, or from the day support ends on the system being replaced, less the days the project is planned to take. Not in the source of this row: our own addition.",
+     "note": "computed from obligation.due_date, or from the day support ends on the system being replaced, less the days the project is planned to take. Part of this is not in the source of this row (the latest day each project can start): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -3486,7 +3486,7 @@
      "item": "What is still missing before each project could begin, such as an owner, access or a signed contract",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted project-plan would, in its start.ready_when, what must be ready first; a project at proposed looks the same whether it could start tomorrow or not. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds it; drafted project-plan would, in its start.ready_when, what must be ready first; a project at proposed looks the same whether it could start tomorrow or not. Part of this is not in the source of this row (what each single project still lacks before it can begin): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3564,7 +3564,7 @@
      "item": "Know-how nobody has, and whether it will be learned, hired, contracted or done without",
      "state": "absent",
      "fix": "other-record",
-     "note": "skill.gap.action offers exactly those four answers, and the field beside it names the goal that the missing skill blocks. Part of this is not in the source of this row (a list of the gaps, and learning, hiring or doing without as choices): our own addition.",
+     "note": "skill.gap.action offers exactly those four answers, and the field beside it names the goal that the missing skill blocks. Part of this is not in the source of this row (a list of the gaps, and hiring or doing without as choices): our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -3719,7 +3719,7 @@
      "item": "The order in which principles win when a design cannot satisfy them all",
      "state": "held",
      "fix": null,
-     "note": "A lower precedence number wins, so a clash inside a design has an answer before anybody has to argue about it. Part of this is not in the source of this row (a set order among the principles): our own addition.",
+     "note": "A lower precedence number wins, so a clash inside a design has an answer before anybody has to argue about it. Part of this is not in the source of this row (an order among the principles beyond data security coming before data sharing): our own addition.",
      "fields": [
       "architecture-principle.precedence"
      ]
@@ -3835,7 +3835,7 @@
      "item": "The claim being tried, naming the service it should improve and what would show the claim is wrong",
      "state": "absent",
      "fix": "other-record",
-     "note": "pre-registration.thesis.statement holds the claim and the field beside it says what would prove it false, which stops a trial from being a sales demonstration. Part of this is not in the source of this row (what would show the claim is wrong): our own addition.",
+     "note": "pre-registration.thesis.statement holds the claim and the field beside it says what would prove it false, which stops a trial from being a sales demonstration. Part of this is not in the source of this row (a result that would count as disproof, stated apart from the success criteria): our own addition.",
      "fields": [],
      "holder": "pre-registration"
     },
@@ -3851,7 +3851,7 @@
      "item": "The mark each measure had to reach, fixed beforehand, and what it did reach",
      "state": "absent",
      "fix": "other-record",
-     "note": "pre-registration.results[].observed is judged against the threshold registered before the trial, so the mark cannot be moved to fit the result",
+     "note": "pre-registration.results[].observed is judged against the threshold registered before the trial, so the mark cannot be moved to fit the result. Part of this is not in the source of this row (the value reached; the source says met or not met): our own addition.",
      "fields": [],
      "holder": "pre-registration"
     },
@@ -3867,7 +3867,7 @@
      "item": "What the trial was too small or too short to show",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.limitations is for what the research cannot say and why, such as load, cost at full size or behaviour over months. Part of this is not in the source of this row (what the trial left unshown): our own addition.",
+     "note": "research-synthesis.limitations is for what the research cannot say and why, such as load, cost at full size or behaviour over months. Part of this is not in the source of this row (which points stayed unproven because the trial was too small or too short): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -3932,7 +3932,7 @@
      "item": "What should change in the project's scope or design before it starts",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds advice given before a choice is made; drafted project-advice would, in its change, what should change in what the project is or covers; decision-record starts where the advice ends",
+     "note": "no record type in the model holds advice given before a choice is made; drafted project-advice would, in its change, what should change in what the project is or covers; decision-record starts where the advice ends. Part of this is not in the source of this row (that the change is to the project's scope or design): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4394,7 +4394,7 @@
      "item": "Who takes over when the first person cannot solve it, and after how long",
      "state": "absent",
      "fix": "add-field",
-     "note": "process gains escalation[], the roles in the order a stuck matter passes to them with the wait before each.",
+     "note": "process gains escalation[], the roles in the order a stuck matter passes to them with the wait before each. Part of this is not in the source of this row (after how long): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -4924,7 +4924,7 @@
      "item": "How many hours a week each person has for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "people.people[].hours_per_week is the time a person gives the business, and a zero there is an answer; an agent has no such limit, only a cost. Not in the source of this row: our own addition.",
+     "note": "people.people[].hours_per_week is the time a person gives the business, and a zero there is an answer; an agent has no such limit, only a cost. Part of this is not in the source of this row (the hours per week each person has): our own addition.",
      "fields": [],
      "holder": "people"
     },
@@ -4964,7 +4964,7 @@
      "item": "Why hands or money were moved from one piece of work to another",
      "state": "held",
      "fix": null,
-     "note": "decision-record.reasons[].claim keeps the grounds for a shift, which the new figures in the budget or the plan cannot show. Not in the source of this row: our own addition.",
+     "note": "decision-record.reasons[].claim keeps the grounds for a shift, which the new figures in the budget or the plan cannot show. Part of this is not in the source of this row (moves of hands or money from one piece of work to another): our own addition.",
      "fields": [
       "decision-record.reasons[].claim"
      ]
@@ -5069,7 +5069,7 @@
      "item": "Whether each project is on course, at risk or off course, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted performance-assessment would, in its judgement, gap and causes, with the project as its subject; project.status tells only its place in the lifecycle. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds it; drafted performance-assessment would, in its judgement, gap and causes, with the project as its subject; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5397,7 +5397,7 @@
      "item": "What the people who use the systems say about them",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds what staff think, since survey and survey-response are for customers; drafted employee-survey-response would, in its answers, scores and their own words alike.",
+     "note": "no record type in the model holds what staff think, since survey and survey-response are for customers; drafted employee-survey-response would, in its answers, scores and their own words alike. Part of this is not in the source of this row (the systems; the source asks what people say about the IT department): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5608,7 +5608,7 @@
      "item": "Who is building and using it, and what they did lately",
      "state": "absent",
      "fix": "other-record",
-     "note": "signal.subject can name the technology and each dated signal tells one thing that happened with it. Part of this is not in the source of this row (what they did lately): our own addition.",
+     "note": "signal.subject can name the technology and each dated signal tells one thing that happened with it. Part of this is not in the source of this row (a recent move by every named player, as only one example is given): our own addition.",
      "fields": [],
      "holder": "signal"
     },
@@ -5684,7 +5684,7 @@
      "item": "How far the business means to go with it: use, try, watch or avoid, and since when",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model gives a technology a standing that moves, since configuration-item.status covers items being run and bet.status one claim; drafted technology-assessment would, in its verdict, whose given_on is the day it took force. Part of this is not in the source of this row (since when): our own addition.",
+     "note": "no record type in the model gives a technology a standing that moves, since configuration-item.status covers items being run and bet.status one claim; drafted technology-assessment would, in its verdict, whose given_on is the day it took force. Part of this is not in the source of this row (a date on the entry itself saying since when its rating holds): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5692,7 +5692,7 @@
      "item": "What it would make cheaper, faster or possible for the business",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted technology-assessment would, in its enables and gains, each gain marked as shown or only promised; bet.claim is for a claim the business stakes something on. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "no record type in the model holds it; drafted technology-assessment would, in its enables and gains, each gain marked as shown or only promised; bet.claim is for a claim the business stakes something on. Part of this is not in the source of this row (what it would make cheaper, faster or possible, named as such): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -5906,7 +5906,7 @@
      "item": "What was tried and the result that makes it worth taking up",
      "state": "absent",
      "fix": "other-record",
-     "note": "pre-registration.results[].observed beside the line set before the trial shows proof and not promise, and the verdict sums it up. Part of this is not in the source of this row (what was tried by the business itself): our own addition.",
+     "note": "pre-registration.results[].observed beside the line set before the trial shows proof and not promise, and the verdict sums it up. Part of this is not in the source of this row (a trial of the new technology by the business and its result): our own addition.",
      "fields": [],
      "holder": "pre-registration"
     },
@@ -6028,7 +6028,7 @@
      "item": "The order in which they are funded",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds an order of funding; drafted ranking would, in its items, and its means shows how far down the list a year's money reaches; portfolio on project is a group and no more. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds an order of funding; drafted ranking would, in its items, and its means shows how far down the list a year's money reaches; portfolio on project is a group and no more. Part of this is not in the source of this row (a ranking of the projects that ask for money in the same year): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6164,7 +6164,7 @@
      "item": "The most all the units together may put at risk",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.limits[].amount.value can carry the most the whole register may hold. The sum of the units is worked out against it and not stored. Not in the source of this row: our own addition.",
+     "note": "policy.limits[].amount.value can carry the most the whole register may hold. The sum of the units is worked out against it and not stored. Part of this is not in the source of this row (the overall limit as an amount; the overall level is given in words only): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -6300,7 +6300,7 @@
      "item": "That the owner knows and has agreed to carry the risk",
      "state": "absent",
      "fix": "drop",
-     "note": "The version history already keeps who put a name in risk.owner, who confirmed it and on which day, so a second date on the risk would only repeat it. Part of this is not in the source of this row (the owner's own agreement to carry the risk): our own addition.",
+     "note": "The version history already keeps who put a name in risk.owner, who confirmed it and on which day, so a second date on the risk would only repeat it. Part of this is not in the source of this row (the owner's agreement to carry one particular risk): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6336,7 +6336,7 @@
      "item": "What each role does when a risk is spotted, sized, treated and checked",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].by names the role for every step of the risk routine, and process.steps[].control_point marks where one role checks another.",
+     "note": "process.steps[].by names the role for every step of the risk routine, and process.steps[].control_point marks where one role checks another. Part of this is not in the source of this row (who spots a risk and who sizes it): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -6391,7 +6391,7 @@
      "item": "The law, contract or promise that makes the objective necessary",
      "state": "held",
      "fix": null,
-     "note": "goal.why holds the reason in words, where the duty can be named. There is no typed link from a goal to an obligation. Part of this is not in the source of this row (contract or promise, and naming the source against each objective): our own addition.",
+     "note": "goal.why holds the reason in words, where the duty can be named. There is no typed link from a goal to an obligation. Part of this is not in the source of this row (naming the source against each single objective): our own addition.",
      "fields": [
       "goal.why"
      ]
@@ -6687,7 +6687,7 @@
      "item": "What is passed to a supplier and on what terms",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text holds the clause that moves the loss. Paying a supplier moves some of the cost and never the duty to customers. Part of this is not in the source of this row (the terms on which it is passed): our own addition.",
+     "note": "contract.terms[].text holds the clause that moves the loss. Paying a supplier moves some of the cost and never the duty to customers. Part of this is not in the source of this row (the terms agreed with a supplier; only an insurance cover's terms are shown): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -6779,7 +6779,7 @@
      "item": "Systems let off the standard, and until when",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy-exception.scope says what is let off and policy-exception.expires when the standard binds it again. Not in the source of this row: our own addition.",
+     "note": "policy-exception.scope says what is let off and policy-exception.expires when the standard binds it again. Part of this is not in the source of this row (until when a system is let off): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     }
@@ -6815,7 +6815,7 @@
      "item": "Physical, security, data, network and cyber risks each looked at in turn",
      "state": "absent",
      "fix": "other-record",
-     "note": "configuration-item.kind tells a device, a network, a data store and an account apart, and risk.related[] leads to it, so the risks sort by the thing they sit in and need no finer category. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "configuration-item.kind tells a device, a network, a data store and an account apart, and risk.related[] leads to it, so the risks sort by the thing they sit in and need no finer category. Part of this is not in the source of this row (physical, data and network risks named as separate kinds): from APQC's definition of the activity.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -7083,7 +7083,7 @@
      "item": "The loss in money, from the mild case to the bad one",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.impact.low and risk.impact.high hold the range in one currency, which is the figure the activity asks for. Part of this is not in the source of this row (money amounts, and the span from mild to bad): our own addition.",
+     "note": "risk.impact.low and risk.impact.high hold the range in one currency, which is the figure the activity asks for. Part of this is not in the source of this row (the loss as an amount of money): our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -7123,7 +7123,7 @@
      "item": "Whether each is in place, planned or left out, and why it was left out",
      "state": "partly",
      "fix": "add-field",
-     "note": "Active and proposed on control.status cover in place and planned. For the reason one was left out there is no record type; drafted framework-profile would hold it, in its left_out, because a missing control looks the same as a forgotten one. Part of this is not in the source of this row (why a requirement was left out): our own addition.",
+     "note": "Active and proposed on control.status cover in place and planned. For the reason one was left out there is no record type; drafted framework-profile would hold it, in its left_out, because a missing control looks the same as a forgotten one. Part of this is not in the source of this row (why each single control marked not applicable was left out): our own addition.",
      "fields": [
       "control.status"
      ],
@@ -7257,7 +7257,7 @@
      "item": "What must be done instead when somebody is let off a rule",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy-exception.compensating_controls[] names the safeguards that stand in while the rule is not kept. Part of this is not in the source of this row (a substitute measure for exceptions to the other rules): our own addition.",
+     "note": "policy-exception.compensating_controls[] names the safeguards that stand in while the rule is not kept. Part of this is not in the source of this row (a substitute measure for exceptions in general; only two rules name one): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     }
@@ -7279,7 +7279,7 @@
      "item": "What each group has to be able to do, from everybody to whoever runs the systems",
      "state": "held",
      "fix": null,
-     "note": "training-plan.needs[].competency holds the ability and training-plan.needs[].people[] who lacks it. Part of this is not in the source of this row (what each group must be able to do): our own addition.",
+     "note": "training-plan.needs[].competency holds the ability and training-plan.needs[].people[] who lacks it. Part of this is not in the source of this row (what the people who run the systems must be able to do): our own addition.",
      "fields": [
       "training-plan.needs[].competency",
       "training-plan.needs[].people[]"
@@ -7398,7 +7398,7 @@
      "item": "The reading that must be told to someone the same day",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.bands.breach marks the point where waiting for the next report is too late. Part of this is not in the source of this row (the reading that triggers it, and the same-day limit): our own addition.",
+     "note": "metric.bands.breach marks the point where waiting for the next report is too late. Part of this is not in the source of this row (a set reading that triggers it, and a same-day limit): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -7426,7 +7426,7 @@
      "item": "Which events call for a message, and by which channel for each level of urgency",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules[].text holds one rule for each kind of event under the topic it, such as a security warning going by phone and not by mail. Part of this is not in the source of this row (the channel for each level of urgency): our own addition.",
+     "note": "policy.rules[].text holds one rule for each kind of event under the topic it, such as a security warning going by phone and not by mail. Part of this is not in the source of this row (a different channel for each level of urgency; urgent and ordinary notices share the same): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -7494,7 +7494,7 @@
      "item": "What was looked at, what was left out and on which days",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model or among the drafted ones keeps one dated round of looking for risks: an audit judges the business against stated criteria, and a risk is a standing entry. new type it-threat-assessment, one round with its scope, its days, its method and how sure the assessors are.",
+     "note": "no record type in the model or among the drafted ones keeps one dated round of looking for risks: an audit judges the business against stated criteria, and a risk is a standing entry. new type it-threat-assessment, one round with its scope, its days, its method and how sure the assessors are. Part of this is not in the source of this row (what was left out): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -7734,7 +7734,7 @@
      "item": "The systems, accounts and suppliers each activity needs to come back, with every single way in marked",
      "state": "absent",
      "fix": "other-record",
-     "note": "continuity-plan.dependencies[].single_point marks the need that has only one way in, beside its kind and connection. Part of this is not in the source of this row (accounts, and marking what has only one way in): our own addition.",
+     "note": "continuity-plan.dependencies[].single_point marks the need that has only one way in, beside its kind and connection. Part of this is not in the source of this row (the accounts needed to come back): our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -7778,7 +7778,7 @@
      "item": "Services the business relies on that no continuity plan covers",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan gains services, the service ids it covers; its activity field is plain words, so today nobody can count the services left out.",
+     "note": "continuity-plan gains services, the service ids it covers; its activity field is plain words, so today nobody can count the services left out. Part of this is not in the source of this row (the services one by one; the source asks about the organization as a whole): our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -8038,7 +8038,7 @@
      "item": "Where personal data goes when it leaves the business's own systems, and for what purpose",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.personal_data holds which facts about people cross to the outside system and why; access.reads[].what lists data without saying it is about people. Not in the source of this row: our own addition.",
+     "note": "connection.personal_data holds which facts about people cross to the outside system and why; access.reads[].what lists data without saying it is about people. Part of this is not in the source of this row (the outside places personal data goes to): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -8180,7 +8180,7 @@
      "item": "How each holder proves who they are, such as a passkey, a smart card or only a password",
      "state": "absent",
      "fix": "other-record",
-     "note": "user-account holds it, in its proofs[].kind, and another activity writes that record. Part of this is not in the source of this row (the kind of proof each holder uses, such as passkey or smart card): our own addition.",
+     "note": "user-account holds it, in its proofs[].kind, and another activity writes that record. Part of this is not in the source of this row (the kind of proof each holder uses; username and password named for shared accounts only): our own addition.",
      "fields": [],
      "holder": "user-account"
     },
@@ -8241,7 +8241,7 @@
      "item": "Which applications and versions were looked at, and what was left out",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit.scope says what is in and what is out, and an internal look at an application is an audit of kind internal. Part of this is not in the source of this row (the versions looked at): our own addition.",
+     "note": "audit.scope says what is in and what is out, and an internal look at an application is an audit of kind internal. Part of this is not in the source of this row (the version of each application looked at; only the commit of a finding is asked): our own addition.",
      "fields": [],
      "holder": "audit"
     },
@@ -8567,7 +8567,7 @@
      "item": "How each control was tried, and how many cases were looked at out of how many",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test.sample stands beside control-test.population, and method says how it was tried. Part of this is not in the source of this row (how many cases were looked at out of how many): our own addition.",
+     "note": "control-test.sample stands beside control-test.population, and method says how it was tried. Part of this is not in the source of this row (how many cases were looked at out of how many, control by control): our own addition.",
      "fields": [],
      "holder": "control-test"
     },
@@ -8627,7 +8627,7 @@
      "item": "Which controls passed, failed or are overdue for a test",
      "state": "absent",
      "fix": "other-record",
-     "note": "control.tested_every sets when a test is due, which is read against the date and result of the newest control-test. Not in the source of this row: our own addition.",
+     "note": "control.tested_every sets when a test is due, which is read against the date and result of the newest control-test. Part of this is not in the source of this row (controls that failed a test or are overdue for one): our own addition.",
      "fields": [],
      "holder": "control"
     },
@@ -8727,7 +8727,7 @@
      "item": "What must be done to put it right, and what closes each step",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[].evidence says what closes a step, beside its owner and its date. Part of this is not in the source of this row (what closes each step): our own addition.",
+     "note": "corrective-action.steps[].evidence says what closes a step, beside its owner and its date. Part of this is not in the source of this row (what closes each separate step; the sign-off covers the whole record): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -8999,7 +8999,7 @@
    "document": "IT change control procedure",
    "alternative": "Change control compliance check, each release traced to its approved request",
    "basis": "sourced",
-   "source": "https://www.maine.gov/oit/sites/maine.gov.oit/files/inline-files/change-management-policy.pdf",
+   "source": "https://www.clemson.edu/ccit/cybersecurity/policy/change-mgt-policy.html",
    "writes": [],
    "contents": [
     {
@@ -9014,7 +9014,7 @@
      "item": "Who may say yes to each sort of change, agents included",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-rights.classes[].level says whether a role decides alone or only recommends for each class of change. Part of this is not in the source of this row (whether agents may approve): our own addition.",
+     "note": "decision-rights.classes[].level says whether a role decides alone or only recommends for each class of change. Part of this is not in the source of this row (whether software agents may approve a change): our own addition.",
      "fields": [],
      "holder": "decision-rights"
     },
@@ -9022,7 +9022,7 @@
      "item": "What each request must spell out: the danger, the hour and the way back",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.rollback holds the way back, with risk_level and window beside it.",
+     "note": "change-request.rollback holds the way back, with risk_level and window beside it. Part of this is not in the source of this row (a way back in requests of low and medium risk): our own addition.",
      "fields": [],
      "holder": "change-request"
     },
@@ -9030,7 +9030,7 @@
      "item": "Proof that the change was tried before it went live",
      "state": "absent",
      "fix": "other-record",
-     "note": "system-test holds it, in its kind, change, ends, result, and another activity writes that record.",
+     "note": "system-test holds it, in its kind, change, ends, result, and another activity writes that record. Part of this is not in the source of this row (proof of the test before the change goes live): our own addition.",
      "fields": [],
      "holder": "system-test"
     },
@@ -9046,7 +9046,7 @@
      "item": "Live changes nobody had approved",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.condition states what was found, here a release whose changes name no approved request. Part of this is not in the source of this row (how those already live are found and listed): our own addition.",
+     "note": "audit-finding.condition states what was found, here a release whose changes name no approved request.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -9054,7 +9054,7 @@
      "item": "The regular count of changes checked and rules broken",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test.exceptions counts the failures among the sample taken from the period's population of changes. Part of this is not in the source of this row (the count of changes checked and rules broken): our own addition.",
+     "note": "control-test.exceptions counts the failures among the sample taken from the period's population of changes.",
      "fields": [],
      "holder": "control-test"
     }
@@ -9082,7 +9082,7 @@
      "item": "Who took part, from the business and from the provider",
      "state": "absent",
      "fix": "add-field",
-     "note": "exercise gains participants, the person, role or party ids that were there; the plan's steps name who should act and not who came. Part of this is not in the source of this row (who took part from the provider): our own addition.",
+     "note": "exercise gains participants, the person, role or party ids that were there; the plan's steps name who should act and not who came. Part of this is not in the source of this row (a separate place for the provider's own people): our own addition.",
      "fields": [],
      "holder": "exercise"
     },
@@ -9098,7 +9098,7 @@
      "item": "How long the business was stuck against how long it can bear",
      "state": "absent",
      "fix": "other-record",
-     "note": "exercise.met_rto says whether elapsed_minutes came in under the plan's own limit.",
+     "note": "exercise.met_rto says whether elapsed_minutes came in under the plan's own limit. Part of this is not in the source of this row (how long the business was really stuck; the source asks only whether the limit was met): our own addition.",
      "fields": [],
      "holder": "exercise"
     },
@@ -9398,7 +9398,7 @@
      "item": "Accounts nobody has used for weeks, and those locked with the reason",
      "state": "held",
      "fix": null,
-     "note": "user-account.last_used, user-account.locked.on and user-account.locked.why hold it: The last day anybody signed in with it, as the directory showed when its list was last read / The day it was locked. The whole entry is taken out when it is opened again / Why it was locked. Part of this is not in the source of this row (the reason an account is locked): our own addition.",
+     "note": "user-account.last_used, user-account.locked.on and user-account.locked.why hold it: The last day anybody signed in with it, as the directory showed when its list was last read / The day it was locked. The whole entry is taken out when it is opened again / Why it was locked. Part of this is not in the source of this row (a reason written against each locked account on the list): our own addition.",
      "fields": [
       "user-account.last_used",
       "user-account.locked.on",
@@ -9438,7 +9438,7 @@
    "document": "System access request and authorization form",
    "alternative": "Access grant and removal log",
    "basis": "sourced",
-   "source": "https://hcpf.colorado.gov/sites/hcpf/files/HCPF%203rd%20Party%20-%20System%20User%20Access%20Request%2008.07.2024.pdf",
+   "source": "https://www.c7f.navy.mil/Portals/8/CENTRIXS-K%20SAAR%202022%20-%20Blank_2.pdf",
    "writes": [
     "permission"
    ],
@@ -9481,7 +9481,7 @@
      "item": "The rights asked for, cut to the least that will do",
      "state": "partly",
      "fix": "add-field",
-     "note": "widening names the write globs and connections wanted and no level inside an outside system; permission gains widening.scopes, the scope asked for in each connection.",
+     "note": "widening names the write globs and connections wanted and no level inside an outside system; permission gains widening.scopes, the scope asked for in each connection. Part of this is not in the source of this row (a check that the rights are the least that will do): our own addition.",
      "fields": [
       "permission.widening.writes",
       "permission.widening.tooling"
@@ -9503,7 +9503,7 @@
      "item": "The day the access runs out",
      "state": "partly",
      "fix": "other-record",
-     "note": "service-request.access_ends holds the last day the access is good for. Not in the source of this row: our own addition.",
+     "note": "service-request.access_ends holds the last day the access is good for.",
      "fields": [
       "permission.grants[].expires"
      ],
@@ -9513,7 +9513,7 @@
      "item": "What was really switched on, and the day",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-request.fulfilment says what was actually done, and fulfilled_at gives the date. Not in the source of this row: our own addition.",
+     "note": "service-request.fulfilment says what was actually done, and fulfilled_at gives the date. Part of this is not in the source of this row (a record of the rights really switched on): our own addition.",
      "fields": [],
      "holder": "service-request"
     }
@@ -9645,7 +9645,7 @@
      "item": "How many accounts were looked at and how many were wrong",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test.sample and exceptions hold the two counts, when each account is taken as one run of the control that grants access. Not in the source of this row: our own addition.",
+     "note": "control-test.sample and exceptions hold the two counts, when each account is taken as one run of the control that grants access. Part of this is not in the source of this row (a total of accounts looked at and of accounts found wrong): our own addition.",
      "fields": [],
      "holder": "control-test"
     },
@@ -9694,7 +9694,7 @@
      "item": "Which systems were entered and whose data was seen or taken",
      "state": "held",
      "fix": null,
-     "note": "incident.data_reached holds the record types exposed and about how many people they concern. Part of this is not in the source of this row (whose data was seen or taken): our own addition.",
+     "note": "incident.data_reached holds the record types exposed and about how many people they concern. Part of this is not in the source of this row (the named people or customers whose data was seen or taken): our own addition.",
      "fields": [
       "incident.data_reached",
       "incident.configuration_items",
@@ -9784,7 +9784,7 @@
      "item": "Who attacked, and the agreement they worked under",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty names the testing firm, and its terms can bind the firm to secrecy and care. Part of this is not in the source of this row (the agreement they worked under): our own addition.",
+     "note": "contract.counterparty names the testing firm, and its terms can bind the firm to secrecy and care. Part of this is not in the source of this row (the contract or agreement, named by title and date): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -9864,7 +9864,7 @@
      "item": "The narrowest rights each joined system was meant to give",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.access.writes[].scope is the least scope the system offers for each write, to be held against what is really switched on. Part of this is not in the source of this row (the rights each system was meant to give, set down beforehand): see https://www.rit.edu/security/sites/rit.edu.security/files/documents/AccountManagement-checklist-2019.pdf.",
+     "note": "connection.access.writes[].scope is the least scope the system offers for each write, to be held against what is really switched on. Part of this is not in the source of this row (a list of the rights each joined system was meant to give): see https://www.rit.edu/security/sites/rit.edu.security/files/documents/AccountManagement-checklist-2019.pdf.",
      "fields": [],
      "holder": "connection"
     },
@@ -10100,7 +10100,7 @@
      "item": "Yes, no or yes within limits, with the reason",
      "state": "held",
      "fix": null,
-     "note": "decision-record.answer holds what was settled, and its provenance keeps the reasons and who approved. Part of this is not in the source of this row (refusal, limits and the reason): our own addition.",
+     "note": "decision-record.answer holds what was settled, and its provenance keeps the reasons and who approved. Part of this is not in the source of this row (a refusal, and the reason for the decision): our own addition.",
      "fields": [
       "decision-record.answer"
      ]
@@ -10185,7 +10185,7 @@
      "item": "Which needs touch people's details",
      "state": "held",
      "fix": null,
-     "note": "personal_data is true where an entity is about an identified person, which decides what may be kept. Part of this is not in the source of this row (people's details in particular): our own addition.",
+     "note": "personal_data is true where an entity is about an identified person, which decides what may be kept. Part of this is not in the source of this row (whether the sensitive data in a need is people's details or something else): our own addition.",
      "fields": [
       "venture-data-model.entities[].personal_data"
      ]
@@ -10276,7 +10276,7 @@
      "item": "The habits for naming things",
      "state": "held",
      "fix": null,
-     "note": "conventions says how things are named and identified across the whole model. Not in the source of this row: our own addition.",
+     "note": "conventions says how things are named and identified across the whole model. Part of this is not in the source of this row (naming habits for anything but attributes): our own addition.",
      "fields": [
       "venture-data-model.conventions"
      ]
@@ -10355,7 +10355,7 @@
      "item": "Whether to take data from it, and within what limits",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options[] sets this source beside the others looked at, and answer says which was taken. Part of this is not in the source of this row (the recorded decision and its limits): our own addition.",
+     "note": "decision-record.options[] sets this source beside the others looked at, and answer says which was taken. Part of this is not in the source of this row (the recorded decision to take the data or not): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -10461,7 +10461,7 @@
      "item": "The system each kind of record should end up in",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds where a kind of record is headed: knowledge-sources gives only where it lives now, and target-architecture has slots for the business and none for a record type; a change-request names the new home of each kind that should move. Part of this is not in the source of this row (the named target system for each kind of record): our own addition.",
+     "note": "no record type in the model holds where a kind of record is headed: knowledge-sources gives only where it lives now, and target-architecture has slots for the business and none for a record type; a change-request names the new home of each kind that should move. Part of this is not in the source of this row (a named target system for every kind of record, beyond public data): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -10648,7 +10648,7 @@
      "item": "Who does the regular loading, tidying and clearing of data",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].by gives the role for each step of the routine. Not in the source of this row: our own addition.",
+     "note": "process.steps[].by gives the role for each step of the routine. Part of this is not in the source of this row (who regularly loads and tidies data): our own addition.",
      "fields": [],
      "holder": "process"
     },
@@ -10656,7 +10656,7 @@
      "item": "Proof that the clearing ran when it should, even when nothing was due",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test.population counts how many times the clearing should have run, so a missed run shows. Not in the source of this row: our own addition.",
+     "note": "control-test.population counts how many times the clearing should have run, so a missed run shows. Part of this is not in the source of this row (proof that the clearing ran on time even when nothing was due): our own addition.",
      "fields": [],
      "holder": "control-test"
     }
@@ -10852,7 +10852,7 @@
      "item": "Use that went beyond the person's job",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.effect says what the overreach risks, beside the permission it is measured against in criterion. Part of this is not in the source of this row (actual use beyond the job; only the access rights are compared with the role): our own addition.",
+     "note": "audit-finding.effect says what the overreach risks, beside the permission it is measured against in criterion. Part of this is not in the source of this row (use that was permitted yet went beyond the person's job): our own addition.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -11039,7 +11039,7 @@
      "item": "Which file carries the standards and which tool reads it",
      "state": "held",
      "fix": null,
-     "note": "instruction-file.path says where the file sits in the business folder and kind says which convention it follows, which is what tells an agent it applies. Not in the source of this row: our own addition.",
+     "note": "instruction-file.path says where the file sits in the business folder and kind says which convention it follows, which is what tells an agent it applies. Part of this is not in the source of this row (the file that carries the standards): our own addition.",
      "fields": [
       "instruction-file.path",
       "instruction-file.kind"
@@ -11255,7 +11255,7 @@
      "item": "What the component is and what it does for the business",
      "state": "partly",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted technology-assessment would, in its summary and gains, because connection.system and connection.cluster only name the outside system and the job it fills, and service.description is about a service and not a part of one. Part of this is not in the source of this row (what it does for the business): our own addition.",
+     "note": "no record type in the model holds it; drafted technology-assessment would, in its summary and gains, because connection.system and connection.cluster only name the outside system and the job it fills, and service.description is about a service and not a part of one. Part of this is not in the source of this row (the gain the business gets from the component): our own addition.",
      "fields": [
       "connection.title",
       "connection.system",
@@ -11399,14 +11399,14 @@
    "document": "Development standards exception procedure",
    "alternative": "Waiver policy for the development standards",
    "basis": "sourced",
-   "source": "https://www.maine.gov/oit/policies/waiver.pdf",
+   "source": "https://www.in.gov/iot/files/P.09_Exceptions_Management_Policy_32520261230PM.pdf",
    "writes": [],
    "contents": [
     {
      "item": "Which standards can be waived and which never",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.scope says who and what the rule set binds and what it leaves out, and the rules no waiver may touch can be named in it. Part of this is not in the source of this row (which standards can never be waived): our own addition.",
+     "note": "policy.scope says who and what the rule set binds and what it leaves out, and the rules no waiver may touch can be named in it. Part of this is not in the source of this row (the standards that can never be waived): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -11430,7 +11430,7 @@
      "item": "The longest a waiver may run",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.limits[].text can fix the longest run as a count of days, against which the expiry date of every waiver is read. Not in the source of this row: our own addition.",
+     "note": "policy.limits[].text can fix the longest run as a count of days, against which the expiry date of every waiver is read.",
      "fields": [],
      "holder": "policy"
     },
@@ -12353,7 +12353,7 @@
      "item": "Rules the code no longer follows",
      "state": "partly",
      "fix": "other-record",
-     "note": "instruction-file.stale lists written instructions the code has left behind, while code that breaks a rule still in force is a gap graded in audit-finding.grade. Not in the source of this row: our own addition.",
+     "note": "instruction-file.stale lists written instructions the code has left behind, while code that breaks a rule still in force is a gap graded in audit-finding.grade. Part of this is not in the source of this row (rules the code once followed and has since drifted from): our own addition.",
      "fields": [
       "instruction-file.stale[].instruction",
       "instruction-file.stale[].why"
@@ -12400,7 +12400,7 @@
      "item": "The architecture rule being departed from",
      "state": "absent",
      "fix": "add-field",
-     "note": "policy-exception gains principle, the architecture principle id it departs from, because its required policy field takes a policy id and a design rule is not a policy.",
+     "note": "policy-exception gains principle, the architecture principle id it departs from, because its required policy field takes a policy id and a design rule is not a policy. Part of this is not in the source of this row (which rule is departed from): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     },
@@ -12416,7 +12416,7 @@
      "item": "The risk it brings and what holds that risk down",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy-exception.compensating_controls[] lists the controls that hold the risk down while it stands, and risk names the entry it raises. Part of this is not in the source of this row (what holds the exception's own risk down): our own addition.",
+     "note": "policy-exception.compensating_controls[] lists the controls that hold the risk down while it stands, and risk names the entry it raises. Part of this is not in the source of this row (a safeguard named against each risk the exception itself brings): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     },
@@ -12456,7 +12456,7 @@
      "item": "How the work comes back to the standard",
      "state": "absent",
      "fix": "add-field",
-     "note": "policy-exception gains way_back, the replacement or change that ends the need for the exception and the date it is due, since compensating controls only hold the risk meanwhile. Not in the source of this row: our own addition.",
+     "note": "policy-exception gains way_back, the replacement or change that ends the need for the exception and the date it is due, since compensating controls only hold the risk meanwhile. Part of this is not in the source of this row (the steps and date by which the work returns to the standard): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     }
@@ -12479,7 +12479,7 @@
      "item": "What this version will and will not carry",
      "state": "absent",
      "fix": "other-record",
-     "note": "version-scope.excludes[].why says what is left out and for what reason, beside the list of what this version carries. Part of this is not in the source of this row (what is left out, and the split by version): our own addition.",
+     "note": "version-scope.excludes[].why says what is left out and for what reason, beside the list of what this version carries. Part of this is not in the source of this row (what the version leaves out): our own addition.",
      "fields": [],
      "holder": "version-scope"
     },
@@ -12586,7 +12586,7 @@
      "item": "Which faults have been put right, and in which version",
      "state": "absent",
      "fix": "other-record",
-     "note": "bug.fixed_in names the version that fixed the fault, so what a release put right is the list of bugs that name it. Part of this is not in the source of this row (A record of which faults have been put right): our own addition.",
+     "note": "bug.fixed_in names the version that fixed the fault, so what a release put right is the list of bugs that name it. Part of this is not in the source of this row (a list saying which version carries each fault put right): our own addition.",
      "fields": [],
      "holder": "bug"
     },
@@ -12611,7 +12611,7 @@
      "item": "When a fix may go in and how it is undone",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.window.starts opens the time the change may be applied, and change-request.rollback says how it is undone. Not in the source of this row: our own addition.",
+     "note": "change-request.window.starts opens the time the change may be applied, and change-request.rollback says how it is undone. Part of this is not in the source of this row (the hours in which a fix may go in, and how it is undone): our own addition.",
      "fields": [],
      "holder": "change-request"
     },
@@ -12671,7 +12671,7 @@
      "item": "Trouble the deployment caused that nobody had planned for",
      "state": "absent",
      "fix": "other-record",
-     "note": "software-release.incidents[] lists the incidents a release caused, and each incident says who was hurt by it. Part of this is not in the source of this row (trouble the deployment itself caused): our own addition.",
+     "note": "software-release.incidents[] lists the incidents a release caused, and each incident says who was hurt by it. Part of this is not in the source of this row (a list of the troubles the deployment caused that nobody had planned for): our own addition.",
      "fields": [],
      "holder": "software-release"
     },
@@ -12724,7 +12724,7 @@
      "item": "How much warning users get before a planned outage",
      "state": "held",
      "fix": null,
-     "note": "A notice period is a figure the policy fixes that is not money, and policy.limits[].text is the place for a limit written as a count. Part of this is not in the source of this row (a warning; the source says work in the standing window may come without notice): our own addition.",
+     "note": "A notice period is a figure the policy fixes that is not money, and policy.limits[].text is the place for a limit written as a count. Part of this is not in the source of this row (how far ahead users are warned, and any warning of a single outage): our own addition.",
      "fields": [
       "policy.limits[].name",
       "policy.limits[].text"
@@ -12816,7 +12816,7 @@
      "item": "Which system keeps the source and which one builds and ships it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The code host and the deploy target are outside systems, each named in connection.system with the job it fills in connection.cluster. Not in the source of this row: our own addition.",
+     "note": "The code host and the deploy target are outside systems, each named in connection.system with the job it fills in connection.cluster. Part of this is not in the source of this row (the system that keeps the source code): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -12824,7 +12824,7 @@
      "item": "Which tools each role may use to deploy",
      "state": "absent",
      "fix": "other-record",
-     "note": "permission.tooling.connections[] lists the connections a role may use, which is the access a deployer needs and no more. Part of this is not in the source of this row (which tools each team role may use): our own addition.",
+     "note": "permission.tooling.connections[] lists the connections a role may use, which is the access a deployer needs and no more. Part of this is not in the source of this row (the tool each role uses to do the deployment itself): our own addition.",
      "fields": [],
      "holder": "permission"
     },
@@ -12876,7 +12876,7 @@
      "item": "What each kind must have in hand before it goes out, such as a test result and a way back",
      "state": "absent",
      "fix": "other-record",
-     "note": "A standing check before release is a control: control.objective says what it prevents and control.evidence says what it leaves behind. Part of this is not in the source of this row (what each kind needs, separately): our own addition.",
+     "note": "A standing check before release is a control: control.objective says what it prevents and control.evidence says what it leaves behind. Part of this is not in the source of this row (what minor releases and emergency fixes must have in hand before going out): our own addition.",
      "fields": [],
      "holder": "control"
     },
@@ -13087,7 +13087,7 @@
      "item": "What will be done about each one before the deployment, and by whom",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds steps for one deployment, since risk.treatment_plan answers a risk that stands all year; drafted implementation-plan would, in its steps, each with what is done and who does it. Part of this is not in the source of this row (by whom): our own addition.",
+     "note": "No record type in the model holds steps for one deployment, since risk.treatment_plan answers a risk that stands all year; drafted implementation-plan would, in its steps, each with what is done and who does it. Part of this is not in the source of this row (the person who carries out each step against a risk): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -13194,7 +13194,7 @@
      "item": "The systems, versions and accounts that must be there before it starts",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.configuration_items lists what is changed, not what is needed; configuration-item.depends_on[] names what an item needs to work and configuration-item.version says which version is there. Part of this is not in the source of this row (accounts that must be there): our own addition.",
+     "note": "change-request.configuration_items lists what is changed, not what is needed; configuration-item.depends_on[] names what an item needs to work and configuration-item.version says which version is there. Part of this is not in the source of this row (accounts that must be there, other than individual IDs for data preparation): our own addition.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -13257,7 +13257,7 @@
      "item": "The real tasks users will try, and the result that counts as a pass for each",
      "state": "held",
      "fix": null,
-     "note": "system-test.checks[].task and system-test.checks[].expected hold it: One real task that is tried, or one thing that is looked at / What must be seen for it to pass, written before it is tried",
+     "note": "system-test.checks[].task and system-test.checks[].expected hold it: One real task that is tried, or one thing that is looked at / What must be seen for it to pass, written before it is tried. Part of this is not in the source of this row (the real tasks of users; the source tests features): our own addition.",
      "fields": [
       "system-test.checks[].task",
       "system-test.checks[].expected"
@@ -13391,14 +13391,14 @@
    "document": "Announcement of an IT change to the people it affects",
    "alternative": "Status page notice",
    "basis": "sourced",
-   "source": "https://confluence.cornell.edu/x/RIOF",
+   "source": "https://hyperping.com/blog/outage-notification-templates",
    "writes": [],
    "contents": [
     {
      "item": "What will be different, in words its users know",
      "state": "absent",
      "fix": "add-field",
-     "note": "description is written for whoever approves the change, and no record type in the model holds words for the people inside; drafted internal-message would, in its text and effect, because press-release and campaign speak to outsiders. Part of this is not in the source of this row (what will be different once the change is done): our own addition.",
+     "note": "description is written for whoever approves the change, and no record type in the model holds words for the people inside; drafted internal-message would, in its text and effect, because press-release and campaign speak to outsiders. Part of this is not in the source of this row (what will be different for users once the change is done): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -13406,7 +13406,7 @@
      "item": "Why it is being done, and why now",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.reason holds why it is worth doing now and can be quoted in the message. Part of this is not in the source of this row (why now): our own addition.",
+     "note": "change-request.reason holds why it is worth doing now and can be quoted in the message.",
      "fields": [],
      "holder": "change-request"
     },
@@ -13430,7 +13430,7 @@
      "item": "What the reader has to do, and by when",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model asks something of the reader, such as save your work or sign in again, since project-stakeholder-register.needs says what a person must know; drafted internal-message would, in its asks with a day for each. Part of this is not in the source of this row (by when; and any field asking for it): our own addition.",
+     "note": "No record type in the model asks something of the reader, such as save your work or sign in again, since project-stakeholder-register.needs says what a person must know; drafted internal-message would, in its asks with a day for each.",
      "fields": [],
      "holder": null
     },
@@ -13446,7 +13446,7 @@
      "item": "Which message goes to whom, over which channel and on what day",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model plans messages to the business's own people: interaction records an exchange with an outsider that has happened, and publication-policy says who may publish; drafted employee-communication would, in the groups, channel and send_on of its messages. Part of this is not in the source of this row (the day each message goes out): our own addition.",
+     "note": "No record type in the model plans messages to the business's own people: interaction records an exchange with an outsider that has happened, and publication-policy says who may publish; drafted employee-communication would, in the groups, channel and send_on of its messages. Part of this is not in the source of this row (which group of people each message goes to): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -13720,7 +13720,7 @@
      "item": "How earlier changes to the same systems turned out",
      "state": "held",
      "fix": null,
-     "note": "outcome says how each past change went, and configuration_items picks out those that touched the same systems. Part of this is not in the source of this row (how earlier changes to the same systems turned out): our own addition.",
+     "note": "outcome says how each past change went, and configuration_items picks out those that touched the same systems. Part of this is not in the source of this row (whether earlier changes to the same systems went well or badly): our own addition.",
      "fields": [
       "change-request.outcome",
       "change-request.configuration_items[]"
@@ -13828,7 +13828,7 @@
      "item": "Who runs the bundle from start to finish",
      "state": "absent",
      "fix": "add-field",
-     "note": "Neither the changes nor the release names a person in charge, and no record type in the model does so for a bundle that is no project; drafted implementation-plan would, in its owner, who keeps the plan true, and in decides, who says go at each step. Part of this is not in the source of this row (one person who runs it from start to finish): our own addition.",
+     "note": "Neither the changes nor the release names a person in charge, and no record type in the model does so for a bundle that is no project; drafted implementation-plan would, in its owner, who keeps the plan true, and in decides, who says go at each step. Part of this is not in the source of this row (that the named project manager leads the release from start to finish): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -14109,7 +14109,7 @@
      "item": "Parts that were down or wrong, and what was done to put them right",
      "state": "absent",
      "fix": "other-record",
-     "note": "A part found not working is an incident, tied to the part by incident.configuration_items and closed by incident.resolution. Part of this is not in the source of this row (what was done to put them right): our own addition.",
+     "note": "A part found not working is an incident, tied to the part by incident.configuration_items and closed by incident.resolution.",
      "fields": [],
      "holder": "incident"
     },
@@ -14386,7 +14386,7 @@
      "item": "The slot it was booked for and the time it actually went live",
      "state": "held",
      "fix": null,
-     "note": "software-release.planned_for and software-release.deployed_at hold the two times side by side. Part of this is not in the source of this row (the time it actually went live): our own addition.",
+     "note": "software-release.planned_for and software-release.deployed_at hold the two times side by side. Part of this is not in the source of this row (the hour it actually went live; only a completion date is asked for): our own addition.",
      "fields": [
       "software-release.planned_for",
       "software-release.deployed_at"
@@ -14422,7 +14422,7 @@
      "item": "The person who said go",
      "state": "partly",
      "fix": "drop",
-     "note": "An approved status needs no name beside it: the version history already keeps who moved the release to approved and at what minute. Part of this is not in the source of this row (the name of the person who said go): our own addition.",
+     "note": "An approved status needs no name beside it: the version history already keeps who moved the release to approved and at what minute. Part of this is not in the source of this row (which person named for the go or no-go step made the decision): our own addition.",
      "fields": [
       "software-release.status"
      ],
@@ -14512,7 +14512,7 @@
      "item": "The advice to keep the release or pull it back, with the reasoning",
      "state": "partly",
      "fix": "other-record",
-     "note": "completed or failed is an outcome, not advice; the case for and against is decision-record.reasons[].claim. Not in the source of this row: our own addition.",
+     "note": "completed or failed is an outcome, not advice; the case for and against is decision-record.reasons[].claim. Part of this is not in the source of this row (an overall advice to keep the release or pull it back, with the reasoning): our own addition.",
      "fields": [
       "software-release.status"
      ],
@@ -14562,7 +14562,7 @@
      "item": "Machines deliberately left on the old version, why, and until when",
      "state": "absent",
      "fix": "other-record",
-     "note": "Staying behind breaks the update rule, so it is policy-exception.reason with policy-exception.expires as the end date. Part of this is not in the source of this row (until when): our own addition.",
+     "note": "Staying behind breaks the update rule, so it is policy-exception.reason with policy-exception.expires as the end date. Part of this is not in the source of this row (the date on which each exempted machine must be updated): our own addition.",
      "fields": [],
      "holder": "policy-exception"
     },
@@ -14719,7 +14719,7 @@
      "item": "The version put back and the time it was running again",
      "state": "held",
      "fix": null,
-     "note": "A release is one deployment of a version, so putting the old version back is a release of its own, with that version in software-release.version and the moment it was live in software-release.deployed_at. Part of this is not in the source of this row (the time it was running again): our own addition.",
+     "note": "A release is one deployment of a version, so putting the old version back is a release of its own, with that version in software-release.version and the moment it was live in software-release.deployed_at. Part of this is not in the source of this row (when the old version was running again, apart from the time of the back-out task): our own addition.",
      "fields": [
       "software-release.version",
       "software-release.deployed_at"
@@ -14867,7 +14867,7 @@
      "item": "What each group must do before the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "project-stakeholder-register.needs is what a person must know and not what is asked of them, and no record type in the model holds that; drafted internal-message would, in its asks, each with the day it is due. Part of this is not in the source of this row (what each group must do): our own addition.",
+     "note": "project-stakeholder-register.needs is what a person must know and not what is asked of them, and no record type in the model holds that; drafted internal-message would, in its asks, each with the day it is due. Part of this is not in the source of this row (what one group must do that the others need not): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -14875,7 +14875,7 @@
      "item": "Who is told, how closely they are involved and how often they hear",
      "state": "absent",
      "fix": "other-record",
-     "note": "project-stakeholder-register.engagement and project-stakeholder-register.frequency set this for each person or group. Not in the source of this row: our own addition.",
+     "note": "project-stakeholder-register.engagement and project-stakeholder-register.frequency set this for each person or group. Part of this is not in the source of this row (how closely each group is involved): our own addition.",
      "fields": [],
      "holder": "project-stakeholder-register"
     },
@@ -14991,7 +14991,7 @@
      "item": "The user groups in turn, with the day each one starts",
      "state": "absent",
      "fix": "other-record",
-     "note": "change-request.rollout_groups[].starts gives each group its day, from the founder alone to everyone.",
+     "note": "change-request.rollout_groups[].starts gives each group its day, from the founder alone to everyone. Part of this is not in the source of this row (the day each group starts; the source gives months): our own addition.",
      "fields": [],
      "holder": "change-request"
     },
@@ -15031,7 +15031,7 @@
      "item": "The day the old version or tool stops working",
      "state": "absent",
      "fix": "other-record",
-     "note": "configuration-item.planned_retirement holds the day the item goes out of use and what takes over from it. Not in the source of this row: our own addition.",
+     "note": "configuration-item.planned_retirement holds the day the item goes out of use and what takes over from it. Part of this is not in the source of this row (the day the old tool itself is switched off): our own addition.",
      "fields": [],
      "holder": "configuration-item"
     }
@@ -15117,7 +15117,7 @@
    "document": "Rollout support skills and cover check",
    "alternative": "Operations readiness checklist",
    "basis": "sourced",
-   "source": "https://www.fin.gov.nt.ca/sites/fin/files/operations_readiness_checklist.docx",
+   "source": "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/transition-to-support-scope",
    "writes": [
     "software-release"
    ],
@@ -15126,7 +15126,7 @@
      "item": "The release and services helpers must be able to answer questions on",
      "state": "held",
      "fix": null,
-     "note": "software-release.name and software-release.services fix what the helpers are being judged against. Part of this is not in the source of this row (the services and the questions to expect on them): our own addition.",
+     "note": "software-release.name and software-release.services fix what the helpers are being judged against.",
      "fields": [
       "software-release.name",
       "software-release.services"
@@ -15136,7 +15136,7 @@
      "item": "The skills those questions call for and the level needed",
      "state": "absent",
      "fix": "other-record",
-     "note": "skill.needed_by[].level sets the level for each role, with the reason in skill.needed_by[].why. This is not in the source of this row: the skills are from APQC's definition of the activity, and the level needed is our own addition.",
+     "note": "skill.needed_by[].level sets the level for each role, with the reason in skill.needed_by[].why.",
      "fields": [],
      "holder": "skill"
     },
@@ -15152,7 +15152,7 @@
      "item": "How each missing skill will be filled: learn, hire, contract or do without",
      "state": "absent",
      "fix": "other-record",
-     "note": "skill.gap.action offers those four routes, so the gap list needs no new field. Part of this is not in the source of this row (the choice for each missing skill, and doing without): our own addition.",
+     "note": "skill.gap.action offers those four routes, so the gap list needs no new field. Part of this is not in the source of this row (learning, hiring or doing without as ways to fill each missing skill): our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -15168,7 +15168,7 @@
      "item": "Hours nobody is covering",
      "state": "absent",
      "fix": "other-record",
-     "note": "A shift with a role and no person yet is an open hour, readable at shift-schedule.shifts[].role. Not in the source of this row: our own addition.",
+     "note": "A shift with a role and no person yet is an open hour, readable at shift-schedule.shifts[].role. Part of this is not in the source of this row (which of those hours nobody is covering): our own addition.",
      "fields": [],
      "holder": "shift-schedule"
     },
@@ -15240,7 +15240,7 @@
      "item": "What people can do in the meantime",
      "state": "absent",
      "fix": "other-record",
-     "note": "incident.workaround holds how people go on working until then, or that they cannot. Not in the source of this row: our own addition.",
+     "note": "incident.workaround holds how people go on working until then, or that they cannot. Part of this is not in the source of this row (a field for what people can do while they wait): our own addition.",
      "fields": [],
      "holder": "incident"
     },
@@ -15404,7 +15404,7 @@
      "item": "The services the model covers, told apart by who they are for",
      "state": "absent",
      "fix": "other-record",
-     "note": "service.kind splits them into customer-facing, internal and supporting, which decides how each is run. Part of this is not in the source of this row (told apart by who they are for): our own addition.",
+     "note": "service.kind splits them into customer-facing, internal and supporting, which decides how each is run. Part of this is not in the source of this row (who each listed service is for, service by service): our own addition.",
      "fields": [],
      "holder": "service"
     },
@@ -15723,7 +15723,7 @@
      "item": "Which systems each kind of help covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "Each covered service says in service.support how a person gets help with it, so the systems a kind of help covers are those whose support line names it. Not in the source of this row: our own addition.",
+     "note": "Each covered service says in service.support how a person gets help with it, so the systems a kind of help covers are those whose support line names it. Part of this is not in the source of this row (a field naming the systems each service covers): our own addition.",
      "fields": [],
      "holder": "service"
     },
@@ -15731,7 +15731,7 @@
      "item": "Who may use each kind of help and where they ask for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The sentence on how to get help sits in service.support, next to the field for who uses it. Part of this is not in the source of this row (where they ask for it): our own addition.",
+     "note": "The sentence on how to get help sits in service.support, next to the field for who uses it. Part of this is not in the source of this row (the place to ask for each kind of help, service by service): our own addition.",
      "fields": [],
      "holder": "service"
     },
@@ -15873,7 +15873,7 @@
      "item": "The full yearly cost of each way, with the founder time it takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "A forecast has no link to one way of working, so decision-record gains candidates[].cost, the money and time each way would take in a year. Part of this is not in the source of this row (the management time each way takes): our own addition.",
+     "note": "A forecast has no link to one way of working, so decision-record gains candidates[].cost, the money and time each way would take in a year. Part of this is not in the source of this row (the management time compared way by way): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -15919,14 +15919,14 @@
    "document": "IT support policy",
    "alternative": "Help desk service level agreement",
    "basis": "sourced",
-   "source": "https://risk.web.baylor.edu/public/documents/its-support-policy/view",
+   "source": "https://hawaii.edu/askus/588",
    "writes": [],
    "contents": [
     {
      "item": "Who is owed help and who is not, such as staff, contractors and agents",
      "state": "absent",
      "fix": "other-record",
-     "note": "A policy with the topic it can say whom it binds and whom it leaves out in policy.scope. Part of this is not in the source of this row (who is not owed help): our own addition.",
+     "note": "A policy with the topic it can say whom it binds and whom it leaves out in policy.scope.",
      "fields": [],
      "holder": "policy"
     },
@@ -15942,7 +15942,7 @@
      "item": "The rules a helper follows, such as never asking for a password",
      "state": "absent",
      "fix": "other-record",
-     "note": "Each rule for helpers is one sentence in policy.rules[].text that a reader could follow or break. This is not in the source of this row: the rules are from APQC's definition of the activity, and the example is our own addition.",
+     "note": "Each rule for helpers is one sentence in policy.rules[].text that a reader could follow or break. Part of this is not in the source of this row (the rule that a helper never asks for a password): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -15950,7 +15950,7 @@
      "item": "The fixed figures, such as the longest wait and the largest free repair",
      "state": "absent",
      "fix": "other-record",
-     "note": "A figure that is not money, such as the longest wait, goes in policy.limits[].text, and a money figure goes in the amount beside it. Not in the source of this row: our own addition.",
+     "note": "A figure that is not money, such as the longest wait, goes in policy.limits[].text, and a money figure goes in the amount beside it. Part of this is not in the source of this row (the longest wait and the largest free repair): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -15966,7 +15966,7 @@
      "item": "What happens when a rule is broken by a helper or an asker",
      "state": "absent",
      "fix": "add-field",
-     "note": "The rules and limits are held but not what follows a break, so policy gains breach, what is done and by whom when a rule is not kept. Part of this is not in the source of this row (what happens when a helper breaks a rule): our own addition.",
+     "note": "The rules and limits are held but not what follows a break, so policy gains breach, what is done and by whom when a rule is not kept. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -16094,7 +16094,7 @@
      "item": "How often backups must run, worked out from how much work the business can afford to lose",
      "state": "absent",
      "fix": "other-record",
-     "note": "The amount of lost work the business accepts is continuity-plan.rpo_hours, and the gap between backups must be no longer. Not in the source of this row: our own addition.",
+     "note": "The amount of lost work the business accepts is continuity-plan.rpo_hours, and the gap between backups must be no longer. Part of this is not in the source of this row (the reasoning from how much work may be lost to how often backups run): our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -16511,14 +16511,14 @@
    "document": "IT support demand report",
    "alternative": "Ticket trend analysis",
    "basis": "sourced",
-   "source": "https://www.contractsfinder.service.gov.uk/Notice/Attachment/7e45027b-fddc-4d0c-9217-a22c378afe5e",
+   "source": "https://www.fixify.com/it-help-desk-benchmark-report-2026",
    "writes": [],
    "contents": [
     {
      "item": "How many requests came in for each kind of help and each service",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from service-request.kind and the service named beside it, counted over the period. Part of this is not in the source of this row (requests counted for each service): from APQC's definition of the activity.",
+     "note": "Computed from service-request.kind and the service named beside it, counted over the period. Part of this is not in the source of this row (the number of requests, as only shares are given): our own addition.",
      "fields": [],
      "holder": "service-request"
     },
@@ -16526,7 +16526,7 @@
      "item": "How each request arrived: message, email, call, or an alert raised by a system",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-request.channel holds how the request reached the business. Part of this is not in the source of this row (alerts raised by a system): our own addition.",
+     "note": "service-request.channel holds how the request reached the business. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "service-request"
     },
@@ -16550,7 +16550,7 @@
      "item": "How much work each reported failure stopped",
      "state": "absent",
      "fix": "other-record",
-     "note": "Who was stopped, and how badly, is told in incident.impact. Not in the source of this row: our own addition.",
+     "note": "Who was stopped, and how badly, is told in incident.impact. Part of this is not in the source of this row (how much work each single failure stopped): our own addition.",
      "fields": [],
      "holder": "incident"
     },
@@ -16558,7 +16558,7 @@
      "item": "When people needed the answer, set against when they got it",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from service-request.needed_by and service-request.fulfilled_at, though the first is a date only and cannot show hours. Not in the source of this row: our own addition.",
+     "note": "Computed from service-request.needed_by and service-request.fulfilled_at, though the first is a date only and cannot show hours. Part of this is not in the source of this row (when people needed the answer): our own addition.",
      "fields": [],
      "holder": "service-request"
     },
@@ -16602,7 +16602,7 @@
      "item": "What each role may settle alone, such as resetting access or buying a part",
      "state": "absent",
      "fix": "other-record",
-     "note": "The kinds of decision handed to a role are team-plan.roles[].authority. Not in the source of this row: our own addition.",
+     "note": "The kinds of decision handed to a role are team-plan.roles[].authority. Part of this is not in the source of this row (which small support matters each role may settle alone, such as resetting access): our own addition.",
      "fields": [],
      "holder": "team-plan"
     },
@@ -16618,7 +16618,7 @@
      "item": "The hours a week each role can give to support",
      "state": "absent",
      "fix": "add-field",
-     "note": "A person's whole week is known from the people record but not the share for support, so team-plan gains roles[].hours, the hours a week the role is given. Part of this is not in the source of this row (the hours a week each role can give): our own addition.",
+     "note": "A person's whole week is known from the people record but not the share for support, so team-plan gains roles[].hours, the hours a week the role is given. Part of this is not in the source of this row (a separate figure of weekly hours each role can give): our own addition.",
      "fields": [],
      "holder": "team-plan"
     },
@@ -16824,7 +16824,7 @@
      "item": "How help is given today, so the reader can see what would change",
      "state": "absent",
      "fix": "other-record",
-     "note": "The present way of helping is the list in process.steps[].do. Not in the source of this row: see https://vita.es.virginia.gov/media/vitavirginiagov/supply-chain/docs/Operations-and-Maintenance-Support-Services-SOR-Template.docx.",
+     "note": "The present way of helping is the list in process.steps[].do. Part of this is not in the source of this row (how a request for help is taken in and handled today): see https://vita.es.virginia.gov/media/vitavirginiagov/supply-chain/docs/Operations-and-Maintenance-Support-Services-SOR-Template.docx.",
      "fields": [],
      "holder": "process"
     },
@@ -16864,7 +16864,7 @@
      "item": "The answer given and the reasons for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "A yes or no to the need is decision-record.answer, and it stays readable when the need comes back next year. Not in the source of this row: our own addition.",
+     "note": "A yes or no to the need is decision-record.answer, and it stays readable when the need comes back next year. Part of this is not in the source of this row (the reasons for the answer given): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -16900,7 +16900,7 @@
      "item": "What each level may decide without asking, such as switching a service off",
      "state": "absent",
      "fix": "other-record",
-     "note": "How far a role may go alone is decision-rights.classes[].level. Part of this is not in the source of this row (what each level may decide, such as switching a service off): our own addition.",
+     "note": "How far a role may go alone is decision-rights.classes[].level. Part of this is not in the source of this row (what else each level may decide, such as switching a service off): our own addition.",
      "fields": [],
      "holder": "decision-rights"
     },
@@ -17043,7 +17043,7 @@
      "item": "Each open problem passed to a provider, with the provider's own reference",
      "state": "held",
      "fix": null,
-     "note": "incident.supplier_ticket holds the provider's own reference for the case. Not in the source of this row: our own addition.",
+     "note": "incident.supplier_ticket holds the provider's own reference for the case. Part of this is not in the source of this row (a list of the open problems, with the provider's own reference for each): our own addition.",
      "fields": [
       "incident.supplier_ticket",
       "incident.connection",
@@ -17141,7 +17141,7 @@
      "item": "What shows that a failure is big enough to drop everything else and call the founder",
      "state": "absent",
      "fix": "other-record",
-     "note": "crisis-arrangement holds it, in its signs[].shows, and another activity writes that record. Part of this is not in the source of this row (the signs that make a failure major): our own addition.",
+     "note": "crisis-arrangement holds it, in its signs[].shows, and another activity writes that record. Part of this is not in the source of this row (the exact point at which impact and urgency make a failure major): our own addition.",
      "fields": [],
      "holder": "crisis-arrangement"
     },
@@ -17300,7 +17300,7 @@
      "item": "Which outside systems a service leans on and what stops when one of them fails",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.failure.blocks lists the work that cannot happen until the outside system is back. Part of this is not in the source of this row (what stops when the outside system fails): our own addition.",
+     "note": "connection.failure.blocks lists the work that cannot happen until the outside system is back. Part of this is not in the source of this row (what stops when VistA itself fails): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -17666,7 +17666,7 @@
      "item": "When an old copy must be taken down or destroyed",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model ends the life of a copy, since nothing on artifact says when it must be gone; drafted system-output would, in its destroy_by. Not in the source of this row: our own addition.",
+     "note": "no record type in the model ends the life of a copy, since nothing on artifact says when it must be gone; drafted system-output would, in its destroy_by. Part of this is not in the source of this row (the day an old report copy must be taken down or destroyed): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -17704,7 +17704,7 @@
      "item": "The warnings that came in, who read each one, and whether it was real",
      "state": "held",
      "fix": null,
-     "note": "security-alert.title, security-alert.came_at, security-alert.read_by and security-alert.real hold it: What the guard saw and in which system, in one line / When it came in / The person id or worker id of whoever read it and judged it / Whether it was a real threat. Left out until somebody has judged it. Part of this is not in the source of this row (warnings as they come in, and who read each one): our own addition.",
+     "note": "security-alert.title, security-alert.came_at, security-alert.read_by and security-alert.real hold it: What the guard saw and in which system, in one line / When it came in / The person id or worker id of whoever read it and judged it / Whether it was a real threat. Left out until somebody has judged it. Part of this is not in the source of this row (warnings of events as they come in, beyond scan findings): our own addition.",
      "fields": [
       "security-alert.title",
       "security-alert.came_at",
@@ -17763,7 +17763,7 @@
      "item": "Which data and systems are copied, and where the copies are kept, one of them apart from the rest",
      "state": "held",
      "fix": null,
-     "note": "it-calendar-entry.configuration_items, it-calendar-entry.data, it-calendar-entry.copies[].place and it-calendar-entry.copies[].apart hold it: The systems, devices and data stores it uses, copies or cares for / Which data it reads or copies, and which data it changes / Where a backup puts a copy. It names the place and never what opens it / Whether that place stands apart from the systems it copies. Part of this is not in the source of this row (one copy kept apart from the rest): our own addition.",
+     "note": "it-calendar-entry.configuration_items, it-calendar-entry.data, it-calendar-entry.copies[].place and it-calendar-entry.copies[].apart hold it: The systems, devices and data stores it uses, copies or cares for / Which data it reads or copies, and which data it changes / Where a backup puts a copy. It names the place and never what opens it / Whether that place stands apart from the systems it copies. Part of this is not in the source of this row (a rule that one copy must be kept apart from the rest): our own addition.",
      "fields": [
       "it-calendar-entry.configuration_items",
       "it-calendar-entry.data",
@@ -17775,7 +17775,7 @@
      "item": "How often a copy is taken and how long it is kept",
      "state": "held",
      "fix": null,
-     "note": "it-calendar-entry.repeats and it-calendar-entry.copies[].kept_days hold it: How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How many days a copy is kept there. Part of this is not in the source of this row (how often a copy is taken): our own addition.",
+     "note": "it-calendar-entry.repeats and it-calendar-entry.copies[].kept_days hold it: How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once / How many days a copy is kept there. Part of this is not in the source of this row (a field for how often a copy is taken): our own addition.",
      "fields": [
       "it-calendar-entry.repeats",
       "it-calendar-entry.copies[].kept_days"
@@ -17801,7 +17801,7 @@
      "item": "The time the restore took and the work lost, held against the limits the founder set",
      "state": "absent",
      "fix": "other-record",
-     "note": "exercise.met_rto and met_rpo say whether both limits were met, beside the elapsed minutes and hours of data lost. Part of this is not in the source of this row (the work lost, held against its limit): our own addition.",
+     "note": "exercise.met_rto and met_rpo say whether both limits were met, beside the elapsed minutes and hours of data lost. Part of this is not in the source of this row (a field for the work actually lost): our own addition.",
      "fields": [],
      "holder": "exercise"
     },
@@ -18553,7 +18553,7 @@
      "item": "The request it is about, and what was first asked",
      "state": "held",
      "fix": null,
-     "note": "id, title and description identify the request and keep the asker's first words.",
+     "note": "id, title and description identify the request and keep the asker's first words. Part of this is not in the source of this row (what was first asked): our own addition.",
      "fields": [
       "service-request.id",
       "service-request.title",
