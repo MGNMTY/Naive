@@ -13303,7 +13303,58 @@
       "title": "Manage outside counsel",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "record-state",
+          "type": "relationships/matters",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/matters",
+          "fields": [
+            "question",
+            "tasks"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "state": "decided"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/contracts",
+          "state": "issued"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/interests",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/interests",
+          "fields": [
+            "handled_by"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/matter-budgets",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/counsel-work",
+          "state": "in-progress"
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/invoices",
+          "state": "issued"
+        },
+        {
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13311,37 +13362,98 @@
         {
           "id": "12.4.5.1",
           "title": "Assess problem and determine work requirements",
-          "tasks": []
+          "tasks": [
+            "12.4.5.1.N1",
+            "12.4.5.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.5.2",
           "title": "Engage/Retain outside counsel if necessary",
-          "tasks": []
+          "tasks": [
+            "12.4.5.2.N1",
+            "12.4.5.2.N2",
+            "12.4.5.2.N3",
+            "12.4.5.2.N4",
+            "12.4.5.2.N5",
+            "12.4.5.2.N6"
+          ],
+          "written": true
         },
         {
           "id": "12.4.5.3",
           "title": "Receive strategy/budget",
-          "tasks": []
+          "tasks": [
+            "12.4.5.3.N1",
+            "12.4.5.3.N2",
+            "12.4.5.3.N3",
+            "12.4.5.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "12.4.5.4",
           "title": "Receive work product and manage/monitor case and work performed",
-          "tasks": []
+          "tasks": [
+            "12.4.5.4.N1",
+            "12.4.5.4.N2",
+            "12.4.5.4.N3",
+            "12.4.5.4.N4",
+            "12.4.5.4.N5",
+            "12.4.5.4.N6",
+            "12.4.5.4.N7",
+            "12.4.5.4.N8"
+          ],
+          "written": true
         },
         {
           "id": "12.4.5.5",
           "title": "Process payment for legal services",
-          "tasks": []
+          "tasks": [
+            "12.4.5.5.N1",
+            "12.4.5.5.N2",
+            "12.4.5.5.N3",
+            "12.4.5.5.N4",
+            "12.4.5.5.N5",
+            "12.4.5.5.N6"
+          ],
+          "written": true
         },
         {
           "id": "12.4.5.6",
           "title": "Track legal activity/performance",
-          "tasks": []
+          "tasks": [
+            "12.4.5.6.N1"
+          ],
+          "written": true
         }
       ],
+      "subject": {
+        "place": "relationships/matters",
+        "intake": [],
+        "evenEnded": true
+      },
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests",
+        "relationships/counsel-work",
+        "relationships/matter-budgets",
+        "relationships/matters"
+      ],
+      "needs": [
+        "relationships/matters"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests",
+        "relationships/counsel-work"
+      ],
+      "acts": [
+        "counsel-work",
+        "decision-record",
+        "legal-matter",
+        "request"
       ],
       "asks_model": [
         "intake",

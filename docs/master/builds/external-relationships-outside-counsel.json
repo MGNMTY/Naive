@@ -54,7 +54,7 @@
     "acceptance": [
       "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "bea7ce63957c6070a3d1855dc620c983693074ad",
     "frozen": [
       "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/program-test.ts",
       "packages/naive/src/functions/external-relationships/12.4-manage-legal-and-ethical-issues/12.4.5-manage-outside-counsel/business-for-tests.ts"
