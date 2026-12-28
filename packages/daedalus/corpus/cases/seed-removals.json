@@ -1,0 +1,24 @@
+[
+  {
+    "id": "removals-hold",
+    "check": "daedalus:removals",
+    "source": { "_tag": "seed" },
+    "about": "Every old thing on the list is still there, and its users are the ones the list names.",
+    "expect": "pass"
+  },
+  {
+    "id": "removals-safe-but-used",
+    "check": "daedalus:removals",
+    "source": { "_tag": "seed" },
+    "about": "The list calls a file safe to remove while other code imports it.",
+    "edits": [
+      {
+        "replace": "docs/master/removals.json",
+        "from": "\"things\": [\n",
+        "to": "\"things\": [\n    { \"id\": \"canary-used-file\", \"group\": \"safe\", \"what\": \"A file other code imports.\", \"replaced_by\": [\"EE-546\"], \"paths\": [\"packages/effect-base/src/errors.ts\"], \"passages\": [], \"names\": [], \"used_by\": [], \"pulls\": [], \"note\": \"A case of the canary.\" },\n"
+      }
+    ],
+    "expect": "fail",
+    "says": "canary-used-file: is not safe to remove"
+  }
+]

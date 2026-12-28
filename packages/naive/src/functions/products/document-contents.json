@@ -1,0 +1,4846 @@
+{
+ "version": "0.1.0",
+ "note": "What each of Products' activities must produce, and whether a record it writes can hold it. The contents come from published templates and named methods, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. A process with no activity under it has a row of its own.",
+ "function": "products",
+ "baseline": {
+  "items": 467,
+  "held": 67,
+  "partly": 34,
+  "absent": 366,
+  "noHolder": 1,
+  "uncovered": 0
+ },
+ "rows": [
+  {
+   "activity": "2.1.1.1",
+   "pcf": 10063,
+   "name": "Evaluate performance of existing products/services against market opportunities",
+   "document": "Product portfolio review",
+   "alternative": "Growth-share matrix, one bubble per product line",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/bcg-matrix-template-blank.xlsx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each product line and the market it is measured in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; product.name and product.market name each line and whom it serves, which is the row the review starts from.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The size of each market last year and this year, and its growth rate",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "market-study.counts holds a measure with its value, unit and as_of date, so two dated counts give the growth rate.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "Our share of each market set against the largest competitor's share",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "competitor.price holds a rival's published price and does and does_not its features, but no field holds a rival's market share.",
+     "fields": [],
+     "holder": "competitor"
+    },
+    {
+     "item": "The revenue and profitability of each line",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.entity can name a product and metric-reading.value holds the figure for a window, which is where a line's revenue and margin would be read.",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The quadrant each line falls in and the suggested move: invest, hold, harvest or divest",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product.status says idea, building, live or retired, and no field of product holds the portfolio role a line plays or the move chosen for it.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The gaps between what the portfolio offers and what the market, the technology and customers now expect",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "swot.weaknesses and swot.opportunities each hold an item with the records that show it and the action taken, which is the gap list this review owes.",
+     "fields": [],
+     "holder": "swot"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.1.2",
+   "pcf": 10066,
+   "name": "Confirm alignment of product/service concepts with business strategy",
+   "document": "Strategic fit review",
+   "alternative": "Product and strategy alignment matrix, one row per concept",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/IC-Phase-Gate-Review-Template-10533.xlsx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The concept under review and the product it would become",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; product.name and description with status set to idea is how a concept is written down before any money is committed.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The must-meet criteria, each answered yes or no: feasible, lawful, a positive return",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement.statement holds something that must hold and verified_by says what checks it, which is a must-meet criterion.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "A score for each should-meet criterion: strategic fit, market attractiveness, technical feasibility, risk and return",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product has no field that scores a concept on a criterion, and product-capability.rice scores a capability on reach and effort, not on fit.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The goals of the business strategy the concept serves",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "goal.kind can be product and goal.parent names the goal it serves, which ties a concept to the strategy by record and not by assertion.",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "The verdict, go, hold, recycle or stop, with who gave it and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer holds what was decided and decided_by and decided_at the person and the time.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The plan for taking the change into the organization's offerings",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.why, owner and milestones hold a piece of committed work with its dated steps.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.1.3",
+   "pcf": 10074,
+   "name": "Prioritize and select new product/service concepts",
+   "document": "Concept prioritization scorecard",
+   "alternative": "Weighted decision matrix",
+   "basis": "sourced",
+   "source": "https://www.intercom.com/blog/rice-simple-prioritization-for-product-managers/",
+   "writes": [
+    "product-capability",
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "Each concept, named, with the product it belongs to",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name is the capability as a customer would name it and product the product card it belongs to.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.product"
+     ]
+    },
+    {
+     "item": "How many people or events the concept reaches in a period",
+     "state": "held",
+     "fix": null,
+     "note": "rice.reach is the count and rice.reach_unit says what is counted and over which period.",
+     "fields": [
+      "product-capability.rice.reach",
+      "product-capability.rice.reach_unit"
+     ]
+    },
+    {
+     "item": "The impact on each person reached, on a fixed scale",
+     "state": "held",
+     "fix": null,
+     "note": "rice.impact is an enum of 0.25, 0.5, 1, 2 and 3, the method's own scale.",
+     "fields": [
+      "product-capability.rice.impact"
+     ]
+    },
+    {
+     "item": "How sure the estimates are",
+     "state": "held",
+     "fix": null,
+     "note": "rice.confidence is a share where 1 is 100 percent.",
+     "fields": [
+      "product-capability.rice.confidence"
+     ]
+    },
+    {
+     "item": "The work it takes, in person-months",
+     "state": "held",
+     "fix": null,
+     "note": "rice.effort is the work to build it in person-months, the divisor of the score.",
+     "fields": [
+      "product-capability.rice.effort"
+     ]
+    },
+    {
+     "item": "Who set the estimates and when",
+     "state": "held",
+     "fix": null,
+     "note": "rice.set_by names the person who set the inputs and rice.at the time.",
+     "fields": [
+      "product-capability.rice.set_by",
+      "product-capability.rice.at"
+     ]
+    },
+    {
+     "item": "The cost and quality prerequisites each concept must meet",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.requirements lists the requirement ids the capability meets.",
+     "fields": [
+      "product-capability.requirements"
+     ]
+    },
+    {
+     "item": "Which concepts were selected into the portfolio, and why one was taken ahead of a higher score",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.status set to building and product.status show what was taken up, but no field holds the selection itself or its reason.",
+     "fields": [
+      "product-capability.status",
+      "product.status"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.1.4",
+   "pcf": 10073,
+   "name": "Plan and develop cost and quality targets",
+   "document": "Target cost and quality target sheet",
+   "alternative": "House of quality with a target row",
+   "basis": "standard",
+   "source": "Target costing (the target price less the target margin gives the allowable cost), with the quality objectives of ISO 9001:2015 clause 6.2",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The product and the kind of offering the targets are set for",
+     "state": "held",
+     "fix": null,
+     "note": "product.name names it and product.offering says product, service, platform, content or marketplace.",
+     "fields": [
+      "product.name",
+      "product.offering"
+     ]
+    },
+    {
+     "item": "The target selling price",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product has no price field; price-list.lines holds a price per product with its unit.",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "The target margin and the allowable cost per unit that follows from it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product.revenue_description is prose on how the product makes money, and no field holds a margin or a cost ceiling.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The current estimated cost per unit, and its gap to the allowable cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bill-of-materials.unit_cost holds what the materials of one unit cost, which is the estimate the gap is measured from.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "The outlay planned for building or revising the offerings",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "budget.lines holds a planned amount per category and month with the source it rests on.",
+     "fields": [],
+     "holder": "budget"
+    },
+    {
+     "item": "Each quality target, with its measure, its level and what it is set against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.entity can name a product, metric.attribute the property and metric.target.value the level, with bands for warning and breach.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Who agreed the targets: finance, design, delivery and quality",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product has no approval field; decision-record.decided_by and provenance.approved_by hold who settled a question.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.1.5",
+   "pcf": 10075,
+   "name": "Specify development timing targets",
+   "document": "Product development schedule",
+   "alternative": "Now, next, later roadmap",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/product-roadmap-template-blank.xlsx",
+   "writes": [
+    "version-scope"
+   ],
+   "contents": [
+    {
+     "item": "The version each timing target is for, and its product",
+     "state": "held",
+     "fix": null,
+     "note": "version-scope.version is the version as Semantic Versioning writes it and product the product card.",
+     "fields": [
+      "version-scope.version",
+      "version-scope.product"
+     ]
+    },
+    {
+     "item": "What each version carries",
+     "state": "held",
+     "fix": null,
+     "note": "includes lists the capabilities and requirements the version ships, each by kind and id.",
+     "fields": [
+      "version-scope.includes[].kind",
+      "version-scope.includes[].id"
+     ]
+    },
+    {
+     "item": "The date each version is due to start and to finish",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "committed_at and shipped_at say when a person committed the cut and when it actually shipped, and no field holds the planned date.",
+     "fields": [
+      "version-scope.committed_at",
+      "version-scope.shipped_at"
+     ],
+     "holder": "version-scope"
+    },
+    {
+     "item": "The milestones on the way, betas, launches and promised dates, each with an owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "version-scope has no milestone list; project.milestones holds a name, a due date and the day it was met.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "What is left out, why, and the later version it is planned for",
+     "state": "held",
+     "fix": null,
+     "note": "excludes holds each item left out with why and planned_for.",
+     "fields": [
+      "version-scope.excludes[].id",
+      "version-scope.excludes[].why",
+      "version-scope.excludes[].planned_for"
+     ]
+    },
+    {
+     "item": "Whether the timing is a proposal or a commitment, and who stands behind it",
+     "state": "held",
+     "fix": null,
+     "note": "status is proposed, committed, shipped or superseded and committed_by is the person who committed it.",
+     "fields": [
+      "version-scope.status",
+      "version-scope.committed_by"
+     ]
+    },
+    {
+     "item": "Every change to the schedule, with its reason and who approved it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "superseded_by links the scope that replaced this one, but no field says why the schedule moved or who approved the move.",
+     "fields": [
+      "version-scope.superseded_by"
+     ],
+     "holder": "version-scope"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.1.6",
+   "pcf": 10076,
+   "name": "Plan for product/service offering modifications",
+   "document": "Product change plan",
+   "alternative": "Project charter for the change",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/project-management-plan-template-blank.docx",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The offering being changed and where it stands today",
+     "state": "held",
+     "fix": null,
+     "note": "product.name and description say what it is and product.status whether it is an idea, building, live or retired.",
+     "fields": [
+      "product.name",
+      "product.description",
+      "product.status"
+     ]
+    },
+    {
+     "item": "The objectives of the change, each with a baseline, a target and a date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product holds no objective; goal.measures holds a statement with its target and unit, and goal.due the date.",
+     "fields": [],
+     "holder": "goal"
+    },
+    {
+     "item": "What the change delivers and, as plainly, what it does not",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "version-scope.includes and excludes hold what a cut ships and what it leaves out with the reason.",
+     "fields": [],
+     "holder": "version-scope"
+    },
+    {
+     "item": "The phases and milestones, each with a date and who signs it off",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project.milestones holds each milestone with its due date and the day it was met, and project.sponsor the person accountable.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The people responsible at each stage and the stakeholders the change touches",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project-stakeholder-register.role says what a person is to the work and engagement what the business owes them.",
+     "fields": [],
+     "holder": "project-stakeholder-register"
+    },
+    {
+     "item": "The flow of the work from design through processing to delivery",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.steps holds a working procedure in order, each step with the role that does it and whether it is a control point.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The money earmarked for the change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project.budget holds the approved figure and cost_to_date what has been spent against it.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The risks, each with a response and an owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.cause and consequence hold what could go wrong, treatment_plan the response and owner who carries it.",
+     "fields": [],
+     "holder": "risk"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.2.1",
+   "pcf": 16824,
+   "name": "Develop plan for new product/service development and introduction/launch",
+   "document": "Go-to-market plan",
+   "alternative": "Launch plan on a page",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/go-to-market-plan-template-blank.xlsx",
+   "writes": [
+    "version-scope"
+   ],
+   "contents": [
+    {
+     "item": "The product and version being introduced, and what the version is for",
+     "state": "held",
+     "fix": null,
+     "note": "version-scope.product and version name it and summary says what the version is for.",
+     "fields": [
+      "version-scope.product",
+      "version-scope.version",
+      "version-scope.summary"
+     ]
+    },
+    {
+     "item": "What the launch ships",
+     "state": "held",
+     "fix": null,
+     "note": "includes lists the capabilities and requirements the version carries.",
+     "fields": [
+      "version-scope.includes[].id"
+     ]
+    },
+    {
+     "item": "The target audience and segment, with the buyer it is written for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "version-scope names no buyer; segment.definition says who is in a segment and segment.icp the customer profile it narrows.",
+     "fields": [],
+     "holder": "segment"
+    },
+    {
+     "item": "The core value proposition",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "version-scope.vision.statement is the part of the vision reached, not the promise to a buyer; value-proposition.statement holds that.",
+     "fields": [],
+     "holder": "value-proposition"
+    },
+    {
+     "item": "The pricing model",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "price-list.lines holds a price per product with the unit it is charged per, and terms the payment and renewal terms.",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "The primary and secondary channels for selling and delivery",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "channel.kind, medium and purpose say what each channel is and what the business uses it for.",
+     "fields": [],
+     "holder": "channel"
+    },
+    {
+     "item": "The success measures: acquisition cost target, pipeline goal at 90 days and share target",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target.value with target.direction holds a target, and goal ties the metric to the goal it serves.",
+     "fields": [],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.2.2",
+   "pcf": 10077,
+   "name": "Introduce new products/services",
+   "document": "Product launch checklist",
+   "alternative": "Launch readiness review",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/product-launch-checklist-template.docx",
+   "writes": [
+    "product-capability",
+    "product",
+    "version-scope"
+   ],
+   "contents": [
+    {
+     "item": "What is being launched: the product, the version and the capabilities in it",
+     "state": "held",
+     "fix": null,
+     "note": "version-scope.product and version name it and includes lists what it carries.",
+     "fields": [
+      "version-scope.product",
+      "version-scope.version",
+      "version-scope.includes[].id"
+     ]
+    },
+    {
+     "item": "The launch tasks by phase, each with an owner and a status",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "project.milestones holds a name, a due date and the day it was met, but no owner or status for a single task.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The sign-off of each function before the launch goes live",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "committed_by and committed_at record the one person who committed the scope, and no field holds a sign-off per function.",
+     "fields": [
+      "version-scope.committed_by",
+      "version-scope.committed_at"
+     ],
+     "holder": "version-scope"
+    },
+    {
+     "item": "The channels that carry the launch and what is promised on them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "campaign.kind can be launch, and campaign.channels and offer hold the channels and the words a buyer reads.",
+     "fields": [],
+     "holder": "campaign"
+    },
+    {
+     "item": "The day the version shipped",
+     "state": "held",
+     "fix": null,
+     "note": "shipped_at is when it shipped and status moves to shipped.",
+     "fields": [
+      "version-scope.shipped_at",
+      "version-scope.status"
+     ]
+    },
+    {
+     "item": "The product and each capability marked live from that day",
+     "state": "held",
+     "fix": null,
+     "note": "product.status and product-capability.status move to live, and product-capability.since dates the change.",
+     "fields": [
+      "product.status",
+      "product-capability.status",
+      "product-capability.since"
+     ]
+    },
+    {
+     "item": "The measures set at launch that adoption is compared against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target holds the level set and metric-reading the figure read later, and none of the three written records holds either.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "How the product is delivered and serviced after the sale",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "support-policy.channels says where customers reach the business and targets how fast it answers.",
+     "fields": [],
+     "holder": "support-policy"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.2.3",
+   "pcf": 10078,
+   "name": "Retire outdated products/services",
+   "document": "Product retirement plan",
+   "alternative": "End of life notice to customers",
+   "basis": "sourced",
+   "source": "https://www.gov.uk/service-manual/agile-delivery/retiring-your-service",
+   "writes": [
+    "product-capability",
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "Which product and which capabilities are retired, and from when",
+     "state": "held",
+     "fix": null,
+     "note": "product.status and product-capability.status take the value retired and product-capability.since dates it.",
+     "fields": [
+      "product.status",
+      "product-capability.status",
+      "product-capability.since"
+     ]
+    },
+    {
+     "item": "Why it is being retired",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-capability.note is free prose nothing checks, and product has no field for the reason a product was withdrawn.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "How each need the product met will be met afterwards: a successor, another provider or not at all",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "product.flows_to names the products this one sends users to, which can point at a successor but cannot say a need goes unmet.",
+     "fields": [
+      "product.flows_to"
+     ],
+     "holder": "product"
+    },
+    {
+     "item": "What customers are told, what they must do and when they are told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "press-release.headline and body hold an announcement word for word and published_at when it went out.",
+     "fields": [],
+     "holder": "press-release"
+    },
+    {
+     "item": "What happens to the data held about customers, and how long it is kept",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules holds the rules of a privacy or retention policy, each citing its basis.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "How long after-sales service continues and through which channel",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "support-policy.channels and targets hold where and how fast customers are answered, with no end date for one product's service.",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "The supply and delivery commitments to wind down, with their notice periods",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.ends and notice_days say when a supply agreement stops and how much notice ending it takes.",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.2.4",
+   "pcf": 10079,
+   "name": "Identify and refine performance indicators",
+   "document": "Performance indicator register",
+   "alternative": "Balanced scorecard for the product portfolio",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/kpi-report-template-blank.xlsx",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The products the indicators cover once the portfolio has changed",
+     "state": "held",
+     "fix": null,
+     "note": "product.name names each product and product.status says which are live and which retired, so the set to measure is known.",
+     "fields": [
+      "product.name",
+      "product.status"
+     ]
+    },
+    {
+     "item": "Each indicator, named, with its unit and which way is better",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product has no indicator field; metric.name, unit and target.direction hold exactly these.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The definition or formula of each indicator",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.measurement_function says how a derived measure is computed and metric.attribute what property it quantifies.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Where the figure comes from",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.sources lists the record routes the figure is computed from.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Who owns each indicator and how often it is reported",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.owner answers for the definition and metric.frequency says how often it is read.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The target for each indicator and the line below which it turns amber or red",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.target.value is the target and bands.warning and bands.breach the two lines.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "Which indicators were revised or withdrawn after the portfolio changed, and why",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "metric.defined_on dates a definition and metric.status retires one, but no field says why a definition was changed.",
+     "fields": [],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.2.5",
+   "pcf": 11423,
+   "name": "Conduct post launch review",
+   "document": "Post-launch review",
+   "alternative": "Launch retrospective",
+   "basis": "sourced",
+   "source": "https://www.itu.int/en/itu-d/projects/documents/templatepostimplementationreview.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The scope of the review: which launch, a test or a full run, and over which period",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; version-scope.version and shipped_at say which launch is under review and from what day.",
+     "fields": [],
+     "holder": "version-scope"
+    },
+    {
+     "item": "Each result against its plan: the indicator, the initial target and what was achieved",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric-reading.value holds the figure for a window and names its metric, whose target.value is the level set before launch.",
+     "fields": [],
+     "holder": "metric-reading"
+    },
+    {
+     "item": "The money against the business case: spend and revenue as planned or not",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "forecast.lines holds the planned figure per period and product, and forecast.budget the budget it is measured against.",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "What customers did and said in the first weeks, and how that compares with similar products",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "market-study.findings holds a statement with its confidence and the evidence behind it.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "How the supply chain performed during the launch",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shipment.promised_on against arrived_on, and shipment.outcome, say whether what was ordered arrived when promised.",
+     "fields": [],
+     "holder": "shipment"
+    },
+    {
+     "item": "The lessons another launch can reuse",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "postmortem.lessons holds what another process or function can reuse.",
+     "fields": [],
+     "holder": "postmortem"
+    },
+    {
+     "item": "The conclusion: continue, change or stop",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record.answer holds what was decided and reasons the claims for and against it.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The recommendations, each with a priority and an owner",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "postmortem.actions holds each action with its kind, owner, due date and status, but no priority.",
+     "fields": [],
+     "holder": "postmortem"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.3.1",
+   "pcf": 19941,
+   "name": "Conduct mandatory and elective reviews",
+   "document": "Intellectual property audit",
+   "alternative": "Review calendar of the intellectual property register",
+   "basis": "sourced",
+   "source": "https://www.wipo.int/sme/en/ip-audit.html",
+   "writes": [
+    "ip-asset"
+   ],
+   "contents": [
+    {
+     "item": "The inventory of what the business holds or claims, registered and unregistered, by kind of right",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.title names the asset, right_type the kind of right and registration_number is filled only where it is registered.",
+     "fields": [
+      "ip-asset.title",
+      "ip-asset.right_type",
+      "ip-asset.registration_number"
+     ]
+    },
+    {
+     "item": "Whether each registered right is still in force and when its renewal falls due",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.status, expiry_date and renewal_due hold these, and renewal_due is the mandatory review date.",
+     "fields": [
+      "ip-asset.status",
+      "ip-asset.expiry_date",
+      "ip-asset.renewal_due"
+     ]
+    },
+    {
+     "item": "Proof of ownership: who holds each right on paper and whether its creators assigned it",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.holder is the party on paper, creators the inventors or authors and assignment where the assignment sits or that none was signed.",
+     "fields": [
+      "ip-asset.holder",
+      "ip-asset.creators",
+      "ip-asset.assignment"
+     ]
+    },
+    {
+     "item": "How each asset is used in the business",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.products lists the product ids the asset protects.",
+     "fields": [
+      "ip-asset.products"
+     ]
+    },
+    {
+     "item": "Who else has rights in an asset: joint owners, licensees, investors or lenders",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "ip-asset.holder is one party and no field lists a licensee or a charge over the asset.",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "The intellectual property of others the business uses, and whether permission is in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.contract_type can be licence with our_role licensee, and terms holds what the licence permits.",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "Which reviews are mandatory and which elective, and the rule that sets their timing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.rules holds each rule with its basis and policy.review_date when the owner next reads it; ip-asset holds dates, not the rule.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The value of the key assets",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "ip-asset has no value field; filing and renewal dates are held but not what the right is worth.",
+     "fields": [],
+     "holder": "ip-asset"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.3.2",
+   "pcf": 16826,
+   "name": "Review infringement of patents and copyrights",
+   "document": "Open source and infringement review",
+   "alternative": "Freedom to operate opinion",
+   "basis": "sourced",
+   "source": "https://raw.githubusercontent.com/OpenChain-Project/License-Compliance-Specification/master/Official/en/2.1/openchainspec-2.1.md",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The bill of materials of the open source components in the product, each with its identified licence",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; configuration-item.kind can be dependency, purl identifies the package and license holds its SPDX expression.",
+     "fields": [],
+     "holder": "configuration-item"
+    },
+    {
+     "item": "How each component is used: distributed as binary or source, modified, or combined with other code",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "configuration-item.depends_on and environment say what a component needs and where it runs, and no field says how it is distributed or whether it was modified.",
+     "fields": [],
+     "holder": "configuration-item"
+    },
+    {
+     "item": "The obligations each licence imposes, such as attribution or a source offer, and whether each is met",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "obligation.basis cites the clause a duty comes from and obligation.evidence what proves it was met.",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The components whose licence conflicts with the licence the product is offered under",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.criterion and condition hold what was measured against and what was found; product.license is the licence it would be read against.",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The patents and copyrights of others the product might infringe, with the search behind each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.cause and consequence hold what would make a claim arise and what it would cost, with category set to legal.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The reviewer's approval of each component, and when it was given",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "configuration-item.status is proposed, active or retired and owner answers for the item, but no field holds who approved its licence or when.",
+     "fields": [],
+     "holder": "configuration-item"
+    },
+    {
+     "item": "The compliance artifacts prepared for distribution and where the copies are archived",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.license holds the licence an artifact is offered under and output.path where the built file sits.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The non-compliant cases and how each was put right",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.root_cause and steps hold what let it happen and what puts it right, each step with an owner and a date.",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.3.3",
+   "pcf": 16827,
+   "name": "Determine patent and copyright needs",
+   "document": "Invention disclosure",
+   "alternative": "Protection needs assessment, one line per product",
+   "basis": "sourced",
+   "source": "https://www.research.fsu.edu/media/4783/invention-disclosure-form-blank.pdf",
+   "writes": [
+    "ip-asset"
+   ],
+   "contents": [
+    {
+     "item": "A descriptive title and the kind of work it is",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.title says what the asset is and right_type the kind of right claimed.",
+     "fields": [
+      "ip-asset.title",
+      "ip-asset.right_type"
+     ]
+    },
+    {
+     "item": "What it does, how it works and which features are believed to be new",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "ip-asset.title is a name and no field of ip-asset describes the invention or its novel features.",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "The existing technology it improves on, with that technology's limits",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.findings holds a statement with what supports it and searches where and when the search was run.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "Whether it has been published or shown in public, to whom, when and where",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "ip-asset.filing_date is the only date before registration, and no field records a public disclosure that would start a filing deadline.",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "The agreements and funding that give someone else a claim on it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "contract.terms holds each term that binds a side, and contract.counterparty the other party.",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The inventors or authors and the share each contributed",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "ip-asset.creators lists the person or party ids, with no share against any of them.",
+     "fields": [
+      "ip-asset.creators"
+     ],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "The commercial interest: the products it would protect",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.products lists the product ids it protects.",
+     "fields": [
+      "ip-asset.products"
+     ]
+    },
+    {
+     "item": "The protection decided on: the office, the application and where it stands",
+     "state": "held",
+     "fix": null,
+     "note": "ip-asset.jurisdiction is the office it is filed in, application_number the filing and status whether it is proposed, active or retired.",
+     "fields": [
+      "ip-asset.jurisdiction",
+      "ip-asset.application_number",
+      "ip-asset.status"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "2.1.3.4",
+   "pcf": 19697,
+   "name": "Define product technical documentation management requirements",
+   "document": "Technical documentation plan",
+   "alternative": "Documentation requirements specification",
+   "basis": "sourced",
+   "source": "https://xmlpress.net/wp-content/uploads/2009/09/docplan.pdf",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The product the documentation supports",
+     "state": "held",
+     "fix": null,
+     "note": "product.name and description say what the documentation is about.",
+     "fields": [
+      "product.name",
+      "product.description"
+     ]
+    },
+    {
+     "item": "The objectives of the documentation and what it will not cover",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product has no documentation field; requirement.statement holds something that must hold and verified_by what checks it.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The deliverables: each document, its type and the reader it is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.kind and document_kind say what a document is and artifact.audience who it is written for.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The schedule of each deliverable: design review, draft review, final review, sign-off and publication",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "project.milestones holds each milestone with its due date and the day it was met.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The risks to the plan, each with its likelihood, impact and contingency",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "risk.likelihood and impact hold ranges and treatment_plan what the business does if it happens.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The people, skills, tools and services to be sourced, with what they cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requisition.purpose says what a purchase is for, lines what is wanted and estimated_total roughly what it costs.",
+     "fields": [],
+     "holder": "requisition"
+    },
+    {
+     "item": "The approvals of the plan",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.approved_by names one approver of a built document; decision-record.decided_by and decided_at hold who settled the plan and when.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "How the documentation is kept true after the product enters service: its owner and its review date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "knowledge-article.owner answers for an article, reviewed says when it was last read against what is true and review_due when it must be read again.",
+     "fields": [],
+     "holder": "knowledge-article"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.3.5",
+   "pcf": 12771,
+   "name": "Manage regulatory requirements",
+   "document": "Regulatory requirements register",
+   "alternative": "Regulatory submission plan",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/compliance-report-template-blank.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Each requirement in scope: the regulation, the clause and the agency behind it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; obligation.authority says who imposes a duty and obligation.basis cites the law or rule it comes from.",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The control that meets each requirement, and who owns it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.obligations lists the obligation ids a control serves and control.owner who performs it.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "Each submission made: the agency, the form, the period, the date filed and the proof it was received",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "filing.authority, form, period_start, filed_on and confirmation hold these, and filing.obligation the duty it discharges.",
+     "fields": [],
+     "holder": "filing"
+    },
+    {
+     "item": "The agency's approval of the new product process before it is released to the organization",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "filing.confirmation proves a submission was received and filing.status that it settled, but no field holds the authority's approval or its conditions.",
+     "fields": [],
+     "holder": "filing"
+    },
+    {
+     "item": "Which employees were trained on which requirement, and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "training-record.person, title and completed_on hold who was trained on what and on which day.",
+     "fields": [],
+     "holder": "training-record"
+    },
+    {
+     "item": "The findings where a requirement is not met, with severity and cause",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "audit-finding.criterion, condition, cause and grade hold the four parts of a finding and audit-finding.obligation the duty concerned.",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "The corrective action for each finding, with an owner, a due date and the evidence that closes it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "corrective-action.steps holds each step with its owner, due date and the evidence that closes it.",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.1",
+   "pcf": 11741,
+   "name": "Manage materials master lists",
+   "document": "Item master list",
+   "alternative": "Approved materials list",
+   "basis": "sourced",
+   "source": "https://learn.microsoft.com/en-us/dynamics365/business-central/inventory-how-register-new-items",
+   "writes": [
+    "bill-of-materials"
+   ],
+   "contents": [
+    {
+     "item": "Each material, with its number, name and type",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "bill-of-materials.lines[].item holds only the id of the item consumed; its name, sku and kind sit on the item's own record.",
+     "fields": [
+      "bill-of-materials.lines[].item"
+     ],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "The unit each material is measured in",
+     "state": "held",
+     "fix": null,
+     "note": "lines[].unit holds the unit beside the quantity.",
+     "fields": [
+      "bill-of-materials.lines[].unit"
+     ]
+    },
+    {
+     "item": "What each material costs and how that cost is worked out",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "unit_cost is what the materials of one finished unit cost together, and neither it nor any field of the item holds one material's cost or the costing method.",
+     "fields": [
+      "bill-of-materials.unit_cost.value"
+     ],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "The suppliers of each material, the first choice and the alternates",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "supplier.supplies lists what a supplier may supply and supplier.single_source flags a material nobody else is approved for.",
+     "fields": [],
+     "holder": "supplier"
+    },
+    {
+     "item": "Where each material is stored and how many are held",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "inventory-item.locations holds a place with a quantity and on_hand the count the last stock count left.",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "How each material is replenished: bought or made, and the point at which more is ordered",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "inventory-item.reorder_point holds the free stock at which more is ordered, and no field says whether the item is bought or made.",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "The category, attributes and variants of each material, and what may be substituted for it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "inventory-item.kind sorts items into six coarse kinds, and no field holds a category, a variant or a substitute.",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "Who may change the list, and when it was last changed",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "approved_by names who approved a revision and updated when it last changed, but who is permitted to change it is not on the bill.",
+     "fields": [
+      "bill-of-materials.approved_by",
+      "bill-of-materials.updated"
+     ],
+     "holder": "permission"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.2",
+   "pcf": 11742,
+   "name": "Manage bills of material",
+   "document": "Bill of materials",
+   "alternative": "Multi-level bill of materials",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/IC-Bill-of-Materials-Template.xlsx",
+   "writes": [
+    "bill-of-materials"
+   ],
+   "contents": [
+    {
+     "item": "The product the bill builds, and its revision",
+     "state": "held",
+     "fix": null,
+     "note": "bill-of-materials.product is the product id and revision the revision as marked on the drawing.",
+     "fields": [
+      "bill-of-materials.product",
+      "bill-of-materials.revision"
+     ]
+    },
+    {
+     "item": "Each part, by its part number",
+     "state": "held",
+     "fix": null,
+     "note": "lines[].item holds the inventory item id consumed.",
+     "fields": [
+      "bill-of-materials.lines[].item"
+     ]
+    },
+    {
+     "item": "The name and description of each part",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "lines[].note is a free aside, and a part's name sits on inventory-item.name, which the line reaches through its item id.",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "The quantity of each part and its unit",
+     "state": "held",
+     "fix": null,
+     "note": "lines[].quantity and lines[].unit hold these.",
+     "fields": [
+      "bill-of-materials.lines[].quantity",
+      "bill-of-materials.lines[].unit"
+     ]
+    },
+    {
+     "item": "The unit cost of each part and the amount of each line",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "unit_cost is one figure for the whole bill, and a line has item, quantity, unit, scrap_rate and note but no cost.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "The total cost of the materials in one unit",
+     "state": "held",
+     "fix": null,
+     "note": "unit_cost.value and unit_cost.currency hold what the materials of one unit cost at the prices the bill was costed at.",
+     "fields": [
+      "bill-of-materials.unit_cost.value",
+      "bill-of-materials.unit_cost.currency"
+     ]
+    },
+    {
+     "item": "Who approved the bill, and the date of approval",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "approved_by names the person, and effective_from is the day units start being made to the revision, which is not the day it was approved.",
+     "fields": [
+      "bill-of-materials.approved_by",
+      "bill-of-materials.effective_from"
+     ],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "Which revision this one replaces and where it stands",
+     "state": "held",
+     "fix": null,
+     "note": "supersedes names the bill it replaces and status says draft, in-review, approved, superseded or retired.",
+     "fields": [
+      "bill-of-materials.supersedes",
+      "bill-of-materials.status"
+     ]
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.3",
+   "pcf": 11743,
+   "name": "Manage routings",
+   "document": "Routing sheet",
+   "alternative": "Operation process chart",
+   "basis": "sourced",
+   "source": "https://learn.microsoft.com/en-us/dynamics365/business-central/production-how-to-create-routings",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The item the routing makes, with the routing's version and whether it is certified for use",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; process.name and status hold a procedure and whether it is draft, active or retired, with no field for the product it makes or a version.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The operations in order, each numbered",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.steps holds the working procedure in order, each step with an id and what is done.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The work centre or machine each operation runs on",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "process.steps[].by is the role that does a step, and no field names the place or machine it is done on.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The setup, run, wait and move time of each operation",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "process.measures.cycle_time_days is the median for a whole run and bill-of-materials.assembly_minutes the hands-on minutes of one unit, so no field holds a time per operation.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The components each operation consumes",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "bill-of-materials.lines holds item, quantity and unit for each component, with no field linking a line to the operation that uses it.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "The quality checks tied to an operation",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.steps[].control_point is true when a step checks or approves before work goes on.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The qualification a person needs to perform an operation",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "skill.levels holds the levels a competency is judged at and skill.description what its holder can do; process.steps[].by names a role, not a qualification.",
+     "fields": [],
+     "holder": "skill"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.4",
+   "pcf": 11744,
+   "name": "Manage specifications",
+   "document": "Product specification",
+   "alternative": "Service specification sheet",
+   "basis": "standard",
+   "source": "Design and development outputs, ISO 9001:2015 clause 8.3.5, with the requirements for products and services of clause 8.2.2",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The product, what it is, the need it meets and how it meets it",
+     "state": "held",
+     "fix": null,
+     "note": "product.name and description say what it is, product.job the need and product.technology how the need is met.",
+     "fields": [
+      "product.name",
+      "product.description",
+      "product.job",
+      "product.technology"
+     ]
+    },
+    {
+     "item": "What it does, feature by feature",
+     "state": "held",
+     "fix": null,
+     "note": "features holds each feature by name with the job it serves.",
+     "fields": [
+      "product.features[].name",
+      "product.features[].job"
+     ]
+    },
+    {
+     "item": "Each characteristic with its required value and tolerance",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product.features names what the product does, and no field of product holds a measurable characteristic with a value and a tolerance.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The acceptance criteria and how conformity is checked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement.statement holds what must hold and verified_by whether a check, evidence or a person verifies it.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The statutory and regulatory requirements that apply to it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product.license is the licence it is offered under, not a duty; obligation.basis cites the law or rule a duty comes from.",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The materials and components it is made from",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bill-of-materials.lines holds each item and quantity that goes into one product.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "The revision of the specification and who approved it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product has no revision, approver or updated field, so two versions of a specification cannot be told apart.",
+     "fields": [],
+     "holder": "product"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.5",
+   "pcf": 11745,
+   "name": "Manage drawings",
+   "document": "Drawing register",
+   "alternative": "Design file index",
+   "basis": "standard",
+   "source": "The title block data fields of ISO 7200:2004, kept as a register of drawings",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The product each drawing belongs to",
+     "state": "held",
+     "fix": null,
+     "note": "product.id and product.name identify it.",
+     "fields": [
+      "product.id",
+      "product.name"
+     ]
+    },
+    {
+     "item": "The identification number and title of each drawing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product has no drawing list; artifact.title names a built file and artifact.kind can be design.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The revision of each drawing and its date of issue",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "artifact.built_at dates a build and built_from pins the records it was built from, but no field holds a revision index.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "Who created each drawing and who approved it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "artifact.contributors says who contributed and artifact.approved_by who approved it.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "Where the files are kept, so a change or a new product can start from them",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product.repo names the repository that holds a software product's code, and nothing on product says where the drawings of a physical product are kept.",
+     "fields": [
+      "product.repo"
+     ],
+     "holder": "artifact"
+    },
+    {
+     "item": "Who may open and who may alter a drawing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permission.writes lists the write globs a role may write, which is where the right to alter a file is granted.",
+     "fields": [],
+     "holder": "permission"
+    },
+    {
+     "item": "The legal owner of each drawing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.right_type can be copyright or design and ip-asset.holder is the party that holds it on paper.",
+     "fields": [],
+     "holder": "ip-asset"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.6",
+   "pcf": 11746,
+   "name": "Manage product/material classification",
+   "document": "Product and material classification scheme",
+   "alternative": "Category tree with attributes",
+   "basis": "standard",
+   "source": "The segment, family, class and commodity levels of the United Nations Standard Products and Services Code, with the brick of the GS1 Global Product Classification",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "Each product with the kind of offering it is and the business model patterns it follows",
+     "state": "held",
+     "fix": null,
+     "note": "product.offering is an enum of five kinds and product.business_model lists pattern ids.",
+     "fields": [
+      "product.offering",
+      "product.business_model"
+     ]
+    },
+    {
+     "item": "The class each product falls in under the chosen scheme",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product.offering is a five-way split and no field of product holds a code from a classification scheme.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The scheme itself: which outside classification is used and at which version",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "standard.identifier and version name an outside standard and standard.uses says what the business takes from it.",
+     "fields": [],
+     "holder": "standard"
+    },
+    {
+     "item": "The class of each input material",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "inventory-item.kind is part, material, packaging, work-in-progress, finished-good or consumable, with no finer class or scheme code.",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "The hazard class of a material that has one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "inventory-item.hazardous flags it and hazard_class holds the dangerous goods class it triggers.",
+     "fields": [],
+     "holder": "inventory-item"
+    },
+    {
+     "item": "The tariff classification used when a product crosses a border",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "customs-declaration.goods[].hs_code holds the tariff classification under HS 2022.",
+     "fields": [],
+     "holder": "customs-declaration"
+    },
+    {
+     "item": "Who keeps the classification and when an assignment last changed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product has neither an owner nor an updated field, so a change of class would leave no trace on the card.",
+     "fields": [],
+     "holder": "product"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.7",
+   "pcf": 11747,
+   "name": "Develop and maintain quality/inspection documents",
+   "document": "Inspection and test plan",
+   "alternative": "Quality control plan",
+   "basis": "sourced",
+   "source": "https://www.designingbuildings.co.uk/wiki/How_to_write_an_inspection_and_test_plan",
+   "writes": [
+    "product"
+   ],
+   "contents": [
+    {
+     "item": "The product or service the plan covers",
+     "state": "held",
+     "fix": null,
+     "note": "product.name names it and product.offering says whether it is a product or a service.",
+     "fields": [
+      "product.name",
+      "product.offering"
+     ]
+    },
+    {
+     "item": "Each assurance activity: the check to be carried out, how often and by whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product holds no check; control.name, frequency and owner hold a thing the business does, how often and who performs it.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "The criterion each check is read against: the source document, its revision and the clause",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement.statement holds what must hold and control.reference the catalogue entry a control comes from, but neither holds a document revision; requirement.verified_by.ref is the nearest pointer.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The evidence each check produces and where it can be found",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "control.evidence names what one run leaves behind that a test can read.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "The points where work must stop until a check passes, and those a party only witnesses",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "process.steps[].control_point marks a step that checks or approves before work goes on, with no way to tell a hold from a witness point or to name the party.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "How much is inspected at each check, as a sample or a share",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "inspection.sample_size records how many units one inspection tested; control has no field for the planned sample.",
+     "fields": [],
+     "holder": "control"
+    },
+    {
+     "item": "The results of each inspection, kept for later review",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "inspection.verdict, defects and certificate hold what one check found and where its report sits.",
+     "fields": [],
+     "holder": "inspection"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.8",
+   "pcf": 11748,
+   "name": "Maintain process specification data",
+   "document": "Process specification",
+   "alternative": "Control plan",
+   "basis": "standard",
+   "source": "SIPOC, with the documented information of ISO 9001:2015 clause 4.4 and the process parameters of a control plan",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The process, named, with its purpose and its one owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.name, purpose and owner hold these.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "What the process takes in, what it puts out, and who supplies and who receives",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.suppliers, inputs, outputs and customers are the four lists.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The steps in order, with who does each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "process.steps holds each step with what is done and the role that does it.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The parameters each step must hold to, with their limits",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "process.steps[] holds id, do, by and control_point, and no field holds a setting or the limits it must stay within.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The applications the process runs on and how critical each is",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "configuration-item.kind can be application and criticality says how much is lost while it is down.",
+     "fields": [],
+     "holder": "configuration-item"
+    },
+    {
+     "item": "The measures the process is judged by",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "metric.entity can name a process id, and metric.target and bands hold the level and the lines of warning and breach.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The revision of the specification, who approved it and when it was last reviewed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "process.last_reviewed dates the last review and status says draft, active or retired, with no revision and no approver.",
+     "fields": [],
+     "holder": "process"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.9",
+   "pcf": 11749,
+   "name": "Manage traceability data",
+   "document": "Traceability record",
+   "alternative": "Lot genealogy report",
+   "basis": "sourced",
+   "source": "https://ref.gs1.org/standards/global-traceability",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What: each traceable object, identified to its lot",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; lot.lot_number is the number as marked, and lot.item and product say what the lot is of.",
+     "fields": [],
+     "holder": "lot"
+    },
+    {
+     "item": "When: the date of each event in the object's life",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "production-order.started_at and finished_at date the making, and lot.produced_on the day the lot was produced.",
+     "fields": [],
+     "holder": "production-order"
+    },
+    {
+     "item": "Where: the place each event happened",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "lot.marking says where the number is marked on the unit, and no field of lot says where the lot was made or is held.",
+     "fields": [],
+     "holder": "lot"
+    },
+    {
+     "item": "Who: the parties that handed the object over and received it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "shipment.carrier, customer and purchase_order name who carried a consignment and who it went to or came from, and shipment.lines[].lot the lot moved.",
+     "fields": [],
+     "holder": "shipment"
+    },
+    {
+     "item": "Why: the business step, receiving, transforming, packing or shipping, and the state it left the object in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "lot.disposition says in-stock, shipped, quarantined, reworked, scrapped or recalled.",
+     "fields": [],
+     "holder": "lot"
+    },
+    {
+     "item": "The inputs that went into each lot",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "lot.consumed_lots lists the supplier lots and sub-lots that went in and purchase_orders the orders its materials arrived on.",
+     "fields": [],
+     "holder": "lot"
+    },
+    {
+     "item": "Who may see the data, inside the business and among its trading partners",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permission.writes governs what a role may write, not what it may read; policy.rules and scope hold a rule on who is bound and what is left out.",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "2.1.4.10",
+   "pcf": 11750,
+   "name": "Review and approve data access requests",
+   "document": "Data access request",
+   "alternative": "Access request log, one line per request",
+   "basis": "sourced",
+   "source": "https://www.ucalgary.ca/legal-services/sites/default/files/teams/1/Forms-Request-to-Access-Personal-Information-for-Research-Purposes-June-2024.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who is asking, in what role and on what date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; service-request.requested_by, role and requested_at hold these.",
+     "fields": [],
+     "holder": "service-request"
+    },
+    {
+     "item": "The data asked for, the system it sits in and the date it is needed by",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "service-request.kind can be access, description says what is wanted and why, connection names the system and needed_by the date.",
+     "fields": [],
+     "holder": "service-request"
+    },
+    {
+     "item": "Whether the data identifies people, and why the work cannot be done without it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "venture-data-model.entities[].personal_data says whether an entity holds data about an identified person; the justification has no field there.",
+     "fields": [],
+     "holder": "venture-data-model"
+    },
+    {
+     "item": "How the requester will store and protect the data",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "service-request.description is the only prose field and no field holds the storage and security arrangements a requester commits to.",
+     "fields": [],
+     "holder": "service-request"
+    },
+    {
+     "item": "Everyone who will have access once it is granted",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "permission.role names the role governed and tooling.connections the connections it may use.",
+     "fields": [],
+     "holder": "permission"
+    },
+    {
+     "item": "The internal policy the request is judged against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "policy.topic can be security or privacy, and policy.rules holds each rule with the basis it comes from.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The decision, approved or denied, with who decided, when and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "service-request.status takes approved or rejected but names no approver; decision-record.answer, decided_by, decided_at and reasons hold the rest.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The conditions attached to an approval, and when the access ends",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "permission.grants[].scope and expires bound a grant in reach and time, and no field holds a condition of use.",
+     "fields": [],
+     "holder": "permission"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.1.1",
+   "pcf": 10070,
+   "name": "Identify new technologies",
+   "document": "Technology scan",
+   "alternative": "Emerging technology watchlist, one row per signal",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/trend-report-template-blank.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The scope of the scan: which technology field, over which period, and who it is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; research-synthesis.question holds what a scan set out to answer and fieldwork the dates that place its findings.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "Each technology found, named, with what it does and how mature it is",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "research-synthesis.findings[].statement could carry the technology, but no field on it grades how mature the technology is.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The evidence behind each technology, with its source and the date it was read",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "research-synthesis.searches records where a search was run and on what date, and sources the raw sources behind a finding.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The signals too young to call a technology, and what would promote one",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "market-study.trends holds a statement with its direction and the horizon over which it is said to hold, which is the watchlist line.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "What each technology would mean for the portfolio of products and services",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "market-study.environment records a technological factor with the effect it would have on the business, which is the implication the scan owes.",
+     "fields": [],
+     "holder": "market-study"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.1.2",
+   "pcf": 10071,
+   "name": "Develop new technologies",
+   "document": "Technology development plan",
+   "alternative": "Research brief issued to whoever does the work",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/research-brief-template-blank.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The technology to be built and the capability it would give the product",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; product-capability.name and summary are where the capability a technology gives the product is written down.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "Why the business builds it rather than buying or licensing it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.statement holds the claim the build rests on and rivals the readings that compete with it, which is the build-or-buy argument.",
+     "fields": [],
+     "holder": "bet"
+    },
+    {
+     "item": "The method and the milestones of the work, each with an owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.milestones holds dated milestones with the record that shows each reached, and owner the person who answers for the work.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "The money and the people committed to the work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "strategic-initiative.budget holds what the work may spend; no record of this activity exists to hold it.",
+     "fields": [],
+     "holder": "strategic-initiative"
+    },
+    {
+     "item": "The kill criteria: the result that would stop the work",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bet.falsified_by is the observation that would show the claim wrong, which is the no-go line this plan owes before any data comes in.",
+     "fields": [],
+     "holder": "bet"
+    },
+    {
+     "item": "What the business owns at the end of the work and how it is protected",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "ip-asset.right_type and products say what right is held and over which product; nothing this activity writes could hold it.",
+     "fields": [],
+     "holder": "ip-asset"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.1.3",
+   "pcf": 10072,
+   "name": "Assess feasibility of integrating new leading technologies into product/service concepts",
+   "document": "Technology feasibility assessment",
+   "alternative": "Technology readiness assessment, one per technology",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/feasibility-analysis-template-blank.xlsx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The technology under assessment and the product capability it would enter",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name is the capability as a customer would name it and product the product card it belongs to.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.product"
+     ]
+    },
+    {
+     "item": "A score for each feasibility dimension, market, technical, financial, operational and legal, with a sentence of evidence apiece",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "rice.confidence is one share covering all four estimates together, so no field scores a dimension or carries the evidence for that score.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "What the work would cost and how far it reaches",
+     "state": "held",
+     "fix": null,
+     "note": "rice.effort is the work in person-months and rice.reach with reach_unit how many people or events it reaches in a period.",
+     "fields": [
+      "product-capability.rice.effort",
+      "product-capability.rice.reach"
+     ]
+    },
+    {
+     "item": "The verdict, go, conditional go or no-go, with who gave it and when",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "status says live, building or retired, which stands in for a go, and rice.set_by and rice.at name who set the estimates and when, but no field holds the verdict itself.",
+     "fields": [
+      "product-capability.status",
+      "product-capability.rice.set_by"
+     ],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The conditions attached to a conditional go",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.note is free prose that nothing checks; requirement.statement with verified_by is a condition something verifies.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The assumptions the verdict rests on and the risks that would overturn it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability holds an assumption; risk.cause, consequence and treatment hold what could overturn the verdict and what is done about it.",
+     "fields": [],
+     "holder": "risk"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.2.1",
+   "pcf": 19986,
+   "name": "Gather new product/service ideas and requirements",
+   "document": "Idea and requirement intake log",
+   "alternative": "Needs assessment with its evidence log",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/needs-assessment-template-blank.xlsx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The question the intake answers and the decision it feeds",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.summary describes a capability, never the question the collection was opened to answer; research-synthesis.question and informs hold both.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "Each idea as it arrived, in the words of whoever raised it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.name and summary hold the idea once it is written up as a capability, which is already an edit of the words it came in; founder-idea keeps a person's text verbatim.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.summary"
+     ],
+     "holder": "founder-idea"
+    },
+    {
+     "item": "One line per source, with its kind, its date and how many were asked",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Nothing on product-capability names a source; research-synthesis.sources, searches and population hold where a finding came from and who was studied.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The regulatory requirements an idea must meet",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.requirements points at requirement ids, which carry no issuing authority and no date; obligation.authority, basis and due_date hold a regulatory duty.",
+     "fields": [
+      "product-capability.requirements"
+     ],
+     "holder": "obligation"
+    },
+    {
+     "item": "Who raised each idea and when it came in",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "rice.set_by and rice.at name who scored it and when, and since is the date it reached its status; no field records who raised it or the day it arrived.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The need each idea serves, written as a gap with a current and a target value",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.goals ties the idea to a goal or one measure of it, but the current reading and the target sit in metric.target with the metric's own definition.",
+     "fields": [
+      "product-capability.goals"
+     ],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.2.2",
+   "pcf": 19987,
+   "name": "Analyze new product/service ideas and requirements",
+   "document": "Idea screening analysis",
+   "alternative": "Prioritization matrix over the idea list",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/prioritization-matrix-template.xlsx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The criteria the ideas are scored against, and the weight of each",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The rice object fixes its four inputs and holds no criterion name and no weight, so a venture cannot say what it scored against.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "A score per idea on customer value, business value, strategic fit and urgency",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "rice.impact and rice.reach stand in for customer and business value, but nothing scores strategic fit or urgency.",
+     "fields": [
+      "product-capability.rice.impact",
+      "product-capability.rice.reach"
+     ],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The effort each idea would take, in person-months",
+     "state": "held",
+     "fix": null,
+     "note": "rice.effort is the work to build it in person-months, which is the effort band the matrix scores.",
+     "fields": [
+      "product-capability.rice.effort"
+     ]
+    },
+    {
+     "item": "How sure the scores are, and who set them",
+     "state": "held",
+     "fix": null,
+     "note": "rice.confidence is the share the estimates are trusted at, and rice.set_by with rice.at the person who set them and the date.",
+     "fields": [
+      "product-capability.rice.confidence",
+      "product-capability.rice.set_by",
+      "product-capability.rice.at"
+     ]
+    },
+    {
+     "item": "The rank or priority band the screening agreed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The feature report computes the RICE score on every read and the schema stores no score, so no field holds the rank the room agreed to.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "Which ideas were dropped, and why",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "status offers live, building and retired, and retired is a capability that once shipped, so a screened-out idea has no state; note is free prose.",
+     "fields": [],
+     "holder": "product-capability"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.2.3",
+   "pcf": 19988,
+   "name": "Evaluate new product/service inputs and requirements",
+   "document": "Input and readiness evaluation",
+   "alternative": "Gap register, one row per input the idea needs",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/gap-analysis-template.xlsx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "Each input the product needs, named, with what it is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability has no field for a part or an input of any kind; bill-of-materials.lines holds what goes into a product and how much of each.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "The automation, hardware and systems the product would run on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Nothing on product-capability names a system; configuration-item holds an application, a device or an environment with where it runs and what it rests on.",
+     "fields": [],
+     "holder": "configuration-item"
+    },
+    {
+     "item": "Whether each input is in place today, and the size of the gap to what is needed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.status is the capability's own state, not a reading of an input, so the current and target values belong on metric with its target.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The regulatory requirements and certifications the product must carry",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.requirements lists requirement ids it meets, which name no certifying authority and no renewal date; obligation holds a duty with its authority and date.",
+     "fields": [
+      "product-capability.requirements"
+     ],
+     "holder": "obligation"
+    },
+    {
+     "item": "The cause of each gap, the action that closes it, its owner and its due date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.owner is the agent role that keeps the capability's words current, not the owner of an action; corrective-action holds a root cause with dated steps and owners.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "Which gaps must close before the product can go out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability carries a condition tied to a phase; requirement.must_hold_by names the phase by which something must hold.",
+     "fields": [],
+     "holder": "requirement"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.2.4",
+   "pcf": 19989,
+   "name": "Formulate new product/service concepts",
+   "document": "Product concept brief",
+   "alternative": "Value proposition canvas for the concept",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/value-proposition-canvas-template.xlsx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The concept in one or two plain sentences: what it is and what it does",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.summary is what it does in one or two plain sentences and name is the concept as a customer would name it.",
+     "fields": [
+      "product-capability.summary",
+      "product-capability.name"
+     ]
+    },
+    {
+     "item": "The one customer group the concept is for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.product points at a product card, which carries the market; no field on the capability names the group this concept is drawn for.",
+     "fields": [],
+     "holder": "segment"
+    },
+    {
+     "item": "The jobs, pains and gains the concept answers, with how much each matters",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "summary says what the capability does and never what the customer is trying to get done; validation-problem holds the problem, who has it and how they cope today.",
+     "fields": [],
+     "holder": "validation-problem"
+    },
+    {
+     "item": "What the concept relieves or creates, each tied to one named need",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "goals and requirements tie the capability to a goal and to a requirement, not to a customer pain; value-proposition holds the promise with its proof points.",
+     "fields": [
+      "product-capability.goals",
+      "product-capability.requirements"
+     ],
+     "holder": "value-proposition"
+    },
+    {
+     "item": "Where the concept sits in the product and which version would carry it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "parent places it under a category and product names the product, but no field says which version ships it; version-scope.includes does.",
+     "fields": [
+      "product-capability.parent",
+      "product-capability.product"
+     ],
+     "holder": "version-scope"
+    },
+    {
+     "item": "The evidence behind each claim, and whether it is validated yet",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "rice.note is an aside on the estimate and the schema has no evidence field; validation-solution.evidence holds cited evidence that people choose it.",
+     "fields": [],
+     "holder": "validation-solution"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.2.5",
+   "pcf": 10068,
+   "name": "Identify potential improvements to existing products and services",
+   "document": "Improvement opportunity list",
+   "alternative": "Gap register against the live product",
+   "basis": "standard",
+   "source": "The Kano model of customer satisfaction, with the improvement register of ISO 9001:2015 clause 10",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The existing capability being improved, and where it stands today",
+     "state": "held",
+     "fix": null,
+     "note": "status says live, building or retired, since the date it reached that status, and product the product it belongs to.",
+     "fields": [
+      "product-capability.status",
+      "product-capability.since",
+      "product-capability.product"
+     ]
+    },
+    {
+     "item": "What would change, in plain words",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.summary carries the revised description of what it does and note anything the summary leaves out.",
+     "fields": [
+      "product-capability.summary",
+      "product-capability.note"
+     ]
+    },
+    {
+     "item": "The shift in market expectation the improvement answers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability holds anything about the market; market-study.trends holds what is moving, which way and over what horizon.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "Whether the change is one customers take for granted, one they measure, or one that delights them",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "kind only tells a category from a capability, so the Kano class of an improvement has nowhere to sit.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "What the improvement is worth and what it would cost",
+     "state": "held",
+     "fix": null,
+     "note": "rice.reach with reach_unit, rice.impact on Intercom's scale and rice.effort in person-months are the worth and the cost.",
+     "fields": [
+      "product-capability.rice.reach",
+      "product-capability.rice.impact",
+      "product-capability.rice.effort"
+     ]
+    },
+    {
+     "item": "Which customers asked for it, and how often",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "rice.reach is an estimate of people reached, not a count of accounts that asked; support-case names the customer and the capability a contact was about.",
+     "fields": [],
+     "holder": "support-case"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.3.1",
+   "pcf": 11331,
+   "name": "Define product/service requirements",
+   "document": "Product requirements document",
+   "alternative": "Requirement register, one row per requirement",
+   "basis": "sourced",
+   "source": "https://www.productmarketingalliance.com/content/files/2024/09/Product-requirements-document-template.docx",
+   "writes": [
+    "requirement"
+   ],
+   "contents": [
+    {
+     "item": "Each requirement as one statement of something that must hold",
+     "state": "held",
+     "fix": null,
+     "note": "requirement.statement is the single statement, and the record's rule is that it is singular and unambiguous.",
+     "fields": [
+      "requirement.statement"
+     ]
+    },
+    {
+     "item": "Where each requirement comes from: the goal or the measure it serves",
+     "state": "held",
+     "fix": null,
+     "note": "requirement.derives_from takes at least one goal id or measure id, so a requirement with no parent cannot be written.",
+     "fields": [
+      "requirement.derives_from"
+     ]
+    },
+    {
+     "item": "Who answers for it and by when it must hold",
+     "state": "held",
+     "fix": null,
+     "note": "requirement.owner is one named person, never a team, and must_hold_by the phase by which it has to hold.",
+     "fields": [
+      "requirement.owner",
+      "requirement.must_hold_by"
+     ]
+    },
+    {
+     "item": "How each requirement is verified, and by what",
+     "state": "held",
+     "fix": null,
+     "note": "requirement.verified_by.kind is a check, evidence or a person and verified_by.ref names the thing that does the verifying.",
+     "fields": [
+      "requirement.verified_by.kind",
+      "requirement.verified_by.ref"
+     ]
+    },
+    {
+     "item": "The user the requirement is for and the problem it fixes",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "statement says what must hold and derives_from points at a goal, so neither names a person or a pain; validation-problem holds the problem, who has it and how they cope.",
+     "fields": [],
+     "holder": "validation-problem"
+    },
+    {
+     "item": "Whether a requirement is functional or non-functional",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "constrains names the functions a requirement binds and framework the method it was written under; neither classes the requirement itself.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The assumptions and constraints the requirements rest on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement.constrains is the functions this requirement binds, which is the opposite direction; constraints.must_not holds what the venture may not do.",
+     "fields": [],
+     "holder": "constraints"
+    },
+    {
+     "item": "The system and environment the product must run in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Nothing on requirement describes an environment; configuration-item holds an environment, a dependency or a device with what it rests on.",
+     "fields": [],
+     "holder": "configuration-item"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.3.2",
+   "pcf": 16815,
+   "name": "Define post launch support model",
+   "document": "Service level agreement",
+   "alternative": "Support policy carrying the service level targets",
+   "basis": "sourced",
+   "source": "https://smartsheet.com/file/ic-itil-slaola-service-level-agreementoperational-level-agreement-template-10615pdfpdf",
+   "writes": [
+    "requirement"
+   ],
+   "contents": [
+    {
+     "item": "The service the promise covers, and the dates it holds between",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement.must_hold_by is a phase, not a date, and no field names a service; service-level.offer with effective_from and effective_to holds both.",
+     "fields": [],
+     "holder": "service-level"
+    },
+    {
+     "item": "Each service level target, with the line it must meet and how it is read",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "requirement.statement can state a target as something that must hold and verified_by that a check proves it, but no field holds the target value, its window or the record it is read from; service-level.targets does.",
+     "fields": [
+      "requirement.statement",
+      "requirement.verified_by.kind"
+     ],
+     "holder": "service-level"
+    },
+    {
+     "item": "The hours the targets hold in, with the time zone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "Nothing on requirement holds an hour or a time zone; service-level.service_hours is written for exactly that.",
+     "fields": [],
+     "holder": "service-level"
+    },
+    {
+     "item": "What is outside the promise and does not count against a target",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement has no field for an exception of any kind; service-level.exclusions holds planned maintenance and the rest.",
+     "fields": [],
+     "holder": "service-level"
+    },
+    {
+     "item": "What the customer gets when a target is missed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No remedy can be written on a requirement; service-level.remedy holds the credit or the free month the customer is owed.",
+     "fields": [],
+     "holder": "service-level"
+    },
+    {
+     "item": "The channels a customer reaches support through",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "requirement.statement would have to carry the channel list as prose; support-policy.channels is the list, with the hours beside it.",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "Who answers for the service, and when a case goes to a person",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "requirement.owner is the one person who answers for the requirement, but nothing says when a case is escalated; support-policy.escalate_when does.",
+     "fields": [
+      "requirement.owner"
+     ],
+     "holder": "support-policy"
+    }
+   ]
+  },
+  {
+   "activity": "2.2.3.3",
+   "pcf": 17389,
+   "name": "Identify product/service bundling opportunities",
+   "document": "Bundling opportunity analysis",
+   "alternative": "White space matrix of product lines against buying centres",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/white-space-analysis-template.xlsx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Which products and services could be sold together, and to which buyer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; price-list.lines[].includes is what a package line holds and segment the group it is priced for.",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "What each bundle is priced at, and what the price is per",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "price-list.lines[].price.value with unit holds the price of a package line; nothing this activity writes could carry it.",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "Which combinations are already sold and which are open ground",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product.part_of names the kits a product is already bundled into, which is what tells a sold combination from an open one.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The customer need a bundle answers that its parts do not",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "value-proposition.statement with proof_points holds why a customer chooses the whole over the parts; no record of this activity exists.",
+     "fields": [],
+     "holder": "value-proposition"
+    },
+    {
+     "item": "A score per opportunity: what it is worth, how likely it is and when it would close",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "opportunity.value, qualification and expected_close hold the worth, the test of it and the close date, one record per potential sale.",
+     "fields": [],
+     "holder": "opportunity"
+    },
+    {
+     "item": "The call on each opportunity, pursue, park or pass, and who made it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "decision-record holds the question, the options and who decided, which is where a pursue or pass belongs since only a person decides.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.1",
+   "pcf": 10083,
+   "name": "Assign resources to product/service project",
+   "document": "Project charter",
+   "alternative": "Resource plan with a responsibility matrix",
+   "basis": "sourced",
+   "source": "https://doit.maryland.gov/MITDP-Oversight/Documents/Project%20Charter.docx",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Why the product or service project is being run and what the business gets from it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; project.purpose says in a sentence what the business gets and project.kind has the value product for this work.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The scope of the work and the measurable result that says it succeeded",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; project.deliverables says what it will produce and benefits[].target the figure each benefit is read against.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The milestone schedule, each milestone with its forecast date",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; project.milestones[].due holds the planned date of each milestone and milestones[].met the day it was reached.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The money allotted to the project and where it is drawn from",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; project.budget.value holds the amount, but no field of project names the budget it is drawn from, as strategic-initiative.budget.source does.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The people assigned to the project, each with a role and the time they give to it",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; project.sponsor and project.manager name two people; no field lists the rest of the team, their roles or the hours each is allotted.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "Who oversees the project and signs off its progress, changes and completion",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; project.sponsor is the one person accountable and project.decision the decision a person took to start it.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The risks known at the start, each with what is done about it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; risk.cause, consequence and treatment_plan hold a risk and its treatment, and risk.related would point at the project.",
+     "fields": [],
+     "holder": "risk"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.2",
+   "pcf": 10084,
+   "name": "Prepare high-level business case and technical assessment",
+   "document": "Business case with technical feasibility assessment",
+   "alternative": "Stage-gate scorecard, one line per criterion",
+   "basis": "sourced",
+   "source": "https://marketintelligencetools.com/templates/downloads/business-case-template-blank.docx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The concept the case is made for and the objectives it serves",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name and summary state the concept and product-capability.goals lists the goal ids it serves.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.summary",
+      "product-capability.goals"
+     ]
+    },
+    {
+     "item": "The options weighed, doing nothing included, each with what speaks for and against it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability lists alternatives; decision-record.candidates[].label and candidates[].why hold each option and its reason.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "What each option costs, one-off and recurring, with where each figure comes from",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.rice.effort is the work in person-months, not money; budget.lines[].amount with lines[].source holds a sourced cost per month.",
+     "fields": [
+      "product-capability.rice.effort"
+     ],
+     "holder": "budget"
+    },
+    {
+     "item": "The benefits expected, each with a baseline, a target and the metric that would show it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "rice.reach and rice.impact size the benefit on a fixed scale but name no baseline, target or metric; project.benefits[].metric and benefits[].target do.",
+     "fields": [
+      "product-capability.rice.reach",
+      "product-capability.rice.impact"
+     ],
+     "holder": "project"
+    },
+    {
+     "item": "The financial reading: net present value, payback and how both move with the least certain assumption",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No field of product-capability holds money over time; forecast.scenario and lines[].amount carry cash by period under a case, but no field holds a present value or a payback period.",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "The technical appraisal: the know-how and resources the build needs set against what the business holds",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-capability.rice.confidence is one share over all the estimates together, so no field says what know-how the build needs or whether it is held.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The risks of going ahead, each with likelihood, impact, mitigation and owner",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.note is free prose; risk.likelihood, impact, treatment_plan and owner are the four columns the case asks for.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The decision asked for, the conditions attached and who approved it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.status says live, building or retired and rice.set_by who set the estimates, but the approval itself is decision-record.answer with decided_by.",
+     "fields": [
+      "product-capability.status",
+      "product-capability.rice.set_by"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.3",
+   "pcf": 10085,
+   "name": "Develop product/service design specifications",
+   "document": "Product design specification",
+   "alternative": "Requirements list ranked into demands and wishes",
+   "basis": "sourced",
+   "source": "https://bmedesign.engr.wisc.edu/files/course/pds/ProductDesignSpecification(PDS)guidelines.pdf",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "A short statement of what the product or service is supposed to do",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.summary says what it does in one or two plain sentences, under product-capability.name.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.summary"
+     ]
+    },
+    {
+     "item": "The client's requirements, itemised",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.requirements lists requirement ids only; the words of each requirement are requirement.statement, which this activity does not write.",
+     "fields": [
+      "product-capability.requirements"
+     ],
+     "holder": "requirement"
+    },
+    {
+     "item": "The physical and operational limits, each as a number with its unit: performance, accuracy, life in service, size and weight",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "requirement.statement is one sentence of prose, so no field holds the value, the unit or the tolerance a design is measured against.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The safety aspects, standards and legislation the design must meet",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "requirement.derives_from takes goal and measure ids only, so no field cites the standard or the law a requirement comes from.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The production characteristics: how many are to be made and the target cost of one",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product.offering and product.status describe the product, and no field of product or product-capability holds a planned quantity or a target unit cost.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The competing products already on the market and how this design differs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability names a rival; competitor.does and competitor.does_not set a rival's features beside ours.",
+     "fields": [],
+     "holder": "competitor"
+    },
+    {
+     "item": "The requirements ranked in order of importance",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.rice.impact ranks the capability on a five-step scale, not each requirement inside it; requirement.weight is the rank of one requirement.",
+     "fields": [
+      "product-capability.rice.impact"
+     ],
+     "holder": "requirement"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.4",
+   "pcf": 16813,
+   "name": "Develop user experience design specifications",
+   "document": "User experience design specification",
+   "alternative": "Annotated wireframes with a usability test plan",
+   "basis": "standard",
+   "source": "ISO 9241-210:2019 human-centred design for interactive systems, with the usability measures of ISO 9241-11:2018",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The capability the specification covers, named as its user would name it",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name is the capability as a customer would name it and summary what it does.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.summary"
+     ]
+    },
+    {
+     "item": "Who the users are and the context they use it in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability describes a user; icp.who and icp.traits say who they are and what must be true of them.",
+     "fields": [],
+     "holder": "icp"
+    },
+    {
+     "item": "The tasks and goals the design must let the user complete",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.summary is what the product does, not what the user is trying to do; customer-journey.stages[].goal and stages[].touchpoint hold the person's goal at each step.",
+     "fields": [],
+     "holder": "customer-journey"
+    },
+    {
+     "item": "The usability requirements, as targets for effectiveness, efficiency and satisfaction",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.requirements points at requirement ids and holds no target; metric.attribute with metric.target.value is a measured property and the line it must reach.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The design itself: the screens, flows and states, as sketches or wireframes",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability has no field for a drawing; artifact.kind has the value design and artifact.url says where the file is kept.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The business impact the design is expected to create",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.rice.impact grades the effect on Intercom's scale and rice.reach with reach_unit counts who it reaches in a period.",
+     "fields": [
+      "product-capability.rice.impact",
+      "product-capability.rice.reach",
+      "product-capability.rice.reach_unit"
+     ]
+    },
+    {
+     "item": "How the design will be evaluated with users before it is built",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability plans a test; pre-registration.method.asked_or_observed and measures[].threshold fix what is observed and the line it must pass.",
+     "fields": [],
+     "holder": "pre-registration"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.5",
+   "pcf": 16817,
+   "name": "Provide warranty-related recommendations",
+   "document": "Warranty recommendation",
+   "alternative": "Warranty cost estimate, one line per failure mode",
+   "basis": "standard",
+   "source": "Warranty cost analysis from predicted failure rates (Blischke and Murthy, Warranty Cost Analysis, 1994), with the warranty provision of IAS 37",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The warranty plan recommended: what is covered, for how long and the remedy offered",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; policy.rules[].text could carry each term and policy.scope what it covers, but policy.topic has no value for a warranty and no field holds a coverage period.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The failures expected inside the warranty period, by failure mode",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; risk.cause and risk.consequence name a failure and its effect and risk.likelihood gives its chance as a range over twelve months.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "What each claim is expected to cost and the total the warranty would cost per unit sold",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; forecast.lines[].amount with lines[].product carries a cost by period for one product under forecast.assumptions.",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "The price recommended for any paid extension of the cover",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; price-list.lines[].price with lines[].unit and lines[].product is a priced line for one product.",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "What competitors warrant on comparable products",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; competitor.does and competitor.price.text describe a rival's features and price; no field holds the warranty it gives.",
+     "fields": [],
+     "holder": "competitor"
+    },
+    {
+     "item": "The decision asked of whoever sets the warranty",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; decision-record.question holds what has to be decided and candidates[].label each plan put forward.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.6",
+   "pcf": 10086,
+   "name": "Document design specifications",
+   "document": "Design specification document",
+   "alternative": "Requirements traceability matrix",
+   "basis": "sourced",
+   "source": "https://courses.grainger.illinois.edu/me170/fa2019/PDS.pdf",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "What is being specified and the product it belongs to",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name names the capability and product-capability.product the product card it belongs to.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.product"
+     ]
+    },
+    {
+     "item": "The technical requirements the design must meet, each stated without ambiguity",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.requirements lists the requirement ids it meets; the sentence of each one is requirement.statement, which this activity does not write.",
+     "fields": [
+      "product-capability.requirements"
+     ],
+     "holder": "requirement"
+    },
+    {
+     "item": "Each requirement classed as technical, quality, cost, ergonomic, safety or servicing",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "requirement.constrains names the functions a requirement binds and must_hold_by the phase, and no field says which kind of requirement it is.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The quality and reliability requirements with the test that will show each is met",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability has no field for a test; requirement.verified_by.kind and verified_by.ref name the check, evidence or person that verifies one requirement.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The target cost of the product",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-capability.rice.effort is the work to build it in person-months; no field of product or product-capability holds what one unit is meant to cost.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The timescales the design work must keep",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.since is when it reached its status, not a deadline; project.milestones[].due and project.ends hold the dates.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The patents and earlier rights the design must work around",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability names a right; ip-asset.right_type and ip-asset.products say which right bears on which product.",
+     "fields": [],
+     "holder": "ip-asset"
+    },
+    {
+     "item": "The examples and illustrations that let whoever executes the design understand it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.note is free prose and holds no drawing; artifact.kind with artifact.url is a design file and where it is kept.",
+     "fields": [],
+     "holder": "artifact"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.7",
+   "pcf": 10087,
+   "name": "Conduct mandatory and elective external reviews",
+   "document": "Design review record",
+   "alternative": "Regulatory compliance checklist, one line per requirement",
+   "basis": "sourced",
+   "source": "https://innolitics.com/articles/fda-guidance-design-control-guidance/",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The design under review, identified",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name with product-capability.product identifies the design reviewed.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.product"
+     ]
+    },
+    {
+     "item": "Each review held, mandatory or elective, with its date and the people who performed it, one of them independent of the design",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability records a review; audit.kind, audit.auditor and audit.reported_on hold who examined it and when.",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "The external standard, law or industry benchmark the specification was read against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.requirements points at our own requirements, not an outside standard; audit.criteria holds what an audit was against.",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "The concerns the reviewers raised, each against the clause it falls short of",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability holds a reviewer's concern; audit-finding.criterion, condition and grade are the clause, what was found and how serious it is.",
+     "fields": [],
+     "holder": "audit-finding"
+    },
+    {
+     "item": "How each concern was resolved and the corrective action taken",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.note is unchecked prose; corrective-action.steps[].step with steps[].owner and steps[].evidence is the action, who took it and what closes it.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The approvals, registrations or certificates the reviews produced",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability names an authority; obligation.authority and basis say who requires it and under what rule, and obligation.evidence what proves it was met.",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The outcome: whether the design may go forward",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.status moves between building, live and retired, which shows that it went forward and not what the review concluded; audit.conclusion holds that.",
+     "fields": [
+      "product-capability.status"
+     ],
+     "holder": "audit"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.8",
+   "pcf": 19995,
+   "name": "Design products/services",
+   "document": "Design description",
+   "alternative": "Service blueprint, for a service",
+   "basis": "sourced",
+   "source": "https://www.nasa.gov/reference/4-4-design-solution-definition/",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The customer need the design answers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; product.job is the need the product meets and product.features[].job the job each feature serves.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The design in outline: the parts it is made of and what each is meant to be",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; target-architecture.parts[].slot places each part of a product target and parts[].value says what the maker means for it.",
+     "fields": [],
+     "holder": "target-architecture"
+    },
+    {
+     "item": "The interfaces between the parts and with the outside world, the user included",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; target-architecture.parts[].slot is one place a part fills, and no field describes how two parts, or a part and its user, meet.",
+     "fields": [],
+     "holder": "target-architecture"
+    },
+    {
+     "item": "The build-to particulars: the materials and the quantity of each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; bill-of-materials.lines[].item and lines[].quantity list what goes into one product, under bill-of-materials.revision.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "The sketch or drawing itself",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; artifact.kind has the value design, and artifact.url says where the drawing is kept.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "The alternative designs considered and why this one was chosen",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; decision-record.candidates[].label and candidates[].why hold each idea on the table and decision-record.answer the one chosen.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "How the finished design will be shown to meet its requirements",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; requirement.verified_by.kind and verified_by.ref name what verifies each requirement the design answers.",
+     "fields": [],
+     "holder": "requirement"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.9",
+   "pcf": 10088,
+   "name": "Build prototypes/proof of concepts",
+   "document": "Proof of concept plan and report",
+   "alternative": "Prototype test report",
+   "basis": "sourced",
+   "source": "https://www.thedroidsonroids.com/wp-content/uploads/2025/06/Proof-of-Concept-Template-.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The objective and the questions the prototype is built to answer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; pre-registration.thesis.statement is the claim under test and thesis.falsified_if what would show it wrong.",
+     "fields": [],
+     "holder": "pre-registration"
+    },
+    {
+     "item": "The scope: the functions the prototype carries and what is left out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; version-scope.includes[].id lists what one cut carries and excludes[].why what is left out and the reason.",
+     "fields": [],
+     "holder": "version-scope"
+    },
+    {
+     "item": "The criteria for success, as measurable indicators fixed beforehand",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; pre-registration.measures[].threshold.value with measures[].judged_by is the line a measure must pass and the date it is judged.",
+     "fields": [],
+     "holder": "pre-registration"
+    },
+    {
+     "item": "The technical approach and the technologies used",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; product.technology says how the product meets the need, which is the approach the prototype proves.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The schedule: milestones and how long the build runs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; project.milestones[].due holds each dated milestone, between project.starts and project.ends.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The team with their roles, and the budget",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; project.budget.value holds the money and project.manager one person; no field lists the design and solutioning staff enlisted or their roles.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The obstacles foreseen and the plan to get past each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; risk.cause and risk.treatment_plan hold what would go wrong and what the business does about it.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The results and what they prove about the concept and the processes behind it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; pre-registration.results[].observed holds what was seen per measure and verdict.outcome the reading over the whole test.",
+     "fields": [],
+     "holder": "pre-registration"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.10",
+   "pcf": 10098,
+   "name": "Develop and test prototype production and/or service delivery process",
+   "document": "Pilot run report",
+   "alternative": "Process flow chart with a control plan",
+   "basis": "standard",
+   "source": "Advanced product quality planning (AIAG APQP), phases 3 and 4: process flow chart, process failure mode and effects analysis, control plan and production trial run",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The production or delivery process, step by step, with who does each step",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.steps[].do and steps[].by hold the working procedure in order and the role that does each step.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "What can go wrong at each step and what it would cost",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; risk.cause and risk.consequence hold a failure and its effect, with risk.likelihood as a range.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "The control plan: what is checked at each step, how often and against which limit",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; process.steps[].control_point is true or false, so no field says what the check reads, how often or against what limit.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The trial run: how many units were asked for, how many came out good and how many were scrapped",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; production-order.quantity, produced and scrapped give the first pass yield of one run.",
+     "fields": [],
+     "holder": "production-order"
+    },
+    {
+     "item": "The measurements of the trial units against the acceptance standard",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.acceptance is the standard, inspection.sample_size and defects the count, and inspection.verdict the reading.",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "How the new process fits with the processes the business already runs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.inputs, outputs, suppliers and customers say what the process takes from and hands to the others.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The problems the trial showed and what must change before the process is installed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; corrective-action.root_cause and steps[].step hold the cause and what puts it right, each with steps[].due.",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.11",
+   "pcf": 10089,
+   "name": "Eliminate quality and reliability problems",
+   "document": "Eight disciplines problem-solving report",
+   "alternative": "Failure reporting, analysis and corrective action log",
+   "basis": "standard",
+   "source": "Eight disciplines (8D) problem solving, with failure reporting, analysis and corrective action (FRACAS, MIL-HDBK-2155)",
+   "writes": [
+    "bug"
+   ],
+   "contents": [
+    {
+     "item": "The problem described: what fails and how to make it fail again",
+     "state": "held",
+     "fix": null,
+     "note": "bug.title names the defect and bug.repro the steps to reproduce it, with bug.found_in the version it was found in.",
+     "fields": [
+      "bug.title",
+      "bug.repro",
+      "bug.found_in"
+     ]
+    },
+    {
+     "item": "How serious it is and which capability it breaks",
+     "state": "held",
+     "fix": null,
+     "note": "bug.severity grades it P0 to P3 and bug.capability names the product capability it breaks.",
+     "fields": [
+      "bug.severity",
+      "bug.capability"
+     ]
+    },
+    {
+     "item": "The interim containment that protects the prototype's users until the fix is in",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.status has no value for contained; corrective-action.containment[].step with containment[].owner and containment[].done holds what stops the harm now.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The root cause",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.repro says how to reproduce the fault, not why it happens; corrective-action.root_cause names the condition that let it happen.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The permanent correction and the version that carries it",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "bug.fixed_in names the version that fixed it and bug.status that it is fixed, but no field says what was changed.",
+     "fields": [
+      "bug.fixed_in",
+      "bug.status"
+     ],
+     "holder": "bug"
+    },
+    {
+     "item": "The check that the correction worked, made by someone other than the fixer",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.status fixed is set by whoever fixes it; corrective-action.verified_on and verified_by record an independent check.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "What was changed in the specification so the problem cannot come back",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug has no link to a requirement; requirement.statement with requirement.verified_by is the standard the prototype must then meet and what checks it.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The reliability reached against the standard set for the product's expected life",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug counts defects one by one and holds no rate; metric.attribute with metric.target.value is the reliability measure and the line it must reach.",
+     "fields": [],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.12",
+   "pcf": 10090,
+   "name": "Conduct in-house product/service testing and evaluate feasibility",
+   "document": "Test summary report",
+   "alternative": "Design verification report",
+   "basis": "sourced",
+   "source": "https://doit.maryland.gov/MITDP-Oversight/Documents/Test%20Summary%20Report.docx",
+   "writes": [
+    "bug"
+   ],
+   "contents": [
+    {
+     "item": "What was tested: the prototype, its version and the scope of the testing",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.found_in gives a version for one defect only; evidence.subject.kind, subject.id and subject.version identify what a run checked.",
+     "fields": [],
+     "holder": "evidence"
+    },
+    {
+     "item": "The summary assessment: each test with whether it passed against its design or usability standard",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug records only failures; evidence.results[].criterion and results[].passed hold every test run with its outcome.",
+     "fields": [],
+     "holder": "evidence"
+    },
+    {
+     "item": "The test incidents: each defect found, how serious it is and how to reproduce it",
+     "state": "held",
+     "fix": null,
+     "note": "bug.title, bug.severity and bug.repro describe each incident, tied to its capability by bug.capability.",
+     "fields": [
+      "bug.title",
+      "bug.severity",
+      "bug.repro",
+      "bug.capability"
+     ]
+    },
+    {
+     "item": "Which incidents are resolved and which are still open",
+     "state": "held",
+     "fix": null,
+     "note": "bug.status separates open and in-progress from fixed, and bug.fixed_in names the version that resolved it.",
+     "fields": [
+      "bug.status",
+      "bug.fixed_in"
+     ]
+    },
+    {
+     "item": "The variances: where the testing departed from its plan and why",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "evidence.conditions[].quantity records the conditions a run happened under, and no field of evidence or bug says where the run left its plan.",
+     "fields": [],
+     "holder": "evidence"
+    },
+    {
+     "item": "The feasibility reading: whether the design can be produced as it stands",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "bug.capability points at the capability, and product-capability.status says building or live without a verdict on whether it can be made.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The recommendation and the areas for improvement, with who approved them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "bug.status wont-fix is a choice on one defect; decision-record.question, answer and decided_by hold the recommendation on the whole prototype.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.13",
+   "pcf": 10091,
+   "name": "Identify design/development performance indicators",
+   "document": "Performance indicator definitions",
+   "alternative": "Development scorecard, one line per project",
+   "basis": "standard",
+   "source": "ISO/IEC/IEEE 15939:2017 measurement information model, with the development measures of the stage-gate method (time to gate, cost against budget, share of gates passed first time)",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The capability or product whose design and development the indicators follow",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name and product-capability.product identify what is being developed, and kind says whether it is one capability or a category of them.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.product",
+      "product-capability.kind"
+     ]
+    },
+    {
+     "item": "The planned effort the development is measured against",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.rice.effort is the work to build it in person-months, with rice.set_by and rice.at saying who set the plan and when.",
+     "fields": [
+      "product-capability.rice.effort",
+      "product-capability.rice.set_by",
+      "product-capability.rice.at"
+     ]
+    },
+    {
+     "item": "The goal each indicator serves",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.goals lists the goals the capability serves, not the goal one indicator serves; metric.goal holds that.",
+     "fields": [
+      "product-capability.goals"
+     ],
+     "holder": "metric"
+    },
+    {
+     "item": "Each indicator with the question it answers and the property it measures",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability defines a measure; metric.information_need and metric.attribute hold the question and the property, with metric.entity what is measured.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "How each is computed, in what unit, how often and from which records",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.rice is four fixed inputs and no formula; metric.measurement_function, unit, frequency and sources define the computation.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The target for each and the reading that would make the business act",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.rice.confidence is a share of sureness, not a target; metric.target.value and metric.decision_criteria hold the line and what a reading past it triggers.",
+     "fields": [],
+     "holder": "metric"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.1.14",
+   "pcf": 10092,
+   "name": "Collaborate on design with suppliers and external partners",
+   "document": "Supplier feasibility commitment",
+   "alternative": "Joint development agreement",
+   "basis": "sourced",
+   "source": "https://media3.bsh-group.com/Documents/16001648_SupplierQualityAssuranceManual_V1_EN.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The suppliers and partners brought into the design and what each would supply",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; supplier.name, supplier.kind and supplier.supplies say who it is, what sort of supplier and what it may supply.",
+     "fields": [],
+     "holder": "supplier"
+    },
+    {
+     "item": "The specification handed over: the parts, quantities and revision each supplier is asked to work to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; bill-of-materials.lines[].item and lines[].quantity under bill-of-materials.revision are the parts and the revision a supplier is asked about.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "Each supplier's answer on whether the design can be made to the specification, with its reservations",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; quote.terms holds the terms of an offer received and quote.lines[].description what is offered; no field holds the supplier's statement that the part is feasible as drawn.",
+     "fields": [],
+     "holder": "quote"
+    },
+    {
+     "item": "The tooling, capacity and lead time each supplier commits",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; supplier.lead_time_days and supplier.moq hold the quoted lead time and minimum order; tooling is not held.",
+     "fields": [],
+     "holder": "supplier"
+    },
+    {
+     "item": "The design decisions taken with the suppliers and the reason for each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; decision-record.question, answer and candidates[].why hold what was decided and why.",
+     "fields": [],
+     "holder": "decision-record"
+    },
+    {
+     "item": "The prototype parts received and the test report that came with them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.kind has the value incoming, and inspection.certificate and verdict hold the report reference and the reading.",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "Who does what when the product is manufactured, produced and packaged",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; contract.terms[].text with terms[].on and terms[].owner says what each side must do and which role must meet it.",
+     "fields": [],
+     "holder": "contract"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.2.1",
+   "pcf": 10093,
+   "name": "Prepare detailed market study",
+   "document": "Market study",
+   "alternative": "Market sizing workbook",
+   "basis": "sourced",
+   "source": "https://www.sba.gov/business-guide/plan-your-business/market-research-competitive-analysis",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The question the study answers and how it was done: existing sources, or surveys, focus groups and interviews",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; market-study.question holds the question and method.design the way it was done, with method.sample who was asked.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "Demand: whether the targeted market wants the new product or service",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; market-study.findings[].statement with findings[].confidence and findings[].evidence holds a finding, how sure it is and what backs it.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "The size of the market and its rate of growth, each figure dated and sourced",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; market-study.counts[].measure, value, as_of and source hold each number with its date and where it came from.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "The trends and economic indicators that bear on it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; market-study.trends[].direction with trends[].horizon and environment[].effect hold what is moving and what it would do to the business.",
+     "fields": [],
+     "holder": "market-study"
+    },
+    {
+     "item": "The customer segments, their characteristics and where they are",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; segment.definition says who is in a segment and segment.size.buyers how many, with size.basis how they were counted.",
+     "fields": [],
+     "holder": "segment"
+    },
+    {
+     "item": "Saturation: the similar options already on offer and who offers them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; competitor.kind tells a rival from an alternative and competitor.offering says what it sells.",
+     "fields": [],
+     "holder": "competitor"
+    },
+    {
+     "item": "What customers pay for those alternatives",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; competitor.price.text holds a rival's published price and price.read the date it was read.",
+     "fields": [],
+     "holder": "competitor"
+    },
+    {
+     "item": "The distribution channels and the people who influence the purchase",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; channel.kind and channel.reaches say what sort of route it is and whom it reaches.",
+     "fields": [],
+     "holder": "channel"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.2.2",
+   "pcf": 10094,
+   "name": "Conduct customer tests and interviews",
+   "document": "Customer test report",
+   "alternative": "Interview and survey findings summary",
+   "basis": "sourced",
+   "source": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7742.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What was tested and what the test set out to learn about its fit with customers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; pre-registration.title and thesis.statement name the test and the claim it puts at risk.",
+     "fields": [],
+     "holder": "pre-registration"
+    },
+    {
+     "item": "The participants: who they were, how many and how they were recruited",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; pre-registration.method.who, how_many and recruitment fix the population, the number and how they were found.",
+     "fields": [],
+     "holder": "pre-registration"
+    },
+    {
+     "item": "The tasks and questions put to them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; survey.questions[].text with questions[].answer holds each question and the kind of answer it takes; pre-registration.method.asked_or_observed is one sentence.",
+     "fields": [],
+     "holder": "survey"
+    },
+    {
+     "item": "Each session: the day, the person as an anonymised reference, and their consent",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; validation-interview.at, person and consent.given record one session, with transcript.source where the recording sits.",
+     "fields": [],
+     "holder": "validation-interview"
+    },
+    {
+     "item": "The results per task: how many completed it, how long it took and where they went wrong",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; pre-registration.results[].observed holds what was seen per measure and results[].verdict its pass or fail.",
+     "fields": [],
+     "holder": "pre-registration"
+    },
+    {
+     "item": "The satisfaction ratings the participants gave",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; survey-response.answers[].score holds one person's rating per question, tied to its survey by survey-response.survey.",
+     "fields": [],
+     "holder": "survey-response"
+    },
+    {
+     "item": "The findings: what worked, what did not, and how strongly each is held",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; research-synthesis.findings[].statement with findings[].confidence and findings[].supported_by holds each finding and what is behind it.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "The changes to the product the findings call for, each against the capability it concerns",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; validation-feedback.capability names the capability a tester's answers concern and routed_to where the feedback was sent.",
+     "fields": [],
+     "holder": "validation-feedback"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.2.3",
+   "pcf": 10095,
+   "name": "Finalize product/service characteristics and business cases",
+   "document": "Final business case at the development gate",
+   "alternative": "Product definition sheet",
+   "basis": "sourced",
+   "source": "https://www.smartsheet.com/sites/default/files/IC-Phase-Gate-Review-Template-10533.xlsx",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The final characteristics of the product or service",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name and summary state each characteristic as the customer would name it and what it does.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.summary"
+     ]
+    },
+    {
+     "item": "The customer feedback each characteristic was weighed against",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability has no field pointing at a test or an interview; research-synthesis.findings[].statement holds what the customer tests concluded.",
+     "fields": [],
+     "holder": "research-synthesis"
+    },
+    {
+     "item": "Strategic fit: the goals the product serves",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.goals lists the goal ids it serves and product-capability.requirements the requirements it meets.",
+     "fields": [
+      "product-capability.goals",
+      "product-capability.requirements"
+     ]
+    },
+    {
+     "item": "Market attractiveness: how many customers it reaches and how much it matters to them",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.rice.reach with reach_unit counts who it reaches in a period and rice.impact grades how much it matters.",
+     "fields": [
+      "product-capability.rice.reach",
+      "product-capability.rice.reach_unit",
+      "product-capability.rice.impact"
+     ]
+    },
+    {
+     "item": "Technical feasibility and whether the technical risk can be managed",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "product-capability.rice.confidence is one share over reach, impact and effort together, so no field carries a verdict on technical feasibility.",
+     "fields": [],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The resources assigned to the project against the benefits expected of it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.rice.effort is the work in person-months; the money assigned and spent is project.budget.value and cost_to_date.value, and the benefits project.benefits[].target.",
+     "fields": [
+      "product-capability.rice.effort"
+     ],
+     "holder": "project"
+    },
+    {
+     "item": "Whether it meets regulatory, legal, safety and environmental policies",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "No field of product-capability names a rule; obligation.basis cites the law or rule and obligation.status says whether it is met.",
+     "fields": [],
+     "holder": "obligation"
+    },
+    {
+     "item": "The decision at the gate, to continue, change or stop, with its conditions and who took it",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.status building or retired shows the result and rice.set_by who set the inputs; the decision and its reasons are decision-record.answer, decided_by and provenance.reasons[].claim.",
+     "fields": [
+      "product-capability.status",
+      "product-capability.rice.set_by"
+     ],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.2.4",
+   "pcf": 10096,
+   "name": "Finalize technical requirements",
+   "document": "Technical requirements specification",
+   "alternative": "Requirements traceability matrix",
+   "basis": "sourced",
+   "source": "https://www.nasa.gov/reference/4-2-technical-requirements-definition/",
+   "writes": [
+    "product-capability"
+   ],
+   "contents": [
+    {
+     "item": "The final product or service attributes the requirements are reassessed against",
+     "state": "held",
+     "fix": null,
+     "note": "product-capability.name and summary carry the attributes as finalised.",
+     "fields": [
+      "product-capability.name",
+      "product-capability.summary"
+     ]
+    },
+    {
+     "item": "The validated set of technical requirements",
+     "state": "partly",
+     "fix": "other-record",
+     "note": "product-capability.requirements lists the ids of the requirements it meets; each requirement's words are requirement.statement, which this activity does not write.",
+     "fields": [
+      "product-capability.requirements"
+     ],
+     "holder": "requirement"
+    },
+    {
+     "item": "The measures of performance: the quantities the design must reach, each with its value and unit",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "requirement.statement is prose and requirement.weight a rank, so no field holds a required value with its unit.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The technical performance measures tracked through development, with the expected value at each point",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability holds no measure over time; metric.target.value with metric.frequency defines one, and its readings follow.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "How each requirement will be verified",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability has no field for verification; requirement.verified_by.kind and verified_by.ref name the check, evidence or person.",
+     "fields": [],
+     "holder": "requirement"
+    },
+    {
+     "item": "The capacity to build to the revised requirements: the effort it takes now and how sure that estimate is",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "product-capability.rice.effort and rice.confidence hold the effort and the sureness of the estimate, but no field says whether the know-how and resources it needs are held.",
+     "fields": [
+      "product-capability.rice.effort",
+      "product-capability.rice.confidence"
+     ],
+     "holder": "product-capability"
+    },
+    {
+     "item": "The approval of the set by the customer and the stakeholders",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "product-capability.rice.set_by names who set the estimates, not who approved the requirements; decision-record.decided_by and decided_at hold an approval.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.3.1",
+   "pcf": 10099,
+   "name": "Design and obtain necessary capabilities/materials and equipment",
+   "document": "Equipment and materials plan",
+   "alternative": "Bill of materials with a sourcing list",
+   "basis": "standard",
+   "source": "ISO 9001:2015 clauses 7.1.3 (infrastructure) and 8.4 (externally provided processes, products and services), with the facilities, equipment and tooling outputs of AIAG APQP phase 3",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The materials one unit of the product takes, with the quantity of each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; bill-of-materials.lines[].item, lines[].quantity and lines[].unit hold what goes into one unit.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    },
+    {
+     "item": "How much of each material is needed and by when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; procurement-plan.demand[].item, demand[].quantity and demand[].by hold what is needed and when.",
+     "fields": [],
+     "holder": "procurement-plan"
+    },
+    {
+     "item": "The machinery, hardware and software the process needs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; fixed-asset.name and fixed-asset.category, with the value production-equipment, enter a machine on the asset register.",
+     "fields": [],
+     "holder": "fixed-asset"
+    },
+    {
+     "item": "For each piece of equipment and each material, whether it is designed in house or bought",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; procurement-plan.approach says in a sentence how the business will buy, and no field marks an item as made in house.",
+     "fields": [],
+     "holder": "procurement-plan"
+    },
+    {
+     "item": "The vendors chosen to supply them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; supplier.supplies says what a supplier may supply and supplier.status whether a person has approved it.",
+     "fields": [],
+     "holder": "supplier"
+    },
+    {
+     "item": "What was ordered, at what price and for delivery when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; purchase-order.lines[].item with lines[].unit_price and purchase-order.delivery_date hold the order.",
+     "fields": [],
+     "holder": "purchase-order"
+    },
+    {
+     "item": "The check that each delivered machine works before it is used",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.kind has the value commissioning, with inspection.asset the machine and inspection.verdict the reading.",
+     "fields": [],
+     "holder": "inspection"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.3.2",
+   "pcf": 10097,
+   "name": "Identify requirements for changes to manufacturing/delivery processes",
+   "document": "Process change requirements",
+   "alternative": "Process flow chart with a floor plan layout",
+   "basis": "standard",
+   "source": "ISO 9001:2015 clauses 6.3 (planning of changes) and 8.5.6 (control of changes), with the process flow chart, floor plan layout and process instructions of AIAG APQP phase 3",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The production and distribution processes the new product touches",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.name and process.purpose identify each process, and process.outputs what it produces.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "What must change in each and why",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; change-request.description says what changes and change-request.reason why it is worth doing now.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "The production process plan: the steps in order and who does each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.steps[].do and steps[].by hold the working procedure in order.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The layout: where on the floor each step happens",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; process.steps[].by names the role that does a step, and no field names the place or station it is done at.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The shop-floor instructions the people doing the work will follow",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; knowledge-article.resolution holds steps in order for an internal knowledge-article.audience, tied to the product by knowledge-article.product.",
+     "fields": [],
+     "holder": "knowledge-article"
+    },
+    {
+     "item": "The changes to the supply chain: which suppliers and which routes",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; procurement-plan.suppliers lists the suppliers in scope and procurement-plan.approach how the goods are bought or moved.",
+     "fields": [],
+     "holder": "procurement-plan"
+    },
+    {
+     "item": "What could go wrong if each change is made, judged before it is approved",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; change-request.risk_level grades what could go wrong and change-request.rollback says how the change is undone.",
+     "fields": [],
+     "holder": "change-request"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.3.3",
+   "pcf": 11418,
+   "name": "Request engineering/process change",
+   "document": "Engineering change request",
+   "alternative": "Engineering change notice, issued once the request is approved",
+   "basis": "sourced",
+   "source": "https://web.mae.ufl.edu/designlab/Lab%20Assignments/EML2322L-Engineering%20Change%20Notice.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What needs to be changed: the part by number and name, with its drawing and revision",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; change-request.configuration_items names the systems a change touches, and no field names a part number, a drawing or its revision.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "The reason for the change",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; change-request.reason says why the change is worth doing now.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "The problem in the production run that prompted it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.defects and inspection.verdict record what a check of a lot found, and production-order.scrapped the units lost.",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "The change described, before and after",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; change-request.description says what changes; the revision it produces is bill-of-materials.revision with bill-of-materials.supersedes.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "The documents and the departments the change affects",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; change-request.services and configuration_items list running systems, so no field lists the drawings, bills and departments to be told.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "The approval, and by whom",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; change-request.status moves from submitted to approved along the request lifecycle; the person is on the decision behind it.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "When the change comes into force: at once, at the next run or at a later milestone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; bill-of-materials.effective_from is the date units start being made to the new revision.",
+     "fields": [],
+     "holder": "bill-of-materials"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.3.4",
+   "pcf": 10100,
+   "name": "Install and validate production/service delivery process",
+   "document": "Process validation report",
+   "alternative": "Installation, operational and performance qualification protocols",
+   "basis": "sourced",
+   "source": "https://gmp-compliance.org/files/guidemgr/ghtf-sg3-n99-10-2004-qms-process-guidance-04010.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The process validated and the product made by it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.name and process.outputs identify the process and what it produces.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The objective, measurable criteria for a successful validation, fixed in a protocol beforehand",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.procedure and inspection.acceptance hold the procedure followed and the standard the result is read against.",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "Installation qualification: that the equipment is installed as specified, with its calibration and maintenance schedule",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.kind has the values commissioning and calibration, with inspection.asset the machine and inspection.next_due the next check.",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "Operational qualification: the control limits and action levels of each process parameter, challenged at the worst case",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; process.steps[].control_point marks a step as a check, and no field holds a parameter, its limits or the level at which someone acts.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "Performance qualification: the runs made under normal conditions and what they produced",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; production-order.quantity, produced and scrapped give the output of each run, and production-order.lot the lot it made.",
+     "fields": [],
+     "holder": "production-order"
+    },
+    {
+     "item": "The operators who ran it and the qualification each holds",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; training-record.person, competency and completed_on say who was trained on what and when; production-order.run_by names who ran the batch.",
+     "fields": [],
+     "holder": "training-record"
+    },
+    {
+     "item": "Each deviation from the protocol, how it was judged and what was done",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; corrective-action.timeline[].what records what happened and steps[].step what put it right.",
+     "fields": [],
+     "holder": "corrective-action"
+    },
+    {
+     "item": "The conclusion that the process is validated, who approved it and what would call for revalidation",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; process.status is draft, active or retired and process.last_reviewed a date; no field says the process is validated or what change voids that.",
+     "fields": [],
+     "holder": "process"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.3.5",
+   "pcf": 19998,
+   "name": "Validate launch procedures",
+   "document": "Launch readiness checklist",
+   "alternative": "Launch readiness review minutes",
+   "basis": "sourced",
+   "source": "https://sre.google/sre-book/launch-checklist/",
+   "writes": [],
+   "contents": [
+    {
+     "item": "What is being launched: the service, what it is made of and the outside systems it depends on",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; service.description says what it does, service.configuration_items what it is made of and service.connections the outside systems it runs on.",
+     "fields": [],
+     "holder": "service"
+    },
+    {
+     "item": "The volume expected at launch and six months on, set against the capacity in place",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; forecast.kind has the value demand, and forecast.lines[].quantity with lines[].period carries the volume by period under forecast.assumptions.",
+     "fields": [],
+     "holder": "forecast"
+    },
+    {
+     "item": "What happens when a part fails: how it is detected, who acts and how service is restored",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; continuity-plan.steps[].step with steps[].who is the runbook, and dependencies[].single_point marks the only way in.",
+     "fields": [],
+     "holder": "continuity-plan"
+    },
+    {
+     "item": "The monitoring in place and the reading that raises an alert",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; metric.bands.warning and bands.breach say where a reading turns warning and breach, read with metric.target.direction.",
+     "fields": [],
+     "holder": "metric"
+    },
+    {
+     "item": "The security review of the launch and what it concluded",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; audit.scope and audit.conclusion hold what a review covered and what it found, with audit.findings the items raised.",
+     "fields": [],
+     "holder": "audit"
+    },
+    {
+     "item": "The rollout: the groups reached in turn, what would halt it at each and how it is undone",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; change-request.rollout_groups[].who and rollout_groups[].hold_if name each group and what stops the rollout there, and change-request.rollback how it is undone.",
+     "fields": [],
+     "holder": "change-request"
+    },
+    {
+     "item": "The schedule: the launch date, the hard deadlines and the outside events around it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; project.milestones[].due holds each dated milestone and milestones[].met the day it was reached.",
+     "fields": [],
+     "holder": "project"
+    },
+    {
+     "item": "The decision that the launch procedures are verified and the launch may go",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; decision-record.question, answer and decided_by hold a person's decision, with decision-record.due for one with a real deadline.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.4.1",
+   "pcf": 16893,
+   "name": "Determine and document warranty policies",
+   "document": "Written warranty",
+   "alternative": "Warranty policy statement for internal use",
+   "basis": "sourced",
+   "source": "https://www.law.cornell.edu/cfr/text/16/701.3",
+   "writes": [],
+   "contents": [
+    {
+     "item": "Who the warranty is extended to: the first buyer only, or every owner during its term",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; policy.scope says who and what a rule set binds and what it leaves out.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The products, parts or characteristics covered, and those excluded",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; policy.scope is one sentence and policy.topic has no value for a warranty, so no field lists the product ids a warranty covers or leaves out.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "What the business will do when a covered product fails, and what it will and will not pay for",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; policy.rules[].text holds each rule as one sentence a reader could follow or break, and policy.limits[].amount.value the most it will pay.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "When the warranty term starts and how long it lasts",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; policy.effective_from is the day the policy itself takes force, and no field holds the length of cover on one unit sold.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The steps a customer follows to get service, and whom to contact",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; support-policy.channels[].channel and channels[].hours say where and when customers reach the business.",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "Any limit on implied warranties or on consequential damages, with the statement the law requires beside it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; policy.rules[].text holds the limit and policy.rules[].basis cites the law the rule comes from.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "The decision of the person who set the promise",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; decision-record.answer and decided_by hold what a person settled, and policy.decision would point at it.",
+     "fields": [],
+     "holder": "decision-record"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.4.2",
+   "pcf": 16890,
+   "name": "Create and manage warranty rules/claim codes for products",
+   "document": "Warranty claims procedure",
+   "alternative": "Claim code table with repair times",
+   "basis": "sourced",
+   "source": "https://prevostcar.com/sites/default/files/2026-04/Prevost%20Warranty%20Procedure%200426.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The claim types and the cover each one falls under: standard, extended, campaign and parts",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; support-policy.reasons is the list of contact reasons a case is tagged with, and no field sets out claim types or ties one to a warranty.",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "The coverage list, and the fault, repair and trouble codes with the repair time allowed for each",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; support-policy.reasons is a flat list of words and support-case.reason one of them, so no existing type can hold a code table with a time per code; it would be a reference list of warranty claim codes, kept as its own record type.",
+     "fields": [],
+     "holder": null
+    },
+    {
+     "item": "What a claim must state: the unit, the failed part, the fault found and the labour spent",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; support-case.summary, reason and capability describe a contact, and no field holds a serial number, a part or the hours of labour claimed.",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The routing rules: who handles which claim and what sends one to a person",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; support-policy.escalate_when says what sends a case to a person at once and targets[].resolution_hours how fast it must be settled.",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "What is reimbursed on an accepted claim and how soon it is paid",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; support-policy.refunds.rule and refunds.limit.amount cover a refund to a customer, and no field sets what a repairer is paid for parts, labour and other costs.",
+     "fields": [],
+     "holder": "support-policy"
+    },
+    {
+     "item": "How the failed parts are tagged, returned and received",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; return-authorisation.lines[].item and lines[].condition list what comes back and in what state, and return-authorisation.received the day it arrived.",
+     "fields": [],
+     "holder": "return-authorisation"
+    },
+    {
+     "item": "How a change to the rules and codes is rolled out, and when they were last reviewed",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; knowledge-article.reviewed and review_due date the last and next reading of a written procedure, and knowledge-article.status moves it through approval.",
+     "fields": [],
+     "holder": "knowledge-article"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.4.3",
+   "pcf": 20090,
+   "name": "Agree on warranty responsibilities with suppliers",
+   "document": "Supplier warranty agreement",
+   "alternative": "Warranty clause in the supply contract",
+   "basis": "sourced",
+   "source": "https://media3.bsh-group.com/Documents/16001648_SupplierQualityAssuranceManual_V1_EN.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The parties and the supplied products the agreement covers",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; contract.counterparty names the other side and contract.contract_type has the value supply, with contract.our_role buyer.",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "What each party must do when a warranted product fails",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; contract.terms[].text with terms[].kind obligation and terms[].on says which side each duty binds.",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The warranty failure rate agreed with the supplier, and the rate for safety-relevant failures",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; supplier.risk_class and supplier.certifications grade a supplier, and no field holds an agreed failure rate in parts per million.",
+     "fields": [],
+     "holder": "supplier"
+    },
+    {
+     "item": "How defective products are counted, and the supplier's right to inspect them or a sample",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; inspection.sample_size and inspection.defects hold how many were examined and how many failed, with inspection.inspected_by who examined them.",
+     "fields": [],
+     "holder": "inspection"
+    },
+    {
+     "item": "What the supplier pays for each defect over the agreed rate",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; contract.amount.value is the worth of the whole contract and contract.terms[].measured_by the record a term tests; no field holds a sum payable per defect.",
+     "fields": [],
+     "holder": "contract"
+    },
+    {
+     "item": "The complaint procedure and the root-cause report the supplier owes on each",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; corrective-action.trigger has the value complaint, and corrective-action.root_cause and steps[].step hold the cause and what puts it right.",
+     "fields": [],
+     "holder": "corrective-action"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.4.4",
+   "pcf": 20091,
+   "name": "Define warranty related offerings for customers",
+   "document": "Warranty and service contract offering",
+   "alternative": "Warranty terms page beside the product listing",
+   "basis": "sourced",
+   "source": "https://www.ftc.gov/business-guidance/resources/businesspersons-guide-federal-warranty-law",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The warranty that comes with each product at no extra charge, titled full or limited",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; product.offering and product.license describe what is sold and under which licence, and no field of product names the warranty it carries or its title.",
+     "fields": [],
+     "holder": "product"
+    },
+    {
+     "item": "The service contract offered for an extra fee: what it includes and leaves out",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; service-offer.includes and service-offer.excludes list what an offer covers and does not, with service-offer.product the product it belongs to.",
+     "fields": [],
+     "holder": "service-offer"
+    },
+    {
+     "item": "Its price and how long it runs",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; price-list.lines[].price.value with lines[].unit prices a line, and service-offer.duration_days holds how long the offer runs.",
+     "fields": [],
+     "holder": "price-list"
+    },
+    {
+     "item": "The promoted products each warranty or contract applies to",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; campaign.offer says what a promotion offers and campaign.audience whom it goes to.",
+     "fields": [],
+     "holder": "campaign"
+    },
+    {
+     "item": "The words used to tell customers, with any condition on a guarantee or a lifetime claim stated beside it",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; marketing-message.text holds the words a reader sees and marketing-message.cites[].record the record they rest on.",
+     "fields": [],
+     "holder": "marketing-message"
+    },
+    {
+     "item": "Who answers for the terms when the product is sold through someone else",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; partner.kind has the value reseller, and partner.agreement points at the contract behind the relationship.",
+     "fields": [],
+     "holder": "partner"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.4.5",
+   "pcf": 12673,
+   "name": "Communicate warranty policies and offerings",
+   "document": "Warranty communication plan",
+   "alternative": "Dealer and service training bulletin",
+   "basis": "sourced",
+   "source": "https://www.law.cornell.edu/cfr/text/16/702.3",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The warranty text supplied to sellers so a buyer can read it before the sale",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; artifact.kind has the value document, and artifact.readers names the parties a copy is written for, with artifact.published set once it has gone out.",
+     "fields": [],
+     "holder": "artifact"
+    },
+    {
+     "item": "Where the terms are posted online and how a customer asks for a copy another way",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; publications.entries[].url says where a published artifact sits and entries[].channel which channel carries it.",
+     "fields": [],
+     "holder": "publications"
+    },
+    {
+     "item": "The sellers and service partners who receive the materials",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; partner.kind tells a reseller from another partner and partner.contacts[].role names the people dealt with there.",
+     "fields": [],
+     "holder": "partner"
+    },
+    {
+     "item": "The training material for each new product: the rules, in the order a person applies them",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; knowledge-article.resolution holds the steps in order and knowledge-article.product the product it is about, for the readers knowledge-article.audience names.",
+     "fields": [],
+     "holder": "knowledge-article"
+    },
+    {
+     "item": "Who was trained on the rules, and when",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; training-record.person, title and completed_on say who was trained on what and on which day.",
+     "fields": [],
+     "holder": "training-record"
+    },
+    {
+     "item": "Each update to the rules: what it replaces and the day it takes force",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; policy.supersedes names the policy an update replaces and policy.effective_from the day it takes force.",
+     "fields": [],
+     "holder": "policy"
+    }
+   ]
+  },
+  {
+   "activity": "2.3.5",
+   "pcf": 20092,
+   "name": "Develop recall strategy",
+   "document": "Product recall plan",
+   "alternative": "Recall policy naming a recall coordinator",
+   "basis": "sourced",
+   "source": "https://www.cpsc.gov/s3fs-public/8002.pdf",
+   "writes": [],
+   "contents": [
+    {
+     "item": "The recall coordinator and the authority that person holds to start and run a recall",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; policy.owner names who answers for a rule set and policy.rules[].text what that person may do.",
+     "fields": [],
+     "holder": "policy"
+    },
+    {
+     "item": "How safety information reaches the coordinator: complaints, warranty returns, claims and test results",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; support-case.kind has the value complaint, and support-case.root_cause and support-case.bug tie a contact to its cause and the defect behind it.",
+     "fields": [],
+     "holder": "support-case"
+    },
+    {
+     "item": "The hazards each product could present under proper use and foreseeable misuse",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; risk.cause and risk.consequence state what would make harm happen and what it would do, with risk.related pointing at the product.",
+     "fields": [],
+     "holder": "risk"
+    },
+    {
+     "item": "How affected units are identified: model designations, date codes and production lots",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; lot.lot_number and lot.marking hold the number as marked on the units, and lot.production_order the run that made them.",
+     "fields": [],
+     "holder": "lot"
+    },
+    {
+     "item": "Where each unit went: the distribution records by product, run, quantity, date and destination",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; shipment.lines[].lot and lines[].quantity say which lot left in what number, with shipment.customer and despatched_on.",
+     "fields": [],
+     "holder": "shipment"
+    },
+    {
+     "item": "The procedure once a hazard is found: stop production and sale, notify, and who does each step",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; process.trigger says what starts a run and process.steps[].do with steps[].by the steps and who does them.",
+     "fields": [],
+     "holder": "process"
+    },
+    {
+     "item": "The remedy offered and how the public and the authority are told",
+     "state": "absent",
+     "fix": "other-record",
+     "note": "The activity writes no record; recall.remedy takes repair, replace, refund or warning and recall.regulator names the authority notified, which a plan settles before a case opens.",
+     "fields": [],
+     "holder": "recall"
+    },
+    {
+     "item": "How returned products are disposed of and what a recall is expected to cost",
+     "state": "absent",
+     "fix": "add-field",
+     "note": "The activity writes no record; recall.remedied counts units remedied and recall.units those affected, and no field holds what happens to returned units or a cost.",
+     "fields": [],
+     "holder": "recall"
+    }
+   ]
+  }
+ ]
+}
