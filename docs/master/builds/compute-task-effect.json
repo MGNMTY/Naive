@@ -32,7 +32,7 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/program/compute-effect-test.ts",
-        "at": "26a8854608e083ef00a3ab9be9720f42fb319198",
+        "at": "496fbf8fc07c4471eb611f42e44e0fdbf4c7beb1",
         "what": "A wrong example. The test looks for the order among the drafts a person has to read. Purchase orders move on the graph now, so a program's own order that is only a draft is kept live (EE-531). The business in the test therefore has a rule of its own that holds every order for a person. Every assertion is as it was.",
         "agreed_by": "EE-689"
       }
