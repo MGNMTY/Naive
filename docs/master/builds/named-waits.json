@@ -1,0 +1,72 @@
+{
+  "id": "named-waits",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-340",
+    "EE-484",
+    "EE-655",
+    "EE-698"
+  ],
+  "no_design": "It adds one thing a trigger may say, which records of a type it waits for, and lets the runner and an existing check read it. No record, screen, question or lifecycle is added, and a trigger that says nothing waits for every record as before. The code came before this record and before the yes: it was written on 2026-12-27 from 03:09Z, while the question was open, and Torian agreed the change at 03:17Z. The tests and the code were split from finished work in one second, so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "the runner starts a program only for a record whose id begins as its trigger says, and one that names none for every record",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record it names that changed something else starts nothing",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a write whose content was not kept counts for a record it names, and for no other",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a name that begins with another's is a record of both",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program is started when any one of its waits is met, each with its own names",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the values a record holds and its name are asked for together",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that also reads the type gets no new run, and the check for two writers still looks at it",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "twenty-one programs that name one kind of record still pass the limit of 20",
+        "test": "packages/naive/src/checks/check-programs-named-waits-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-named-waits-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-named-waits-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ",
+    "models": []
+  }
+}
