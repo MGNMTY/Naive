@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-28-assurance-claims",
+  "date": "2026-12-28",
+  "about": "What Daedalus's rules establish is worked out as an assurance case from the rule registry and the SARIF log of the rule runs (EE-757, EE-728, EE-730). It follows the build sarif-schema-check and stands on it. Question: given a SARIF log, which claims are supported, which are defeated and which still need support? Delete: nothing. Simplify: one pure mapping, assuranceCaseOf(log, rules, top), gives each registry rule as a claim whose declared state is worked out from the log's results and notifications, each result as an artifact cited as evidence or counter-evidence, and one hand-written top claim whose premises are the claims of the rules a change must pass. Nothing is stored. Accelerate: none. Automate: the test is a step of node test.ts. For later builds, to be named on the roadmap: the activity, technique and participant behind each artifact, a claim assumed after a run against a stand-in, a command that prints the case, and a writer of the standard's own file format.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "Gains the mapping from a SARIF log to an assurance case and its test."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new test is a step of the whole run."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/assurance-claims.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned claims of the README beside the code follow its new lines."
+    }
+  ]
+}
