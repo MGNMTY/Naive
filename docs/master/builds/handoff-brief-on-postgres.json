@@ -58,6 +58,6 @@
     "frozen": [
       "packages/naive/src/store/postgres/handoff-brief-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+    "agreed_by": "EE-707"
   }
 }
