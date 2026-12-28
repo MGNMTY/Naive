@@ -139,6 +139,7 @@
     "decision-names-a-person",
     "target-part-by-merge",
     "held-request-joins",
+    "own-request-corrected",
     "on-postgres-plan",
     "no-held-call",
     "runs-on-postgres",
