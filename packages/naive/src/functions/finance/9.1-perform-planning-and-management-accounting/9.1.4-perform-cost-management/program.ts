@@ -4,7 +4,6 @@
 import { e9_1_4 } from "./element.ts";
 import { assetUtilizationRule } from "./9.1.4.4-manage-asset-resource-deployment-and-utilization/asset-utilization.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
@@ -41,6 +40,5 @@ export const program = process(e9_1_4, {
     }),
   },
   triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord, Budget, SpendRegister, MoneyAccount, MoneySummary],
 });

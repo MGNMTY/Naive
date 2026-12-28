@@ -205,7 +205,7 @@ Two shapes were weighed. In shape A, the generator writes the programs' facts as
 
 - `packages/naive/importers/generate-programs.ts` writes `functions/programs-facts.json` beside `programs-graph.json`, kept in step by `--check`. The engine reads it synchronously by path and never imports `functions/` at runtime (the #618 lesson). Each program has one entry: `key` (`<function>/<process>`, such as `strategy/1.1.1`), `function`, `process`, `title` (the element's APQC name), `triggers`, `requires` and `activities` (id, title, task ids).
 - The work key moves from `<function>/<workflow file>` to `<function>/<process>`. Due, the loop, prerequisites, the run log, phase lists, time boxes and meetings all name a program by that key.
-- `ProgramDef` gains `requires` (`meetings`: program keys a meeting must have walked; `records`: record refs that must be live). These are the prerequisites of EE-217, moved from the workflow file into the program module. `ProgramTrigger`'s schedule gains `every: "once"` (the old intake, due until one run finishes) and `during` (`campaign` or `sprint`).
+- `ProgramDef` gains `requires` (`meetings`: program keys a meeting must have walked; `records`: record refs that must be live). These are the prerequisites of EE-217, moved from the workflow file into the program module. Since EE-604 a program names them only for an order a law or a decision wants, with the reason in `because`. `ProgramTrigger`'s schedule gains `every: "once"` (the old intake, due until one run finishes) and `during` (`campaign` or `sprint`).
 - A program may have several triggers. Due works each one out and reports the most pressing: due, then not due, then on request.
 - The loop starts a due program by running `packages/naive/importers/run-program.ts` in its own process, as it ran `workflow-run.ts` before. The run records itself in the run log when its workflow finishes: done when every activity is met, incomplete when nothing failed and records it needs are missing, with the record types it waits for, and failed when a person ended it or it waits on work nobody has written. A run waiting on a person records nothing and stays open (D4 section 3).
 - Skipped work compares a program's activities with the activities a run met. Phase proof reads phase lists of program keys. A function agent's brief lists its programs by key and title.
@@ -245,6 +245,8 @@ sequenceDiagram
 ```
 
 - **Failure path:** a run whose exit check keeps failing ends at a person's wait (the DurableRun onewait path, D4 section 3). A tick that finds the run open joins it. It never starts a second one, because the run is keyed by process and subject and a process holds its claim.
+- **Failure path, the program stops part way** (the bug path of `LoopTrustsExit.cfg`): the program's process ends with an error, such as a record that is not JSON, before the run records itself. When the start returns, the tick looks in the run log for a line the run wrote. With no line there, and no person the run waits on, the tick records strategy/1.1.1 failed (loop-occurrence: started to failed), so the next tick asks a person. Trusting the exit alone would leave no trace, and every tick would start the program again.
+- **Failure path, the program is killed** (the bug path of `LoopRetriesKilled.cfg`): a signal ends the program's process, so it has no exit code, and the tick cannot tell how far it got. It does not start the program again. The run log decides: the run's own line is its outcome, an open run that waits on a person is under way, and with neither the tick records it failed and the next tick asks a person.
 - **Failure path, records missing** (the bug path of `mr-end.cfg`): a run reads and finds a record missing, a person writes that record while the run is still ending, and the run writes its line after that. Counting only writes after the line would lose the record for good. So a write counts from when the run began, and only the run's own writes do not.
 - **Failure path, what the line said before** (the bug path of `mr-failed.cfg`): the run finds its record missing and is recorded as failed, so the loop asks a person to start again what never failed.
 - **Failure path, nothing starts it again** (the bug path of `mr-deaf.cfg`): the line says incomplete, a person writes the record, and the program still waits for its next clock slot, or for ever when it has none.
@@ -348,4 +350,7 @@ Rules:
 4. A skill in a pack is the text of a work instruction. A model that reads it still only drafts.
 5. The hosted Naive platform is the runtime: it serves the toolkit, and a harness adapter stays thin.
 
+## Folded out of the view
 
+- The draft's open points were answered by Torian at 14:11Z: tasks are numbered parent.N1. The old 1.1.1 handoffs become requests through the door ([B8](../B8-inputs-import-fail-request/README.md)). Writes to `decisions/*` belong to the deciding element.
+- "Recordless APQC tasks stay as holes" (13:56Z proposal) became "no holes in the end state" (14:00Z).
