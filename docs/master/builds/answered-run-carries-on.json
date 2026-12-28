@@ -8,6 +8,7 @@
     "EE-227"
   ],
   "no_design": "It makes the runner keep a rule its model already states (NeverWaitsOnAnAnsweredPerson, EE-227), and touches no layer of the platform.",
+  "code_came_first": "The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance tests fail without the code, not that they were written first. EE-698 lets such work merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [
