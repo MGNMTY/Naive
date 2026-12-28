@@ -5,7 +5,8 @@
   ],
   "five_step": "2026-12-26-run-cost-entries",
   "decisions": [
-    "EE-698"
+    "EE-698",
+    "EE-766"
   ],
   "no_design": "The Outcomes and cost metering view already holds this design, with a checked model of it, and this builds the first part of its first open build. The first failing test was committed before the code; this record and the later tests were committed with the code, on pull request 1894 on 2026-12-26. So the order of the commits does not show that all the failing tests came first, and EE-698 allows this. The commit the record names was made later, by taking the code out again: the tests fail there, and the next commit puts the same code back.",
   "spec": {
@@ -79,6 +80,6 @@
     "frozen": [
       "packages/naive/src/engine/program/run-cost-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
+    "agreed_by": "EE-766"
   }
 }
