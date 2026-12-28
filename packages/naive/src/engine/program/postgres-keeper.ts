@@ -124,7 +124,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     if (why !== null) return { ok: false, error: why };
     const draft = theirs && answers.length ? (yield* records.waiting(person)).find((d) => answers.includes(d.draft)) : undefined;
     if (draft) {
-      yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`);
+      const shown = (yield* restsOn(from)).reads;
+      yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`, shown);
       return { ok: true };
     }
     const { reads, builtOn } = yield* restsOn(from);
@@ -152,10 +153,11 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     // The last draft counts with everything its version rests on, which also holds what the drafts it was built on became.
     rests: (places, tasks) => asRun(Effect.gen(function* () {
       const placeOf = new Map(places.map((p) => [typeAt(p), p])), kinds = [...placeOf.keys()];
-      const rows = yield* sql<{ type: string; id: string; task: string; reads: readonly Read[] }>`select v.type, v.id, substring(w.task from '^run:[^/]+/(.+)$') as task, w.reads
+      const rows = yield* sql<{ type: string; id: string; task: string; reads: readonly Read[]; stands: boolean }>`select v.type, v.id, substring(w.task from '^run:[^/]+/(.+)$') as task, w.reads,
+          w.stands and v.n = newest(v.type, v.id) as stands
         from version v cross join lateral (select coalesce(jsonb_agg(jsonb_build_object('type', r.on_type, 'id', r.on_id, 'n', r.on_n)), '[]') as reads from rests_on r where r.business = v.business and r.type = v.type and r.id = v.id and r.n = v.n) o
-        cross join lateral (select v.task, v.at, o.reads
-          union all select d.task, d.at, case when d.draft = v.draft then o.reads else draft_reads(d.draft) end from draft d
+        cross join lateral (select v.task, v.at, o.reads, not exists (select 1 from draft d where d.draft = v.draft and d.task = v.task and d.value::jsonb <> v.value::jsonb) as stands
+          union all select d.task, d.at, case when d.draft = v.draft then o.reads else draft_reads(d.draft) end, false from draft d
             where d.business = v.business and d.type = v.type and d.id = v.id and (d.draft = v.draft or d.verdict = 'withdrawn' and d.at <= v.at and split_part(d.task, '/', 1) = split_part(v.task, '/', 1))) w
         where v.type in ${sql.in(kinds)} and v.task like 'run:%' and substring(w.task from '^run:[^/]+/(.+)$') in ${sql.in(tasks)} order by w.at, v.n`;
       const last = new Map<string, (typeof rows)[number]>();
@@ -163,7 +165,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       const wanted = [...last.values()].flatMap((r) => r.reads);
       const values = wanted.length ? yield* sql<Read & { readonly value: Value }>`select v.type, v.id, v.n, v.value from version v join (select distinct x.type, x.id, x.n from jsonb_to_recordset(${JSON.stringify(wanted)}::text::jsonb) x(type text, id text, n int)) x on x.type = v.type and x.id = v.id and x.n = v.n` : [];
       const read = new Map(values.map((v) => [`${v.type}/${v.id} ${v.n}`, versionOf(v.value)]));
-      return [...last.values()].map((r): Rested => ({ place: placeOf.get(r.type)!, id: r.id, task: r.task, on: r.reads.flatMap((x) => { const place = placeOf.get(x.type), was = read.get(`${x.type}/${x.id} ${x.n}`); return place === undefined || was === undefined ? [] : [{ place, id: x.id, read: was }]; }) }));
+      return [...last.values()].map((r): Rested => ({ place: placeOf.get(r.type)!, id: r.id, task: r.task, ...(r.stands ? { stands: true as const } : {}), on: r.reads.flatMap((x) => { const place = placeOf.get(x.type), was = read.get(`${x.type}/${x.id} ${x.n}`); return place === undefined || was === undefined ? [] : [{ place, id: x.id, read: was }]; }) }));
     })),
     versions: (place, id) => asRun(Effect.gen(function* () {
       const type = typeAt(place), of = (task: string | null) => { const [, by, step] = /^run:([^/]+)\/(.+)$/.exec(task ?? "") ?? []; return { run: by, task: step ?? null }; };
@@ -267,8 +269,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   };
 };
 
-/** The engine that remembers what a run has finished, in the same database under a role of its own. */
-const onJobs = jobsEngine().pipe(Layer.provide(JobsDatabase), Layer.orDie);
+/** The engine that remembers what one run has finished, in the same database under a role of its own. */
+const onJobs = (run: string) => jobsEngine(run).pipe(Layer.provide(JobsDatabase), Layer.orDie);
 
 /** Runs work with one signed-in person's records on Postgres as its keeper, for the business their key opens. */
 export const onPostgres = Effect.fnUntraced(function* <A, E, R>(token: string, work: (_who: Session) => Effect.Effect<A, E, R>) {
