@@ -1,0 +1,24 @@
+{
+  "id": "EE-597",
+  "date": "2026-12-26",
+  "decision": "An approved record stays in force while a new version of it waits for a person. Work that is done again never puts its result over what a person approved. The new version waits beside the approved record, and the person takes it or refuses it, at the next phase gate or sooner. A record the process made that nobody approved is replaced at once.",
+  "why": "The coordinator put point C to Torian on 2026-12-26 at 15:51Z: \"An approved record stays in force while its new version waits for you.\" (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti). At 16:20Z he was asked to agree to points A to C (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2), and at 16:24Z he answered: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). It applies to runs what EE-543 says of a result that was approved or sent. The first sentence is his answer. When the waiting version is taken or refused, and that a record nobody approved is replaced at once, are the agent's, from the recommendation on the page run-again.md of pull request 1809: no yes is set aside there.",
+  "status": "in-force",
+  "related": [
+    "EE-543",
+    "EE-583"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that writes its result over a record a person approved, or loses a new version of one without a word.",
+    "owner": "F-master"
+  }
+}
