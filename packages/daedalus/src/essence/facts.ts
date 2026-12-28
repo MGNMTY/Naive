@@ -2,9 +2,8 @@
 // command in ./state.ts does the reading. Nothing is guessed. What was not read counts as not there, and a record that
 // has no field for an answer leaves that answer open.
 
-import type { BuildState } from "../../../naive/src/engine/kinds/build.ts";
 import type { BuildRecord } from "../../scripts/preflight.ts";
-import type { BuildFacts, thingsOf } from "./build-things.ts";
+import type { BuildFacts, BuildState, thingsOf } from "./build-things.ts";
 
 /**
  * The day from which a new build is asked the three new facts (EE-736). A build first recorded before it is not. Null

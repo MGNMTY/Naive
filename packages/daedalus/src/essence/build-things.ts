@@ -15,7 +15,14 @@
 // Pure. Nothing reads these facts from a real build yet.
 
 import { reached, stateOf, type Alpha, type Checkpoint } from "../../../statechart/src/alpha.ts";
-import { STATUSES, type BuildState } from "../../../naive/src/engine/kinds/build.ts";
+
+/**
+ * The build kind's seven states in the order of its gates, as the Build readiness view names them. Daedalus imports
+ * nothing of Naive (EE-539), so the list is Daedalus's own here. The state command hands the preflight's state to
+ * `factsOf`, so the type gate fails if the build kind gains a state this list lacks.
+ */
+export const STATUSES = ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"] as const;
+export type BuildState = typeof STATUSES[number];
 
 /** One outside system a build talks to, and the run against that system itself that shows it works. A stand-in is no such run. */
 export interface OutsideSystem { readonly system: string; readonly provedBy: string | null }
