@@ -7262,9 +7262,78 @@
           ]
         },
         {
-          "id": "owner",
-          "title": "Owner of each system",
-          "hole": "The person or role who owns each system, which the connection record type does not define; an owner field on connection.schema.json would hold it."
+          "id": "items",
+          "title": "What the business runs on",
+          "from": "it/configuration-items/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Item",
+              "field": "name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Connection",
+              "field": "connection"
+            },
+            {
+              "title": "Region",
+              "field": "region"
+            },
+            {
+              "title": "Most sensitive data",
+              "field": "data_class"
+            },
+            {
+              "title": "Supplier's fixes end",
+              "field": "support_ends"
+            },
+            {
+              "title": "Switched off on",
+              "field": "planned_retirement.on"
+            },
+            {
+              "title": "Last checked",
+              "field": "verified_on"
+            }
+          ]
+        },
+        {
+          "id": "services",
+          "title": "The services they provide",
+          "from": "it/services/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Service",
+              "field": "name"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Who may ask",
+              "field": "eligibility"
+            },
+            {
+              "title": "A request takes",
+              "field": "request_time"
+            },
+            {
+              "title": "Does not cover",
+              "field": "excludes"
+            }
+          ]
         }
       ]
     },
@@ -7335,6 +7404,10 @@
             {
               "title": "Status",
               "field": "status"
+            },
+            {
+              "title": "How it is protected",
+              "field": "protection"
             }
           ]
         },
@@ -7369,6 +7442,79 @@
             {
               "title": "Scope",
               "field": "scope"
+            }
+          ]
+        },
+        {
+          "id": "personal-data",
+          "title": "Personal data that leaves the business",
+          "from": "it/connections/*.json",
+          "as": "table",
+          "items": "personal_data",
+          "optional": true,
+          "columns": [
+            {
+              "title": "System",
+              "field": "^title"
+            },
+            {
+              "title": "Data",
+              "field": "what"
+            },
+            {
+              "title": "Why it has to",
+              "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "entities",
+          "title": "How secret each kind of data is",
+          "from": "it/data-models/*.json",
+          "as": "table",
+          "items": "entities",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Data",
+              "field": "name"
+            },
+            {
+              "title": "Meaning",
+              "field": "definition"
+            },
+            {
+              "title": "About people",
+              "field": "personal_data"
+            },
+            {
+              "title": "Secrecy",
+              "field": "confidentiality"
+            }
+          ]
+        },
+        {
+          "id": "sign-in",
+          "title": "What it takes to sign in",
+          "from": "it/configuration-items/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "System",
+              "field": "name"
+            },
+            {
+              "title": "Most sensitive data",
+              "field": "data_class"
+            },
+            {
+              "title": "Sign-in level",
+              "field": "sign_in_level"
+            },
+            {
+              "title": "Encryption",
+              "field": "encryption"
             }
           ]
         },
@@ -7496,6 +7642,39 @@
             {
               "title": "Disconnect",
               "field": "exit.disconnect"
+            }
+          ]
+        },
+        {
+          "id": "access-requests",
+          "title": "Access asked for, and when it ends",
+          "from": "it/service-requests/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Asked for",
+              "field": "title"
+            },
+            {
+              "title": "For",
+              "field": "beneficiary"
+            },
+            {
+              "title": "Change",
+              "field": "access_action"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Ends",
+              "field": "access_ends"
             }
           ]
         },

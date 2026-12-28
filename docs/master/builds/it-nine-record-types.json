@@ -17,7 +17,7 @@
     "acceptance": [
       "packages/naive/src/functions/it/record-types-asked-for-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "59d7586310680351755f26d1dde24e858c296520",
     "frozen": [
       "packages/naive/src/functions/it/built.ts",
       "packages/naive/src/functions/it/8.1-develop-and-manage-it-customer-relationships/8.1.1-understand-it-customer-needs/what-it-writes.ts",

@@ -314,6 +314,48 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([Models](#models), AbsorbingStays) |
 | 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act |
 
+### Gap table for the `crisis-arrangement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for two arrangements with the same signs. A new version names the one it replaces in `supersedes`, and that one stays in force until the new one is approved, which is rule 2 ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `it-calendar-entry` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same job on the same systems at the same hours ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `it-customer-need` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same group and the same need ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `penetration-test` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same systems in the same days ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `security-alert` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 3, for one event warned of more than once, by one guard or by two. The alerts point at one incident, which counts it once ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `system-test` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 3, for the same change tried again. The later test names the earlier one in `supersedes` ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `user-account` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same holder in the same directory ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
 ## Open work
 
 - Not built (owner F-master): the fields the two records gain under EE-614, the IT service on `service-level` and who keeps a kind of record right on a line of `knowledge-sources`.
