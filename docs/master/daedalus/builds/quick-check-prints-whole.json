@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/quick-check-pipe-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "f16c134c74b36e0a693a220d15cc2badaf79e3ca",
     "frozen": [
       "packages/daedalus/scripts/quick-check-pipe-test.ts"
     ],
