@@ -6,7 +6,6 @@ import { identifyChangeChampionsRule } from "./13.4.1.3-identify-change-champion
 import { formDesignTeamRule } from "./13.4.1.4-form-design-team/three-or-more-people.ts";
 import { assessCulturalContextRule } from "./13.4.1.9-assess-cultural-context/stale-process.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E13_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -109,6 +108,5 @@ export const program = process(e13_4_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E13_1_1] },
   writes: [Process, DecisionRecord, Handoff],
 });

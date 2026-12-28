@@ -3,7 +3,6 @@
 
 import { e13_3_3 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E13_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
@@ -44,6 +43,5 @@ export const program = process(e13_3_3, {
     }),
   },
   triggers: [{ kind: "record-state", type: Handoff, state: "failed" }, { kind: "request" }],
-  requires: { meetings: [E13_1_1] },
   writes: [Postmortem, Process, DecisionRecord, Handoff],
 });
