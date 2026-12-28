@@ -81,6 +81,7 @@
     "preflight-nothing-lost",
     "tlc-own-folder",
     "due-new-business",
+    "record-replaced-whole",
     "one-folder-per-business",
     "derived-from-names-files",
     "checks-find-hidden-business",
