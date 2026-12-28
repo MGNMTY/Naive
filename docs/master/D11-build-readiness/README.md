@@ -75,10 +75,23 @@ The preflight checks `agreed_by` for its form only, an EE id or a message id: re
 | 1 | every realized view is on main and verified | `requires` (each view) | unplanned |
 | 2 | every changed code path is covered by a five-step line | `contains` (each path) | designed |
 | 3 | every cited decision is in force | `cites` (each decision) | passed |
-| 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | spec-unverified |
-| 5 | build spec has `agreed_by` and skeleton commit, and is the text that agreement was given to | `agreed_by` | spec-unagreed |
-| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton has it, or is the clean git merge of the skeleton and main | `freezes` | frozen-edited |
+| 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | decided |
+| 5 | build spec has `agreed_by` and skeleton commit, and is the text that agreement was given to | `agreed_by` | modeled |
+| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton has it, or is the clean git merge of the skeleton and main | `freezes` | encoded |
 | none fail | | | ready |
+
+#### What a build is after ready (EE-731, EE-742)
+
+Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked (`packages/daedalus/src/essence/` is not on main yet: not built).
+
+| Thing | States | What moves it on |
+|---|---|---|
+| Requirement Item | Identified, Described, Implemented, Verified | its plan line is on main; gates 1 to 4 pass and it has a rank; gate 6 passes and the tests pass on the pushed head; the verifier passes and it is merged |
+| Software System Element | Identified, Interfaces Agreed, Developed, Ready | its plan line is on main and buy or build was explored; gate 5 passes and buy or build is decided; gate 6 passes and the tests pass; the verifier passes, each outside system is proved, and it is merged |
+| Task | Identified, In Progress, Done | it realizes a view and names an acceptance test; it is taken; gate 6 passes and it is merged |
+| Bug | Detected, Located, Fixed, Closed | it is reported with a level; its file and line are known; a commit fixes it; a rerun no longer finds it |
+
+A build that is only a plan (`plan: true`) names no acceptance test, so its Task is done when it is merged.
 
 #### Claim lifecycle (model checked by `Claim.tla`)
 
@@ -88,7 +101,7 @@ A claim moves from `free` to `held` via atomic create-only push (`git push --for
 
 | Record | Path | Holds |
 |---|---|---|
-| Build record | `docs/master/daedalus/builds/<id>.json` (for D11/D12/D14) or `docs/master/builds/<id>.json` | `id`, `realizes[]`, `five_step`, `decisions[]`, `design` (the path of its `*.design.ts` module) or `no_design` (why it has none), which the preflight asks of every new build that is not a plan (EE-564), optional `spec` (gates 4 to 6: `model`, `skeleton`, `frozen[]`, `agreed_by`, `version`) |
+| Build record | `docs/master/daedalus/builds/<id>.json` (for D11/D12/D14) or `docs/master/builds/<id>.json` | `id`, `realizes[]`, `five_step`, `decisions[]`, `design` (the path of its `*.design.ts` module) or `no_design` (why it has none), which the preflight asks of every new build that is not a plan (EE-564), `buy_or_build` (`explored[]`, never empty, each with `name`, `where` and `outcome`; `decided`: `adopt | build | both`; `decided_by`, a person's message) and `outside[]` (each outside system with `proved_by`, the test that proves it; an empty list says it talks to none), which the preflight asks of every new build that is not a plan and whose five-step entry is dated 2026-12-29 or later (EE-742), optional `spec` (gates 4 to 6: `model`, `skeleton`, `frozen[]`, `agreed_by`, `version`) |
 | Five-step entry | `docs/master/five-step/<id>.json` | `id`, `date`, `lines[]` (`paths` glob, `verdict`: `keep | merge | delete | add`, `why`) |
 | Decision record | `docs/decisions/EE-<NNN>.json` | `id`, `status` (`in-force`), `affects[]`, `enforcer` |
 | Claim ref payload | `refs/claims/<build>` (annotated tag/commit blob) | `build`, `agent`, `branch`, `claimed_at`, `expires_at` |
@@ -99,6 +112,7 @@ Not built (owner F-master): the two build record fields, the rubric data and the
 ### Derivation
 
 - Build state (`unplanned | designed | passed | ready`) is a pure function of base-commit records and the pull request diff, never cached on the build record (`Build.tla`: `derived.cfg` holds in 156 states; `cached.cfg` breaks when a decision is withdrawn or a view changes after a cached pass).
+- A build's rank is the number of other views that depend, directly or through others, on the views it realizes (`rankViews` in `packages/daedalus/scripts/claims.ts`); ties go to the lower pull request number. It is worked out when asked and never written on the build record (EE-742).
 - Queue eligibility and context-pack token counts in `claims.ts queue` are derived live from open draft PRs, `refs/claims/*`, and the referenced files.
 
 ### Effects
@@ -274,6 +288,8 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 - **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
 - **EE-485** (Torian, 2026-12-21): the catch-up gate and the gap table on every page, designed on [two gates before work starts](gates-before-work.md).
+- **EE-731** (Torian, 2026-12-28): a build is tracked over its whole life as the four things OMG Essence 1.2 gives for one.
+- **EE-742** (Torian, 2026-12-28): a new build's record says what was looked at before writing our own and which outside systems it talks to; rank is worked out, never written; a build that is only a plan is done when it is merged.
 
 ## Gap table
 

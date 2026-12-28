@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D11-build-readiness/README.md",
+  "anchor": "83c7298cdee6d00c",
+  "owner": "F-standards",
+  "text": "Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked (`packages/daedalus/src/essence/` is not on main yet: not built)."
+}
