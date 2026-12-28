@@ -87,7 +87,7 @@
       "packages/naive/src/engine/program/two-askers-test.ts",
       "packages/naive/src/checks/check-programs-two-askers-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp",
+    "agreed_by": "EE-618",
     "models": [
       "two-askers"
     ]
