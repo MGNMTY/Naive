@@ -1,0 +1,24 @@
+{
+  "id": "EE-768",
+  "date": "2026-12-26",
+  "decision": "Work that can't tell whether it applies waits, and never counts as done.\n\nWhat the agents added, and Torian has not answered by itself: this is about the question an activity asks in its own code before it starts, whether it is needed now (its `when` rule). Where the business's records don't hold what the rule asks for, the activity waits, the run says which activity could not tell and what was asked for, and the other activities go on. A store that can't be reached is a failure, and never read as a business with no records.\n\nNot built on main.",
+  "why": "An activity counted as met because nothing could be looked up would hide work nobody did. Torian was asked on 2026-12-26 at 18:41Z, as number 1 of a list of 14: \"Work that can't tell whether it applies waits, and never counts as done.\" The list said \"14 questions need you, and I recommend yes to all of them\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z Torian answered: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn).",
+  "status": "in-force",
+  "related": [
+    "EE-546",
+    "EE-623"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An activity whose rule could not be answered is counted as met or passed over, or the run doesn't say that it could not tell.",
+    "owner": "F-master"
+  }
+}
