@@ -14,6 +14,9 @@ It was written and checked before the recipe node kind, and the kind and the rou
 | [`Recipe.cfg`](Recipe.cfg) | The code with the kind asked at every ask: three shas, four dev evaluations, two holdout checks, all three repairs |
 | [`Chart.cfg`](Chart.cfg) | The same rules with two shas, two dev evaluations, one holdout check and the pull left out, small enough to draw |
 | [`ShippedGate.cfg`](ShippedGate.cfg), [`ShippedMask.cfg`](ShippedMask.cfg), [`ShippedRollback.cfg`](ShippedRollback.cfg) | The route before the kind, one repair left out each, so each bug path is found alone |
+| [`Landing.tla`](Landing.tla) | The one step `Recipe.tla` takes a landing as, write by write, with a process killed between any two and others waiting for its lock |
+| [`Landing.cfg`](Landing.cfg) | The route as it is: a landing is written down first, and a lock is taken over only from the holder judged dead |
+| [`LandingNoJournal.cfg`](LandingNoJournal.cfg), [`LandingAnyLock.cfg`](LandingAnyLock.cfg) | The route before those two repairs, one left out each |
 | [`view.ts`](view.ts) | Plain-English state and arrow labels for the chart |
 | [`chart.mmd`](chart.mmd), [`report.md`](report.md) | What the checker wrote |
 
@@ -66,6 +69,30 @@ Each is an invariant TLC checks in every state, except the last, which is a prop
 | `ShippedGate.cfg` | stopped at the first break | `OnlyAPersonMakesLive` breaks in 1 step, `HeldTipNeverRenders` in 2 |
 | `ShippedMask.cfg` | stopped at the first break | `OnlyAPersonMakesLive` breaks in 1 step, `HeldTipNeverRenders` in 2 |
 | `ShippedRollback.cfg` | stopped at the first break | `OneOpenRollbackPerLive` breaks in 5 steps |
+| `Landing.cfg` | 1,746 | every rule holds |
+| `LandingNoJournal.cfg` | stopped at the first break | `EveryLiveRecipeIsLogged` breaks in 5 steps |
+| `LandingAnyLock.cfg` | stopped at the first break | `OneAtATime` breaks in 8 steps |
+
+## Runtime view: an accept is killed halfway
+
+`BudgetsHold` counts the checks the log holds, so it is only true if every recipe that went live has its line.
+[`recipe-landing.ts`](../../../../../packages/naive/src/router/recipe-landing.ts) writes the whole landing down before its first write and removes that file last; while the file is there, the next call on the pattern finishes the landing first.
+[`recipe-budgets-test.ts`](../../../../../packages/naive/src/interfaces/tests/recipe-budgets-test.ts) kills a real process at each of its writes, and races two over a dead process's lock.
+
+```mermaid
+sequenceDiagram
+  participant A as First call (killed)
+  participant D as Files of the pattern
+  participant B as Next call
+  A->>D: takes the lock, scores the candidate
+  A->>D: writes the landing down
+  A->>D: writes the recipe live
+  Note over A: killed: the log has no line yet
+  B->>D: takes over the dead process's lock
+  B->>D: finds the landing and does every step again, a line already written once only
+  B->>D: removes the landing
+  B->>D: reads the log: the check is counted, the budget is spent
+```
 
 The three bug paths, each the route before the kind, and the step of [`recipe-accept-test.ts`](../../../../../packages/naive/src/interfaces/tests/recipe-accept-test.ts) that replays it against the route:
 

@@ -6,7 +6,8 @@ import { open, type Element } from "../functions/metamodel/element.ts";
 import { create, modify, placeOf } from "../engine/program/acts.ts";
 import type { CodeStep } from "../engine/program/code.ts";
 import { activity, has, met, process, task, unchecked, unwritten, type Activity, type Check, type Program, type ProgramTrigger } from "../engine/program/program.ts";
-import { actProblems, bareTasks, holeCounts, programProblems, subjectProblems, type Baseline } from "./check-programs.ts";
+import { leaving } from "../engine/program/ask-first.ts";
+import { actProblems, bareTasks, holeCounts, leavingProblems, programProblems, subjectProblems, type Baseline } from "./check-programs.ts";
 import { Bug } from "../records/types/bug.record.ts";
 import { elementId } from "../core/element-id.ts";
 import type { RecordHandle } from "../records/record-type.ts";
@@ -48,6 +49,15 @@ test("a code step attached nowhere, attached twice, or attached while listed as 
   const twice = [prog("1.1.1", { "1.1.1.1": activity({ title: "a", entry: unwritten, exit: unchecked, tasks: { "1.1.1.1.N1": task.code.rule("r", body), "1.1.1.1.N2": task.code.rule("r", body) } }) }), good[1] as Program];
   assert.match(programProblems(twice, elements, [body, loose], { ...baseline, holes: { "1": 99 } }).join("\n"), /attached 2 times/);
   assert.match(programProblems(good, elements, [body, loose], { ...baseline, waiting: [...baseline.waiting, { key: "strategy/w#s#body", why: "x" }] }).join("\n"), /attached now, so remove it/);
+});
+test("a field left to a person that no person task after it asks for fails (EE-582)", () => {
+  const makesGoal = leaving(task.code.compute({ title: "make", act: create(Goal), reads: [], compute: () => [] }), ["owner"]);
+  const asks = (fill: readonly string[]) => task.person({ title: "ask", act: create(Goal), reads: [], asks: { id: "q", text: "Who?" }, fill, confirm: {} });
+  const found = (tasks: Activity["tasks"]) => leavingProblems(prog("1.1.1", { "1.1.1.1": activity({ title: "a", entry: unwritten, exit: unchecked, tasks }) }));
+  assert.deepEqual(found({ "1.1.1.1.N1": makesGoal, "1.1.1.1.N2": asks(["owner"]) }), []);
+  assert.match(found({ "1.1.1.1.N1": makesGoal }).join(), /1\.1\.1\.1\.N1: leaves owner of goal to a person, and no person task after it/);
+  assert.match(found({ "1.1.1.1.N1": asks(["owner"]), "1.1.1.1.N2": makesGoal }).join(), /no person task after it/);
+  assert.match(found({ "1.1.1.1.N1": makesGoal, "1.1.1.1.N2": asks([]) }).join(), /1\.1\.1\.1\.N2: does not ask for owner/);
 });
 test("holes past the baseline fail, and the baseline only shrinks", () => {
   assert.match(programProblems(good, elements, [body, loose], { ...baseline, holes: { "1": 0 } }).join("\n"), /function 1: \d+ program holes, more than the baseline 0/);

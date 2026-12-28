@@ -5643,12 +5643,12 @@
         {
           "id": "who",
           "title": "Who can be a partner",
-          "hole": "Which kinds of organization or person may join as referral partners and who has joined, which no record type holds; a partner record linked to a party would hold it."
+          "hole": "Which kinds of organization or person may join as referral partners and who has joined. The partner record holds each one, but a section reads every partner record and cannot pick the referral partners, and this document goes outside the business."
         },
         {
           "id": "terms",
           "title": "Referral fee and payment",
-          "hole": "The referral fee, when it is earned and how it is paid, which no record type holds; a partner agreement record would hold it."
+          "hole": "The referral fee, when it is earned and how it is paid. A contract's charges hold it, but a section reads every contract and cannot pick the referral agreements, and this document goes outside the business."
         },
         {
           "id": "offers",
@@ -5814,7 +5814,31 @@
         {
           "id": "owners",
           "title": "Who looks after each relationship",
-          "hole": "The person who owns each key relationship and when they next speak to it, which no record type holds; an owner and next contact on the party record would hold it."
+          "from": "relationships/partners/*.json",
+          "as": "table",
+          "columns": [
+            {
+              "title": "Relationship",
+              "field": "party"
+            },
+            {
+              "title": "What it is",
+              "field": "kind"
+            },
+            {
+              "title": "Looked after by",
+              "field": "owner"
+            },
+            {
+              "title": "Since",
+              "field": "owner_since"
+            },
+            {
+              "title": "Next review",
+              "field": "review_due"
+            }
+          ],
+          "optional": true
         }
       ]
     },

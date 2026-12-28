@@ -22,8 +22,8 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 - `CustomerWrites` and `Intake`: [`lanesOf` in due.ts](../../../../../packages/naive/src/engine/due.ts#L233-L255) gives a new message to the intake's lane, and a record the intake wrote to its subject's lane.
 - `Start`, and what `Since` decides: [`dueOne` in due.ts](../../../../../packages/naive/src/engine/due.ts#L367-L370) counts a write from when the last run began, and leaves out the run's own.
-- `Start` once for each subject, which `Join` decides: [`claimRun` in durable.ts](../../../../../packages/naive/src/core/effect/durable.ts#L123-L128) refuses a second process, and [`runProgram` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1451) finds the open run.
-- `Draft`, narrowed to the run's subject: [`whose` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L355-L359) says whose a record is, by [`ownersOf` in subject.ts](../../../../../packages/naive/src/engine/program/subject.ts#L46-L50).
+- `Start` once for each subject, which `Join` decides: [`claimRun` in durable.ts](../../../../../packages/naive/src/core/effect/durable.ts#L123-L128) refuses a second process, and [`runProgram` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1626) finds the open run.
+- `Draft`, narrowed to the run's subject: [`whose` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L367-L371) says whose a record is, by [`ownersOf` in subject.ts](../../../../../packages/naive/src/engine/program/subject.ts#L46-L50).
 - `shown`, the wait that `Kept` decides: [`noteRunWait` in durable.ts](../../../../../packages/naive/src/core/effect/durable.ts#L172-L174) writes it on the run's file before the process answers.
-- `PersonApproves`: [`the answer check` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1467-L1468) takes an answer only for the run and the wait it names.
-- `End`: [`dropRun` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1510) closes the run once its workflow finishes.
+- `PersonApproves`: [`the answer check` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1642-L1643) takes an answer only for the run and the wait it names.
+- `End`: [`dropRun` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1685) closes the run once its workflow finishes.

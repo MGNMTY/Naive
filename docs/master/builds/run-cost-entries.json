@@ -1,0 +1,85 @@
+{
+  "id": "run-cost-entries",
+  "realizes": [
+    "B11"
+  ],
+  "five_step": "2026-12-26-run-cost-entries",
+  "decisions": [
+    "EE-698",
+    "EE-766"
+  ],
+  "no_design": "The Outcomes and cost metering view already holds this design, with a checked model of it, and this builds the first part of its first open build. The first failing test was committed before the code; this record and the later tests were committed with the code, on pull request 1894 on 2026-12-26. So the order of the commits does not show that all the failing tests came first, and EE-698 allows this. The commit the record names was made later, by taking the code out again: the tests fail there, and the next commit puts the same code back.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "a refused answer is paid for too, and is the first attempt of its step",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "the process dies after an answer, and another one carries the run on",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "a run waits for a person and goes on, and its earlier answers are not counted again",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "the provider counts no tokens",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "the model takes too long, the connection drops, the provider fails or its answer can't be read, so what it used is unknown",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "nobody received the request, or the provider turned it down, so nothing was used",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "the entry can't be written, so the answer is not used",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "a business that has no entry yet keeps the timeline head that was signed",
+        "test": "packages/naive/src/engine/program/run-cost-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "an investor, another business or a closed run adds, reads or changes an entry",
+        "test": "packages/naive/src/store/postgres/rights-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "the same process on a folder and on Postgres leaves the same entries",
+        "test": "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts"
+      },
+      {
+        "source": "2026-12-26-run-cost-entries",
+        "case": "a run's total holds answers Naive counted itself and requests that got no answer",
+        "test": "packages/naive/src/engine/program/run-total-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/run-cost-test.ts",
+      "packages/naive/src/store/postgres/rights-test.ts",
+      "packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/same-records-test.ts",
+      "packages/naive/src/engine/program/run-total-test.ts"
+    ],
+    "skeleton": "d07dc41188d6de317e078e9b4acd5909897b55d2",
+    "frozen": [
+      "packages/naive/src/engine/program/run-cost-test.ts"
+    ],
+    "agreed_by": "EE-766"
+  }
+}

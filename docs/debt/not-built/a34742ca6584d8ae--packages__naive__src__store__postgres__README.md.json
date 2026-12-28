@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/README.md",
+  "anchor": "a34742ca6584d8ae",
+  "owner": "L4",
+  "text": "- Not built: making a signing key active, because these tables check no signature, and making a role's permissions active, because they hold neither the reach the role has nor what the founder handed over. Both are refused, for a person too."
+}

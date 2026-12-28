@@ -11,6 +11,7 @@
   ],
   "builds": [
     "external-relationships-record-types",
+    "external-relationships-relationship-owners",
     "external-relationships-silent-activities"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
