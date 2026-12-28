@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-28-sarif-rule-runs",
+  "date": "2026-12-28",
+  "about": "The first writer of SARIF in Daedalus (EE-730, EE-734, EE-735): the report of every rule run in the rule registry becomes one SARIF 2.1.0 log, with the registry's rules as the log's rule list and one result for each rule that ran, pass or fail, at the level the registry gives the rule. It is built with the two adopted libraries, node-sarif-builder and @types/sarif, and with no format code of our own beyond the mapping. Question: can every Daedalus rule say what it found in the one adopted format today, without changing every checker first? Delete: nothing; the checkers' own output stays. Simplify: one mapping at the one place every rule already runs through, the dispatch's report, instead of a writer in each checker. Accelerate: none. Automate: none in this build; a command that writes the log is a later build. For later builds, each to be named on the roadmap with its own tests: a result for each single finding with its file and line (in this build a rule gives one result for its whole run), the check of the log against the OASIS schema file, Microsoft's validator as an extra check, ESLint's findings through Microsoft's formatter, baselines and waivers written as baselineState and suppressions, and the claim of conformance itself, which waits for all of these.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "Gains the mapping from rule run reports to a SARIF log, its test and the README's lines; the registry, its schema and the dispatch are not changed."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Two dependencies, node-sarif-builder and @types/sarif (EE-735)."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The lock follows the two dependencies."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "Every technology Naive uses is registered with its version and view (EE-355)."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Lines register the new tests."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Its register of files gains the new tests, if the guard asks for them."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/sarif-rule-runs.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "The standing item lists the build."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    }
+  ]
+}
