@@ -54,7 +54,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/reason-giver-test.ts"
     ],
-    "skeleton": "c58a1bcf02b568acda3d9940266911ad6c1edd41",
+    "skeleton": "6a1adc7d5b60c74f7598ca92c7a6dbe39b52b7ee",
     "frozen": [
       "packages/naive/src/interfaces/tests/reason-giver-test.ts"
     ],
