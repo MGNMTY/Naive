@@ -66,7 +66,8 @@ expect("the model's bug path is refused: a failed occurrence is not started agai
 
 // ---- The bound on tries (BoundedTries in Loop.tla), on the real loop.
 // What stands in for a machine that will not run a program: a module that every node process loads first, which counts
-// each start of the program runner and kills the first few before a line of Naive has run. Everything else is real.
+// each start of the program runner and ends the first few before a line of Naive has run. It ends them with exit code 3,
+// which is how a start says that nothing ran, or with a signal, which says nothing. Everything else is real.
 const ws = mkdtempSync(join(tmpdir(), "loop-occurrence-"));
 const SRC = new URL("../../", import.meta.url).pathname;
 const PROGRAM = "products/2.1.1";
@@ -74,14 +75,14 @@ writeFileSync(join(ws, "machine.mjs"), `
 import { appendFileSync, readFileSync } from "node:fs";
 if (process.argv[1]?.endsWith("/run-program.ts")) {
   appendFileSync(process.env.TRIES, "try\\n");
-  if (readFileSync(process.env.TRIES, "utf8").split("\\n").length - 1 <= Number(process.env.REFUSES)) process.kill(process.pid, "SIGKILL");
+  if (readFileSync(process.env.TRIES, "utf8").split("\\n").length - 1 <= Number(process.env.REFUSES)) { if (process.env.HOW === "killed") process.kill(process.pid, "SIGKILL"); process.exit(3); }
 }`);
 for (const k of ["MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL", "MENTURA_SESSION", "NAIVE_NOW"]) Reflect.deleteProperty(process.env, k);
 // The program asks no model before it ends. The loop only wants one to be named.
 Object.assign(process.env, { NAIVE_MODEL: "m", NAIVE_MODEL_BASE_URL: "http://127.0.0.1:9", NODE_OPTIONS: `--import=file://${join(ws, "machine.mjs")}` });
 
 /** A business whose one due program the loop may start by itself, on a machine that refuses its first starts. */
-function business(name: string, refuses: number, retry: { attempts: number; first: string; cap: string }) {
+function business(name: string, refuses: number, retry: { attempts: number; first: string; cap: string }, how: "refused" | "killed" = "refused") {
   const dir = join(ws, name), tries = join(ws, `${name}.tries`);
   mkdirSync(dir);
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: name, name, phase: "discovery", departments: ["products"] }));
@@ -91,7 +92,7 @@ function business(name: string, refuses: number, retry: { attempts: number; firs
     writeFileSync(config, JSON.stringify({ ...was, loops: { ...was.loops, retry: r } }));
   };
   waits(retry);
-  const machine = { TRIES: tries, REFUSES: String(refuses) };
+  const machine = { TRIES: tries, REFUSES: String(refuses), HOW: how };
   return {
     dir, machine, waits,
     tries: () => (existsSync(tries) ? readFileSync(tries, "utf8").split("\n").length - 1 : 0),
@@ -108,13 +109,18 @@ const quick = { first: "1 millis", cap: "1 millis" };
 try {
   const never = business("never", 99, { attempts: 3, ...quick });
   const gaveUp = await never.tick();
-  expect("BoundedTries: with 3 attempts allowed, a program that is killed as it starts is tried 3 times, then recorded failed once",
+  expect("BoundedTries: with 3 attempts allowed, a program that never starts is tried 3 times, then recorded failed once",
     never.tries() === 3 && gaveUp?.attempts === 3 && gaveUp.did === "started-failed" && never.runs().map((r) => r.outcome).join() === "failed" && never.unsettled() === 0,
     { tries: never.tries(), gaveUp, runs: never.runs() });
   const next = await never.tick();
   const after = await never.tick();
   expect("BoundedTries: the ticks after that ask a person and then wait, and try nothing",
     next?.did === "asked" && after?.action === "wait" && never.tries() === 3 && never.runs().length === 1, { next, after, tries: never.tries() });
+
+  const killed = business("killed", 99, { attempts: 3, ...quick }, "killed");
+  const cut = await killed.tick();
+  expect("BoundedTries: a program that a signal ends may have run, so it is tried once, however many attempts are allowed",
+    killed.tries() === 1 && cut?.attempts === 1 && cut.did === "started-failed" && killed.runs().map((r) => r.outcome).join() === "failed", { tries: killed.tries(), cut, runs: killed.runs() });
 
   const single = business("single", 99, { attempts: 1, ...quick });
   const once = await single.tick();
