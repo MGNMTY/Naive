@@ -58,6 +58,6 @@
     "frozen": [
       "packages/naive/src/store/postgres/begin-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB"
+    "agreed_by": "EE-623"
   }
 }
