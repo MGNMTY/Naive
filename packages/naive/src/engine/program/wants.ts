@@ -15,20 +15,61 @@ export type Want = { readonly place: string; readonly id: string | null; readonl
 export type Blank = { readonly fill: readonly string[]; readonly value: Value; readonly fields: Fields };
 
 type Target = { readonly place: string; readonly id: string | null; readonly was: Value; readonly kept: ReadonlySet<string>; readonly fields: Fields };
+const STAND_IN = "stand-in";
+/** The most the guards of one look are asked in each way of trying, shared among them, and the least one set of records gets of it. A look is worked out again whenever its run goes on, so it is counted and never timed. */
+export const ASKINGS = 3000;
+const LEAST = 60;
 /** The most a guard is tried with values from the lists of its records' fields, so a record with many lists stays quick. */
 const TRIES = 4096, RECORDS = 25, PAIRS = 4, FEWER = 256;
 
 const listed = (p: Prop | undefined): readonly string[] => p?.enum?.filter((v): v is string => typeof v === "string") ?? [];
 const saysNothing = (v: unknown): boolean => v === undefined || v === null || v === "" || (Array.isArray(v) && !v.length);
 
-/** Whether the guard says yes with these records in place of what is there. One that trips over a stand-in says no. */
-const holds = (g: Guard, facts: Facts, targets: readonly Target[], values: readonly Value[]): boolean => {
-  const records = new Map(facts.records);
-  targets.forEach((t, i) => {
-    const rs = records.get(t.place) ?? [], value = values[i]!, id = t.id ?? "stand-in", rec: Rec = { id, value: { ...value, id } };
-    records.set(t.place, t.id === null ? [...rs, rec] : rs.map((r) => (r.id === t.id ? { ...r, value } : r)));
-  });
-  try { return g.holds({ ...facts, records, met: new Set([...facts.met, ...(g.needs ?? [])]) }); } catch { return false; }
+/** Asks the guard about values for the targets, in the order of the targets. */
+type Holding = (_values: readonly Value[]) => boolean;
+
+/**
+ * Whether the guard says yes with these records in place of what is there. One that trips over a stand-in says no.
+ *
+ * It sees which fields the guard looked at, and a guard is pure, so its answer to the same words in those fields is known
+ * without asking it again. Most of the tries differ in fields a guard never looks at. The answers are the same either way.
+ * After so many askings it says no to anything new, so a guard that copies each record it reads ends too.
+ */
+const holding = (g: Guard, facts: Facts, targets: readonly Target[], askings: { left: number } = { left: Infinity }): Holding => {
+  const met = new Set([...facts.met, ...(g.needs ?? [])]);
+  const says = (values: readonly Value[], watched: (_i: number, _v: Value) => Value): boolean => {
+    const records = new Map(facts.records);
+    targets.forEach((t, i) => {
+      const rs = records.get(t.place) ?? [], v = values[i]!, id = t.id ?? STAND_IN, value = watched(i, t.id === null ? { ...v, id } : v);
+      records.set(t.place, t.id === null ? [...rs, { id, value }] : rs.map((r) => (r.id === t.id ? { ...r, value } : r)));
+    });
+    return g.holds({ ...facts, records, met });
+  };
+  /** What it answered, by the fields it looked at and what stood in them. A record it copied counts with every field. */
+  const known = new Map<string, { readonly looked: readonly (readonly [number, string | null])[]; readonly answers: Map<string, boolean> }>();
+  const stood = (looked: readonly (readonly [number, string | null])[], values: readonly Value[]): string => JSON.stringify(looked.map(([i, k]) => (k === null ? values[i] : [Object.hasOwn(values[i]!, k), values[i]![k]])));
+  return (values) => {
+    for (const { looked, answers } of known.values()) { const was = answers.get(stood(looked, values)); if (was !== undefined) return was; }
+    if (askings.left-- <= 0) return false;
+    const fields = targets.map(() => new Set<string>()), whole = new Set<number>();
+    const watched = (i: number, v: Value): Value => new Proxy(v, {
+      get: (o, k) => { if (typeof k === "string") fields[i]!.add(k); return Reflect.get(o, k) as unknown; },
+      has: (o, k) => { if (typeof k === "string") fields[i]!.add(k); return Reflect.has(o, k); },
+      getOwnPropertyDescriptor: (o, k) => { if (typeof k === "string") fields[i]!.add(k); return Reflect.getOwnPropertyDescriptor(o, k); },
+      ownKeys: (o) => { whole.add(i); return Reflect.ownKeys(o); },
+    });
+    let yes: boolean;
+    try { yes = says(values, watched); } catch {
+      // It may have tripped over being watched, as one that clones a record does, so it is asked again without that.
+      targets.forEach((_, i) => whole.add(i));
+      try { yes = says(values, (_, v) => v); } catch { yes = false; }
+    }
+    const looked = targets.flatMap((_, i): (readonly [number, string | null])[] => (whole.has(i) ? [[i, null]] : [...fields[i]!].toSorted().map((k) => [i, k] as const))), key = JSON.stringify(looked);
+    const at = known.get(key) ?? { looked, answers: new Map<string, boolean>() };
+    at.answers.set(stood(looked, values), yes);
+    known.set(key, at);
+    return yes;
+  };
 };
 
 /** Every choice of one value from each list, those that differ least from the first values in front, up to `most`. */
@@ -43,7 +84,7 @@ function* choices(lists: readonly (readonly string[])[], most: number): Generato
 }
 
 /** The fields of these records that have to change for the guard to say yes, or null when no stand-in gets it there. */
-const tried = (g: Guard, facts: Facts, targets: readonly Target[]): readonly Want[] | null => {
+const tried = (g: Guard, facts: Facts, targets: readonly Target[], most: number): readonly Want[] | null => {
   const open = targets.flatMap((t, i) => Object.entries(t.fields).filter(([k]) => k !== "id").map(([k, p]) => ({ i, k, p, values: listed(p) })));
   const lists = open.filter((x) => x.values.length > 0).map((x) => { const now = targets[x.i]!.was[x.k]; return { ...x, values: typeof now === "string" ? [now, ...x.values.filter((v) => v !== now)] : x.values }; });
   // Two records of one type say different things, for work that wants two customers and not one customer twice.
@@ -51,18 +92,21 @@ const tried = (g: Guard, facts: Facts, targets: readonly Target[]): readonly Wan
   // A value that is there and is on no list was somebody's to say, so it stays.
   const full = targets.map((t, i) => ({ ...Object.fromEntries(open.filter((x) => x.i === i).map((x) => [x.k, standIn(x.p, twice.has(targets[i]!.place) ? `x${i}` : "x")])), ...Object.fromEntries(Object.entries(t.was).filter(([, v]) => !saysNothing(v))) }) as Value);
   const withLists = (chosen: readonly string[]): readonly Value[] => full.map((v, i) => ({ ...v, ...Object.fromEntries(lists.flatMap((x, n) => (x.i === i ? [[x.k, chosen[n]!]] : []))) }));
+  const askings = { left: most }, holds = holding(g, facts, targets, askings);
   let got: readonly Value[] | null = null;
-  for (const c of choices(lists.map((x) => x.values), targets.length > 1 ? FEWER : TRIES)) { const v = withLists(c); if (holds(g, facts, targets, v)) { got = v; break; } }
+  for (const c of choices(lists.map((x) => x.values), targets.length > 1 ? FEWER : TRIES)) { const v = withLists(c); if (holds(v)) { got = v; break; } }
   if (!got) return null;
+  // What is left are a few askings for each field, on records that are known to do.
+  askings.left = Infinity;
   let now = got;
   const without = (v: Value, k: string, was: Value): Value => { const { [k]: _gone, ...rest } = v; return Object.hasOwn(was, k) ? { ...rest, [k]: was[k] } : rest; };
   for (const { i, k } of open) {
     if (now[i]![k] === targets[i]!.was[k]) continue;
     const less = now.with(i, without(now[i]!, k, targets[i]!.was));
-    if (holds(g, facts, targets, less)) now = less;
+    if (holds(less)) now = less;
   }
   return targets.map((t, i): Want => ({ place: t.place, id: t.id, until: "", checks: open.filter((x) => x.i === i && now[i]![x.k] !== t.was[x.k] && !(t.kept.has(x.k) && !x.values.length)).flatMap(({ k, values }): Checked[] => {
-    const has = values.filter((v) => holds(g, facts, targets, now.with(i, { ...now[i]!, [k]: v })));
+    const has = values.filter((v) => holds(now.with(i, { ...now[i]!, [k]: v })));
     return t.kept.has(k) && has.length === values.length ? [] : [{ field: k, ...(has.length ? { has } : {}) }];
   }) }));
 };
@@ -74,14 +118,14 @@ const cost = (ws: readonly Want[]): number => ws.reduce((n, w) => n + w.checks.l
  * before a new one, and of the record that lacks the fewest fields. `blank` answers what a new record of a place needs, or
  * null for a place nobody is asked about. An empty list means that no record a person could state would do.
  */
-export const wantsOf = (g: Guard, facts: Facts, blank: (_place: string) => Blank | null): readonly Want[] => {
+export const wantsOf = (g: Guard, facts: Facts, blank: (_place: string) => Blank | null, most = ASKINGS): readonly Want[] => {
   const places = [...new Set(g.reads)].flatMap((place) => { const b = blank(place); return b ? [{ place, b, rs: (facts.records.get(place) ?? []).slice(-RECORDS) }] : []; });
-  if (!places.length || holds(g, facts, [], [])) return [];
+  if (!places.length || holding(g, facts, [])([])) return [];
   const until = asked(g, facts, new Map())?.until ?? g.says, said = (ws: readonly Want[]): readonly Want[] => ws.map((w) => ({ ...w, until }));
   const fresh = ({ place, b }: (typeof places)[number]): Target => ({ place, id: null, was: { ...Object.fromEntries(b.fill.map((k) => [k, standIn(b.fields[k])])), ...b.value }, kept: new Set(b.fill), fields: b.fields });
   const there = ({ place, b }: (typeof places)[number], r: Rec): Target => ({ place, id: r.id, was: r.value, kept: new Set(), fields: b.fields });
   const empty = places.filter((x) => !x.rs.length), full = places.filter((x) => x.rs.length), news = empty.map(fresh);
-  const best = (sets: readonly (readonly Target[])[]): readonly Want[] | null => sets.flatMap((ts) => { const w = tried(g, facts, ts); return w ? [w] : []; }).toSorted((a, b) => cost(a) - cost(b))[0] ?? null;
+  const best = (sets: readonly (readonly Target[])[]): readonly Want[] | null => sets.flatMap((ts) => { const w = tried(g, facts, ts, Math.max(LEAST, Math.floor(most / sets.length))); return w ? [w] : []; }).toSorted((a, b) => cost(a) - cost(b))[0] ?? null;
   const one = full.flatMap((x) => x.rs.map((r) => [...news, there(x, r)]));
   // One record that is there, one more of a type, two of a type, and last one of each type together.
   const pairs = full.flatMap((x) => x.rs.slice(-PAIRS).flatMap((r, i, rs) => [...rs.slice(i + 1).map((s) => [...news, there(x, r), there(x, s)]), [...news, there(x, r), fresh(x)]]));
