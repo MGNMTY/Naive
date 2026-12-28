@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-17-zones",
   "decisions": [
-    "EE-345"
+    "EE-345",
+    "EE-698"
   ],
-  "no_design": "a fix: the rule and its model are on main (docs/master/B8-inputs-import-fail-request, models/import-request/ImportRequest.tla, OneRequest), and the join read only a request that had landed, so a second ask replaced the first while it waited as a draft",
+  "no_design": "a fix: the rule and its model are on main (docs/master/B8-inputs-import-fail-request, models/import-request/ImportRequest.tla, OneRequest), and the join read only a request that had landed, so a second ask replaced the first while it waited as a draft. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -53,6 +54,6 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/request-join-held-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
