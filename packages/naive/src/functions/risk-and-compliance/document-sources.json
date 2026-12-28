@@ -543,19 +543,18 @@
   },
   {
    "activity": "11.3.5",
-   "url": "https://www.osha.gov/sites/default/files/IncInvGuide4Empl_Dec2015.pdf",
+   "url": "https://www.hse.gov.uk/pubns/hsg245.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "Company Name",
-    "Investigator (or) Team Name (s) and Titles",
-    "Incident Description/Injury Information",
-    "Preserve the Scene",
-    "COLLECT INFORMATION",
-    "DETERMINE ROOT CAUSES",
-    "Focus on the Root Causes, Not Blame or Fault",
-    "Corrective Actions Taken/ Root Causes Addressed"
-   ],
-   "by_hand": "refuses programs"
+    "Adverse event report and investigation form",
+    "Part 3 Investigation information gathering",
+    "Where and when did the adverse event happen?",
+    "What injuries or ill health effects, if any, were caused?",
+    "What were the immediate, underlying and root causes?",
+    "What risk control measures are needed/recommended?",
+    "Part 4 The risk control action plan",
+    "Members of the investigation team"
+   ]
   },
   {
    "activity": "11.3.6",

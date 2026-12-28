@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each Risk and Compliance activity, and each process with no activity under it, must produce, and whether a record it writes can hold it. The contents were taken from published templates and primary texts, one named per row in source. Every content of a row that cites a published document was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already holds it, named in holder), add-field (a field the record definition lacks) or drop (not ours to hold). An add-field item with no holder waits for a record type that does not exist yet, named in its note. Legal duties are read from United States sources.",
+ "note": "What each Risk and Compliance activity, and each process with no activity under it, must produce, and whether a record it writes can hold it. The contents were taken from published templates and primary texts, one named per row in source. Where a content, or a part of it, is not in the document its row cites, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already holds it, named in holder), add-field (a field the record definition lacks) or drop (not ours to hold). An add-field item with no holder waits for a record type that does not exist yet, named in its note. Legal duties are read from United States sources.",
  "function": "risk-and-compliance",
  "baseline": {
   "items": 343,
@@ -55,7 +55,7 @@
      "item": "The goals, the cash and the other records each limit rests on",
      "state": "held",
      "fix": null,
-     "note": "limits[].basis takes a record route or a reference id, so it can name a goal or the money summary. Not in the source of this row: our own addition.",
+     "note": "limits[].basis takes a record route or a reference id, so it can name a goal or the money summary. Part of this is not in the source of this row (the cash and the other records each limit rests on): our own addition.",
      "fields": [
       "policy.limits[].basis"
      ]
@@ -64,7 +64,7 @@
      "item": "What the business expects to gain for the risk it takes, and what it gives up by taking less",
      "state": "absent",
      "fix": "other-record",
-     "note": "limits[].basis names what a figure rests on and not the trade made. decision-record.reasons and outcomes[].projected hold it, on the decision that policy.decision names. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "limits[].basis names what a figure rests on and not the trade made. decision-record.reasons and outcomes[].projected hold it, on the decision that policy.decision names. Part of this is not in the source of this row (the gain for every other kind of risk, and what taking less gives up): from APQC's definition of the activity.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -238,7 +238,7 @@
      "item": "What it connects to, who may read and change it, and what happens when it fails",
      "state": "absent",
      "fix": "other-record",
-     "note": "Nothing on policy describes a system. connection.access.reads and access.writes hold what it touches, and failure and exit what happens when it fails; the roles that may use it are in permission.tooling.connections. Part of this is not in the source of this row (what happens when it fails): our own addition.",
+     "note": "Nothing on policy describes a system. connection.access.reads and access.writes hold what it touches, and failure and exit what happens when it fails; the roles that may use it are in permission.tooling.connections. Part of this is not in the source of this row (what happens once it is down; only redundancy and an uptime promise are asked for): our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -342,7 +342,7 @@
      "item": "The largest risks in order, and what each would do to the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.title and consequence hold the words. The order is computed from risk.likelihood and risk.impact, so it is not a field. Part of this is not in the source of this row (what each risk would do to the business): our own addition.",
+     "note": "risk.title and consequence hold the words. The order is computed from risk.likelihood and risk.impact, so it is not a field. Part of this is not in the source of this row (the effect each risk would have on the business, beyond a high impact rating): our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -989,7 +989,7 @@
      "item": "Each failing, its cause and how serious it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.condition, cause, effect and grade hold it. Part of this is not in the source of this row (the cause of each failing): our own addition.",
+     "note": "audit-finding.condition, cause, effect and grade hold it. Part of this is not in the source of this row (the cause of most failings; only the missed committee reporting has one): our own addition.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -1057,7 +1057,7 @@
      "item": "Each function's score, and how it changed from the period before",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.entity says which part a reading is for, with value and as_of; the change is computed from two readings. Part of this is not in the source of this row (how each function's own score changed from the period before): our own addition.",
+     "note": "metric-reading.entity says which part a reading is for, with value and as_of; the change is computed from two readings. Part of this is not in the source of this row (each function's own overall grade, and how it changed from the period before): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -1121,7 +1121,7 @@
      "item": "What could go wrong, what would cause it and what it would do to the work",
      "state": "held",
      "fix": null,
-     "note": "risk.title is the event, risk.cause what would make it happen and risk.consequence what it would do. Part of this is not in the source of this row (the cause, and the effect on the work in words): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+     "note": "risk.title is the event, risk.cause what would make it happen and risk.consequence what it would do. Part of this is not in the source of this row (what would cause it): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.title",
       "risk.cause",
@@ -1132,7 +1132,7 @@
      "item": "What kind of risk it is: money, running the work, the law or systems",
      "state": "held",
      "fix": null,
-     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself. Not in the source of this row: the four kinds: our own addition; for a category for each risk see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+     "note": "category sorts it as financial, operational, legal, regulatory and so on. A risk from systems is filed as security or operational; the list has no value for technology by itself. Part of this is not in the source of this row (a mark on each risk that says which kind it is): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.category"
      ]
@@ -1192,7 +1192,7 @@
      "item": "How likely it is and what it would cost, each as a range that shows the doubt",
      "state": "held",
      "fix": null,
-     "note": "risk.likelihood and risk.impact are both 90% ranges with a low and a high. Part of this is not in the source of this row (the cost as a figure, and a range for likelihood and for cost each): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+     "note": "risk.likelihood and risk.impact are both 90% ranges with a low and a high. Part of this is not in the source of this row (the cost as a figure, and a range for that cost): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.likelihood.low",
       "risk.likelihood.high",
@@ -1312,7 +1312,7 @@
      "item": "How likely and how costly the risk should be once the plan is done",
      "state": "held",
      "fix": null,
-     "note": "after_treatment holds the pair of ranges expected once the plan is done. Not in the source of this row: see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+     "note": "after_treatment holds the pair of ranges expected once the plan is done. Part of this is not in the source of this row (a likelihood figure and a cost figure for the risk after the plan is done): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.after_treatment.likelihood",
       "risk.after_treatment.impact"
@@ -1322,7 +1322,7 @@
      "item": "Whether the insurance held would pay for the loss, what it leaves out, and what cover should change",
      "state": "absent",
      "fix": "add-field",
-     "note": "risk.treatment can say transfer, and contract.contract_type has no insurance kind, so no record sets a policy against a loss; the designed type insurance-review holds it in losses, policies, required_cover and should_change. Part of this is not in the source of this row (check of what the insurance held pays for and what it excludes): see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
+     "note": "risk.treatment can say transfer, and contract.contract_type has no insurance kind, so no record sets a policy against a loss; the designed type insurance-review holds it in losses, policies, required_cover and should_change. Part of this is not in the source of this row (a check whether the insurance already held would pay for the loss): see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
      "fields": []
     }
    ]
@@ -1501,7 +1501,7 @@
      "item": "What is new, changed or closed since the last look, and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "risk.status shows a closed risk; what was added, changed or stopped and why is risk-activity-review.changes, and the old figures are read from the earlier versions (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (why it changed): see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+     "note": "risk.status shows a closed risk; what was added, changed or stopped and why is risk-activity-review.changes, and the old figures are read from the earlier versions (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (a reason for every change; the raised turnover rating has none): see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
      "fields": [
       "risk.status"
      ]
@@ -1518,7 +1518,7 @@
      "item": "Whether the steps already taken worked",
      "state": "absent",
      "fix": "other-record",
-     "note": "control-test.result for each control whose control.risks[] names the risk; the risk record holds no result. Not in the source of this row: see https://vmia.vic.gov.au/sites/default/files/2025-04/Risk-Management-Report-Template.docx",
+     "note": "control-test.result for each control whose control.risks[] names the risk; the risk record holds no result. Part of this is not in the source of this row (evidence that the steps really worked, beyond a rating given after them): see https://vmia.vic.gov.au/sites/default/files/2025-04/Risk-Management-Report-Template.docx",
      "fields": [],
      "holder": "control-test"
     },
@@ -1625,7 +1625,7 @@
      "item": "What went wrong in the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "incident.title, incident.reported_at and incident.risk hold each event tied to its risk. Part of this is not in the source of this row (an account of what went wrong in the period, in its own right): our own addition.",
+     "note": "incident.title, incident.reported_at and incident.risk hold each event tied to its risk.",
      "fields": [],
      "holder": "incident"
     },
@@ -1801,7 +1801,7 @@
      "item": "What shows that each one was done",
      "state": "held",
      "fix": null,
-     "note": "control.evidence says what one run leaves behind that a test can read. Not in the source of this row: see https://ucop.edu/ethics-compliance-audit-services/_files/fy910ethicscompprogplan.pdf",
+     "note": "control.evidence says what one run leaves behind that a test can read. Part of this is not in the source of this row (what shows that each activity was done, other than completion of training): see https://ucop.edu/ethics-compliance-audit-services/_files/fy910ethicscompprogplan.pdf",
      "fields": [
       "control.evidence"
      ]
@@ -2114,7 +2114,7 @@
      "item": "Whether the duty is federal, state or local, and for which place",
      "state": "held",
      "fix": null,
-     "note": "jurisdiction holds the place as a code: US for federal, US-TX for a state, and a county or city after a slash. Not in the source of this row: the place each single duty is for: our own addition; for the levels of government see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
+     "note": "jurisdiction holds the place as a code: US for federal, US-TX for a state, and a county or city after a slash. Part of this is not in the source of this row (a mark on every duty saying federal, state or local, and for which place): the place each single duty is for: our own addition; for the levels of government see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
      "fields": [
       "obligation.jurisdiction"
      ]
@@ -2123,7 +2123,7 @@
      "item": "Why it applies to this business, or why it was looked at and does not",
      "state": "partly",
      "fix": "add-field",
-     "note": "obligation.status can say not-applicable with no reason; obligation-assessment.reach.holds and reach.why give it, and held_in names the permit or contract (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: our own addition.",
+     "note": "obligation.status can say not-applicable with no reason; obligation-assessment.reach.holds and reach.why give it, and held_in names the permit or contract (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (why each duty applies to this university, and duties looked at that do not apply): our own addition.",
      "fields": [
       "obligation.status"
      ]
@@ -2282,7 +2282,7 @@
      "item": "Each shortfall, why it is there and what it could cost",
      "state": "held",
      "fix": null,
-     "note": "audit-finding.condition, audit-finding.cause and audit-finding.effect hold the three parts separately. Not in the source of this row: our own addition.",
+     "note": "audit-finding.condition, audit-finding.cause and audit-finding.effect hold the three parts separately. Part of this is not in the source of this row (why each shortfall is there and what it could cost): our own addition.",
      "fields": [
       "audit-finding.condition",
       "audit-finding.cause",
@@ -2360,7 +2360,7 @@
      "item": "The steps to put it in place, with who does each and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "control.owner performs the finished control and policy.owner answers for the policy; corrective-action.steps[].step, .owner and .due hold the work of getting there. Part of this is not in the source of this row (who does each step and a date for each step): our own addition.",
+     "note": "control.owner performs the finished control and policy.owner answers for the policy; corrective-action.steps[].step, .owner and .due hold the work of getting there. Part of this is not in the source of this row (a date for each step; only one date for the whole action): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -2537,7 +2537,7 @@
      "item": "Legal duties met and missed, and filings made on time",
      "state": "absent",
      "fix": "other-record",
-     "note": "Never a stored figure: it is computed from filing.filed_on against filing.due, with obligation.status for duties that need no filing. Part of this is not in the source of this row (filings made on time as a measure): see https://cdt.ca.gov/wp-content/uploads/2017/03/ITPL_10-13_-Security_Filing_Scorecard_Final_10042010-r1.pdf",
+     "note": "Never a stored figure: it is computed from filing.filed_on against filing.due, with obligation.status for duties that need no filing.",
      "fields": [],
      "holder": "filing"
     },
@@ -2770,7 +2770,7 @@
      "item": "What was harmed, where, and how far it has spread",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.timeline[].what says what happened and finding points at an audit finding, but no field names the place, what got into it or its extent; the designed contaminated-site type holds this in place and substances[].spread. Not in the source of this row: our own addition.",
+     "note": "corrective-action.timeline[].what says what happened and finding points at an audit finding, but no field names the place, what got into it or its extent; the designed contaminated-site type holds this in place and substances[].spread. Part of this is not in the source of this row (what was harmed, and how far it has spread): our own addition.",
      "fields": []
     },
     {
@@ -2809,7 +2809,7 @@
      "item": "The ways of repairing it that were compared, and why this one was chosen",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.decision only links to the choice; decision-record.candidates[].label and why hold each way, and answer and reasons hold the one taken. Not in the source of this row: see https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-11-01/title-40?part=300&section=300.430",
+     "note": "corrective-action.decision only links to the choice; decision-record.candidates[].label and why hold each way, and answer and reasons hold the one taken. Part of this is not in the source of this row (the other ways of repairing it that were compared): see https://www.ecfr.gov/api/renderer/v1/content/enhanced/2026-11-01/title-40?part=300&section=300.430",
      "fields": [],
      "holder": "decision-record"
     },
@@ -3070,7 +3070,7 @@
    "document": "Damage investigation report",
    "alternative": "Blameless postmortem",
    "basis": "sourced",
-   "source": "https://www.osha.gov/sites/default/files/IncInvGuide4Empl_Dec2015.pdf",
+   "source": "https://www.hse.gov.uk/pubns/hsg245.pdf",
    "writes": [
     "corrective-action"
    ],
@@ -3087,7 +3087,7 @@
      "item": "Where it happened, and what in that place or country bears on the cause",
      "state": "absent",
      "fix": "add-field",
-     "note": "no corrective-action or incident field holds a place; the designed damage-study type holds it in damage[].where, country and country_facts[]",
+     "note": "no corrective-action or incident field holds a place; the designed damage-study type holds it in damage[].where, country and country_facts[]. Part of this is not in the source of this row (what in the country bears on the cause): from APQC's definition of the activity.",
      "fields": []
     },
     {
@@ -3104,14 +3104,14 @@
      "item": "Who investigated, and when they began",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.owner answers for the plan, not for the inquiry, and no field dates the inquiry; it belongs on the designed damage-study type, whose draft names who ordered the study but not who did it",
+     "note": "corrective-action.owner answers for the plan, not for the inquiry, and no field dates the inquiry; it belongs on the designed damage-study type, whose draft names who ordered the study but not who did it. Part of this is not in the source of this row (the day the investigation itself began): our own addition.",
      "fields": []
     },
     {
      "item": "The evidence: what each witness said, papers, samples and photographs",
      "state": "partly",
      "fix": "add-field",
-     "note": "timeline[].source says what one event rests on, not what the witness said or the sample showed; the designed damage-study type holds each in evidence[] with its kind and where it is kept",
+     "note": "timeline[].source says what one event rests on, not what the witness said or the sample showed; the designed damage-study type holds each in evidence[] with its kind and where it is kept. Part of this is not in the source of this row (samples): our own addition.",
      "fields": [
       "corrective-action.timeline[].source"
      ]
