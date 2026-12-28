@@ -90,6 +90,14 @@
   "frozen": [
    "packages/daedalus/src/ports/check-all-test.ts"
   ],
-  "agreed_by": "EE-730"
+  "agreed_by": "EE-730",
+  "corrections": [
+   {
+    "file": "packages/daedalus/src/ports/check-all-test.ts",
+    "at": "0905fb8bc6e21f8ab1da63277969ef945ca13384",
+    "what": "The rules the test expects to be started no longer include a rule that compares two commits, because the test gives none, and the case where every rule passes now also asserts that such a rule has no result and is written as a rule that could not run. No case is removed and every other assertion stands, so nothing is asked less: a pass is no longer accepted for a rule that was started with a placeholder.",
+    "agreed_by": "EE-758"
+   }
+  ]
  }
 }
