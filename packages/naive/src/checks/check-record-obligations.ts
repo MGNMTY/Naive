@@ -8,14 +8,13 @@
 //
 // What it reads. Whether a record type is stored, and whether its table is dated, come from the Postgres shape,
 // which works out every type's table from its schema. Nothing in the repository holds a retention period or the
-// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted
-// and printed, and they never fail this check, until a field exists to hold them.
+// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted,
+// not demanded, until a field exists to hold them.
 //
 // It fails when:
 //   - a transactional record type is dated, because an event does not get a later version of itself, which is a
 //     contradiction in the model rather than a gap in it;
-//   - any count the baseline below names rises above it. The baseline may only shrink, and it does not name
-//     retention or a list's owner.
+//   - any count rises above the baseline below, which may only shrink.
 //
 // It does not fail the eight derived record types that have a table of their own, because each is a question for a
 // person and not a rule: either the type is not really derived, as a money summary somebody reads as a fact may not
@@ -32,8 +31,8 @@ import { readDataModel } from "../records/index.ts";
 import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 
 /**
- * Today's gap, which may only shrink (EE-409). `dated-versions` is kept by every master record type, because its table is dated;
- * `stored-nowhere` is eight derived types with a table of their own, each a fact kept twice.
+ * Today's gap, which may only shrink (EE-409). Every obligation a check can read today is kept: a master record type's
+ * table is dated, an event's is not, and no computed record type has a table of its own.
  *
  * `a-retention-period` and `an-owner-of-the-list` are not here, and are reported rather than baselined, because no field
  * in the repository holds either: every record type of those classes owes them, so the number follows from the classes
@@ -42,7 +41,7 @@ import { isDated, shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
 export const BASELINE: Readonly<Record<Exclude<Owed, "a-retention-period" | "an-owner-of-the-list">, number>> & { readonly unclassed: number } = {
   "dated-versions": 0,
   "never-dated": 0,
-  "stored-nowhere": 8,
+  "stored-nowhere": 0,
   unclassed: 58,
 };
 

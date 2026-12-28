@@ -14,6 +14,7 @@ const WAS = `${MASTER}/models`;
 
 /** Every model this move places: its folder name, and the folder under docs/master it now sits in. */
 export const PLACED: readonly (readonly [string, string])[] = [
+  ["ask-first", "B15-programs"],
   ["action-effects", "B15-programs"],
   ["activity", "B15-programs"],
   ["ai-share", "B9-documents-and-snapshots"],
@@ -55,6 +56,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["extension", "daedalus"],
   ["failure-modes-1-1-1", "B16-plans-verbs-and-requirements"],
   ["fan-out", "B15-programs"],
+  ["gate-revisit", "C1-the-venture-and-the-13-functions"],
   ["goal", "C2-1-strategy-apqc-1-0"],
   ["graph-propagation", "A1-the-box-and-its-zones"],
   ["health-run", "daedalus"],
@@ -93,6 +95,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["port-contract", "daedalus"],
   ["prereq-lock", "B7-ownership-and-master-records"],
   ["publish", "B9-documents-and-snapshots"],
+  ["quotes", "daedalus"],
   ["realizes", "daedalus"],
   ["readiness", "daedalus"],
   ["recipe", "B15-programs"],
