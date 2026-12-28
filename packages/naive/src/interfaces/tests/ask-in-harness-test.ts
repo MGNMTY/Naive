@@ -17,7 +17,7 @@ import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 
 const at = (path: string): string => fileURLToPath(new URL(path, import.meta.url));
 const PERSON = "Test Person", PAGE = "https://page.example";

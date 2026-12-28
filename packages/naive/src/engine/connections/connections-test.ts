@@ -11,7 +11,7 @@ import { NodeFs } from "../../core/effect/fs.ts";
 import { registryOf, Validator, type Json } from "../../records/validate.ts";
 import { Records, RecordsLive, type Session } from "../../store/postgres/records.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { draftMail, GMAIL, type Mail, permitMail, seeMail, sendMail } from "./gmail.ts";
 import { nangoOver } from "./nango.ts";
 import { GUEST, OWNER, standIn } from "./nango-for-tests.ts";

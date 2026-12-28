@@ -1,7 +1,7 @@
 // The build kind's rule (EE-339, D11): the state is the first unmet gate, read in order, and a build has no events.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../statechart/src/machine.ts";
 import { buildState, GATES, REGISTERED } from "./build.ts";
 
 const node = (id: string, done: boolean): Effective => ({

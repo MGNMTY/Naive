@@ -1,0 +1,44 @@
+{
+  "id": "design-named",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-25-design-grid",
+  "decisions": [
+    "EE-564",
+    "EE-556"
+  ],
+  "no_design": "It adds one question to preflight, a gate of the build kit, and touches no layer of the product.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-564",
+        "case": "DN-1: if a new build names no design and gives no reason, or does both, then preflight refuses it by name and says how to answer",
+        "test": "packages/daedalus/scripts/preflight-design-test.ts"
+      },
+      {
+        "source": "EE-564",
+        "case": "DN-2: if the design a new build names is not there, or is not a design module, then preflight refuses it",
+        "test": "packages/daedalus/scripts/preflight-design-test.ts"
+      },
+      {
+        "source": "EE-564",
+        "case": "DN-3: a plan, and a build main already holds, are not asked",
+        "test": "packages/daedalus/scripts/preflight-design-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-design-test.ts"
+    ],
+    "skeleton": "57d00e079bc25da1edd74367b7c138d8de49fe37",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-design-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8AZe2eHdeeYhFCCqnVxo9wG"
+  }
+}

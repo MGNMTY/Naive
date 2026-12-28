@@ -11,8 +11,8 @@
 //
 // The four refuse rules are door-elsewhere, person-originates, grants-reach and wrong-party. A kind names one
 // on every event it refuses. The role's retire and drop are the shipped person-originates rows. The document
-// rung's publish declares it too (engine/kinds/document.ts), but this door does not admit an artifact write
-// yet, and the goal, the bet and the pre-registration are not built.
+// rung's publish is one too (engine/kinds/document.ts), and an artifact write is asked here.
+// The goal, the bet and the pre-registration are not built.
 //
 // Field rules and the worker's own-name rule are judged here too. They are not events of the table yet:
 // stored.intents, which would decode a write into events, is a later row and is not built. The kind says which
@@ -20,8 +20,8 @@
 // when it was written, so step is asked with admitted set.
 
 import { currentSigned } from "../../core/identity.ts";
-import type { Actor, Authority, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RefuseRule, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { parseNodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, Authority, EdgeKind, Effective, Instant, KindId, NodeId, NodeState, RefuseRule, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
+import { parseNodeId } from "../../../../statechart/src/machine.ts";
 import { extensionOf } from "../extensions/extension.ts";
 import type { Effect } from "effect";
 import type { IoError, ParseError } from "../../core/effect/errors.ts";

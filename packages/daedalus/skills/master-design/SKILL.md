@@ -61,6 +61,8 @@ A TLA+ check is "verified by analysis, at design level". It never means implemen
 
 ## Writing or changing a view
 
+The page comes last. It records a design that runs, so it links the design's `*.design.ts` module, and that design's groundwork is already there ([the way in](../daedalus/SKILL.md)).
+
 1. Name the driver it serves (view A0, Architecture drivers). A view that serves no driver is a candidate to cut.
 2. For anything with state or a loop, run pstack's statechart skill first, then write the runtime view (runtime-view skill) inside the view it exercises. Use the TLC bug path as the failure scenario.
 3. Each level's definition names its immediate children and what each adds.

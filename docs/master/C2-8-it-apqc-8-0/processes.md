@@ -75,8 +75,8 @@ Definition: IT runs the business's own systems: the services its people and cust
 |---|---|
 | 8.1 Develop and manage IT customer relationships | the IT services and their service levels: who depends on what, at what level, and how well it is delivered |
 | 8.2 Develop and manage IT business strategy | the technology strategy, the architecture principles, the IT projects and the value of the portfolio |
-| 8.3 Develop and manage IT resilience and risk | the permissions, the security and continuity view, and requests to Risk and compliance for policy, controls and plans |
-| 8.4 Manage information | the business's own data model and the system-of-record setting for each record type |
+| 8.3 Develop and manage IT resilience and risk | the permissions, the security and continuity view, IT's own security policies and controls, and requests to Risk and compliance for continuity plans |
+| 8.4 Manage information | the business's own data model, and the line of its map of sources that says which system holds each record type |
 | 8.5 Develop and manage services/solutions | the outside systems chosen and declared as connections, the instruction files agents build to, and the solution architecture |
 | 8.6 Deploy services/solutions | the change requests and software releases that move the business's own software and configuration |
 | 8.7 Create and manage support services/solutions | the configuration items, incidents and service requests of day-to-day support |
@@ -85,7 +85,7 @@ APQC note (verbatim): "Managing process groups relevant to the business of infor
 
 ### 8.1 Develop and manage IT customer relationships (APQC 20608)
 
-Definition: Knows who depends on the business's systems and what they need, promises each service at a level, and measures how well it keeps the promise. Owns the IT services master record (services and IT service levels). (drafted, person confirms)
+Definition: Knows who depends on the business's systems and what they need, promises each service at a level, and measures how well it keeps the promise. Owns the IT services records, and writes each IT service level as a service-level record that names the service (EE-614). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -117,13 +117,13 @@ APQC note (verbatim): "Handling the business of IT. Create a organization-wide s
 
 ### 8.3 Develop and manage IT resilience and risk (APQC 20706)
 
-Definition: Keeps the business's systems no more open than the work needs and able to recover: sets IT risk tolerance, reviews security and continuity, and holds each role's permission. Owns the permission record; policy, controls, continuity plans and audits stay Risk and compliance's, so IT raises requests for them. (drafted, person confirms)
+Definition: Keeps the business's systems no more open than the work needs and able to recover: sets IT risk tolerance, reviews security and continuity, and holds each role's permission. Owns the permission record; IT writes its own policies and controls; continuity plans and audits stay Risk and compliance's, so IT raises requests for them. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
-| 8.3.1 Develop IT compliance, risk, and security strategy | IT risk tolerance and compliance objectives, with requests for risk entries and controls |
+| 8.3.1 Develop IT compliance, risk, and security strategy | IT risk tolerance and compliance objectives, IT's own controls, and requests for risk entries |
 | 8.3.2 Develop IT resilience strategy | the IT resilience strategy |
-| 8.3.3 Control IT risk, compliance, and security | a computed threat assessment, and requests for policy, controls and training |
+| 8.3.3 Control IT risk, compliance, and security | a computed threat assessment, IT's own security policies and controls, and requests for training |
 | 8.3.4 Plan and manage IT continuity | computed continuity gaps and a request for IT's part of the continuity plan |
 | 8.3.5 Develop and manage IT security, privacy, and data protection | a computed security review and the data protection governance decision |
 | 8.3.6 Conduct and analyze IT compliance assessments | computed compliance status, and requests for control tests and corrective actions |
@@ -134,13 +134,13 @@ APQC note (verbatim): "Develop and include the processes required to rapidly ada
 
 ### 8.4 Manage information (APQC 20765)
 
-Definition: Says what information the business keeps, in which system each kind is kept, and how it is governed through its life. Owns the business's data model and the system-of-record setting of every record type. (drafted, person confirms)
+Definition: Says what information the business keeps, in which system each kind is kept, and how it is governed through its life. Owns the business's data model, and moves the system-of-record setting of every record type, a line of the business's map of its sources (EE-614). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 8.4.1 Define business information and analytics strategy | the data and analytics objectives and governance (a decision) |
 | 8.4.2 Define and maintain business information architecture | the business's data model and the system-of-record setting per record type |
-| 8.4.3 Define and execute business information lifecycle planning and control | requests for information policies, and computed lifecycle conformance |
+| 8.4.3 Define and execute business information lifecycle planning and control | IT's own information policies, and computed lifecycle conformance |
 | 8.4.4 Manage business information | computed information health: freshness, failing feeds and usage |
 
 APQC note (verbatim): "Creating strategies to manage the organization's information and content. Outline the architecture for information. Administer information resources. Administer the management of data and content."

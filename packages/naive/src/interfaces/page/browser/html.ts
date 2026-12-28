@@ -62,7 +62,7 @@ export const PAGE = `<!doctype html>
       <div id="fields"></div>
       <div id="why-part" hidden><label for="why"></label><textarea id="why" rows="2" maxlength="2000"></textarea></div>
       <div id="buttons" class="buttons"></div>
-      <p class="soft">Each asks for your passkey, and it signs exactly this answer. If your passkey is asked for and you did not press one of these, turn it down.</p>
+      <p class="soft">Your answer is recorded in your name, with the question as you see it here.</p>
     </form>
   </section>
   <aside id="more" hidden><h2></h2><ul></ul></aside>

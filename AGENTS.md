@@ -18,7 +18,7 @@ In short:
 - People are outside.
   Inside, a person is a pointer, a channel and a role, and a person's input enters only as a signed act through the router.
 - Every stateful thing is a node of a node kind on one machine.
-  On main, 112 kinds are registered (25 hand-written, 87 generated from record schemas) and 99 of 183 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
+  On main, 114 kinds are registered (27 hand-written, 87 generated from record schemas) and 99 of 183 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with a reason.
 - Code decides.
   A model only answers questions, at a line a detector sets.
 
@@ -233,22 +233,22 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
 - Claim a build before you write its code (D11, "Claims: one agent per build"): `node packages/daedalus/scripts/claims.ts take <build> --agent <harness>:<session or run> --branch <branch>`, on a branch that carries the build record.
   `node packages/daedalus/scripts/claims.ts list` shows who holds what; every commit of the build carries the trailer `Claim: <build> <agent>`.
   Push at least once a day or the claim expires, and the hourly `claims-expiry` workflow deletes it; the merge releases it, and `node packages/daedalus/scripts/claims.ts release <build> --agent <agent>` lets it go sooner.
-  The preflight workflow checks the claim and the `Claim:` trailers on every pull request labelled `open-build`.
+  The preflight workflow checks both on every pull request labelled `open-build`.
 - Before a builder pauses, stops or lets a claim go, it comments on its pull request under the heading `Where I stopped`: the acceptance tests that pass and fail, the last command it ran and its result, what it would do next, and anything it found wrong in the spec.
   The next builder starts from that comment.
-- One item per pull request.
+- One item per pull request, except small builds by one owner on one subject while the pile of open pull requests lasts (EE-760).
   Never push to main.
   No force-push to a shared branch.
 - Open the pull request ready, which starts CI.
   Put the docs a change owes in the same pull request.
 - The agent marks the pull request ready and enables auto-merge with `gh pr merge <number> --auto --squash`.
-  It does not merge by hand (one exception below) and does not sit waiting on CI, but it owns the pull request until it merges: it comes back on every CI result and verifier verdict and fixes what fails (D11, "Trust and the edges of claims").
+  It does not merge by hand (one exception below) or sit waiting on CI, but owns the pull request until it merges: it comes back on every CI result and verdict and fixes what fails (D11, "Trust and the edges of claims").
 - The ruleset on main requires `test`, `docs-required`, `verifier` and `preflight`; a pull request never merges with any of them red.
   `.github/workflows/verifier-agent.yml` runs the independent verifier on every ready head from this repository and posts the `verifier` status; the verifier never pushes or merges.
   It also runs on heads that Cursor's bot pushes (`allowed_bots: cursor`); any other bot's push gets no verdict until a person pushes.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
-  There is no pass with notes: a doubt the verifier cannot settle from the change and its check results is a FAIL, and nothing files a finding as an issue.
+  There is no pass with notes: a doubt the change and its check results don't settle is a FAIL, and nothing files a finding as an issue.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
   A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
@@ -257,4 +257,4 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   It does not repair a red run.
 - No path and no author needs a person to merge (EE-347, pstack Autopilot-full): the required checks and the independent verifier, which never wrote the code, are the gate for every pull request, workflows and skills included.
   A pull request labelled `hold` waits for whoever labelled it.
-- When GitHub refuses auto-merge because the pull request is already mergeable, the owner merges it with a squash pinned to the verified head (`sha`), once the three required checks are green.
+- When GitHub refuses auto-merge because the pull request is already mergeable, the owner squash-merges it at the verified head (`sha`), once the required checks are green.

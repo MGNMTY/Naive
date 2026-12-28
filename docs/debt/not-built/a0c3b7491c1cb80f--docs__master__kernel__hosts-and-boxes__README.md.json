@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/hosts-and-boxes/README.md",
-  "anchor": "a0c3b7491c1cb80f",
-  "owner": "F-master",
-  "text": "- Box-qualified ids, the outbox relay, keyed admission, the Durable Object and Postgres hosts (not built)."
-}

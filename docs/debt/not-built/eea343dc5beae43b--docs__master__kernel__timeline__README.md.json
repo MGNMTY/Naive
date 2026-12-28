@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/timeline/README.md",
-  "anchor": "eea343dc5beae43b",
-  "owner": "F-master",
-  "text": "Bound to `packages/naive/src/platform/graph/admit.ts` (the only writer through the router today). The erasure act is not built."
-}

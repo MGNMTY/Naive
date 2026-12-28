@@ -19,14 +19,14 @@ import { OWNER, standIn } from "../../engine/connections/nango-for-tests.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
 import { RecordsLive } from "../../store/postgres/records.ts";
 import { found, makeTables } from "../../store/postgres/tables.ts";
-import { startPostgres } from "../../store/postgres/test-server.ts";
+import { startPostgres } from "../../store/postgres/postgres-for-tests.ts";
 import { firstLink } from "../page/first-passkey.ts";
 import { ServerLive } from "../page/server.ts";
 import { makePageTables } from "../page/tables.ts";
 
 const wants = process.argv.indexOf("--pictures"), pictures = wants > 0 ? process.argv[wants + 1]! : null, OTHER = "test-other@example.com";
 if (pictures) mkdirSync(pictures, { recursive: true });
-const pg = await startPostgres(), here = "/opt/pw-browsers/chromium", browser = await chromium.launch(existsSync(here) ? { executablePath: here } : {}), stops: (() => Promise<void>)[] = [];
+const pg = await startPostgres(), here = "/opt/pw-browsers/chromium", browser = await chromium.launch(existsSync(here) ? { executablePath: here } : { channel: "chrome" }), stops: (() => Promise<void>)[] = [];
 after(async () => { await browser.close(); for (const s of stops) await s(); pg.stop(); });
 const freePort = (): Promise<number> => new Promise((done) => { const s = createServer().listen(0, "127.0.0.1", () => { const { port } = s.address() as { port: number }; s.close(() => { done(port); }); }); });
 
@@ -50,12 +50,12 @@ const rows = <A extends object>(q: string) => pg.sql(db, Effect.flatMap(SqlClien
 const person = async (id: string) => {
   const context = await browser.newContext({ deviceScaleFactor: 2, viewport: { width: 1280, height: 860 } }), page = await context.newPage(), cdp = await context.newCDPSession(page);
   await cdp.send("WebAuthn.enable");
-  const { authenticatorId } = await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
+  await cdp.send("WebAuthn.addVirtualAuthenticator", { options: { protocol: "ctap2", transport: "internal", hasResidentKey: true, hasUserVerification: true, isUserVerified: true, automaticPresenceSimulation: true } });
   await page.goto(await Effect.runPromise(firstLink(Redacted.make(`key-${id}`), origin).pipe(Effect.provide(RecordsLive.pipe(Layer.provideMerge(PgClient.layer({ url: url("naive_app"), maxConnections: 1 })))))));
   await page.getByRole("button", { name: "Add my passkey" }).click(); await page.getByRole("heading", { name: "Your passkey is added" }).waitFor();
   await page.goto(`${origin}/accounts/gmail`); await page.getByRole("button", { name: "Use my passkey" }).click();
   await page.getByRole("heading", { name: "Your Gmail" }).waitFor();
-  return { page, isThem: (isUserVerified: boolean) => cdp.send("WebAuthn.setUserVerified", { authenticatorId, isUserVerified }) };
+  return { page, context };
 };
 const picture = async (page: Page, name: string): Promise<void> => {
   if (!pictures) return;
@@ -68,7 +68,7 @@ const links = (): number => nango.asked.filter((a) => a.path.startsWith("/connec
 
 // One after another, because the stand-in signs in whoever asked last.
 describe("a person connects their Gmail on Naive's page", { concurrency: 1 }, () => {
-  test("H-1, H-11: a touch, Google, and the page shows which mailbox it is; the wrong one is ended and changed", async () => {
+  test("H-1, H-11: a press, Google, and the page shows which mailbox it is; the wrong one is ended and changed", async () => {
     const { page } = await person("test-founder");
     await page.getByText("No Gmail is connected.").waitFor(); await picture(page, "gmail-none");
     await press(page, "Connect my Gmail");
@@ -84,19 +84,24 @@ describe("a person connects their Gmail on Naive's page", { concurrency: 1 }, ()
     await page.getByText(`Connected as ${OWNER}.`).waitFor();
     for (const t of ["account", "version", "sign_in.answer"]) assert.doesNotMatch(JSON.stringify(await rows(`select * from ${t}`)), /example\.com|secret-link/, `${t} keeps neither the address nor the link`);
     assert.doesNotMatch(heard.join("\n"), /secret-link|example\.com/, "nor does the log");
-    assert.equal((await rows("select 1 from sign_in.answer where signed_at is not null")).length, 3, "each of the three was signed");
+    assert.deepEqual(await rows("select distinct person, via from version where type = 'connection' and via is null"), [{ person: "test-founder", via: null }], "it is written as the person's");
   });
 
-  test("H-9: without the person's touch no link is made and nothing is ended", async () => {
-    const { page, isThem } = await person("test-cofounder"), before = links();
+  test("H-9: signed out, from another site or with an assistant's key no link is made, and nobody sees or ends another's connection", async () => {
+    const { page, context } = await person("test-cofounder"), before = links();
     await page.getByText("No Gmail is connected.").waitFor(); // the founder's connection is not shown to the co-founder
-    await isThem(false); await press(page, "Connect my Gmail");
-    await page.getByRole("alert").filter({ hasText: "No passkey was used" }).waitFor();
-    assert.equal(links(), before);
+    const [cookie] = (await context.cookies()).filter((c) => c.name.includes("session_token")), own = { cookie: `${cookie!.name}=${cookie!.value}` };
     const [theirs] = await rows<{ connection: string }>("select connection from account where person = 'test-founder' order by link_until desc limit 1");
-    await isThem(true);
-    const got = await page.evaluate(async (connection) => (await fetch(`/api/accounts/gmail/magnanimity/${connection}`)).status, theirs!.connection);
-    assert.equal(got, 409, "somebody else's connection is not told about");
+    const send = (headers: Record<string, string>, wish: object) => fetch(`${origin}/api/accounts/gmail`, { method: "POST", headers: { "content-type": "application/json", origin, ...headers }, body: JSON.stringify({ business: "magnanimity", connection: null, ...wish }) }).then((r) => r.status);
+    assert.equal(await send({ ...own, origin: "https://elsewhere.example" }, { does: "connect" }), 403);
+    assert.equal(await send({ authorization: "Bearer key-test-cofounder" }, { does: "connect" }), 401);
+    assert.equal(await send(own, { does: "disconnect", connection: theirs!.connection }), 404, "somebody else's connection is not ended");
+    assert.equal(await page.evaluate(async (connection) => (await fetch(`/api/accounts/gmail/magnanimity/${connection}`)).status, theirs!.connection), 409, "nor told about");
+    assert.equal(nango.signIns.length, 1, "the founder's is still there");
+    const other = await context.newPage(); await other.goto(origin); await other.getByRole("button", { name: "Sign out" }).click(); await other.getByRole("heading", { name: "Naive needs you" }).waitFor();
+    await press(page, "Connect my Gmail");
+    await page.getByRole("alert").filter({ hasText: "Use your passkey" }).waitFor();
+    assert.equal(links(), before);
   });
 
   test("H-8: a guest who may not connect accounts gets no button", async () => {

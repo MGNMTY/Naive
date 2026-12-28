@@ -1,0 +1,26 @@
+{
+  "id": "EE-642",
+  "date": "2026-12-27",
+  "decision": "Naive deletes no kind of document or record because of its age until a period has been proposed for that kind and agreed by a person. EE-567 and EE-571 ask for a retention period; until one is agreed, the period is: kept. The agents read this as being about age alone. So a person who asks to be deleted still has their contact details removed (EE-563), and a business that closes is still deleted as the hosted platform's design says. The journal of long jobs is neither a document nor a record, and is cleared after 30 days (EE-638). Not decided: the periods. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 11 of a list: \"Keeping records: delete nothing until we propose how long to keep each kind? Yes.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. The retention column of the document control registers is a placeholder that he had not agreed to. A deletion cannot be taken back, and a period can be agreed later. The question did not name the two deletions that go on; both were agreed before, and neither is about age.",
+  "status": "in-force",
+  "related": [
+    "EE-563",
+    "EE-567",
+    "EE-571",
+    "EE-638"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Code that deletes a document or a record because of its age while no agreed period names its kind.",
+    "owner": "F-master"
+  }
+}
