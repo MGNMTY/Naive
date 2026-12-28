@@ -45,7 +45,7 @@ export const FIVE_STEP = "docs/master/five-step";
 
 /** The builds that predate build specs (D11 gates 4 to 6): a list on main that may only shrink. */
 export const NO_SPEC = "docs/master/no-spec-builds.json";
-/** The docs claims lock: only `check-docs-claims --fix-pins` writes it, beside a doc that pins a claim, so no builder
+/** The docs claims lock: only `check-docs-claims --fix-pins`, `--renumber-pins` and `--confirm` write it, beside a doc that pins a claim, so no builder
  *  writes it. It is the one such file: the reference pages are rendered on demand and never committed (EE-361). */
 const CLAIMS_LOCK = "doc-claims.lock.json";
 /** True for a file a check writes rather than a builder: today the docs claims lock alone. Pure. */
