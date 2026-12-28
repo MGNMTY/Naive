@@ -60,6 +60,6 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3"
+    "agreed_by": "EE-749"
   }
 }
