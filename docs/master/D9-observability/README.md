@@ -88,7 +88,7 @@ Spans come from `Effect.fn("name")` and `Effect.withSpan`, which Naive code alre
 ### Redaction
 
 - Secrets are `Redacted` values and are never written to a span, metric label, or log ([D5](../D5-other-effect-modules/README.md): `Config` and `Redacted`).
-- No contact details, message bodies, or record contents go into telemetry: only ids, kinds, states, and counts. People's contact details are not in the box at all (C3), and telemetry must not become a side door for them.
+- No contact details, message bodies, or record contents go into telemetry: only ids, kinds, states, and counts. People's contact details are in one table and in no record (C3, EE-563), and telemetry must not become a side door for them.
 - Prompt and completion text is not exported by default; turning it on is a per-business setting a person makes, scoped to development (confirmed by Torian 05:49Z).
 
 ### Export
@@ -187,7 +187,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 | 9 | answered | only ids, kinds, states and counts leave; secrets are `Redacted`; prompt text is off by default ([Redaction](#redaction)) |
 | 10 | not applicable | spans and metric points from concurrent runs are separate records; telemetry has no shared state two writers could corrupt |
 | 11 | not applicable | a trace cut short loses only telemetry, which nothing depends on ([Context](#2-context)) |
-| 12 | open | which operators may read which business's traces in a shared collector is not built (owner F-master) |
+| 12 | open | not built: on the hosted Naive platform a business's traces are shown only to its founder and the founder's own AI, not to the on-call staff ([EE-587](../../decisions/EE-587.json)), and nothing holds a shared collector to that (owner F-master) |
 
 ## 12. Open work
 
@@ -195,7 +195,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view.
 - **Span naming and timeline join attributes** (owner: F-master): standardize span names across B1 levels 0, 3, 5, 6 and model calls, attach `seq` to timeline-touching spans, and persist `traceId` on workflow-run nodes.
 - **RED metrics template and pre-spend budget alerts** (owner: F-master): implement EE-346 RED counters/histograms per program and route and budget-threshold alerting inside `Activity` and door boundaries.
 - **Redaction enforcement and test suite** (owner: F-master): enforce schema/attribute allowlists (ids, kinds, states, counts only), `Redacted` secret stripping, and development-only opt-in for prompt/completion text.
-- **Multi-tenant collector operator access (gap 12)** (owner: F-master): define and enforce which operators may read which business's traces in a shared collector.
+- **Multi-tenant collector operator access (gap 12)** (owner: F-master): keep a shared collector to the rule that a business's traces are shown only to its founder and the founder's own AI ([EE-587](../../decisions/EE-587.json)). What the on-call staff may see instead, such as error codes, is not decided.
 
 ### Not built
 

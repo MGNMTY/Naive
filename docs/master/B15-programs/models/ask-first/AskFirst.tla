@@ -51,14 +51,14 @@ Spec == Init /\ [][Next]_vars /\ WF_vars(TheRunWorksItOut) /\ WF_vars(AYesOnWhat
 
 \* no record is ever there without what only a person can say
 NeverWithAGap == live # "gaps"
-\* what is written rests on the input as it stood when the person said yes
-RestsOnWhatStands == [][live' = "whole" /\ live # "whole" => liveOf' = input]_vars
+\* what is written rests on the input as it stood when the person said yes, and the input stands still after that
+RestsOnWhatStands == live = "whole" => liveOf = input
 \* a record somebody else made is never written over
-TheirsStands == [][live = "theirs" => live' = "theirs"]_vars
+TheirsStands == other => live = "theirs"
 \* after a no there is no record of this run's making
 ANoLeavesNothing == run = "refused" => live \in {"none", "theirs"}
-\* a person never says the same thing twice
-WordsAreKept == [][said \/ (run = "asks" /\ run' = "working") => said']_vars
+\* a person never says the same thing twice: once the rest is worked out again, what they said is still there
+WordsAreKept == works > 1 \/ (works = 1 /\ run = "working") => said
 \* the rest is worked out once, and once more only when the input changed
 WorkedOutOnce == works <= input
 \* a run that asked comes to an end
