@@ -199,3 +199,14 @@ test("an open build that nobody has built yet: gate 6 still waits for its code, 
   assert.match(r.text, /build b2: encoded/);
   assert.doesNotMatch(r.text, /first commit: b2/);
 });
+test("the failing test in one commit and the record in the next: the refusal says that both stand together in the commit `skeleton` names, and that finished code stays where it is", () => {
+  const b = repository();
+  const skeleton = b.commit(NEW, { [BODY]: EMPTY, [TEST]: ASSERT });
+  b.commit(NEW + MINUTE, b.record(skeleton));
+  b.commit(NEW + 5 * MINUTE, { [BODY]: BUILT });
+  const r = b.check();
+  assert.equal(r.merges, false, r.text);
+  assert.match(r.text, /spec-hash\/b2/);
+  assert.match(r.text, /the build record and its failing test stand together/);
+  assert.match(r.text, /Don't take finished code out/);
+});
