@@ -27,6 +27,6 @@
       "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts",
       "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+    "agreed_by": "EE-740"
   }
 }
