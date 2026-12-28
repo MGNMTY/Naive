@@ -19,7 +19,8 @@
 //                live recipe is the last one that did
 //   receptions   each passes reception.schema.json and names its record; it names a recipe the log or the live file
 //                knows; every signal it names is in a library the venture reads and was observed by the render; and,
-//                when the recipe that rendered it is the live one, the sandbox renders the record again exactly, with
+//                when the recipe that rendered it is the live one, the sandbox renders the record again exactly (when
+//                a file keeps it), with
 //                the same reception for each signal, and noise has its checked meaning: dropping any one noise signal
 //                leaves the record byte for byte the same
 //
@@ -39,6 +40,7 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
+import { computedAt } from "../records/computed-on-read.ts";
 import { globRegExp, readDataModel, venturePaths } from "../records/index.ts";
 import { validateValue } from "../records/validate.ts";
 import { canonicalJson } from "../core/signal-id.ts";
@@ -133,7 +135,9 @@ export async function checkRecipes(rootGiven: string): Promise<Report> {
     if (!projected) fail(file, `${pattern} is not a projected record type (writer projection in the data model): a recipe makes only records the projector writes`);
 
     // Receptions first, so the lint knows every signal address the recipe must not hold as a literal.
-    const made = recordsOf(all, pattern);
+    // A pattern whose record is worked out when it is read (EE-639) keeps no record file, only the receptions of the last pull.
+    const kept = computedAt(`${pattern}.json`) === null;
+    const made = kept ? recordsOf(all, pattern) : recordsOf(all.filter((f) => f.endsWith(".reception.json")).map((f) => f.replace(/\.reception\.json$/, ".json")), pattern);
     const receptionFiles = made.map((f) => f.replace(/\.json$/, ".reception.json")).filter((f) => all.includes(f));
     const receptions = new Map<string, Reception>();
     for (const rf of receptionFiles) {
@@ -271,8 +275,8 @@ export async function checkRecipes(rootGiven: string): Promise<Report> {
       const runs = await runRecipes(src, calls, guard);
       const full = runs[0];
       if (!full?.ok) { fail(rf, `the recipe that rendered it fails in the sandbox now: ${full?.reason ?? "no result"}`); continue; }
-      const stored = all.includes(recordFile) ? readJson(join(root, recordFile)) : null;
-      if (canonicalJson(full.output.record) !== canonicalJson(stored)) fail(recordFile, `rendering it again as of ${rec.as_of} with recipe ${rec.recipe} gives a different record`);
+      const stored = kept && all.includes(recordFile) ? readJson(join(root, recordFile)) : null;
+      if (kept && canonicalJson(full.output.record) !== canonicalJson(stored)) fail(recordFile, `rendering it again as of ${rec.as_of} with recipe ${rec.recipe} gives a different record`);
       for (const x of rec.receptions) {
         const got = full.output.receptions.find((y) => y.signal === x.signal);
         if (got?.kind !== x.kind) fail(rf, `signal ${x.signal} is ${x.kind} here, but rendering again makes it ${String(got?.kind ?? "absent")}`);
