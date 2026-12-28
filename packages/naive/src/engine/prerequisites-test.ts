@@ -164,8 +164,11 @@ expect("the chain Naive ships is clean under the rule the modules are checked by
 // The chain Naive ships, read from the programs (functions/programs-facts.json).
 
 expect("strategy 1.1.1, which carries the strategy intake, is the root: it requires nothing", Object.keys(allFlows().get("strategy/1.1.1")?.requires ?? { x: 1 }).length === 0);
-expect("products 2.1.1, which carries the products intake, waits on the strategy brief and the meeting that walked strategy 1.1.1", JSON.stringify(allFlows().get("products/2.1.1")?.requires) === JSON.stringify({ meetings: ["strategy/1.1.1"], records: ["strategy/goals", "strategy/icp", "strategy/problem"] }), allFlows().get("products/2.1.1")?.requires);
-expect("the product card is written by products 2.1.1 and by products programs that wait on its meeting, so the chain really locks it", writersOf("product/kettle", "product/[id]").includes("products/2.1.1") && writersOf("product/kettle", "product/[id]").length > 1 && writersOf("product/kettle", "product/[id]").every((id) => id === "products/2.1.1" || (id.startsWith("products/") && (allFlows().get(id)?.requires?.meetings ?? []).includes("products/2.1.1"))), writersOf("product/kettle", "product/[id]"));
+// EE-604: a process starts as soon as the records it reads are there. The chain EE-217 shipped is gone, and what is left is
+// the pre-registration that comes before the rest of the strategy (EE-220).
+const waiting = [...allFlows()].filter(([, w]) => requirementsIn(w.requires).length > 0);
+expect("no program Naive ships waits for another program", waiting.every(([, w]) => (w.requires?.meetings ?? []).length === 0), waiting.map(([id]) => id));
+expect("the only programs that wait are Strategy's, for a pre-registration", waiting.length === 14 && waiting.every(([id, w]) => id.startsWith("strategy/") && JSON.stringify(w.requires) === JSON.stringify({ records: [PRE_REGISTRATION] })), waiting);
 expect("the strategy brief is written by strategy 1.1.1, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.1"), writersOf("strategy/problem"));
 
 // ---------------------------------------------------------------------------------------------------------------
@@ -180,7 +183,16 @@ mkdirSync(join(dir, "strategy"), { recursive: true });
 const write = (rel: string, body: unknown) => { mkdirSync(join(dir, rel.split("/").slice(0, -1).join("/")), { recursive: true }); writeFileSync(join(dir, rel), typeof body === "string" ? body : JSON.stringify(body, null, 2) + "\n"); };
 write("venture.json", { id: "acme", name: "Acme", type: "software-startup", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy", "products"] });
 
+// The order Naive no longer ships, set by this business for itself: its product work waits on its strategy brief and on the
+// meeting that walked it, and the rest of its product work on 2.1.1. The lock below is held to it.
+const OWN: Record<string, { records?: string[]; meetings?: string[]; off?: string[] }> = {
+  "products/2.1.1": { records: ["strategy/goals", "strategy/icp", "strategy/problem"], meetings: ["strategy/1.1.1"] },
+  ...Object.fromEntries([...allFlows().keys()].filter((id) => id.startsWith("products/") && id !== "products/2.1.1").map((id) => [id, { meetings: ["products/2.1.1"], ...(id === "products/2.1.2" ? { records: ["product"] } : {}) }])),
+};
+const settings = (more: Record<string, { off: string[]; meetings?: string[] }> = {}) => write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { ...OWN, ...Object.fromEntries(Object.entries(more).map(([id, e]) => [id, { ...OWN[id], ...e }])) } } });
 const blocked = () => runSync(blockedForEffect(dir));
+expect("a business with no order of its own starts its product work at once, before any strategy record", blocked().get("products/2.1.1")?.met === true && blocked().get("products/2.1.2")?.met === true && blockedWrite(dir, { route: "product/kettle", table: "product/[id]" }) === null);
+settings();
 expect("with no strategy records, every program that waits on one is blocked and the root is not", blocked().get("strategy/1.1.1")?.met === true && blocked().get("products/2.1.1")?.met === false && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
 expect("prerequisitesOf answers the one shape every caller reads", (() => { const p = prerequisitesOf(dir, "products/2.1.1"); return p.met === false && p.missing.every((m) => m.kind && m.ref && m.why && m.state); })(), prerequisitesOf(dir, "products/2.1.1"));
 expect("an activity inherits its program's entries", prerequisitesOf(dir, "products/2.1.1", "2.1.1.1").missing.length === prerequisitesOf(dir, "products/2.1.1").missing.length);
@@ -214,17 +226,17 @@ expect("a meeting that names the program by its key settles it the same way", bl
 rmSync(join(dir, "operations/meetings/founding-strategy.json"));
 
 // The meeting entry is the one a person opens. A venture turns it off under prerequisites, naming the person.
-write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/2.1.1": { off: ["meeting strategy/1.1.1"] } } } });
+settings({ "products/2.1.1": { off: ["meeting strategy/1.1.1"] } });
 expect("a person's naive.config.json entry opens that lock and nothing else", blocked().get("products/2.1.1")?.met === true && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
 expect("check-config takes an off that names an entry the program has", node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
 // A config written before the programs names the old keys: each is read under the program it became.
-write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/intake": { off: ["meeting strategy/intake"] } } } });
+settings({ "products/intake": { meetings: ["strategy/intake"], off: ["meeting strategy/intake"] } });
 expect("an entry under the old workflow keys opens the same lock", blocked().get("products/2.1.1")?.met === true && blocked().get("strategy/1.3.6")?.met === false && node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
-write("naive.config.json", { prerequisites: { set_by: { person: "Torian", at: "2026-11-26T20:20:00Z" }, workflows: { "products/2.1.1": { off: ["strategy/nothing"] } } } });
+settings({ "products/2.1.1": { off: ["strategy/nothing"] } });
 const badOff = node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]);
 expect("check-config fails an off that names no entry of that program, which would open nothing", badOff.status === 1 && /turns off strategy\/nothing/.test(badOff.out), badOff.out);
 expect("prerequisiteProblems fails a program the venture does not have", prerequisiteProblems({ set_by: { person: "T", at: "x" }, workflows: { "finance/9.1.1": {} } }, ["strategy/1.1.1"]).some((p) => /not a program of a function this venture lists/.test(p)));
-rmSync(join(dir, "naive.config.json"));
+settings();
 
 // naive blocked: hierarchical order, and what unblocks each one first.
 const rows = runSync(blockedList(dir));
@@ -272,8 +284,8 @@ expect("the provenance line keeps who overrode what and why", line?.override?.by
 const again = mentura(["product/kettle", "write", "--venture", "acme", "--as", "person", "--input", card, "--json"]);
 expect("the lock stays shut for the next write: an override is one write, not a setting", again.status === 1 && / is blocked/.test(again.out), again.out.slice(0, 300));
 
-// The maker start (EE-270, EE-274): a venture created with no type. Its product work (products 2.1.1) does not wait on
-// the strategy intake, and every other entry, and every later function's chain, still fails closed.
+// The maker start (EE-270): a venture created with no type. Since EE-604 its product work, and every later function's,
+// waits on nothing, as in any other business, so it has nothing to loosen.
 const makerDir = join(ws, "ventures", "maker");
 mkdirSync(makerDir, { recursive: true });
 writeFileSync(join(makerDir, "venture.json"), JSON.stringify({ id: "maker", name: "Maker", parent: null, owner: "self", status: "active", layers: {}, phase: "discovery", departments: ["strategy", "products", "marketing-and-sales"] }, null, 2) + "\n");
@@ -281,10 +293,10 @@ const made = runSync(blockedForEffect(makerDir));
 expect("in the maker start products 2.1.1 waits on nothing of the strategy intake", made.get("products/2.1.1")?.met === true, made.get("products/2.1.1"));
 expect("and strategy 1.1.1, which carries the competitor review, waits on no strategy brief", made.get("strategy/1.1.1")?.met === true, made.get("strategy/1.1.1"));
 expect("so a product card and a competitor record are not locked there", blockedWrite(makerDir, { route: "product/kettle", table: "product/[id]" }) === null && blockedWrite(makerDir, { route: "purpose/competitor/acme", table: "purpose/competitor/[id]" }) === null);
-expect("the rest of the strategy chain still waits on the strategy intake", made.get("strategy/1.3.6")?.met === false && made.get("strategy/1.1.2")?.met === false);
-expect("the other products programs still wait on the meeting that walked products 2.1.1", made.get("products/2.1.2")?.met === false && made.get("products/2.1.2")?.missing.some((m) => m.kind === "meeting" && m.ref === "products/2.1.1") === true, made.get("products/2.1.2"));
-expect("what follows the market study still waits in the maker start", made.get("marketing-and-sales/3.1.2")?.met === false, made.get("marketing-and-sales/3.1.2"));
-expect("a typed venture reads none of it: products 2.1.1 still waits there", prerequisitesOf(dir, "products/2.1.1").met === false);
+expect("the rest of the strategy still waits on a pre-registration", made.get("strategy/1.3.6")?.met === false && made.get("strategy/1.1.2")?.met === false);
+expect("the other products programs and what follows the market study start there too", ["products/2.1.2", "marketing-and-sales/3.1.2"].every((id) => made.get(id)?.met === true), made.get("products/2.1.2"));
+expect("a business that set its own order keeps it: products 2.1.1 still waits there", prerequisitesOf(dir, "products/2.1.1").met === false);
+expect("the maker start turns nothing off, because nothing is left to turn off", Object.keys(makerStart().off).length === 0, makerStart().off);
 expect("the maker start's loosening is clean against the modules", startOffProblems(makerStart(), allFlows()).length === 0, startOffProblems(makerStart(), allFlows()));
 expect("it may not loosen a function the maker start does not list, such as sales", startOffProblems({ departments: ["strategy", "products"], off: { "marketing-and-sales/3.1.1": ["record product"] } }, allFlows()).some((p) => /does not list/.test(p.error)));
 expect("it may not name an entry the program does not ship, which would open nothing", startOffProblems({ departments: ["products"], off: { "products/2.1.1": ["record strategy/nowhere"] } }, allFlows()).some((p) => /not one of products\/2\.1\.1's requires/.test(p.error)));

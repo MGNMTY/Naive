@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-dated-master-record-datedmasterrecord",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "dated-master-record",
+      "cfg": "DatedMasterRecord.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/dated-master-record",
+      "DatedMasterRecord.cfg"
+    ],
+    "about": "dated-master-record/DatedMasterRecord.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-dated-master-record-datedmasterrecordgap",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "dated-master-record",
+      "cfg": "DatedMasterRecordGap.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/dated-master-record",
+      "DatedMasterRecordGap.cfg"
+    ],
+    "about": "dated-master-record/DatedMasterRecordGap.cfg is a bug config: TLC must find Invariants broken.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  },
+  {
+    "id": "model-dated-master-record-datedmasterrecordoverwrite",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "dated-master-record",
+      "cfg": "DatedMasterRecordOverwrite.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/dated-master-record",
+      "DatedMasterRecordOverwrite.cfg"
+    ],
+    "about": "dated-master-record/DatedMasterRecordOverwrite.cfg is a bug config: TLC must find PastKept broken.",
+    "expect": "fail",
+    "says": "breaks PastKept"
+  },
+  {
+    "id": "model-dated-master-record-datedmasterrecordtwoopen",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "dated-master-record",
+      "cfg": "DatedMasterRecordTwoOpen.cfg"
+    },
+    "args": [
+      "docs/master/B7-ownership-and-master-records/models/dated-master-record",
+      "DatedMasterRecordTwoOpen.cfg"
+    ],
+    "about": "dated-master-record/DatedMasterRecordTwoOpen.cfg is a bug config: TLC must find Invariants broken.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  }
+]
