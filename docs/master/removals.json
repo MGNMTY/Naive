@@ -278,10 +278,7 @@
       "names": [],
       "used_by": [
         "packages/naive/src/engine/init-venture.ts",
-        "packages/naive/src/engine/staffing.ts",
-        "packages/naive/src/engine/need-now.ts",
-        "packages/naive/src/interfaces/cli/mentura.ts",
-        "packages/naive/src/checks/check-team.ts"
+        "packages/naive/src/interfaces/cli/mentura.ts"
       ],
       "pulls": [
         1786

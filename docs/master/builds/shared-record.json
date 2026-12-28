@@ -60,8 +60,8 @@
     "corrections": [
       {
         "file": "packages/naive/src/checks/check-programs-fan-out-test.ts",
-        "at": "acb97435466e6f587768ae8f1e3140b79c081b56",
-        "what": "The made-up processes of the cases on two writers only listed the record they share, and a listed record no longer counts as written. They now have a step that writes it. What the cases expect is the same. The file also holds a case main added since, on a process that starts once its own records are there.",
+        "at": "96e7663b40058f575922e51299589996964b53a4",
+        "what": "The made-up processes of the cases on two writers only listed the record they share, and a listed record no longer counts as written. They now have a step that writes it. What the cases expect is the same. The file also holds two cases main added since: one on a process that starts once its own records are there, and one on a process that waits for a record another writes, whose made-up processes have that step too.",
         "agreed_by": "EE-681"
       }
     ]
