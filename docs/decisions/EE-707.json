@@ -1,0 +1,23 @@
+{
+  "id": "EE-707",
+  "date": "2026-12-28",
+  "decision": "When one activity hands work to another in a business kept on Postgres, the short brief is kept on the hand-off record itself, in the database. Only somebody who may read the hand-off can read the brief.\n\nWhat the agents add, and the question did not say: the brief is a part of the same version as the rest of the hand-off, so it has no right of its own, and it is kept, changed and erased with that record. In a folder nothing changes: the hand-off names a Markdown file, and the brief stands there. The name of the field is settled when it is built.\n\nNot built: the schema of the hand-off holds a path to a file and no words, and a business on Postgres has no such file.",
+  "why": "On 2026-12-27 at 21:12Z Torian was asked, as number 29 of a list under the heading \"Can wait, and I recommend yes to all\": \"when one activity hands work to another, may its short brief be kept on the hand-off record itself in the database? Only those who may read the hand-off could read it.\" (cmsg_01TRojivaFzywKqAKrsycdv8ShTCpHu4TCBqX5fSbtwPca). The question was put again on 2026-12-28 at 05:51Z: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a third message said that this list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).",
+  "status": "in-force",
+  "related": [
+    "EE-546"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/handoff.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A brief of a hand-off on Postgres that is kept apart from the hand-off, or that somebody can read who may not read the hand-off.",
+    "owner": "L4"
+  }
+}
