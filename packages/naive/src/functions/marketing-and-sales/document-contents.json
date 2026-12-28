@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Marketing and Sales's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates, guides and named methods, named per row in source. Where a content, or a part of it, is not in that document, its note says so and says where it comes from. This is not settled for nine rows, whose site refuses programs: 3.2.6.4, 3.2.7.1, 3.2.7.4, 3.3.6.1, 3.4.2.8, 3.5.1.5, 3.5.2.2, 3.5.2.3 and 3.5.2.4. A process with no activities of its own has one row under the process's number. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field or a record type the data model lacks) or drop (not ours to hold). holder is the record type that holds it or needs the field. It is null where that type is not in the data model yet; the note then names the type, and a drafted type is one written on December 23 and not yet brought in. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts.",
+ "note": "What each of Marketing and Sales's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates, guides and named methods, named per row in source. Where a content, or a part of it, is not in that document, its note says so and says where it comes from. A process with no activities of its own has one row under the process's number. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field or a record type the data model lacks) or drop (not ours to hold). holder is the record type that holds it or needs the field. It is null where that type is not in the data model yet; the note then names the type, and a drafted type is one written on December 23 and not yet brought in. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts.",
  "function": "marketing-and-sales",
  "baseline": {
   "items": 1132,
@@ -3089,14 +3089,14 @@
    "document": "Internal communications strategy",
    "alternative": "Employee engagement and advocacy plan",
    "basis": "sourced",
-   "source": "https://www.local.gov.uk/our-support/leadership-workforce-and-communications/comms-hub-communications-support/internal-1",
+   "source": "https://dhr.delaware.gov/policies/documents/workforce-comm-strategy-template.pdf",
    "writes": [],
    "contents": [
     {
      "item": "Where internal communication stands now, as a starting measure",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. A metric-reading.value with its metric-reading.as_of date holds a staff survey score, or the use of an inside channel, before the work starts.",
+     "note": "The activity writes no record. A metric-reading.value with its metric-reading.as_of date holds a staff survey score, or the use of an inside channel, before the work starts. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -3104,7 +3104,7 @@
      "item": "What staff should know, feel or do as a result, each with a target and a date",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. goal.statement, goal.measures[].target and goal.due hold the aim, the number and the date.",
+     "note": "The activity writes no record. goal.statement, goal.measures[].target and goal.due hold the aim, the number and the date. Part of this is not in the source of this row (what staff should feel or do, and a target and date for each result): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -3120,7 +3120,7 @@
      "item": "The messages for each staff group and the inside channel that carries them",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record. marketing-message.text is words a public page shows, and channel.audience takes a segment of buyers, so neither can address staff. The drafted internal-message type holds the group, the words, the ways and the day, and the drafted employee-communication type the plan they belong to.",
+     "note": "The activity writes no record. marketing-message.text is words a public page shows, and channel.audience takes a segment of buyers, so neither can address staff. The drafted internal-message type holds the group, the words, the ways and the day, and the drafted employee-communication type the plan they belong to. Part of this is not in the source of this row (a message for each staff group): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3144,7 +3144,7 @@
      "item": "What could stop it working and what will be done about that",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. risk.title and risk.cause hold the threat and risk.treatment_plan what is done about it.",
+     "note": "The activity writes no record. risk.title and risk.cause hold the threat and risk.treatment_plan what is done about it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -3152,7 +3152,7 @@
      "item": "How its effect on staff will be judged, and how often",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. metric.attribute says what is measured, metric.frequency how often and metric.decision_criteria which reading would change the plan.",
+     "note": "The activity writes no record. metric.attribute says what is measured, metric.frequency how often and metric.decision_criteria which reading would change the plan. Part of this is not in the source of this row (how often the effect is judged): our own addition.",
      "fields": [],
      "holder": "metric"
     }
@@ -3525,7 +3525,7 @@
    "document": "Loyalty program design",
    "alternative": "Published program rules (terms and conditions)",
    "basis": "sourced",
-   "source": "https://SFCTA.org/sites/default/files/2019-03/Lessons%20From%20Perks%20-%20Eval%20Report.pdf",
+   "source": "https://mic.comotion.uw.edu/wp-content/uploads/2021/07/Orca-Rewards-Rider-Rewards-Proposed-Structure-Final-Report_.pdf",
    "writes": [
     "loyalty-program"
    ],
@@ -3561,7 +3561,7 @@
      "item": "What a member can redeem, what one unit of credit is worth and when unused credit lapses",
      "state": "held",
      "fix": null,
-     "note": "loyalty-program.redeems holds the rewards and what each takes. loyalty-program.credit holds the unit, its worth and how long unused credit lasts.",
+     "note": "loyalty-program.redeems holds the rewards and what each takes. loyalty-program.credit holds the unit, its worth and how long unused credit lasts. Part of this is not in the source of this row (what one unit of credit is worth): our own addition.",
      "fields": [
       "loyalty-program.redeems",
       "loyalty-program.credit.unit",
@@ -3574,7 +3574,7 @@
      "item": "The levels, what it takes to reach each and what each gives",
      "state": "held",
      "fix": null,
-     "note": "loyalty-program.tiers[] holds each level's threshold, what the threshold counts and its benefits.",
+     "note": "loyalty-program.tiers[] holds each level's threshold, what the threshold counts and its benefits. Not in the source of this row: our own addition.",
      "fields": [
       "loyalty-program.tiers[].threshold",
       "loyalty-program.tiers[].threshold_measure",
@@ -3585,7 +3585,7 @@
      "item": "What a reward costs the business and the most the program may spend",
      "state": "partly",
      "fix": "other-record",
-     "note": "loyalty-program.cost_per_redemption.value holds the cost of one reward. The most the whole program may spend is a planned amount in budget.lines[].amount, which Finance owns.",
+     "note": "loyalty-program.cost_per_redemption.value holds the cost of one reward. The most the whole program may spend is a planned amount in budget.lines[].amount, which Finance owns. Not in the source of this row: our own addition.",
      "fields": [
       "loyalty-program.cost_per_redemption.value"
      ],
@@ -3595,7 +3595,7 @@
      "item": "The published terms and the legal duty they create",
      "state": "held",
      "fix": null,
-     "note": "loyalty-program.terms holds the terms members are held to, and loyalty-program.obligation names the legal duty counsel recorded for them.",
+     "note": "loyalty-program.terms holds the terms members are held to, and loyalty-program.obligation names the legal duty counsel recorded for them. Not in the source of this row: our own addition.",
      "fields": [
       "loyalty-program.terms",
       "loyalty-program.obligation"
@@ -3605,7 +3605,7 @@
      "item": "How the business will know the program works",
      "state": "absent",
      "fix": "other-record",
-     "note": "loyalty-program.purpose says in words what should change and has no figure. metric.target.value holds the figure and metric.decision_criteria the reading that would change the program.",
+     "note": "loyalty-program.purpose says in words what should change and has no figure. metric.target.value holds the figure and metric.decision_criteria the reading that would change the program. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "metric"
     }
@@ -3760,14 +3760,14 @@
    "document": "Loyalty program evaluation report",
    "alternative": "Loyalty program profit and loss with its measures dashboard",
    "basis": "sourced",
-   "source": "https://SFCTA.org/sites/default/files/2019-03/Lessons%20From%20Perks%20-%20Eval%20Report.pdf",
+   "source": "https://blog.brandmovers.com/loyalty-kpi-dashboard-13-metrics-formulas-and-benchmarks",
    "writes": [],
    "contents": [
     {
      "item": "Who joined, through which channel, and who has left",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record, and customer has no membership entry, so nobody can count who joined, how or who left. The drafted customer-account type holds it under memberships, with the day joined, the channel and the day left.",
+     "note": "The activity writes no record, and customer has no membership entry, so nobody can count who joined, how or who left. The drafted customer-account type holds it under memberships, with the day joined, the channel and the day left. Part of this is not in the source of this row (through which channel members joined): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3799,7 +3799,7 @@
      "item": "What members say they get from it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. survey-response.answers[].score and survey-response.answers[].text hold what each member in survey-response.customer said.",
+     "note": "The activity writes no record. survey-response.answers[].score and survey-response.answers[].text hold what each member in survey-response.customer said. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "survey-response"
     },
@@ -3807,7 +3807,7 @@
      "item": "How it compares with rivals' programs",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record. market-study.findings[].statement can say it in words and holds no score. The drafted ranking type holds it as a score for each program on each criterion.",
+     "note": "The activity writes no record. market-study.findings[].statement can say it in words and holds no score. The drafted ranking type holds it as a score for each program on each criterion. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -3815,7 +3815,7 @@
      "item": "The changes proposed and the reasons",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. decision-record.candidates[].label holds each proposed change, decision-record.candidates[].why the reason and decision-record.candidates[].evidence what it rests on.",
+     "note": "The activity writes no record. decision-record.candidates[].label holds each proposed change, decision-record.candidates[].why the reason and decision-record.candidates[].evidence what it rests on. Not in the source of this row: the changes are from APQC's definition of the activity, and the reasons our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -6222,7 +6222,7 @@
    "document": "Social media monitoring log",
    "alternative": "Weekly social listening summary, by theme instead of by comment",
    "basis": "sourced",
-   "source": "https://rm.coe.int/guide-for-the-monitoring-log/native/1680a20a93",
+   "source": "https://www.publichealthontario.ca/-/media/documents/L/2014/ldcp-social-media-toolkit.pdf?la=en",
    "writes": [
     "interaction"
    ],
@@ -6231,7 +6231,7 @@
      "item": "Each post or comment with its link, its date and the account it came in on",
      "state": "held",
      "fix": null,
-     "note": "interaction.link says where a public post or mention can be read, interaction.happened_at dates it and interaction.channel names the account it came through.",
+     "note": "interaction.link says where a public post or mention can be read, interaction.happened_at dates it and interaction.channel names the account it came through. Part of this is not in the source of this row (a link to each post or comment): our own addition.",
      "fields": [
       "interaction.link",
       "interaction.happened_at",
@@ -6275,7 +6275,7 @@
      "item": "The campaign the post or comment belongs to",
      "state": "held",
      "fix": null,
-     "note": "interaction.campaign holds the id of the campaign.",
+     "note": "interaction.campaign holds the id of the campaign. Part of this is not in the source of this row (the campaign itself, and any such tag on comments): our own addition.",
      "fields": [
       "interaction.campaign"
      ]
@@ -6292,7 +6292,7 @@
      "item": "Questions and complaints passed on to be solved, and where each stands",
      "state": "partly",
      "fix": "other-record",
-     "note": "interaction.follow_up[].action, interaction.follow_up[].owner and interaction.follow_up[].due hold what was promised, by whom and for when. Where the problem stands and how it ended are support-case.status and support-case.resolution.",
+     "note": "interaction.follow_up[].action, interaction.follow_up[].owner and interaction.follow_up[].due hold what was promised, by whom and for when. Where the problem stands and how it ended are support-case.status and support-case.resolution. Part of this is not in the source of this row (where each passed-on question or complaint stands): our own addition.",
      "fields": [
       "interaction.follow_up[].action",
       "interaction.follow_up[].owner",
@@ -7975,14 +7975,14 @@
    "document": "Alliance goals and work plan",
    "alternative": "Partnership scorecard",
    "basis": "sourced",
-   "source": "https://www.osha.gov/alliances/templates/work-plan-sample-template_1",
+   "source": "https://www.revspire.io/resources/templates/joint-business-plan-template",
    "writes": [],
    "contents": [
     {
      "item": "Which partner the goals are set with, or that they are for the alliance as a whole",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity writes no record yet. goal.kind, goal.parent and goal.owner place a goal inside the business. No field names a partner. The drafted partner-agreement type holds it by keeping the goals on the agreement with one partner.",
+     "note": "This activity writes no record yet. goal.kind, goal.parent and goal.owner place a goal inside the business. No field names a partner. The drafted partner-agreement type holds it by keeping the goals on the agreement with one partner. Part of this is not in the source of this row (goals for the alliance as a whole): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -8014,7 +8014,7 @@
      "item": "When each is due, from the near term to the long term",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.due holds the date it is measured against and goal.horizon how far out the ambition runs.",
+     "note": "goal.due holds the date it is measured against and goal.horizon how far out the ambition runs. Part of this is not in the source of this row (a due date for each goal, and long-term goals): from APQC's definition of the activity.",
      "fields": [],
      "holder": "goal"
     },
@@ -8022,7 +8022,7 @@
      "item": "The places and customer groups the partner is to cover",
      "state": "absent",
      "fix": "add-field",
-     "note": "channel.segment_fit[].segment names the segments a channel serves. partner has no field for the places or the groups agreed with it. The drafted partner-agreement type holds it as the regions and segments it may sell to.",
+     "note": "channel.segment_fit[].segment names the segments a channel serves. partner has no field for the places or the groups agreed with it. The drafted partner-agreement type holds it as the regions and segments it may sell to. Part of this is not in the source of this row (the places to cover): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -8030,7 +8030,7 @@
      "item": "The activities that will deliver each objective, with who leads each",
      "state": "absent",
      "fix": "other-record",
-     "note": "strategic-initiative.name holds the work, strategic-initiative.serves the goals, strategic-initiative.starts and strategic-initiative.ends the dates and strategic-initiative.owner who leads it.",
+     "note": "strategic-initiative.name holds the work, strategic-initiative.serves the goals, strategic-initiative.starts and strategic-initiative.ends the dates and strategic-initiative.owner who leads it. Part of this is not in the source of this row (who leads each activity): our own addition.",
      "fields": [],
      "holder": "strategic-initiative"
     }
@@ -9169,7 +9169,7 @@
    "document": "Opportunity win plan",
    "alternative": "Capture plan, for a formal tender",
    "basis": "sourced",
-   "source": "https://steelcase.com/resources/documents/opportunity-strategy-worksheet",
+   "source": "https://www.revspire.io/resources/templates/deal-review-template",
    "writes": [
     "opportunity"
    ],
@@ -9178,7 +9178,7 @@
      "item": "Who the client is and our history with them",
      "state": "partly",
      "fix": "other-record",
-     "note": "opportunity.account points at the client. The history is the list of exchanges, each with interaction.opportunity, interaction.happened_at and interaction.outcome, which this activity does not write.",
+     "note": "opportunity.account points at the client. The history is the list of exchanges, each with interaction.opportunity, interaction.happened_at and interaction.outcome, which this activity does not write. Part of this is not in the source of this row (our history with the client): our own addition.",
      "fields": [
       "opportunity.account"
      ],
@@ -9199,7 +9199,7 @@
      "item": "What is being bought and how much of it",
      "state": "partly",
      "fix": "add-field",
-     "note": "opportunity.title names the sale and opportunity.value.amount its worth. No field holds what is bought or how much of it. The drafted customer-requirement type holds it as one record for each thing asked for.",
+     "note": "opportunity.title names the sale and opportunity.value.amount its worth. No field holds what is bought or how much of it. The drafted customer-requirement type holds it as one record for each thing asked for. Part of this is not in the source of this row (what is being bought, and its quantity): our own addition.",
      "fields": [
       "opportunity.title",
       "opportunity.value.amount"
@@ -9210,7 +9210,7 @@
      "item": "Our strategy for winning it",
      "state": "held",
      "fix": null,
-     "note": "opportunity.win_plan.strategy says how we will help the buyer reach their goal and why they would choose us.",
+     "note": "opportunity.win_plan.strategy says how we will help the buyer reach their goal and why they would choose us. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "opportunity.win_plan.strategy"
      ]
@@ -9219,7 +9219,7 @@
      "item": "Whom we need to win over, where each stands and how we will do it",
      "state": "held",
      "fix": null,
-     "note": "opportunity.buying_roles[] holds each person, the part they play, where they stand and what we will do to win their support.",
+     "note": "opportunity.buying_roles[] holds each person, the part they play, where they stand and what we will do to win their support. Part of this is not in the source of this row (how each person other than the decision maker and the champion will be won over): our own addition.",
      "fields": [
       "opportunity.buying_roles[].party",
       "opportunity.buying_roles[].role",
@@ -9231,7 +9231,7 @@
      "item": "What we will offer and how we will price it",
      "state": "held",
      "fix": null,
-     "note": "opportunity.win_plan.product_approach and opportunity.win_plan.pricing_approach hold the approach before there is a quote.",
+     "note": "opportunity.win_plan.product_approach and opportunity.win_plan.pricing_approach hold the approach before there is a quote. Not in the source of this row: our own addition.",
      "fields": [
       "opportunity.win_plan.product_approach",
       "opportunity.win_plan.pricing_approach"
@@ -9241,7 +9241,7 @@
      "item": "How we might lose, and what we do about each way",
      "state": "held",
      "fix": null,
-     "note": "opportunity.win_plan.risks[] pairs each way we could lose with what we do so that it does not happen.",
+     "note": "opportunity.win_plan.risks[] pairs each way we could lose with what we do so that it does not happen. Part of this is not in the source of this row (every way of losing but the top risk): our own addition.",
      "fields": [
       "opportunity.win_plan.risks[].risk",
       "opportunity.win_plan.risks[].response"
@@ -9590,14 +9590,14 @@
    "document": "Key account plan",
    "alternative": "One-page account plan",
    "basis": "sourced",
-   "source": "https://www.publicpower.org/system/files/documents/Key%20Accounts%20-%20Customer%20Action%20Plan%20Guide.pdf",
+   "source": "https://www.revspire.io/resources/templates/account-plan-template",
    "writes": [],
    "contents": [
     {
      "item": "What the customer's business is, how it makes money and the issues that matter most to it, in order",
      "state": "absent",
      "fix": "add-field",
-     "note": "customer.summary is one loose line and account.profile is free text. Neither ranks the customer's issues or says what drives them. The drafted customer-account type is where it belongs, and it still lacks the customer's business and what matters most to it.",
+     "note": "customer.summary is one loose line and account.profile is free text. Neither ranks the customer's issues or says what drives them. The drafted customer-account type is where it belongs, and it still lacks the customer's business and what matters most to it. Part of this is not in the source of this row (the order of importance of the issues): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9613,7 +9613,7 @@
      "item": "How the relationship stands, what must change in it and what it should become",
      "state": "absent",
      "fix": "add-field",
-     "note": "account.status says only prospect, active, paused or closed. No field holds the judgment, the change needed or the wanted end state. The drafted relationship type holds it as how it stands and where the business wants to take it.",
+     "note": "account.status says only prospect, active, paused or closed. No field holds the judgment, the change needed or the wanted end state. The drafted relationship type holds it as how it stands and where the business wants to take it. Part of this is not in the source of this row (what the relationship should become): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9621,7 +9621,7 @@
      "item": "The goals for the account, short and long, and why each is good for the customer",
      "state": "absent",
      "fix": "add-field",
-     "note": "goal.statement and goal.due can hold the goal itself, but no field ties a goal to a customer or says what the customer gains from it. The drafted customer-account type holds it under plan, as goals, without what the customer gains from each.",
+     "note": "goal.statement and goal.due can hold the goal itself, but no field ties a goal to a customer or says what the customer gains from it. The drafted customer-account type holds it under plan, as goals, without what the customer gains from each. Part of this is not in the source of this row (long-term goals, and why each goal is good for the customer): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9645,7 +9645,7 @@
      "item": "The money the plan needs",
      "state": "absent",
      "fix": "other-record",
-     "note": "budget.lines[].amount holds a planned cost by budget.lines[].category and budget.lines[].period, and budget.lines[].source can name the account it is for. Finance owns the budget.",
+     "note": "budget.lines[].amount holds a planned cost by budget.lines[].category and budget.lines[].period, and budget.lines[].source can name the account it is for. Finance owns the budget. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "budget"
     },
@@ -9666,7 +9666,7 @@
    "document": "Account review record",
    "alternative": "Quarterly business review pack",
    "basis": "sourced",
-   "source": "https://www.find-tender.service.gov.uk/Notice/Attachment/A-6535",
+   "source": "https://www.revspire.io/resources/templates/quarterly-business-review-template",
    "writes": [],
    "contents": [
     {
@@ -9689,7 +9689,7 @@
      "item": "Progress against the plan's goals and the promised service levels, as measured",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value holds what was measured from metric-reading.period_start to metric-reading.as_of. The promises it is read against are in goal.measures[].target and service-level.targets[].target.",
+     "note": "metric-reading.value holds what was measured from metric-reading.period_start to metric-reading.as_of. The promises it is read against are in goal.measures[].target and service-level.targets[].target. Part of this is not in the source of this row (progress against promised service levels): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -9697,7 +9697,7 @@
      "item": "Where each live piece of work for the customer stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-engagement.client names the customer, and service-engagement.deliverables[].due and service-engagement.deliverables[].status say how each part stands. Goods on order are read from sales-order.delivery.promised_by.",
+     "note": "service-engagement.client names the customer, and service-engagement.deliverables[].due and service-engagement.deliverables[].status say how each part stands. Goods on order are read from sales-order.delivery.promised_by. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "service-engagement"
     },
@@ -9705,7 +9705,7 @@
      "item": "Any bill the customer questioned",
      "state": "absent",
      "fix": "other-record",
-     "note": "invoice.status has a disputed state, invoice.customer names who was billed and invoice.payable_amount.value the sum. Finance owns this record.",
+     "note": "invoice.status has a disputed state, invoice.customer names who was billed and invoice.payable_amount.value the sum. Finance owns this record. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "invoice"
     },
@@ -9721,7 +9721,7 @@
      "item": "What has changed at the customer since the last review",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction.outcome keeps what the customer said on interaction.happened_at, and interaction.observations[].text holds each point heard or seen on its own.",
+     "note": "interaction.outcome keeps what the customer said on interaction.happened_at, and interaction.observations[].text holds each point heard or seen on its own. Part of this is not in the source of this row (any change at the customer other than its sponsor): our own addition.",
      "fields": [],
      "holder": "interaction"
     },
@@ -9729,7 +9729,7 @@
      "item": "What the review changed in the plan and when the next one is due",
      "state": "absent",
      "fix": "add-field",
-     "note": "customer holds no account plan, so it has no place for a change to one or a next review date. service-level.review_cycle gives a rhythm for one service promise only. The drafted customer-account type holds it under plan, as its changes and its next review.",
+     "note": "customer holds no account plan, so it has no place for a change to one or a next review date. service-level.review_cycle gives a rhythm for one service promise only. The drafted customer-account type holds it under plan, as its changes and its next review. Part of this is not in the source of this row (what the review changed in the plan): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -9742,14 +9742,14 @@
    "document": "Customer contact plan and log",
    "alternative": "Customer communication plan",
    "basis": "sourced",
-   "source": "https://www.publicpower.org/system/files/documents/example_company_customer_action_plan_pdf.pdf",
+   "source": "https://www.revspire.io/resources/templates/customer-success-plan-template",
    "writes": [],
    "contents": [
     {
      "item": "Which customers we have a relationship with, whether each is active and since when",
      "state": "absent",
      "fix": "other-record",
-     "note": "account.relationship and account.status hold the kind of relationship and whether it is a prospect, active, paused or closed. account.opened and account.closed hold the dates.",
+     "note": "account.relationship and account.status hold the kind of relationship and whether it is a prospect, active, paused or closed. account.opened and account.closed hold the dates. Part of this is not in the source of this row (whether the customer is active): our own addition.",
      "fields": [],
      "holder": "account"
     },
@@ -9765,7 +9765,7 @@
      "item": "Whom to contact at the customer on which subject, and how each likes to be reached",
      "state": "absent",
      "fix": "add-field",
-     "note": "customer names no people. interaction.party names one person for one past exchange and does not say what they should be contacted about. The drafted customer-account type holds it under contacts and contact wishes.",
+     "note": "customer names no people. interaction.party names one person for one past exchange and does not say what they should be contacted about. The drafted customer-account type holds it under contacts and contact wishes. Part of this is not in the source of this row (how each person likes to be reached): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9773,7 +9773,7 @@
      "item": "The regular messages a whole group of customers gets, such as a newsletter, on which channel and how often",
      "state": "absent",
      "fix": "other-record",
-     "note": "channel.segment_fit[].contact_rate holds how often a buyer in one channel.segment_fit[].segment should hear from the business on that channel. channel.purpose says what it is for and channel.owner who runs it.",
+     "note": "channel.segment_fit[].contact_rate holds how often a buyer in one channel.segment_fit[].segment should hear from the business on that channel. channel.purpose says what it is for and channel.owner who runs it. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "channel"
     },
@@ -9789,7 +9789,7 @@
      "item": "A dated line for every contact, with what was said",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction.happened_at, interaction.customer, interaction.kind and interaction.channel hold when, with whom and how. interaction.outcome holds what was said or agreed.",
+     "note": "interaction.happened_at, interaction.customer, interaction.kind and interaction.channel hold when, with whom and how. interaction.outcome holds what was said or agreed. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "interaction"
     },
@@ -9797,7 +9797,7 @@
      "item": "What was promised in a contact and whether it was done",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction.follow_up[].action, interaction.follow_up[].owner and interaction.follow_up[].due hold the promise. A later exchange that carries it out names the first in interaction.in_reply_to, so a promise nothing names is still open.",
+     "note": "interaction.follow_up[].action, interaction.follow_up[].owner and interaction.follow_up[].due hold the promise. A later exchange that carries it out names the first in interaction.in_reply_to, so a promise nothing names is still open. Part of this is not in the source of this row (whether each promised action was done): our own addition.",
      "fields": [],
      "holder": "interaction"
     },
@@ -9805,7 +9805,7 @@
      "item": "How satisfied the customer says it is",
      "state": "absent",
      "fix": "other-record",
-     "note": "survey-response.answers[].score and survey-response.answers[].text hold what the customer in survey-response.customer answered on survey-response.answered_at. Customer Service owns this record.",
+     "note": "survey-response.answers[].score and survey-response.answers[].text hold what the customer in survey-response.customer answered on survey-response.answered_at. Customer Service owns this record. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "survey-response"
     }
