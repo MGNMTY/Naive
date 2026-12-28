@@ -3,6 +3,7 @@
   "realizes": ["C2.12"],
   "five_step": "2026-12-23-first-functions",
   "decisions": [],
+  "no_design": "It adds the seven record types and nothing else that runs: the External relationships view, which is accepted, names each one, and packages/naive/src/functions/external-relationships/new-types.ts holds what each contains, as Torian agreed. Its test was committed on 2026-12-26 before its code.",
   "spec": {
     "version": 1,
     "kinds": [],
