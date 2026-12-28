@@ -1,0 +1,21 @@
+{
+  "id": "EE-663",
+  "date": "2026-12-27",
+  "decision": "Until somebody's last day, either side may call the departure off if the other agrees. Steps already taken, such as closed accounts, become a list to undo. If somebody stays past their last day and nobody called it off, Naive asks the founder whether they still work here, and treats them as gone only once the founder says so. Not built: today a person can mark a departure withdrawn with nobody else's yes and on any day, no list to undo is made, and nothing asks about a last day that has passed.",
+  "why": "Torian was asked on 2026-12-27 as number 33 of a list: \"Somebody leaving: until their last day, may either side call it off if the other agrees? Steps already taken, such as closed accounts, become a list to undo.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA). At 03:17Z he answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). None of the seven rules of EE-633 says what happens when somebody who is leaving stays, so it was asked by itself. The question about the time after the last day was asked by itself, as number 42: \"If somebody stays past their last day and nobody called it off, may Naive ask you whether they still work here, and treat them as gone only once you say so?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv86oP3aBsVoctzLMuQSQ4XKZ). At 03:25Z he answered \"Yes to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8HRarcHHDsVEU55PPFgEhUA). The agents add, for the build: the side that agrees is named on the record with the day, and an AI can neither call a departure off nor agree to it.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-7-human-capital-apqc-7-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A departure called off after the last day, or without the other side's yes; one called off while closed accounts and other steps already taken are on no list; or a person treated as gone because the last day passed, though the founder has not said so.",
+    "owner": "F-master"
+  }
+}

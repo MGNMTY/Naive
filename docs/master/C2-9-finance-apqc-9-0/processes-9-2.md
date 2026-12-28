@@ -69,7 +69,7 @@ Definition: Receives customer payments, applies them to invoices and posts recei
 | Activity | What it adds |
 |---|---|
 | 9.2.3.1 Establish AR policies | the AR policy |
-| 9.2.3.2 Receive/Deposit customer payments | incoming payments, from the bank sync |
+| 9.2.3.2 Receive/Deposit customer payments | incoming payments, recorded by a person until a bank is connected, then from the bank sync (EE-613) |
 | 9.2.3.3 Apply cash remittances | each payment applied to the invoices it settles |
 | 9.2.3.4 Prepare AR reports | the computed receivables view and its aging |
 | 9.2.3.5 Post AR activity to the general ledger | journal entries for AR activity |
