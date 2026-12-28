@@ -251,14 +251,6 @@
       },
       "description": "What happens when a reading crosses a band or a limit"
     },
-    "drivers": {
-      "type": "array",
-      "items": {
-        "type": "string",
-        "minLength": 1
-      },
-      "description": "What moves the figure, each a metric id where it is measured and plain words where it is not"
-    },
     "frequency_basis": {
       "type": "string",
       "minLength": 1,

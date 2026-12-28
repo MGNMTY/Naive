@@ -8099,8 +8099,6 @@ export type Metric = {
     /** Which role decides and does it */
     by: string;
   };
-  /** What moves the figure, each a metric id where it is measured and plain words where it is not */
-  drivers?: string[];
   /** How fast the figure can move and how soon the business could act on it */
   frequency_basis?: string;
   /** How often readings are put in front of the reviewer, which may be less often than it is read */

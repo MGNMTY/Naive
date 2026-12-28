@@ -53,7 +53,6 @@
         "baseline": {"type": "object", "required": ["reading"], "additionalProperties": false, "properties": {"reading": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric reading later ones are compared with"}, "why": {"type": "string", "description": "Why that reading was chosen"}}, "description": "The starting point"},
         "target_basis": {"type": "string", "minLength": 1, "description": "Why the target is set where it is"},
         "response": {"type": "object", "required": ["do", "by"], "additionalProperties": false, "properties": {"do": {"type": "string", "minLength": 1, "description": "What is done first"}, "by": {"type": "string", "minLength": 1, "description": "Which role decides and does it"}}, "description": "What happens when a reading crosses a band or a limit"},
-        "drivers": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "What moves the figure, each a metric id where it is measured and plain words where it is not"},
         "frequency_basis": {"type": "string", "minLength": 1, "description": "How fast the figure can move and how soon the business could act on it"},
         "report_frequency": {"enum": ["per-run", "daily", "weekly", "monthly", "quarterly", "yearly"], "description": "How often readings are put in front of the reviewer, which may be less often than it is read"},
         "reviewer": {"type": "string", "minLength": 1, "description": "The person or role who reads each result and decides what to do"},
