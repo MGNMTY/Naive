@@ -78,7 +78,7 @@ sequenceDiagram
   Y->>S: reads verifier, which waits, and settles it
 ```
 
-`settle-quotes.sh` settles the verdict from both sides, so it does not matter which comes first: each workflow writes its own status before it reads the other's. [The model](../../../../docs/master/daedalus/models/quotes/README.md) shows what goes wrong otherwise. If the verifier's job is stopped between its write and its read, the verdict stays pending, and posting the comparison again settles it. Matching quotes never pass a change with a defect or another doubt.
+`settle-quotes.sh` settles the verdict from both sides, so it does not matter which comes first: each workflow writes its own status before it reads the other's. GitHub's list shows a new status a moment late, so the script goes on looking until nothing has changed for 25 seconds, and `node packages/daedalus/scripts/ship/quotes-late-read-test.ts` tests that. [The model](../../../../docs/master/daedalus/models/quotes/README.md) shows what goes wrong otherwise. If the verifier's job is stopped between its write and its read, or a status shows later than that, the verdict stays pending, and posting the comparison again settles it. Matching quotes never pass a change with a defect or another doubt.
 
 Where the person chose an option on a card and wrote nothing, the record cites the card and the message of the choice, and quotes the whole label of the chosen option. The script reads the choice: another option, another card, or a card that a Claude closed does not count. `node packages/daedalus/scripts/ship/quotes-card-test.ts` tests it.
 
