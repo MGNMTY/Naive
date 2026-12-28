@@ -11,7 +11,7 @@
     },
     {
       "member": "B9:document",
-      "why": "Process-group master documents render master records and snapshot views leaving the box."
+      "why": "The documents of a process group's set render master records and snapshot views leaving the box."
     },
     {
       "member": "B12:permission",

@@ -11,7 +11,7 @@
     },
     {
       "member": "B9:document",
-      "why": "Renders function master documents and key documents at /[function] and /d/[document]."
+      "why": "Renders the covers of a function's sets of documents and key documents at /[function] and /d/[document]."
     },
     {
       "member": "B9:publication",

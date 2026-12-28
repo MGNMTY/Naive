@@ -1,0 +1,33 @@
+{
+  "id": "daedalus-pin-0-3-9-legacy-alias",
+  "realizes": [
+    "D14"
+  ],
+  "five_step": "2026-12-17-build-method",
+  "no_design": "It moves one version number to a tagged release and designs nothing. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
+  "decisions": [
+    "EE-359",
+    "EE-478",
+    "EE-698"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-478",
+        "case": "company/daedalus.json, Naive's legacy alias of the release pin, stays in sync with daedalusVersion at 0.3.9",
+        "test": "packages/daedalus/src/testing/release-pin-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "skeleton": "97041330605b244b1b687db8756c0b46c0fc535d",
+    "frozen": [
+      "packages/daedalus/src/testing/release-pin-test.ts"
+    ],
+    "agreed_by": "EE-478"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "id": "EE-572",
+  "date": "2026-12-26",
+  "decision": "A business's golden records are looked at again at every phase gate. The gate shows the version in force and the founder does one of three things: confirms it, replaces it with a new version, or skips it. Each of the three is recorded, so a record that was skipped is never mistaken for one that nobody looked at. A skip never stops the phase from changing, because the review is optional. A confirmation is about the version that was shown, even when a newer one was written in the meantime. A golden record is updated by a new version and never overwritten, and a record can be locked for a phase. Opening it again is an event at a gate. The golden records are five: the customer profile, the problem, the value proposition, the business model and the goal. Not decided: whether the review is light in Discovery and stricter later, and what makes a process run again when a record it read changes. Not built.",
+  "why": "Torian described the model on 2026-12-26 at 05:30Z: lock something in during a phase, revisit it at the next, update versions, and \"some of this is completely optional\" (cmsg_01TRojivaFzywKqAKrsycdv8WtZ52id2cH1Vr5VQa2eogZ). The agent proposed the three answers, the lock and the five records at 05:31Z (cmsg_01TRojivaFzywKqAKrsycdv83WcqQNGza3g7qK3UZ6nENr), and named the five again as waiting on him at 06:46Z (cmsg_01TRojivaFzywKqAKrsycdv8F9ZkXhSap681ippeqcy2H9). At 06:47Z he answered for all of it at once: \"I give you my approval for anything related to this that you just named\" (cmsg_01TRojivaFzywKqAKrsycdv84DeXqSZKW514fFN8bAR9Jf). He did not name the five himself. That a confirmation is about the version shown was found by a model afterwards and told to him at 06:53Z, and he has not answered it (cmsg_01TRojivaFzywKqAKrsycdv8JhGcrqM923LRWsCLAMRxku).",
+  "status": "in-force",
+  "related": [
+    "EE-184",
+    "EE-571",
+    "EE-551"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A phase gate that passes a golden record without recording one of the three answers, a skip that stops the phase, or a confirmation recorded against a version that was not shown.",
+    "owner": "F-master"
+  }
+}

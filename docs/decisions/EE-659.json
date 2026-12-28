@@ -1,0 +1,21 @@
+{
+  "id": "EE-659",
+  "date": "2026-12-27",
+  "decision": "The founder has a copy of the partner program that lists every partner's referred sales. Each partner's copy still shows only the sales that partner referred (the section filter, build section-filter). A copy shows every party's records only when it names an audience the audience list clears as internal, it is not sent, and its record names no reader. Not on main: the build section-filter brings it for a business kept in a folder. Not built: the render for a business kept in Postgres still refuses the founder's copy.",
+  "why": "Torian was asked on 2026-12-27 at 02:15Z as number 27 of a list (cmsg_01TRojivaFzywKqAKrsycdv83NzMypZkKqk3t7Ms7KguzK): \"**Partner program:** may the founder have a copy that lists every partner's sales? Each partner sees only their own, and that change also blocked the founder's copy.\" The recommendation beside the list was yes to each. The question was still open at 03:09Z, when a later list (cmsg_01TRojivaFzywKqAKrsycdv89igs7YKzpZGfByqCXxzonA) said that one answer covers everything still open, 25 to 39, with yes recommended to each. At 03:17Z, in reply to that list, he answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). Added by the agents, not said by Torian: that the founder's copy is a render for the founder audience with no subject, and that a document sent outside the business keeps the rule that its subject comes from its own record.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A founder's render of the partner program that is refused or leaves a partner's sales out, or a partner's copy that shows a sale another partner referred.",
+    "owner": "F-master"
+  }
+}
