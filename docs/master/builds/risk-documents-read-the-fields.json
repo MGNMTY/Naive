@@ -1,0 +1,54 @@
+{
+  "id": "risk-documents-read-the-fields",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-698",
+    "EE-740"
+  ],
+  "no_design": "It adds no part of its own: two documents that exist read more fields of records that exist, and the catalog's own check holds each field to its schema. Torian agreed to what they show on 2026-12-28 (EE-740). The code was written on 2026-12-26, before this record and its test. The order of the commits does not show that the failing test came first, and EE-698 allows that. The first commit shows that the test fails without the code.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-740",
+        "case": "the risk appetite is typed into the document instead of read from the policy's limits",
+        "test": "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+      },
+      {
+        "source": "EE-740",
+        "case": "a limit is in words and not in money",
+        "test": "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+      },
+      {
+        "source": "EE-740",
+        "case": "a cost is in another currency than the impact beside it",
+        "test": "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+      },
+      {
+        "source": "EE-740",
+        "case": "a figure is an estimate and has no source, or has a source and no estimate",
+        "test": "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+      },
+      {
+        "source": "EE-740",
+        "case": "a duty has no change in its rule",
+        "test": "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/functions/risk-and-compliance/documents-read-the-fields-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
