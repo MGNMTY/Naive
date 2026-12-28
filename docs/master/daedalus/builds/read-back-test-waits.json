@@ -23,7 +23,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/folders-read-late-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "bfdf664281809b7d2358e67baffd740bf2f10026",
     "frozen": [
       "packages/naive/src/interfaces/folders-read-late-test.ts"
     ],
