@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/daedalus/scripts/shard-wide-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "175695639595d440e7833a2987097134dbf9484b",
     "frozen": [
       "packages/daedalus/scripts/shard-wide-test.ts"
     ],
