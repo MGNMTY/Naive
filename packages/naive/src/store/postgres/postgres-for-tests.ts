@@ -1,5 +1,4 @@
 // A real Postgres for a test: the one at NAIVE_OWNER_URL, or one of the test's own in a new folder, removed after it.
-// Where a server asks for passwords, NAIVE_ROLES_PASSWORD is the one its three naive_ roles were made with.
 import { spawnSync } from "node:child_process";
 import { chownSync, existsSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { createServer } from "node:net";
@@ -65,7 +64,7 @@ export const startPostgres = async (): Promise<TestServer> => {
     at = `postgres://owner@127.0.0.1:${port}/postgres`;
     stop = () => { run("pg_ctl", ["-D", data, "-m", "immediate", "stop"]); rmSync(folder, { recursive: true, force: true }); };
   }
-  const url = (role: string, database: string): string => { const u = new URL(at); if (role !== "owner") { u.username = role; u.password = process.env["NAIVE_ROLES_PASSWORD"] ?? u.password; } u.pathname = `/${database}`; return u.href; };
+  const url = (role: string, database: string): string => { const u = new URL(at); if (role !== "owner") u.username = role; u.pathname = `/${database}`; return u.href; };
   const sql: TestServer["sql"] = (database, work) => Effect.runPromise(work.pipe(Effect.provide(PgClient.layer({ url: Redacted.make(url("owner", database)), maxConnections: 1 }))) as Effect.Effect<never>);
   if (given !== undefined) {
     const [server] = await sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s<{ server_version: string }>`show server_version`));

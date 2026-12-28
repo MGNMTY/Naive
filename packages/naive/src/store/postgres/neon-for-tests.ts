@@ -28,7 +28,7 @@ export type Control = {
 };
 export type Place = {
   readonly neon: boolean; readonly version: number; readonly url: Url; readonly pooled: Url | null; readonly control: Control | null;
-  /** The address as a test-server.ts elsewhere takes it, and the password its roles have here. */
+  /** The address as a postgres-for-tests.ts elsewhere takes it, and the password its roles have here. */
   readonly rolesPassword: Redacted.Redacted;
 };
 

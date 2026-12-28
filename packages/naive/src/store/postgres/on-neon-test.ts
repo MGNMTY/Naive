@@ -100,8 +100,8 @@ const until = <A, R>(at: Here, what: string, look: Effect.Effect<A, unknown, R>,
   Effect.repeat({ until: fits, schedule: Schedule.spaced("100 millis") }), Effect.timeoutOrElse({ duration: at.neon ? "1 minute" : "6 seconds", orElse: () => Effect.die(new assert.AssertionError({ message: `it did not come to this in time: ${what}` })) }));
 
 /** Another process, killed when the scope closes, and what it wrote. */
-const child = (args: readonly string[], env: Readonly<Record<string, string>>, script = file) => Effect.acquireRelease(Effect.sync(() => {
-  const p = spawn(process.execPath, [script, ...args], { env: { ...process.env, NODE_TEST_CONTEXT: undefined, ...env }, stdio: ["ignore", "pipe", "pipe"] });
+const child = (args: readonly string[], env: Readonly<Record<string, string>>) => Effect.acquireRelease(Effect.sync(() => {
+  const p = spawn(process.execPath, [file, ...args], { env: { ...process.env, NODE_TEST_CONTEXT: undefined, ...env }, stdio: ["ignore", "pipe", "pipe"] });
   let words = ""; for (const s of [p.stdout, p.stderr]) s.on("data", (b) => { words += String(b); });
   return { p, ended: new Promise<{ code: number | null; words: string }>((done) => p.on("close", (code) => { done({ code, words }); })) };
 }), ({ p }) => Effect.sync(() => p.kill("SIGKILL")));
@@ -268,11 +268,11 @@ const trials: readonly Trial[] = [
     return "the old branch kept the details until it was removed, which this test did and nothing in Naive does";
   }) },
 
-  { id: "N10", says: "Our tables, roles and row rights load on Neon's Postgres 18 with Neon's owner role", needs: [], work: Effect.fnUntraced(function* (at) {
+  { id: "N10", says: "Our tables, roles and row rights load on Neon's Postgres 18 with Neon's owner role", needs: [], missing: "a rights-test.ts that runs without a superuser. It reads the database's files, Neon gives nobody a superuser, and the test is frozen, so its attacks are tried only on a local Postgres", work: Effect.fnUntraced(function* (at) {
     if (at.neon && at.version < 180000) return yield* new Needs({ message: `a Neon project on Postgres 18, and this one is on ${Math.floor(at.version / 10000)}` });
     const owner = at.url("owner", at.database), all = readdirSync(source, { recursive: true, encoding: "utf8" }).filter((f) => f.endsWith(".sql")).toSorted(), named = (end: string) => all.filter((f) => f.endsWith(end));
-    // The first five are in every database of these tests.
-    const known = [...named("postgres/tables.sql"), ...named("postgres/connections.sql"), ...named("page/page.sql"), ...all.filter((f) => /1\.1\.2-.*\/(tables|consent)\.sql$/.test(f)), ...named("postgres/erase.sql"), ...named("1.1.2-survey-market-and-determine-customer-needs-and-wants/questions.sql")];
+    // All but the last two are in every database of these tests.
+    const known = [...["registered", "whose-work", "as-given", "tables"].flatMap((f) => named(`store/postgres/${f}.sql`)), ...named("postgres/connections.sql"), ...named("page/page.sql"), ...all.filter((f) => /1\.1\.2-.*\/(tables|consent)\.sql$/.test(f)), ...named("postgres/erase.sql"), ...named("1.1.2-survey-market-and-determine-customer-needs-and-wants/questions.sql")];
     assert.deepEqual(known.toSorted(), all, "a .sql file was added that this test does not load");
     yield* rows(owner, `do $x$ begin\n${readFileSync(`${here}erase.sql`, "utf8")}\nend $x$`);
     const [me] = yield* rows<{ is: boolean }>(owner, "select rolsuper as is from pg_roles where rolname = current_user");
@@ -282,12 +282,7 @@ const trials: readonly Trial[] = [
     assert.deepEqual(yield* rows(owner, "select c.relname from pg_class c where c.relnamespace = 'public'::regnamespace and c.relkind = 'r' and not c.relrowsecurity"), [], "every table has row rights");
     const questions = readFileSync(`${source}${known.at(-1)!}`, "utf8").split("\n").filter((l) => !l.startsWith("\\echo")).join("\n").replace(/--.*/g, "").split(";").map((q) => q.trim()).filter(Boolean);
     for (const q of questions) yield* as("founder", q).pipe(Effect.provide(app(at.url("naive_app", at.database), 1)));
-    yield* Effect.addFinalizer(() => Effect.ignore(rows(owner, "drop role if exists naive_rights_owner")));
-    const run = yield* child([], { NAIVE_OWNER_URL: Redacted.value(owner), NAIVE_ROLES_PASSWORD: Redacted.value(at.rolesPassword) }, `${here}rights-test.ts`);
-    yield* Effect.addFinalizer(() => Effect.ignore(rows(owner, `drop database if exists naive_rights_${run.p.pid} with (force)`)));
-    const { code, words } = yield* Effect.promise(() => run.ended), last = words.trim().split("\n").at(-1) ?? "";
-    assert.equal(code, 0, `rights-test.ts: ${words.split("\n").filter((l) => !l.startsWith("pass")).join(" ").slice(0, 1500)}`);
-    return `${all.length} .sql files load on Postgres ${Math.floor(at.version / 10000)}${me!.is ? ", with a superuser as owner" : ""}, and rights-test.ts says: ${last}`;
+    return `${all.length} .sql files load on Postgres ${Math.floor(at.version / 10000)}${me!.is ? ", with a superuser as owner" : ""}, and every table has row rights`;
   }) },
 
   { id: "N11", says: "A send is still quick with the real distance between function and database", needs: [], missing: "a function of Naive's, deployed beside the database, for this to be started in. From any other machine the distance is another one", work: Effect.fnUntraced(function* (at) {

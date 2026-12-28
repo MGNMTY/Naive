@@ -12,7 +12,7 @@ import { FetchHttpClient, HttpClient, HttpClientResponse } from "effect/http";
 import * as SqlClient from "effect/sql/SqlClient";
 import { cleaner, neonControl, type Settings, whyOf } from "./neon-for-tests.ts";
 import { check, summary } from "./on-neon-test.ts";
-import { startPostgres } from "./test-server.ts";
+import { startPostgres } from "./postgres-for-tests.ts";
 
 // These tests only ever use a server of their own.
 delete process.env["NAIVE_OWNER_URL"];
@@ -127,7 +127,7 @@ describe("the bodies, on two servers at once", { concurrency: 2 }, () => {
     assert.match(summary(told), /^0 passed, 0 failed, 12 not run \(12 of them only rehearsed/);
     assert.deepEqual(await first.holds(), []);
     // What Naive does not have yet is named, so these cannot pass on Neon either.
-    assert.deepEqual(told.filter((t) => t.why.includes("Needs: ")).map((t) => t.id), ["N5", "N6", "N7", "N8", "N9", "N11", "N12"]);
+    assert.deepEqual(told.filter((t) => t.why.includes("Needs: ")).map((t) => t.id), ["N5", "N6", "N7", "N8", "N9", "N10", "N11", "N12"]);
   });
 
   describe("each test fails when the rule it guards is broken", { concurrency: 1 }, () => {

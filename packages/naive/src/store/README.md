@@ -39,7 +39,7 @@ The command makes and drops databases, roles and branches, and it stops the comp
 
 A rehearsal shows that a body works and can fail. It shows nothing about Neon: the sleep is a cut connection, a branch is a copy of the database, the shared connections are the app's own pool, and nothing stands in for the pooled address in N4.
 
-- Not built: the parts of Naive that N5 to N9, N11 and N12 need before they can pass, which are a reminder that a trigger sends, a deployed function that a schedule wakes, a list of deletions kept outside the database and replayed after a restore, a deletion that removes older branches, and, for N12, words of Naive's own that tell a person why the database refused them. Each of these tests runs what is there, and then says `not run` and names what is missing.
+- Not built: the parts of Naive that N5 to N12 need before they can pass, which are a reminder that a trigger sends, a deployed function that a schedule wakes, a list of deletions kept outside the database and replayed after a restore, a deletion that removes older branches, a run of [`rights-test.ts`](./postgres/rights-test.ts) without the superuser that Neon gives nobody, for N10, and, for N12, words of Naive's own that tell a person why the database refused them. Each of these tests runs what is there, and then says `not run` and names what is missing.
 
 ## Written in Effect
 
