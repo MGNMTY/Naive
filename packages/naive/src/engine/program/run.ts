@@ -940,7 +940,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const person = Effect.fnUntraced(function* (aid: string, tid: string, t: PersonTask, records: ReadonlyMap<string, readonly Rec[]>, changing = false) {
     const yes = t.confirm;
     const confirmed = (r: Rec) => !changing && hasYes(t, r);
-    const before = c.again.has(aid) ? c.shown.get(tid) : undefined, from = c.lines.length;
+    const before = c.again.has(aid) ? c.shown.get(tid) : undefined;
     /** Records somebody else gave another value while the person answered. They are asked about again though that value settled the question (EE-618). */
     const crossed = new Set<string>();
     /** What waits for this person, by the records and the day as they are now. */
