@@ -117,6 +117,11 @@
       "paths": "doc-claims.lock.json",
       "verdict": "keep",
       "why": "The lines the docs are pinned to."
+    },
+    {
+      "paths": "packages/naive/src/engine/program/journal-is-a-cache-answers-on-postgres-test.ts",
+      "verdict": "add",
+      "why": "On Postgres: a retry, a yes and a no survive the loss of the engine's tables."
     }
   ]
 }
