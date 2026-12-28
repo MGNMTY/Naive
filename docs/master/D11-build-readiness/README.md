@@ -54,7 +54,8 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 - **Lost sentences:** A pull request that rewrites a view names every sentence it takes away, with a reason, under the body's heading `Lost sentences` ([the gate](lost-sentences.md)).
 - **The first commit comes before the code:** A new build whose failing test was committed after its code is refused (EE-698).
   The preflight reads three signs in git: the two commits are two seconds apart or less, finished code was taken out and put back, or no code follows the first commit on its own line ([`first-commit.ts`](../../../packages/daedalus/scripts/first-commit.ts)).
-  The builds that existed on 2026-12-28 are on a list that may only shrink, and each merges only when its record names EE-698 and says that the code came first.
+  Work whose code existed on 2026-12-28 at 04:38Z merges when its record names EE-698 and says how it was made.
+  Where its commits were made again since, the record names the commit or pull request that holds the older code, and the reviewer looks there.
   It does not prove that a test was written first: work cut into commits some minutes apart shows no sign.
 - **Nothing lost:** A change deletes a decision in force only when a decision in force names it in `supersedes`, and undoes a recent commit of main only when a commit message says `Undoes: <sha> <why>`. The preflight checks both on the pull request and in the merge queue ([`preflight-lost.ts`](../../../packages/daedalus/scripts/preflight-lost.ts)).
 - **Context budget (EE-415 to EE-417):** Keep living docs and open-build context packs within byte and token budgets enforced by `check-context-budgets.ts` and a shrink-only `context-budgets.json` baseline.

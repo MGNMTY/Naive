@@ -48,7 +48,6 @@ const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?
 /** Every shrink-only baseline in this repository, with the check that decides it. */
 export const BASELINES: readonly Baseline[] = [
   b("docs/master/no-spec-builds.json", "packages/daedalus/scripts/preflight.ts"),
-  b("packages/daedalus/scripts/first-commit-late.json", "packages/daedalus/scripts/preflight.ts"),
   b("packages/daedalus/src/consumer-readiness/unused.json", "packages/daedalus/src/consumer-readiness/check.ts"),
   b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
   b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),

@@ -7842,10 +7842,6 @@
       "reason": "The layer of every source file (A record store, B framework, C harnesses, D agents), read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },
     {
-      "path": "packages/daedalus/scripts/first-commit-late.json",
-      "reason": "The builds that existed on 2026-12-28 and may merge though their failing test was committed after their code (EE-698), a list that may only shrink, read by packages/daedalus/scripts/first-commit.ts; repository tooling, not a record"
-    },
-    {
       "path": "packages/daedalus/scripts/layer-rules.json",
       "reason": "The wrong-way imports between layers that the layer check accepts, a list that may only shrink, read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },

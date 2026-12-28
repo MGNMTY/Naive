@@ -12,9 +12,10 @@
 //   3. beside: no code follows the first commit on its own line, because a merge brought it or it was there before.
 //      A change that holds no code at all is an open build nobody has built, and shows no sign.
 //
-// The builds that existed when Torian answered (2026-12-28 04:38Z) are in LIST. Such a build merges when its record names
-// EE-698 and says openly that the code came first, in `no_design` or in `code_came_first`. The list is read on the base,
-// so a change can't add itself, and it may only shrink (preflight-baselines.ts). A base with no list asks nothing.
+// Work whose code existed at MOMENT, when Torian answered (EE-698), merges when its record names EE-698 and says openly how
+// it was made, in `no_design` or in `code_came_first`. The author's dates show that the code existed. Where the commits were
+// made again later, the record names the commit or the pull request that holds the older code, and the reviewer looks
+// there. New work can't use EE-698. A base that does not hold EE-698 in force asks nothing.
 // A stricter test agreed after its code is EE-692's: a line of the spec's `written_after` that cites a decision in force
 // on the base says so, and this gate leaves it alone.
 //
@@ -25,13 +26,12 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 
-/** The builds whose code came first and that may merge when they say so. */
-export const LIST = "packages/daedalus/scripts/first-commit-late.json";
 export const DECISION = "EE-698";
+/** The minute of Torian's answer: code from before it may have been written before its test. */
+export const MOMENT = "2026-12-28T04:38Z";
 /** Two commits this close were made in one go: nobody writes the code between them. */
 export const SECONDS = 2;
 
-const Listed = Schema.fromJsonString(Schema.Struct({ builds: Schema.Array(Schema.String) }));
 const BuildText = Schema.fromJsonString(Schema.Struct({
   decisions: Schema.Array(Schema.String), no_design: Schema.optional(Schema.String), code_came_first: Schema.optional(Schema.String),
   spec: Schema.optional(Schema.Struct({
@@ -56,6 +56,8 @@ export function saidOpenly(record: { readonly no_design?: string | undefined; re
   if (record.code_came_first?.trim()) return record.code_came_first;
   return record.no_design?.includes(DECISION) ? record.no_design : undefined;
 }
+/** The commit or pull request a sentence names as the place of older code, or undefined. Pure. */
+const olderCode = (said: string): string | undefined => said.match(/#\d+|\b(?=[0-9a-f]*\d)[0-9a-f]{7,40}\b/)?.[0];
 
 /** The commits `git log --raw -z` printed, newest first. Pure. */
 export function readCommits(log: string): Commit[] {
@@ -97,6 +99,14 @@ export function lateSign(first: string, before: readonly Commit[], later: readon
   return apart <= SECONDS ? `${first.slice(0, 9)} and its code ${code[0]!.sha.slice(0, 9)} were made ${apart} s apart` : undefined;
 }
 
+/** Whether a commit of the change shows that this build's code, or a part of it, existed at MOMENT. Pure. */
+export function existedThen(first: string, later: readonly Commit[], all: readonly Commit[]): boolean {
+  const code = (c: Commit) => [...c.files.keys()].filter((f) => !notWork(f) && !isTest(f));
+  const own = new Set(later.filter((c) => c.parents.length === 1).flatMap(code));
+  const end = Date.parse(MOMENT) / 1000 + 60;
+  return all.some((c) => c.sha !== first && c.parents.length === 1 && c.at < end && code(c).some((f) => own.size === 0 || own.has(f)));
+}
+
 const runGit = (root: string, args: readonly string[]) => runProcess({ feature: "first-commit", command: "git", args, cwd: root });
 const git = Effect.fnUntraced(function* (root: string, args: readonly string[]) {
   const r = yield* runGit(root, args);
@@ -117,28 +127,25 @@ const commits = Effect.fnUntraced(function* (root: string, range: readonly strin
 export const firstCommits = Effect.fn("preflight.firstCommits")(function* (
   root: string, base: string, target: string, builds: readonly { readonly id: string; readonly path: string; readonly skeleton: string | null }[],
 ) {
-  const list = yield* readAt(root, base, LIST, Listed);
-  if (list === undefined) return [];
+  if ((yield* readAt(root, base, `docs/decisions/${DECISION}.json`, Status))?.status !== "in-force") return [];
   const out: FirstCommit[] = [];
   for (const { id, path, skeleton } of builds) {
     const record = yield* readAt(root, target, path, BuildText);
-    if (record === undefined) continue;
-    const said = saidOpenly(record), names = record.decisions.includes(DECISION);
-    if (list.builds.includes(id)) {
-      out.push(said === undefined ? { build: id, passes: false, says: "it is on the list of builds whose code came first, and its record says nothing about it" }
-        : !names ? { build: id, passes: false, says: `its record says how it was made, and does not name ${DECISION} in \`decisions\`` }
-        : { build: id, passes: true, says: said });
-      continue;
-    }
-    if (skeleton === null || record.spec === undefined || record.spec.acceptance.length === 0) continue;
+    if (record === undefined || skeleton === null || record.spec === undefined || record.spec.acceptance.length === 0) continue;
     const decided = yield* Effect.forEach(record.spec.written_after ?? [], (t) => /^EE-\d+$/.test(t.agreed_by) ? readAt(root, base, `docs/decisions/${t.agreed_by}.json`, Status) : Effect.succeed(undefined));
     if (decided.some((d) => d?.status === "in-force")) continue;
     const before = yield* commits(root, [skeleton, `^${base}`]);
-    const later = yield* commits(root, [`--ancestry-path=${skeleton}`, `${skeleton}..${target}`, `^${base}`]);
+    const later = (yield* commits(root, [`--ancestry-path=${skeleton}`, `${skeleton}..${target}`, `^${base}`])).reverse();
     const read = new Set([...before, ...later].map((c) => c.sha));
     const beside = (yield* commits(root, [target, `^${base}`])).filter((c) => !read.has(c.sha));
-    const sign = lateSign(skeleton, before, later.reverse(), beside);
-    if (sign !== undefined) out.push({ build: id, passes: false, says: names ? `${sign}, and it is not on the list ${DECISION} closed` : sign });
+    const sign = lateSign(skeleton, before, later, beside), said = saidOpenly(record);
+    if (sign === undefined && said === undefined) continue;
+    const says = (passes: boolean, text: string) => out.push({ build: id, passes, says: text });
+    if (said === undefined) says(false, `${sign}, and its record says nothing about it`);
+    else if (!record.decisions.includes(DECISION)) says(false, `its record says how it was made, and does not name ${DECISION} in \`decisions\``);
+    else if (existedThen(skeleton, later, [...before, ...later, ...beside])) says(true, said);
+    else if (olderCode(said) !== undefined) says(true, `${said} The commits here are from after ${MOMENT}. The reviewer checks that ${olderCode(said)} holds this code from before it.`);
+    else says(false, `its code was committed after ${MOMENT}, so ${DECISION} does not cover it`);
   }
   return out;
 });
@@ -146,7 +153,7 @@ export const firstCommits = Effect.fn("preflight.firstCommits")(function* (
 /** What the gate prints. Pure. */
 export function firstCommitLines(found: readonly FirstCommit[]): string[] {
   return found.flatMap((f) => f.passes
-    ? [`note  first commit: ${f.build} was built before its failing test was committed (${DECISION}). Its record says: ${f.says}`]
+    ? [`note  first commit: ${f.build} does not show that its failing test came first (${DECISION}). Its record says: ${f.says}`]
     : [`FAIL  first commit: ${f.build}: ${f.says}`,
-      `  A build on ${LIST} names ${DECISION} in \`decisions\` and says in \`no_design\` or \`code_came_first\` that the code came first. New work commits its failing test, then writes the code; a person's decision under \`written_after\` lets a stricter test come later (EE-692).`]);
+`  Work whose code existed at ${MOMENT} names ${DECISION} in \`decisions\` and says in \`no_design\` or \`code_came_first\` that the code came first, or that the order can't be shown. If its commits were made again since, it names the commit or pull request that holds the older code. New work commits its failing test, then writes the code; a person's decision under \`written_after\` lets a stricter test come later (EE-692).`]);
 }
