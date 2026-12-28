@@ -1,0 +1,27 @@
+{
+  "id": "EE-765",
+  "date": "2026-12-26",
+  "decision": "A founder answers at the terminal without having to know a command by heart or type code.\n\nWhat Torian agreed: (1) When a decision is waiting for the founder, the terminal shows its question and the command for each answer. (2) A list is filled in one named part at a time, and nobody ever has to type code.\n\nWhat the agents added, and Torian has not answered by itself: (i) The terminal also says that the decision waits and what it rests on, and keeps showing it until a person takes it. (ii) A field that is one group of parts is typed the same way as a list of them, by names such as `cover.why` or `costs.1.what`. (iii) The question shows each part, what it means and whether it is needed.\n\nNot built on main: both.",
+  "why": "Torian was asked on 2026-12-26 at 19:48Z, in a post that says \"I recommend yes to all of them\", as number 24: \"When a decision is waiting for you, may the terminal show its question and the command for each answer?\" and as number 25: \"May you fill in lists one named part at a time, and never have to type code?\" (cmsg_01TRojivaFzywKqAKrsycdv8VndjNnqaJgVniVip5yU5ar). At 19:54Z Torian answered: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/interfaces/cli",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/A4-how-people-reach-the-box-channels-and-harnesses/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A decision waits for a founder and the terminal doesn't show its question or the command for each answer, or a question can only be answered by typing code.",
+    "owner": "F-master"
+  }
+}
