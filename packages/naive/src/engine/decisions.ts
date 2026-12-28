@@ -28,6 +28,7 @@ export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
 import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
 import { sharedId } from "../records/option-ids.ts";
+import { givenBy, giversOn } from "../records/reason-givers.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -42,7 +43,7 @@ import { VENTURE_ROLES, isPersonRole, knownRoles, loadRoles } from "../roles/rol
 import { impact } from "./impact.ts";
 import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
-import { changedReasons, citesOf, givenBy, giversOn, shaOf, stamp, stampedWith } from "./reasons.ts";
+import { changedReasons, citesOf, shaOf, stamp, stampedWith } from "./reasons.ts";
 import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile } from "../core/venture-paths.ts";
 import { readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateFile } from "../records/validate.ts";
