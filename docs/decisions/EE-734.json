@@ -1,0 +1,29 @@
+{
+  "id": "EE-734",
+  "date": "2026-12-28",
+  "decision": "Daedalus claims conformance to SARIF for the findings its checkers write, and each checker proves it with tests.\n\nWhat Torian agreed: Daedalus claims conformance to the standard, and does not only borrow its format. Every checker's output meets the standard's rules for a log file and for a producer, proved by tests on each one. This adds to EE-730 and changes nothing in it.\n\nWhat the agents added, and Torian has not answered by itself: (i) The claim holds only for a checker whose tests pass. A checker with no such tests, or with one that fails, claims nothing, and Daedalus as a whole claims it only when every checker that writes findings has passed. (ii) The claim is made for the edition EE-730 names. (iii) Nothing else is claimed by it: EE-727, EE-728 and EE-733 claim no conformance to their standards.\n\nNot built: no checker of Daedalus writes SARIF and no such test exists, so today nothing is claimed. The standards catalog has no record that names the edition and the sections read. No view of the master design changes with this record. It states our rules and vouches for no reading of the standard.",
+  "why": "EE-730 makes SARIF the format of every finding and says nothing of conformance. On 2026-12-28 at 07:46Z the agent asked Torian on a decision card: \"Claim SARIF conformance for the findings Daedalus writes?\" (cmsg_01TRojivaFzywKqAKrsycdv8TtsU2eP58G4JNXDXZ54PPJ). At 07:49Z Torian chose the first option, \"Claim it, with tests\", whose consequence reads: \"Every checker's output must meet the standard's rules for a log file and a producer, proved by tests on each one.\" The choice is recorded in cmsg_01TRojivaFzywKqAKrsycdv8EznhzTkTZgDiSeR8qSHw8P. The option not taken was \"Use the format, claim nothing\".\n\nThe reason the card gave: unlike Essence and the assurance standard, conformance here needs no modelling tool, so adopting the standard whole is within reach.",
+  "status": "in-force",
+  "related": [
+    "EE-730"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-730.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A claim of SARIF conformance for a checker that has no test of it or whose test fails, or a claim for Daedalus as a whole while one checker that writes findings has not passed.",
+    "owner": "F-master"
+  }
+}
