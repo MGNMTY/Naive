@@ -1,0 +1,30 @@
+{
+  "id": "EE-731",
+  "date": "2026-12-28",
+  "decision": "What Daedalus calls a build is described with four things of Essence 1.2, each with its own states and checklists.\n\nWhat Torian agreed: (1) A build is written in Essence's shape over its whole life, not only up to ready, and it is shown to Torian on real builds before the view changes. (2) A build is described with the standard's own four things, which are Requirement Item, Software System Element, Task and Bug, and not with one thing of our own inside Work, as an answer of 06:44Z the same day had led to. Daedalus's gates become checklist items on them.\n\nHow the four divide a build, told to Torian before the answer: its specification is a Requirement Item. The part of the system it makes, with its contract and skeleton, is a Software System Element. The work of one agent claiming it and doing it is a Task. What a check finds wrong is a Bug.\n\nWhat the agents added, and Torian has not answered by itself: no state is invented where the standard has one. Until this is built and shown, the seven states of a build in the Build readiness view, and the rule of EE-339 that a build's state is worked out on every run and never stored, stay as they are.\n\nOpen: which of the four checklists each of the six gates goes to. Not built: the four things, their checklists, and a record in the standards catalog that names the edition and the sections read. A fault on main is to be corrected with it: the readiness table in the Build readiness view says spec-unverified, spec-unagreed and frozen-edited, where the build kind beside it says decided, modeled and encoded. This record states our choice and vouches for no reading of the standard.",
+  "why": "On 2026-12-28 at 06:40Z the agent told Torian that a build's states stop at ready, which means ready to start building, and recommended: \"Write the build in Essence's shape over its whole life\", and \"Show it to you running on real builds before the view changes.\" (cmsg_01TRojivaFzywKqAKrsycdv8Ct2k5T3t7KiwGYxio7Ewcu). At 06:44Z Torian answered: \"Let's go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv81KF5b4RcXuKfiebiPA1ME8). From this and from the wish in the same message to adopt the standards whole, the agent took a build to be a thing of our own inside the standard's Work.\n\nAt 07:20Z, after reading further, the agent said how the four things divide a build (cmsg_01TRojivaFzywKqAKrsycdv8FrVomsZCm9aPhc8dkaMFNN). At 07:21Z it put the choice again, with this option recommended: \"The standard's own four things: Requirement Item, Software System Element, Task and Bug.\" The other was \"One thing of our own inside Work, as decided earlier tonight.\" (cmsg_01TRojivaFzywKqAKrsycdv8C2TMRHjoWMaiGT8vjYeBcf). At 07:28Z Torian answered: \"Let's go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8GPs5nFr1VEXMEBxod8RSsC).",
+  "status": "in-force",
+  "related": [
+    "EE-727",
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/kinds/build.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A state of a build invented where the standard has one, a gate of Daedalus dropped or loosened while it moves to a checklist, or a change to the Build readiness view before Torian has seen this on real builds.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "id": "EE-709",
+  "date": "2026-12-28",
+  "decision": "These rules hold for outside lawyers (12.4.5 Manage outside counsel). A person agrees the problem and which work goes out before a lawyer is chosen. No work starts until the agreement is in force, a person has accepted the budget, and the lawyer has said whom else they act for. One who acts for the other side is refused. A person checks the work that comes back, makes choices such as settling, and approves each bill for the exact sum. A legal matter is private unless a person says otherwise. No AI model sees it. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 at 21:12Z, as number 31, with a yes recommended, whether these rules may hold: \"A person agrees the problem and which work goes out before a lawyer is chosen.\" \"No work starts until the agreement is in force, a person has accepted the budget, and the lawyer has said whom else they act for. One who acts for the other side is refused.\" \"A person checks the work that comes back, makes choices such as settling, and approves each bill for the exact sum.\" \"A legal matter is private unless a person says otherwise. No AI model sees it.\" (cmsg_01TRojivaFzywKqAKrsycdv8ShTCpHu4TCBqX5fSbtwPca). Torian answered on 2026-12-28 at 08:19Z: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow). The question did not name the following, which is the agents' part and not Torian's: no AI model sees any legal matter, also not one that a person has said is not private, because the question makes no exception; a lawyer counts as acting for the other side when what they declared as another client's interest names the other side, unless they gave up that interest, and a written consent does not change that; and a bill whose sum changed after the yes is asked about again.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-12-external-relationships-apqc-12-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A lawyer is chosen before a person agreed the matter; work is asked of a lawyer with no agreement in force, no accepted budget or no declaration, or of one who acts for the other side; a bill is paid for a sum no person approved; or an AI model is shown a legal matter.",
+    "owner": "F-master"
+  }
+}
