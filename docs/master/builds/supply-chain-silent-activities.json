@@ -1,0 +1,44 @@
+{
+  "id": "supply-chain-silent-activities",
+  "realizes": [
+    "C2.4"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-604",
+    "EE-609",
+    "EE-658",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own: 18 activities gain the one rule each was agreed to have, run by the program runner that is there, and the specification that says what each writes and from what is the code this record freezes. Part of the code came before the tests in the form this record freezes. The first failing tests were committed on 2026-12-26 at 11:09Z, the first activity's code at 16:28Z, and the specification was changed until 17:16Z and the tests again after the code. Both were moved to this day's main on 2026-12-28, where the first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.4",
+        "case": "every record an activity reads is missing, not good enough, changed or taken back, and what it wrote is approved or rejected by a person",
+        "test": "packages/naive/src/functions/supply-chain/silent-activities-test.ts"
+      },
+      {
+        "source": "C2.4",
+        "case": "no two activities can give one name to different wants",
+        "test": "packages/naive/src/functions/supply-chain/silent-activities-spec-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/supply-chain/silent-activities-test.ts"
+    ],
+    "skeleton": "22e9ab99aeaa7d80d69b845e614fa2776fdf2971",
+    "frozen": [
+      "packages/naive/src/functions/supply-chain/silent-activities-cases.ts",
+      "packages/naive/src/functions/supply-chain/silent-activities-spec-test.ts",
+      "packages/naive/src/functions/supply-chain/silent-activities-test.ts",
+      "packages/naive/src/functions/supply-chain/silent-activities.ts"
+    ],
+    "agreed_by": "EE-679"
+  }
+}
