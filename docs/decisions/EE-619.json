@@ -1,0 +1,24 @@
+{
+  "id": "EE-619",
+  "date": "2026-12-26",
+  "decision": "In every function, code writes the text of a request where that text is only fixed phrases put together with what the records say, and no model is asked. The agents added two things that follow from it: a model stays where its words add something, and where no person holds a role in the team plan, the text says so.",
+  "why": "Torian was asked on 2026-12-26 as number 17 of a list: \"May code write a request's text, with no AI, when the text is only fixed phrases put together?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8DT2X49SgLEsqX81MtK49DM). At 19:54Z Torian answered: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). Code writes the same words every time, asks no model and can be compared word for word in a test. A model asked to join fixed phrases adds nothing to them, and may change one.",
+  "status": "in-force",
+  "related": [
+    "EE-340",
+    "EE-542"
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A model task writes a request whose text is only fixed phrases put together with what the records say. A check cannot tell when a model's words add something, so a reviewer reads each one.",
+    "owner": "F-master"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/run-lifecycle.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}
