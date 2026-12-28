@@ -16,9 +16,10 @@ import { Bug } from "../../records/types/bug.record.ts";
 import { Opportunity } from "../../records/types/opportunity.record.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { SupportCase } from "../../records/types/support-case.record.ts";
-import { allows, create, modify, modifyRaised, raisedElsewhere, type Act } from "./acts.ts";
+import { allows, create, modify, isOwnRecord, modifyRaised, own, ownRaised, placeOf, raisedElsewhere, type Act, type OwnRecords } from "./acts.ts";
+import type { RecordHandle } from "../../records/record-type.ts";
 import { call, creatorsOf } from "./call.ts";
-import { activity, every, has, process, task } from "./program.ts";
+import { activity, every, handedTo, has, ofOwn, process, task, type Facts } from "./program.ts";
 import { programLayer, runProgram } from "./run.ts";
 
 const case3 = { id: "c3", opened: "2026-12-20T10:00:00Z", channel: "email", kind: "question", summary: "Asks for the team plan", status: "open" };
@@ -141,6 +142,13 @@ test("an act on what its own process raised is refused on a record another proce
   assert.equal(raisedElsewhere(modify(Request, ["about"]), { from: "1.1.1" }, "9.2.2.2.N4"), null);
 });
 
+test("a task that reads back what its process raised sees no request of another process, nor one that names nobody", () => {
+  const mine = ownRaised(Request), at = (from?: string) => ({ id: "wants-x", value: from === undefined ? {} : { from } });
+  assert.deepEqual([at("9.2.2.4"), at("9.2.21.4"), at()].map((r) => isOwnRecord(mine, r, "9.2.2.2.N4")), [true, false, false]);
+  const t = task.code.compute({ title: "Look", act: create(Request), reads: [], mayRead: [mine], compute: () => [] });
+  assert.deepEqual(handedTo("9.2.2.2.N4", t, new Map([[placeOf(Request), [at("9.2.2.4"), at("1.1.1.5")]]])).get(placeOf(Request)), [at("9.2.2.4")]);
+});
+
 test("an act that says how its records are named is refused any other, so nothing is written", async () => {
   const b = business({ "support/cases/c3.json": case3, "support/cases/k1.json": { ...case3, id: "k1" } });
   const marks = process({ id: "3.5.3", level: 3 }, { maxTries: 1, activities: { "3.5.3.1": activity({ title: "Mark", entry: has("support/cases"), exit: every("support/cases", "is marked", (r) => r.value.note ? null : "no note"), tasks: {
@@ -151,6 +159,44 @@ test("an act that says how its records are named is refused any other, so nothin
     const t = await rt.runPromise(runProgram(marks, b.dir));
     assert.deepEqual(b.writes.map((w) => w.route), ["support/cases/c3"]);
     assert.match(JSON.stringify(t), /writes only a support-case whose id begins with c, and k1 does not/);
+  } finally { await rt.dispose(); await b.rt.dispose(); }
+});
+
+test("a guard and a check held to what their own process raised see no request of another process, and say what is lacking of their own", () => {
+  const place = placeOf(Request), g = ofOwn("9.2.2", has(place), ownRaised(Request)), c = ofOwn("9.2.2", every(place, "open", (r) => (r.value["state"] === "open" ? null : "closed")), ownRaised(Request));
+  const f = (...from: readonly string[]): Facts => ({ today: "2026-12-26", met: new Set(), verdicts: new Map(), records: new Map([[place, from.map((by, i) => ({ id: `r${i}`, value: { from: by, state: by.startsWith("9.2.2.") ? "open" : "done" } }))]]) });
+  assert.deepEqual([g.holds(f("9.2.21.4")), g.holds(f("9.2.21.4", "9.2.2.4"))], [false, true]);
+  assert.match(g.lacks?.(f("9.2.21.4")) ?? "", /exists/);
+  assert.deepEqual([c.check(f("9.2.21.4")).ok, c.check(f("9.2.21.4", "9.2.2.4")).ok], [false, true]);
+});
+test("a task that reads back only its own is handed no record another process named, and a type it also reads in full stays whole", async () => {
+  const seen: Record<string, readonly string[]> = {};
+  const looks = (id: string, reads: readonly RecordHandle[], mayRead: readonly (RecordHandle | OwnRecords)[]) => ({ [id]: task.code.compute({ title: "Look", act: create(Opportunity), reads, mayRead, compute: (f) => { seen[id] = (f.records.get("support/cases") ?? []).map((r) => r.id); return []; } }) });
+  const b = business({ "support/cases/c3.json": case3, "support/cases/k1.json": { ...case3, id: "k1" } });
+  const looker = process({ id: "3.5.4", level: 3 }, { maxTries: 1, activities: { "3.5.4.1": activity({ title: "Look", entry: has("support/cases"), exit: every("support/cases", "is there", () => null), tasks: {
+    ...looks("3.5.4.1.N1", [], [own(SupportCase, ["k"])]), ...looks("3.5.4.1.N2", [SupportCase], [own(SupportCase, ["k"])]), ...looks("3.5.4.1.N3", [], [SupportCase]),
+  } }) } });
+  const rt = ManagedRuntime.make(programLayer(looker, b.dir, {}, layerMemory));
+  try {
+    await rt.runPromise(runProgram(looker, b.dir));
+    assert.deepEqual(seen, { "3.5.4.1.N1": ["k1"], "3.5.4.1.N2": ["c3", "k1"], "3.5.4.1.N3": ["c3", "k1"] });
+  } finally { await rt.dispose(); await b.rt.dispose(); }
+});
+
+test("a task a model writes with, that reads back only its own, works out what to ask and shows the model from no record another process named", async () => {
+  const seen: Record<string, readonly string[]> = {}, prompts: string[] = [];
+  const cases = (f: Facts) => (f.records.get("support/cases") ?? []).map((r) => r.id);
+  const b = business({ "support/cases/c3.json": { ...case3, summary: "Not for this process" }, "support/cases/k1.json": { ...case3, id: "k1" } });
+  const words = (id: string, mayRead: readonly (RecordHandle | OwnRecords)[], each: boolean) => ({ [id]: task.worker.generate({ title: "Word", act: create(Opportunity), reads: [], mayRead, fills: ["value"], prompt: { id, text: id },
+    ...(each ? { each: (f: Facts) => { seen[id] = cases(f); return []; } } : {}) }) });
+  const looker = process({ id: "3.5.4", level: 3 }, { maxTries: 1, activities: { "3.5.4.1": activity({ title: "Word", entry: has("support/cases"), exit: every("support/cases", "is there", () => null), tasks: {
+    ...words("3.5.4.1.N1", [own(SupportCase, ["k"])], true), ...words("3.5.4.1.N2", [SupportCase], true), ...words("3.5.4.1.N3", [own(SupportCase, ["k"])], false),
+  } }) } });
+  const rt = ManagedRuntime.make(programLayer(looker, b.dir, { model: ModelFake((a) => { prompts.push(JSON.stringify(a)); return { text: "[]", calls: [], usage: null, model: "stand-in" }; }) }, layerMemory));
+  try {
+    await rt.runPromise(runProgram(looker, b.dir));
+    assert.deepEqual(seen, { "3.5.4.1.N1": ["k1"], "3.5.4.1.N2": ["c3", "k1"] });
+    assert.ok(prompts.length > 0 && prompts.every((p) => p.includes("k1") && !p.includes("Not for this process")), "the model is shown its own process's records and no other");
   } finally { await rt.dispose(); await b.rt.dispose(); }
 });
 
