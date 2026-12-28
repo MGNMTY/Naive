@@ -146,6 +146,7 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "lock-lost-twice",
     "postgres-18",
     "read-back-test-waits",
     "done-suite-plan",
