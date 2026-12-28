@@ -692,7 +692,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });
     return pr;
   });
-  // --body <file> --head <ref> beside --catch-up or --lost-sentences judges a text and a commit GitHub does not hold yet, as
+  // --body <file> --head <ref> --base <ref> beside --catch-up or --lost-sentences judges a text and a commit GitHub does not hold yet, as
   // ship/before-push.ts asks before a push. The number is then `new` when the work has no pull request.
   const draftBody = Effect.gen(function* () {
     const file = arg("--body");
@@ -707,7 +707,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const { catchUpGate, linesOf, repoAt, verdictLines } = yield* Effect.promise(() => import("./catch-up.ts"));
       const text = yield* draftBody;
       const work = text === null ? yield* pullNumber("--catch-up", catchUp)
-        : { number: catchUp === "new" ? 0 : yield* pullNumber("--catch-up", catchUp), sha: (yield* git(root, ["rev-parse", arg("--head") ?? "HEAD"])).trim(), base: "main", author: "", opened: "", body: text };
+        : { number: catchUp === "new" ? 0 : yield* pullNumber("--catch-up", catchUp), sha: (yield* git(root, ["rev-parse", arg("--head") ?? "HEAD"])).trim(), base: (arg("--base") ?? "main").replace(/^origin\//, ""), author: "", opened: "", body: text };
       const r = yield* catchUpGate(root, yield* repoAt(root, arg("--repo")), work);
       for (const line of [...linesOf(r.list), ...verdictLines(r.verdict)]) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;

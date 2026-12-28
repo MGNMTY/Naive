@@ -42,7 +42,10 @@ const SHORT_SECONDS = 15;
 
 /** The change, as the gates need it. `builds` are the build records it adds. */
 export interface Change {
-  readonly root: string; readonly repo: string; readonly base: string; readonly head: string; readonly branch: string;
+  readonly root: string; readonly repo: string;
+  /** The branch it asks to join, as origin holds it: main, or the pull request below it in a stack. */
+  readonly base: string;
+  readonly head: string; readonly branch: string;
   /** The file that holds the pull request's text. */
   readonly body: string;
   /** Its open pull request, or null while it has none. */
@@ -70,7 +73,7 @@ export type Outcome =
 
 const node = (...args: string[]): readonly string[] => ["node", ...args];
 const range = (c: Change): string[] => ["--base", c.base, "--head", c.head];
-const draft = (c: Change): string[] => [c.pr === null ? "new" : String(c.pr), "--body", c.body, "--head", c.head, "--repo", c.repo];
+const draft = (c: Change): string[] => [c.pr === null ? "new" : String(c.pr), "--body", c.body, "--head", c.head, "--base", c.base, "--repo", c.repo];
 const docsJob = (name: string, ...args: string[]): Gate => ({ name, settles: "test", live: false, command: (c) => (c.docsOnly ? node(...args) : null) });
 // Every build record the change adds goes through a claim that writes nothing. The loop's words are its arguments, never shell text.
 const CLAIMABLE = 'script=$1 branch=$2 dry=$3; shift 3; for b in "$@"; do node "$script" take "$b" --agent ci:preflight --branch "$branch" "$dry" || exit 1; done';
@@ -79,14 +82,14 @@ const CLAIMABLE = 'script=$1 branch=$2 dry=$3; shift 3; for b in "$@"; do node "
 export const GATES: readonly Gate[] = [
   { name: "the build is ready", settles: "preflight", live: false, againstMain: true, evidence: "preflight", command: (c) => node("packages/daedalus/scripts/preflight.ts", ...range(c)) },
   { name: "open pull requests that overlap", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--catch-up", ...draft(c)) },
-  { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c), "--base", c.base) },
+  { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c)) },
   { name: "lists that only shrink", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },
   { name: "the open build's claim", settles: "preflight", live: true, command: (c) => (c.openBuild ? node("packages/daedalus/scripts/preflight.ts", ...range(c), "--claims", ...(c.hold === true ? ["--hold"] : [])) : null) },
   { name: "the open build can be claimed", settles: "preflight", live: true,
     command: (c) => (c.openBuild && c.builds.length > 0 ? ["bash", "-c", CLAIMABLE, "_", "packages/daedalus/scripts/claims.ts", c.branch, "--dry-run", ...c.builds] : null) },
   { name: "decision ids", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/decisions-ids.ts", "--check", ...range(c), ...(c.pr === null ? [] : ["--pr", String(c.pr)]), "--repo", c.repo) },
   { name: "the roadmap's plan", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/roadmap-state.ts", "--check-plan", ...range(c)) },
-  { name: "documents beside the code", settles: "docs-required", live: true, command: (c) => node(SELF, "docs-required", "--body", c.body) },
+  { name: "documents beside the code", settles: "docs-required", live: true, command: (c) => node(SELF, "docs-required", "--body", c.body, "--base", c.base) },
   { name: "the quick check", settles: "test", live: false, evidence: "quick-check", command: (c) => node("packages/daedalus/scripts/quick-check.ts", "--base", c.base, "--body", c.body) },
   { name: "short steps that read what changed", settles: "test", live: false, command: (c) => (c.docsOnly ? null : node(SELF, "also-read", "--base", c.base)) },
   { name: "what is not built has an owner", settles: "test", live: false, evidence: "not-built", command: () => node("packages/daedalus/src/checks/check-not-built.ts") },
@@ -123,13 +126,13 @@ export function mayGoUp({ head, pass, pull, now }: { readonly head: string; read
 }
 
 /** The shell of the documents check, from its workflow, with what GitHub fills in filled in. Throws Refused when something is left. Pure. */
-export function docsRequiredShell(yaml: string): string {
+export function docsRequiredShell(yaml: string, base = "main"): string {
   const all = yaml.split("\n"), at = all.findIndex((l) => /^\s*(- )?run: \|\s*$/.test(l));
   const deep = (l: string): number => l.length - l.trimStart().length;
   const own = deep(all[at + 1] ?? "");
   const rest = all.slice(at + 1), end = rest.findIndex((l) => l.trim() !== "" && deep(l) < own);
   const shell = rest.slice(0, end < 0 ? undefined : end).map((l) => l.slice(own)).join("\n")
-    .replaceAll("${{ github.event_name }}", "pull_request").replaceAll("${{ github.base_ref }}", "main");
+    .replaceAll("${{ github.event_name }}", "pull_request").replaceAll("${{ github.base_ref }}", base);
   if (at < 0 || shell.includes("${{")) throw new Refused({ rule: "docs-required", message: `the documents check has a step this command cannot run: ${/\$\{\{.*?\}\}/.exec(shell)?.[0] ?? "no shell"}`, hint: `teach docsRequiredShell in ${SELF} what GitHub fills in there` });
   return shell;
 }
@@ -147,10 +150,10 @@ const ask = Effect.fn("beforePush.ask")(function* (root: string, argv: readonly 
 const git = (root: string, ...args: string[]) => ask(root, ["git", ...args]);
 const onMain = (root: string, path: string) => git(root, "show", `${MAIN}:${path}`);
 
-const Pull = Schema.Struct({ number: Schema.Number, draft: Schema.Boolean, body: Schema.String, labels: Schema.Array(Schema.String) });
+const Pull = Schema.Struct({ number: Schema.Number, base: Schema.String, draft: Schema.Boolean, body: Schema.String, labels: Schema.Array(Schema.String) });
 /** The open pull request of a branch, or null. */
 const pullOf = Effect.fn("beforePush.pullOf")(function* (root: string, repo: string, branch: string) {
-  const text = yield* ask(root, ["gh", "api", `repos/${repo}/pulls?state=open&head=${repo.split("/")[0]}:${encodeURIComponent(branch)}`, "--jq", '.[0] // empty | {number, draft, body: (.body // ""), labels: [.labels[].name]}']);
+  const text = yield* ask(root, ["gh", "api", `repos/${repo}/pulls?state=open&head=${repo.split("/")[0]}:${encodeURIComponent(branch)}`, "--jq", '.[0] // empty | {number, base: .base.ref, draft, body: (.body // ""), labels: [.labels[].name]}']);
   if (text === "") return null;
   return yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Pull))(text).pipe(Effect.mapError((e) => new CannotRun({ message: `gh api pulls did not answer a pull request: ${e.message}` })));
 });
@@ -160,15 +163,15 @@ const keptIn = Effect.fn("beforePush.keptIn")(function* (root: string) {
   return resolve(root, yield* git(root, "rev-parse", "--git-path", "daedalus/before-push"));
 });
 
-/** Why the checkout cannot go up as it is. `joined` is false when main has to be in the branch, and true once it was for this commit. */
-const treeProblems = Effect.fn("beforePush.treeProblems")(function* (root: string, joined: boolean) {
+/** Why the checkout cannot go up as it is. `joined` is false when its base has to be in the branch, and true once it was for this commit. */
+const treeProblems = Effect.fn("beforePush.treeProblems")(function* (root: string, base: string, joined: boolean) {
   const dirty = lines(yield* git(root, "status", "--porcelain"));
   if (dirty.length > 0) return ["work that is not committed would pass here and not go up:", ...dirty.map((l) => `  ${l.trim()}`)];
-  if (!joined && (yield* run(root, ["git", "merge-base", "--is-ancestor", MAIN, "HEAD"])).status !== 0) {
-    return ["GitHub tests this branch joined to today's main, and it does not hold it. Join it first: git merge origin/main"];
+  if (!joined && (yield* run(root, ["git", "merge-base", "--is-ancestor", base, "HEAD"])).status !== 0) {
+    return [`GitHub tests this branch joined to today's ${base.slice("origin/".length)}, and it does not hold it. Join it first: git merge ${base}`];
   }
-  const merge = yield* run(root, ["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", MAIN, "HEAD"]);
-  if (merge.status === 1) return ["main has moved into a conflict with this branch. Join it: git merge origin/main", ...lines(merge.stdout).slice(1).map((f) => `  ${f}`)];
+  const merge = yield* run(root, ["git", "merge-tree", "--write-tree", "--name-only", "--no-messages", base, "HEAD"]);
+  if (merge.status === 1) return [`${base.slice("origin/".length)} has moved into a conflict with this branch. Join it: git merge ${base}`, ...lines(merge.stdout).slice(1).map((f) => `  ${f}`)];
   if (merge.status !== 0) return yield* new CannotRun({ message: `git merge-tree: ${merge.stderr.trim()}` });
   return [];
 });
@@ -182,7 +185,7 @@ const verdictRule = Effect.fn("beforePush.verdictRule")(function* (root: string)
 });
 
 /** What a reader found wrong, in the words the workflow would post. Empty when the change passes. */
-const readerProblems = Effect.fn("beforePush.readerProblems")(function* (root: string, answer: string) {
+const readerProblems = Effect.fn("beforePush.readerProblems")(function* (root: string, base: string, answer: string) {
   const { rule } = yield* verdictRule(root);
   const judged = yield* run(root, ["jq", "-r", rule], { input: answer });
   const word = judged.status === 0 ? judged.stdout.trim() : "";
@@ -191,8 +194,11 @@ const readerProblems = Effect.fn("beforePush.readerProblems")(function* (root: s
     const why = yield* ask(root, ["jq", "-r", '(.defects[] | "Defect, \\(.where): \\(.problem)"), (.unsettled[] | select(.settled_by as $by | ["test", "docs-required", "preflight"] | index($by) | not) | "Nothing settles: \\(.claim) Needs: \\(.needs)")'], answer);
     return why === "" ? ["the reader checked nothing"] : lines(why);
   }
-  const left = lines(yield* ask(root, ["bash", "-s", MAIN, "HEAD", word], yield* onMain(root, `${SHIP}/quotes-left.sh`)));
-  return left[0] === "FAIL" ? left.slice(1) : [];
+  // main's script reads the answer from OUT, as the workflow gives it.
+  const left = yield* run(root, ["bash", "-s", base, "HEAD", word], { input: yield* onMain(root, `${SHIP}/quotes-left.sh`), env: { OUT: answer } });
+  if (left.status !== 0 || left.stderr.trim() !== "") return yield* new CannotRun({ message: `${SHIP}/quotes-left.sh: ${left.stderr.trim() || left.stdout.trim()}` });
+  if (lines(left.stdout)[0] !== "FAIL") return [];
+  return ["words are quoted outside a decision record this change adds or edits, where nothing compares them:", ...lines(yield* ask(root, ["jq", "-r", '.quoted[] | "  \\(.record) quotes \\(.message)"'], answer))];
 });
 
 /** Writes what the verifier on GitHub would be given, and the file that tells a reader what to do. */
@@ -223,24 +229,24 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   const text = yield* fs.readText(resolve(body)).pipe(Effect.mapError((e) => new CannotRun({ message: `${body}: ${e.message}` })));
   const branch = yield* git(root, "branch", "--show-current");
   if (branch === "" || branch === "main") return yield* new Refused({ rule: "branch", message: branch === "" ? "no branch is checked out" : "nothing is pushed to main", hint: "check out the pull request's branch" });
-  yield* git(root, "fetch", "-q", "origin", "+refs/heads/main:refs/remotes/origin/main");
+  const repo = yield* repoAt(root, undefined), pull = yield* pullOf(root, repo, branch), base = `origin/${pull?.base ?? "main"}`;
+  yield* git(root, "fetch", "-q", "origin", ...new Set([MAIN, base].map((b) => b.replace("origin/", "")).map((b) => `+refs/heads/${b}:refs/remotes/origin/${b}`)));
   const head = yield* git(root, "rev-parse", "HEAD"), kept = yield* keptIn(root);
   // Which gates passed for this commit. The quick check is given the text for the lost sentences, and a live gate asks for
   // those too, so a new text alone does not start the slow ones again. A failure is not kept: it may have been the machine.
   const checksAt = join(kept, `${head}.json`);
   const passedBefore = yield* readJson(checksAt).pipe(Effect.flatMap(Schema.decodeUnknownEffect(Schema.Array(Schema.String))), Effect.orElseSucceed((): readonly string[] => []));
-  const tree = yield* treeProblems(root, passedBefore.length > 0);
+  const tree = yield* treeProblems(root, base, passedBefore.length > 0);
   if (tree.length > 0) return { state: "refused", by: "tree", why: tree } satisfies Outcome;
 
-  const repo = yield* repoAt(root, undefined), pull = yield* pullOf(root, repo, branch);
-  const names = (filter: string) => git(root, "diff", "--name-only", "--no-renames", `--diff-filter=${filter}`, `${MAIN}...HEAD`).pipe(Effect.map(lines));
+  const names = (filter: string) => git(root, "diff", "--name-only", "--no-renames", `--diff-filter=${filter}`, `${base}...HEAD`).pipe(Effect.map(lines));
   const changed = yield* names("ACDMRT"), labels = pull?.labels ?? [];
   const change: Change = {
-    root, repo, base: MAIN, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"), hold: labels.includes("hold"),
+    root, repo, base, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"), hold: labels.includes("hold"),
     docsOnly: gateFor(changed, labels, "").docsOnly, builds: (yield* names("A")).flatMap((p) => buildIdOf(p) ?? []),
   };
   // One folder for each commit, so a reader never gets what a gate said of another.
-  const evidence = join(kept, "evidence", head), main = yield* git(root, "rev-parse", MAIN);
+  const evidence = join(kept, "evidence", head), main = yield* git(root, "rev-parse", base);
   const results = yield* Effect.forEach(gates.filter((g) => !passedBefore.includes(keptAs(g, main) ?? "")), Effect.fnUntraced(function* (g: Gate) {
     const argv = g.command(change);
     if (argv === null) return { gate: g, ok: true, said: "" };
@@ -253,14 +259,14 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   if (red.length > 0) return { state: "refused", by: "gates", why: red.map((r) => `${r.gate.name} (${r.gate.settles} on GitHub)\n${failedLines(r.said, 100).map((l) => `  ${l}`).join("\n")}`) } satisfies Outcome;
 
   // The reader's answer holds while what they read stays the same: the change, its own commit messages, the text and main's instructions.
-  const patch = yield* ask(root, ["bash", "-c", 'git diff "$1...HEAD" | git patch-id --stable', "_", MAIN]);
-  const read = sha([patch.split(" ")[0], yield* git(root, "log", "--no-merges", "--format=%B", `${MAIN}..HEAD`), textHash(text), yield* onMain(root, `${SHIP}/verifier.md`)].join("\0")).slice(0, 16);
+  const patch = yield* ask(root, ["bash", "-c", 'git diff "$1...HEAD" | git patch-id --stable', "_", base]);
+  const read = sha([patch.split(" ")[0], yield* git(root, "log", "--no-merges", "--format=%B", `${base}..HEAD`), textHash(text), yield* onMain(root, `${SHIP}/verifier.md`)].join("\0")).slice(0, 16);
   const prompt = join(kept, `reader-${read}.md`), answer = join(kept, `answer-${read}.json`);
   if (!(yield* fs.exists(answer))) {
     yield* askReader(change, kept, text, prompt, answer);
     return { state: "needs a reader", prompt, answer } satisfies Outcome;
   }
-  const wrong = yield* readerProblems(root, yield* fs.readText(answer));
+  const wrong = yield* readerProblems(root, base, yield* fs.readText(answer));
   if (wrong.length > 0) return { state: "refused", by: "reader", why: wrong } satisfies Outcome;
 
   yield* writeJson(join(kept, `pass-${head}.json`), { head, text: textHash(text), at: new Date(yield* Clock.currentTimeMillis).toISOString() } satisfies Pass);
@@ -337,7 +343,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const body = flag("--body");
     if (body === undefined) return yield* new Refused({ rule: "usage", message: "name the file that holds the pull request's text", hint: `node ${SELF} --body <file>` });
     if (verb === "docs-required") {
-      const shell = docsRequiredShell(yield* onMain(root, ".github/workflows/docs-required.yml"));
+      const shell = docsRequiredShell(yield* onMain(root, ".github/workflows/docs-required.yml"), (flag("--base") ?? MAIN).replace("origin/", ""));
       const r = yield* run(root, ["bash", "-e", "-c", shell], { env: { BODY: yield* (yield* Files).readText(body) } });
       console.log(`${r.stdout}${r.stderr}`.trim());
       if (r.status !== 0) process.exitCode = 1;

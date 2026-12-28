@@ -62,7 +62,14 @@ function desk(t: TestContext) {
     const r = spawnSync(process.execPath, [join(root, "packages/daedalus/scripts/preflight.ts"), gate, "new", "--body", body, "--head", "HEAD", "--base", "origin/main", "--repo", "o/r", "--root", repo], { encoding: "utf8", env: { ...process.env, PATH: `${dir}:${process.env.PATH}` } });
     return { status: r.status, said: `${r.stdout}${r.stderr}` };
   };
-  return { dir, repo, body, git, commit, preflight };
+  // Points origin at the name GitHub has, and the program that answers for GitHub at this folder.
+  const asGitHub = (answer = "") => {
+    const url = "https://github.com/o/r", path = process.env.PATH;
+    git("config", `url.${join(dir, "origin.git")}.insteadOf`, url); git("config", "remote.origin.url", url);
+    if (answer !== "") writeFileSync(join(dir, "gh"), `#!/bin/sh\necho '${answer}'\n`);
+    process.env.PATH = `${dir}:${path}`; t.after(() => { process.env.PATH = path; });
+  };
+  return { dir, repo, body, git, commit, preflight, asGitHub };
 }
 test("the overlaps are asked for on the command line before there is a pull request, and an answer in the text settles them", (t) => {
   const { preflight } = desk(t), open = preflight("--catch-up", "The work.\n");
@@ -77,15 +84,39 @@ test("a sentence taken out of a view is asked for on the command line before the
   assert.equal(settled.status, 0, settled.said);
 });
 test("what a gate said of one commit stays beside what it said of another", async (t) => {
-  const d = desk(t), url = "https://github.com/o/r", path = process.env.PATH;
-  d.git("config", `url.${join(d.dir, "origin.git")}.insteadOf`, url); d.git("config", "remote.origin.url", url);
+  const d = desk(t); d.asGitHub();
   writeFileSync(d.body, "The work.\n");
   const gate: Gate = { name: "suite", settles: "test", live: false, evidence: "quick-check", command: (c) => ["sh", "-c", `echo said of ${c.head}; exit 1`] };
-  process.env.PATH = `${d.dir}:${path}`; t.after(() => { process.env.PATH = path; });
   const first = d.git("rev-parse", "HEAD"); await runPromise(beforePush(d.repo, { body: d.body }, [gate]));
   const second = d.commit("a.txt", "more\n"); await runPromise(beforePush(d.repo, { body: d.body }, [gate]));
   for (const head of [first, second]) {
     const file = join(d.repo, d.git("rev-parse", "--git-path", "daedalus/before-push"), "evidence", head, "quick-check.txt");
     assert.ok(existsSync(file)); assert.match(readFileSync(file, "utf8"), new RegExp(`said of ${head}`));
   }
+});
+test("a pull request in a stack is judged against the one below it", async (t) => {
+  const d = desk(t); d.asGitHub(JSON.stringify({ number: 8, base: "other", draft: true, body: "", labels: [] }));
+  writeFileSync(d.body, "The work.\n");
+  const seen: string[] = [], gate: Gate = { name: "suite", settles: "test", live: true, command: (c) => { seen.push(c.base); return ["false"]; } };
+  const apart = await runPromise(beforePush(d.repo, { body: d.body }, [gate]));
+  assert.equal(apart.state === "refused" && apart.by, "tree"); assert.match(JSON.stringify(apart), /git merge origin\/other/);
+  d.git("checkout", "-q", "-b", "above", "origin/other"); d.commit("b.txt", "above\n");
+  const joined = await runPromise(beforePush(d.repo, { body: d.body }, [gate]));
+  assert.equal(joined.state === "refused" && joined.by, "gates"); assert.deepEqual(seen, ["origin/other"]);
+});
+test("words quoted where nothing compares them stop the push, and a decision record's own quote does not", async (t) => {
+  const d = desk(t), SHIP = "packages/daedalus/scripts/ship"; d.git("checkout", "-q", "main");
+  for (const path of [`${SHIP}/verifier.md`, `${SHIP}/builds-history.sh`, `${SHIP}/quotes-left.sh`, ".github/workflows/verifier-agent.yml"]) d.commit(path, readFileSync(join(root, path), "utf8"));
+  d.git("push", "-q", "origin", "main"); d.git("checkout", "-q", "-B", "work");
+  d.commit("docs/decisions/EE-900.json", JSON.stringify({ id: "EE-900", why: 'Torian: "Yes." (cmsg_1)' })); d.asGitHub();
+  const says = async (text: string, record: string) => {
+    writeFileSync(d.body, text);
+    const asks = await runPromise(beforePush(d.repo, { body: d.body }, []));
+    assert.ok(asks.state === "needs a reader");
+    writeFileSync(asks.answer, JSON.stringify({ checked: [{ claim: "c", evidence: "e" }], defects: [], unsettled: [], quoted: [{ record, message: "cmsg_1" }] }));
+    return runPromise(beforePush(d.repo, { body: d.body }, []));
+  };
+  const wrong = await says("One.\n", "README.md");
+  assert.equal(wrong.state === "refused" && wrong.by, "reader"); assert.match(JSON.stringify(wrong), /README\.md quotes cmsg_1/);
+  assert.equal((await says("Two.\n", "EE-900")).state, "up");
 });
