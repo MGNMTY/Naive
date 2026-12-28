@@ -37,7 +37,7 @@ This view does not define the six element levels ([B1](../B1-levels-0-to-6/READM
 | Function | Compute ownership by T8 (lowest common ancestor of writers, never below level 2); keep each master, reference and transactional record on its own under its owner, and derived records to on-read computation; admit per-section saves with base checks; migrate sections, drafts, and requests atomically on owner moves; derive route state from edges; separate of-record acts from mirrored observations. |
 | Authority | Only steps of the owner may write a record type (T5). Agent writes to person-only sections are held as drafts until accepted or rejected; a person's save supersedes a held draft. Manual acts never overwrite mirrored records; only observations admitted at the door update them. |
 | Behavior | Sections move independently between current and held; stale saves are refused with both versions shown; removals are retires, never deletes; routes have no events and derive locked, held, or open on every read. |
-| Structure | Functions are the only top-level folders; a process group has no master record of its own, and each fact is a record of its own type under its owner ([EE-641](../../decisions/EE-641.json)). Pre-box business folders share this layout ([B18](../B18-the-business-folder/README.md)). |
+| Structure | Functions are the only top-level folders; no process group ([EE-641](../../decisions/EE-641.json)), no function and not the business as a whole ([EE-675](../../decisions/EE-675.json)) has a master record of its own, and each fact is a record of its own type under its owner. Pre-box business folders share this layout ([B18](../B18-the-business-folder/README.md)). |
 | Derivation | Ownership is derived by T8; derived record types are computed on read ([B4](../B4-output-types-and-derivation/README.md)); route state is derived from requires and contains edges; reconciliation items are derived when of-record books disagree with mirrored observations. |
 | Effects | Saves, draft acceptances or rejections, owner migrations, retirements, and mirrored observations append entries to the timeline through the door ([B12](../B12-authority-and-threat-model/README.md)). Records stay inside the box; only rendered snapshots leave ([B9](../B9-documents-and-snapshots/README.md)). |
 | Observation | Sections expose version, hash, hold state, lock state, and history; routes expose state, locks, and held records; mirrored records expose source, fetch time, and origin grade; migrations link old and new placements on the timeline. |
@@ -51,13 +51,13 @@ Each record type has one owner, and any step of the owner may write it (T5, deci
 - The only folder is the function. Inside it, each process group (level 2) is a view, the cover of its set of documents ([B9](../B9-documents-and-snapshots/README.md), [EE-566](../../decisions/EE-566.json)). It has no master record of its own: the facts its documents show are records of their own types, each kept under the process group that owns it ([EE-641](../../decisions/EE-641.json)).
 - Folders and files are named, never numbered. The head-noun title of a process group is the title of its set's cover. APQC ids stay inside the modules. The names of the record files are not decided, so a function view's table that still names one file for a process group gives the owner and not the file.
 - Names are unique within a function (decided 12-14 15:15Z). The check that enforces it is not built (owner F-master).
-- The fact, such as the mission, the values or the vision, is the unit that has state. Where one file holds several facts, each is a section of it. Each has its own lifecycle, owner check, gate hold, hash, lock and history line.
+- The fact, such as the mission, the values or the vision, is the unit that has state, and each is a record of its own. Taking apart today's files that hold several facts is not built (owner F-master); until then each fact in one is a section of it. Each has its own lifecycle, owner check, gate hold, hash, lock and history line.
 - Where a record type lives follows its `data` category, already declared on every record type (EE-184, the master data management terms; "golden record" is MDM's name for a master record reconciled from two or more sources):
   - master (a lasting fact, one current version, edited): a record of its own.
   - reference (a list or setting others are read against): a record of its own too.
   - transactional (one event or piece of work, accumulates: invoices, journal entries, payments, meetings, disclosures): one file per instance, in a folder named after the record type, under the process group's name.
   - derived (computed, never a source of truth): not stored at all. A module computes it on read ([B4](../B4-output-types-and-derivation/README.md)). Its owner is the lowest common ancestor of its sources' owners ([B3](../B3-theorems-t1-to-t8/README.md)).
-- A record owned by a function (written across its process groups, T8) sits under the function, and one owned by the venture under the venture. Whether those two keep a master record of their own is not decided (EE-641).
+- A record owned by a function (written across its process groups, T8) sits under the function, and one owned by the venture under the venture. Neither keeps a master record of its own ([EE-675](../../decisions/EE-675.json)): owning a record is not holding it in one file.
 
 Repeating entries inside one record are keyed maps (`objectives.<id>`), so each entry keeps its own state and history. They do not become arrays, because an array merges by position and two writers would collide.
 
@@ -118,12 +118,31 @@ Rules R1 and R3 of the gap triage of 2026-12-15, applied to this view.
 1. A section held for a person's acceptance is a person wait ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step), model [PersonWait](../B15-programs/models/person-wait/PersonWait.tla)). The person may save that same section while the agent's draft is held: the save supersedes the held draft, which is rejected with the reason and shown to the agent.
 2. Removing a section or a keyed entry (a competitor dropped, an objective retired) is a retire ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), model [Retire](../B15-programs/models/retire/Retire.tla)), never a delete. Its history stays on the timeline, a reference to it resolves to the retired entry with a mark, and the door refuses new references to it.
 
+### 4.8 A master record keeps the period each version held
+
+A master record is the one class of record that is edited, so an edit must not destroy what it said
+before. A founder revisiting the problem statement at a phase gate reads what it said when the interviews
+that shaped it were run, and a report whose figures rest on the version that held in March still finds
+that version in June.
+
+So a write does not overwrite. The period the current version held closes on the day of the write and the
+new one opens from that day; two writes on one day leave one version, the day's last. The record type's
+own class decides which tables work this way: `master` is dated, an event, a list and a computed record
+are not. [The dated master record](models/dated-master-record/README.md) model-checks what that has to
+mean, and its three sabotage configs are the three ways to get it wrong. In Postgres 18 the invariant is
+the database's own: `primary key (business, id, during without overlaps)`
+([the shape](../../../packages/naive/src/store/postgres/shape/README.md)).
+
+Backdating a fact to the day it really started is not built (owner F-master): it needs a date on the
+write, and `version` has no field for one, so a record holds from the day it was written. Reading a record
+as it stood on an earlier date is not built either, though every period is there for it.
+
 ## 5. White box
 
 | Aspect | Internal design and binding (platform-independent) |
 |---|---|
 | Purpose | Partition ownership, storage placement, section concurrency, migration, route derivation, and source-role enforcement into five internal mechanisms behind the door, verified by [MasterRecord](models/master-record/MasterRecord.tla), [OwnerMigration](models/owner-migration/OwnerMigration.tla), and [PrereqLock](models/prereq-lock/PrereqLock.tla). |
-| Function | 1. Ownership calculator evaluates T8 over writer tables and diffs against main ([B3](../B3-theorems-t1-to-t8/README.md)). 2. Section door addresses writes by master-record file and section key with base checks ([MasterRecord](models/master-record/MasterRecord.tla)). 3. Migration actuator executes the release transform as one door act ([OwnerMigration](models/owner-migration/OwnerMigration.tla)). 4. Route node derives state from edges ([route](kinds/route.json)). 5. Source-role guard rejects manual acts on mirrored records ([B12](../B12-authority-and-threat-model/README.md)). |
+| Function | 1. Ownership calculator evaluates T8 over writer tables and diffs against main ([B3](../B3-theorems-t1-to-t8/README.md)). 2. Section door addresses writes by record file and section key with base checks ([MasterRecord](models/master-record/MasterRecord.tla)). 3. Migration actuator executes the release transform as one door act ([OwnerMigration](models/owner-migration/OwnerMigration.tla)). 4. Route node derives state from edges ([route](kinds/route.json)). 5. Source-role guard rejects manual acts on mirrored records ([B12](../B12-authority-and-threat-model/README.md)). |
 | Authority | The section door enforces T5 ownership, per-section gate holds, and mirrored-role refusal before mutation ([B12](../B12-authority-and-threat-model/README.md)); the build-time ownership check blocks unmigrated owner moves ([OwnerMigration](models/owner-migration/OwnerMigration.tla)). |
 | Behavior | Each section is a two-state machine (current and held) with optimistic base equality ([MasterRecord](models/master-record/MasterRecord.tla)); migrations move sections, drafts, and requests atomically ([OwnerMigration](models/owner-migration/OwnerMigration.tla)); routes derive state purely on read ([PrereqLock](models/prereq-lock/PrereqLock.tla)). |
 | Structure | Each master record is a JSON document of its own type, with id-keyed maps for repeating entries; transactional records are one file per instance; the derived route contract is encoded in [route](kinds/route.json) and realized in [D2](../D2-element-and-record-type-modules-in-effect/README.md). |
@@ -153,6 +172,7 @@ The four runtime views moved word for word to [runtime-scenarios.md](runtime-sce
 - [7.2 The competitor list moves up to Strategy](runtime-scenarios.md#72-the-competitor-list-moves-up-to-strategy) (bug paths: `om-nomigration.cfg`, `om-partial.cfg`)
 - [7.3 The telos route opens for intake](runtime-scenarios.md#73-the-telos-route-opens-for-intake) (bug path: `PrereqLockOnlyProcess.cfg`)
 - [7.4 The bank balance disagrees with the books](runtime-scenarios.md#74-the-bank-balance-disagrees-with-the-books)
+- [7.5 The founder renames a competitor the day after recording it](runtime-scenarios.md#75-the-founder-renames-a-competitor-the-day-after-recording-it) (bug paths: `DatedMasterRecordOverwrite.cfg`, `DatedMasterRecordTwoOpen.cfg`, `DatedMasterRecordGap.cfg`)
 - [A founder with a folder tries to record a payment](storage-needs.md#7-runtime-view-a-founder-with-a-folder-tries-to-record-a-payment), designed and not built here (bug paths: `sn-nowrite.cfg`, `sn-nopin.cfg`, `sn-mutable.cfg`)
 - [An idea becomes a policy in force](record-draft.md#runtime-view-an-idea-becomes-a-policy-in-force) (bug paths: `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg`, `rd-replay.cfg`, `rd-anyread.cfg`, `rd-agent.cfg`)
 
@@ -178,30 +198,17 @@ stateDiagram-v2
   note right of held: other sections stay writable
 ```
 
-### 8.2 OwnerMigration model check
+Three model checks moved word for word to [runtime-scenarios.md](runtime-scenarios.md#model-checks-moved-out-of-the-readme), beside the scenarios that walk them:
 
-In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is with its current owner), `DraftWithOwner` and `RequestToOwner`.
+- [8.2 DatedMasterRecord](runtime-scenarios.md#82-datedmasterrecord-model-check): the design is `DatedMasterRecord.cfg`
+- [8.3 OwnerMigration](runtime-scenarios.md#83-ownermigration-model-check): the design is `om-design.cfg`
+- [8.4 PrereqLock](runtime-scenarios.md#84-prereqlock-model-check-a-route-locked-behind-itself): the design is `PrereqLock.cfg`
 
-| Config | Result |
-|---|---|
-| [om-design](models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
-| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left with the old owner |
-| [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
-
-### 8.3 PrereqLock model check: a route locked behind itself
-
-[PrereqLock](models/prereq-lock/PrereqLock.tla) has the telos route with two writers, intake and process 1.1.4. Process 1.1.4 requires intake to be closed, and intake closes only once the telos exists. Rule: `NoDeadlock` (some step can always run, until the telos is written and intake is closed). Checked on TLC 1.8.0 on 2026-12-16.
-
-| Config | Result |
-|---|---|
-| [PrereqLock.cfg](models/prereq-lock/PrereqLock.cfg) (intake declares its telos write) | holds, 3 distinct states |
-| [PrereqLockOnlyProcess.cfg](models/prereq-lock/PrereqLockOnlyProcess.cfg) (only process 1.1.4 declares the telos write) | `NoDeadlock` breaks in the first state: the route is locked behind itself |
-
-### 8.4 StorageNeed model check
+### 8.5 StorageNeed model check
 
 [StorageNeed](models/storage-need/StorageNeed.tla) checks [what a record type needs from storage](storage-needs.md) ([EE-486](../../decisions/EE-486.json)): `sn-design.cfg` holds in 15 states, and `sn-nowrite.cfg`, `sn-nopin.cfg` and `sn-mutable.cfg` each break `HeldMeansFits` in 3 steps.
 
-### 8.5 RecordDraft model check
+### 8.6 RecordDraft model check
 
 [RecordDraft](models/record-draft/RecordDraft.tla) checks [a record in draft](record-draft.md) ([EE-496](../../decisions/EE-496.json)): `rd-design.cfg` holds in 42 states. With one rule left out each, `rd-noguard.cfg`, `rd-early.cfg`, `rd-silent.cfg` and `rd-replay.cfg` break `LiveIsComplete`, `rd-anyread.cfg` breaks `ReadIsLive` and `rd-agent.cfg` breaks `LiveIsAccepted`.
 
@@ -236,6 +243,7 @@ In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group 
 
 - **T5 and T8 ownership (2026-12-14):** one owner per record type, computed as the lowest common ancestor of declared writers, never below level 2; any step of the owner may write it.
 - **No master record per process group (2026-12-27, [EE-641](../../decisions/EE-641.json)):** each fact is a record of its own type under its owner. This replaces the one JSON master record per process group of 2026-12-14. Repeating entries inside one record stay keyed maps.
+- **Nor per function, nor for the business (2026-12-27, [EE-675](../../decisions/EE-675.json)):** a function still owns the records written across its process groups, and the business those written across functions. Only the one file for the whole goes, and no owner changes.
 - **Hosted-only single copy (2026-12-15):** the box lives only on the hosted Naive platform, replacing laptop sync with per-section base checks.
 - **Unique names within a function (2026-12-14 15:15Z) and business folder alignment (2026-12-16 17:26Z):** unique head-noun titles within a function; pre-box business folders ([B18](../B18-the-business-folder/README.md)) share the same layout without syncing.
 - **Routes as derived nodes (EE-305) and of-record versus mirrored roles (EE-390, 2026-12-17 09:17Z):** routes derive locked, held, or open on read; every record type is of record or mirrored.

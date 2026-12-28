@@ -8,7 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. Four points the draft left as choi
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master data is a record of its own under its owner; transactional data is one file per instance in its owner's folder (B7). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Data | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|---|
@@ -28,7 +28,7 @@ The file named for a process group in the table is gone ([EE-641](../../decision
 
 The six rows marked not built are the records agreed on 2026-12-26 (EE-615). The process tables and the contract table of section 13 follow the code, so they do not show them yet. Those tables also still say `help-article`, which means a knowledge-article marked for customers or the public (EE-611).
 
-Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so the owner at level 1 holds a folder, not a master record. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
+Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so each is one file per instance in a folder named after the type. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
 
 ## 5. The level 1 boundary
 

@@ -6,7 +6,7 @@ import type { CompetitorSignals as Record } from "./records.d.ts";
 export const CompetitorSignals = recordType<Record>()({
   id: "competitor-signals",
   function: "strategy",
-  data: "derived",
+  data: "transactional",
   route: null,
   paths: ["instance/**/competitors/*/signals.json"],
   schema: "competitor-signals.schema.json",
