@@ -70,7 +70,9 @@ test("every record type with a field that must be there and may be empty keeps i
   // Everything else the table wants gets a value of its column's kind: the tables are asked here, and not the schemas.
   const filler = { text: "x", numeric: 1, boolean: true, timestamptz: "2026-12-01T09:00:00Z", date: "2026-12-01", "text[]": ["x"], jsonb: {} } as const;
   for (const [n, { t, c }] of found.entries()) {
-    const full = Object.fromEntries(t.columns.filter((x) => x.required).map((x) => [x.field, filler[x.type]]));
+    // A list of people names a founder, or it is refused for that.
+    const own: Value = t.type === "people" ? { people: [{ role: "founder" }] } : {};
+    const full: Value = { ...Object.fromEntries(t.columns.filter((x) => x.required).map((x) => [x.field, filler[x.type]])), ...own };
     assert.equal(await round(t.type, { ...full, id: `test-empty-${n}`, [c.field]: null }), "kept", `${t.type}.${c.field}`);
     const { [c.field]: _out, ...without } = full;
     assert.match(await round(t.type, { ...without, id: `test-without-${n}` }), new RegExp(c.field), `${t.type} without ${c.field}`);
