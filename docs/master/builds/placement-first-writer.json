@@ -9,7 +9,7 @@
     "EE-339",
     "EE-371"
   ],
-  "no_design": "It adds no part of its own: one rule on a list two existing checks already hold. Torian agreed the rule on 2026-12-26: a new record type is added only when an activity they agreed to is declared to write it. How the check holds it was not part of that question: a type already on the waiting list (no_writer, then unproved) can only move forward or leave, and no new type takes the place of one that leaves. The check reads a settled output as an agreed one; it cannot see the agreement itself.",
+  "no_design": "It adds no part of its own: one rule on a list two existing checks already hold. Torian agreed the rule on 2026-12-26: a new record type is added only when an activity they agreed to is declared to write it. How the check holds it was not part of that question: a type already on the waiting list (no_writer, then unproved) can only move forward or leave, and no new type takes the place of one that leaves. The check reads a settled output as an agreed one; it cannot see the agreement itself. The skeleton commit was made after the code existed, and git does not show whether the tests were first written before the code or after it. This record did not say so when the build merged; the sentence was added on 2026-12-28 under the rule of EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],
