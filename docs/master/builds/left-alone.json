@@ -56,7 +56,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-programs-left-alone-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "0024e4fb57bdf436a133f4c254d5a093bf5a27d8",
     "frozen": [
       "packages/naive/src/checks/check-programs-left-alone-test.ts"
     ],
