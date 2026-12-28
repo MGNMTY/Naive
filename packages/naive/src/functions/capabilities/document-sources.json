@@ -1,0 +1,2908 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "capabilities",
+ "entries": [
+  {
+   "activity": "13.1.1.1",
+   "url": "https://www.bnm.md/files/General%20framework%20on%20the%20business%20process%20management%20system%20(Excerpt_framework)_fin.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Terms and Definitions",
+    "The purpose of the Framework",
+    "The basic objective of the Framework",
+    "The scope of the business process management system",
+    "The classification of the business processes",
+    "Elements of the NBM business process management system",
+    "Roles and responsibilities within the NBM business process management system",
+    "Phases of the process management cycle",
+    "Process Performance Measurement"
+   ]
+  },
+  {
+   "activity": "13.1.1.2",
+   "url": "https://www.uni-wuerzburg.de/en/verwaltung/qualitaetsmanagement/organisationsentwicklung-an-der-jmu/process-management-in-the-central-administration/tools-templates-german-only-at-the-moment/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Handout \"Process management in central administration\"",
+    "Process profile",
+    "Process table",
+    "Illustration as flow chart (optional)",
+    "Handout \"Systematic process analysis\"",
+    "Handout \"Defining process objectives\"",
+    "Input-Activity-Output matrix (I-A-O matrix) template",
+    "Template form journey chart"
+   ]
+  },
+  {
+   "activity": "13.1.1.3",
+   "url": "https://services-archive.web.cern.ch/node/23.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Duties & Responsibilities",
+    "Tasks",
+    "Skills, Experience & Knowledge",
+    "Assignment"
+   ]
+  },
+  {
+   "activity": "13.1.1.4",
+   "url": "https://www.nao.org.uk/wp-content/uploads/2013/03/Process_Management.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Why process management is important to government",
+    "The basis for our maturity assessment",
+    "Summary findings",
+    "Next steps",
+    "Key to findings",
+    "The five areas of our assessment",
+    "Examples of best in class",
+    "The three key performance gaps across government"
+   ]
+  },
+  {
+   "activity": "13.1.2.1",
+   "url": "https://www.beykoz.edu.tr/uploads/2026/01/8o9b83oevng9r-surec-yonetim-sistemi-en-.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "5 Upper Processes",
+    "34 Core Processes",
+    "107 Sub-Processes",
+    "Beykoz University Upper Processes",
+    "Process Management in BKYS",
+    "1. Leadership & Governance Upper Processes",
+    "2. Education & Teaching Upper Processes",
+    "3. Research, Development & Innovation Upper Processes",
+    "4. Social Contribution Upper Processes",
+    "5. Administrative & Support Services Upper Processes"
+   ]
+  },
+  {
+   "activity": "13.1.2.2",
+   "url": "https://performanceandimprovement.nhs.wales/our-work/ow/qsi/improvement/improvement-cymru-academy/resource-library/academy-toolkit-guides/swimlane-diagrams-toolkit-guide/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Background",
+    "Rationale",
+    "When to use",
+    "How to use",
+    "Step 1",
+    "Step 2",
+    "Step 3",
+    "Step 4",
+    "What Next?",
+    "Helpful Tips"
+   ]
+  },
+  {
+   "activity": "13.1.3.1",
+   "url": "https://docs.google.com/spreadsheets/d/1qNJeImxCYG8d-UvBs1H04tUf_u7Tz9BQpYwA8HiwSuU/export?format=xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Process Name",
+    "Process Owner (w/title)",
+    "Suppliers",
+    "Inputs",
+    "Process",
+    "Outputs",
+    "Customers",
+    "Requirements/Data",
+    "Instructions"
+   ]
+  },
+  {
+   "activity": "13.1.3.2",
+   "url": "https://www.forgov.qld.gov.au/__data/assets/word_doc/0019/321319/bpmn-process-description-template-v101.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business area functions",
+    "Consultation list",
+    "Current state",
+    "Business process model",
+    "Business process description",
+    "Business process detail",
+    "Task descriptions",
+    "Process problems",
+    "Risk exposure",
+    "Assumptions",
+    "Queries",
+    "Exceptions"
+   ],
+   "by_hand": "refuses programs"
+  },
+  {
+   "activity": "13.1.3.3",
+   "url": "https://dec.alaska.gov/media/r5slmxa0/haccp-plan-template-landscape.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Critical Control Point",
+    "Significant Hazards",
+    "Critical Limits for each Preventive Measure",
+    "Monitoring",
+    "Frequency",
+    "Corrective Actions",
+    "Verification",
+    "Records",
+    "Signature of Company Official",
+    "Date"
+   ]
+  },
+  {
+   "activity": "13.1.3.4",
+   "url": "https://www.epa.gov/sites/default/files/2015-06/documents/g6-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SOP Review and Approval",
+    "Frequency of Revisions and Reviews",
+    "Checklists",
+    "Document Control",
+    "Title Page",
+    "Text",
+    "Guidelines for Technical SOP Text",
+    "Guidelines for Administrative or Fundamental Programmatic SOP Text",
+    "Quality Control and Quality Assurance Section",
+    "Reference Section"
+   ]
+  },
+  {
+   "activity": "13.1.3.5",
+   "url": "https://docs.google.com/spreadsheets/d/18atsfNe7AllfLNOSUlPhSPV7Qb7ItZQ48z2cXNPZoVw/export?format=xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Task/Action Item",
+    "Audience",
+    "Key Message",
+    "Delivery Method",
+    "Person Responsible",
+    "Person Delivering",
+    "Date of Communication"
+   ]
+  },
+  {
+   "activity": "13.1.4.1",
+   "url": "https://doit.maryland.gov/MITDP-Oversight/Documents/Training%20Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Overview",
+    "Assumptions/Constraints/Risks",
+    "Training Approach",
+    "Training Needs",
+    "Prerequisites",
+    "Methods & Tools",
+    "Roles & Responsibilities",
+    "Training Development Schedule",
+    "Training Administration",
+    "Training Evaluation",
+    "Monitoring & Reporting"
+   ]
+  },
+  {
+   "activity": "13.1.4.2",
+   "url": "https://www.epa.gov/sites/default/files/2015-06/documents/g6-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title Page",
+    "Table of Contents",
+    "Purpose",
+    "Applicability/Scope",
+    "Summary of Procedure",
+    "Definitions",
+    "Personnel Qualifications/Responsibilities",
+    "Procedure",
+    "Criteria, checklists, or other standards",
+    "Records Management",
+    "Quality Control and Quality Assurance Section",
+    "Reference Section"
+   ]
+  },
+  {
+   "activity": "13.1.4.3",
+   "url": "https://councildecisions.bury.gov.uk/documents/s12082/Appendix%202%20-%20Guidance%20on%20Clear%20Impact%20Performance%20Reports.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Outcome",
+    "Programme",
+    "Performance Measure",
+    "Time period",
+    "Actual value",
+    "Target value",
+    "Forecast value",
+    "Current trend",
+    "Baseline % change",
+    "Story Behind the Curve",
+    "What Works",
+    "Partners",
+    "Action Plan"
+   ]
+  },
+  {
+   "activity": "13.1.5.1",
+   "url": "https://qcoss.org.au/wp-content/uploads/2024/10/2024_Template_Continuous_Improvement_Register_HSQF.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Date",
+    "HSQF indicator",
+    "Issue or area for improvement",
+    "Action to be taken",
+    "Responsibility",
+    "Due",
+    "Authorised by",
+    "Review due",
+    "Outcome Review",
+    "Logging an issue or area for improvement",
+    "Remedial actions",
+    "Monitoring and evaluation"
+   ]
+  },
+  {
+   "activity": "13.1.5.3",
+   "url": "https://cfo.ufl.edu/wp-content/uploads/2021/06/Project-Charter-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project: General Information",
+    "Project Team",
+    "Problem statement",
+    "Business case",
+    "High-level process steps",
+    "In-scope",
+    "Out of scope",
+    "Objectives/deliverables",
+    "Performance indicators/metrics",
+    "Stakeholders",
+    "Constraints",
+    "Major known risks",
+    "Next steps"
+   ]
+  },
+  {
+   "activity": "13.1.5.4",
+   "url": "https://cme.bu.edu/sites/default/files/media/2023-10/QI%20Essentials%20Toolkit%20PDSA%20Worksheet.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Objective",
+    "Plan: Plan the test, including a plan for collecting data",
+    "Questions and predictions",
+    "Who, what, where, when",
+    "Plan for collecting data",
+    "Do: Run the test on a small scale",
+    "Study: Analyze the results and compare them to your predictions",
+    "Act: Based on what you learned from the test, make a plan for your next step",
+    "Determine what modifications you should make"
+   ]
+  },
+  {
+   "activity": "13.2.1.2",
+   "url": "https://corporate-services.ed.ac.uk/our-departments/strategic-change-service/university-initiatives-portfolio-board/terms-of-reference",
+   "opened": "2026-12-28",
+   "headings": [
+    "Governance and membership",
+    "Purpose",
+    "Remit",
+    "Strategic Direction",
+    "Strategic Delivery",
+    "People",
+    "Matters Reserved",
+    "Responsibilities and expectations of board members",
+    "Responsibilities and expectations of servicing group",
+    "Operational procedures",
+    "Appendix: University Initiatives Portfolio Programme / Project Criteria"
+   ]
+  },
+  {
+   "activity": "13.2.2.1",
+   "url": "https://uwaterloo.ca/vpaf-project-management-office/sites/default/files/uploads/documents/program_charter_template_5_0.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Program Overview",
+    "Benefit Statement",
+    "Program Benefits",
+    "Program Vision/Goal",
+    "Program Objectives",
+    "Program Scope",
+    "Program Success Criteria",
+    "Program Constraints",
+    "Program Components & Milestones",
+    "Program Dependencies",
+    "Program Governance",
+    "Program Budget",
+    "Program Roles & Responsibilities",
+    "Approval"
+   ]
+  },
+  {
+   "activity": "13.2.2.2",
+   "url": "https://pm2.europa.eu/document/download/da0bc7d0-269b-4a27-8e3a-bd2bc954cce7_en?filename=PM%C2%B2-PgM%20v1.0.0.zip",
+   "opened": "2026-12-28",
+   "headings": [
+    "Personal information",
+    "Involvement during phases",
+    "Risk appetite",
+    "Communication preference",
+    "Frequency",
+    "Power",
+    "Interest",
+    "Influence",
+    "Concerns and needs",
+    "Details"
+   ]
+  },
+  {
+   "activity": "13.2.2.3",
+   "url": "https://uwaterloo.ca/vpaf-project-management-office/sites/default/files/uploads/documents/program_management_plan_0.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Program Definition",
+    "Program Scope",
+    "Program Components",
+    "Program Dependencies",
+    "Program Constraints",
+    "Program Success Criteria",
+    "Benefits and Benefits Realization Management",
+    "Roadmap and Schedule Management",
+    "Budget and Cost Management",
+    "Change Management",
+    "Risk & Issue Management",
+    "Program Governance"
+   ]
+  },
+  {
+   "activity": "13.2.2.4",
+   "url": "https://pm2.europa.eu/document/download/da0bc7d0-269b-4a27-8e3a-bd2bc954cce7_en?filename=PM%C2%B2-PgM%20v1.0.0.zip",
+   "opened": "2026-12-28",
+   "headings": [
+    "Executive Summary",
+    "Programme Stakeholders",
+    "Milestones",
+    "Programme Plan (per Project)",
+    "Budget and Costs",
+    "Scope Changes",
+    "Major Risks and Actions Taken",
+    "Major Issues and Actions Taken",
+    "Other On-going and Planned Actions",
+    "Achievements"
+   ]
+  },
+  {
+   "activity": "13.2.3.1",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Initiating_Templates_with_Instructions/Project_Charter_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Problem or Opportunity",
+    "Strategic Alignment",
+    "Project Objectives",
+    "Preliminary Scope Statement",
+    "Roles and Responsibilities",
+    "Project Approach",
+    "Assumptions",
+    "Constraints",
+    "High-Level Preliminary Risks",
+    "Summary Milestone Schedule",
+    "Rough Order of Magnitude (ROM) Estimated Budget",
+    "Anticipated Funding Sources",
+    "Staffing Essentials",
+    "Project Governance"
+   ]
+  },
+  {
+   "activity": "13.2.3.2",
+   "url": "https://www.agilebusiness.org/wp-content/uploads/2026/05/DSDM-Agile-Project-Framework-Handbook.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "17.1 Introduction",
+    "17.2 The Project Approach Questionnaire (PAQ)",
+    "17.2.1 The Project Approach Questionnaire Statements",
+    "Suggested action",
+    "5.7 The Project Approach Questionnaire",
+    "Appendix B Project Approach Questionnaire (PAQ)"
+   ]
+  },
+  {
+   "activity": "13.2.3.3",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Project_Management_Plan_PMP_Mini_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Summary",
+    "Roles and Responsibilities",
+    "Subordinate Plans",
+    "Communications Management",
+    "Schedule Management",
+    "Issue Management",
+    "Risk Management",
+    "Maintenance and Operations (M&O) Transition Management Planning"
+   ]
+  },
+  {
+   "activity": "13.2.3.4",
+   "url": "https://pm2.europa.eu/document/download/f6ba050c-f9f4-4f74-99a3-eb6acc9b8ea9_en?filename=PM2-Project-Artefacts.v3.1.zip",
+   "opened": "2026-12-28",
+   "headings": [
+    "Milestones",
+    "Project Status Summary",
+    "Project Changes (input from Change Log)",
+    "Project Indicators",
+    "Risks (input from Risk Log)",
+    "Issues (input from Issue Log)",
+    "Decisions (input from Decision Log)",
+    "Activities Performed and Planned"
+   ]
+  },
+  {
+   "activity": "13.2.3.5",
+   "url": "https://dir.texas.gov/sites/default/files/2026-04/Monitoring%20Report%20Template_2026%20%281%29.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "1.1 General Project Information",
+    "1.2 Public Dashboard",
+    "2.1 Cost",
+    "2.2 Project Schedule",
+    "2.3 Accomplishments",
+    "Section 3. Milestones",
+    "Section 4. Project Issues",
+    "Section 5. Risks",
+    "Section 6. Project Changes"
+   ]
+  },
+  {
+   "activity": "13.2.3.6",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Closing_Templates_with_Instructions/Project_Closeout_Report_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Final Project Summary Information",
+    "Final Project Health Summary",
+    "Project Artifacts",
+    "Project Cost Summary",
+    "Open Issues",
+    "Post Implementation Evaluation Report (PIER)",
+    "Maintenance & Operations",
+    "Administrative Project Closeout",
+    "Contract Closeout",
+    "Management Effectiveness",
+    "Lessons Learned"
+   ]
+  },
+  {
+   "activity": "13.3.1.1",
+   "url": "https://showmeexcellence.mo.gov/wp-content/uploads/Voice-of-the-Customer-VOC.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Why is change needed?",
+    "Tool 1.1 : Voice of the Customer (VOC)",
+    "VOC (verbatum)",
+    "Need",
+    "Requirement",
+    "Measure",
+    "Metric"
+   ]
+  },
+  {
+   "activity": "13.3.1.2",
+   "url": "https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/guidanceforfmea.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Process analyzed",
+    "Describe your process steps",
+    "Identify what could go wrong during each step of the process",
+    "rate each for the seriousness of this outcome (severity) and how often the mistake is likely to occur (probability)",
+    "Process Failure",
+    "Root Cause of Process Failure",
+    "Specific Actions to Reduce or Eliminate the Failure",
+    "Completion Time Frame",
+    "Responsible Individual/Group",
+    "Measures of Success"
+   ]
+  },
+  {
+   "activity": "13.3.1.3",
+   "url": "https://showmeexcellence.mo.gov/wp-content/uploads/Control-Plan-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Process Name",
+    "Performance Measure",
+    "Target",
+    "Check Frequency",
+    "Control Limits",
+    "Action Trigger",
+    "Decision Responsibility",
+    "Response Plan"
+   ]
+  },
+  {
+   "activity": "13.3.1.5",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Quality_Management_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Roles and Responsibilities",
+    "Approach",
+    "Process Quality",
+    "Process Definition",
+    "Process Measurement",
+    "Process Improvement",
+    "Product Quality",
+    "Product Definition",
+    "Product Measurement",
+    "Product Improvement"
+   ]
+  },
+  {
+   "activity": "13.3.2.1",
+   "url": "https://www.hud.gov/sites/documents/test_rept.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Test Summary",
+    "Test Results",
+    "Test Case ID",
+    "Date Tested",
+    "Tester",
+    "Pass/Fail",
+    "Severity of Defect",
+    "Summary of Defect",
+    "Variances",
+    "Summary of Defects",
+    "Recommendations"
+   ]
+  },
+  {
+   "activity": "13.3.2.2",
+   "url": "https://doit.maryland.gov/MITDP-Oversight/Documents/Test%20Summary%20Report.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary Assessment",
+    "Detailed Test Results",
+    "Variances",
+    "Test Incidents",
+    "Resolved Test Incidents",
+    "Unresolved Test Incidents",
+    "Recommendations",
+    "Appendix E: Approvals"
+   ]
+  },
+  {
+   "activity": "13.3.3.1",
+   "url": "https://webarchive.library.unt.edu/eot2008/20090117005049mp_/http:/www.fda.gov/cdrh/oivd/hheform.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Problem Definition and Analysis",
+    "Description of the Defect, Malfunction or Error in Use of the Device",
+    "Root Cause of the Problem (If Known)",
+    "How Many Devices from the Affected Lots Are Expected to Have or Develop the Defect?",
+    "Health Risks",
+    "What Segment of the Population is Most at Risk?",
+    "Assess the hazards associated with use of the defective product",
+    "Assess the Probability"
+   ]
+  },
+  {
+   "activity": "13.3.3.2",
+   "url": "https://webarchive.library.unt.edu/eot2008/20090109041417mp_/http:/corpslakes.usace.army.mil/employees/envcomp/pdfs/generic-plan-ems-I2.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identification",
+    "Nonconformance Description",
+    "Risk Level",
+    "Steps to Prevent Inadvertent Use of the Item or Process",
+    "Corrective/Preventive Action and Disposition",
+    "Approval of Corrective/Preventive Action and Disposition",
+    "Closing the Nonconformance"
+   ]
+  },
+  {
+   "activity": "13.3.3.3",
+   "url": "https://www.cms.gov/medicare/provider-enrollment-and-certification/qapi/downloads/guidanceforrca.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Team Facilitator",
+    "Team Members",
+    "Brief Narrative Description of Event (include time line if available)",
+    "Root Causes and Contributing Factors",
+    "Corrective Action Plans",
+    "Responsible Individual/Group",
+    "Completion Deadline",
+    "Measures of Success",
+    "Signature of RCA team leader"
+   ]
+  },
+  {
+   "activity": "13.3.3.4",
+   "url": "https://research.vcu.edu/media/office-of-research-and-innovation/clinical/Corrective-and-Preventative-Action-Plan-CAPA-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "To",
+    "Cc",
+    "Description of Issue or Finding",
+    "Root Cause",
+    "Assessment of Issue/Finding",
+    "Corrective Action",
+    "Implementation",
+    "Effective date of resolution",
+    "Preventive Action",
+    "Evaluation / Follow-up"
+   ]
+  },
+  {
+   "activity": "13.3.3.5",
+   "url": "https://www.knowsley.gov.uk/sites/default/files/2025-07/C2%28b%29%20Non-Conformance%20Form%20F-04.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Part A: Description of the Non-Conformance",
+    "Part B: Immediate / Containment / Corrective Action",
+    "Part C: Improvement / Root Cause / Correction",
+    "Implemented by",
+    "Date Implemented",
+    "Verification of action, implementation, and closure of non-conformance",
+    "Verified by",
+    "Date Closed"
+   ]
+  },
+  {
+   "activity": "13.3.4.1",
+   "url": "https://www.epa.gov/system/files/documents/2025-06/r1-qmp-guidance-appendix-b-qmp-completion-checklist-2025-final.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Organization's Quality Statement",
+    "Organizational Chart",
+    "Roles, Responsibilities, and Authorities",
+    "Technical Activities and Programs Supported by QMP",
+    "Conformance with Policies, Procedures, Standards, and Regulations",
+    "Organization Competence",
+    "Personnel Training",
+    "Document and Record Processes",
+    "Plan-Do-Check-Act (PDCA) Quality Model",
+    "Continual Improvement"
+   ]
+  },
+  {
+   "activity": "13.3.4.4",
+   "url": "https://cdn.who.int/media/docs/default-source/laboratory/quality-manual/quality_manual.zip?sfvrsn=92bbe665_22&download=true",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction to the Quality Manual",
+    "Quality Policy",
+    "QSE: Organization",
+    "Personnel responsibilities",
+    "QSE: Process Management",
+    "QSE: Assessments",
+    "Quality indicators",
+    "QSE: Nonconforming Event Management",
+    "QSE: Continual Improvement",
+    "QSE: Documents and Records",
+    "Supporting documents"
+   ]
+  },
+  {
+   "activity": "13.3.4.5",
+   "url": "https://www.aphis.usda.gov/sites/default/files/bqms_2016_module_management_review_form_4.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Meeting Attendees",
+    "Review audit results (internal and third party)",
+    "Review process performance and conformity with established processes and procedures",
+    "Review status of any corrective and preventive actions",
+    "Review follow-up actions from previous management reviews",
+    "Review changes that could affect your organization's quality management practices",
+    "Review recommendations for improvement",
+    "Typical Outputs",
+    "Resource needs",
+    "Approval"
+   ]
+  },
+  {
+   "activity": "13.3.4.6",
+   "url": "https://www.naccho.org/uploads/downloadable-resources/Scott-County-Health-Department-Quality-Improvement-Plan-with-Attachments.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Description of Current State of Quality",
+    "Description of Future State of Quality",
+    "Leadership Roles and Responsibilities",
+    "Staff Roles and Responsibilities",
+    "Quality Improvement Council Operations",
+    "Monitoring and Evaluation",
+    "Communication",
+    "Public Health Community of Practice",
+    "Training",
+    "Sustainability",
+    "Attachment 2-QI Workplan"
+   ]
+  },
+  {
+   "activity": "13.4.1.1",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Initiating_Templates_with_Instructions/Stakeholder_Register_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Classification",
+    "Register",
+    "Stakeholder (Name, Title, Organization, Position)",
+    "Contact Information",
+    "Influence Over Project",
+    "Impacted by Project",
+    "Engagement"
+   ]
+  },
+  {
+   "activity": "13.4.1.2",
+   "url": "https://www.cdt.ca.gov/wp-content/uploads/2017/02/OCM-Readiness-Guide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Where Do I Start?",
+    "Readiness Assessment",
+    "Assessment Scoring",
+    "Communication",
+    "Sponsorship",
+    "Stakeholder Management",
+    "Readiness",
+    "Training",
+    "The Five Pillars of Change"
+   ]
+  },
+  {
+   "activity": "13.4.1.3",
+   "url": "https://www.va.gov/WHOLEHEALTH/docs/Clinical_Champion_Lessons_Learned_from_Flagship_Sites_FINAL_06012021.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Characteristics of Clinical Champions",
+    "Selection of Champions",
+    "Expectations and Key Activities",
+    "Preparation of Clinical Champions and On-going Support",
+    "Organizational Factors that Support the Success of Clinical Champions",
+    "Challenges and Barriers",
+    "Expected Impacts from Clinical Champions"
+   ]
+  },
+  {
+   "activity": "13.4.1.4",
+   "url": "https://www.astho.org/globalassets/pdf/accreditation/performance-gap-analysis/project-team-charter-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Team Name",
+    "Team Sponsor",
+    "Team Leader",
+    "Primary Team Members",
+    "Roles and Responsibilities",
+    "Aim Statement",
+    "Scope",
+    "Objectives",
+    "Key Milestones",
+    "Resources",
+    "Deliverables",
+    "Communication Strategy",
+    "Approvals"
+   ]
+  },
+  {
+   "activity": "13.4.1.5",
+   "url": "https://it.ucmerced.edu/sites/it.ucmerced.edu/files/page/documents/project_name_-_scope_statement.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Objective",
+    "Detailed Project Scope",
+    "In Scope",
+    "Out of Scope",
+    "Project Acceptance Criteria",
+    "Project Constraints",
+    "Project Assumptions",
+    "Sponsors",
+    "Additional Stakeholders",
+    "Signature"
+   ]
+  },
+  {
+   "activity": "13.4.1.6",
+   "url": "https://utm.utoronto.ca/pmo/sites/files/pmo/documents/2024-09/UTM_A3.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Problem Statement",
+    "Current Conditions",
+    "Target/Goal(s)",
+    "Gap Analysis (Root causes of the problem)",
+    "Proposed Countermeasure(s) to reach the future state",
+    "Plan",
+    "Follow-up"
+   ]
+  },
+  {
+   "activity": "13.4.1.7",
+   "url": "https://vita.ar.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Directions-.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Describe the Future State (Vision)",
+    "Identify the business processes/operational processes that will be performed",
+    "Documentation",
+    "Flow Charts",
+    "Policies",
+    "Procedures",
+    "Identify the stakeholders of those end-state processes",
+    "Identify the knowledge, skills and abilities required",
+    "Identify the organizational structures that will be required",
+    "Assess the Potential Impacts",
+    "Estimated costs and funding"
+   ]
+  },
+  {
+   "activity": "13.4.1.8",
+   "url": "https://www.sei.cmu.edu/documents/786/2007_005_001_14885.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Risk Measurement Criteria",
+    "Impact Area Prioritization Worksheet",
+    "Critical Information Asset Profile",
+    "Information Asset Risk Worksheet",
+    "Area of Concern",
+    "Probability",
+    "Consequences",
+    "Severity",
+    "Relative Risk Score",
+    "Risk Mitigation"
+   ]
+  },
+  {
+   "activity": "13.4.1.9",
+   "url": "https://www.csus.edu/college/social-sciences-interdisciplinary-studies/public-policy-administration/_internal/_documents/thesis-bank/thesis-bank-2013-fox.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "The Organizational Culture Assessment Instrument",
+    "Participants",
+    "Procedures and Data Collection",
+    "Organizational Culture Assessment Instrument Results",
+    "OCAI Dimensions",
+    "OCAI Crosstabs",
+    "Interpreting the OCAI Assessment Results",
+    "Overarching Themes Across the Two Assessments",
+    "Suggested Next Steps"
+   ]
+  },
+  {
+   "activity": "13.4.1.10",
+   "url": "https://humanservices.arkansas.gov/wp-content/uploads/710-23-0037-APPENDIX-5-AME_BOS_OCM-Plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Change Readiness Assessment",
+    "Prosci Change Impact Index",
+    "Group name",
+    "# of employees impacted",
+    "Organization Resistance Factor",
+    "Amount of change to their work processes",
+    "Amount of change to systems or tools they use",
+    "Amount of change to job roles or responsibilities",
+    "Stakeholder Analysis"
+   ]
+  },
+  {
+   "activity": "13.4.1.11",
+   "url": "https://docs.aws.amazon.com/prescriptive-guidance/latest/oca-framework-align-leaders/impact-assessment.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Overview",
+    "Best practices",
+    "Impacted area",
+    "Current state",
+    "Future environment",
+    "Change gap or impact",
+    "Who is impacted?",
+    "Level of impact",
+    "Change issues, risks, barriers",
+    "FAQ",
+    "Additional steps"
+   ]
+  },
+  {
+   "activity": "13.4.1.12",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Initiating_Templates_with_Instructions/RACI_Matrix_Template_with_Instructions.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify Deliverables",
+    "Identify Resources",
+    "Assign Responsibilities",
+    "Deliverable",
+    "Stakeholder List",
+    "Responsible",
+    "Accountable",
+    "Consulted",
+    "Informed",
+    "Sign",
+    "Notes"
+   ]
+  },
+  {
+   "activity": "13.4.1.13",
+   "url": "https://www.england.nhs.uk/improvement-hub/wp-content/uploads/sites/44/2018/06/Force-Field-Analysis-Instructions.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Planning for change: Force Field Analysis Tool",
+    "Purpose",
+    "The Steps in Force Field Analysis",
+    "Finish the Analysis",
+    "Advanced Force Field Analysis",
+    "Next Steps after Force Field Analysis"
+   ]
+  },
+  {
+   "activity": "13.4.1.14",
+   "url": "https://learn.nes.nhs.scot/2338",
+   "opened": "2026-12-28",
+   "headings": [
+    "What is it?",
+    "Why use this tool?",
+    "Define the proposed change",
+    "Identify the driving forces",
+    "Identify the restraining forces",
+    "Explore and score the forces",
+    "Identify opportunities for action",
+    "Use the findings to inform improvement"
+   ]
+  },
+  {
+   "activity": "13.4.1.15",
+   "url": "https://www.nationwidechildrens.org/-/media/nch/for-medical-professionals/documents/data-measurement-plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Outcome Measure",
+    "Name of Measure",
+    "Operational Definition",
+    "Exclusions",
+    "Data Collection & Sample Size/Method",
+    "Collection Frequency",
+    "Data Source",
+    "Goal/Target",
+    "Type of Display",
+    "Benchmark",
+    "Process Measure",
+    "Balancing Measure"
+   ]
+  },
+  {
+   "activity": "13.4.2.1",
+   "url": "https://democracy.cityoflondon.gov.uk/documents/s222692/10%20App%204d%20Dependencies.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Dependency ID",
+    "Category",
+    "Description of the Dependency",
+    "Dependency Impact Description",
+    "Impact Classification",
+    "Control actions",
+    "Response type",
+    "Confidence in the estimation",
+    "Date raised",
+    "Dependency owner",
+    "Action dependencies",
+    "Status",
+    "Date Closed",
+    "Comment(s)"
+   ]
+  },
+  {
+   "activity": "13.4.2.2",
+   "url": "https://content-v2.api.worksafe.vic.gov.au/sites/default/files/2019-02/Change%20Management%20Plan%20Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Rationale for change",
+    "Description of change",
+    "Objectives",
+    "Scope of change",
+    "Design principles",
+    "Governance of change",
+    "Roles and responsibilities",
+    "Implementation team",
+    "Readiness for change",
+    "People impact",
+    "Workforce development needs",
+    "Risk assessment",
+    "Financial implications",
+    "Employee support",
+    "Communication strategy",
+    "Communication plan",
+    "Workforce Development Strategy",
+    "Action plan",
+    "Evaluation of the process",
+    "Document version control"
+   ]
+  },
+  {
+   "activity": "13.4.2.3",
+   "url": "https://www.energy.gov/sites/prod/files/cioprod/documents/traintem.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Scope",
+    "Objectives",
+    "Training Requirements",
+    "Roles and Responsibilities",
+    "Training Evaluation",
+    "Training Strategy",
+    "Training Sources",
+    "Pilot Class",
+    "Dependencies/Constraints/Limitations",
+    "Training Resources",
+    "Training Environment",
+    "Training Materials",
+    "Course Outline",
+    "Training Log"
+   ]
+  },
+  {
+   "activity": "13.4.2.4",
+   "url": "https://www.k-state.edu/it/projects/documents/Change%20Communications%20-%20Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Elevator Pitch / Vision Statement",
+    "Purpose of Communication",
+    "Key Messages",
+    "Audience Analysis",
+    "Objectives",
+    "Sensitivities",
+    "Risks of Poor Communication",
+    "Cascading Plan: Date",
+    "Tactic",
+    "Target Audience",
+    "Responsibility for Development / Delivery",
+    "Objectives / Notes",
+    "Measure / Monitor / Maintain"
+   ]
+  },
+  {
+   "activity": "13.4.2.5",
+   "url": "https://www.colorado.edu/hr/time-labor-change-champion-network",
+   "opened": "2026-12-28",
+   "headings": [
+    "What is Change Champions Network (CCN)",
+    "Definition",
+    "Purpose",
+    "Who is Included on CCN?",
+    "Membership Parameters",
+    "Roles within the Change Champion Network",
+    "Role",
+    "Description",
+    "Primary Focus",
+    "Estimated Monthly Commitment",
+    "Meeting cadence and expectations",
+    "Trainer Resource Group",
+    "Who are my change agents?"
+   ]
+  },
+  {
+   "activity": "13.4.2.6",
+   "url": "https://www.biomedical.sc.edu/about/offices_and_divisions/human_resources/docs/employee_recognition_program_guidelines_columbia_campus.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "The Guiding Principles of Effective Recognition",
+    "Legal Authority",
+    "Funding",
+    "Types of Recognition Programs",
+    "Creating a Recognition Program",
+    "Procedure",
+    "Monitoring",
+    "Policy"
+   ]
+  },
+  {
+   "activity": "13.4.2.7",
+   "url": "https://hr.berkeley.edu/sites/default/files/change_management_toolkit.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Success Metrics Template",
+    "What is changing?",
+    "What is the measure?",
+    "Success metrics data category",
+    "Currently exists as a metric? (Y/N)",
+    "Data owner?",
+    "Frequency",
+    "Monitor Metrics for Continuous Improvement",
+    "Adoption rate",
+    "User reach",
+    "Speed of adoption",
+    "Behavioral Change Plan"
+   ]
+  },
+  {
+   "activity": "13.4.2.8",
+   "url": "https://staff.flinders.edu.au/content/dam/staff/pc/staff-appointment-resource-kit/position-description-user-guide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section 1 - Position Title",
+    "Section 2 - Position Details",
+    "Section 3 - Position Summary",
+    "Section 4 - University Expectations and Values",
+    "Section 5 - Key Position Responsibilities",
+    "Section 6 - Key Position Capabilities",
+    "PD Approval",
+    "Appendix 7 - Levels of Supervision"
+   ]
+  },
+  {
+   "activity": "13.4.2.9",
+   "url": "https://www.cscc.edu/employee/hr/pdf/FT%20Hire%20Approval%20Form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section 1 - Requester",
+    "The budgeted amount for the position",
+    "The proposed salary for the position",
+    "How is the work being done now",
+    "Justification Statement",
+    "How is the position currently funded?",
+    "What is the return on investment",
+    "If the position is approved will there be cost savings?",
+    "Section 2 - Cost Center Manager Review and Approval",
+    "Section 3 - Approvals"
+   ]
+  },
+  {
+   "activity": "13.4.3.1",
+   "url": "https://hr.berkeley.edu/sites/default/files/change_management_toolkit.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Case for Change Template",
+    "Working with Your Sponsor Overview",
+    "Sponsor Expectation Tool",
+    "Stakeholder Analysis and Engagement Plan Template",
+    "Current Understanding",
+    "Desired Understanding",
+    "Discussion Approach",
+    "Team Communication Plan",
+    "Change Communications Plan Template"
+   ]
+  },
+  {
+   "activity": "13.4.3.2",
+   "url": "https://projectresources.cdt.ca.gov/wp-content/uploads/sites/50/2019/09/Business_Process_Modeling_Tool.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Process Step Description",
+    "Pre-Conditions",
+    "Process Triggers",
+    "Key Inputs/Outputs",
+    "Assumptions",
+    "Constraints",
+    "Supporting Systems",
+    "Business Process Model Template",
+    "Policies and Regulations"
+   ]
+  },
+  {
+   "activity": "13.4.3.4",
+   "url": "https://hr.berkeley.edu/sites/default/files/change_management_toolkit.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Success Metrics Template",
+    "What is changing?",
+    "What is the measure?",
+    "Data owner?",
+    "Frequency",
+    "Feedback Strategy Overview",
+    "Change Readiness Assessment (final check before pilot/big bang)",
+    "Monitor Metrics for Continuous Improvement",
+    "Adoption rate",
+    "Employee feedback"
+   ]
+  },
+  {
+   "activity": "13.4.3.5",
+   "url": "https://publicsector.sa.gov.au/__data/assets/pdf_file/0005/1413464/Post-implementation-review.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Key information",
+    "Change delivery team",
+    "Key dates",
+    "Budget",
+    "Performance overview",
+    "Adoption and stabilisation",
+    "Measures of success",
+    "Lessons learnt (including wellbeing and psychosocial risks)",
+    "BAU handover confirmation"
+   ]
+  },
+  {
+   "activity": "13.4.4.1",
+   "url": "https://projectresources.cdt.ca.gov/wp-content/uploads/sites/50/2017/08/BPR_Performance_Report_Template_with_Instructions.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Process ID",
+    "Metric ID",
+    "Performance Metric Description",
+    "Baseline Value",
+    "Target Date",
+    "Target Value",
+    "Report Date 1",
+    "Actual Value 1"
+   ]
+  },
+  {
+   "activity": "13.4.4.2",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Closing_Templates_with_Instructions/Lessons_Learned_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Lessons Learned Approach",
+    "Lessons Learned Table",
+    "Process Phase",
+    "Category",
+    "Lesson Learned",
+    "Description",
+    "Recommendation"
+   ]
+  },
+  {
+   "activity": "13.4.4.3",
+   "url": "https://projectresources.cdt.ca.gov/wp-content/uploads/sites/50/2019/09/BPR_Improvement_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Roles and Responsibilities",
+    "Process Improvement Triggers",
+    "Problem/Opportunity Statement",
+    "Root Cause",
+    "Owner",
+    "Improvement Plan",
+    "Success Criteria"
+   ]
+  },
+  {
+   "activity": "13.5.1.1",
+   "url": "https://assets.science.nasa.gov/content/dam/science/cds/ames-directives/documents/APD7120.6.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Policy",
+    "Applicability",
+    "Authority",
+    "Applicable documents and forms",
+    "Responsibility",
+    "Delegation of authority",
+    "Measurement/verification",
+    "Cancellation",
+    "Attachment A. Definitions"
+   ]
+  },
+  {
+   "activity": "13.5.1.2",
+   "url": "https://www.nrc.gov/docs/ML0620/ML062060110.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Agency KM Champion",
+    "Agency KM Coordinator",
+    "Office and Region KM Champions",
+    "Office and Region KM Staff Leads",
+    "Managers and Supervisors",
+    "Staff",
+    "Office of Information Services",
+    "Office of Human Resources",
+    "All Offices and Regions"
+   ]
+  },
+  {
+   "activity": "13.5.1.3",
+   "url": "https://archive.legmt.gov/content/Publications/fiscal/2021-Interim/Dec-2019/HB-633-Funding-options.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "House Bill 633 Study initial funding suggestions",
+    "Internal Service Fund",
+    "State Special Revenue Fees and Other Funding Mechanisms",
+    "911 funding",
+    "Real Time Network Subscription",
+    "Professional licensures fees",
+    "Montana Land Information Act Recordation (MLIA) Fee",
+    "General Fund"
+   ]
+  },
+  {
+   "activity": "13.5.1.4",
+   "url": "https://webapps.ifad.org/members/eb/126/docs/EB-2019-126-R-2-Rev-1.pdf?attach=1",
+   "opened": "2026-12-28",
+   "headings": [
+    "Interface with other IFAD policies, strategies and action plans",
+    "Nutrition Action Plan 2019-2021",
+    "Action Area 4",
+    "Rural Youth Action Plan 2019-2021",
+    "Action area 3",
+    "Action Area 5",
+    "Strategy and Action Plan on Environment and Climate Change 2019-2025"
+   ]
+  },
+  {
+   "activity": "13.5.1.5",
+   "url": "https://archive.org/download/MManuals/Fm6-01.1KnowledgeManagementSection.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Knowledge Management Process",
+    "Assess",
+    "Technical systems analysis",
+    "Design",
+    "Develop",
+    "Pilot",
+    "Implement",
+    "Learning before, during, and after operations",
+    "Appendix A Content Management",
+    "Appendix B After Action Reviews During Operations",
+    "Appendix C Interviewing Techniques",
+    "Content management techniques for organizations",
+    "Measures of performance"
+   ]
+  },
+  {
+   "activity": "13.5.1.6",
+   "url": "https://www.opm.gov/about-us/open-government/reference-materials/knowledge-management-system-requirements.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Background",
+    "How the Requirements Were Developed",
+    "Overview of the Knowledge Management System",
+    "System Diagram",
+    "Assumptions",
+    "Requirements",
+    "Platform Requirements",
+    "User Requirements",
+    "Search Requirements",
+    "Funding",
+    "Implementation Plan",
+    "Points of Contact",
+    "Appendix: Existing Systems That Should Be Integrated Into The KMS"
+   ]
+  },
+  {
+   "activity": "13.5.1.7",
+   "url": "https://assets.publishing.service.gov.uk/media/57a08c7840f0b6497400123a/R8381AnnB2.3.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Objectives of the training",
+    "Target positions for the training",
+    "Training Needs, tools, methods and materials",
+    "Timing",
+    "The CKS aim",
+    "Responsible person for CKS",
+    "The communication stakeholders",
+    "Issues on which communication should be made",
+    "Current KAP of stakeholders",
+    "Actions for the stakeholders",
+    "The media to be used to communicate with various stakeholders",
+    "Monitoring and evaluating the implementation of the communication plan and its component parts"
+   ]
+  },
+  {
+   "activity": "13.5.1.8",
+   "url": "https://vita.ar.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Word-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Stakeholder Management",
+    "Stakeholder Name",
+    "Awareness",
+    "Level of Support",
+    "Influence",
+    "Contingency Plan",
+    "Channels for Information Distribution: Channels, Target Audience, Content, Frequency, Responsible Party",
+    "Training Objectives",
+    "Upcoming Changes: Policy / Procedure, Type of Change Required, Suggested Plan",
+    "Develop Training",
+    "Stakeholder Group",
+    "Type of Training Required",
+    "Delivery Method",
+    "Post Implementation Steps",
+    "Organizational Change Management Team"
+   ]
+  },
+  {
+   "activity": "13.5.1.9",
+   "url": "https://medbox.org/index.php/dl/5e148832db60a2044c2d1e9d",
+   "opened": "2026-12-28",
+   "headings": [
+    "Indicator 1: Organizational knowledge audit conducted in the last five years",
+    "Definition",
+    "Data requirements",
+    "Data source(s)",
+    "Purposes and issues",
+    "Example",
+    "Processes",
+    "Outputs",
+    "Initial Outcomes"
+   ]
+  },
+  {
+   "activity": "13.5.2.1",
+   "url": "https://personal.ntu.edu.sg/peelg/publications/A%20Model%20of%20Organizational%20Knowledge%20Management%20Maturity%20based%20on%20People,%20Process,%20and%20Technology.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Table 8. Proposed G-KMMM",
+    "Maturity Level",
+    "General Description",
+    "Technology",
+    "KM Maturity Assessment Instrument",
+    "Table 9. Proposed G-KMMM Assessment Instrument: Level, Question, Source",
+    "Data Collection and Analysis",
+    "Table 11. Maturity Levels of IT Units",
+    "Results",
+    "Computer Hub"
+   ]
+  },
+  {
+   "activity": "13.5.2.2",
+   "url": "https://www.tigta.gov/sites/default/files/reports/2025-08/202330024fr.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Why TIGTA Did This Audit",
+    "What TIGTA Found",
+    "What TIGTA Recommended",
+    "Management’s Response to the Draft Report",
+    "Results of TIGTA’s Survey of Large Business and International Division Employees",
+    "Glossary of Terms"
+   ]
+  },
+  {
+   "activity": "13.5.2.3",
+   "url": "https://webapps.ifad.org/members/eb/126/docs/EB-2019-126-R-2-Rev-1.pdf?attach=1",
+   "opened": "2026-12-28",
+   "headings": [
+    "Analysis of knowledge management in IFAD",
+    "Box 1, Potential benefits for IFAD of CoPs and learning networks",
+    "Risks to successful knowledge management",
+    "KM area",
+    "Risk",
+    "Impact"
+   ]
+  },
+  {
+   "activity": "13.5.3.1",
+   "url": "https://www.nrf.go.ke/wp-content/uploads/2025/06/KM-Policy-Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Rationale",
+    "Policy Goal",
+    "Policy Objectives",
+    "Guiding Principles",
+    "Scope of the Policy",
+    "Results of the Knowledge Management Capability Assessment",
+    "Policy Provisions and Implementation Framework",
+    "Policy Statements and Interventions",
+    "Risk Management",
+    "Capacity Building",
+    "Resource Mobilization for Policy Implementation",
+    "Policy Implementation Framework",
+    "Policy Coordination and Institutional Framework",
+    "Monitoring, Evaluation, Reporting and Review",
+    "Review of the Policy"
+   ]
+  },
+  {
+   "activity": "13.5.3.2",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/HR_and_Staff_Management_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "HR and Staff Management Planning Approach",
+    "HR and Staff Management Plan Development Roles and Responsibilities",
+    "Project Organization Chart",
+    "Project Staffing Estimates",
+    "Required Staffing Skills and Competencies",
+    "Staffing Assumptions and Constraints",
+    "Staff Acquisition Strategy",
+    "Skill and Competency Development",
+    "Project Orientation",
+    "Staff Transition Plan",
+    "Staff Replacement"
+   ]
+  },
+  {
+   "activity": "13.5.3.3",
+   "url": "https://www.nrc.gov/docs/ML0620/ML062060123.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify Office and Regional KM Champions",
+    "Identify Office and Regional KM Staff Leads",
+    "Develop KM Training and Present to the Office and Region KM Champions and Staff Leads",
+    "Identify an initial set of KM techniques",
+    "Pilot additional KM techniques as identified",
+    "Assess pilot results",
+    "Develop a communications plan for the Agency KM Program",
+    "Rollout the production version of the NRC Knowledge Center community of practice (CoP) software",
+    "Responsibility",
+    "Due date"
+   ]
+  },
+  {
+   "activity": "13.5.3.4",
+   "url": "https://www.opm.gov/about-us/open-government/reference-materials/knowledge-management-system-requirements.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Background",
+    "How the Requirements Were Developed",
+    "Overview of the Knowledge Management System",
+    "System Diagram",
+    "Assumptions",
+    "Platform Requirements",
+    "User Requirements",
+    "Administrative Requirements",
+    "Search Requirements",
+    "Document Management Requirements",
+    "Content Management System Requirements",
+    "Data Management Requirements",
+    "Knowledge Management Requirements",
+    "Funding",
+    "Implementation Plan",
+    "Points of Contact (POCs)",
+    "Appendix: Existing Systems That Should Be Integrated Into The KMS"
+   ]
+  },
+  {
+   "activity": "13.5.3.5",
+   "url": "https://www.measureevaluation.org/resources/tools/population-health-and-environment/population-health-and-environment-training-materials/Indicator%20reference%20sheet_blank.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Precise Definition(s)",
+    "Unit of Measure",
+    "Method of Calculation",
+    "Disaggregated by",
+    "Justification/Management Utility",
+    "Data Collection Method",
+    "Data Source(s)",
+    "Timing / Frequency of Data Collection",
+    "Responsible Organization/Individual(s)",
+    "Known Data Limitations and Significance (if any)",
+    "Actions Taken or Planned to Address Data Limitations",
+    "Rationale for Selection of Baselines and Targets",
+    "Performance Data Table"
+   ]
+  },
+  {
+   "activity": "13.5.4.1",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Executing_Templates_with_Instructions/Process_Improvement_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Roles and Responsibilities",
+    "Process Improvement Triggers",
+    "Documenting the Process Improvement",
+    "Problem/Opportunity Statement",
+    "Root Cause",
+    "Owner",
+    "Improvement Plan",
+    "Task",
+    "Assigned To",
+    "Timeline",
+    "Success Criteria"
+   ]
+  },
+  {
+   "activity": "13.5.4.2",
+   "url": "https://www.health.mn.gov/communities/environment/water/docs/toolkit/commplan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Partners & Interested Parties",
+    "Communication Objectives",
+    "Target Audience",
+    "Key Messages",
+    "Communication Methods",
+    "Communication Task Planning",
+    "Evaluation"
+   ]
+  },
+  {
+   "activity": "13.5.4.3",
+   "url": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Executive Summary",
+    "Purpose of Capacity Plan",
+    "Solution Requirements",
+    "Assumptions/Constraints",
+    "Analysis of Capacity",
+    "Current Capacity Analysis",
+    "Planned/Expected Growth and Recommendations",
+    "Findings Summary",
+    "Capacity Threshold(s)",
+    "Threshold Response Strategy",
+    "Cost/Budget Management",
+    "Compliance Related Planning",
+    "Capacity Planning Approval"
+   ]
+  },
+  {
+   "activity": "13.6.1.1",
+   "url": "https://metrocouncil.org/getattachment/Council-Meetings/Committees/Management-Committee/2016/5-11-16/Agenda/INFO-1.pdf.aspx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Background",
+    "ECM Assessment 2015",
+    "ECM 5 Year Strategy Plan",
+    "Strategic Objective: Compliance",
+    "Strategic Objective: Access",
+    "Strategic Objective: Process Improvement",
+    "ECM and Thrive 2040",
+    "Governance Committees",
+    "Staff Changes to Support Plan",
+    "How Will We Measure Success?"
+   ]
+  },
+  {
+   "activity": "13.6.1.2",
+   "url": "https://htmlscript.auburn.edu/oit/pdfs/au_sp_governance_final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Revision and Signoff Sheet",
+    "Executive Summary",
+    "Objectives",
+    "Audience",
+    "Scope",
+    "Risks / Concerns",
+    "Team Definition",
+    "Team Roles and Responsibilities",
+    "Individual Roles and Responsibilities",
+    "Governance Hierarchy",
+    "Governance Model",
+    "Operations Policies",
+    "Application Usage Policies",
+    "Communication and Training",
+    "Support Plan"
+   ]
+  },
+  {
+   "activity": "13.6.1.3",
+   "url": "https://www.dpconline.org/digipres/implement-digipres/business-case-toolkit/template-business-case",
+   "opened": "2026-12-28",
+   "headings": [
+    "Executive Summary",
+    "Problem Statement",
+    "Background and Context",
+    "Options",
+    "Implementation Plan",
+    "Benefits",
+    "Risks",
+    "Resourcing/Financial Analysis",
+    "Cost/Benefit Analysis"
+   ]
+  },
+  {
+   "activity": "13.6.1.4",
+   "url": "https://www.dot.mn.gov/designsystem/contentlifecycle.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Content lifecycle",
+    "Assess",
+    "Create",
+    "Revise",
+    "Launch",
+    "Maintain"
+   ]
+  },
+  {
+   "activity": "13.6.1.5",
+   "url": "https://www.downstate.edu/about/our-administration/information-services-technology/_documents/is-project-form-021319.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Requestor/Contact Info",
+    "Owner/Sponsor",
+    "Request",
+    "Proposal",
+    "Benefits/Outcomes",
+    "Risks of Not Doing the Project",
+    "Stakeholders",
+    "Dependencies",
+    "Desired Timeline",
+    "Funding",
+    "Funding Sources",
+    "Project Budget",
+    "Security/Compliance",
+    "Technology Options",
+    "Review"
+   ]
+  },
+  {
+   "activity": "13.6.1.6",
+   "url": "https://www.vita.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Word-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Introduction",
+    "Organization Change Management (OCM) Overview",
+    "Stakeholder Management",
+    "Communications",
+    "Channels for Information Distribution",
+    "Training Objectives",
+    "Develop Training",
+    "Training Documentation Requirements",
+    "Training Facility Requirements & Budget",
+    "Post Implementation Steps - Users Group",
+    "Organizational Change Management Team",
+    "Organizational Change Management Plan Team / Signatures"
+   ]
+  },
+  {
+   "activity": "13.6.1.7",
+   "url": "https://sao.texas.gov/reports/main/12-333.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Definition",
+    "Purpose/Importance",
+    "Source/Collection of Data",
+    "Method of Calculation",
+    "Data Limitations",
+    "Calculation Type",
+    "New Measure",
+    "Target Attainment"
+   ]
+  },
+  {
+   "activity": "13.6.2.1",
+   "url": "https://www.archives.gov/files/records-mgmt/policy/nara-universal-erm-requirements-version3.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Abstract",
+    "Change Number",
+    "Lifecycle Requirements",
+    "Req ID",
+    "Requirement Text",
+    "Lifecycle Phase",
+    "Req Type",
+    "Priority",
+    "Source",
+    "Glossary"
+   ]
+  },
+  {
+   "activity": "13.6.2.3",
+   "url": "https://www.nyc.gov/assets/records/pdf/Policy_Naming_Conventions_January2026.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Policy",
+    "Embedded metadata",
+    "Further Guidance on Naming Records and Folders",
+    "Examples: Incorrect",
+    "Effective January 2026"
+   ]
+  },
+  {
+   "activity": "13.6.3.1",
+   "url": "https://unsw.edu.au/content/dam/pdfs/unsw-adobe-websites/planning-assurance/records-and-archives/record-security-guideline-v1.0-2022.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Scope",
+    "Security Framework",
+    "Access Control",
+    "Security Levels",
+    "Security Caveats",
+    "Applying Access Control",
+    "Table 3: UNSW Access Control",
+    "Accountabilities",
+    "Legislative Compliance",
+    "Appendix A: Security Framework Summary"
+   ]
+  },
+  {
+   "activity": "13.6.3.2",
+   "url": "https://www.msa.maryland.gov/msa/intromsa/html/record_mgmt/forms/retention_instructions.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Completing the Cover Sheet",
+    "Schedule Information",
+    "Supersedes Schedule",
+    "Agency Approval",
+    "Completing the Body of the Document",
+    "Records Series Title",
+    "Record Series Content",
+    "Record Series Function",
+    "Restrictions (Law or Regulation Citation)",
+    "Current Location",
+    "Audit Requirements",
+    "Retention",
+    "Justification for Permanent Retention"
+   ]
+  },
+  {
+   "activity": "13.6.4.1",
+   "url": "https://ovic.vic.gov.au/wp-content/uploads/2025/12/Template-Information-Asset-Register-Class-B-Cemetery-Trusts-and-Committees-of-Management-2026.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "What is the information asset name?",
+    "What types of information are contained in this asset?",
+    "Where do you store this information asset?",
+    "What format is this information asset predominately held / stored in?",
+    "Who created this information asset?",
+    "Who is the owner of this information asset?",
+    "Who holds/ stores this information asset?",
+    "If the CONFIDENTIALITY of this information were compromised",
+    "protective markings",
+    "If the INTEGRITY of this information were compromised",
+    "If the AVAILABILITY of this information were compromised",
+    "Is this information asset suitable for public release?"
+   ]
+  },
+  {
+   "activity": "13.6.4.2",
+   "url": "https://htmlscript.auburn.edu/oit/pdfs/au_sp_governance_final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2.3 Scope",
+    "4.1 Team Definition",
+    "4.2 Team Roles and Responsibilities",
+    "4.3 Individual Roles",
+    "5 Governance Hierarchy",
+    "6.1 System Administration",
+    "Scheduled tasks",
+    "6.2 SharePoint Administration",
+    "7 Application Usage Policies",
+    "Site provisioning",
+    "User access",
+    "Site management",
+    "Storage quotas",
+    "Content management",
+    "8.2 Training Plan",
+    "8.3 Support Plan"
+   ]
+  },
+  {
+   "activity": "13.6.4.3",
+   "url": "https://osa.tas.gov.au/wp-content/uploads/2023/08/Advice-18-Assessment-tool-Measuring-Recordkeeping-compliance-in-Business-Systems.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Criteria assessment measures",
+    "Agency name",
+    "System name",
+    "System owner",
+    "Assessment conducted by",
+    "Records appraisal",
+    "System requirements",
+    "Metadata requirements",
+    "Risk Assessment",
+    "Criteria",
+    "Description",
+    "Assessment"
+   ]
+  },
+  {
+   "activity": "13.6.4.4",
+   "url": "https://navigator.lbl.gov/resource-file/27",
+   "opened": "2026-12-28",
+   "headings": [
+    "Internal Audit Plan Template",
+    "Organization",
+    "Audit Date",
+    "Audit Scope",
+    "Audit Criteria",
+    "Audit Objective",
+    "Audit Team",
+    "Process or Area to be Audited",
+    "Start Time/End Time",
+    "Auditor(s)",
+    "Requirements (Criteria) to be Audited",
+    "Documentation References",
+    "Internal Audit Schedule Template",
+    "Audit Finding Form",
+    "Corrective Action/Preventive Action Request (CAR/PAR) Form"
+   ]
+  },
+  {
+   "activity": "13.6.4.5",
+   "url": "https://dxtraining.iowa.gov/content-audit",
+   "opened": "2026-12-28",
+   "headings": [
+    "Know your goals",
+    "Page information",
+    "Page name",
+    "Page views",
+    "Last updated",
+    "Reading level",
+    "Audience",
+    "Up to date",
+    "Uniqueness",
+    "Quality scale of 1-5",
+    "Reviewed by",
+    "Tips for auditing your content"
+   ]
+  },
+  {
+   "activity": "13.6.4.6",
+   "url": "https://www.tceq.texas.gov/downloads/compliance/labs/qaf-005-rev-1-corrective-action-response-form-template-accessible-111921.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Finding/Nonconformance Number",
+    "Finding/Deficiency",
+    "Root Cause",
+    "Programmatic/Data Impact",
+    "Timetable(s) for Implementation of CA",
+    "Means to Document CA",
+    "Timetable(s) for Implementation of APR",
+    "Means to Document APR",
+    "Verification of Effectiveness",
+    "Action(s) to Prevent Recurrence (APR) of the Finding",
+    "Corrective Action(s) (CA) to Address the Finding"
+   ]
+  },
+  {
+   "activity": "13.6.5.1",
+   "url": "https://wsdot.wa.gov/sites/default/files/2022-03/Content-planning-worksheet.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Author, SME, Content Editor/Owner",
+    "1. Content purpose & goal",
+    "2. Measurable outcomes",
+    "3. Audience(s)",
+    "4. Description",
+    "5. Related content",
+    "6. Files or media",
+    "7. Additional information",
+    "8. Desired publish date",
+    "9. Quarterly review date",
+    "10. Removal date",
+    "11. Content council only",
+    "Content recommendation"
+   ]
+  },
+  {
+   "activity": "13.6.5.2",
+   "url": "https://smartsheet.com/sites/default/files/2024-10/IC-QMS-ISO-9001-Document-Control-Plan-Template-Example-12215_WORD.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "4. Responsibilities",
+    "5.1 Document Creation and Identification",
+    "5.2 Document Review and Revision",
+    "5.3 Document Approval",
+    "5.4 Document Distribution",
+    "5.5 Document Revision",
+    "5.6 Document Storage and Accessibility",
+    "5.7 Document Retention and Archiving",
+    "5.8 Obsolete Documents",
+    "6. Document Control Register",
+    "7.1 Access Control",
+    "9. Auditing and Compliance"
+   ]
+  },
+  {
+   "activity": "13.6.5.3",
+   "url": "https://td.usd.edu/TDClient/33/Portal/KB/Article/289/KCS-Article-Structure",
+   "opened": "2026-12-28",
+   "headings": [
+    "Article Category",
+    "Article Subject",
+    "Article Structure",
+    "Question/Problem/Description (previously Issue/Question)",
+    "Products or Services involved (previously Environment)",
+    "Cause",
+    "Resolution/Answer",
+    "Internal Staff only",
+    "Metadata",
+    "KCS Article Status"
+   ]
+  },
+  {
+   "activity": "13.6.5.4",
+   "url": "https://uipress.uiowa.edu/sites/uipress.uiowa.edu/files/2026-07/Permission-Log-Instructions-2026.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Location",
+    "Image # / Text",
+    "Image/Text Description",
+    "Source",
+    "Permission Granted?",
+    "Territory",
+    "Print Run",
+    "E-Rights",
+    "Editions",
+    "Other Restrictions",
+    "Credit Line",
+    "Permission Fees",
+    "Gratis Copies Requested"
+   ]
+  },
+  {
+   "activity": "13.6.5.5",
+   "url": "https://www2.gov.bc.ca/gov/content/governments/services-for-government/service-experience-digital-delivery/web-content-development-guides/web-style-guide/writing-guide/editing",
+   "opened": "2026-12-28",
+   "headings": [
+    "Content editing",
+    "Checklist for content creators",
+    "Checklist for editors"
+   ]
+  },
+  {
+   "activity": "13.6.5.6",
+   "url": "https://ecdc.europa.eu/sites/portal/files/media/en/publications/Publications/translation-is-not-enough.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Step 1 Careful selection of materials and process coordinators",
+    "Step 2 Early review by content and linguistic experts",
+    "Step 3 Translation and quality check",
+    "Step 4 Comprehension testing",
+    "Step 5 Proofreading, design, networking and evaluation",
+    "Example of content review grid",
+    "Explanation of difficulty",
+    "Suggestion for alternatives",
+    "Grid for difficult translation concepts",
+    "Proofreading grid",
+    "Country version",
+    "Change suggested",
+    "Explanation"
+   ],
+   "by_hand": "refuses programs"
+  },
+  {
+   "activity": "13.6.5.7",
+   "url": "https://students.uwrf.edu/umc/request-brand-review",
+   "opened": "2026-12-28",
+   "headings": [
+    "Brand Review",
+    "Brand Review Checklist",
+    "Photography",
+    "Writing style guide",
+    "Key messages",
+    "Required vs. Suggested Changes",
+    "Brand Review Timeline"
+   ]
+  },
+  {
+   "activity": "13.6.5.8",
+   "url": "https://www.section508.gov/~assets/files/msword2016-printable-accessiblility-checklist.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Document",
+    "Headings",
+    "Lists",
+    "Columns",
+    "Layout Tables",
+    "Language",
+    "Links",
+    "Headers, Footers, Watermarks",
+    "Data Tables",
+    "Images and other Objects",
+    "Text Boxes",
+    "Colors and Sensory Characteristic",
+    "Color Contrast",
+    "Audio, Video and Synchronized Media",
+    "Forms",
+    "Flashing Objects",
+    "Alternative Accessible Version",
+    "Notes"
+   ]
+  },
+  {
+   "activity": "13.6.6.1",
+   "url": "https://royalwolverhampton.nhs.uk/wp-content/uploads/2024/10/16583_SOP_PUBLIC_Clinical_Patient_Information_Printable_Version.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Quality Assurance Checklist",
+    "Criterion",
+    "Content",
+    "Equality Analysis",
+    "Design & Layout",
+    "Patient Information Sign-Off Sheet",
+    "1. Directorate approval",
+    "Section 2 - Patient Information on the Trust's website",
+    "Section 4 - Patient/Public Review",
+    "Section 5 - Directorate sign off",
+    "2. TCPIG approval",
+    "Date of ratification"
+   ]
+  },
+  {
+   "activity": "13.6.6.2",
+   "url": "https://webarchive.library.unt.edu/web/20120920211510id_/https://www.osti.gov/elink/docs/2411Rev2010.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Part I: STI Product Description",
+    "STI Product Type",
+    "STI Product Title",
+    "Author/s",
+    "STI Product Identifiers",
+    "Publication/Issue Date",
+    "Keywords",
+    "Description/Abstract",
+    "Part II: STI Product Media/Format and Transmission and Location",
+    "Website Location",
+    "Part III: STI Product Review/Release Information",
+    "Distribution Limitations",
+    "Releasing Official"
+   ]
+  },
+  {
+   "activity": "13.6.6.3",
+   "url": "https://www.archives.nysed.gov/sites/archives/files/electronic-records-inventory-data-field-definitions.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "System title",
+    "System analyst",
+    "System owner",
+    "Dates covered",
+    "System description",
+    "File type and format",
+    "Quantity and estimated growth",
+    "Software",
+    "Media characteristics",
+    "Relationship to other records",
+    "Retention requirements",
+    "Supporting files",
+    "Backup procedures",
+    "Provisions for migration"
+   ]
+  },
+  {
+   "activity": "13.6.7.1",
+   "url": "https://dxtraining.iowa.gov/content-audit",
+   "opened": "2026-12-28",
+   "headings": [
+    "Know your goals",
+    "Page information",
+    "GA Page Views if available",
+    "Last updated",
+    "Review criteria",
+    "Audience",
+    "Up to date",
+    "Accuracy",
+    "Uniqueness",
+    "Quality scale of 1-5",
+    "Decisions and comments",
+    "Keep, edit, delete, or consolidate",
+    "Responsibilities",
+    "Reviewed by"
+   ]
+  },
+  {
+   "activity": "13.6.7.2",
+   "url": "https://www.tsl.texas.gov/slrm/blog/wp-content/uploads/2024/04/Archival-Transfer-Form-Example.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Records Management Officer",
+    "Agency Item Number",
+    "Record Series Item Number",
+    "Series title",
+    "Retention period",
+    "Archival code",
+    "Date range of records",
+    "Records extent",
+    "Archives Note criteria",
+    "Transfer of custody agreement",
+    "Signature of Agency Official",
+    "Texas Public Information Act section(s) or other laws and statutes that apply"
+   ]
+  },
+  {
+   "activity": "13.6.7.3",
+   "url": "https://www.archives.nysed.gov/sites/archives/files/records-destruction-authorization.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Record Series",
+    "Dates of Records",
+    "Schedule Item",
+    "Retention",
+    "Destruction authorized by",
+    "Records Management Officer",
+    "Department Head",
+    "Destruction certified by",
+    "Witness",
+    "If records transferred for third party destruction"
+   ]
+  },
+  {
+   "activity": "13.7.1.1",
+   "url": "https://opb.georgia.gov/document/publication/performance-measure-template/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Measure",
+    "Type",
+    "Lead Agency & Primary Contact",
+    "Measure Description",
+    "Purpose",
+    "Method of Calculation",
+    "Source/Data Collection",
+    "Frequency of Collection",
+    "Data Limitations",
+    "Desired Target",
+    "Desired Performance",
+    "National Benchmark Information and Performance",
+    "Verify/Validate Data",
+    "Data Correction",
+    "Management Oversight"
+   ]
+  },
+  {
+   "activity": "13.7.2.1",
+   "url": "https://www.nist.gov/document/2023-2024-self-analysis-worksheetdocx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Criteria category",
+    "Importance: High, medium, low",
+    "For High-Importance Areas",
+    "Stretch (strength) or improvement (OFI) goal",
+    "What action is planned?",
+    "By when?",
+    "Who is responsible?",
+    "Strength",
+    "OFI",
+    "Leadership",
+    "Strategy",
+    "Customers",
+    "Measurement, Analysis, and Knowledge Management",
+    "Workforce",
+    "Operations",
+    "Results"
+   ]
+  },
+  {
+   "activity": "13.7.2.2",
+   "url": "https://www.energy.gov/sites/prod/files/2014/05/f15/tap_designing_a_benchmarking_plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Establish the Goal for Benchmarking",
+    "Secure Buy-in from Leadership",
+    "Build a Benchmarking Team",
+    "Identify Output Metrics Needed to Support the Benchmarking Goal",
+    "Identify the Data Input Requirements",
+    "Select a Benchmarking Tool",
+    "Determine a Collection Method",
+    "Consider the Data Verification Process",
+    "Evaluate Analysis Techniques",
+    "Communicate the Plan and Formalize the Process",
+    "Planning for Change"
+   ]
+  },
+  {
+   "activity": "13.7.2.3",
+   "url": "https://www.toronto.ca/legdocs/mmis/2013/bu/bgrd/backgroundfile-65155.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Internal Comparison of Toronto’s 2011 vs. 2010 results",
+    "Comparing Toronto’s results internally over time",
+    "Comparing Toronto’s results externally to other Canadian municipalities",
+    "Ontario Municipal CAOs Benchmarking Initiative",
+    "Municipal abbreviations used in charts",
+    "How to interpret charts throughout this report",
+    "Basis of costing used in this report",
+    "Consolidated Summary of Toronto’s Results by Service Area",
+    "Illustration of quartiles"
+   ]
+  },
+  {
+   "activity": "13.7.2.4",
+   "url": "https://www.lrl.mn.gov/docs/2013/other/130626.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Executive Summary",
+    "Background and Objectives",
+    "Benchmarking Study Scope",
+    "Approach and Methodology",
+    "State Level Benchmarking Results, Findings and Recommendations",
+    "Benchmark Peer Group",
+    "Metrics results",
+    "Top Level Findings",
+    "Detailed Findings",
+    "Data Notes and Assumptions"
+   ]
+  },
+  {
+   "activity": "13.7.2.5",
+   "url": "https://publicsector.sa.gov.au/__data/assets/pdf_file/0003/1413444/Case-for-change.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title of change",
+    "Description of change",
+    "Imperative for change",
+    "Evidence",
+    "Alignment to priorities",
+    "What will be different?",
+    "What will not change",
+    "What it means for people",
+    "Success measures",
+    "Benefits and trade-offs",
+    "Approach and timing",
+    "Support during transition",
+    "Governance and decision-making",
+    "Questions and feedback"
+   ]
+  },
+  {
+   "activity": "13.7.3.1",
+   "url": "https://www.measureevaluation.org/our-work/routine-health-information-systems/rhis-curriculum-modules/handout-2-1.1.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Strategic Objective",
+    "Indicator",
+    "Precise Definition(s)",
+    "Unit of Measure",
+    "Method of Calculation",
+    "Disaggregated by",
+    "Justification/Management Utility",
+    "Plan for Data Collection",
+    "Data Source(s)",
+    "Responsible Organization/Individual(s)",
+    "Data Quality Issues",
+    "Known Data Limitations and Significance",
+    "Performance Data Table",
+    "Rationale for Selection of Baselines and Targets"
+   ]
+  },
+  {
+   "activity": "13.7.3.2",
+   "url": "https://www.gov.nl.ca/pep/files/Template-Performance-Measurement-Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Indicators",
+    "Baseline",
+    "Target",
+    "Data Source",
+    "Responsibility for Collection",
+    "Frequency of Collection",
+    "Frequency of Reporting",
+    "Responsibility for Reviewing & Action on Reports"
+   ]
+  },
+  {
+   "activity": "13.7.3.3",
+   "url": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=94372101",
+   "opened": "2026-12-28",
+   "headings": [
+    "Recipient Name",
+    "Performance Year",
+    "Submission Date",
+    "Measure Description",
+    "Unit of Analysis",
+    "Numerator Definition",
+    "Denominator Definition",
+    "Data Source",
+    "Measurements",
+    "Year or Time Period",
+    "Target Percentage",
+    "Actual Numerator",
+    "Actual Denominator",
+    "Actual Percentage",
+    "Date Data Collected",
+    "Measurement Notes"
+   ]
+  },
+  {
+   "activity": "13.7.3.4",
+   "url": "https://www.oregon.gov/oha/PH/PROVIDERPARTNERRESOURCES/EMS/EMSFORCHILDREN/Documents/Performance-Improvement-Report-Template-Providence.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Measurement Plan",
+    "Type of Measurement",
+    "Method of Data Collection",
+    "Frequency of Assessment of Data",
+    "Rationale For Choice of Performance Measure",
+    "Goal or Anticipated Outcome",
+    "Data Aggregation Findings",
+    "Performance Measure Source",
+    "Numerator",
+    "Denominator",
+    "Threshold",
+    "Rate",
+    "Submit to CSOC"
+   ]
+  },
+  {
+   "activity": "13.7.3.5",
+   "url": "https://cabinet.gov.jm/wp-content/uploads/2026/03/Executive-Summary-2026-Word-Editable.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "2.2 Key Performance Indicator (KPI) Dashboard",
+    "2.3 Trend Analysis of KPIs",
+    "The short and medium-term targets for the KPI",
+    "Noticeable trends",
+    "Exact Forecast",
+    "Sample Trend Analysis on KPI #2",
+    "Outcome KPI",
+    "Variance & Comments"
+   ]
+  },
+  {
+   "activity": "13.7.3.6",
+   "url": "https://azahcccs.gov/Resources/Downloads/Contractor/QMPI/2020_2021_PMMR_WPE_Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Reporting Field Definitions",
+    "Measure Name",
+    "Goals/Objectives",
+    "Methodology/Action Plan",
+    "Analysis of Results",
+    "Identified Barriers",
+    "Identified Opportunities for Improvement",
+    "Previously Identified Issues",
+    "Outcomes & Noted Trends",
+    "Status of Interventions",
+    "Year End Evaluation",
+    "Additional Notes"
+   ]
+  },
+  {
+   "activity": "13.7.3.7",
+   "url": "https://cabinet.gov.jm/wp-content/uploads/2026/03/Executive-Summary-2026-Word-Editable.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Ministry",
+    "Reporting Period",
+    "Report Date",
+    "1.1 Executive Summary",
+    "Variance Explanation",
+    "Mitigating Strategies",
+    "1.2 Recommendations Review Matrix",
+    "2.1 End-of-Year Outcome Assessment",
+    "2.2 Key Performance Indicator (KPI) Dashboard",
+    "2.3 Trend Analysis of KPIs",
+    "3.1 Results Matrices by Sub-Programme"
+   ]
+  },
+  {
+   "activity": "13.7.3.8",
+   "url": "https://www.england.nhs.uk/wp-content/uploads/2026/03/PRN02299iv-annex-1-quality-improvement-plan-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Aim",
+    "Actions",
+    "Timescale",
+    "Lead(s)",
+    "Measure"
+   ]
+  },
+  {
+   "activity": "13.8.1",
+   "url": "https://www.psa.gov/sites/default/files/2025-09/External%20DATA%20Request.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Date of Request",
+    "Requester Full Name",
+    "Organization",
+    "Description of Request",
+    "Purpose of Request",
+    "Intended Stakeholders",
+    "Output Type",
+    "Requested Delivery Date",
+    "Signature/Date"
+   ]
+  },
+  {
+   "activity": "13.8.2",
+   "url": "https://assets.publishing.service.gov.uk/media/692eb5c39c1eda2cdf0343de/desnz-qa-modelling-model-report-template.odt",
+   "opened": "2026-12-28",
+   "headings": [
+    "Model Scope",
+    "Summary statement",
+    "List of Stakeholders",
+    "Supported decisions",
+    "Key Outputs",
+    "Key Inputs",
+    "Boundaries and limitations",
+    "Critical deadlines",
+    "Key milestones",
+    "Cost",
+    "Skills and resources",
+    "Risks",
+    "Project assessment"
+   ]
+  },
+  {
+   "activity": "13.8.3",
+   "url": "https://www.pomona.edu/sites/default/files/aspredicted-preregistration-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Data collection",
+    "Hypothesis",
+    "Dependent Variable",
+    "Conditions",
+    "Analyses",
+    "Outliers and Exclusions",
+    "Sample Size",
+    "Other"
+   ]
+  },
+  {
+   "activity": "13.8.4",
+   "url": "https://cdcfoundation.org/VSPE-Worksheet-5-Collect-Evaluation-Data",
+   "opened": "2026-12-28",
+   "headings": [
+    "Step 5.1: Identify indicators, data sources, and data collection methods",
+    "Step 5.2: Specify data collection details for each method",
+    "Step 5.3: Plan data management methods",
+    "Evaluation Question",
+    "Indicators",
+    "Data Sources",
+    "Person Responsible for Data Collection",
+    "Collection Timeline and Frequency",
+    "Data Management Plan"
+   ]
+  },
+  {
+   "activity": "13.8.5",
+   "url": "https://data.research.cornell.edu/data-management/sharing/readme",
+   "opened": "2026-12-28",
+   "headings": [
+    "General information",
+    "Data and file overview",
+    "Sharing and access information",
+    "Methodological information",
+    "Data-specific information"
+   ]
+  },
+  {
+   "activity": "13.8.9",
+   "url": "https://assets.publishing.service.gov.uk/media/688215bdf47abf78ca1d3613/20250709-Model_Quality_Assurance_Full_Log_Template_-_non_Excel_models-v2.3.xlsm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary Page",
+    "QA plan",
+    "QA history",
+    "Issues Log",
+    "Model Version",
+    "QA analyst",
+    "Comments",
+    "Priority",
+    "Impact",
+    "Date found",
+    "Date shared with model owner",
+    "Issue has been addressed?"
+   ]
+  },
+  {
+   "activity": "13.8.10",
+   "url": "https://pages.stat.wisc.edu/~larget/Stat998/Fall2012/outline.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary",
+    "Key Graphs",
+    "Basic Organization",
+    "Introduction",
+    "Experimental Design/Materials and Methods",
+    "Data Exploration/Analysis",
+    "Interpretation and Conclusions",
+    "Roles and Responsibility"
+   ]
+  },
+  {
+   "activity": "13.8.11",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Template_Shells/Corrective_Action_Plan_Template_Shell.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Corrective Action Plan Owner",
+    "Priority",
+    "Expected Action Plan Implementation Date",
+    "Issue or Problem Definition",
+    "Root Cause Evaluation",
+    "Action Steps",
+    "Alternatives Considered",
+    "Improvement Metric and Timeframe",
+    "Implementation Verification"
+   ]
+  },
+  {
+   "activity": "13.9.1.1",
+   "url": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/EAR-01.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Ref",
+    "Environmental Aspects",
+    "Potential Environmental Impacts",
+    "Evaluation of Significance",
+    "SEA",
+    "Operational Control / O&T Reference",
+    "Reviewed by",
+    "Approved by"
+   ]
+  },
+  {
+   "activity": "13.9.1.2",
+   "url": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/EP09.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "1. Background: (Audit objectives and scope)",
+    "2. Audit Planning: (Audit schedule, Audit team members)",
+    "3. Audit Results: (summarize the audit findings, total number of CAR issued and descriptions of NC)",
+    "4. Recommendations / Comments: (results analysis, strength and weakness identified and improvement measures recommended)",
+    "Audit Checklist",
+    "Item Description",
+    "Remarks"
+   ]
+  },
+  {
+   "activity": "13.9.2.1",
+   "url": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title",
+    "Descriptions",
+    "Your Company",
+    "Contractor",
+    "Supplier",
+    "Area of Applicability",
+    "Relevant EA",
+    "Licenses / Compliance Records Required"
+   ]
+  },
+  {
+   "activity": "13.9.2.2",
+   "url": "https://www.hse.gov.uk/simple-health-safety/assets/docs/risk-assessment-template-2019.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assessment carried out by",
+    "Date of next review",
+    "Date assessment was carried out",
+    "What are the hazards?",
+    "Who might be harmed and how?",
+    "What are you already doing to control the risks?",
+    "What further action do you need to take to control the risks?",
+    "Who needs to carry out the action?",
+    "When is the action needed by?",
+    "Done"
+   ]
+  },
+  {
+   "activity": "13.9.2.3",
+   "url": "https://www.hse.gov.uk/simple-health-safety/assets/docs/policy-statement-template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Part 1: Statement of intent",
+    "Signed, Date, Print name, Review date",
+    "Part 2: Responsibilities for health and safety",
+    "Overall and final responsibility for health and safety",
+    "Day-to-day responsibility for ensuring this policy is put into practice",
+    "All employees should",
+    "Part 3: Arrangements for health and safety",
+    "Risk assessment",
+    "Training",
+    "Consultation",
+    "Evacuation"
+   ]
+  },
+  {
+   "activity": "13.9.2.4",
+   "url": "https://www.oakharbor.gov/DocumentCenter/View/1822/OSHA-Investigation-Guide",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section A: Information",
+    "Section B: Incident Description/Injury Information",
+    "Date and time of incident",
+    "Location of Incident",
+    "Detailed description of incident",
+    "Description of incident from eye witnesses",
+    "Section C: Identify the Root Causes: What Caused or Allowed the Incident to Happen?",
+    "Section D: Recommended Corrective Actions to Prevent Future Incidents",
+    "Section E: Corrective Actions Taken/ Root Causes Addressed"
+   ]
+  },
+  {
+   "activity": "13.9.3.1",
+   "url": "https://www.bnl.gov/esh/env/pollutionpreve/docs/roi_program/payback.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Background",
+    "Method",
+    "Payback Period",
+    "Total Project Cost",
+    "Annual Project Savings",
+    "Waste Type, Waste Description, Disposal Cost",
+    "Example"
+   ]
+  },
+  {
+   "activity": "13.9.3.2",
+   "url": "https://safety.charlotte.edu/wp-content/uploads/sites/783/2024/03/2023-ehs-annual_report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Strategic Plan Goals",
+    "Services Counts",
+    "Services by Type",
+    "Regulatory Agency Inspections",
+    "Violations",
+    "Corrective Actions",
+    "Training Attendance Counts",
+    "Work-Related Injuries and Illness Summary",
+    "Environmental & Contractor Safety Prevention & Control",
+    "Important Numbers"
+   ]
+  },
+  {
+   "activity": "13.9.3.3",
+   "url": "https://www.tdi.texas.gov/pubs/videoresource/swpemap.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Objective",
+    "Assignment of Responsibility",
+    "Emergency Plan Manager",
+    "Emergency Plan Coordinator",
+    "Reporting Fire and Other Emergency Situations",
+    "Emergency Contact Information",
+    "Evacuation Routes",
+    "Securing Property and Equipment",
+    "Accounting for Employees or Visitors after Evacuation",
+    "Re-entry",
+    "Sheltering in Place",
+    "Fire or Evacuation Drills",
+    "Training Records",
+    "Plan Evaluation",
+    "Appendix A: Emergency Action Plan Checklist"
+   ]
+  },
+  {
+   "activity": "13.9.3.4",
+   "url": "https://www.toronto.ca/wp-content/uploads/2017/11/8f03-P2-plan-guidelines-11-2016-AODA.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "1.1 Facility information",
+    "1.3 Policy of environmental management",
+    "2 Review of previous pollution prevention plan and plan scope",
+    "3.1 Inventory of subject pollutants: input",
+    "3.2 Inventory of subject pollutants: output",
+    "3.3 Inventory of subject pollutants: mass balance",
+    "4 Current waste management practices",
+    "5 Pollution prevention opportunity identification",
+    "6 Implementation schedule",
+    "7 Declaration"
+   ]
+  },
+  {
+   "activity": "13.9.3.5",
+   "url": "https://ehs.ucr.edu/media/4336/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Name",
+    "Required Safety Training",
+    "Topic",
+    "Frequency Required",
+    "Upon Hire",
+    "As Hazards Change",
+    "Every 3 Years",
+    "Training Method",
+    "Job-Specific Training: As Assigned"
+   ]
+  },
+  {
+   "activity": "13.9.3.6",
+   "url": "https://www.queensu.ca/risk/sites/rsswww/files/uploaded_files/EHS/SOPs/General%20Safety/Hazard%20Reporting%20Form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Name",
+    "Date",
+    "Location (Building, Room, Area)",
+    "Priority Level",
+    "Description of hazard",
+    "Suggested corrective action",
+    "Supervisor's remarks",
+    "Corrective action",
+    "Corrective action completed?",
+    "Completion date",
+    "Supervisor's Signature"
+   ]
+  },
+  {
+   "activity": "13.10.1.1",
+   "url": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Revision History: Revision Date, Description, Sections Affected, Revised By, Approved By",
+    "1.1 Ordinances and Regulations",
+    "1.2 Other Requirements",
+    "1.2.1 Code of Practice",
+    "1.2.2 Professional Guidelines",
+    "Title",
+    "Descriptions",
+    "Your Company",
+    "Contractor",
+    "Supplier",
+    "Area of Applicability",
+    "Licenses / Compliance Records Required",
+    "Relevant EA"
+   ]
+  },
+  {
+   "activity": "13.10.1.2",
+   "url": "https://media.www.kent.ac.uk/se/57923/SustainabilityStrategySMARTTargets2026.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sustainability Strategy Targets",
+    "Construction & Refurbishment",
+    "Emissions & Discharge",
+    "Community involvement",
+    "Biodiversity",
+    "Waste Management",
+    "Travel and Transport",
+    "Sustainable procurement",
+    "Water",
+    "SMART target",
+    "Responsible for delivering SMART Target"
+   ]
+  },
+  {
+   "activity": "13.10.1.3",
+   "url": "https://www.sell2wales.gov.wales/Assets/NoticeBuilder_FileDownload.aspx?id=375362",
+   "opened": "2026-12-28",
+   "headings": [
+    "1. Statement of Commitment",
+    "2. Scope",
+    "3. Our Approach to Sustainability",
+    "4. Environmental Arrangements",
+    "5. Responsibilities",
+    "6. Monitoring and Review",
+    "7. Approval"
+   ]
+  },
+  {
+   "activity": "13.10.1.4",
+   "url": "https://unstats.un.org/sdgs/files/SDG_MSD_Guidelines.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "0. Indicator information",
+    "1. Data reporter",
+    "2. Definition, concepts and classifications",
+    "2.b. Unit of Measure",
+    "2.c. Classifications",
+    "3. Data source type and data collection method",
+    "3.c. Data collection calendar",
+    "4.a. Rationale",
+    "4.b. Comment and limitations",
+    "4.c. Method of computation",
+    "4.d. Validation",
+    "4.f. Treatment of missing values",
+    "5. Data availability and disaggregation",
+    "6. Comparability / Deviation from international standards",
+    "7. References and Documentation"
+   ]
+  },
+  {
+   "activity": "13.10.1.5",
+   "url": "https://business.gov.au/-/media/business-information/sustainable-tourism/sustainability-action-plan-template.docx?sc_lang=en&hash=F38DCF42E6A201A1ADCAB83CB085B230",
+   "opened": "2026-12-28",
+   "headings": [
+    "Vision",
+    "Our commitment to sustainability",
+    "Actions",
+    "Environment and climate: energy use",
+    "Environment and climate: water use",
+    "Environment and climate: waste",
+    "Environment and climate: greenhouse gas emissions",
+    "Community",
+    "Objective",
+    "Current state",
+    "Target",
+    "Responsible",
+    "Costs",
+    "Benefits and savings"
+   ]
+  },
+  {
+   "activity": "13.10.2.1",
+   "url": "https://archive.epa.gov/sectors/web/pdf/module_08-2.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Exhibit 8-1: Two Areas of EMS Training",
+    "Exhibit 8-2: Element Review Questions",
+    "Exhibit 8-3: Procedure for Environmental Training and Awareness (EP-008)",
+    "7.1 Training",
+    "7.2 Awareness",
+    "7.3 Competence",
+    "9.0 Records"
+   ]
+  },
+  {
+   "activity": "13.10.2.2",
+   "url": "https://www.iu13.org/wp-content/uploads/2023/09/Technical-Assistance-and-Support-Plan-Sample-with-Guide-2023.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Objectives of the Technical Assistance and Support",
+    "Evidence-Based Strategy",
+    "TA/Support Description",
+    "Responsible Parties",
+    "Anticipated start date",
+    "End date",
+    "Required Materials, Resources, or Supplies",
+    "Cost or Hours",
+    "Anticipated Outputs",
+    "Evaluation Plan"
+   ]
+  }
+ ]
+}

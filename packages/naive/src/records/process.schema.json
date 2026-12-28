@@ -33,7 +33,17 @@
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
           "do": { "type": "string", "minLength": 1 },
           "by": { "type": "string", "description": "The role that does it" },
-          "control_point": { "type": "boolean", "description": "True when the step checks or approves before work goes on (APQC 13.1.3.3)" }
+          "control_point": { "type": "boolean", "description": "True when the step checks or approves before work goes on (APQC 13.1.3.3)" },
+          "adds_value": {"type": "boolean", "description": "True when the customer would pay for the step; false for checking, moving, waiting and redoing"},
+          "consulted": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The roles asked before the step is done"},
+          "informed": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The roles told once it is done"},
+          "uses": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The forms, tools, materials and systems it needs, a system by its configuration item id"},
+          "place": {"type": "string", "minLength": 1, "description": "Where it is done when that matters, such as a station, a room or a page"},
+          "caution": {"type": "string", "minLength": 1, "description": "What could cause harm or spoil the result, read before the step"},
+          "passes_when": {"type": "string", "minLength": 1, "description": "What must be true before work goes on"},
+          "on_fail": {"type": "string", "minLength": 1, "description": "What is done with the work when it does not pass, and who may let it go on"},
+          "hands_on": {"type": "string", "minLength": 1, "description": "What it passes to the next role"},
+          "next": {"type": "array", "description": "Where the path splits: each condition and the step it leads to. Left out when the next step in the list follows", "items": {"type": "object", "required": ["when", "step"], "additionalProperties": false, "properties": {"when": {"type": "string", "minLength": 1, "description": "The condition"}, "step": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The step it leads to"}}}}
         }
       }
     },
@@ -50,6 +60,25 @@
     },
     "status": { "enum": ["draft", "active", "retired"] },
     "last_reviewed": { "type": ["string", "null"], "format": "date" },
-    "note": { "type": "string" }
+    "note": { "type": "string" },
+    "element": {"type": "string", "pattern": "^[0-9]+(\\.[0-9]+)+$", "description": "The hierarchy id of the APQC element it carries out, such as 13.1.3, which is its place under its parent"},
+    "goal": {"type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>"},
+    "ends_when": {"type": "string", "minLength": 1, "description": "What must be true for a run to be finished"},
+    "excludes": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "Work a reader might expect here that belongs elsewhere"},
+    "requirements": {"type": "array", "description": "Each input and each output with the other party and what it must meet, in terms that can be measured", "items": {"type": "object", "required": ["what", "side"], "additionalProperties": false, "properties": {"what": {"type": "string", "minLength": 1, "description": "The input or the output"}, "side": {"enum": ["input", "output"], "description": "Whether it comes in or goes out"}, "party": {"type": "string", "description": "Who supplies the input or receives the output"}, "must_meet": {"type": "string", "description": "What the receiving side needs it to be"}}}},
+    "links": {"type": "array", "description": "How it connects to other processes", "items": {"type": "object", "required": ["process", "side", "passes"], "additionalProperties": false, "properties": {"process": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The other process's id"}, "side": {"enum": ["from", "to"], "description": "from: the other process feeds this one. to: this one feeds it"}, "passes": {"type": "string", "minLength": 1, "description": "What goes between them"}}}},
+    "deputy": {"type": "string", "minLength": 1, "description": "The role or person who acts for the owner when the owner is away"},
+    "consulted": {"type": "array", "description": "Who was asked about it before it was settled", "items": {"type": "object", "required": ["who", "on"], "additionalProperties": false, "properties": {"who": {"type": "string", "minLength": 1, "description": "The role or person asked"}, "on": {"type": "string", "format": "date", "description": "The day they were asked"}, "agreed": {"type": "boolean", "description": "Whether they agree with the part they are given"}}}},
+    "governed_by": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The policies and obligations whose rules it must follow, as record routes such as legal/policies/<id>"},
+    "critical_to_quality": {"type": "string", "minLength": 1, "description": "What a customer would notice if it went wrong. Left out when quality does not rest on it"},
+    "open_questions": {"type": "array", "description": "What was assumed and what is not answered yet", "items": {"type": "object", "required": ["question"], "additionalProperties": false, "properties": {"question": {"type": "string", "minLength": 1, "description": "The assumption or the question"}, "ask": {"type": "string", "description": "Who can settle it"}}}},
+    "records_kept": {"type": "array", "description": "What a run leaves behind as proof that it ran", "items": {"type": "object", "required": ["record", "where"], "additionalProperties": false, "properties": {"record": {"type": "string", "minLength": 1, "description": "The record, form or log"}, "where": {"type": "string", "minLength": 1, "description": "Where it is kept"}}}},
+    "version": {"type": "string", "minLength": 1, "description": "Which wording of the procedure this is"},
+    "change_note": {"type": "string", "minLength": 1, "description": "What differs from the version before"},
+    "approved_by": {"type": "string", "minLength": 1, "description": "The person who approved this version"},
+    "approved_on": {"type": "string", "format": "date", "description": "The day this version was approved"},
+    "effective_from": {"type": "string", "format": "date", "description": "The day this version must be followed"},
+    "review_due": {"type": "string", "format": "date", "description": "The day it must be read again"},
+    "replaces": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The id of the process this one takes over from"}
   }
 }
