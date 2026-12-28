@@ -15,6 +15,10 @@
 \* With AnswerFirst = FALSE and a deferred that did not survive the process (DeferredDurable = FALSE, the
 \* memory engine), a run whose person has answered waits again: NeverWaitsOnAnAnsweredPerson breaks.
 \* DeferredDurable = TRUE is the sqlite and postgres engines, where a completed deferred outlives a crash.
+\* There the engine's reply "suspended" outlives the process too, so the process that picks the run up reads
+\* it before its own replay has begun. TrustsOldReply = TRUE takes that reply for the run's present state and
+\* gives up, so the run goes on waiting although its person has answered (WorkflowWaitOldReply.cfg breaks
+\* NeverWaitsOnAnAnsweredPerson). The runner wakes such a run once and reads again.
 \*
 \* A step's stored result survives a crash here, because the evidence-first rule of WorkflowRun.tla
 \* already models how it is kept and found again. The step's start is kept beside the open run as well
@@ -26,6 +30,8 @@
 \* WorkflowWait.cfg passes (9119 states, 2866 distinct) and WorkflowWaitDurable.cfg passes (8579 states,
 \* 2686 distinct). WorkflowWaitNoAnswerFirst.cfg breaks NeverWaitsOnAnAnsweredPerson in 40 states and
 \* WorkflowWaitSkip.cfg breaks PersonSettlesTheirStep in 9, which is what each was written to show.
+\* Run again on 2026-12-26 with TrustsOldReply: the four give the same results, and WorkflowWaitOldReply.cfg
+\* breaks NeverWaitsOnAnAnsweredPerson.
 \*
 \* openRun is what .naive/durable-runs/ holds: the run is opened before the first step and the file is
 \* removed when the run line is written. WaitingRunIsFindable is why a waiting run is read from there
@@ -34,7 +40,7 @@
 
 EXTENDS Naturals
 
-CONSTANTS NSteps, PersonStep, MaxCrashes, MaxT, Wait, AnswerFirst, DeferredDurable
+CONSTANTS NSteps, PersonStep, MaxCrashes, MaxT, Wait, AnswerFirst, DeferredDurable, TrustsOldReply
 
 Steps == 1..NSteps
 
@@ -173,6 +179,15 @@ Resume ==
   /\ pc' = "idle"
   /\ UNCHANGED <<clock, cur, settled, filed, decision, deferred, agentStarts, settles, refused, waitedAfterAnswer, crashes, runLine, openRun>>
 
+\* A process picks the run up, reads the reply the last process left, takes it for a wait nobody explains, and
+\* gives up before its replay begins. The run stays suspended.
+GivesUpOnOldReply ==
+  /\ TrustsOldReply /\ DeferredDurable
+  /\ pc = "suspended"
+  /\ waitedAfterAnswer' = IF decision = "decided" THEN waitedAfterAnswer + 1 ELSE waitedAfterAnswer
+  /\ clock' = clock + 1
+  /\ UNCHANGED <<pc, cur, settled, filed, decision, deferred, agentStarts, settles, refused, crashes, runLine, openRun>>
+
 \* The process dies: before the wait was reached, while it waited, or between steps. A completed deferred
 \* is kept only by a durable engine.
 Crash ==
@@ -193,7 +208,7 @@ Record ==
 Done == pc = "done" /\ UNCHANGED vars
 
 Next == Open \/ Replay \/ RunStep \/ SkipPerson \/ File \/ ReadAnswer \/ TakeDeferred \/ Suspend
-        \/ PersonAnswers \/ CompleteByPerson \/ CompleteByAgent \/ Resume \/ Crash \/ Record \/ Done
+        \/ PersonAnswers \/ CompleteByPerson \/ CompleteByAgent \/ Resume \/ GivesUpOnOldReply \/ Crash \/ Record \/ Done
 
 \* Rules the code promises.
 \* A run line is recorded only when every step has a result.
