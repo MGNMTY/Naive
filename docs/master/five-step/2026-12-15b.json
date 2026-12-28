@@ -479,6 +479,11 @@
       "why": "The kit's rule registry (EE-429). Its corpus parity test requires every check with a corpus entry to be a registered rule, and the corpus coverage check (EE-359) requires every new check to have a corpus entry, so a build that adds a check adds its rule here: the record placement check, the element import check and the string reference check (EE-483) each add one entry. The file's shape and its other entries are unchanged."
     },
     {
+      "paths": "packages/naive/src/store/postgres/shape/empty-fields-test.ts",
+      "verdict": "keep",
+      "why": "The test fills a record of every type with stand-in values. A type that gets a lifecycle has to begin in a state that lifecycle knows, so the test takes that state from the list of moves. What it checks stays."
+    },
+    {
       "paths": "packages/daedalus/corpus/**",
       "verdict": "keep",
       "why": "The kit's corpus of known-good and known-bad cases (EE-359). A build that adds a check adds its entry to checks.json and a seed case file beside the others: the record placement check, the element import check and the string reference check (EE-483). No existing entry or case changes."
@@ -492,6 +497,11 @@
       "paths": "packages/naive/src/checks/check-owed-names*.ts",
       "verdict": "add",
       "why": "The owed names count (EE-483): record-type.ts said every owed name is on a list a check holds, and none was. The check reads the values the element and program modules export and groups the owed names by kind and function. Nothing on main reads them: a search of packages/ for isOwed finds the element metamodel, the prose printer and the importer, and no check."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves-test.ts",
+      "verdict": "keep",
+      "why": "One case needs an example of a record type with no lifecycle. When that type gets one, the example changes to another type and the assertion stays."
     },
     {
       "paths": "packages/naive/src/checks/owed-names.json",
