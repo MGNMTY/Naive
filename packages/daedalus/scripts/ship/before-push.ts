@@ -5,7 +5,7 @@
 //
 // Run it again after each thing it asks for; it goes on where it was. It ends in one of four ways:
 //   exit 1  something is wrong. Everything that is wrong is named at once, and nothing went up.
-//   exit 2  it could not run: GitHub or git did not answer, or a file cannot be read. Nothing passed; run it again.
+//   exit 2  it could not run: GitHub or git did not answer, or a file cannot be read. No commit went up; run it again.
 //   exit 3  the gates passed and a reader has to read the change. It names the file that says what to do. The reader is a
 //           fresh agent that wrote none of the change: this command starts no model and holds no key.
 //   exit 0  it passed and went up. An open pull request got its new text first, because the verifier reads the text at the push.
