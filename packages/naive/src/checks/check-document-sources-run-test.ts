@@ -85,6 +85,14 @@ try {
   ok("a marked source that opens on this machine and holds its headings passes", opens.reads.every((r) => r.problem === null) && opens.reads.some((r) => r.activity === "10.1" && r.found === 3), opens.reads);
   const fresh = await run("changed", { ...both, [A]: [refuses] });
   ok("a new register may leave a source that refuses programs to a person, and says so in its count", fresh.findings.length === 0 && fresh.byHand === 1 && fresh.reads.every((r) => r.problem === null) && fresh.asked.filter((u) => u === A).length === 1, fresh);
+
+  // The list of registers with no headings, as main has it with one name fewer than here.
+  const list = "packages/naive/src/checks/registers-without-sources.json";
+  mkdirSync(join(dir, "packages/naive/src/checks"), { recursive: true });
+  writeFileSync(join(dir, list), JSON.stringify({ says: "", functions: ["strategy"] }));
+  git("add", list); git("commit", "-qm", "main keeps the list"); git("update-ref", "refs/remotes/origin/main", "HEAD");
+  const grown = await run("none", both);
+  ok("a register that joins the list of those without headings fails by name, and the ones on main do not", grown.findings.filter((f) => f.includes("may only shrink")).join().startsWith("products") && !grown.findings.some((f) => f.startsWith("strategy")), grown.findings);
 } finally { rmSync(dir, { recursive: true, force: true }); }
 
 // A site that gives no answer is asked for once more, after a pause.
