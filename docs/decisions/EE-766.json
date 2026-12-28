@@ -1,0 +1,27 @@
+{
+  "id": "EE-766",
+  "date": "2026-12-26",
+  "decision": "What Torian agreed: when the AI provider gives no token count, Naive records its own estimate and marks it as one. An answer that never came is marked as unknown. A run shows its total tokens.\n\nWhat the agents added, and Torian has not answered by itself: (1) The marks are the words `estimate` and `unanswered`. (2) A request that got no answer is written down with no number of tokens at all.\n\nNot built on main: all of it.",
+  "why": "On 2026-12-26 at 19:44Z the agent asked, as number 18 of a list that says \"I recommend yes to all of them\": \"When the AI provider gives no token count, may Naive record its own estimate, marked as one, and mark an answer that never came as unknown? A run would also show its total tokens.\" (cmsg_01TRojivaFzywKqAKrsycdv8DT2X49SgLEsqX81MtK49DM). At 19:54Z Torian answered: \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B11-outcomes-and-cost-metering/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A token count that Naive estimated is stored without a mark, an answer that never came is stored with a number of tokens, or a run ends without saying its total.",
+    "owner": "F-master"
+  }
+}
