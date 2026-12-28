@@ -21,6 +21,7 @@
     "process-contracts",
     "record-schemas",
     "strategy-document-fields",
+    "external-relationships-document-fields",
     "record-references"
   ]
 }
