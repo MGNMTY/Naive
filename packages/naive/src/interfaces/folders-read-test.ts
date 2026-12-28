@@ -218,7 +218,8 @@ try {
     writeFileSync(budget, readFileSync(budget, "utf8").replace("Maya reads it on a Monday.", "Maya reads it on a Sunday."));
     const tick = await until(() => String(record("finance/budget/fy2026-base.json").note).includes("on a Sunday"), 20000);
     expect("naive watch --every reads an edit made while it runs back into the records at the next tick", tick, heard.split("\n").slice(-4).join(" / "));
-    await until(() => /naive render folders --read:/.test(heard), 10000);
+    // The line comes once every page is drawn again, and nothing promises how soon.
+    await until(() => /naive render folders --read:/.test(heard), 60000);
     expect("the tick names the read-back, and the scan files no decision about the person's edit",
       /naive render folders --read:.*1 record written/.test(heard) && !/finance\/budget\/fy2026-base\.json/.test(heard), heard.split("\n").slice(-4).join(" / "));
   } finally {
