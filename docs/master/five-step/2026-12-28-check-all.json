@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-28-check-all",
+  "date": "2026-12-28",
+  "about": "One capability, check.all, runs every rule in force and gives the SARIF log of the run (EE-730), reached the same way through the command line, the MCP server and the HTTP port (EE-424). It follows the build assurance-claims and stands on it. Question: how does anybody get the log that the SARIF mapping and the assurance case read, outside a test? Delete: nothing. Simplify: the kit gains one effect that runs each rule in the registry's order through the existing dispatch, writes a rule that cannot run as such and goes on, and hands the reports to the existing mapping; the table gains one entry and each port one branch. The command line prints the log and exits 1 when a rule a change must pass failed or could not run. Accelerate: none; the rules run one after another. Automate: the test is a step of node test.ts. For later builds, to be named on the roadmap: a capability that reads the assurance case from a log, running the rules at once, and a run pinned to a commit with a handle as the Driving ports view designs.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/ports/**",
+      "verdict": "keep",
+      "why": "Gains the capability's table entry, the kit's effect, one branch in each port and their test."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new test is a step of the whole run."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/check-all.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned claims of the README beside the code follow its new lines."
+    }
+  ]
+}
