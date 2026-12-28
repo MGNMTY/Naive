@@ -4,7 +4,7 @@
 //   node packages/daedalus/scripts/preflight.ts --base <ref> [--head <ref>] [--proof-head <ref>]
 //
 // Gate 6 proves that the tests fail at the first commit a record names and pass at the head. Finished work cut into two
-// commits passes that too. Counted on 2026-12-28, 74 of 107 open builds had been made so.
+// commits passes that too. Counted on 2026-12-28, 75 of 107 open builds had been made so.
 //
 // Git shows three signs of it, and each refuses the build:
 //   1. in one go: the first commit and the code are SECONDS apart or less, by the author's dates, which a rebase keeps;
