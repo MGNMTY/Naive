@@ -1,0 +1,23 @@
+{
+  "id": "EE-673",
+  "date": "2026-12-27",
+  "decision": "A correction to a locked test names a decision that is in force on main, and never only a message. A decision the same pull request adds does not count. Not built: the merge check for corrections.",
+  "why": "Torian was asked on 2026-12-27 as number 11 of a list: \"you agreed that a correction to a locked test names your message. The reviewer can't see our chat, so may it name a decision already on main instead? That's stricter, and I recommend yes.\" (cmsg_01TRojivaFzywKqAKrsycdv87WFNxGkGHPcYrJZqz7N8HF). At 17:28Z he answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8WPbFGhs5ejr43fYU2RAnRS). It tightens his yes of 2026-12-26 18:43Z (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn), which let a correction name his message. The independent review had refused pull request 1933 because nobody at the gate can read that message.",
+  "status": "in-force",
+  "related": [
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A correction to a locked test merges citing a chat message, or a decision that main does not hold in force.",
+    "owner": "F-master"
+  }
+}

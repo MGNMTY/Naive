@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/kernel/timeline/README.md",
-  "anchor": "78ac18b80fc3e665",
-  "owner": "F-master",
-  "text": "Bound to `packages/kernel/src/ports/fs.ts` (the file adapter's `Files`) and `packages/kernel/src/ports/errors.ts`. The SQLite and Postgres adapters are not built; their Effect sources are the vendored `@effect/sql` packages under `tools/repos/effect`."
-}

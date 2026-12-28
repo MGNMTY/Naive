@@ -1,5 +1,5 @@
 // The start of a business folder as a node kind (EE-300): the claim `naive new` (create-venture) and init-venture.ts
-// take on a folder before they write a business into it, on the one machine of packages/kernel/src/machine/machine.ts.
+// take on a folder before they write a business into it, on the one machine of packages/statechart/src/machine.ts.
 //
 //   transition("unclaimed", "claim", { owner: true, entries: [] })              // { to: "writing", refused: null }
 //   transition("unclaimed", "claim", { owner: true, entries: ["venture.json"] }) // refused: the folder filled
@@ -36,8 +36,8 @@
 
 import type {
   Actor as GraphActor, EventSpec, Instant, KindId, NodeKind, Parsed, RegisteredKind, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe } from "../../../../statechart/src/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 const id = (s: string): KindId => s as KindId;

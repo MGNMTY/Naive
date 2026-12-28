@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "40df8595345cc2ba",
+  "owner": "F-master",
+  "text": "- The check that a ledger entry balances is not built (owner F-master). Nothing refuses an entry whose debits and credits differ."
+}

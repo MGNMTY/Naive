@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-9-finance-apqc-9-0/README.md",
+  "anchor": "53ec18ee4583a3d0",
+  "owner": "F-master",
+  "text": "- The bank's own report as the record that a payment was made is not built (owner F-master). Once a bank is connected, its report marks the payment: money coming in is matched to its invoice, and a person is shown only what does not match ([EE-613](../../decisions/EE-613.json)). In the code, only a person records a payment as paid, and a person approves money coming in as well as money going out."
+}

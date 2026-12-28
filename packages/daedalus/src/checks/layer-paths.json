@@ -4,9 +4,11 @@
     "packages/naive/src/functions/": "work-catalogue",
     "packages/naive/src/engine/due.ts": "order",
     "packages/naive/src/engine/loop.ts": "order",
+    "packages/naive/src/engine/order/": "order",
     "packages/naive/src/engine/prerequisites.ts": "order",
     "packages/naive/src/engine/decisions.ts": "decisions",
     "packages/naive/src/engine/program/": "runtime",
+    "packages/naive/src/engine/rules/": "rules",
     "packages/naive/src/engine/kinds/": "state",
     "packages/naive/src/engine/connections/": "outside-tools",
     "packages/naive/src/platform/": "records",
@@ -20,6 +22,6 @@
     "packages/naive/src/interfaces/page/": "screens",
     "packages/naive/src/interfaces/page/sign-in.ts": "identity",
     "packages/naive/src/interfaces/signed-in.ts": "identity",
-    "packages/kernel/src/ports/tracer.ts": "traces"
+    "packages/effect-base/src/tracer.ts": "traces"
   }
 }

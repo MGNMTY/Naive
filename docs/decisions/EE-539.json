@@ -1,7 +1,7 @@
 {
   "id": "EE-539",
   "date": "2026-12-26",
-  "decision": "The shared kernel leaves main. Its door, timeline port, durable work, hosts, reads, kind registry and relation kind, with their tests and the seven views that describe them, go to the kernel's own repository. What Naive's functions and Daedalus use stays, in the lowest folder that holds both: packages/effect-base for the Effect primitives (tagged errors, files, processes, tracing, running an effect), and packages/statechart for the state rules (the machine, its timers, propagation over edges, and the words they are typed in). Neither may import Naive or Daedalus. The graph of a model's nodes is used by Naive alone, so it goes to packages/naive/src/platform/graph. The service keys kernel/Files and kernel/Process, the names KernelError and KERNEL_WORDS, and the folder docs/master/kernel keep their names. From then on EE-497, EE-500, EE-502, EE-518 and EE-529 govern the kernel in its own repository, and EE-511 keeps its service keys and error names but not its folder. Not built yet: packages/kernel is on main until the build kernel-out lands.",
+  "decision": "The shared kernel is not on main. Its door, timeline port, durable work, hosts, reads, kind registry and relation kind, with their tests and the seven views that describe them, are in the kernel's own repository, copied whole before they left here. What Naive's functions and Daedalus use stays, in the lowest folder that holds both: packages/effect-base has the Effect primitives (tagged errors, files, processes, tracing, running an effect), and packages/statechart has the state rules (the machine, its timers, propagation over edges, and the words they are typed in). Neither imports Naive or Daedalus. The graph of a model's nodes is used by Naive alone, so it is in packages/naive/src/platform/graph. The service keys kernel/Files and kernel/Process, the names KernelError and KERNEL_WORDS, and the folder docs/master/kernel keep their names. EE-497, EE-500, EE-502, EE-518 and EE-529 govern the kernel in its own repository, and EE-511 keeps its service keys and error names but not its folder.",
   "why": "Naive runs on Postgres and Effect in place of its own timeline and door (EE-546), so the rest of the kernel has no use here. Torian said so on 2026-12-26 at 05:30Z: remove the kernel from main, in its own repository if that is wanted (cmsg_01TRojivaFzywKqAKrsycdv8WtZ52id2cH1Vr5VQa2eogZ), in answer to a post that said eighteen files stay as plain Effect and statechart helpers and that seven views and eleven models leave. That message sets aside his earlier order of 2026-12-24 that the first process on the new stack is judged first. Which folders the staying files live in is the agent's choice, not his. Only those files were used outside the kernel, so keeping the rest would keep a second timeline and a second door that nothing calls. Two packages and not one, because Naive's and Daedalus's readers use the Effect primitives without the state rules.",
   "status": "in-force",
   "related": [
@@ -43,6 +43,24 @@
       "kind": "decision",
       "target": "EE-529",
       "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "packages/effect-base/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/statechart/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/kernel/**",
+      "root": "repo",
+      "expect": "absent"
     }
   ],
   "enforcer": {

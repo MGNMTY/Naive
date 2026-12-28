@@ -8,8 +8,8 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
 import { LAYERS, readDesign, type Design } from "../standard/shape.ts";
 
 /** What a design of the whole platform leaves out, one line for each. Pure. */

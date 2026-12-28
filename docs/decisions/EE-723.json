@@ -1,0 +1,38 @@
+{
+  "id": "EE-723",
+  "date": "2026-12-28",
+  "decision": "What a run did is kept as acts on record, and what the durable engine keeps about a run can be deleted without loss. (1) Each of these is an act: the opening of a run and its end, a search made and what it found, an answer a model gave, a draft before a person has said yes, a question put to a person, each answer a person gave, keyed by the question as they read it, each write of a run, and the tries used. A message sent outside is an act under the same rule and is not part of this build; a send also needs its key to reach the service that sends it. (2) An act is one line that is never changed. It names the run, a key, its kind, its value and who may read it. It also names who performed it (the service, or the model as it names itself) and the exact version of each record it was given, so the act carries its own provenance; the key holds only a hash of what was asked. (3) The key names the run and the step: the kind, the activity and task, a hash of exactly what was asked, and how many times the same thing was asked in this run. A key is never taken twice: a second write under a key answers with the line already there. (4) A start that finds no open run rebuilds the same run from its acts, under the same id, so nothing outside is asked again and nothing is written twice. If the program changed since the run opened, that run is ended on record and a new one opens. The acts of an ended run are never used again. (5) Everything under the engine's own store (the step journal and the open run) is a cache of those acts. The test is: delete it for any run, waiting or finished, and nothing about the business is lost and nothing is done twice. (6) Stated limit: a process that dies after a service answered and before the act is written asks that service once more. Not built at the date of this record.",
+  "why": "On 2026-12-27 at 22:25Z the agent asked Torian of provenance: \"Is the ledger entry where it lives, each layer adding its part, with the engine's own trace only pointed at?\" (cmsg_01TRojivaFzywKqAKrsycdv8EhHQjyz833C4FobuoJ2HdS), and at 22:32Z Torian answered \"1 yes.\" (cmsg_01TRojivaFzywKqAKrsycdv8BM4raTGdUAC6zp24bY7ScS). At 22:33Z the agent recommended that the engine's journal be a disposable cache, with this rule: \"anything that matters is an act in the ledger, written with a key that names the run and the step\", and this test: \"delete the journal of any run, finished or waiting, and nothing about the business is lost.\" (cmsg_01TRojivaFzywKqAKrsycdv8FzeRwAxm7s1n2iFJKQErUx). At 22:36Z Torian answered \"Agreed\" (cmsg_01TRojivaFzywKqAKrsycdv85M34HnFXL6qoiMGHh7nGvB). Both were agreed in conversation, and the general design has no record of its own yet; this record covers the acts of a run only. On 2026-12-28 at 00:39Z the agent reported a trial of that test to Torian, with stand-ins for the search and the model. As reported there, deleting the step journal alone lost nothing; deleting the open run as well made the search and the model calls a second time in a business kept in a folder, and on a local Postgres wrote the same four questions a second time, where the process asked a person before any search or model call. The trial is not evidence in this repository: its tests come with the build, and they decide whether this holds. In the agent's words, with the open run deleted as well \"it searched again, asked the AI again\". It then showed the list of five things that are not yet acts: a search made and what it found, each answer the AI gave, a draft before a yes, a question put to a person, and the tries used. It recommended: \"Make those five keyed acts, in that order of cost: search and AI answer first. The test I committed today fails on exactly this, so it becomes the proof when it passes.\" and said \"This is a change inside the one runner, so it is a build, and I'd like your yes before it starts.\" (cmsg_01TRojivaFzywKqAKrsycdv8GW2RzGwj74GryvCfSHjcKn). At 00:47Z Torian answered \"Yes\" (cmsg_01TRojivaFzywKqAKrsycdv8SKnNKJb82MB5QwsE3nPu22). What Torian agreed: the journal is a cache, a key names the run and the step and is refused a second time, deleting the journal loses nothing about the business, an act carries its provenance, the five things in their order, and, by the yes of 00:47Z, that a search made and an answer the AI gave are not asked for a second time after the deletion. The agents read this as replacing, for those two, what the message of 22:33Z still allowed: \"if a journal is lost mid-run, some AI calls are paid for twice.\" What the agents added, and Torian has not answered by itself: that the open run is a cache too; that nothing at all is done or written twice after the deletion, as a general rule; that the opening and the end of a run and each answer a person gave are acts, and that each write of a run belongs to this build; the rest of the shape in points 2 to 4; that messages sent outside wait for a later build; and the limit in point 6.",
+  "status": "in-force",
+  "related": [
+    "EE-542",
+    "EE-582",
+    "EE-583",
+    "EE-705"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/open-runs.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run that keeps a search, a model's answer, a draft, a question to a person or the tries used only in the engine's own store; an act that is changed after it is written, or a key that is taken twice; or a run that asks something outside again, or writes something twice, after the engine's store is deleted.",
+    "owner": "F-master"
+  }
+}
