@@ -46,7 +46,7 @@
       "packages/daedalus/scripts/preflight-asks-test.ts",
       "packages/daedalus/scripts/preflight-asks-date-test.ts"
     ],
-    "skeleton": "d52bea65d51443f574622e124f5519c3cd7669db",
+    "skeleton": "b4db5970460f504dae9eeca7db5f90a56d744684",
     "frozen": [
       "packages/daedalus/scripts/preflight-asks-test.ts",
       "packages/daedalus/scripts/preflight-asks-date-test.ts"
