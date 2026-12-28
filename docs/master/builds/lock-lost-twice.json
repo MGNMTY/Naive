@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/lock-lost-twice-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "62d6cd2e1113d6c9d641dfac8c51cd9e13560226",
     "frozen": [
       "packages/naive/src/store/postgres/lock-lost-twice-test.ts"
     ],
