@@ -7,7 +7,8 @@
   "five_step": "2026-12-25-runs-on-postgres",
   "decisions": [
     "EE-546",
-    "EE-389"
+    "EE-389",
+    "EE-623"
   ],
   "no_design": "The business's own record already has a type and a schema. This lets a business on Postgres keep it and lets a hand-written rule read it. No state or event changes, and no field is added.",
   "spec": {
@@ -43,6 +44,6 @@
     "frozen": [
       "packages/naive/src/engine/program/business-record-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+    "agreed_by": "EE-623"
   }
 }
