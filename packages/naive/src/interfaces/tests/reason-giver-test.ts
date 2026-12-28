@@ -30,7 +30,7 @@ const is = (who: Giver): string => JSON.stringify(who);
 const proposed = (id: string, reasons: ReasonInput[]) => propose(dir, { id, question: "Which way?", answer: "this way", reasons }, { agentId: "strategy-agent" });
 const approved = (id: string, by: string, reasons?: ReasonInput[], answer = "this way") => approve(dir, id, { by, answer, ...(reasons ? { reasons } : {}) });
 /** One write of the whole decision through the router, as it stands with these reasons. */
-const written = (id: string, reasons: ReasonInput[], person?: string) => call({ venture: "v", workspace: ws, route: `decisions/${id}`, action: "write", input: { ...read(id), reasons },
+const written = (id: string, reasons: ReasonInput[], person?: string, more: object = {}) => call({ venture: "v", workspace: ws, route: `decisions/${id}`, action: "write", input: { ...read(id), reasons, ...more },
   ...(person ? { actor: "person", provenance: { agent: { id: person } } } : { actor: "agent", actor_id: "strategy-agent" }) });
 
 try {
@@ -63,6 +63,11 @@ try {
   const three = read("three");
   expect("an agent that writes the record cannot make its reasons a person's", says(three.reasons, "cheaper") === is(AGENT) && [is(AGENT), "null"].includes(says(three.reasons, "bigger")), [taken, three]);
   expect("and it does not take a person's reason for its own", says(three.reasons, "safer") === is(ANA), three);
+
+  proposed("six", [reason("cheaper")]);
+  const held = await written("six", [reason("cheaper"), reason("quicker")], undefined, { status: "decided", provenance: { drafted_by: AGENT, approved_by: "Torian", approved_at: "2026-12-26T09:00:00Z", phase: "discovery", wording: "approved", via: "cli" } });
+  const yes = spawnSync(process.execPath, [new URL("../cli/mentura.ts", import.meta.url).pathname, "accept", "decisions/six", "--by", "Torian", "--confirm", "decisions/six", "--venture", "v", "--workspace", ws], { cwd: ws, encoding: "utf8" });
+  expect("a reason in an agent's draft stays the agent's when a person accepts the draft", held.ok && yes.status === 0 && says(read("six").reasons, "quicker") === is(AGENT), [held, yes.stderr, read("six")]);
 
   proposed("four", [reason("cheaper")]);
   approved("four", "Torian", [reason("faster")]);

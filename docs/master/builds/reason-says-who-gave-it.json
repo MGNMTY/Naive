@@ -41,6 +41,11 @@
         "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
       },
       {
+        "source": "EE-058",
+        "case": "a reason in an agent's draft stays the agent's when a person accepts the draft",
+        "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
+      },
+      {
         "source": "EE-031",
         "case": "a version a person goes back to keeps who gave each reason",
         "test": "packages/naive/src/interfaces/tests/reason-giver-test.ts"
