@@ -630,6 +630,7 @@ export const steps: Step[] = [
   ["a build as the four things Essence 1.2 gives for it: each state from a fact Daedalus has, the three facts a new build must answer, and the items left out with their reasons (EE-731, EE-736)", "node", ["packages/daedalus/src/essence/build-things-test.ts"]],
   ["what is seen of a real build becomes the facts its four things are judged on, with nothing guessed, and the lines a person reads (EE-731, EE-736)", "node", ["packages/daedalus/src/essence/facts-test.ts"]],
   ["what the state command asks GitHub of a build: the last run of each check on the pushed head, the verdict, the merge and the claim, and a failed read gives no fact (EE-731)", "node", ["packages/daedalus/src/essence/state-test.ts"]],
+  ["a build's rank (EE-742): worked out from the views it realizes, and the turn order that follows from it", "node", ["packages/daedalus/src/essence/rank-test.ts"]],
   ["two faults the Lean model found: a parallel finishes with its last region, and a kind starts in a top-level state (EE-499)", "node", ["packages/statechart/src/done-order-test.ts"]],
   ["every statechart feature the machine view lists runs on the conformance kind with nested states, its case fails on the kind without it, and a Lean case takes each row (EE-499)", "node", ["packages/statechart/src/conformance-features-test.ts"]],
   ["every flat kind follows its table on the statechart machine, in every state, on every event and under every answer of its guards (EE-499)", "node", ["packages/naive/src/engine/kinds/flat-on-macrostep-test.ts"]],
