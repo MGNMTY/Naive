@@ -59,4 +59,13 @@ export const nodeFs: FilesShape = {
 
 export const NodeFs = Layer.succeed(Files, nodeFs);
 
+/**
+ * Puts a file in place in one step: `write` fills a temporary file beside it, which is then renamed over it, so another
+ * process reads the old bytes or the new ones and never an empty or half written file. A step that fails leaves the file as it was.
+ */
+export const replaceFile = Effect.fnUntraced(function* <E, R>(file: string, write: (tmp: string) => Effect.Effect<void, E, R>): Effect.fn.Return<void, E | IoError, R | "kernel/Files"> {
+  const fs = yield* Files, tmp = `${file}.tmp-${process.pid}`;
+  yield* Effect.andThen(write(tmp), fs.rename(tmp, file)).pipe(Effect.tapError(() => Effect.ignore(fs.remove(tmp))));
+});
+
 /** An in-memory file system for tests: paths are keys, folders are implied by prefixes. */
