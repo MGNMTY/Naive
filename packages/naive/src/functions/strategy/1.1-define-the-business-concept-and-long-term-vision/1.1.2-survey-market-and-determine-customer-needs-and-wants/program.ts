@@ -20,7 +20,6 @@ import { ValidationInterview } from "../../../../records/types/validation-interv
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
 import { ValidationSolution } from "../../../../records/types/validation-solution.record.ts";
-import { REGISTERED_FIRST } from "../../registered-first.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -146,6 +145,5 @@ export const program = process(e1_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { records: [PreRegistration], because: REGISTERED_FIRST },
   writes: [PreRegistration, ValidationProblem, Competitor, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
 });

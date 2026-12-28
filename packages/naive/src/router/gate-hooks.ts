@@ -10,6 +10,7 @@ import { confidenceCall, writerRule } from "../engine/gate.ts";
 import { askGate } from "../engine/gate-service.ts";
 import { blockedWriteEffect, foreignLinksEffect, overrideProblem, toolLockedWriteEffect } from "../engine/prerequisites.ts";
 import type { Override, OverrideRecord } from "../engine/prerequisites.ts";
+import { notLiveYet } from "../engine/live-after.ts";
 import { runSync } from "../core/effect/run.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
 import { trialOf, writeHeld } from "../engine/gate-drafts.ts";
@@ -80,6 +81,27 @@ export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, 
     ? `That override does not count: ${no}.`
     : `A person may pass --override --by <person> --why <text>, which this line will keep, or take the entry off under prerequisites in naive.config.json. Run naive blocked to see what to do first.`;
   return { refusal: { ok: false, error: `${blocked.why}. ${fix}`, gate_rule: blocked.rule, refused_by: blocked.source, fix: { command: "naive blocked --json", built: true, then: "what each workflow is missing, and what unblocks it first" } } };
+});
+
+/**
+ * What waits to go live, checked when a write would make a record live (EE-700, packages/naive/src/engine/live-after.ts).
+ * Before the test plan is there, an agent's strategy document is held as a draft, whatever its class or confidence, and a
+ * person's yes or a person's own write is refused, saying that the test plan is missing. A person may make it live anyway
+ * by saying why (--override --by <person> --why <text>), which the provenance line keeps. A record that is
+ * only proposed is not live, so it does not wait, and neither does the projector.
+ */
+export const liveWaitOfWrite = Effect.fnUntraced(function* ({ dir, r, route, body, actor, acting = false, projector = false, override }: {
+  dir: string; r: RouteEntry; route: string; body: unknown; actor: string; acting?: boolean; projector?: boolean; override?: Override | null;
+}): Effect.fn.Return<{ refusal?: Refusal; hold?: Verdict; override?: OverrideRecord } | null, NaiveError, "kernel/Files"> {
+  if (projector || !r.record) return null;
+  const not = yield* notLiveYet(dir, { record: r.record, body, route, table: r.route });
+  if (!not) return null;
+  const by = { rule: "live-after", source: "packages/naive/src/engine/live-after.ts" };
+  if (actor !== "person" || acting) return { hold: { then: "draft", ...by, why: not.why } };
+  const no = overrideProblem({ actor, acting, override });
+  if (!no) return { override: { rule: by.rule, by: String(override?.by).trim(), why: String(override?.why).trim(), missing: not.missing.map((m) => `${m.kind} ${m.ref}`) } };
+  const fix = override ? `That does not make it live either: ${no}.` : "Write the test plan first with naive prereg draft, or make it live anyway and say why: --override --by <you> --why <text>.";
+  return { refusal: { ok: false, error: `${not.why}. ${fix}`, gate_rule: by.rule, refused_by: by.source, fix: { command: "naive prereg draft", built: true, then: "write what would prove the idea wrong" } } };
 });
 
 /**
