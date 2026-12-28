@@ -4,7 +4,6 @@
 import { e5_1_2 } from "./element.ts";
 import { reviewProceduresRule } from "./5.1.2.6-review-and-validate-service-delivery-procedures/two-engagements-closed.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E5_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
@@ -57,6 +56,5 @@ export const program = process(e5_1_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E5_1_1] },
   writes: [DecisionRecord, Handoff, ServiceOffer],
 });

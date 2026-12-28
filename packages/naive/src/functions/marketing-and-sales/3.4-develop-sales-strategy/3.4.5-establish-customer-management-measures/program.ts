@@ -4,7 +4,6 @@
 import { e3_4_5 } from "./element.ts";
 import { listWhatTheRecordsCanCountRule } from "./what-the-records-can-count.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e3_4_5, {
@@ -12,6 +11,5 @@ export const program = process(e3_4_5, {
   activities: {},
   unplaced: [listWhatTheRecordsCanCountRule],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E3_1_1] },
   writes: [DecisionRecord],
 });
