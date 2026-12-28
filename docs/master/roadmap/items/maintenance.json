@@ -138,6 +138,8 @@
     "on-postgres-plan",
     "no-held-call",
     "runs-on-postgres",
+    "one-gmail-mail",
+    "gmail-replies",
     "empty-fields-on-postgres",
     "record-tables",
     "person-moves-on-postgres",

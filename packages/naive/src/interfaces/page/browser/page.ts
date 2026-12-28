@@ -88,6 +88,16 @@ const follow = Effect.fnUntraced(function* (id: string) {
   drawMore((yield* ask<Look>("/api/questions")).more, "What else waits for you");
 });
 
+/** The screens that show something of a business, as they were before anything was drawn on them. */
+const blank = ["question", "answered", "more"].map((id) => [at(id), at(id).cloneNode(true)] as const);
+/** Whoever is not signed in finds nothing of a business on the page, also when it was there a moment ago. */
+const signedOut = (): void => {
+  open = null;
+  for (const [el, was] of blank) el.replaceChildren(...was.cloneNode(true).childNodes);
+  at("more").hidden = true; at("sign-out").hidden = true;
+  at("to-accounts").hidden = true; at("slots").replaceChildren(); at("to-google").hidden = true; at("google").removeAttribute("href"); at("joining-says").textContent = "";
+  show("sign-in");
+};
 const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Effect.gen(function* () {
   at("sign-out").hidden = false;
   open = l.is === "open" ? l : null;
@@ -97,7 +107,7 @@ const look: Effect.Effect<void> = ask<Look>(here).pipe(Effect.flatMap((l) => Eff
   drawMore(l.more, code === null ? null : l.more.length === 1 ? "One more waits for you" : `${l.more.length} more wait for you`);
   if (l.is === "answered" && l.told.is === "working") yield* follow(l.id);
 })), Effect.catch((e) => Effect.sync(() => {
-  if (e.why === "signed-out") show("sign-in"); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
+  if (e.why === "signed-out") signedOut(); else if (e.why === "bad-request") show("nothing"); else trouble(e.message);
 })));
 const answer = Effect.fnUntraced(function* (word: Word) {
   if (open === null) return;
@@ -166,7 +176,7 @@ const agreeing = (secret: string): Effect.Effect<void> => askForGuest("/api/agre
   };
 }), Effect.catch((e) => Effect.sync(() => { at("loading").hidden = true; at("agree").hidden = true; trouble(e.message); })));
 /** What stands at this address, once somebody is signed in. */
-const begin: Effect.Effect<void> = location.pathname === "/agree" ? agreeing(location.hash.slice(1)) : location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") show("sign-in"); else trouble(e.message); }))) : look;
+const begin: Effect.Effect<void> = location.pathname === "/agree" ? agreeing(location.hash.slice(1)) : location.pathname === "/accounts/gmail" ? accounts.pipe(Effect.catch((e) => Effect.sync(() => { if (e.why === "signed-out") signedOut(); else trouble(e.message); }))) : look;
 const first = Effect.fnUntraced(function* (secret: string) {
   const options = yield* ask<PublicKeyCredentialCreationOptionsJSON>("/api/first", { secret });
   const response = yield* passkey(() => navigator.credentials.create({ publicKey: PublicKeyCredential.parseCreationOptionsFromJSON(options) }), "No passkey was made, so nothing was added.");
@@ -180,7 +190,7 @@ const run = (work: Effect.Effect<void, PageError>): void => {
   trouble(null);
   for (const b of document.querySelectorAll("button")) b.disabled = true;
   Effect.runFork(work.pipe(
-    Effect.catch((e) => (["changed", "signed-out", "nothing", "too-late"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.message); })))),
+    Effect.catch((e) => (["changed", "signed-out", "nothing", "too-late"].includes(e.why) ? begin : Effect.void).pipe(Effect.andThen(Effect.sync(() => { trouble(e.why === "signed-out" ? "You are signed out, so nothing was done. Sign in to go on." : e.message); })))),
     Effect.ensuring(Effect.sync(() => { for (const b of document.querySelectorAll("button")) b.disabled = false; })),
   ));
 };
