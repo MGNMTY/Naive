@@ -28,6 +28,7 @@ export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
 import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
 import { sharedId } from "../records/option-ids.ts";
+import { givenBy, giversOn } from "../records/reason-givers.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -530,7 +531,7 @@ export function propose(dir: string, input: ProposeInput | null | undefined, { a
       if (changed.length) return { ok: false, error: `${rest.id} was not drafted by an agent, so an agent may reword it but not change ${changed.join(", ")}; a person changes those` };
     }
     // New wording for an open decision keeps what the agent did not restate: its parent, boundary, unlocks.
-    if (rest.reasons) rest.reasons = stamp(dir, rest.reasons);
+    if (rest.reasons) rest.reasons = givenBy(stamp(dir, rest.reasons), giversOn([before]), drafted_by);
     d = { ...before, ...rest, status: "open", provenance: { drafted_by } };
   }
   const shared = sharedId(d);
@@ -915,7 +916,7 @@ export function signedAs(was: Partial<DecisionRecord>, next: DecisionRecord, by:
   if (next.status === "withdrawn") return { ...next, withdrawn_by: by, withdrawn_at: at };
   if (next.status !== "decided") return next;
   const { phase, shaNow } = held(), drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
-  const frozen = next.reasons?.length ? stampedWith(next.reasons, shaNow, { keep: false }) : null;
+  const frozen = next.reasons?.length ? givenBy(stampedWith(next.reasons, shaNow, { keep: false }), giversOn([was]), { kind: "person", id: by }) : null;
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = was.provenance ?? {};
   return { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } };
 }
@@ -962,11 +963,11 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   // Reasons given at approval join the drafted ones and freeze into this version's provenance, each local
   // citation with its sha256 now. On a later version every reason in d.reasons is inherited and keeps the
   // hash it was frozen at, so a citation that changed since still makes this version stale. A reason given
-  // now with the same claim replaces the inherited one, which is how staleness is cleared. The record does not say
-  // whose each reason is, so the approval's provenance line names the claims this person gave (reasonGivers).
+  // now with the same claim replaces the inherited one, which is how staleness is cleared, and is this person's from
+  // then on. The approval's provenance line names the claims they gave too (reasonGivers).
   const restated = new Set((reasons ?? []).map((x) => x.claim));
   const kept = (d.reasons ?? []).filter((x) => !restated.has(x.claim));
-  const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...stamp(dir, reasons ?? [], { keep: false })];
+  const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...givenBy(stamp(dir, reasons ?? [], { keep: false }), new Map(), { kind: "person", id: by })];
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = d.provenance ?? {};
   const frozen = given.length ? given : null;
   // A first approval is decide and a later one revise; both are a person's in the table.
