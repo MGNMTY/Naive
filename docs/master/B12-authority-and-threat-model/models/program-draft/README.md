@@ -28,7 +28,7 @@ Not modelled: two programs that ask at once, which the lock and the version comp
 
 ## The code it is held to
 
-- [A mark counts only beside the runner's own `via`](../../../../../packages/naive/src/core/effect/program-run.ts#L28), the constant `MARK`, and [is never read on a person's call](../../../../../packages/naive/src/router/router.ts#L396).
+- [A mark counts only beside the runner's own `via`](../../../../../packages/naive/src/core/effect/program-run.ts#L28), the constant `MARK`, and [is never read on a person's call](../../../../../packages/naive/src/router/router.ts#L397).
 - [What a person having acted means, in one function](../../../../../packages/naive/src/engine/gate-program.ts#L55-L67), `Acted`, one line for each of its constants.
 - [Only the class may hold it, and then the rule is asked](../../../../../packages/naive/src/router/router.ts#L1034-L1039), the constant `ALONE` and the action `Judge`.
 - [The rule is asked again under the lock](../../../../../packages/naive/src/router/router.ts#L1115-L1116), the action `Compare`, and [a person's write takes the same lock](../../../../../packages/naive/src/router/router.ts#L1115-L1116), the constant `LOCK`.
