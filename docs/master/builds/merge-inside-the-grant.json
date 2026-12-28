@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
-    "EE-211"
+    "EE-211",
+    "EE-698"
   ],
-  "no_design": "a fix: a delegation grant's scope already binds a role's merge (delegation.schema.json, mayMerge), and the merge compared it with the decision's applies_to and not with the files a chosen candidate names",
+  "no_design": "a fix: a delegation grant's scope already binds a role's merge (delegation.schema.json, mayMerge), and the merge compared it with the decision's applies_to and not with the files a chosen candidate names. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
