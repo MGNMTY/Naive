@@ -8,7 +8,6 @@
     "EE-345"
   ],
   "no_design": "It adds the due day to the one naming rule of the inputs view, section 4.3: the request keeps its states, its lifecycle and its model, and no record type or kind is added.",
-  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The author of the work says that the commit named as `skeleton` was made together with the code or after it; git does not show that. The commit shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [],
