@@ -23,6 +23,14 @@
     "frozen": [
       "packages/naive/src/engine/idea-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86JVYc8KzfcMRvY9anqRQhy",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/idea-test.ts",
+        "at": "24d737306d81cfe401bff1c8ec0352ffbb0d8254",
+        "what": "A wrong example (EE-689): it confirmed a slot without naming the words the person was shown, which EE-749 does not allow. It now names the reading, and a confirm that names none has to be refused and write nothing. No case and no assertion is removed, so the test asks for more than before.",
+        "agreed_by": "EE-749"
+      }
+    ]
   }
 }
