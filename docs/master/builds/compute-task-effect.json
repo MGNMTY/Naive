@@ -26,6 +26,14 @@
     "frozen": [
       "packages/naive/src/engine/program/compute-effect-test.ts"
     ],
-    "agreed_by": "EE-542"
+    "agreed_by": "EE-542",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-request-names-test.ts",
+        "at": "19576cb30564cf489178ba5c153d22bab29909d0",
+        "what": "The case on Strategy 1.1.5 runs the task's rule when it is an Effect, where it took a plain list for granted. It asks for the same names, word for word.",
+        "agreed_by": "EE-542"
+      }
+    ]
   }
 }
