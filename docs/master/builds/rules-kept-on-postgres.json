@@ -8,9 +8,9 @@
     "EE-220",
     "EE-221",
     "EE-546",
-    "EE-671"
+    "EE-671", "EE-698"
   ],
-  "no_design": "Gaps named in what is built: the README beside the tables listed these rules of a business folder as not built. The database's own functions refuse the same writes now, so the runner, the terminal and a direct write with a key all meet them. No record, state or event changes. Torian agreed on 2026-12-27 that the database refuses what a business folder refuses, for a person as well as for the AI. He was told of one example, results added to a test before it is registered, and not of the others by name. Nor was he told that no signing key and no role's permissions can be made active on Postgres for now, because the tables cannot judge them, or that four cases of person-moves-test.ts change for that reason: there an AI's change of a key or a permission waited, and here it is refused, as a folder refuses it, and the founder cannot make one active either. The tests were written first and failed, and the code was written before this specification, on a branch that was never pushed. The skeleton holds the specification and the tests without the code.",
+  "no_design": "Gaps named in what is built: the README beside the tables listed these rules of a business folder as not built. The database's own functions refuse the same writes now, so the runner, the terminal and a direct write with a key all meet them. No record, state or event changes. Torian agreed on 2026-12-27 that the database refuses what a business folder refuses, for a person as well as for the AI. He was told of one example, results added to a test before it is registered, and not of the others by name. Nor was he told that no signing key and no role's permissions can be made active on Postgres for now, because the tables cannot judge them, or that four cases of person-moves-test.ts change for that reason: there an AI's change of a key or a permission waited, and here it is refused, as a folder refuses it, and the founder cannot make one active either. The tests and the code were committed within the same minute, so it is not shown which was written first. EE-698 allows that. The code was written before this specification, on a branch that was never pushed. The skeleton holds the specification and the tests without the code.",
   "spec": {
     "version": 1,
     "kinds": [],
