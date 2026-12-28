@@ -36,7 +36,7 @@ import { isVentureView } from "../engine/venture-views.ts";
 import { holesOf, stepsOf, unchecked, unwritten, writesOfTask, type Program } from "../engine/program/program.ts";
 import { partsOf, type Part } from "../engine/program/intake.ts";
 import { canName } from "../engine/program/subject.ts";
-import { isRecordRef } from "../records/record-type.ts";
+import { isRecordRef, type RecordHandle } from "../records/record-type.ts";
 import { cyclesOf } from "./check-requirements.ts";
 import { programEngineProblems } from "../functions/metamodel/level-limits.ts";
 
@@ -232,11 +232,27 @@ const idsOf = (p: Program, type: string, typed: (places: readonly string[]) => s
 };
 
 /**
+ * For each program and a record it has to have: the one other program that can write the first of that type, or none when
+ * several can. A program that has to have one itself never writes the first. Pure.
+ */
+const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program, r: RecordHandle) => string | undefined) => {
+  const makes = new Map<string, string[]>(), standsOn = new Map(programs.map((p) => [p.id, new Set((p.requires?.records ?? []).map((r) => r.id))]));
+  for (const p of programs) {
+    const { writes, carried } = placesOf(p);
+    for (const type of new Set([...writes.flatMap((place) => typeOf(place) ?? []), ...carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])])) makes.set(type, [...(makes.get(type) ?? []), p.id]);
+  }
+  return (p, r) => {
+    const first = (makes.get(r.id) ?? []).filter((id) => id !== p.id && !standsOn.get(id)?.has(r.id));
+    return first.length === 1 ? first[0] : undefined;
+  };
+};
+
+/**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
- * programs it requires, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
+ * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
  */
-export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place): AsWritten => new Map(programs.map((p) => {
+export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
   const { reads, writes, carried } = placesOf(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
   const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
@@ -251,7 +267,7 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
     sets: new Map([...written].flatMap((type) => { const c = planned.has(type) ? { any: [], raised: [] } : changesOf(p, type, typed, carries); return c ? [[type, [...c.any, ...c.raised]] as const] : []; })),
     person: Object.values(p.activities).some((a) => Object.values(a.tasks).some((t) => stepsOf(t).some((s) => s.by === "person"))),
     clocked: Boolean(p.triggers?.length && p.triggers.every((t) => t.kind === "schedule")),
-    after: new Set<string>(p.requires?.meetings ?? []),
+    after: new Set<string>([...(p.requires?.meetings ?? []), ...(p.requires?.records ?? []).flatMap((r) => firstMaker(p, r) ?? [])]),
     keys: new Map([...written].map((type) => [type, keysOf(p, type, typed, carries)])),
     ids: new Map([...written].flatMap((type) => { const ids = idsOf(p, type, typed, carries); return ids ? [[type, ids] as const] : []; })),
     creates: new Set([...written].filter((type) => onlyCreates(p, type, typed, carries))),

@@ -1,0 +1,30 @@
+{
+  "id": "EE-624",
+  "date": "2026-12-26",
+  "decision": "Each offering keeps a phase of its own, beside the phase of the business. A business in Scale may have an offering in Discovery. Proposed, and not in the question he answered: an offering uses the same five phases, a person moves it one phase at a time, forward or back, one with no phase written is in Discovery, and a person may write an offering already on sale straight into the phase it is in. Not decided: what an offering's phase changes in the rules, the due list and the documents, which read the business's phase alone. Not built on main.",
+  "why": "Torian was asked on 2026-12-26 at 19:06Z, point 2 of four, each with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8NHyp5uoQ1hDzExqaeQMhsT), and answered at 19:43Z: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB). The recommendation was the agent's.",
+  "status": "in-force",
+  "related": [
+    "EE-300",
+    "EE-348"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C1-the-venture-and-the-13-functions/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-2-products-apqc-2-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An offering whose phase moves because the business's phase moved, or a business's phase that moves because an offering's did.",
+    "owner": "F-master"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "EE-682",
+  "date": "2026-12-27",
+  "decision": "IT changes its agreed specifications to follow EE-646, the rule that a process stops changing a record once it hands it on. Three of its activities stop writing into another process's open questions. The agents read three more things into this. The three activities are 8.1.4.7, 8.2.3.4 and 8.5.3.4. One activity, 8.1.6.5, alone writes by when a need of the systems must hold and how it is shown to be met. Setting a project's days and stages, 8.5.2.3, writes only on projects that IT began, and asks about any other. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 at 01:55Z as number 24 of a list, with a yes recommended, and the question says that yes also lets IT \"change its agreed specifications to follow this, and have three activities stop writing into another process's open questions.\" (cmsg_01TRojivaFzywKqAKrsycdv889WLKonan36deuTgjPcqbW). At 02:09Z Torian answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). The question did not number the activities and did not name 8.1.6.5 or 8.5.2.3.",
+  "status": "in-force",
+  "related": [
+    "EE-646"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-8-it-apqc-8-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "An activity of IT changes a record that another process has taken over, or writes into a question that another process has open.",
+    "owner": "F-master"
+  }
+}
