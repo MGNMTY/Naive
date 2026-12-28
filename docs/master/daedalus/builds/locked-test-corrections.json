@@ -5,9 +5,10 @@
   ],
   "five_step": "2026-12-17-gaps-first",
   "decisions": [
-    "EE-339"
+    "EE-339",
+    "EE-698"
   ],
-  "no_design": "It adds one rule to preflight, a gate of the build kit, and touches no layer of the product.",
+  "no_design": "It adds one rule to preflight, a gate of the build kit, and touches no layer of the product. The tests of both rounds were committed before their code, the second round's at 17:24 UTC and its code at 17:29 UTC on 2026-12-27, but the commit named as `skeleton` was made again together with the code. So the order of the commits does not show that the failing tests came first; EE-698 allows this.",
   "spec": {
     "version": 2,
     "kinds": [
