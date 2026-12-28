@@ -35,8 +35,8 @@ so that a question an element asks can be filtered, joined, counted and indexed 
 - An element asks the tables a question through `only` and `tally` in [`../records.ts`](../records.ts): a field
   with a column of its own can be matched and counted in the database, and a field kept whole in `rest` is
   refused by name rather than searched for silently. Both ask a dated table for the period that
-  covers today. Reading a record as it stood on an earlier date is not built, though the rows are there for it:
-  `during @> <date>`.
+  covers today. Reading a record as it stood on
+  an earlier date is not built, though the rows are there for it: `during @> <date>`.
 
 Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-test.ts`. It reads the statements as
 text and starts no database.
