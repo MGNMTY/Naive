@@ -1,0 +1,49 @@
+{
+  "id": "strategy-names-its-records",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-484",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own: five tasks of Strategy's 1.1.1 and 1.1.2 that write a research synthesis or a pre-registration use the acts that exist, a create or a modify, and say how the ids they write begin, so the two processes never write one record (EE-484, part 4). This record was written after the work: the code came first. The pstack thread of this project wrote the code and its test on 27 December, each time in one commit, and never pushed them (author dates 03:33Z and 18:17Z, kept in the two commits here, 621a05758 and 318cd6ddd). On 28 December one case of the test was corrected to the names the second commit gives, with one check more. The first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-484",
+        "case": "1.1.1 and 1.1.2 start side by side and write one research synthesis",
+        "test": "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
+      },
+      {
+        "source": "EE-484",
+        "case": "a draft takes the place of a synthesis a person approved, or of a pre-registration that is there already",
+        "test": "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
+      },
+      {
+        "source": "EE-484",
+        "case": "a person's yes changes another field than the status",
+        "test": "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
+      },
+      {
+        "source": "EE-484",
+        "case": "a model gives a record a name that is not its process's own",
+        "test": "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-1-1-acts-test.ts"
+    ],
+    "agreed_by": "EE-484"
+  }
+}
