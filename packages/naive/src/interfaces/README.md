@@ -148,6 +148,8 @@ The site harness (`harness/site.ts`) and `cli/naive.ts` write a venture's record
 
 With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` work on the business that `NAIVE_KEY` opens, on Postgres, and read no business folder ([`signed-in.ts`](./signed-in.ts)). An assistant holds a key of its own, which can start a process and read its questions and cannot answer one. The database's address stays on a server: signing in to a server of ours over HTTP is not built. When a harness can open links and `NAIVE_PAGE_URL` names Naive's page, the first open question is put in the harness's own window as a link, and what the harness says back is never an answer ([`mcp/ask-person.ts`](./mcp/ask-person.ts), EE-554). The page itself is not built.
 
+The call that put a link ends after three seconds at most, and the link stays. So nobody has to open it before the other calls of that window are answered.
+
 For such a business `naive decisions`, `naive decide <id>`, `naive <record> read` and `naive <record> write --as person --by <you>` reach Postgres too ([`cli/records-on-postgres.ts`](./cli/records-on-postgres.ts)), and `--by` takes your id, your name or your first name, as in a folder. The other record commands are not built there, and each says so instead of changing the folder.
 
 - `naive process` lists every question that waits on a person: which process, about which record by its name, what is asked in full, and what a yes may fill in.
@@ -227,6 +229,7 @@ An edit to a section bound to `venture.json` goes through the view of the ventur
 A question a person edited is left on the page by the next render, including when the decision record has moved. `folders-test.ts` tests that a drafted question is kept.
 
 Not built: keeping a person's attempted answer to a question anywhere but their editor and git. `folders-read-test.ts` tests it on the coaching example.
+`folders-read-late-test.ts` runs that test again with everything the watch prints held back 15 seconds.
 
 ## The rules a person's agents read
 
