@@ -1,8 +1,7 @@
 // Record generator for what signals say about the competitive field as a whole (the signal
-// library, see ../signals/README.md). Only the signal projector writes
-// competition/landscape.json (writer projection in the data model), so the generator asks a person nothing: it
-// drafts the record the projector starts from, from the time of its first salient signal. It is one record, not one
-// per competitor, so it names no subject.
+// library, see ../signals/README.md). The record is worked out from the signals when it is read and is kept nowhere
+// (EE-639), so the generator asks a person nothing: it drafts the record a fold starts from, from the time of its first
+// salient signal. It is one record, not one per competitor, so it names no subject.
 import { cli, validate } from "./generate.ts";
 import type { CompetitiveLandscape } from "../../records/types/records.d.ts";
 
