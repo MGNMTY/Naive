@@ -56,13 +56,15 @@ No record holds an address. An invitation needs one, so it is kept in one table 
 
 The person's code lets Naive see that two founders are about to invite one person, and that a person said no before.
 
-When a person asks to be deleted, their name and addresses leave the table. What the business learned stays. Proposed: a keyed hash of each address stays too, so that nobody asks them again.
+When a person asks to be deleted, their name and addresses leave the table. What the business learned stays. A keyed hash of each address stays too, so that nobody writes to them again (EE-563).
 
 ### What a guest agrees to
 
-The invitation holds a link to a page of Naive's. The guest has no account there. The page has one box and one sentence, with the business's name in it: "Magnanimity will record this talk and keep the recording and transcript. I agree." Under it stands a link to the business's privacy policy, which holds the longer explanation. A guest who does not tick it can still talk, and nothing is recorded. That much is decided (EE-563).
+The invitation holds a link to a page of Naive's. The guest has no account there. The page has one box and one sentence, with the business's name in it: "Magnanimity will record this talk and keep the recording and transcript. I agree." Under it opens the business's privacy policy for interviews, which holds the longer explanation. The policy is kept with the sentence, so a business needs no website, and an answer always leads back to the policy the guest could read. A guest who does not tick it can still talk, and nothing is recorded. That much is decided (EE-563).
 
-Proposed, and not agreed yet: the box is never ticked beforehand; no invitation gets a link before a person of the business agreed the words and named that policy; an answer changes as the chart shows; and quotes and findings are kept as the table shows.
+An answer can change until the talk begins. After that a yes can still be taken back, and what was kept before stays (EE-563).
+
+Proposed, and not agreed yet: the box is never ticked beforehand; no invitation gets a link before a person of the business agreed the words, the policy among them; no yes is given once the talk began; and quotes and findings are kept as the table shows.
 
 ```mermaid
 stateDiagram-v2
@@ -104,6 +106,8 @@ The weak place is the link. Whoever can read the invitation can answer it, and t
 | It went to the wrong person | it cannot be taken back, and Naive says so. It offers one line of apology |
 | Maybe sent | [looked up in the mailbox, never sent again to be safe](reaching-an-outside-tool.md#3-how-a-call-can-end) |
 
+AI reads which of these a reply is. A clear no counts at once. Anything else waits for the founder to confirm what the AI read ([EE-561](../../decisions/EE-561.json)).
+
 Every invitation says who writes, why this person, and that a no is enough. It says that an assistant helped to write it when the business's rules want that. It is sent inside the guest's working hours when the place is known, and the founder's when it is not. In the United States a mail that sells something needs [a postal address and a way out that is honoured within 10 working days](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business), between businesses too. A post office box counts. Naive does not send a campaign before the business has given one. Which law covers a mail to another country is a question for a lawyer, and Naive says so.
 
 ## 6. When somebody leaves, or an account goes
@@ -127,7 +131,7 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | EM-8 | If a guest's address is known, then it is in the founder's mailbox and in `contact_detail`, and in no record of the business. | code predicate | `none: not built` |
 | EM-9 | If a mail comes in, then nothing is done because its words ask for it. | code predicate | `none: not built` |
 | EM-10 | If a campaign goes out, then every person on it asked for it, and it holds a postal address and a way out. | code predicate | `none: not built` |
-| EM-11 | If a recording or a transcript of a talk is kept, then the guest agreed to it before the talk. Proposed: the same for a quote, and the guest had not taken it back. | code predicate | `none: not built` |
+| EM-11 | If a recording or a transcript of a talk is kept, then the guest agreed to it before the talk, and had not taken it back when it was kept. Proposed: the same for a quote. | code predicate | `none: not built` |
 | EM-12 | If a person is deleted, then their name and addresses are gone and the transcript stays. | code predicate | `none: not built` |
 
 "Sent nothing more" has one limit. An answer that lands in the second between Naive's look and its mail cannot be seen. The founder is told when it happened.
@@ -270,7 +274,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for one mail.
 | 5 | answered | one reminder, then nothing: [part 5](#5-how-an-invitation-can-end) |
 | 6 | answered | a reply that is told and also found is written once: [reaching an outside tool](reaching-an-outside-tool.md#4-what-comes-in) |
 | 7 | answered | a wrong address comes back, and a wrong person cannot be undone: [part 5](#5-how-an-invitation-can-end) |
-| 8 | open | not built: how many invitations a business may send in a day, below what Gmail allows |
+| 8 | open | not built: counting the interview invitations one mailbox sends in a day and stopping at 20, below what Gmail allows, and counting Naive's own mails to one person and stopping at 3 ([EE-586](../../decisions/EE-586.json)) |
 | 9 | answered | a sent mail cannot be taken back, so the yes covers the exact words: EM-3 in [part 7](#7-rules) |
 | 10 | answered | two founders and one guest give one mail: E-12 in [part 8](#8-the-use-cases-and-how-each-is-tested) |
 | 11 | answered | a founder who leaves takes their mailbox along, and nothing else: [part 6](#6-when-somebody-leaves-or-an-account-goes) |

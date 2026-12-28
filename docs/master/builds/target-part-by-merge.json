@@ -1,0 +1,44 @@
+{
+  "id": "target-part-by-merge",
+  "realizes": [
+    "B11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-211",
+    "EE-266",
+    "EE-300",
+    "EE-698"
+  ],
+  "no_design": "a fix: the rule and its model are on main (docs/master/B11-outcomes-and-cost-metering/models/target-gap/TargetGap.tla, AcceptedByPerson and Supersede), and the merge applied it to a candidate's list of parts but not to a whole target or to one field of a part. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "TargetGap.tla Supersede",
+        "case": "whatever a decided candidate brings, each part it adds or changes is stamped accepted by the person who merges at the time of the merge, and each part it leaves alone keeps its own stamp",
+        "test": "packages/naive/src/interfaces/tests/target-merge-test.ts"
+      },
+      {
+        "source": "TargetGap.tla AcceptedByPerson",
+        "case": "a role that merges under a grant may not change a part a person accepted or write an acceptance, and still adds a part nobody has accepted",
+        "test": "packages/naive/src/interfaces/tests/target-merge-test.ts"
+      },
+      {
+        "source": "EE-266",
+        "case": "a merge that would leave two parts under one id is refused, names the id and writes nothing",
+        "test": "packages/naive/src/interfaces/tests/target-merge-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/target-merge-test.ts"
+    ],
+    "skeleton": "4f75d5252a23fde3b830462b2b414422533fb4c8",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/target-merge-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

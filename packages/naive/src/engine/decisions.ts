@@ -42,14 +42,15 @@ import { VENTURE_ROLES, isPersonRole, knownRoles, loadRoles } from "../roles/rol
 import { impact } from "./impact.ts";
 import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
-import { changedReasons, citesOf, stamp } from "./reasons.ts";
-import { grantBacked, isVentureDir, layoutOf, liveGrant, logical, logicalFiles, readDelegation, scopeWithin, ventureFile } from "../core/venture-paths.ts";
+import { changedReasons, citesOf, shaOf, stamp, stampedWith } from "./reasons.ts";
+import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile, logical } from "../core/venture-paths.ts";
 import { readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateFile } from "../records/validate.ts";
 import { writeRecord, type WriteInput } from "../store/record-write.ts";
 import { blobSha } from "../store/connectors/contract.ts";
 import { isNaiveError } from "../core/effect/errors.ts";
-import { applyTargetPatch } from "./target-parts.ts";
+import { RECORD as TARGET, applyTargetPatch, stampMerged, usedTwice } from "./target-parts.ts";
+import { targetAdmission } from "./kinds/target-part.ts";
 import { roleAdmission } from "./kinds/role.ts";
 import { actorOf } from "../platform/graph/admit.ts";
 import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, Delegation, People, StrategyBrief, Venture } from "../records/types/records.d.ts";
@@ -621,6 +622,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   // A target architecture's part (EE-266, packages/naive/src/engine/target-parts.ts) is added by its id and stamped
   // accepted by the person who merges, never by a role: a person's decision is their acceptance.
   else if (patch) for (const t of patch) {
+    const twice = recordOf(t.file) === TARGET && t.field === "parts" && Array.isArray(t.value) ? usedTwice({ parts: t.value }) : null;
+    if (twice) return { ok: false, error: `merging ${id} is refused, nothing was written: ${twice}` };
     const rec = recordAt(t.file);
     const part = applyTargetPatch(recordOf(t.file), rec, t.field, t.value, { person: role ? null : by ?? null, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") });
     if (part) recs.set(t.file, part); else { setField(rec, t.field, t.value); recs.set(t.file, rec); }
@@ -646,11 +649,17 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   }
   // A role's status moves only along the role kind's table (packages/naive/src/engine/kinds/role.ts, EE-300): a role
   // that merges a promote-role decision under a grant is refused by the machine, as an agent is at naive workers promote.
+  // A target's parts are judged whatever the candidate brought: a person's merge is their acceptance of each part it
+  // changes, a role's is admitted as an agent's write is, and nobody leaves two parts under one id.
   for (const [rel, rec] of recs) {
-    if (!new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
+    const isTarget = recordOf(rel) === TARGET;
+    if (!isTarget && !new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
     const f = ventureFile(dir, rel);
-    const admitted = roleAdmission(existsSync(f) ? load(f) : null, rec, actorOf(role ? "agent" : "person", by ?? null));
+    const stored = existsSync(f) ? load(f) : null;
+    const next = isTarget && by && !role ? stampMerged(stored, rec, { person: by, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") }) : rec;
+    const admitted = (isTarget ? targetAdmission : roleAdmission)(stored, next, actorOf(role ? "agent" : "person", by ?? null));
     if (admitted.then !== "pass") return { ok: false, error: `merging ${id} is refused, nothing was written: ${admitted.why}` };
+    recs.set(rel, { ...next });
   }
   // The targets are written under the decision's own lock, after the compare with the bytes this merge loaded and
   // before merged is set, so a merge of a version someone has since revised or merged writes nothing. Each target is
@@ -701,11 +710,28 @@ const rosterOf = (dir: string): Person[] => { const pf = ventureFile(dir, "peopl
 /** Whether a role is a founding one, by the roles register (founder, co-founder, general partner). */
 const founding = (role: string) => ventureRoles().some((r: { founder?: boolean; id: string }) => r.founder && r.id === role);
 
-/** The venture's founders: named in governance/delegation.json, or holding a founding role in people/people.json. */
+/** The ids and names of the people in a list who hold a founding role. */
+const foundersIn = (people: readonly Pick<Person, "id" | "name" | "role">[]): string[] => people.filter((p) => founding(p.role)).flatMap((p) => [p.id, p.name]).filter(Boolean);
+/** The founders a business has a file for (people/founders/<id>.json), whoever its list of people names. */
+const foundersOnFile = (dir: string): string[] =>
+  foundersIn(logicalFiles(dir).filter((f) => /^people\/founders\/[^/]+\.json$/.test(f)).map((f) => load(ventureFile(dir, f)) as Person));
+
+/** The venture's founders: named in governance/delegation.json, or holding a founding role in people/people.json. Where
+ *  neither names one and there is a list, the founders it has a file for, so a list that lost them shuts nobody out. */
 function foundersOf(dir: string, del: Delegation | null): Set<string> {
-  const out = new Set([del?.founder ?? []].flat());
-  for (const p of rosterOf(dir)) if (founding(p.role)) for (const k of [p.id, p.name]) if (k) out.add(k);
-  return out;
+  const roster = rosterOf(dir), out = new Set([...[del?.founder ?? []].flat(), ...foundersIn(roster)]);
+  return out.size || !roster.length ? out : new Set(foundersOnFile(dir));
+}
+
+/** Why a list of people may not take the place of the one there is, or null: a business that has a founder keeps one, or
+ *  nobody could approve everything and the first person on the list would answer for the founder (signers). A business
+ *  that names no founder, such as one watched from outside, refuses no list. */
+export function leavesNoFounder(dir: string, people: readonly Pick<Person, "id" | "name" | "role">[]): string | null {
+  let del: Delegation | null = null;
+  try { del = delegationOf(dir); } catch (e) { return `${(e as Error).message}: the list of people is not changed until it is fixed`; }
+  if ([del?.founder ?? []].flat().length || foundersIn(people).length) return null;
+  const now = [...new Set([...foundersOf(dir, del), ...foundersOnFile(dir)])];
+  return now.length ? `nobody on this list could approve everything, because it names no founder (today: ${now.join(", ")}), so nothing was written: name at least one founder on it, with the role founder` : null;
 }
 
 /** Who signs for the venture's founders: every founder it names, else its first person, else no one. */
@@ -724,12 +750,11 @@ export function founderName(dir: string): string {
 }
 
 /** The people who may act as a person in this venture: ids and names in people/people.json, and the
- *  founders named in governance/delegation.json. Empty when the venture records no one. */
+ *  founders (foundersOf). Empty when the venture records no one. */
 function peopleOf(dir: string): Set<string> {
   const out = new Set<string>();
   for (const p of rosterOf(dir)) for (const k of [p.id, p.name]) if (k) out.add(k);
-  const founders = delegationOf(dir)?.founder;
-  for (const f of [founders ?? []].flat()) if (f) out.add(f);
+  for (const f of foundersOf(dir, delegationOf(dir))) if (f) out.add(f);
   return out;
 }
 
@@ -898,13 +923,19 @@ const wordingOf = (was: string | null | undefined, drafted: Drafter, by: string,
 export function signed(dir: string, was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string): DoorResult<DecisionRecord> {
   const refused = refusedPerson(dir, by);
   if (refused) return { ok: false, error: `only a person approves a decision: ${refused}` };
+  return { ok: true, result: signedAs(was, next, by, via, () => ({ phase: load(ventureFile(dir, "venture.json")).phase, shaNow: (ref) => shaOf(dir, ref) })) };
+}
+
+/** What signing puts on a decision, wherever the business is kept. `held` is asked only for one that is decided: the
+ *  phase the business is in, and the sha256 of what a reason cites as it stands now. The caller has made sure `by` is a person who is here. */
+export function signedAs(was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string, held: () => { readonly phase: Venture["phase"]; readonly shaNow: (_ref: string) => string | null }): DecisionRecord {
   const at = clockNow().toISOString().replace(/\.\d+Z$/, "Z");
-  if (next.status === "withdrawn") return { ok: true, result: { ...next, withdrawn_by: by, withdrawn_at: at } };
-  if (next.status !== "decided") return { ok: true, result: next };
-  const drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
-  const frozen = next.reasons?.length ? stamp(dir, next.reasons, { keep: false }) : null;
+  if (next.status === "withdrawn") return { ...next, withdrawn_by: by, withdrawn_at: at };
+  if (next.status !== "decided") return next;
+  const { phase, shaNow } = held(), drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
+  const frozen = next.reasons?.length ? stampedWith(next.reasons, shaNow, { keep: false }) : null;
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = was.provenance ?? {};
-  return { ok: true, result: { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase: load(ventureFile(dir, "venture.json")).phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } } };
+  return { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } };
 }
 
 /** A person approves a decision: as worded, or with their own answer. unverified marks an approval
