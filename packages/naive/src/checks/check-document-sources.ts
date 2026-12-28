@@ -14,8 +14,8 @@
 //   - a sourced row has no entry, an entry is for another address than its row cites, or shows too little to look for;
 //   - a source this change touches does not hold a heading noted from it, is not there, or does not answer;
 //   - a source refuses programs, or is a picture with no text, and is not marked `by_hand`. Such a source is not got round:
-//     a person has to open it, and nothing here proves what it says. It is asked for once, to see that this is still so.
-//     Those entries may only shrink once a register is on main;
+//     a person has to open it, and nothing here proves what it says. It is asked for once
+//     all the same, and if it does open its headings have to be there. Those entries may only shrink once a register is on main;
 //   - a register has no sources and is not named in WITHOUT, which may only shrink.
 //
 // A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
@@ -49,7 +49,7 @@ export type Entry = {
   /** The day it was opened, YYYY-MM-DD. */
   readonly opened: string;
   readonly headings: readonly string[];
-  /** Set when no program can open it, so a person has to. Nothing here proves what it says. */
+  /** Set when its site refuses programs or it is a picture, so a person has to open it. Nothing here proves what it says. */
   readonly by_hand?: ByHand;
 };
 /** `document-sources.json`, beside the register it belongs to. */
@@ -159,7 +159,7 @@ const touched = (before: Noted | null, after: Noted): readonly Entry[] => {
 };
 /** The touched entries a program has to open. Pure. */
 export const toOpen = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand === undefined);
-/** The touched entries left to a person. They are asked for once, to see that no program can open them. Pure. */
+/** The touched entries left to a person. They are asked for once all the same. Pure. */
 export const toAsk = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand !== undefined);
 
 export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly by_hand?: boolean };
@@ -177,13 +177,14 @@ export const readEntry = Effect.fn("readEntry")(function* (e: Entry): Effect.fn.
   return came(e.headings.length - lacks.length, lacks.length ? `the source does not hold ${lacks.map((h) => `"${h}"`).join(", ")}` : null);
 });
 
-/** Asks for a source that is left to a person. It passes while no program can open it, for the reason the entry gives. */
+/**
+ * Asks for a source that is left to a person. The mark excuses a refusal, a picture and silence, and nothing else: when the
+ * source does open, its headings have to be there. A site may refuse one machine and not another, so opening is no fault.
+ */
 export const askEntry = Effect.fn("askEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
   const r = yield* readEntry(e);
-  const why = r.problem ?? "a program can open it";
-  // A site that gives no answer opens for no program either, so silence does not take the mark away.
-  const still = r.silent === true || BY_HAND.find((reason) => why.includes(`"${reason}"`)) === e.by_hand;
-  return { ...r, by_hand: true, problem: still ? null : `it is marked by_hand because it ${e.by_hand === "a picture, with no text in it" ? "is a picture" : "refuses programs"}, and that is not so now: ${why}` };
+  const excused = r.silent === true || BY_HAND.some((reason) => r.problem?.includes(`by_hand: "${reason}"`));
+  return excused ? { ...r, by_hand: true, problem: null } : r;
 });
 
 /** Opens every entry's source, eight at a time. The ones whose site gave no answer are asked for once more after a pause. */
@@ -241,12 +242,12 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const mode: Mode = all >= 0 ? "all" : landing || process.argv.includes("--none") ? "none" : "changed";
   const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
   if (r) {
-    for (const x of r.reads) console.log(x.problem === null && x.by_hand ? `pass  ${x.activity} is left to a person: no program can open ${x.url}` : x.problem === null ? `pass  ${x.activity} ${x.found} of ${x.of} headings found in ${x.url}` : `FAIL  ${x.activity} ${x.url}: ${x.problem}`);
+    for (const x of r.reads) console.log(x.problem === null && x.by_hand ? `pass  ${x.activity} is left to a person: ${x.url} did not open here` : x.problem === null ? `pass  ${x.activity} ${x.found} of ${x.of} headings found in ${x.url}` : `FAIL  ${x.activity} ${x.url}: ${x.problem}`);
     for (const f of r.findings) console.log(`FAIL  ${f}`);
     const bad = r.reads.filter((x) => x.problem !== null).length;
     if (!bad && !r.findings.length) {
       console.log(`pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`);
-      console.log(`pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because no program can open them`);
+      console.log(`pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`);
       console.log(`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`);
     }
     process.exit(bad || r.findings.length ? 1 : 0);

@@ -76,8 +76,10 @@ try {
   noted("assets", entry("10.1", A, { by_hand: "refuses programs" }));
   noted("people", entry("7.1", A), entry("7.2", B));
   const refuses: Opened = { _tag: "Refuses", why: "does not let a program read it (status 403)" };
+  const lacks = await run("changed", { ...both, [A]: [page("Goals")] });
+  ok("the mark excuses a refusal and no missing heading: a marked source that opens has to hold them", lacks.reads.some((r) => r.activity === "10.1" && r.problem?.includes("Strengths")), lacks.reads);
   const opens = await run("changed", both);
-  ok("a source left to a person that a program can open fails, so nobody parks one there", opens.reads.some((r) => r.activity === "10.1" && r.problem?.includes("not so now")), opens.reads);
+  ok("a marked source that opens on this machine and holds its headings passes", opens.reads.every((r) => r.problem === null) && opens.reads.some((r) => r.activity === "10.1" && r.found === 3), opens.reads);
   const fresh = await run("changed", { ...both, [A]: [refuses] });
   ok("a new register may leave a source that refuses programs to a person, and says so in its count", fresh.findings.length === 0 && fresh.byHand === 1 && fresh.reads.every((r) => r.problem === null) && fresh.asked.filter((u) => u === A).length === 1, fresh);
 } finally { rmSync(dir, { recursive: true, force: true }); }
