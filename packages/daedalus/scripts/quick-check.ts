@@ -14,13 +14,15 @@
 // that is added, renamed or removed runs every step that lists the checkers, which names no new file. A change under company/site/
 // runs the site test that names it, the content check when the content changed, and the site build. CI runs the steps --plan names on
 // each push to a ready pull request, and the whole suite once, in the merge queue, before the change lands (EE-515).
+// A step `node test.ts` runs alone (`exclusive` in test.ts) runs alone here too, one at a time after the others, and --list
+// prints it under the line "alone, after the others:".
 
 import { spawnSync } from "node:child_process";
 import { existsSync, readFileSync, statSync } from "node:fs";
 import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { FILE, readsOf, REF, selects, type ReadsMap } from "../src/testing/step-reads-map.ts";
-import { cheap, run, shardsFor, steps, type Step } from "../../../test.ts";
+import { cheap, exclusive, run, shardsFor, steps, type Step } from "../../../test.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "../../..");
 const args = process.argv.slice(2);
@@ -176,6 +178,11 @@ for (const [folder, scripts] of dataChecks) {
 const designDocs = "packages/daedalus/src/checks/check-design-docs.ts";
 if (changed.some((f) => under(f, "docs/master"))) for (const step of steps) if (step[2][0] === designDocs) add(step);
 
+// The groundwork check (EE-557) reads every view, every decision and every file under packages/, since a design names its
+// plumbing and its neighbours, and it names none of them. It takes under a second, so any change there runs it.
+const groundwork = "packages/daedalus/src/checks/check-groundwork.ts";
+if (changed.some((f) => under(f, "docs/master", "docs/decisions", "packages"))) for (const step of steps) if (step[2][0] === groundwork) add(step);
+
 // The build-record check reads both build folders and names neither: a record added, moved or removed selects it.
 const buildRecords = "packages/daedalus/src/builds.ts";
 if (changed.some((f) => under(f, "docs/master/builds", "docs/master/daedalus/builds"))) {
@@ -265,8 +272,15 @@ if (planOnly) {
   console.error(`${picked.length} of ${cheap.length + steps.length} steps of node test.ts, on ${shardsFor(picked)} shards`);
   process.exit(0);
 }
+// The run's order, which --list prints and the run below follows. A step in test.ts's `exclusive` runs alone here as it
+// does there: that set is the one list of them. The site build writes files other site steps read, so it runs alone, last.
+const isBuild = (name: string) => name.startsWith("site: build") || name.startsWith("lean:");
+const together = plan.filter(({ name, cwd }) => !isBuild(name) && !(cwd === root && exclusive.has(name)));
+const alone = [...plan.filter(({ name, cwd }) => cwd === root && exclusive.has(name)), ...plan.filter(({ name }) => isBuild(name))];
 if (listOnly) {
-  for (const { name } of plan) console.log(`  ${name}`);
+  for (const { name } of together) console.log(`  ${name}`);
+  if (alone.length) console.log("alone, after the others:");
+  for (const { name } of alone) console.log(`  ${name}`);
   if (unnamed.length) console.log(`no test names: ${unnamed.join(", ")}`);
   if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
   process.exit(0);
@@ -279,8 +293,6 @@ if (siteChanged.length && plan.some(({ cwd }) => cwd === site) && !existsSync(jo
 
 let failed = 0;
 const workers = Math.max(1, Math.floor(Number(process.env.TEST_WORKERS) || availableParallelism()));
-// The site build writes files other site steps read, so it runs alone, last.
-const isBuild = (name: string) => name.startsWith("site: build") || name.startsWith("lean:");
 const report = (name: string, { ok, output }: { ok: boolean, output: string }) => {
   if (!ok) failed++;
   console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
@@ -295,8 +307,8 @@ const runAll = async (list: typeof plan, size: number) => {
     }
   }));
 };
-await runAll(plan.filter(({ name }) => !isBuild(name)), workers);
-await runAll(plan.filter(({ name }) => isBuild(name)), 1);
+await runAll(together, workers);
+await runAll(alone, 1);
 
 if (unnamed.length) console.log(`\nno test names: ${unnamed.join(", ")}`);
 if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
