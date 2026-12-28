@@ -15,7 +15,7 @@ Up: [the master design](../README.md)
 | Sources | 24 How each level runs in Effect (agreed 03:00Z); 24 Scope: where resources live (agreed 03:10Z); B10 Siblings (Effect side, moved 04:18Z) |
 | Fold pass | folded 2026-12-15, verified by Torian 04:43Z |
 | Serves | FD2 (every level and workflow is an Effect program), FD4 (bounded spend, bounded loops and acyclic graphs), FD5 (replay-safe versioned execution) |
-| Binds | [B1](../B1-levels-0-to-6/README.md) (levels), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (wiring, hand-off, lifetime), [B8](../B8-inputs-import-fail-request/README.md) (missing import), [B7](../B7-ownership-and-master-records/README.md) (master record write handle) |
+| Binds | [B1](../B1-levels-0-to-6/README.md) (levels), [B10](../B10-wiring-hand-off-and-resource-lifetime/README.md) (wiring, hand-off, lifetime), [B8](../B8-inputs-import-fail-request/README.md) (missing import), [B7](../B7-ownership-and-master-records/README.md) (the owner's write handle) |
 
 ## 2. Stakeholders and concerns
 
@@ -53,7 +53,7 @@ D1 binds the platform-independent metamodel of [B1](../B1-levels-0-to-6/README.m
 |---|---|---|
 | 0 venture | The Naive platform runtime: `WorkflowEngine` ([D4](../D4-durability-cluster-and-workers/README.md)), one `Business` entity router per business, timeline, and one `Layer` per business from `LayerMap` ([D5](../D5-other-effect-modules/README.md)) | Effects run only at entry points. Signed person acts complete a `DurableDeferred` token after timeline append; outbound messages leave as `Send` messages on `Business` with optional `DeliverAt` (confirmed 04:43Z). |
 | 1 function | Module and `Layer` (grouping, not running) | Climb computed from declarations: `importRecord` is keyed by declared `inputs` so undeclared reads fail to compile (EE-338); missing records raise `RecordMissing` ([D2](../D2-element-and-record-type-modules-in-effect/README.md), [B8](../B8-inputs-import-fail-request/README.md)). |
-| 2 process group | Module and `Layer` | Provides the single write handle to its master record as a service. |
+| 2 process group | Module and `Layer` | Provides the single write handle to the records it owns as a service. |
 | 3 process | `Workflow.make`, durable | Payload = trigger; success = intended result; errors tagged; body wires children only. |
 | 4 activity | Region of workflow body | Entry and exit are timeline events advancing run state. |
 | 5 task | `Effect.fn` with one performer | Person = `DurableDeferred` for signed act; worker = `DurableQueue` item (at-least-once, idempotent) raced against `DurableClock` deadline via `DurableDeferred.raceAll` (EE-338); generated plan runs via fixed interpreter. |
@@ -180,7 +180,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view. Effec
 | 7 | answered | One step constructor per allowed operation/engine pair ([Levels](#how-each-level-runs-in-effect-agreed-0300z)); model answers schema-checked and replayed from fixtures ([B15](../B15-programs/README.md) 8.4 rule 6). |
 | 8 | answered | [Bounds](#bounds-and-record-state-triggers): budget service before every spend, bounded retries/loops, tool-loop caps and queue depth caps. |
 | 9 | answered | Outbound messages leave only as `Send` on the `Business` entity, sent at most once ([D4](../D4-durability-cluster-and-workers/README.md), [Send.tla](../D4-durability-cluster-and-workers/models/door-entity/Send.tla)). |
-| 10 | answered | One write handle per master record; in-run `Deferred` hand-off; one `Business` entity per business ([D4](../D4-durability-cluster-and-workers/README.md)). |
+| 10 | answered | One write handle per owner; in-run `Deferred` hand-off; one `Business` entity per business ([D4](../D4-durability-cluster-and-workers/README.md)). |
 | 11 | answered | Ending a run is the retire act ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)); cancellation uses `Workflow.withCompensation`. |
 | 12 | answered | Person tasks complete only from signed acts appended by the `Business` entity; [B12](../B12-authority-and-threat-model/README.md) for identity and reach. |
 

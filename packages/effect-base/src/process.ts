@@ -35,8 +35,11 @@ export type ProcessRun = {
   readonly shell?: boolean | string;
 };
 
-/** What a run came to. `status` is null when a signal killed the child, as spawnSync reports it. */
-export type ProcessResult = { readonly status: number | null; readonly stdout: string; readonly stderr: string };
+/**
+ * What a run came to. `status` is null when a signal killed the child, as spawnSync reports it, and `stopped` then names
+ * the signal, or says in the spawner's words why the exit was never seen. A child that ended by itself has no `stopped`.
+ */
+export type ProcessResult = { readonly status: number | null; readonly stopped?: string; readonly stdout: string; readonly stderr: string };
 
 export type ProcessShape = {
   readonly run: (spec: ProcessRun) => Effect.Effect<ProcessResult, CannotRun | Refused>;
@@ -77,12 +80,15 @@ export const spawnedRun = Effect.fnUntraced(function* (spec: ProcessRun) {
   const command = yield* commandOf(spec);
   return yield* Effect.scoped(Effect.gen(function* () {
     const handle = yield* Effect.mapError(command, cannotStart(spec));
-    const [status, stdout, stderr] = yield* Effect.all([
-      Effect.orElseSucceed(handle.exitCode, (): number | null => null),
+    const [ended, stdout, stderr] = yield* Effect.all([
+      Effect.match(handle.exitStatus, {
+        onSuccess: (s): Pick<ProcessResult, "status" | "stopped"> => s._tag === "Exited" ? { status: s.code } : { status: null, stopped: s.signal },
+        onFailure: (e): Pick<ProcessResult, "status" | "stopped"> => ({ status: null, stopped: e.reason.message }),
+      }),
       Effect.orElseSucceed(Stream.mkString(Stream.decodeText(handle.stdout)), () => ""),
       Effect.orElseSucceed(Stream.mkString(Stream.decodeText(handle.stderr)), () => ""),
     ], { concurrency: "unbounded" });
-    return { status, stdout, stderr };
+    return { ...ended, stdout, stderr };
   }));
 });
 

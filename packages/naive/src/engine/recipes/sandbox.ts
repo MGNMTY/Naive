@@ -431,6 +431,12 @@ const childCode = Effect.fnUntraced(function* (): Effect.fn.Return<string, Canno
 /** The QuickJS realm's own file, which the child imports by this URL. */
 const QUICKJS_REALM = new URL("./sandbox-quickjs.ts", import.meta.url);
 
+/** The two packages the realm imports, each by the URL of the file Node imports for it, its links followed. Null for vm. */
+const realmPackages = (realm: Realm): Effect.Effect<{ core: string; variant: string } | null, CannotRun> => (realm === "vm" ? Effect.succeed(null) : Effect.try({
+  try: () => ({ core: import.meta.resolve("quickjs-emscripten-core"), variant: import.meta.resolve("@jitl/quickjs-wasmfile-release-sync") }),
+  catch: (cause) => new CannotRun({ message: "QuickJS is not installed: its packages do not resolve", cause }),
+}));
+
 /** The folder of the installed package that holds `entry`: the nearest folder above it with a package.json of that name. */
 const packageDir = Effect.fnUntraced(function* (name: string, entry: string): Effect.fn.Return<string, CannotRun, "kernel/Files"> {
   const fs = yield* VentureFs;
@@ -490,10 +496,10 @@ function readReply(text: string, calls: number): ChildResult[] | string {
 const runChild = Effect.fnUntraced(function* (script: string, calls: ChildCall[], opts: SandboxOptions): Effect.fn.Return<ChildResult[], CannotRun | IoError | NotFound, "kernel/Files"> {
   const code = yield* childCode();
   const realm = opts.realm ?? DEFAULTS.realm;
-  const reads = yield* realmReads(realm);
+  const reads = yield* realmReads(realm), packages = yield* realmPackages(realm);
   const callMs = opts.callMs ?? DEFAULTS.callMs, wallMs = opts.wallMs ?? DEFAULTS.wallMs;
   const memoryMb = opts.memoryMb ?? DEFAULTS.memoryMb, maxOut = opts.maxOutputBytes ?? DEFAULTS.maxOutputBytes;
-  const job = JSON.stringify({ realm, module: QUICKJS_REALM.href, prelude: PRELUDE, script, callMs, memoryMb, calls });
+  const job = JSON.stringify({ realm, module: QUICKJS_REALM.href, packages, prelude: PRELUDE, script, callMs, memoryMb, calls });
   return yield* Effect.callback<ChildResult[], CannotRun>((resume) => {
     const child = spawn(process.execPath, [...childArgs(memoryMb, reads), "-e", code], { env: SANDBOX_ENV, stdio: ["pipe", "pipe", "pipe"] });
     const out: Buffer[] = [];

@@ -23,7 +23,7 @@ export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
-export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string };
+export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null };
 
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
@@ -40,6 +40,8 @@ export type KeeperShape = {
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */
   readonly moved: (_type: string, _id: string) => Does<boolean>;
+  /** The version a write of one record names as its base, or nothing where the store compares by what the write rests on. */
+  readonly version: (_type: string, _id: string) => Does<string | null | undefined>;
   /** The names of the drafts of one record that a person's yes answers. */
   readonly answers: (_type: string, _id: string) => Does<readonly string[]>;
   /** Whether another writer keeps a rival beside this draft, for a person to pick from. */

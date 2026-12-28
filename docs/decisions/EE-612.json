@@ -1,0 +1,30 @@
+{
+  "id": "EE-612",
+  "date": "2026-12-26",
+  "decision": "A person's pay, reviews, complaints and leave are seen by that person and by the few people the business names for each of the four. A manager sees the reviews of their own team, and never a complaint about themselves. AI agents see none of the four until the business allows it. Staff names, emails and phone numbers are kept in the separate table of contact details with everyone else's, so one deletion removes a person's details everywhere. None of this is built: a role with no reading limits may read every kind of record today.",
+  "why": "The six summaries (https://claude.ai/artifact/Vv1A7NSoj2mmpgKuRVw7xt) were put to Torian on 2026-12-26 at 18:09Z, with this question and its recommended answer beside them (cmsg_01TRojivaFzywKqAKrsycdv85Fxk6YiMCfkSfLoSfqfAMN), and again at 18:41Z as item 2 of a list that names \"the five answers I recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z he answered that list: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). It was one answer to the whole list. The Human capital view said these records have \"their own readers\" and named nobody, so a builder had nothing to hold the code to. The part on managers and agents, and the part on staff names, are the recommendations the page gave under \"Still open\". EE-563 set the table of contact details for the people a business talks to and did not say whether staff are included.",
+  "status": "in-force",
+  "related": [
+    "EE-563",
+    "EE-615"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-7-human-capital-apqc-7-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/people.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Pay, a review, a complaint or a leave shown to a person nobody named or to an agent the business did not allow, or a staff member's name or contact details stored outside the table of contact details.",
+    "owner": "F-master"
+  }
+}
