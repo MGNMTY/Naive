@@ -76,11 +76,14 @@ test("graphStates derives a route from its edges", () => {
 
 // The lock itself (R3 of C1, docs/master/B7-ownership-and-master-records/models/prereq-lock/PrereqLock.tla): a route is
 // refused only while every program that declares writing it is blocked, and the shipped programs leave no route like that
-// for good. The business below starts with no record, no run and every function.
+// for good. The business below starts with no record, no run and every function. No process Naive ships waits for a test
+// plan as a whole (EE-700), so `waiting` is a business that says for itself that the vision does, as a founder may.
 const FUNCTIONS = ["strategy", "products", "marketing-and-sales", "supply-chain", "service-delivery", "customer-service", "human-capital", "it", "finance", "assets", "risk-and-compliance", "external-relationships", "capabilities"];
-const business = (): string => {
+const waiting = { "strategy/1.1.4": { records: ["strategy/pre-registration"] } };
+const business = (workflows: Record<string, { records: string[] }> = {}): string => {
   const dir = mkdtempSync(join(tmpdir(), "route-lock-"));
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "acme", name: "Acme", type: "software-startup", phase: "discovery", departments: FUNCTIONS }));
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "founder", at: "2026-12-26T00:00:00.000Z" }, workflows } }));
   mkdirSync(join(dir, ".naive"));
   return dir;
 };
@@ -89,7 +92,7 @@ const item = (table: string): string => table.replace("[id]", "one");
 const locked = (dir: string, table: string): boolean => blockedWrite(dir, { route: item(table), table }) !== null;
 
 test("NoDeadlock: a route stays open while one of its declared writers can run, and is locked when every one waits", () => {
-  const dir = business();
+  const dir = business(waiting);
   assert.equal(locked(dir, "strategy/goals/[id]"), false, "a program that writes goals waits for nothing");
   const waits = blockedWrite(dir, { route: "strategy/vision", table: "strategy/vision" });
   assert.deepEqual(waits?.workflows, ["strategy/1.1.4"], "its only writer waits");
@@ -107,8 +110,9 @@ const write = (dir: string, table: string): void => {
   writeFileSync(file, JSON.stringify({ id: "one", status: "registered" }));
 };
 
-test("NoDeadlock: from an empty business every shipped program comes to run, and no route it writes is locked when its turn comes", () => {
-  const dir = business();
+for (const [name, workflows] of [["as Naive ships them", {}], ["with a wait the business sets", waiting]] as const)
+test(`NoDeadlock: from an empty business every shipped program comes to run, and no route it writes is locked when its turn comes, ${name}`, () => {
+  const dir = business(workflows);
   const shut: string[] = [];
   const makes = (id: string, table: string): void => { if (locked(dir, table)) shut.push(`${id} makes ${table}, which is locked`); else write(dir, table); };
   // A record no program declares writing is a person's to give, and that route is never locked.
@@ -117,7 +121,7 @@ test("NoDeadlock: from an empty business every shipped program comes to run, and
   const ran = new Set<string>();
   for (let ready = [""]; ready.length > 0;) {
     ready = [...runSync(blockedForEffect(dir))].filter(([id, v]) => v.met && !ran.has(id)).map(([id]) => id);
-    if (ran.size === 0) assert.ok(ready.length > 0 && ready.length < allFlows().size, "some programs may start and some wait, or this walk proves nothing");
+    if (ran.size === 0 && workflows === waiting) assert.ok(ready.length > 0 && !ready.includes("strategy/1.1.4"), "some programs may start and one waits, or this walk proves nothing");
     for (const id of ready) {
       for (const table of allFlows().get(id)!.writes ?? []) makes(id, table);
       appendFileSync(join(dir, ".naive/workflow-runs.jsonl"), `${JSON.stringify({ workflow: id, at: "2026-12-26T00:00:00.000Z", outcome: "done", program: { version: "v" } })}\n`);
