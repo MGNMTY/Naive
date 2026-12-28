@@ -26,12 +26,12 @@ const sql = <A = Record<string, unknown>>(q: string) => pg.sql(db, Effect.flatMa
 type Line = { readonly id?: number; readonly result?: { readonly instructions?: string; readonly isError?: boolean; readonly tools?: readonly { readonly name: string }[]; readonly resources?: readonly unknown[]; readonly content?: readonly { readonly text: string }[] } };
 type Answer = Readonly<Record<string, unknown>>;
 let made = 0;
-/** A new test business with a founder, a co-founder and a helper who may read and write only problems. */
+/** A new test business with a founder, a co-founder and a helper who may read and write only solutions. */
 const business = async () => {
   const id = `test-business-${++made}`;
   await pg.sql(db, found({
     business: { id, name: "Test business" }, gated: ["icp"],
-    rights: { founder: { "*": ["read", "write", "approve"] }, helper: { "validation-problem": ["read", "write"] } },
+    rights: { founder: { "*": ["read", "write", "approve"] }, helper: { "validation-solution": ["read", "write"] } },
     people: [["ada", "founder"], ["ben", "founder"], ["hal", "helper"]].map(([p, role]) => ({ id: `${id}-${p!}`, name: `Test person ${p!}`, role: role!, key: `${id}-${p!}`, aiKey: `${id}-${p!}-ai` })),
   }));
   return id;
@@ -56,8 +56,8 @@ const harness = async (t: TestContext, key: string) => {
   };
 };
 const LIMIT = { timeout: 60_000 };
-const problem = (statement: string): Answer => ({ statement, segment: "test founders", evidence: [] });
-const ROUTE = "strategy/problem";
+const solution = (statement: string): Answer => ({ statement, alternatives: ["doing nothing"], evidence: [] });
+const ROUTE = "validation/solution";
 
 test("a harness is offered only tools that work here, and is told to start with one of them", LIMIT, async (t) => {
   const b = await business(), h = await harness(t, `${b}-ada-ai`), names = (await h.rpc("tools/list")).result!.tools!.map((x) => x.name);
@@ -71,20 +71,20 @@ test("a harness is offered only tools that work here, and is told to start with 
 test("what an assistant writes is saved, reads back with its version, and stands in Postgres as the assistant's", LIMIT, async (t) => {
   const b = await business(), h = await harness(t, `${b}-ada-ai`);
   assert.deepEqual(await h.ok("mentura_read", { route: ROUTE }), { record: null, waits: [] });
-  assert.deepEqual(await h.ok("mentura_write", { route: ROUTE, record: problem("one") }), { saved: `${ROUTE}@1` });
+  assert.deepEqual(await h.ok("mentura_write", { route: ROUTE, record: solution("one") }), { saved: `${ROUTE}@1` });
   const got = await h.ok("mentura_read", { route: ROUTE, venture: b });
   assert.equal(got["version"], `${ROUTE}@1`);
   assert.equal((got["record"] as Answer)["statement"], "one");
   assert.equal(got["approved"], false);
-  assert.deepEqual(await sql(`select type, n, person, via, approved from version where business = '${b}'`), [{ type: "validation-problem", n: 1, person: `${b}-ada`, via: "their AI", approved: false }]);
+  assert.deepEqual(await sql(`select type, n, person, via, approved from version where business = '${b}'`), [{ type: "validation-solution", n: 1, person: `${b}-ada`, via: "their AI", approved: false }]);
   assert.deepEqual(readdirSync(h.empty), [], "nothing was written in a folder");
 });
 
 test("a change to a record nobody read, or that somebody changed since, is refused and loses nothing", LIMIT, async (t) => {
   const b = await business(), [h, other] = await Promise.all([harness(t, `${b}-ada-ai`), harness(t, `${b}-ben-ai`)]);
-  await h.ok("mentura_write", { route: ROUTE, record: problem("one") });
-  assert.match(await other.no("mentura_write", { route: ROUTE, record: problem("blind") }), /Read it, and name its version/);
-  const both = await Promise.all([h, other].map((x, i) => x.call("mentura_write", { route: ROUTE, record: problem(`two, by ${i}`), derived_from: [`${ROUTE}@1`] })));
+  await h.ok("mentura_write", { route: ROUTE, record: solution("one") });
+  assert.match(await other.no("mentura_write", { route: ROUTE, record: solution("blind") }), /Read it, and name its version/);
+  const both = await Promise.all([h, other].map((x, i) => x.call("mentura_write", { route: ROUTE, record: solution(`two, by ${i}`), derived_from: [`${ROUTE}@1`] })));
   assert.equal(both.filter((x) => x.no).length, 1, JSON.stringify(both));
   assert.equal((await sql(`select 1 from version where business = '${b}'`)).length, 2);
 });
@@ -104,7 +104,7 @@ test("a change that needs a yes waits, is listed, and an assistant cannot say ye
 
 test("a harness sees and writes only what its person may, in its own business", LIMIT, async (t) => {
   const b = await business(), c = await business(), h = await harness(t, `${b}-hal-ai`), theirs = await harness(t, `${c}-ada-ai`);
-  await theirs.ok("mentura_write", { route: ROUTE, record: problem("of another business") });
+  await theirs.ok("mentura_write", { route: ROUTE, record: solution("of another business") });
   assert.deepEqual(await h.ok("mentura_read", { route: ROUTE }), { record: null, waits: [] });
   assert.match(await h.no("mentura_read", { route: ROUTE, venture: c }), /your key opens/);
   assert.match(await h.no("mentura_read", { route: "strategy/icp" }), /may not read/);
@@ -117,8 +117,8 @@ test("a call that makes no sense is refused in words, and the window goes on", L
   const b = await business(), h = await harness(t, `${b}-ada-ai`);
   await h.no("mentura_read"); await h.no("mentura_read", { route: 7 });
   assert.match(await h.no("mentura_read", { route: "no/such/route" }), /no route of a record/);
-  assert.match(await h.no("mentura_write", { route: ROUTE, record: problem("x"), derived_from: ["https://example.com"] }), /no version of a record/);
-  await h.no("mentura_write", { route: ROUTE, record: problem("x"), derived_from: ["strategy/icp/nobody@4"] });
+  assert.match(await h.no("mentura_write", { route: ROUTE, record: solution("x"), derived_from: ["https://example.com"] }), /no version of a record/);
+  await h.no("mentura_write", { route: ROUTE, record: solution("x"), derived_from: ["strategy/icp/nobody@4"] });
   await h.no("mentura_write", { route: ROUTE, record: { statement: 7 } });
   assert.match(await h.no("mentura_write", { route: "strategy/icp/x", record: { id: "y", who: "y" } }), /calls itself y/);
   assert.match(await h.no("mentura_write", { route: "strategy/icp", record: { who: "no id" } }), /is a list/);
