@@ -4,7 +4,6 @@
 import { e8_2_1 } from "./element.ts";
 import { defineAndCommunicateDigitalTransformationStrategyRule } from "./8.2.1.3-define-and-communicate-digital-transformation-strategy/past-validation-or-four-systems.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E8_1_1 } from "../../handles.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
@@ -50,6 +49,5 @@ export const program = process(e8_2_1, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E8_1_1] },
   writes: [DecisionRecord, Connection],
 });

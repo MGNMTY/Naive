@@ -4,7 +4,6 @@
 import { e12_4_3 } from "./element.ts";
 import { checkThePublicClaimsRule } from "./has-public-words.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E12_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 
@@ -13,6 +12,5 @@ export const program = process(e12_4_3, {
   activities: {},
   unplaced: [checkThePublicClaimsRule],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E12_1_1] },
   writes: [DecisionRecord, Handoff],
 });
