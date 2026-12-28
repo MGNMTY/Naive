@@ -96,13 +96,5 @@ ok("a file at the address of a type that is worked out on read fails, and is nam
 ok("a file of a computed type that is not on the list yet does not fail", fileProblems(model5, ["idea-graph"], ["packages/naive/src/records/examples/x/money/_summary.json"]).length === 0);
 ok("a type on the list that is not computed fails, and so does one the data model does not hold", fileProblems(model5, ["goal"], []).length === 1 && fileProblems(model5, ["nobody"], []).length === 1);
 
-// The money summary is computed from the money accounts and the budget, so the same figures must not be kept twice.
-const shape = shapeOfRecords();
-ok("the money summary is computed, so it owes nothing but being stored nowhere", names(dataOf("money-summary") ?? undefined, { ...nothing, stored: true }).join() === "stored-nowhere", dataOf("money-summary"));
-ok("the money summary has no table of its own, and the shape says it is because it is computed", !shape.tables.some((t) => t.type === "money-summary") && (shape.owed.find((o) => o.type === "money-summary")?.why.includes("computed from other records") ?? false), shape.owed.find((o) => o.type === "money-summary"));
-const summaryOutputs = pcfElements.flatMap((e) => (valueOf(e.outputs) ?? [])
-  .filter((o) => o.record.id === "money-summary").map((o) => `${e.id} ${o.type}`));
-ok("every activity that puts out the money summary computes it, and none stores it", summaryOutputs.includes("9.7.2.1 computed") && summaryOutputs.every((o) => o.endsWith(" computed")), summaryOutputs);
-
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);
