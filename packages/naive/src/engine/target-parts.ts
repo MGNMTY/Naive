@@ -6,7 +6,9 @@
 //     (packages/naive/src/platform/graph/admit.ts), which refuses an agent's write that sets, changes or removes a
 //     part's acceptance, or changes a part a person accepted, before the gate, naming the command to run instead;
 //   - mentura merge of a decided target decision (merge in packages/naive/src/engine/decisions.ts) adds the chosen
-//     part through applyTargetPatch, which stamps it accepted by the person who merges, and never by a role.
+//     part through applyTargetPatch, which stamps it accepted by the person who merges, and never by a role. A
+//     candidate may bring the whole target or one field of a part instead, so stampMerged stamps every part the merge
+//     changed, and the target-part kind admits the result as it admits a write.
 //
 // naive target (packages/naive/src/engine/target.ts) and packages/naive/src/checks/check-target.ts read the same
 // slot and origin rules. No I/O, no clock and no model: the caller passes the stored record, the time and who is acting.
@@ -91,4 +93,23 @@ export function applyTargetPatch(recordType: string | null, rec: Record<string, 
   }
   if (field === CONOPS_FIELD && value && typeof value === "object") return { ...rec, [CONOPS_FIELD]: stamp(value as Part) };
   return null;
+}
+
+/**
+ * A merged target with each part that is not the stored one, its acceptance included, stamped accepted by the person
+ * who merges at `at`. A candidate is an agent's draft, so an acceptance it carries is never the person's own; a part
+ * the merge left alone keeps the stamp it had.
+ */
+export function stampMerged(stored: Partial<TargetArchitecture> | null, next: Partial<TargetArchitecture>, { person, at }: { person: string; at: string }): Partial<TargetArchitecture> {
+  const before = partsById(stored);
+  const stamp = (p: Part, id: string): Part => {
+    const was = before.get(id);
+    const left = !!was && isAccepted(was) && samePart(p, was) && p.accepted_by === was.accepted_by && p.accepted_at === was.accepted_at;
+    return left ? p : { ...p, accepted_by: person, accepted_at: at };
+  };
+  return {
+    ...next,
+    ...(next.parts ? { parts: next.parts.map((p) => stamp(p, p.id)) } : {}),
+    ...(next.concept_of_operations ? { concept_of_operations: stamp(next.concept_of_operations, next.concept_of_operations.id ?? CONOPS_ID) } : {}),
+  };
 }
