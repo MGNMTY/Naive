@@ -4,7 +4,6 @@
 import { e9_10_3 } from "./element.ts";
 import { measureTheExposureRule } from "./measure-the-exposure.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_10_3, {
@@ -12,6 +11,5 @@ export const program = process(e9_10_3, {
   activities: {},
   unplaced: [measureTheExposureRule],
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord],
 });
