@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-worker-end-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "worker-end",
+      "cfg": "End.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/worker-end",
+      "End.cfg"
+    ],
+    "about": "worker-end/End.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-worker-end-no-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "worker-end",
+      "cfg": "EndNoLock.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/worker-end",
+      "EndNoLock.cfg"
+    ],
+    "about": "worker-end/EndNoLock.cfg breaks EveryTokenIsListed, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryTokenIsListed"
+  },
+  {
+    "id": "model-worker-end-no-sweep",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "worker-end",
+      "cfg": "EndNoSweep.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/worker-end",
+      "EndNoSweep.cfg"
+    ],
+    "about": "worker-end/EndNoSweep.cfg breaks KilledCanFinish, as its README says.",
+    "expect": "fail",
+    "says": "breaks KilledCanFinish"
+  },
+  {
+    "id": "model-worker-end-no-compare",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "worker-end",
+      "cfg": "EndNoCompare.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/worker-end",
+      "EndNoCompare.cfg"
+    ],
+    "about": "worker-end/EndNoCompare.cfg breaks EndedStaysEnded, as its README says.",
+    "expect": "fail",
+    "says": "breaks EndedStaysEnded"
+  }
+]
