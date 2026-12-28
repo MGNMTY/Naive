@@ -10,6 +10,9 @@ import type { Rule, Severity } from "./schema.ts";
 /** The key, in a result's property bag, that says the result stands for a whole rule run and not for one located finding. */
 export const WHOLE_RUN = "wholeRun";
 
+/** Where to learn about the tool (SARIF 3.19.17): the repository address in packages/daedalus/package.json, at Daedalus's folder. */
+export const INFORMATION_URI = "https://github.com/MGNMTY/Naive/tree/main/packages/daedalus";
+
 /** A rule that was asked for and could not run at all (the dispatch's CannotRun). */
 export interface CouldNotRun {
   readonly id: string;
@@ -40,7 +43,7 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
   const known = new Set(rules.map((r) => r.id));
   const indexFor = (id: string): number => indexOf.get(id) ?? refuse(id, known.has(id) ? "is retired" : "is not in the registry");
 
-  const run = new SarifRunBuilder().initSimple({ toolDriverName: "Daedalus", toolDriverVersion: options.version });
+  const run = new SarifRunBuilder().initSimple({ toolDriverName: "Daedalus", toolDriverVersion: options.version, url: INFORMATION_URI });
   for (const r of live) {
     const rule = new SarifRuleBuilder().initSimple({ ruleId: r.id, shortDescriptionText: r.says, fullDescriptionText: r.about });
     rule.rule.defaultConfiguration = { level: failLevel(r.severity) };

@@ -400,6 +400,16 @@
       "standard": null,
       "status": "adopted",
       "decision": "EE-735"
+    },
+    {
+      "name": "@microsoft/sarif-multitool",
+      "kind": "tool",
+      "version": "5.10.0",
+      "purpose": "Microsoft's SARIF validator. Only packages/daedalus/src/rules/sarif-validator-test.ts runs it, as one extra reader of the log Daedalus writes of its rule runs.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
     }
   ]
 }

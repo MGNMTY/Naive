@@ -147,7 +147,8 @@
     "people-list-keeps-a-founder",
     "removals-inventory",
     "records-and-documents",
-    "sarif-rule-runs"
+    "sarif-rule-runs",
+    "sarif-validator-check"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

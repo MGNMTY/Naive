@@ -39,10 +39,10 @@
   "acceptance": [
    "packages/daedalus/src/rules/sarif-validator-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "7e46f59ec28d17a277f1879e06fa85eb996ebcef",
   "frozen": [
    "packages/daedalus/src/rules/sarif-validator-test.ts"
   ],
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84jm8rEWsHdrz49aBYAEawe"
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8FzR5YWMQoMmnupp2gL41o2"
  }
 }
