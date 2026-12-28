@@ -29,6 +29,7 @@ import { buildIdOf } from "../../src/builds.ts";
 import { repoAt } from "../catch-up.ts";
 import { gateFor } from "../ci-paths.ts";
 import { repoOf } from "../claims.ts";
+import { failedLines } from "../failed-lines.ts";
 
 const SHIP = "packages/daedalus/scripts/ship";
 const SELF = `${SHIP}/before-push.ts`;
@@ -102,12 +103,6 @@ export type Pass = typeof Pass.Type;
 
 const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
-
-/** The last lines of what a red gate printed, without those of what passed. Pure. */
-const whatFailed = (said: string): string[] => {
-  const all = lines(said), rest = all.filter((l) => !/^\s*(pass|warn|ok)\b/.test(l));
-  return (rest.length > 0 ? rest : all).slice(-100);
-};
 
 /** The hash of a pull request's text. GitHub ends its lines its own way, which makes no other text. Pure. */
 export const textHash = (text: string): string => sha(text.replaceAll("\r\n", "\n").trim());
@@ -248,7 +243,7 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   }), { concurrency: 4 });
   yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.filter((r) => r.ok && !r.gate.live).map((r) => r.gate.name)])]);
   const red = results.filter((r) => !r.ok);
-  if (red.length > 0) return { state: "refused", by: "gates", why: red.map((r) => `${r.gate.name} (${r.gate.settles} on GitHub)\n${whatFailed(r.said).map((l) => `  ${l}`).join("\n")}`) } satisfies Outcome;
+  if (red.length > 0) return { state: "refused", by: "gates", why: red.map((r) => `${r.gate.name} (${r.gate.settles} on GitHub)\n${failedLines(r.said, 100).map((l) => `  ${l}`).join("\n")}`) } satisfies Outcome;
 
   // The reader's answer holds while what they read stays the same: the change, its own commit messages, the text and main's instructions.
   const patch = yield* ask(root, ["bash", "-c", 'git diff "$1...HEAD" | git patch-id --stable', "_", MAIN]);
