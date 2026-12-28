@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
     ],
-    "skeleton": "5a6173bf00b05c63e47c290760f9b1735289f803",
+    "skeleton": "c8352af518762ab8c1a15fb1ad2c1a62f14e44b2",
     "frozen": [
       "packages/daedalus/scripts/ship/quotes-late-read-test.ts"
     ],
