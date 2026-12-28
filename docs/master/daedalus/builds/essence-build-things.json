@@ -1,0 +1,59 @@
+{
+  "id": "essence-build-things",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-essence-build-things",
+  "decisions": [
+    "EE-731",
+    "EE-736"
+  ],
+  "design": "packages/daedalus/src/essence/build-things.design.ts",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-731",
+        "case": "each of the six gates holds a build back at the state it belongs to, and what is checked after ready has a state",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "a new build must say where it ranks, that buy or build was explored and decided, and that it works with each outside system; the items left out are named with their reasons",
+        "test": "packages/daedalus/src/essence/build-things-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "no build is asked the three new facts until a record can hold them, and from that day one recorded earlier is still not asked",
+        "test": "packages/daedalus/src/essence/facts-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "only the first gate that fails is named as failing, and a landed build takes the preflight that passed on its pushed head",
+        "test": "packages/daedalus/src/essence/facts-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the last run of a check on the pushed head counts, and a GitHub read that fails gives no fact",
+        "test": "packages/daedalus/src/essence/state-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/build-things-test.ts",
+      "packages/daedalus/src/essence/facts-test.ts",
+      "packages/daedalus/src/essence/state-test.ts"
+    ],
+    "skeleton": "aa098ed0c8abd162c11be9850a5871521d1fb72d",
+    "frozen": [
+      "packages/daedalus/src/essence/build-things-test.ts",
+      "packages/daedalus/src/essence/facts-test.ts",
+      "packages/daedalus/src/essence/state-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}

@@ -1,6 +1,6 @@
 # A builder reads the state of each build of a change, and what is still in the way
 
-Who: a builder who wants to know where a change stands. Code at `a66ff8aab1`, on 2026-12-28. Every step went as it should.
+Who: a builder who wants to know where a change stands. Code at `7be77f5e32`, on 2026-12-28. Every step went as it should.
 
 ## 1. I ask where a change with no code stands, and it says it is not a build
 

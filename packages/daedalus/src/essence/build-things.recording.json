@@ -2,9 +2,9 @@
   "use": "essence-build-things",
   "who": "a builder who wants to know where a change stands",
   "wants": "A builder reads the state of each build of a change, and what is still in the way",
-  "commit": "a66ff8aab19a7b92ad43621d9adb1bbf7eb3840e",
+  "commit": "7be77f5e3260d6302b7194598eb802a82c0c78ad",
   "changed": false,
-  "at": "2026-12-28T08:23:46.786Z",
+  "at": "2026-12-28T08:25:46.666Z",
   "steps": [
     {
       "step": "Type",
