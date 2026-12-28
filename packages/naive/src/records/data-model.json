@@ -5060,6 +5060,11 @@
       ],
       "refs": [
         {
+          "field": "initiative",
+          "to": "strategic-initiative",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
           "field": "benefits[].metric",
           "to": "metric",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -9469,6 +9474,10 @@
       "reason": "The agreed specification of Human Capital's record types as data, which new-types-acceptance-test.ts holds record-types.json to; a specification, not a record"
     },
     {
+      "path": "packages/naive/src/functions/*/document-sources.json",
+      "reason": "What was read in the documents a function's register cites: per row the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
+    },
+    {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
       "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },
@@ -9553,6 +9562,10 @@
       "reason": "EE-483: per function and kind, how many names its elements and programs use for things that have no module yet, written by check-owed-names.ts --report and compared by it; a report of today's counts, not a record"
     },
     {
+      "path": "packages/naive/src/checks/registers-without-sources.json",
+      "reason": "The baseline of packages/naive/src/checks/check-document-sources.ts: the functions whose document register has no document-sources.json yet (EE-746). Naive's own, never a business's, and it may only shrink."
+    },
+    {
       "path": "packages/naive/src/checks/bare-tasks.json",
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
     },
@@ -9571,6 +9584,10 @@
     {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/store/postgres/person-moves.json",
+      "reason": "EE-546: what the tables on Postgres know of each record type, which kind of decision it is and which of its moves are a person's, written by packages/naive/importers/person-moves.ts from the kinds; generated from what the files' door reads, not a record"
     },
     {
       "path": "packages/daedalus/scripts/daedalus-naive-boundary.json",

@@ -33,6 +33,7 @@ permissions:
 jobs:
   classify:
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     outputs:
       docs_only: ${{ steps.gate.outputs.docs_only }}
       site: ${{ steps.gate.outputs.site }}
@@ -163,6 +164,7 @@ jobs:
     needs: classify
     if: needs.classify.result == 'success' && needs.classify.outputs.docs_only == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -187,6 +189,8 @@ jobs:
     needs: classify
     if: needs.classify.result == 'success' && needs.classify.outputs.docs_only != 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
+    # Longer than one step may take (STEP_LIMIT_MINUTES in test.ts), so a step that hangs is named in the log.
+    timeout-minutes: 45
     # The steps side by side (node test.ts --shard <i>/<n>): the whole suite on eight shards, a pull request's plan on as many
     # as it fills. The `test` job below reports them as one check.
     strategy:
@@ -194,7 +198,16 @@ jobs:
       matrix:
         shard: ${{ fromJSON(needs.classify.outputs.shards) }}
     steps:
-      - uses: actions/checkout@v4
+      # The fetch of the code sometimes hangs on a runner. It then gives up and is tried once more; a second failure fails the shard.
+      - id: fetch
+        uses: actions/checkout@v4
+        continue-on-error: true
+        timeout-minutes: 4
+        with:
+          fetch-depth: 0
+      - if: steps.fetch.outcome == 'failure'
+        uses: actions/checkout@v4
+        timeout-minutes: 4
         with:
           fetch-depth: 0
       - uses: actions/setup-node@v4
@@ -254,6 +267,7 @@ jobs:
     needs: shard
     if: always() && github.event_name == 'push' && needs.shard.result != 'skipped'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     permissions:
       contents: write
     steps:
@@ -289,6 +303,7 @@ jobs:
     if: always() && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     needs: [classify, docs, shard, lean]
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     steps:
       - name: Report the one test check
         run: |
@@ -310,10 +325,11 @@ jobs:
     needs: classify
     if: needs.classify.result == 'success' && needs.classify.outputs.site == 'true' && (github.event_name != 'pull_request' || github.event.pull_request.draft == false)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     # A throwaway Postgres for the waitlist store test. Its password is not a secret.
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: mentura
           POSTGRES_PASSWORD: mentura-eval

@@ -58,6 +58,7 @@ import type { Entry } from "../core/provenance.ts";
 import { address, blobSha } from "../store/connectors/contract.ts";
 import { withRecordLockEffect } from "../store/record-write.ts";
 import { decisionAdmission, decisionFile, holding, leavesNoFounder, locked, notListedPerson, notVenturePerson, oneWayDoors, undecidedFor } from "../engine/decisions.ts";
+import { sharedId } from "../records/option-ids.ts";
 
 // Goal ledger hook (EE-210): a goal's lifecycle is a person's (packages/naive/src/engine/goals.ts).
 import { goalSettles, goalWriteRefusal } from "../engine/goals.ts";
@@ -86,6 +87,7 @@ import { commitRawSourceEffect } from "./raw-source.ts";
 import { claimHandoffEffect, handoffWriteRuleEffect } from "./handoff-claim.ts";
 import { preRegistrationWriteRuleEffect } from "./pre-registration.ts";
 import { betWriteRuleEffect } from "./bets.ts";
+import { requestWriteRuleEffect } from "./requests.ts";
 import { briefPath, splitBrief } from "./handoff-brief.ts";
 import { LOCAL, attributeSources, connect, sourceFor } from "../store/connectors/index.ts";
 // Caching (packages/naive/src/engine/caching.ts): per-action memo, the record-level cache for command routes, and system/cache, system/judge, system/answer.
@@ -113,10 +115,11 @@ import { isFunction, programMethods } from "../engine/research-programs.ts";
 import { statementsIn, viewOf, withView } from "../engine/venture-views.ts";
 import { telosView } from "../../frameworks/telos/adapter.ts";
 import { migrated, scale } from "../engine/canonical.ts";
+import { asksForVenture } from "../records/validate.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
-import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
+import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, Request, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
 import type { RecordRoute, Route } from "../records/routes/routes.ts";
 import {
   ID_CHECKS, PHASES, allowed, deepItem, defaultWorkspace, files, gateOf, glob, groups, kits, load, repo, resolve, routes, skillsOf, ventureDir, ventures, venturesNamed,
@@ -827,7 +830,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   if ("refused" in doorMigrated) return { ok: false, error: doorMigrated.refused, ...deprecated };
   rec = { ...doorMigrated.input };
   const gate = gateOf(r, dir);
-  const text = JSON.stringify(rec, null, 2) + "\n";
+  let text = JSON.stringify(rec, null, 2) + "\n";
   // The schema first, through RecordValidator, so nothing reaches any source unless it matches.
   if (!doorMigrated.publishedSchemaValidated) {
     const failed = yield* schemaFailureEffect(schemaNameOf(String(r.schema)), JSON.parse(text));
@@ -855,6 +858,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (!frozen.ok) return { ...frozen, ...deprecated };
     claimBase = frozen.base;
   }
+  // Request join hook (packages/naive/src/router/requests.ts, EE-345): a second ask joins the request already there and never writes over it.
+  const asked = r.record === "request" ? yield* requestWriteRuleEffect({ store, file, input: rec as Request, person: actor === "person" && !actingAgent(provenance.agent?.id), run: programRun?.run ?? null }) : null;
+  if (asked) { if (!asked.ok) return { ...asked, ...deprecated }; rec = { ...asked.record }; text = JSON.stringify(rec, null, 2) + "\n"; claimBase = asked.base; }
   // Bet freeze hook (packages/naive/src/router/bets.ts, EE-221): once a person has registered a bet, or has
   // registered a pre-registration that tests it, its claim never changes, for a person too; its evidence,
   // rivals and confidence entries are append-only and its outcome is written once. An agent's write that puts
@@ -969,6 +975,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.
   const isDecision = /^(decision|decision-record)$/.test(r.record);
+  // One id, one idea (EE-211): two options under one id would make the answer a person gives mean whichever came first.
+  const shared = r.record === "decision-record" ? sharedId(rec as DecisionRecord) : null;
+  if (shared) return { ok: false, error: shared.why, ...deprecated };
   // One id, one file: a new file's id is its name and an existing file keeps its id, or a sibling
   // could answer for a decided decision and skip the draft below.
   if (r.record === "decision-record" && !remote) {
@@ -1233,11 +1242,7 @@ function render(route: string, answer: Answer): string {
 }
 
 /** Whether a type requires its record to name the venture it belongs to, by the id in venture.json. Pure over the shipped schemas. */
-const namesVenture = (schema: string): boolean => {
-  const s = readSchema(schemaNameOf(schema)) as { readonly required?: readonly string[]; readonly properties?: Readonly<Record<string, { readonly type?: unknown; readonly pattern?: string }>> };
-  const field = s.properties?.venture;
-  return s.required?.includes("venture") === true && field?.type === "string" && field.pattern === undefined;
-};
+const namesVenture = (schema: string): boolean => asksForVenture(readSchema(schemaNameOf(schema)));
 
 /** What the overview reads of purpose/validation/assess (packages/naive/src/engine/assess-problem.ts). */
 type Assessed = { supports: unknown; next: unknown; assumptions: { assumption: string; label: string }[]; missing: unknown[] };

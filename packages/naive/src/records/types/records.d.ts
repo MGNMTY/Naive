@@ -7720,7 +7720,7 @@ export type GoldenRulingScope = {
   via: FounderIdeaAttachment;
 };
 
-/** One unit of delegated work, stored at <venture>/operations/handoffs/<id>.json (EE-017). It is the machine half of handoff contract v2 (packages/naive/src/functions/capabilities/handoff-v2.md): who holds it, which decision rights it carries, how it is checked, and where it stands. The brief (outcome, work, context) is prose in a Markdown file beside it. packages/naive/src/checks/check-ready.ts checks it is ready before work starts; packages/naive/src/checks/check-execution.ts checks it against the venture's decision rights and evidence. The optional ontology block is what the membership gate reads (packages/naive/src/checks/check-nouns.ts --package). The verdict is not stored here; it is a line in the sidecar <id>.provenance.jsonl (R-17). */
+/** One unit of delegated work, stored at <venture>/operations/handoffs/<id>.json (EE-017). It is the machine half of handoff contract v2 (packages/naive/src/functions/capabilities/handoff-v2.md): who holds it, which decision rights it carries, how it is checked, and where it stands. The brief (outcome, work, context) is prose in a Markdown file beside it, and on Postgres in brief_text. packages/naive/src/checks/check-ready.ts checks it is ready before work starts; packages/naive/src/checks/check-execution.ts checks it against the venture's decision rights and evidence. The optional ontology block is what the membership gate reads (packages/naive/src/checks/check-nouns.ts --package). The verdict is not stored here; it is a line in the sidecar <id>.provenance.jsonl (R-17). */
 export type Handoff = {
   id: string;
   title: string;
@@ -7749,6 +7749,8 @@ export type Handoff = {
   role: string;
   /** Path to the Markdown brief, relative to this file */
   brief: string;
+  /** The Markdown brief itself (outcome, work, context), in a business kept on Postgres, where no file stands beside the hand-off (EE-707). In a folder the router takes these words out of the write and puts them in the file brief names (packages/naive/src/router/handoff-brief.ts), so a record there never holds them. It stays as it was claimed */
+  brief_text?: string;
   /** Decision-rights class ids the holder may use without reporting back. Anything outside them is escalated. */
   decision_classes: string[];
   done_criteria: {
@@ -13980,6 +13982,8 @@ export type Project = {
   /** What the business gets from it, in a sentence */
   purpose: string;
   kind?: "capital" | "fit-out" | "it" | "move" | "process" | "product" | "other";
+  /** The strategic initiative id this project carries out. The initiative decides what is done and in what order */
+  initiative?: string;
   /** The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504) */
   portfolio?: string;
   /** The one person accountable for the benefits, by name or role id. A project with two sponsors has none */
@@ -14209,6 +14213,8 @@ export type ProvenanceEntry = {
   statement?: string;
   /** write to strategy/core only: the strategy statements this write confirms. Other statements in the same file stay as they were. */
   statements?: string[];
+  /** accept of a decision record only: the claims of the reasons the person gave with this approval, their own even when an agent had drafted the same claim. Every other reason on the record was there before. Absent on an approval that froze no reasons and on a line written before approvals kept this. */
+  reasons_given?: string[];
   /** gate only: the function id the membership gate ran as. */
   gate?: string;
   /** gate only: the one verdict for this package at this function. A rejection's disposition is copied from the operating-rules module. The verdict is not copied onto the handoff (R-17). */
@@ -17030,7 +17036,7 @@ export type StockCount = {
   updated?: string;
 };
 
-/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
+/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget, its place in the order of work, its method and its milestones, each with the record that shows it reached. The initiative decides; the projects that name it (capabilities/projects) do the work. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
 export type StrategicInitiative = {
   /** The business this record belongs to */
   venture?: string;
@@ -17043,6 +17049,10 @@ export type StrategicInitiative = {
   serves: string[];
   /** The person or role who answers for it */
   owner?: string;
+  /** Its place in the order of work, 1 first. Two initiatives with one rank run side by side */
+  rank?: number;
+  /** How the improvement is carried out, in a sentence */
+  method?: string;
   /**
    * @format date
    */
