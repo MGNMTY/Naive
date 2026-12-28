@@ -1,0 +1,89 @@
+{
+  "id": "first-commit-before-code",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339",
+    "EE-698"
+  ],
+  "no_design": "It adds one rule to preflight, a gate of the build kit, and touches no layer of the product.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/daedalus/models/build-spec",
+        "design_cfg": "BuildSpec.cfg",
+        "bug_cfgs": [
+          "BuildSpecNoFreeze.cfg",
+          "BuildSpecNoVersion.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-698",
+        "case": "the failing test is committed some minutes before the code: ready, and nothing is said",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "the first commit and the code are two seconds apart or less, by the author's dates: refused",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "finished code is taken out for the first commit and put back: refused, naming the file and the commit",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "the first commit is put beside finished code and merged with it: refused",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "main and another branch are merged in between the test and the code, or code is tried and taken back after the test: ready",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "a build on the list names EE-698 and says in no_design or code_came_first that the code came first: ready, and the reviewer reads the sentence",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "a build on the list is silent, or says it without the decision, or names the decision without saying it: refused, also when git shows no sign",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-698",
+        "case": "a build that is not on main's list names EE-698, or its own change adds it to the list: refused",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "EE-692",
+        "case": "a stricter test is named under written_after with a decision in force on main: not refused here",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      },
+      {
+        "source": "D11 gate 5",
+        "case": "main has no list yet: nothing is asked",
+        "test": "packages/daedalus/scripts/preflight-first-commit-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-first-commit-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-first-commit-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ"
+  }
+}

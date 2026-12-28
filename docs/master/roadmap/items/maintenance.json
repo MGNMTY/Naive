@@ -122,6 +122,7 @@
     "loop-loses-no-start",
     "loop-never-runs-twice",
     "done-rows-design",
+    "first-commit-before-code",
     "processes-start-on-their-records",
     "done-report",
     "people-list-keeps-a-founder",
