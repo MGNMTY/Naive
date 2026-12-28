@@ -146,30 +146,32 @@ expect("with nobody left to write the first one, they do", requireProblems(new M
 
 expect("a collection route and its item route are one place", routeKey("strategy/goals/[id]") === "strategy/goals" && routeKey("product/*") === "product" && routeKey("strategy/problem") === "strategy/problem");
 
-// The pre-registration tier (EE-220) turns itself on when its route lands, so the entry cannot be forgotten.
+// What waits for the pre-registration (EE-220) is the moment a strategy document goes live (EE-700, live-after.ts), so no
+// whole process may wait for it, whoever's it is (EE-714). The rule turns itself on when the route lands.
 const writesBrief = new Map([flow("a/intake", { steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]);
 const noRoute = { ...ok, recordRoute: (ref: string) => ref !== PRE_REGISTRATION && ok.recordRoute(ref) };
 const withRoute = { ...ok, recordRoute: (ref: string) => ref === PRE_REGISTRATION || ok.recordRoute(ref) };
 expect("while the pre-registration route does not exist, nothing is asked of a workflow that writes a strategy record", requireProblems(writesBrief, noRoute).length === 0);
-expect("once it exists, a workflow that writes a strategy record must require it", requireProblems(writesBrief, withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)), requireProblems(writesBrief, withRoute));
-expect("and one that requires it passes", requireProblems(new Map([flow("a/intake", { requires: { records: [PRE_REGISTRATION] }, steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]), withRoute).length === 0);
+expect("once it exists, a workflow that writes a strategy record starts without it", requireProblems(writesBrief, withRoute).length === 0, requireProblems(writesBrief, withRoute));
+expect("and one that requires it for its whole run is refused", requireProblems(new Map([flow("a/intake", { requires: { records: [PRE_REGISTRATION] }, steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]), withRoute).some((p) => /EE-700/.test(p.error)));
 expect("one that only adds a goal beside one that must be there need not require it", requireProblems(new Map([flow("a/plan", { requires: { records: ["strategy/goals"] }, steps: [{ id: "s", writes: ["strategy/goals/[id]"] }] })]), withRoute).every((p) => !/pre-registration/.test(p.error)));
-expect("but one that also writes another strategy record must", requireProblems(new Map([flow("a/plan", { requires: { records: ["strategy/goals"] }, steps: [{ id: "s", writes: ["strategy/goals/[id]", "strategy/problem"] }] })]), withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)));
+expect("and one that also writes another strategy record starts without it too", requireProblems(new Map([flow("a/plan", { requires: { records: ["strategy/goals"] }, steps: [{ id: "s", writes: ["strategy/goals/[id]", "strategy/problem"] }] })]), withRoute).every((p) => !/pre-registration/.test(p.error)));
 // A program has no steps (B15 section 9): one that writes the pre-registration itself registers inside its own run.
 expect("a program that writes the pre-registration and the strategy brief registers in its own run, so it need not require it", requireProblems(new Map([flow("a/1.1.1", { writes: [`${PRE_REGISTRATION}/[id]`, "strategy/goals/[id]"] })]), withRoute).length === 0);
-expect("but a program that writes the strategy brief and not the pre-registration must still require it", requireProblems(new Map([flow("a/1.1.2", { writes: ["strategy/goals/[id]"] })]), withRoute).some((p) => /must require the record strategy\/pre-registration/.test(p.error)));
+expect("a program that writes the strategy brief and not the pre-registration starts without it", requireProblems(new Map([flow("a/1.1.2", { writes: ["strategy/goals/[id]"] })]), withRoute).length === 0);
+expect("and a program that requires it for its whole run is refused", requireProblems(new Map([flow("it/8.1.1", { requires: { records: [PRE_REGISTRATION] }, writes: ["strategy/goals/[id]"] })]), withRoute).some((p) => /EE-700/.test(p.error)));
 expect("the chain Naive ships is clean under the rule the modules are checked by today", requireProblems(allFlows(), { recordRoute: (ref) => resolveRoute(ref).r?.kind === "record", hasWorkflow: (id) => allFlows().has(id) }).length === 0);
 
 // ---------------------------------------------------------------------------------------------------------------
 // The chain Naive ships, read from the programs (functions/programs-facts.json).
 
 expect("strategy 1.1.1, which carries the strategy intake, is the root: it requires nothing", Object.keys(allFlows().get("strategy/1.1.1")?.requires ?? { x: 1 }).length === 0);
-// EE-604: a process starts as soon as the records it reads are there. The chain EE-217 shipped is gone, and what is left is
-// the pre-registration that comes before the rest of the strategy (EE-220).
+// EE-604: a process starts as soon as the records it reads are there. The chain EE-217 shipped is gone, and the
+// pre-registration holds the moment a strategy document goes live, no process (EE-700).
 const waiting = [...allFlows()].filter(([, w]) => requirementsIn(w.requires).length > 0);
 expect("no program Naive ships waits for another program", waiting.every(([, w]) => (w.requires?.meetings ?? []).length === 0), waiting.map(([id]) => id));
-expect("the only programs that wait are Strategy's, for a pre-registration", waiting.length === 14 && waiting.every(([id, w]) => id.startsWith("strategy/") && JSON.stringify(w.requires) === JSON.stringify({ records: [PRE_REGISTRATION] })), waiting);
-expect("the strategy brief is written by strategy 1.1.1, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.1"), writersOf("strategy/problem"));
+expect("and none waits for a record as a whole", waiting.length === 0, waiting.map(([id]) => id));
+expect("the strategy brief is written by strategy 1.1.2, which waits for no record as a whole, so the lock can always be opened", writersOf("strategy/problem").includes("strategy/1.1.2") && requirementsIn(allFlows().get("strategy/1.1.2")?.requires).length === 0, writersOf("strategy/problem"));
 
 // ---------------------------------------------------------------------------------------------------------------
 // A venture folder, end to end.
@@ -193,7 +195,7 @@ const settings = (more: Record<string, { off: string[]; meetings?: string[] }> =
 const blocked = () => runSync(blockedForEffect(dir));
 expect("a business with no order of its own starts its product work at once, before any strategy record", blocked().get("products/2.1.1")?.met === true && blocked().get("products/2.1.2")?.met === true && blockedWrite(dir, { route: "product/kettle", table: "product/[id]" }) === null);
 settings();
-expect("with no strategy records, every program that waits on one is blocked and the root is not", blocked().get("strategy/1.1.1")?.met === true && blocked().get("products/2.1.1")?.met === false && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
+expect("with no strategy records, every program that waits on one is blocked, and no program of Strategy is", blocked().get("strategy/1.1.1")?.met === true && blocked().get("products/2.1.1")?.met === false && blocked().get("strategy/1.3.6")?.met === true, [...blocked()].map(([k, v]) => [k, v.met]));
 expect("prerequisitesOf answers the one shape every caller reads", (() => { const p = prerequisitesOf(dir, "products/2.1.1"); return p.met === false && p.missing.every((m) => m.kind && m.ref && m.why && m.state); })(), prerequisitesOf(dir, "products/2.1.1"));
 expect("an activity inherits its program's entries", prerequisitesOf(dir, "products/2.1.1", "2.1.1.1").missing.length === prerequisitesOf(dir, "products/2.1.1").missing.length);
 expect("an activity the program does not have cannot be asked about", (() => { try { prerequisitesOf(dir, "products/2.1.1", "nope"); return false; } catch (e) { return /products\/2\.1\.1 has no activity nope/.test(String(e)); } })());
@@ -227,11 +229,11 @@ rmSync(join(dir, "operations/meetings/founding-strategy.json"));
 
 // The meeting entry is the one a person opens. A venture turns it off under prerequisites, naming the person.
 settings({ "products/2.1.1": { off: ["meeting strategy/1.1.1"] } });
-expect("a person's naive.config.json entry opens that lock and nothing else", blocked().get("products/2.1.1")?.met === true && blocked().get("strategy/1.3.6")?.met === false, [...blocked()].map(([k, v]) => [k, v.met]));
+expect("a person's naive.config.json entry opens that lock and nothing else", blocked().get("products/2.1.1")?.met === true && blocked().get("products/2.1.2")?.met === false && blocked().get("strategy/1.3.6")?.met === true, [...blocked()].map(([k, v]) => [k, v.met]));
 expect("check-config takes an off that names an entry the program has", node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
 // A config written before the programs names the old keys: each is read under the program it became.
 settings({ "products/intake": { meetings: ["strategy/intake"], off: ["meeting strategy/intake"] } });
-expect("an entry under the old workflow keys opens the same lock", blocked().get("products/2.1.1")?.met === true && blocked().get("strategy/1.3.6")?.met === false && node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
+expect("an entry under the old workflow keys opens the same lock", blocked().get("products/2.1.1")?.met === true && blocked().get("products/2.1.2")?.met === false && node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]).status === 0);
 settings({ "products/2.1.1": { off: ["strategy/nothing"] } });
 const badOff = node([join(repo, "packages/naive/src/checks/check-config.ts"), dir]);
 expect("check-config fails an off that names no entry of that program, which would open nothing", badOff.status === 1 && /turns off strategy\/nothing/.test(badOff.out), badOff.out);
@@ -293,7 +295,7 @@ const made = runSync(blockedForEffect(makerDir));
 expect("in the maker start products 2.1.1 waits on nothing of the strategy intake", made.get("products/2.1.1")?.met === true, made.get("products/2.1.1"));
 expect("and strategy 1.1.1, which carries the competitor review, waits on no strategy brief", made.get("strategy/1.1.1")?.met === true, made.get("strategy/1.1.1"));
 expect("so a product card and a competitor record are not locked there", blockedWrite(makerDir, { route: "product/kettle", table: "product/[id]" }) === null && blockedWrite(makerDir, { route: "purpose/competitor/acme", table: "purpose/competitor/[id]" }) === null);
-expect("the rest of the strategy still waits on a pre-registration", made.get("strategy/1.3.6")?.met === false && made.get("strategy/1.1.2")?.met === false);
+expect("nor does the rest of the strategy", made.get("strategy/1.3.6")?.met === true && made.get("strategy/1.1.2")?.met === true);
 expect("the other products programs and what follows the market study start there too", ["products/2.1.2", "marketing-and-sales/3.1.2"].every((id) => made.get(id)?.met === true), made.get("products/2.1.2"));
 expect("a business that set its own order keeps it: products 2.1.1 still waits there", prerequisitesOf(dir, "products/2.1.1").met === false);
 expect("the maker start turns nothing off, because nothing is left to turn off", Object.keys(makerStart().off).length === 0, makerStart().off);
