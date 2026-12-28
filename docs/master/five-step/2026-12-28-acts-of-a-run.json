@@ -122,6 +122,21 @@
       "paths": "packages/naive/src/engine/program/journal-is-a-cache-answers-on-postgres-test.ts",
       "verdict": "add",
       "why": "On Postgres: a retry, a yes and a no survive the loss of the engine's tables."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The build's five test files run with the others."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "The build is named under the item it belongs to."
+    },
+    {
+      "paths": "docs/master/roadmap/README.md",
+      "verdict": "keep",
+      "why": "The page is made from the roadmap items and shows the build."
     }
   ]
 }
