@@ -22,4 +22,4 @@ Preconditions: none. The play makes its own business.
 
 ## Gotchas
 
-- The sum is over every record of the source. Taking one month alone is not built.
+- The sum is over every record of the source, because this metric names no date. [Compare two months](./compare-two-months.md) plays one that does.

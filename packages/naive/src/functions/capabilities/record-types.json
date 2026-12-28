@@ -25,6 +25,7 @@
           "properties": {
             "function": { "enum": ["count", "sum", "average", "share"], "description": "count: how many records. sum: their field added up. average: that sum over how many records. share: how many of every 100 records are the ones which names" },
             "field": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "The number a sum or an average reads from each record, with a dot into an object, such as payable_amount.value" },
+            "dated_by": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "The date that puts a record in the period the figure covers, such as issue_date. The period is the calendar day, week, month, quarter or year of the metric's frequency. A metric that names none covers every record" },
             "which": {
               "type": "object",
               "required": ["field", "is"],
@@ -91,6 +92,7 @@
         "source": { "type": "string", "description": "Where the figure came from: a record route, a handoff id or a named export" },
         "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" },
         "definition_version": { "type": "string", "format": "date", "description": "The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code" },
+        "undated": { "type": "integer", "minimum": 0, "description": "How many records were left out because they hold no date to put them in the period. Written by code, for a figure that covers one" },
         "worked_out": { "type": "string", "description": "How the figure was worked out, in words, from the metric's computation when it was computed. Readings under one definition_version share it. Written by code" },
         "inputs": {
           "type": "array",

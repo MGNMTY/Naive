@@ -68,7 +68,7 @@
           "recovery": "park"
         },
         {
-          "failure": "the metric names no computation, a record lacks the number it needs, the records are in two currencies, or there is no record to average or take a share of",
+          "failure": "the metric names no computation, a record lacks the number it needs, the records are in two currencies, there is no record to average or take a share of, no record holds the date it names, or the period was over before the definition took force",
           "error": "Refused",
           "recovery": "request"
         }
@@ -200,7 +200,7 @@
     },
     {
       "value": "reading",
-      "formula": "the metric's computation (count, sum, average or share) over its source records, with the count of records behind it; the window is not built",
+      "formula": "the metric's computation (count, sum, average or share) over its source records, or over those whose dated_by falls in the calendar period of its frequency, with the count of records behind it and the count left out with no date",
       "examples": [
         {
           "inputs": {

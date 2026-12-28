@@ -9,6 +9,7 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 | [Start a business](./start-a-business.md) | `start-a-business.use.ts` | works |
 | [Answer what a process asks](./answer-a-question.md) | `answer-a-question.use.ts` | works |
 | [Compute a metric](./compute-a-metric.md) | `compute-a-metric.use.ts`, in `packages/naive/test/founder/capabilities/` | works |
+| [Compare two months](./compare-two-months.md) | `compare-two-months.use.ts`, in `packages/naive/test/founder/capabilities/` | works |
 | [Answer with the records on Postgres](./answer-on-postgres.md) | `answer-on-postgres.use.ts`, in the folder of process 1.1.1 | works |
 | [Invite a person to an interview](./invite-a-person.md) | `invite-a-person.use.ts`, in the folder of process 1.1.2 | not built: 6 of 7 steps fail |
 | Start anywhere on the first day | `start-anywhere.use.ts`, in the folder of the functions | All 8 steps as they should be |
