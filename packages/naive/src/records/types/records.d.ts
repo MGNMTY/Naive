@@ -12257,7 +12257,7 @@ export type SavedView = {
   note?: string;
 };
 
-/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-274), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
+/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-604), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
 export type Scaffold = {
   /** The version of these defaults */
   version?: string;
@@ -12284,7 +12284,7 @@ export type Scaffold = {
   departments: VenturePackagesFunction[];
   /** What prerequisites_off loosens, for whom, and what still fails closed */
   prerequisites_off_note?: string;
-  /** Prerequisites that do not block a business created with no type (EE-274), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
+  /** Prerequisites that do not block a business created with no type (EE-604), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
   prerequisites_off?: {
     [key: string]: string[];
   };

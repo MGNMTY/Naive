@@ -6,6 +6,7 @@
   "after": [],
   "standing": true,
   "builds": [
+    "shared-gap-rows",
     "settled-draft",
     "shared-question-codes",
     "person-act",
@@ -106,6 +107,7 @@
     "declared-tools",
     "web-search-design",
     "request-names",
+    "request-due-day",
     "levels-shown",
     "outside-tool-design",
     "harness-and-email-design",
@@ -114,12 +116,18 @@
     "idea-reading-compared",
     "target-part-one-per-id",
     "disclosure-for-its-audience",
+    "decision-names-a-person",
     "on-postgres-plan",
     "done-suite-plan",
     "done-suite",
+    "loop-loses-no-start",
+    "loop-never-runs-twice",
     "done-rows-design",
+    "processes-start-on-their-records",
     "done-report",
-    "people-list-keeps-a-founder"
+    "people-list-keeps-a-founder",
+    "removals-inventory",
+    "records-and-documents"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
