@@ -94,6 +94,8 @@
 //   naive process now                               only what cannot wait, such as a system that is down
 //   naive process answers [<id>] | change <answer>  the answers you gave that you may change, and one of them asked again
 //   naive process retry|end <question> --by <person>  let a run that is out of tries go on, or end a run
+//   naive metrics compute <metric> [--json]         works a metric's figure out the way the metric names (count, sum,
+//                                                   average or share), from its source records, and keeps the reading
 //   naive due [<function>] [--at <iso>] [--all] [--json]  which function workflows are due now and why, from each workflow's
 //                                                   trigger, the run log and the provenance log (EE-182)
 //   naive due record <function>/<workflow> [--outcome done|failed|skipped] [--by <who>]
@@ -740,6 +742,10 @@ else if (cmd === "build" || cmd === "start") {
   const [what = "list"] = args.filter((a) => !a.startsWith("--"));
   if (!["list", "show", "history", "status"].includes(what)) { console.error("usage: naive goals [list] | show <id> [--at <iso>] | history <id> | status <id> <status> --by <person> [--note <text>] [--measure <id>=<value>] [--superseded-by <id>] [--venture <dir>] [--json]"); process.exit(2); }
   process.exit(run("packages/naive/src/engine/goals.ts", [here(), ...args]));
+} else if (cmd === "metrics") {
+  // Working a metric's figure out and keeping the reading (packages/naive/src/interfaces/cli/metrics.ts). --json passes through.
+  const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
+  process.exit(run("packages/naive/src/interfaces/cli/metrics.ts", [here(), ...args]));
 } else if (cmd === "due") {
   // Which function workflows are due, and recording a run (packages/naive/src/engine/due.ts, EE-182).
   // --at, --function and --json pass through, and --outcome, --by and --steps for record.

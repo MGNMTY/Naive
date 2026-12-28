@@ -1,0 +1,129 @@
+{
+  "use": "compute-a-metric",
+  "who": "a founder who wants one number they can trust",
+  "wants": "I pick how the number is worked out, and Naive does the arithmetic from my records",
+  "commit": "843d825974ca7d17e1b418578336e57db8cd2f72",
+  "changed": true,
+  "at": "2026-12-26T17:59:47.683Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I file a bill",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"test-1\",\"status\":\"draft\",\"direction\":\"received\",\"issue_date\":\"2026-12-01\",\"currency\":\"USD\",\"lines\":[{\"description\":\"TEST\",\"line_amount\":{\"value\":0.1,\"currency\":\"USD\"}}],\"payable_amount\":{\"value\":0.1,\"currency\":\"USD\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/invoices/test-1 write --input - --as person --by Founder",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/invoices/test-1.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"0d931f35a741c6302e9531554a4164000a939b3cf4103abef55fadbeccbdf224\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"invoice\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"invoice\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I file another",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"test-2\",\"status\":\"draft\",\"direction\":\"received\",\"issue_date\":\"2026-12-01\",\"currency\":\"USD\",\"lines\":[{\"description\":\"TEST\",\"line_amount\":{\"value\":0.2,\"currency\":\"USD\"}}],\"payable_amount\":{\"value\":0.2,\"currency\":\"USD\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/invoices/test-2 write --input - --as person --by Founder",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/invoices/test-2.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"f0b19af893b69a9b6c35c396cfe7a22401a3a02c3834e552f7e5f8165b68b5b7\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"invoice\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I name the metric and don't say how it is worked out",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"bills-received\",\"name\":\"TEST bills received\",\"information_need\":\"What do our suppliers bill us?\",\"kind\":\"base\",\"attribute\":\"the amount payable on each bill\",\"unit\":\"USD\",\"sources\":[\"finance/invoices\"],\"defined_on\":\"2026-12-01\",\"status\":\"proposed\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts capabilities/metrics/bills-received write --input - --as person --by Founder",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"capabilities/metrics/bills-received.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"0887b72afe566681ee19eed8d29347f4e507ed4108a97d2e83bb67c66d8ebed1\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"metric\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"capabilities\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"metric\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask for the number, and Naive says what is missing",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts metrics compute bills-received",
+      "exit": 1,
+      "saw": "bills-received has no figure: it does not say how it is worked out. Give it a computation: count, sum, average or share",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I pick a sum",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"bills-received\",\"name\":\"TEST bills received\",\"information_need\":\"What do our suppliers bill us?\",\"kind\":\"base\",\"attribute\":\"the amount payable on each bill\",\"unit\":\"USD\",\"sources\":[\"finance/invoices\"],\"defined_on\":\"2026-12-01\",\"status\":\"proposed\",\"computation\":{\"function\":\"sum\",\"field\":\"payable_amount.value\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts capabilities/metrics/bills-received write --input - --as person --by Founder",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"capabilities/metrics/bills-received.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"d8b3e08cf93ad902f001fd27dd0135a9d8dcc7e99d234cac3d539ba0ab78ea9d\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"metric\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"capabilities\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask again, and get the number",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts metrics compute bills-received",
+      "exit": 0,
+      "saw": "TEST bills received: 0.3 USD on 2026-12-26, from 2 records\nkept as capabilities/metric-readings/bills-received-2026-12-26-e03bb5adaddb",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "A bill in euros arrives",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"test-3\",\"status\":\"draft\",\"direction\":\"received\",\"issue_date\":\"2026-12-01\",\"currency\":\"EUR\",\"lines\":[{\"description\":\"TEST\",\"line_amount\":{\"value\":5,\"currency\":\"EUR\"}}],\"payable_amount\":{\"value\":5,\"currency\":\"EUR\"}}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts finance/invoices/test-3 write --input - --as person --by Founder",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"finance/invoices/test-3.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"649d1a8df68976f6e055000ae1bf51ac6cdba670d24721edca9039cd2a0cb431\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"invoice\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"finance\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "Naive does not add euros to dollars",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts metrics compute bills-received",
+      "exit": 1,
+      "saw": "bills-received has no figure: finance/invoices/test-3 is in EUR and its unit is USD, and code does not convert money",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look, and only the one good number was kept",
+      "at": [
+        "records"
+      ],
+      "did": "sh -c 'find magnanimity -path '\\''*metric-readings/*.json'\\'' | wc -l'",
+      "exit": 0,
+      "saw": "1",
+      "missing": []
+    }
+  ]
+}
