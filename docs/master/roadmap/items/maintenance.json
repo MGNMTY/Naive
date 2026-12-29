@@ -125,6 +125,7 @@
     "release-idle-connection",
     "sandbox-sync-killed",
     "worker-end-settled",
+    "revoked-connection-cut",
     "merge-inside-the-grant",
     "daedalus-pin-0-3-6",
     "daedalus-pin-0-3-6-legacy-alias",
@@ -164,6 +165,7 @@
     "on-postgres-plan",
     "refill-on-postgres",
     "no-held-call",
+    "tools-on-postgres",
     "runs-on-postgres",
     "empty-fields-on-postgres",
     "record-tables",
@@ -203,7 +205,8 @@
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
-    "records-and-documents"
+    "records-and-documents",
+    "pins-left-alone"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

@@ -1,0 +1,64 @@
+{
+  "id": "pins-left-alone",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-pins-left-alone",
+  "decisions": [
+    "EE-771"
+  ],
+  "no_design": "It splits one flag of a command of the build kit in two and touches no layer of a business. It has no state and no lifecycle: it rewrites links and one lock file.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-771",
+        "case": "--fix-pins leaves a moved pin alone, in the link and in the lock, and still says that it moved",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--fix-pins records a new pin beside a moved one and moves neither",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--renumber-pins repins the link and the lock, and who confirmed the claim stays",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--renumber-pins without --by writes nothing",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "--renumber-pins records no new pin and drops no retracted one",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      },
+      {
+        "source": "EE-771",
+        "case": "neither flag confirms a claim whose lines changed: it stays stale and fails",
+        "test": "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+    ],
+    "skeleton": "7ccfa66e66e126c98991fc3e148c83e702096274",
+    "frozen": [
+      "packages/daedalus/src/checks/doc-pins-cli-test.ts"
+    ],
+    "agreed_by": "EE-771",
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/checks/doc-pins-cli-test.ts",
+        "at": "c501dfbfe20c968035cfd6fcd51b7061f2791d94",
+        "what": "A wrong example. The case that says who confirmed a claim stays renumbered under the same name that had recorded the pin, so it could not fail. It renumbers under another name now, and fails when the flag overwrites the first one. Every other case is as it was.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}
