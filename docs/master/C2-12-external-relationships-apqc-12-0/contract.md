@@ -13,7 +13,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
 | meeting | 12.1.1, 12.1.2, 12.1.3, 12.2.1.6, 12.2.2.4, 12.5.1, 12.5.2 | 12.0 | 12.0 | one file per meeting |
-| engagement-program | 12.1.1, 12.1.3, 12.2.2.4, 12.5.1 | 12.0 | 12.0 | one run per relationship (workflow-run kind, C3 part 10) |
+| engagement-program | 12.1.1, 12.1.3, 12.2.2.4, 12.5.1 | 12.0 | 12.0 | one file per plan; the engagement that reads it is a run per relationship (workflow-run kind, C3 part 10) |
 | meeting-obligation (schema not built) | 12.1.1, 12.1.3 | 12.1 | 12.1 | investor-relationships.json, section per obligation |
 | disclosure | 12.1.1, 12.1.2, 12.1.3, 12.2.2.2, 12.3.1, 12.3.2, 12.5.2, 12.5.5 | 12.0 | 12.0 | one file per sent copy |
 | advocacy-position | 12.2.4, 12.5.3 | 12.0 | 12.0 | one file per position |
@@ -23,7 +23,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 Notes on each owned type:
 
 - meeting: the meetings keyed by a 12 relationship; internal meetings and other functions' meetings are theirs; board-meeting is the venture's (E4).
-- engagement-program: a run of the workflow-run kind keyed by the relationship; rounds are meetings, round goals are goal records.
+- engagement-program: the plan for one relationship, kept as a record. The engagement reads it and is a run of the workflow-run kind keyed by the relationship; rounds are meetings, round goals are goal records.
 - meeting-obligation: investor and lender obligations (C4, confirmed 04:32Z), citing the agreement; occurrences are generated from it by code.
 - disclosure: the out log: one snapshot per copy sent to a 12 counterparty (B4 rule 2). The split rule of record placement says a type whose instances separate by role is split, so the rule gives a log split by audience role: 12.0 owns the copies sent to 12's roles, and each other function logs what it sends to its own roles. The in log is the venture's inbound activities plus the requests 12 routes (C5).
 - advocacy-position: kept (R5); its spend and registration fields become references to Finance and Risk and compliance records.
