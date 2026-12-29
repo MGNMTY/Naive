@@ -91,7 +91,7 @@
   "acceptance": [
    "packages/naive/src/checks/check-document-sources-too-often-test.ts"
   ],
-  "skeleton": "",
+  "skeleton": "9a5dd7b2c84418e73101b04298003237574f6f54",
   "frozen": [
    "packages/naive/src/checks/check-document-sources-too-often-test.ts"
   ],
