@@ -542,6 +542,8 @@ def disclosure : Table := {
     { src := "approved", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
+/-- The distribution-limit kind's table, as describe in machine.ts gives it. -/
+def distribution_limit : Table := access_grant
 /-- The document kind's table, as describe in machine.ts gives it. -/
 def document : Table := {
   states := [
@@ -1145,6 +1147,10 @@ def phase : Table := {
     { src := "platform", event := "recycle", to := some "scale", guards := ["fresh", "to-scale", "reason", "named", "items", "decided"] }
   ]
 }
+/-- The plant-alarm kind's table, as describe in machine.ts gives it. -/
+def plant_alarm : Table := access_grant
+/-- The plant-event kind's table, as describe in machine.ts gives it. -/
+def plant_event : Table := advice_given
 /-- The policy kind's table, as describe in machine.ts gives it. -/
 def policy : Table := advocacy_position
 /-- The policy-exception kind's table, as describe in machine.ts gives it. -/
@@ -1243,8 +1249,37 @@ def product_capability : Table := {
     { src := "live", event := "retire", to := some "retired", guards := [] }
   ]
 }
+/-- The product-phase kind's table, as describe in machine.ts gives it. -/
+def product_phase : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "discovery", stage := .«open», absorbing := false },
+    { name := "validation", stage := .«open», absorbing := false },
+    { name := "beachhead", stage := .«open», absorbing := false },
+    { name := "scale", stage := .«open», absorbing := false },
+    { name := "platform", stage := .«open», absorbing := false }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "advance", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "recycle", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "discovery", guards := [] },
+    { src := "discovery", event := "advance", to := some "validation", guards := [] },
+    { src := "validation", event := "advance", to := some "beachhead", guards := [] },
+    { src := "beachhead", event := "advance", to := some "scale", guards := [] },
+    { src := "scale", event := "advance", to := some "platform", guards := [] },
+    { src := "validation", event := "recycle", to := some "discovery", guards := [] },
+    { src := "beachhead", event := "recycle", to := some "validation", guards := [] },
+    { src := "scale", event := "recycle", to := some "beachhead", guards := [] },
+    { src := "platform", event := "recycle", to := some "scale", guards := [] }
+  ]
+}
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
 def production_order : Table := exercise
+/-- The production-strategy kind's table, as describe in machine.ts gives it. -/
+def production_strategy : Table := advocacy_position
 /-- The project kind's table, as describe in machine.ts gives it. -/
 def project : Table := audit
 /-- The project-stakeholder-register kind's table, as describe in machine.ts gives it. -/
@@ -1323,6 +1358,8 @@ def purchase_order : Table := {
     { src := "confirmed", event := "cancel", to := some "cancelled", guards := [] }
   ]
 }
+/-- The quality-standard kind's table, as describe in machine.ts gives it. -/
+def quality_standard : Table := advocacy_position
 /-- The quote kind's table, as describe in machine.ts gives it. -/
 def quote : Table := contract
 /-- The reasoning-loop kind's table, as describe in machine.ts gives it. -/
@@ -1415,6 +1452,8 @@ def request : Table := {
     { src := "requested", event := "withdraw", to := some "withdrawn", guards := [] }
   ]
 }
+/-- The request-for-quotation kind's table, as describe in machine.ts gives it. -/
+def request_for_quotation : Table := asset_booking
 /-- The requisition kind's table, as describe in machine.ts gives it. -/
 def requisition : Table := asset_booking
 /-- The research-synthesis kind's table, as describe in machine.ts gives it. -/

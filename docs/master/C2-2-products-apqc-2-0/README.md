@@ -18,10 +18,11 @@ Up: [the master design](../README.md)
 
 ## 1. What this view holds
 
-Products is function 2.0 of the 13: it decides what the business offers, defines and builds it, and keeps the truth about each offering. This view is the function's contract. The detail sits on two pages:
+Products is function 2.0 of the 13: it decides what the business offers, defines and builds it, and keeps the truth about each offering. This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 3 process groups, 12 processes and 65 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the 37 inputs, the 19 outbound requests, the 5 needs, the reads deleted, and one contract row per process.
+- [An offering's phase](offering-phase.md): who moves it, and how.
 
 Not built; owner F-master: the re-derived contract of Products. The code today writes `product` and `bug` only.
 
@@ -70,7 +71,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business's offerings match its goals and what customers were shown to need. | Goals and weights from Strategy, read as records. |
 | Function | Twelve processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. A need for a missing record type: the needs view. |
 | Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). An agent never marks a product or a capability live or retired: a person does, or Naive within such a limit, and an agent's attempt is held ([EE-610](../../decisions/EE-610.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of `bug`, `ip-asset`, `product`, `product-capability` and `warranty-claim-code`. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of `bug`, `ip-asset`, `product` (its `status` and its `phase`), `product-capability` and `warranty-claim-code`. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Eleven record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Three compiled documents: the product roadmap, the product specification, the market study. | Computed inputs: product-market fit, competitor signals, the money summary. |
 | Effects | None of its own. What leaves the box leaves as a delivery of the function that sends it. | None. |
@@ -102,6 +103,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
 | `warranty-claim-code` | Register | 2.3.4.2 | 2.3 | [warranty-claim-code.json](kinds/warranty-claim-code.json) |
 | `product` | Product status | 2.1 | 2.1 | [product.json](kinds/product.json) |
+| `product-phase` | [Phase of an offering](offering-phase.md) | 2.1 | 2.1 | [product-phase.json](kinds/product-phase.json) |
 | `product-capability` | Product status | 2.1, 2.2 and 2.3 | 2.0 | [product-capability.json](kinds/product-capability.json) |
 
 Every contract gives each event one sender by the same rule:
@@ -113,7 +115,7 @@ Every contract gives each event one sender by the same rule:
 
 The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
 
-The two events of a product and a capability stay open, because a person agreed that (EE-660).
+The two events of a product and a capability stay open, and so does the start of a phase, because a person agreed that (EE-660).
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 
@@ -122,6 +124,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 | [Product status](models/product-status/ProductStatus.tla) | ProductStatus-product.cfg and ProductStatus-capability.cfg hold | ProductStatus-unheld.cfg breaks LiveOrRetiredByPerson, ProductStatus-all-held.cfg breaks DraftsNeverWait |
+| [Phase of an offering](../D2-element-and-record-type-modules-in-effect/models/record-types/Product.tla) | Product-design.cfg holds | Product-anyone.cfg breaks PersonMovesPhase, Product-norecheck.cfg EveryMoveHasARow, Product-logfirst.cfg LineIsNeverAhead |
 
 A product goes from idea to building, live and retired, and a capability from proposed to building, live and retired, one step at a time and never back. An agent, Naive's own code or a person writes either first, moves it to building and edits it until it is live. Only a person marks one live or retired (EE-610). An agent's change waits for a person in three cases only: it marks the record live, it marks it retired, or it edits a record that is live or retired (EE-660). A record written for the first time may already be live, when a person writes it. A migration writes as an agent, so one it brings in as live waits too.
 
@@ -212,6 +215,8 @@ sequenceDiagram
 3. Failure, the bug path of ProductStatus-unheld.cfg: with nobody asked, the agent's own write makes it live. TLC's path is four states long, and the last has `by = agent`. The bug path of ProductStatus-all-held.cfg is the opposite: the agent's first write of a draft waits, in two states.
 4. A write that skips a step or goes back is refused, for a person too, and nothing is written.
 5. End: the capability is live because a person said so.
+
+The bug paths of Product-anyone.cfg and Product-norecheck.cfg are walked in [the page of the phase](offering-phase.md).
 
 ## Relationships
 
@@ -330,6 +335,13 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | open | not built (owner F-master): what makes two records the same product, and what happens to the second |
 | 11 | open | not built (owner F-master): a product dropped before it is live, because the order has no step for it, and what a retired one leaves unfinished |
 | 12 | answered | Anyone writes and builds it. Only a person marks it live or retired, and an agent that does so, or edits it after, is held ([the model](models/product-status/ProductStatus.tla), LiveOrRetiredByPerson, LiveWordsByPerson and DraftsNeverWait) |
+
+### Gap table for the `product-phase` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | of two moves of one offering, the later one is refused ([the page](offering-phase.md)) |
+| 11 | answered | a phase has no end; the `status` says that an offering is retired ([the page](offering-phase.md)) |
 
 ### Gap table for the `product-capability` kind
 

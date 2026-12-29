@@ -72,6 +72,24 @@
           "reason": { "type": "string", "description": "Why, in a sentence, always given for conditional or refused" }
         }
       }
+    },
+    "papers": {
+      "type": "array",
+      "description": "The licenses, insurance and certificates it holds. certifications stays the short list of names",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["kind", "name"],
+        "properties": {
+          "kind": { "enum": ["license", "insurance", "certificate"] },
+          "name": { "type": "string", "minLength": 1, "description": "Which one, such as ISO 9001 or product liability" },
+          "number": { "type": "string", "minLength": 1, "description": "Its number" },
+          "issued_by": { "type": "string", "minLength": 1, "description": "Who issued it" },
+          "covers": { "type": "string", "minLength": 1, "description": "What it covers" },
+          "expires_on": { "type": "string", "format": "date", "description": "When it lapses" },
+          "confirmed_on": { "type": "string", "format": "date", "description": "The day the issuer confirmed it" }
+        }
+      }
     }
   },
   "transitions": [

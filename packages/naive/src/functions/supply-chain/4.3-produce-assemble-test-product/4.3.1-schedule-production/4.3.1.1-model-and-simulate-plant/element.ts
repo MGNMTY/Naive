@@ -2,9 +2,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ForecastTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { PlantModel, PlantModelComputation, ProductionPerformanceComputation, ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { PlantModel, PlantModelComputation, ProductionPerformanceComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_3_1, E4_3_1_1, E4_3_2_6 } from "../../../handles.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 19563, name: "Model and simulate plant"
 // APQC PCF 8.0, element 19563, definition: "Creating a representation of plant facilities to optimize material flow, resource utilization, and logistics for all levels of plant planning from global production facilities, through local plants, to specific lines and enabling the comparison of production alternatives."

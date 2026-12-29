@@ -4,12 +4,13 @@ import { readsAndWritesExist } from "../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { AgreementTemplate, SupplierTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { FunctionSwitchControl, OpenObligationsRequest, QualityStandard, SourcingPolicyAndItsControlsControl, SupplierContract, SupplierPerformance, SupplierPerformanceComputation, SupplyChainAgent } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, OpenObligationsRequest, SourcingPolicyAndItsControlsControl, SupplierContract, SupplierPerformance, SupplierPerformanceComputation, SupplyChainAgent } from "../../../shared/owed.ts";
 import { E4, E4_2, E4_2_5_2 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { QualityStandard } from "../../../../records/types/quality-standard.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 

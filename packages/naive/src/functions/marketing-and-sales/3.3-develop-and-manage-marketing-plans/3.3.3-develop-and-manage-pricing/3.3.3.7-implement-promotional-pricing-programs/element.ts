@@ -3,9 +3,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PriceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, PricingPerformanceComputation, PricingStrategyDecision, PromotionPerformanceComputation } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent, PricingPerformanceComputation, PromotionPerformanceComputation } from "../../../../shared/owed.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Competitor } from "../../../../../records/types/competitor.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
@@ -14,7 +15,7 @@ import { ValidationPricing } from "../../../../../records/types/validation-prici
 // APQC PCF 8.0, element 11495, name: "Implement promotional pricing programs"
 // APQC PCF 8.0, element 11495, definition: "Managing schemes that offer lower pricing for a limited time as a promotional and sales incentive when launching a new product or a service."
 // Ours, printed from the slots below, name: "Set the price of a product during a promotion"
-// Ours, printed from the slots below, definition: "Set the price of a product during a promotion, so that customers find a product during a promotion worth paying for, and the business earns enough to keep offering it. How much, and for what unit, is stated by the price list record. Which customers it holds for is stated by the campaign record. The costs it must cover are stated by the validation pricing record. What customers compare it with is stated by the competitor record. A lower price is allowed only by the price list record and the campaign record. How customers answer it is seen from pricing performance, which activity 3.3.3.5 computes and promotion performance, which activity 3.3.4.6 computes. It starts when the pricing strategy decision is taken or pricing performance crosses a line. It reads the price list, campaign, product and service offer records. It is held to the pricing strategy record. The marketing and sales agent performs it. It writes the price list record."
+// Ours, printed from the slots below, definition: "Set the price of a product during a promotion, so that customers find a product during a promotion worth paying for, and the business earns enough to keep offering it. How much, and for what unit, is stated by the price list record. Which customers it holds for is stated by the campaign record. The costs it must cover are stated by the validation pricing record. What customers compare it with is stated by the competitor record. A lower price is allowed only by the price list record and the campaign record. How customers answer it is seen from pricing performance, which activity 3.3.3.5 computes and promotion performance, which activity 3.3.4.6 computes. It starts when the pricing strategy decision is taken or pricing performance crosses a line. It reads the price list, campaign, product and service offer records. It is held to the decision record record. The marketing and sales agent performs it. It writes the price list record."
 export const e3_3_3_7: Element = {
   id: "3.3.3.7", level: 4, parent: E3_3_3,
   pcf_id: 11495,
@@ -35,7 +36,7 @@ export const e3_3_3_7: Element = {
     { record: Product, place: "inside" },
     { record: ServiceOffer, place: "inside" },
   ], CONTRACT_CHOICE),
-  controls: proposed([{ ref: PricingStrategyDecision, source: E3_3_3 }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: DecisionRecord, source: E3_3_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
   conditions: derived(readsAndWritesExist),

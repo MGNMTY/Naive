@@ -2,11 +2,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { MetricTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { DeliveredQuality, DeliveredQualityComputation, QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { DeliveredQuality, DeliveredQualityComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_2_5, E4_2_5_4 } from "../../../handles.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 10302, name: "Monitor quality of product delivered"
 // APQC PCF 8.0, element 10302, definition: "Track the performance of the suppliers on product quality. Use this information to further improve sourcing and supplier performance."
