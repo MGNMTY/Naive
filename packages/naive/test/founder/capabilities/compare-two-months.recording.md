@@ -1,6 +1,6 @@
 # I see this month beside last month, and I'm told which bills could not be counted
 
-Who: a founder who wants to see whether a number is moving. Code at `5c5a405f8d`, with changes not committed, on 2026-12-26. Every step went as it should.
+Who: a founder who wants to see whether a number is moving. Code at `f4eac04962`, on 2026-12-29. Every step went as it should.
 
 ## 1. I start my business
 
@@ -44,7 +44,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"test-1","sta
   "written": "finance/invoices/test-1.json",
   "draft": false,
   "gate": null,
-  "provenance": "2982497b764436e2405e0b9bcafe5925f908c6c37012e604e33d7d1871c34847",
+  "provenance": "0676d6e4df8c3fa6fc7c200ac777c5f1316c1591e0db7724d965ec080ea3378d",
   "note": "written",
   "changed": {
     "record": {
@@ -85,7 +85,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"test-2","sta
   "written": "finance/invoices/test-2.json",
   "draft": false,
   "gate": null,
-  "provenance": "6e81de52a6588457e4fa95f6b05ac42ce57d00370410ca687c82350700d51100",
+  "provenance": "4799b1141579aff1dfb78b32ef709e92ab69ebbfde476797ac67d42ea72490e9",
   "note": "written",
   "changed": {
     "record": {
@@ -120,7 +120,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"bills","name
   "written": "capabilities/metrics/bills.json",
   "draft": false,
   "gate": null,
-  "provenance": "fd1bb24cf6d9ed9fb162eeeb7a961bb0ce967b7d13cd7f5648516579587696c6",
+  "provenance": "b716e915d36063deb6741b692d6539a686788b051bc7e3a038cbbd8106e06c10",
   "note": "written",
   "changed": {
     "record": {
@@ -193,7 +193,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"bills-due","
   "written": "capabilities/metrics/bills-due.json",
   "draft": false,
   "gate": null,
-  "provenance": "45d4239110e3e142c4706486ba195046b6b9c0d74a52a78ad364ea983262b78c",
+  "provenance": "6a957c7561a50af6d43bfde599c9e362f6140f5d7f241e268967e8f89b02c1bc",
   "note": "written",
   "changed": {
     "record": {
