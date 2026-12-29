@@ -1,4 +1,5 @@
-// Every function's document register keeps the headings of the documents it cites, so no register stands on the list of those without (EE-746).
+// Every function's document register has its file of headings, which holds those of its rows with the basis `sourced`, so no register
+// stands on the list of those without (EE-746). A row with the basis `standard` names a method or a standard and keeps none.
 // And the two documents of Strategy that got clearer names carry them (EE-764).
 //   node packages/naive/src/checks/registers-with-headings-test.ts
 import { Effect } from "effect";
@@ -26,7 +27,7 @@ const { registers, list } = await runPromise(Effect.gen(function* () {
 }));
 
 const without = registers.filter((r) => r.sources === null).map((r) => r.register.function);
-ok("every register keeps the headings of the documents it cites", registers.length > 0 && without.length === 0, without);
+ok("every register has the file of headings for its sourced rows", registers.length > 0 && without.length === 0, without);
 ok("no register stands on the list of those without headings", list.functions.length === 0, list.functions);
 
 const rows = registers.flatMap((r) => r.register.rows);
