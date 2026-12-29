@@ -1,0 +1,82 @@
+{
+  "id": "before-push-repeat",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-763",
+    "EE-779"
+  ],
+  "no_design": "It lets a repeat of a command that exists leave out steps the same branch already passed. It keeps one more file beside the passes in git's own folder, and touches no layer of a business.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-779",
+        "case": "the first run is full, and a repeat after a small repair runs the quick checks on what was repaired",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "the command run again on the commit of the full run goes on with it, and starts no gate again",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "a full run that did not pass counts for nothing",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "a clean join with main asks for no full run, and one with a clash does",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "a file main took away and the branch changed is a clash, whichever side is kept",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "repairs add up from the last full run, and what is no longer small gets one",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "a repair of what checks others gets a full run, and one of a test beside it does not",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "a branch that was written again gets a full run",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "a repeat leaves out the steps that only read a changed file, and every other gate runs as before",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "the quick check looks at the files it is told, one that is back as it was too, and at no other",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      },
+      {
+        "source": "EE-779",
+        "case": "another base asks for a full run, also on a commit a repeat already passed",
+        "test": "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LUJq5kRBJCHh8gZxd8PrgJ"
+  }
+}
