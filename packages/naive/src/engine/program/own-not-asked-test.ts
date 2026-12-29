@@ -1,5 +1,6 @@
 // A guard may look only at the records its own process writes (`ofOwn` in ./program.ts). What one of those lacks is the
-// process's own to write, so nobody is asked for it (docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md, EE-651).
+// process's own to write, so nobody is asked for it. Nor is anybody asked for a part a later step says it sets, or for one
+// more record while a new one waits for a yes (docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md, EE-651).
 // The runner, the door and the folder are the real ones. The process is made up, asks no model, and the test plays the person.
 //   node packages/naive/src/engine/program/own-not-asked-test.ts
 
@@ -30,7 +31,7 @@ const asksFor = (entry: Guard) => activity({ title: "Ask for boxes", entry, exit
   "1.1.1.1.N1": task.code.compute({ title: "Write the request", act: create(Request), reads: [Requirement], compute: () => [{ id: "ask-1", value: { id: "ask-1", wants: "boxes", about: "TEST ONLY", from: "1.1.1.1", status: "requested" } }] }),
 } });
 /** The first process Naive ships, by its number, so the command shows its questions, with an entry made up for the test. */
-const waitingOn = (entry: Guard): Program => program({ id: "1.1.1", level: 3 }, { maxTries: 1, activities: { "1.1.1.1": asksFor(entry) } });
+const waitingOn = (entry: Guard, more: Program["activities"] = {}): Program => program({ id: "1.1.1", level: 3 }, { maxTries: 1, activities: { "1.1.1.1": asksFor(entry), ...more } });
 
 const business = (p: Program) => {
   const dir = mkdtempSync(join(tmpdir(), "naive-own-not-asked-"));
@@ -42,7 +43,9 @@ const business = (p: Program) => {
     const rt = ManagedRuntime.make(programLayer(p, dir, {}));
     try { return await rt.runPromise(runProgram(p, dir, opts)); } finally { await rt.dispose(); }
   };
-  return { has, run };
+  /** A new requirement a program wrote, waiting for a person's yes. */
+  const waits = (id: string, v: Value): void => put(`_drafts/${REQUIREMENTS.replaceAll("/", "__")}__${id}.json.draft`, { id, statement: `TEST requirement ${id}`, derives_from: ["goal-1"], ...v });
+  return { has, waits, run };
 };
 const notes = (t: RunTrace): string => `${t.why}\n${t.lines.map((l) => `${l.activity} ${l.note}`).join("\n")}`;
 /** The records the open question about something missing names. */
@@ -60,5 +63,28 @@ test("nobody is asked for what a record of the process's own lacks", async () =>
   b.has("r-1");
   const t = await b.run();
   assert.notEqual(t.outcome, "done", notes(t));
+  assert.deepEqual(asked(t), [], notes(t));
+});
+
+test("nobody is asked for the part that a later step a model answers says it sets", async () => {
+  const later = activity({ title: "Say who owns it", entry: guard("never yet", [REQUIREMENTS], () => false), exit: every(REQUIREMENTS, "is there", () => null), tasks: {
+    "1.1.1.2.N1": task.worker.generate({ title: "Name the owner", reads: [REQUIREMENTS], writes: REQUIREMENTS, schema: "requirement", prompt: { id: "test/owner", text: "TEST ONLY" }, owns: ["owner"] }),
+  } });
+  const b = business(waitingOn(owned, { "1.1.1.2": later }));
+  b.has("r-1");
+  const t = await b.run();
+  assert.deepEqual(asked(t).flatMap((r) => (r.checks ?? []).map((c) => c.field)), ["must_hold_by"], notes(t));
+});
+
+test("nobody is asked for one more record while a new one waits for a person's yes", async () => {
+  const two = guard("two requirements have an owner", [REQUIREMENTS], (f) => values(f, REQUIREMENTS).filter((r) => Boolean(r["owner"])).length > 1);
+  const b = business(waitingOn(two));
+  b.has("r-1", { owner: "test-person" });
+  const before = await b.run();
+  assert.deepEqual(asked(before).map((r) => r.there), [null], notes(before));
+  const c = business(waitingOn(two));
+  c.has("r-1", { owner: "test-person" });
+  c.waits("r-2", { owner: "test-person" });
+  const t = await c.run();
   assert.deepEqual(asked(t), [], notes(t));
 });
