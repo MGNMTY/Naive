@@ -25,9 +25,9 @@
 // from the task's kind (B15 section 3), and every step names the node it touches and that node's state before and
 // after.
 //
-// Not built: the fetch and send steps reach no connection yet, because the connection port is not built (B15
-// section 7), so the runner fails them with the reason; the judge's verdict is kept in the run's journal and not
-// written as a record, because no verdict record type exists.
+// Not built: the fetch and send steps reach no connection yet, because the runner does not call the
+// connection port (B15 section 7), and a send task leaves a line that says so; the judge's verdict is kept in the run's
+// journal and not written as a record, because no verdict record type exists.
 
 import type { CodeBody, CodeStep, Test } from "./code.ts";
 import type { Effect } from "effect";

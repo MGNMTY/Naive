@@ -34,7 +34,7 @@
 // tasks see their run's drafts, marked `held`, in the types they name. What a task writes from one is held with it, goes
 // live once it does, and is taken back when a person says no to it. A guard and an exit check see what is live.
 //
-// Not built: the fetch and send steps (the connection port, B15 section 7), the deadline on a person's step and the
+// Not built: the fetch and send steps (calling the connection port, B15 section 7), the deadline on a person's step and the
 // run budget. A person's answer completes the wait directly; it does not enter as a signed act through the Business
 // entity first (D4).
 
