@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { FeedbackTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CollectionDecision, CustomerAccount, DelinquencyPolicyControl, FinanceAgent, Receivables, ReceivablesComputation } from "../../../../shared/owed.ts";
+import { CollectionDecision, DelinquencyPolicyControl, FinanceAgent, Receivables, ReceivablesComputation } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 
 // APQC PCF 8.0, element 10807, name: "Discuss account resolution with internal parties"
 // APQC PCF 8.0, element 10807, definition: "Determining rules for handling accounts. Discuss and plan with internal parties (department heads, managers, and senior management) about rules to follow in coming months."

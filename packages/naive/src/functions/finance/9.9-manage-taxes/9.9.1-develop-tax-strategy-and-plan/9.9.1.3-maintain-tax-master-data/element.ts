@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, FinanceAgent, ObligationRequest, TaxComplianceComputation, TaxReturnDocument, TaxStrategyDecision } from "../../../../shared/owed.ts";
+import { FinanceAgent, ObligationRequest, TaxComplianceComputation, TaxReturnDocument, TaxStrategyDecision } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
