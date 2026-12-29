@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/records/schema-catalog-probe-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "19de85ddee614b1956769d45b664023684aef49c",
     "frozen": [
       "packages/naive/src/records/schema-catalog-probe-test.ts"
     ],
