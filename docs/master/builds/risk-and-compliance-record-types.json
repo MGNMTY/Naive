@@ -45,6 +45,18 @@
         "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
         "what": "One comment, which said that the two moved cases land with the types they need. What it asks is unchanged.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts",
+        "at": "f44a36410473bcbda01e2e247b5eb2e696a724b2",
+        "what": "The emergency plan case lost its mark `todo`, because Capabilities' emergency-plan is there and an exercise may name it in place of a continuity plan. It now has to pass, where a failure was allowed before. What it asks is unchanged.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
+        "at": "f44a36410473bcbda01e2e247b5eb2e696a724b2",
+        "what": "One comment and one reason, which said that a drill of an emergency plan waits for its type and that the catalog can't say one of two fields is enough. Nothing the tests read is changed.",
+        "agreed_by": "EE-689"
       }
     ],
     "agreed_by": "EE-740"
