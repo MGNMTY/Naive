@@ -1,5 +1,5 @@
-// What each activity of this function that writes no record should write, as agreed on 2026-12-26. No program reads
-// it. The register (document-contents.json) counted 28 of them that day. An activity is in one of two lists:
+// What each activity of this function that writes no record should write, as agreed on 2026-12-26, except for the one
+// addition named below. No program reads it. The register (document-contents.json) counted 28 of them that day. An activity is in one of two lists:
 //
 //   SPECIFIED   the record type exists on main today, so what the activity writes can be said now: the type, the
 //               fields and where each comes from, and what the activity does about each input that is missing, not good
@@ -9,6 +9,7 @@
 //
 // silent-activities-test.ts holds both to the register and the schemas, and passes. silent-activities-acceptance-test.ts
 // runs each specified activity's own program. What an activity writes is agreed by a person.
+//
 // One thing here is the agents' own addition of 2026-12-29, and no person has agreed it: 12.4.6.1 also asks once the renewal
 // day has passed. What was agreed asks within the days before it.
 //
