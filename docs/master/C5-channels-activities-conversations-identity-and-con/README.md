@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD1 (one channel, activity, conversation, identity, and connection graph across all external tools), FD3 (person-only approval for outbound deliveries, cross-party joins, probabilistic handle links, and connection declarations, connects, and revokes) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [models/plugin-setup/running-sandbox/](models/plugin-setup/running-sandbox/), [models/outside-tool/](models/outside-tool/) and [models/founder-email/](models/founder-email/) (43 configs verified with TLC) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models in [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [running-sandbox/](models/plugin-setup/running-sandbox/), [models/outside-tool/](models/outside-tool/) and [models/founder-email/](models/founder-email/) (43 configs verified with TLC) |
 | Evidence | [models/channels/](models/channels/), [models/channel-kinds/](models/channel-kinds/), [models/plugin-setup/connection/](models/plugin-setup/connection/), [kinds/connection.json](kinds/connection.json) |
 | Encoded as schema | partly (`connection` contract in [kinds/connection.json](kinds/connection.json); other channel kinds unencoded) |
 | Implemented | no |
@@ -60,7 +60,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Structure | Graph coverage table (section 8) maps all 11 objects: immutable event (Activity), derived kinds (Conversation, Question cluster), shared-lifecycle kinds (Ask, Knowledge and Help articles), and new table kinds (Delivery, Obligation, Handle link, Channel policy, Consent); capability manifests sit in [A3](../A3-the-outside-boundary-roles-system-of-record-capabi/README.md). |
 | Derivation | Conversation state and leg membership are pure read-time derivations under [B4](../B4-output-types-and-derivation/README.md); joining merges whole conversations (replies included) and splitting reverses whole merges. |
 | Effects | Bridge proxy fetches via Nango, HMAC key service, scheduled probes, and revoke sweeps sit on the Naive platform ([D13](../D13-hosted-platform/README.md)); durable retries and timed deliveries bind in [D4](../D4-durability-cluster-and-workers/README.md). |
-| Observation | All 43 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [models/plugin-setup/running-sandbox/](models/plugin-setup/running-sandbox/README.md), [models/outside-tool/](models/outside-tool/), [models/founder-email/](models/founder-email/), and [models/channel-kinds/](models/channel-kinds/). |
+| Observation | All 43 TLC configs checked via the Daedalus TLC runner across [models/channels/Channels.cfg](models/channels/Channels.cfg), [models/plugin-setup/connection/Connection.cfg](models/plugin-setup/connection/Connection.cfg), [running-sandbox/](models/plugin-setup/running-sandbox/), [models/outside-tool/](models/outside-tool/), [models/founder-email/](models/founder-email/), and [models/channel-kinds/](models/channel-kinds/). |
 
 ### 1 to 4. Activities, conversations, identity linking, and channel policy
 
@@ -239,7 +239,7 @@ The four bug configs of the connection model each drop one guard (section 7.5). 
 
 ### 6.7 A person revokes a connection while a worker's sandbox is running
 
-[The next sync cuts it off](a-revoke-and-a-running-sandbox.md#1-runtime-view). `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` break the rule, and `Cut.cfg` holds ([the model](a-revoke-and-a-running-sandbox.md#2-model)).
+[The next sync cuts it off](a-revoke-and-a-running-sandbox.md). `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` break the rule, and `Cut.cfg` holds ([model](models/plugin-setup/running-sandbox/)).
 
 - **Not built:** a revoke that starts the sync itself. Until someone runs `naive workers sandbox sync`, a running sandbox still reaches the tool.
 
