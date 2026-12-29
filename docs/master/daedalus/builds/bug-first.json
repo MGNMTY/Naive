@@ -1,0 +1,66 @@
+{
+  "id": "bug-first",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-29-bug-first",
+  "decisions": [
+    "EE-778"
+  ],
+  "no_design": "It asks one demand of fewer builds. The preflight runs a test at the commit the build's record names when the build says it repairs a bug a cheap test shows, or when it corrects a locked file. It adds no state, no record and no gate.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-778",
+        "case": "a build that is no bug merges with its test and its code in one commit",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a bug merges when its test failed before the repair, and stops when it never did",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a build that says it repairs a bug can't take that back after the commit its record names",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a build with no test stops, a bug or not",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a test that fails at the head stops, a bug or not",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a test loosened after the commit the record names stops, a bug or not",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a correction that empties a test which failed as it was agreed stops, also when it corrects a file the test reads",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      },
+      {
+        "source": "EE-778",
+        "case": "a build that is no bug merges with a corrected test that passed as it was agreed",
+        "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-bug-first-test.ts"
+    ],
+    "skeleton": "12e9580f0a138eddcb06af5792bf5a05319f6f9e",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-bug-first-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ"
+  }
+}

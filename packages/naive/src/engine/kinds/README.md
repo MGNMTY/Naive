@@ -19,7 +19,7 @@ The build is a derived kind too (EE-339, D11): one pull request to Naive's own r
 | 3 | every cited decision is in force | `cites` | passed |
 | 4 | the build has a spec (or predates specs), and every model it names holds its design config and fails each bug config | `requires` (`spec/`, `model/`) | decided |
 | 5 | the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton | `requires` (`skeleton/`, `agreed/`, `spec-hash/`) | modeled |
-| 6 | every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it | `requires` (`test/`, `frozen/`) | encoded |
+| 6 | every acceptance test passes at the head, a bug's failed at the skeleton (EE-778), one that failed there still does once a locked file is corrected, and no frozen path changed after it | `requires` (`test/`, `frozen/`) | encoded |
 | none fail | | | ready |
 
 Gates 4 to 6 reuse the `requires` edge, so each gate reads only the nodes whose id starts with one of its prefixes (`GATES` in [`build.ts`](./build.ts)). The preflight gathers their evidence with git, TLC ([`packages/daedalus/scripts/tla.ts`](../../../../../packages/daedalus/scripts/tla.ts)) and the test runner.

@@ -30,7 +30,7 @@ Nothing else is a quality gate. Running the full suite locally, or again after a
 ## Pre-push list (the command misses these)
 
 - Registries a new file must join when no test of that registry names it: `test.ts`, `platform/direct-writes.json` (any `writeFileSync`), the EE-095 bypass guard REGISTRY (`check-*` and gate files), and the naive-cli-test `notVenture` set.
-- A step over 15 seconds that only reads what changed. `before-push.ts also-read` counts them.
+- A step over 30 seconds that only reads what changed. `before-push.ts also-read` counts them.
 
 When one item causes a second failure, make it a gate of the command or a check (pstack: Encode Lessons in Structure) and remove it from this list.
 
