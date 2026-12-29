@@ -89,7 +89,7 @@ export const asksForChange = <T>(type: TypedHandle<T>, says: AsksForChange): Rea
 export const closesChanges = <T>(type: TypedHandle<T>, after: string, ids?: IdStarts): Task => task.code.compute({
   title: `Close the requests for a change to a ${type.id}`, act: closesChange(type, ids), reads: [Request], mayRead: [type], after,
   compute: (f) => {
-    const read = f.workedFrom?.get(after)?.get(placeOf(Request)) ?? [];
+    const read = f.workedFrom?.get(placeOf(Request)) ?? [];
     const waits = (id: string): boolean => (f.records.get(placeOf(type)) ?? []).some((r) => r.id === id && r.held !== undefined);
     return openChanges(type, f, ids).flatMap(({ request, about }) => !waits(about) && read.some((r) => r.id === request.id && JSON.stringify(r.value) === JSON.stringify(request.value)) ? [{ id: request.id, value: { ...request.value, status: "answered" } }] : []);
   },

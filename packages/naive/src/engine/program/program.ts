@@ -72,8 +72,8 @@ export type Facts = {
   readonly texts?: ReadonlyMap<string, string>;
   /** Every search this run made, in order: for which task, what was looked for, where, when and how many pages came back. */
   readonly searched?: readonly Searched[];
-  /** The records each task of this run read, as they stood then, once it got through its work: by task id, then by place. For a task that answers for the work of another (./change-after.ts). */
-  readonly workedFrom?: ReadonlyMap<string, ReadonlyMap<string, readonly Rec[]>>;
+  /** By place, the records that the task named in `after` read in this run, as they stood then. Empty until that task got through its work. Only for a task that names one (./change-after.ts). */
+  readonly workedFrom?: ReadonlyMap<string, readonly Rec[]>;
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];
   /** Which of the process's own records rest on an older version of something that was read for them (./behind.ts). Only for a program that asks for it (`ProgramDef.behind`). */

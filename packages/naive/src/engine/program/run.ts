@@ -384,7 +384,7 @@ const soundOf = (all: readonly Rec[], wrongWith: (_d: Rec, _beside: readonly Rec
 };
 /** A refusal as a person reads it. The pattern a value must match is for the model, which is told it in full. Pure. */
 export const inWords = (why: string): string => why.replace(/ does not match "\^[^"]*\$"/g, " is not written the way this record needs it");
-const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, workedFrom: c.workedFrom, ...(c.texts ? { texts: c.texts } : {}), ...(c.behind ? { behind: c.behind } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
+const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, ...(c.texts ? { texts: c.texts } : {}), ...(c.behind ? { behind: c.behind } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
 /** The run's own subject, which is the only record of its type in what a run reads. Pure. */
 const subjectIn = (records: ReadonlyMap<string, readonly Rec[]>, place: string): Pick<Facts, "subject"> => { const [subject] = records.get(place) ?? []; return subject ? { subject } : {}; };
 
@@ -814,7 +814,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const compute = Effect.fnUntraced(function* (aid: string, tid: string, t: ComputeTask, records: ReadonlyMap<string, readonly Rec[]>, from: From) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
-    const made = t.compute(factsOf(handedTo(tid, t, records), c)), worked = Effect.isEffect(made) ? yield* Effect.result(made) : Result.succeed(made);
+    const read = factsOf(handedTo(tid, t, records), c), made = t.compute(t.after === undefined ? read : { ...read, workedFrom: c.workedFrom.get(t.after) ?? new Map() }), worked = Effect.isEffect(made) ? yield* Effect.result(made) : Result.succeed(made);
     if (Result.isFailure(worked)) return `${tid}: ${worked.failure.message}`;
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
