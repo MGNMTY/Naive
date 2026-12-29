@@ -8,7 +8,7 @@
     "EE-763",
     "EE-703"
   ],
-  "no_design": "It corrects how the push command compares two texts of one pull request. It refused its own push when GitHub gave the text back with more blank lines in one place. What has to pass before a push does not change, and no record, state or event of a business does.",
+  "no_design": "It corrects how the push command compares two texts of one pull request. Texts that differ only in blank lines standing together, or in the closing lines that say Claude Code made them, are one text. What has to pass before a push does not change, and no record, state or event of a business does.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -16,12 +16,17 @@
     "edge_cases": [
       {
         "source": "EE-763",
-        "case": "a text that comes back with more blank lines in one place is the text that passed",
+        "case": "more blank lines in one place are the same text",
         "test": "packages/daedalus/scripts/ship/before-push-text-test.ts"
       },
       {
         "source": "EE-763",
-        "case": "a blank line where there was none, one that is gone and another word are another text",
+        "case": "the lines that say Claude Code made a text can come, go or change their kind",
+        "test": "packages/daedalus/scripts/ship/before-push-text-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "any other difference is another text",
         "test": "packages/daedalus/scripts/ship/before-push-text-test.ts"
       }
     ],
