@@ -250,7 +250,7 @@ The inspection, the stock count and the three new types have no model (Open work
 
 ## Decisions
 
-What a rule already decided for two of the December draft's choices, and who owns each record type, is [on the folded page](folded-out.md#what-the-rules-already-decide).
+[What the rules already decide](folded-out.md#what-the-rules-already-decide): two choices of the December draft, and who owns each record type.
 
 | Id | Decision | Agreed |
 |---|---|---|
@@ -260,8 +260,6 @@ What a rule already decided for two of the December draft's choices, and who own
 | | Needs N1 to N3 are accepted as design. | Torian, 2026-12-15 08:40Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
-
-No decision record is written for SCD-1 or SCD-2 here. Each lands with the build that enforces it.
 
 ## Gap table
 
