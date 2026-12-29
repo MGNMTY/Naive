@@ -231,22 +231,26 @@
     {
       "name": "done means valid",
       "tla": "DoneMeansValid",
-      "predicate": "reasoningLoopKind guard output-valid on answer -> done (packages/naive/src/engine/kinds/reasoning-loop.ts)"
+      "predicate": "reasoningLoopKind guard output-valid on answer -> done (packages/naive/src/engine/kinds/reasoning-loop.ts)",
+      "stands_in_for": "the model"
     },
     {
       "name": "within budget",
       "tla": "WithinBudget",
-      "predicate": "guards within-budget on call-tool and answer, and budget-spent on budget-out"
+      "predicate": "guards within-budget on call-tool and answer, and budget-spent on budget-out",
+      "stands_in_for": "the model"
     },
     {
       "name": "every refusal is seen",
       "tla": "EveryRefusalIsSeen",
-      "predicate": "guard carries-the-answer on feed: the fed outcome equals data.pending"
+      "predicate": "guard carries-the-answer on feed: the fed outcome equals data.pending",
+      "stands_in_for": "the model"
     },
     {
       "name": "no call after end",
       "tla": "NoCallAfterEnd",
-      "predicate": "guard nothing-pending on answer -> done and on budget-out"
+      "predicate": "guard nothing-pending on answer -> done and on budget-out",
+      "stands_in_for": "the model"
     }
   ],
   "operations": [

@@ -19,12 +19,10 @@
 // or another process holds the run. --json prints the questions and the traces with every id. --fixtures <file> answers
 // in place of the model from saved answers, for a rehearsal.
 
-import { createInterface } from "node:readline/promises";
 import { Console, Effect } from "effect";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { err, out } from "../../core/effect/print.ts";
-import { runMain } from "../../core/effect/run.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { actingAgent } from "../../core/provenance.ts";
 import { dueAmong } from "../../engine/due.ts";
@@ -37,6 +35,7 @@ import { typesOf, unwritten, type Program } from "../../engine/program/program.t
 import { answerTo, fillOf, linesOf, missing, openQuestions, questionOf, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
 import { onlyIdOf, routeOf, typeAt } from "../../engine/program/records.ts";
 import { programKey, versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
+import { usedText } from "../../engine/program/run-total.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
 import { isLive } from "../../engine/program/subject.ts";
 import { programFacts } from "../../engine/agents/function-spec.ts";
@@ -46,6 +45,7 @@ import { readSchema } from "../../records/index.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import "../../router/router.ts";
+import { atTerminal, type Prompt, sentence } from "./at-terminal.ts";
 
 const USAGE = `usage: naive process                              every question that waits on you
        naive process <id> [--for <record>]        start a process, such as 6.2.2, or see where it stands
@@ -58,8 +58,6 @@ const USAGE = `usage: naive process                              every question 
        naive process change <answer>              be asked one of those again; the old answer stands until you give a new one
        with any of them: [--venture <dir>] [--json] [--fixtures <saved answers.json>]`;
 
-/** Puts one line to the person at the terminal, and answers what they typed, or null once they close it. */
-export type Prompt = (_line: string) => Effect.Effect<string | null>;
 /** What one call was given: where, by whom, with which saved answers, and the terminal when a person sits at it. */
 type Call = { readonly dir: string; readonly by: string | undefined; readonly saved: SavedAnswers | undefined; readonly json: boolean; readonly prompt: Prompt | null };
 
@@ -128,8 +126,8 @@ const questionText = (q: OpenQuestion, subject: Readonly<Record<string, unknown>
     const put = q.lacks.later === null ? [] : [`You said not yet on ${dayOf(q.lacks.later)}, so this is not put to you again. It stays open here.`, ""];
     return [head, "", ...put.map((l) => indent(l)), indent(a.text), "", indent(`Waiting for it: ${q.lacks.waits.join("; ")}.`),
       ...(a.record.back ? ["", indent(`The last answer was not taken: ${a.record.back}.`)] : []),
-      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held !== undefined ? "" : a.mayFill?.includes(k) && !q.lacks?.tool ? " (the waiting work checks it)" : " (needed)"}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (you gave: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
-      ...(how ? ["", `${line("yes <question>")}${[...missing(a), ...(q.lacks.tool ? [] : (a.mayFill ?? []).filter((k) => a.record.value[k] === undefined))].map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
+      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held !== undefined ? "" : a.mayFill?.includes(k) && !q.lacks?.tool ? " (the waiting work checks it)" : " (needed)"}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (${q.lacks?.there ? "now" : "you gave"}: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
+      ...(how ? ["", `${line("yes <question>")}${[...missing(a), ...(q.lacks.tool ? [] : (a.mayFill ?? []).filter((k) => q.lacks?.there || a.record.value[k] === undefined))].map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
   }
   return [head, "", indent(a.text), "", indent(`${named(a.type, a.record.id, a.record.value).replace(/^./, (c) => c.toUpperCase())}`),
     ...(a.record.shows ? [indent(a.record.shows, "    ")] : []),
@@ -192,6 +190,11 @@ const outcomeText = (p: Program, s: Started, about: string): string | null => {
   return [`Done: ${what}.`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
 };
 
+/** What a run that finished, ended or stopped used of the model, or null when it asked none or only asks a person something. */
+const totalText = Effect.fnUntraced(function* (dir: string, s: Started) {
+  return s.kind === "under-way" || s.trace.run === undefined ? null : usedText(yield* (yield* Keeper)(dir).runs.costs(s.trace.run));
+});
+
 /** How many records a finished run names before it says how many more there are. */
 const NAMED = 12;
 /** The records a run wrote, by name, in the order it first wrote them, or null when it wrote none or has not finished. */
@@ -253,6 +256,8 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
   if (told) yield* out(told);
   const made = yield* madeText(c.dir, p, ran);
   if (made) yield* out(made);
+  const used = told ? yield* totalText(c.dir, ran) : null;
+  if (used) yield* out(`  ${used}`);
   return ran;
 });
 
@@ -397,6 +402,8 @@ const start = Effect.fnUntraced(function* (c: Call, id: string, about: string | 
       yield* quiet(told);
       const made = yield* madeText(c.dir, p, started);
       if (made) yield* quiet(made);
+      const used = yield* totalText(c.dir, started);
+      if (used) yield* quiet(`  ${used}`);
     }
   });
   let only: string | undefined;
@@ -553,26 +560,7 @@ export const processForAssistant = Effect.fn("processForAssistant")(function* (d
   return [lines.join("\n").trim(), ...(code === UNDER_WAY ? [LEAVE_IT] : [])].join("\n\n");
 });
 
-const sentence = (text: string): string => `${text.replace(/^[a-z](?=[a-z]* )/, (c) => c.toUpperCase())}${/[.\n\]]$/.test(text) ? "" : "."}`;
-
-/** The terminal this process runs at, or null when nobody sits at one or an agent is acting. */
-const terminal = (): { readonly prompt: Prompt; readonly close: () => void } | null => {
-  if (!process.stdin.isTTY || !process.stdout.isTTY || actingAgent() !== null) return null;
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const closed = new Promise<null>((settle) => rl.once("close", () => settle(null)));
-  return { prompt: (line) => Effect.promise(() => Promise.race([rl.question(line).catch(() => null), closed])), close: () => rl.close() };
-};
-
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [dir = ".", ...args] = process.argv.slice(2), at = terminal();
-  // A refusal is printed as it is said, with no word before it for the kind of error it is.
-  const put = (where: string) => processCommand(where, args, at?.prompt ?? null);
-  const { isOnPostgres, signedIn, signOut } = await import("../signed-in.ts");
-  const code = await runMain((isOnPostgres() ? signedIn(put) : put(dir)).pipe(Effect.catchTags({
-    CannotRun: (e) => Effect.as(err(sentence(e.message)), 2),
-    Refused: (e) => Effect.as(err(sentence(e.message)), 1),
-  })));
-  at?.close();
-  await signOut();
-  if (code !== undefined) process.exitCode = code;
+  const [dir = ".", ...args] = process.argv.slice(2);
+  await atTerminal(dir, (where, prompt) => processCommand(where, args, prompt));
 }

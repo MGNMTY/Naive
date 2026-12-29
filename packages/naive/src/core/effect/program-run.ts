@@ -8,8 +8,8 @@
 // It names the run and the task, which the door writes on the record's provenance line as the session `run:<run>/<task>`:
 // what the next write reads to know that no person has acted (packages/naive/src/engine/gate-program.ts).
 
-/** The run and the task of it that make a write. `beside` is set by a rerun: a record a person stands behind then stays in force, and the write waits (EE-597). */
-export type ProgramRun = { readonly run: string; readonly task: string; readonly beside?: true };
+/** The run and the task of it that make a write. `corrects` marks a change, which the runner has checked, of a record the task's own process raised. `beside` is set by a rerun: a record a person stands behind then stays in force, and the write waits (EE-597). */
+export type ProgramRun = { readonly run: string; readonly task: string; readonly corrects?: true; readonly beside?: true };
 
 export const PROGRAM_RUN: unique symbol = Symbol("naive.program-run");
 /** What a router call may carry. */

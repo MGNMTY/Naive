@@ -12,7 +12,7 @@ import { activity, every, has, process, task, type Rec } from "./program.ts";
 
 export const CASES = placeOf(SupportCase), SUPPLIERS = placeOf(Supplier), ORDERS = placeOf(PurchaseOrder), RETURNS = placeOf(ReturnAuthorisation), REQUESTS = placeOf(Request);
 export const RETURN = "4.2.4.1", SUPPLIER = "4.2.4.2", ORDER = "4.2.4.3", APPROVE = "4.2.4.4";
-export const wants: Rec["value"] = { id: "case-1", opened: "2026-12-20T10:00:00Z", channel: "email", kind: "request", summary: "TEST ONLY boxes", status: "open" };
+export const wants: Rec["value"] = { id: "case-1", opened: "2026-12-20T10:00:00Z", channel: "email", kind: "request", summary: "TEST ONLY boxes", status: "new" };
 export const boxes: Rec["value"] = { id: "sup-1", name: "TEST Boxes", supplies: ["boxes"], status: "approved" };
 
 /** A process that runs once for each case, so a rerun of it is for the case its run was for. */

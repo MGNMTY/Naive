@@ -1,4 +1,4 @@
-// The lock one copy of the workflow engine holds while it works on one run. The engine's own storage numbers its locks by
+// The locks one copy of the workflow engine holds while it works on one run. The engine's own storage numbers its locks by
 // their place in a list every copy shares, so a copy can only take whole shares of all runs, and a second command waits
 // for the first one's. Here a lock is named by the run, so copies that work on different runs never meet.
 //

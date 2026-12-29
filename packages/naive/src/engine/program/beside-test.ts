@@ -185,7 +185,9 @@ test("a change to an approved record waits too, not only a record made again", a
       [`${says}.N1`]: task.code.compute({ title: "Say what it supplies", act: modify(Supplier, ["note"]), reads: [Supplier], compute: (f) => (f.records.get(SUPPLIERS) ?? []).map((r) => ({ id: r.id, value: { ...r.value, note: `${(r.value["supplies"] as readonly string[]).length} kinds` } })) }),
     } }),
   } });
-  const b = business(p), old = await b.run();
+  const b = business(p);
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, status: "candidate" });
+  const old = await b.run();
   assert.equal(b.get(`${SUPPLIERS}/sup-1`)["note"], "1 kinds", "an ordinary run changes it live");
   await b.writes(`${SUPPLIERS}/sup-1`, { ...b.get(`${SUPPLIERS}/sup-1`), supplies: ["boxes", "tape"], note: "TEST good people" });
   await b.rerun(old);
