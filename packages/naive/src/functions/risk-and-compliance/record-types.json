@@ -28,7 +28,9 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "text": { "type": "string", "minLength": 1 },
-              "basis": { "type": "string", "description": "The law, standard clause or decision the rule comes from, cited" }
+              "basis": { "type": "string", "description": "The law, standard clause or decision the rule comes from, cited" },
+              "risks": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "uniqueItems": true, "description": "The risk ids the rule answers" },
+              "who": { "type": "string", "minLength": 1, "description": "Who carries the rule out, by role or people record id. Left out when it binds everybody in scope alike" }
             }
           }
         },
@@ -52,7 +54,17 @@
         "effective_from": { "type": "string", "format": "date" },
         "review_date": { "type": "string", "format": "date", "description": "When the owner next reads it against what the business actually does" },
         "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The policy id this one replaces" },
-        "decision": { "type": "string", "description": "The decision record id the person settled it with" }
+        "decision": { "type": "string", "description": "The decision record id the person settled it with" },
+        "processes": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "uniqueItems": true, "description": "The process ids whose steps carry the rules out" },
+        "breach": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What happens when a rule is broken",
+          "properties": {
+            "report": { "type": "string", "minLength": 1, "description": "How to report it and to whom, including a way that does not give the person's name" },
+            "follows": { "type": "string", "minLength": 1, "description": "What follows for whoever broke it" }
+          }
+        }
       },
       "refs": [
         { "field": "supersedes", "to": "policy" },
@@ -120,7 +132,21 @@
         "reference": { "type": "string", "description": "The catalogue entry it comes from, such as an ISO/IEC 27001 Annex A control id or a NIST Cybersecurity Framework subcategory" },
         "connection": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The it/connections id of the tool that enforces it or leaves its evidence, when one does" },
         "tested_every": { "enum": ["monthly", "quarterly", "annual", "never"], "description": "How often a control test is due. A control nobody has tried is an intention" },
-        "evidence": { "type": "string", "description": "What one run of it leaves behind that a test can read, named as a record route or a place, never a credential" }
+        "evidence": { "type": "string", "description": "What one run of it leaves behind that a test can read, named as a record route or a place, never a credential" },
+        "policy_rules": {
+          "type": "array",
+          "description": "The policy rules this control puts into practice",
+          "items": {
+            "type": "object",
+            "required": ["policy"],
+            "additionalProperties": false,
+            "properties": { "policy": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The policy id" }, "rule": { "type": "string", "description": "The rule id inside that policy, when it is one rule and not the whole policy" } }
+          }
+        },
+        "in_place_by": { "type": "string", "format": "date", "description": "The day a proposed control must be running" },
+        "effective_from": { "type": "string", "format": "date", "description": "The day it started to run as written here. A test counts the runs from this day" },
+        "review_date": { "type": "string", "format": "date", "description": "When its owner next reads it against the work as it is really done. This is a reading of the procedure, not a test of it" },
+        "decision": { "type": "string", "description": "The decision record id the person approved this control with" }
       },
       "refs": [
         { "field": "risks[]", "to": "risk" },
@@ -151,7 +177,9 @@
         "result": { "enum": ["effective", "partly-effective", "ineffective", "not-tested"] },
         "evidence": { "type": "string", "description": "What was actually read, as a record route or a named document. A screenshot of a form before submission proves nothing" },
         "finding": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The audit finding id raised when the test failed" },
-        "note": { "type": "string" }
+        "note": { "type": "string" },
+        "period_start": { "type": "string", "format": "date", "description": "The first day of the period tested. The population is counted from it" },
+        "period_end": { "type": "string", "format": "date", "description": "The last day of the period tested" }
       },
       "refs": [
         { "field": "control", "to": "control" },
@@ -183,7 +211,8 @@
         "reported_on": { "type": "string", "format": "date" },
         "findings": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The audit finding ids it raised" },
         "conclusion": { "type": "string", "description": "What the audit concluded, in a sentence (ISO 19011 6.4.9)" },
-        "report": { "type": "string", "description": "Where the report itself sits, as a record route or an artifact id" }
+        "report": { "type": "string", "description": "Where the report itself sits, as a record route or an artifact id" },
+        "tests": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "uniqueItems": true, "description": "The control test ids run for this audit" }
       },
       "refs": [
         { "field": "party", "to": "party" },
@@ -215,7 +244,22 @@
         "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk id it proves or raises" },
         "corrective_action": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The corrective action id that answers it" },
         "owner": { "type": "string", "description": "Who must answer it, by people record id or role" },
-        "due": { "type": "string", "format": "date", "description": "When the answer is due" }
+        "due": { "type": "string", "format": "date", "description": "When the answer is due" },
+        "recommendation": { "type": "string", "minLength": 1, "description": "What the auditor advises, aimed at the cause. What the business agrees to do is the corrective action" },
+        "response": {
+          "type": "object",
+          "required": ["view", "on"],
+          "additionalProperties": false,
+          "description": "The reply of the person who must answer the finding",
+          "properties": {
+            "view": { "enum": ["agree", "agree-in-part", "disagree"], "description": "Whether they accept the finding" },
+            "text": { "type": "string", "minLength": 1, "description": "The reason, in their words. Needed when they do not fully agree" },
+            "on": { "type": "string", "format": "date", "description": "The day they replied" }
+          }
+        },
+        "extent": { "enum": ["isolated", "repeated", "systemic"], "description": "Whether it happened once, more than once, or follows from how the work is set up. Left out until somebody has looked" },
+        "began_on": { "type": "string", "format": "date", "description": "The first day the shortfall is known to have been so" },
+        "ended_on": { "type": "string", "format": "date", "description": "The day it stopped being so. Left out while it is still so" }
       },
       "refs": [
         { "field": "audit", "to": "audit" },
@@ -268,7 +312,8 @@
               "owner": { "type": "string" },
               "due": { "type": "string", "format": "date" },
               "done": { "type": "string", "format": "date" },
-              "evidence": { "type": "string", "description": "What closes it, as a record route" }
+              "evidence": { "type": "string", "description": "What closes it, as a record route" },
+              "hours": { "type": "number", "minimum": 0, "description": "The hours the step needs from the business's own people. Hours bought from outside are part of its cost" }
             }
           }
         },
@@ -288,7 +333,29 @@
         "target_date": { "type": "string", "format": "date" },
         "verified_on": { "type": "string", "format": "date", "description": "When somebody checked the action actually worked (ISO 9001 10.2.1 e)" },
         "verified_by": { "type": "string", "description": "Who checked it, by people record id or role, and never the person who did the work" },
-        "decision": { "type": "string", "description": "The decision record id the person settled the plan and its displacement with" }
+        "decision": { "type": "string", "description": "The decision record id the person settled the plan and its displacement with" },
+        "exercise": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The exercise id whose failure it puts right, when an exercise set it off" },
+        "done_when": {
+          "type": "object",
+          "description": "The result that counts as put right. The level itself stays on the metric, in its target",
+          "required": ["statement"],
+          "additionalProperties": false,
+          "properties": {
+            "statement": { "type": "string", "minLength": 1, "description": "What will be true when the harm is put right, in a sentence somebody could find false" },
+            "metrics": { "type": "array", "description": "The metric ids that show it, when it can be measured", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } }
+          }
+        },
+        "fallback": {
+          "type": "object",
+          "description": "What is done instead if the repair does not work",
+          "required": ["trigger", "then"],
+          "additionalProperties": false,
+          "properties": {
+            "trigger": { "type": "string", "minLength": 1, "description": "The reading, date or event that sets it off" },
+            "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric id the trigger is read from, when there is one" },
+            "then": { "type": "string", "minLength": 1, "description": "What is done then" }
+          }
+        }
       },
       "refs": [
         { "field": "finding", "to": "audit-finding" },
@@ -324,7 +391,26 @@
               "kind": { "enum": ["account", "platform", "key", "payment-rail", "person", "supplier", "site", "record"] },
               "single_point": { "type": "boolean", "description": "True when it is the only way in, which is the whole value of the exercise" },
               "connection": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The it/connections id, when a connection is what it depends on" },
-              "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party id of the supplier or platform, when the business keeps one" }
+              "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party id of the supplier or platform, when the business keeps one" },
+              "fallback": {
+                "type": "object",
+                "description": "What stands in when this is lost",
+                "required": ["way", "what"],
+                "additionalProperties": false,
+                "properties": {
+                  "way": { "enum": ["second-supplier", "spare", "work-around", "backup", "other-site", "another-person", "do-without"] },
+                  "what": { "type": "string", "minLength": 1, "description": "What it is, and for a work-around how the work is done meanwhile" },
+                  "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party id of the second supplier, when there is one" },
+                  "cost": {
+                    "type": "object",
+                    "required": ["value", "currency"],
+                    "additionalProperties": false,
+                    "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                    "description": "What it costs to have ready"
+                  },
+                  "ready_on": { "type": "string", "format": "date", "description": "The day it was ready to use. Absent means it is only an intention" }
+                }
+              }
             }
           }
         },
@@ -337,7 +423,8 @@
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "step": { "type": "string", "minLength": 1 },
               "who": { "type": "string", "description": "Who acts, by people record id or role" },
-              "needs": { "type": "string", "description": "Which credential or backup the step needs and where it is kept, named as a place and never as the secret itself" }
+              "needs": { "type": "string", "description": "Which credential or backup the step needs and where it is kept, named as a place and never as the secret itself" },
+              "deputy": { "type": "string", "minLength": 1, "description": "Who acts when that person cannot, by people record id or role" }
             }
           }
         },
@@ -346,7 +433,42 @@
         "risks": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The risk ids for the dependencies nobody knows how to recover" },
         "last_exercised": { "type": "string", "format": "date" },
         "review_date": { "type": "string", "format": "date", "description": "When the plan is read against the records as they stand. It decays faster than almost anything else the business writes" },
-        "decision": { "type": "string", "description": "The decision record id the person set the two limits with" }
+        "decision": { "type": "string", "description": "The decision record id the person set the two limits with" },
+        "stoppage_impact": {
+          "type": "array",
+          "description": "What is lost if the activity stops, by how long it has been stopped. The two limits are judged from this",
+          "items": {
+            "type": "object",
+            "required": ["id", "after_hours", "kind", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "after_hours": { "type": "number", "minimum": 0, "description": "How long the stop has lasted when this begins" },
+              "kind": { "enum": ["money", "customers", "duty", "safety", "reputation"] },
+              "what": { "type": "string", "minLength": 1, "description": "What is lost" },
+              "cost": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "What it comes to, when it can be put in money"
+              },
+              "worst_when": { "type": "string", "minLength": 1, "description": "The season, day or hour at which it would hurt most" }
+            }
+          }
+        },
+        "covers": { "type": "array", "description": "The records the activity is about, as record routes to a service, product or process", "items": { "type": "string", "minLength": 1 } },
+        "assumptions": { "type": "array", "description": "What has to be true for the plan to work, one plain sentence each", "items": { "type": "string", "minLength": 1 } },
+        "change": {
+          "type": "object",
+          "description": "Why this version differs from the one before. What differs is worked out from the dated versions",
+          "required": ["why"],
+          "additionalProperties": false,
+          "properties": {
+            "why": { "type": "string", "minLength": 1, "description": "The reason, in a sentence" },
+            "source": { "type": "string", "minLength": 1, "description": "What prompted it, as a record route: an exercise, a connection, a people change" }
+          }
+        }
       },
       "refs": [
         { "field": "dependencies[].connection", "to": "connection" },
@@ -392,7 +514,18 @@
             }
           }
         },
-        "raises": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The risk ids the result added or moved" }
+        "raises": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The risk ids the result added or moved" },
+        "scenario": { "type": "string", "minLength": 1, "description": "The disruption acted out: what was supposed to have failed, when and how badly" },
+        "participants": {
+          "type": "array",
+          "description": "Who took part, and the part each played",
+          "items": {
+            "type": "object",
+            "required": ["who", "part"],
+            "additionalProperties": false,
+            "properties": { "who": { "type": "string", "minLength": 1, "description": "By people record id, party id or role" }, "part": { "enum": ["led", "recovered", "observed", "judged"] } }
+          }
+        }
       },
       "refs": [
         { "field": "plan", "to": "continuity-plan" },
@@ -480,7 +613,23 @@
           "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
         "money_account": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The money account id it was paid from, never an account number" },
-        "confirmation": { "type": "string", "description": "What proves it was received: the authority's confirmation reference, a receipt or a proof of mailing with its date" }
+        "confirmation": { "type": "string", "description": "What proves it was received: the authority's confirmation reference, a receipt or a proof of mailing with its date" },
+        "made_under": { "type": "string", "minLength": 1, "description": "The permit, tax registration or other record this filing is made under, as a record route. Its number stays there" },
+        "statements": {
+          "type": "array",
+          "description": "What the filing told the authority about each requirement, kept as it was stated on the day even if a later look finds otherwise",
+          "items": {
+            "type": "object",
+            "required": ["requirement", "met"],
+            "additionalProperties": false,
+            "properties": {
+              "requirement": { "type": "string", "minLength": 1, "description": "The obligation id, or the permit condition or clause by its number" },
+              "met": { "enum": ["yes", "no", "in-part"], "description": "What was stated" },
+              "known_by": { "type": "string", "minLength": 1, "description": "How the business knew: the test, reading or record it rests on, as a record route where there is one" },
+              "findings": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The audit finding ids of the departures reported under it" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "obligation", "to": "obligation" },
@@ -518,7 +667,8 @@
         "response": { "type": "string", "description": "What the business sent back, in a sentence, with the record that answers it" },
         "responded_by": { "type": "string", "description": "The person who answered, by people record id. The agent prepares the draft and sends nothing" },
         "decision": { "type": "string", "description": "The decision record id the person settled the answer with" },
-        "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk id it raises or proves" }
+        "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk id it raises or proves" },
+        "corrective_action": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The corrective action id that carries what the business promised in its answer" }
       },
       "refs": [
         { "field": "filing", "to": "filing" },
