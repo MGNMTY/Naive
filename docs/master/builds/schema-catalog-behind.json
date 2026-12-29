@@ -1,0 +1,41 @@
+{
+  "id": "schema-catalog-behind",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-703"
+  ],
+  "no_design": "It repairs what one check compares. The check of the record schemas held a branch against main's newest copies, so a schema main changed after the branch was made read as a breaking change of the branch. A schema the branch left alone is now read as main has it. It adds no state, no record and no step.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B1",
+        "case": "what main changed, added and took away after the branch was made is no finding on the branch",
+        "test": "packages/naive/src/records/schema-catalog-behind-test.ts"
+      },
+      {
+        "source": "B1",
+        "case": "a breaking change the branch makes is a finding, before it is committed and after, whether main moved or not",
+        "test": "packages/naive/src/records/schema-catalog-behind-test.ts"
+      },
+      {
+        "source": "B1",
+        "case": "a schema both changed is held to main's copy",
+        "test": "packages/naive/src/records/schema-catalog-behind-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/schema-catalog-behind-test.ts"
+    ],
+    "skeleton": "b57ef78cc3e5d488116ac6851919103426c5241b",
+    "frozen": [
+      "packages/naive/src/records/schema-catalog-behind-test.ts"
+    ],
+    "agreed_by": "EE-703"
+  }
+}
