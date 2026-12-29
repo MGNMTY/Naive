@@ -1,0 +1,37 @@
+{
+  "id": "preflight-queue-beside",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339",
+    "EE-703"
+  ],
+  "no_design": "It corrects how the preflight on a merge group sees that a pull request landed whole. A squash that is exactly what git makes of the main before it and the pull request's head is the pull request whole, also when main gained something right beside its change. What a pull request has to pass does not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-339",
+        "case": "a pull request lands whole when main gained something right beside its own change",
+        "test": "packages/daedalus/scripts/preflight-queue-beside-test.ts"
+      },
+      {
+        "source": "EE-339",
+        "case": "a squash that changed the pull request's line, or main's, or gained one of nobody's, is no proof",
+        "test": "packages/daedalus/scripts/preflight-queue-beside-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-queue-beside-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-queue-beside-test.ts"
+    ],
+    "agreed_by": "EE-339"
+  }
+}
