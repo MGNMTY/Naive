@@ -266,6 +266,7 @@ export const steps: Step[] = [
   ["a moved line number is not a new line (EE-699)", "node", ["packages/daedalus/src/checks/check-only-shrinks-links-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
+  ["a view whose folder moved, on main or in the change, is read where it will stand (EE-777)", "node", ["packages/daedalus/scripts/preflight-view-moved-test.ts"]],
   ["a build's view, five-step line and decision may arrive with its code, its record and its locked tests still hold, and nothing asks how it relates to other pull requests (EE-777)", "node", ["packages/daedalus/scripts/preflight-plan-with-code-test.ts"]],
   ["the reviewer stops a change only for a fault it can name that no other check covers (EE-777)", "node", ["packages/daedalus/scripts/ship/verifier-named-fault-test.ts"]],
   ["the preflight on a merge group: a squash is the pull request whole when main gained something beside its change, and no proof when it is not exactly what git makes of the two (EE-339)", "node", ["packages/daedalus/scripts/preflight-queue-beside-test.ts"]],

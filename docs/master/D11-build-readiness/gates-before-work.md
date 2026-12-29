@@ -2,7 +2,7 @@
 
 Up: [D11 Build readiness](README.md)
 
-State: both parts are built. Torian asked for both on 2026-12-21 ([EE-485](../../decisions/EE-485.json)). Since 2026-12-29 no check asks a pull request to answer the list of part 1 ([EE-777](../../decisions/EE-777.json)). The list itself is built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts). It does not read unmerged branches that have no pull request.
+State: part 2 is built. Part 1 is built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), except reading unmerged branches that have no pull request, and the count per view on the roadmap (item 3 of part 5). Those two are not built. Torian asked for both on 2026-12-21 ([EE-485](../../decisions/EE-485.json)). Since 2026-12-29 no check asks a pull request to answer the list of part 1 ([EE-777](../../decisions/EE-777.json)).
 
 The overlap list (part 1) shows an author the other open work on a topic. The page gap table (part 2) carries the twelve gap questions from a view's README to every page under the view. Neither adds a node kind, a record type or a stored fact.
 

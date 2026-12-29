@@ -622,9 +622,13 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   const decisions = new Map<string, string>();
   for (const b of builds) {
     for (const v of b.realizes) {
-      const folder = viewFolder(folders, v);
-      const readme = folder ? yield* planned(`docs/master/${folder}/README.md`) : undefined;
-      views.set(v, readme?._tag === "Some" && verified(readme.value));
+      // A view that moved, here or on main, still has its old folder at one end: the one that will stand is read.
+      let stands = false;
+      for (const folder of folders.flatMap((f) => viewFolder([f], v) ?? [])) {
+        const readme = yield* planned(`docs/master/${folder}/README.md`);
+        if (readme._tag === "Some") { stands = verified(readme.value); break; }
+      }
+      views.set(v, stands);
     }
     const entry = yield* planned(`${FIVE_STEP}/${b.five_step}.json`);
     if (entry._tag === "Some") fiveStep.set(b.five_step, yield* decode(FiveStepEntry, `${FIVE_STEP}/${b.five_step}.json`, entry.value));
