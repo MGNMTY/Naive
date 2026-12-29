@@ -40,7 +40,7 @@
     "acceptance": [
       "packages/naive/src/checks/check-document-sources-unread-test.ts"
     ],
-    "skeleton": "ee7f150604098221ae6def6cabcc28a82d0897af",
+    "skeleton": "952120b24f602c1bbae2d7f5b8d809938dc49ddf",
     "frozen": [
       "packages/naive/src/checks/check-document-sources-unread-test.ts"
     ],
