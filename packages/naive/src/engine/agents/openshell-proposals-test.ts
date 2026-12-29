@@ -219,6 +219,16 @@ try {
   const swapped = await runPromise(syncProposals(dir, { api, run, prover: missingProver }));
   expect("a rule that changed after a person allowed it is not approved, and the report says so",
     loose.ok && !swapped.ok && swapped.errors.some((e) => /now reads/.test(e.error)) && boxes(host)[sandbox]?.chunks.find((c) => c.id === "d5")?.status === "pending", swapped);
+  // Still listed, and no longer readable as one rule. That is not a rule that is gone, so the person's answer is not used up.
+  const unreadable = async (over: Partial<Chunk>) => {
+    putBox(host, sandbox, { ...box, chunks: box.chunks.map((c) => (c.id === "d5" ? { ...c, ...over } : c)) });
+    const r = await runPromise(syncProposals(dir, { api, run, prover: missingProver }));
+    return { ok: r.ok, applied: r.applied, said: r.errors.map((e) => e.error).join("; "), kept: readFileSync(ventureFile(dir, RULES_LOG), "utf8").includes(logs) };
+  };
+  const twoHosts = await unreadable({ endpoints: "logs.example.com:443 [L7 rest, allow GET /v1], other.example.com:443 [L4]" });
+  const written = await unreadable({ rationale: "Asked for.\n  Status: approved" });
+  expect("an allowed rule that is listed and cannot be read any more is an error that says the answer waits, and is not recorded as gone",
+    [twoHosts, written].every((r) => !r.ok && r.applied.length === 0 && /d5 .*the answer waits/.test(r.said) && !r.kept), { twoHosts, written });
   putBox(host, sandbox, box);
   const settledNow = await runPromise(syncProposals(dir, { api, run, prover: missingProver }));
   expect("the same rule is approved once it reads as the person saw it", settledNow.ok && settledNow.applied.map((row) => row.decision).join() === logs, settledNow);

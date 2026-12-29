@@ -195,6 +195,25 @@ try {
   const alive = Object.keys(sandboxesOf(halfHost, half.id));
   expect("the retry then leaves exactly one sandbox for that worker, a second one", retried.applied.some((row) => row.worker === half.id && row.sandbox_id === alive[0]) && alive.length === 1 && alive[0] !== halfNames[0], { retried, alive, halfNames });
   expect("a sandbox's name is in the log before openshell is asked for it, and is one openshell takes", loggedFirst && halfNames.every((name) => /^[a-z0-9-]{1,19}$/.test(name)), halfNames);
+  // A sync that was killed, or whose own delete failed, leaves a sandbox no create ever finished. The next sync deletes it
+  // before it asks whether the worker may have one, so a policy that is refused by then does not leave it running.
+  let leaves = true;
+  const leftRun: CommandRunner = (args) => {
+    const failsNow = leaves && (args[1] === "create" || args[1] === "delete");
+    if (failsNow && args[1] === "delete") return { status: 1, stdout: "", stderr: "the host is busy" };
+    const said = openshell(halfHost, args);
+    return failsNow ? { status: 1, stdout: "", stderr: "the host is busy" } : said;
+  };
+  const orphan = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Leave a sandbox behind.", writes: ["purpose/competitor/*"] }));
+  runSync(move(dir, orphan.id, { event: "activate", by: PERSON }));
+  await runPromise(syncSandboxes(dir, { api, run: leftRun }));
+  const orphans = Object.keys(sandboxesOf(halfHost, orphan.id));
+  leaves = false;
+  const refusedNow = await runPromise(syncSandboxes(dir, { api, run: leftRun, prover: () => ({ status: 1, stdout: "", stderr: "wider than the boundary" }) }));
+  expect("a sandbox whose create never finished is deleted by the next sync, also when that sync refuses the worker a new one",
+    orphans.length === 1 && Object.keys(sandboxesOf(halfHost, orphan.id)).length === 0 && refusedNow.errors.some((e) => e.worker === orphan.id && /boundary/.test(e.error)), { orphans, refusedNow });
+  const madeNow = await runPromise(syncSandboxes(dir, { api, run: leftRun }));
+  expect("and the worker gets one sandbox once it is allowed one", madeNow.applied.some((row) => row.worker === orphan.id && row.action === "create") && Object.keys(sandboxesOf(halfHost, orphan.id)).length === 1, madeNow);
   rmSync(halfHost, { recursive: true, force: true });
 
   process.env.NAIVE_RUNTIME = "hosted";
