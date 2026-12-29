@@ -109,6 +109,10 @@
       "type": "string",
       "description": "Where the proof sits: the task it was practised on, the measure before and after, or the certificate"
     },
+    "policy": {
+      "type": "string",
+      "description": "The policy the person read, when the training was reading one; completed_on says which text was in force"
+    },
     "updated": {
       "type": "string",
       "format": "date",
