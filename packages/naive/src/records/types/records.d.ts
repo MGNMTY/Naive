@@ -623,6 +623,13 @@ export type ArchitecturePrinciple = {
   conformance?: string;
   /** The decision id in which a person adopted it */
   decision?: string;
+  /** The goal ids the rule protects */
+  goals?: string[];
+  /**
+   * When the rule is next read against the systems as they are
+   * @format date
+   */
+  review_date?: string;
   /**
    * When it last changed
    * @format date
@@ -2812,6 +2819,8 @@ export type ChangeRequest = {
     starts?: string;
     /** What would stop the rollout here */
     hold_if?: string;
+    /** How it went for this group, and whether it moved on, paused or was backed out */
+    result?: string;
   }[];
   /** How it is undone, and the point after which it cannot be */
   rollback?: string;
@@ -2819,6 +2828,12 @@ export type ChangeRequest = {
   release?: string;
   /** How it went, reviewed after it was applied */
   outcome?: "successful" | "partly" | "failed" | "rolled-back";
+  /** The person or agent role that applies the change */
+  carried_out_by?: string;
+  /** How long the service is expected to be down or slow; zero when nobody will notice */
+  downtime_minutes?: number;
+  /** What was checked after the change was applied, and what the check said */
+  verification?: string;
   /**
    * When it last changed
    * @format date
@@ -3551,6 +3566,54 @@ export type ConfigurationItem = {
   services?: string[];
   /** How much is lost while it is down, which decides how closely it is controlled */
   criticality?: "low" | "medium" | "high";
+  /** The most sensitive data it holds, which decides how it is protected */
+  data_class?: "public" | "internal" | "confidential" | "restricted";
+  /** How what it holds is protected, at rest and on the way, or that it is not */
+  encryption?: string;
+  /** The least authenticator assurance level a user must meet to get in (NIST SP 800-63B) */
+  sign_in_level?: "aal1" | "aal2" | "aal3";
+  /** The cloud region or the site it runs in */
+  region?: string;
+  /** The most it can carry, such as seats, calls in an hour or storage */
+  capacity_limit?: {
+    value: number;
+    /** What the figure counts, and over how long */
+    unit: string;
+  };
+  /**
+   * The day the supplier stops fixing the version in use
+   * @format date
+   */
+  support_ends?: string;
+  /** When it is to be switched off, set before that day comes */
+  planned_retirement?: {
+    /**
+     * The day it is switched off
+     * @format date
+     */
+    on: string;
+    /** The configuration item id that takes over, when one does */
+    replaced_by?: string;
+  };
+  /** The repository path or the place that holds its settings, so it can be built again */
+  defined_in?: string;
+  /** The version and settings that were agreed, which the item in use is compared with */
+  baseline?: {
+    /** The version agreed */
+    version?: string;
+    /** The settings agreed, or the path of the file that holds them */
+    settings?: string;
+    /**
+     * The day they were agreed
+     * @format date
+     */
+    agreed_on: string;
+  };
+  /**
+   * The day this record was last compared with the real thing
+   * @format date
+   */
+  verified_on?: string;
   /**
    * When it last changed
    * @format date
@@ -3660,6 +3723,15 @@ export type Connection = {
     /** https or http for REST, or mcp for Streamable HTTP. */
     protocol: "https" | "http" | "mcp";
   }[];
+  /** The facts about people that cross to the outside system, and why each one has to. */
+  personal_data?: {
+    what: string;
+    why: string;
+  }[];
+  /** How our side signs in, and how what the connection carries is kept secret and whole on the way. It names no secret. */
+  protection?: string;
+  /** The format or interface each side follows, with its version, so a change by the other side is noticed. */
+  interface_standards?: string[];
   note?: string;
 };
 
@@ -4304,6 +4376,60 @@ export type CorrectiveAction = {
   updated?: string;
 };
 
+/** When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour. At <business>/it/crisis-arrangements/<id>.json (ISO 22301:2019, clause 8.4.2 (response structure) and clause 8.4.3 (warning and communication)). */
+export type CrisisArrangement = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The person id or role that leads in a crisis */
+  leads: string;
+  /** The person ids or roles that lead when the leader cannot be reached, in order. An empty list says that nobody can */
+  stands_in: string[];
+  signs: {
+    /** One thing that can be seen or counted and shows that a crisis has begun */
+    shows: string;
+    /** The continuity plans this sign starts. Left out when it only calls the leader */
+    starts?: string[];
+  }[];
+  /** The person ids or roles that may declare a crisis and start the plans without asking anybody */
+  may_start: string[];
+  hands_over?: {
+    /** The part of the work, in the order in which one follows the other */
+    team: "first-response" | "system-recovery" | "carrying-on";
+    /** The person id or role that heads it */
+    who: string;
+    /** What must be true before it hands on to the next */
+    until?: string;
+  }[];
+  tells: {
+    /** Who is told: a person id, a party id, a role, or a group such as all customers */
+    who: string;
+    /** The most hours after a crisis is declared by which they have been told. The smallest number is told first */
+    within_hours: number;
+    /** The person id or role that tells them */
+    told_by: string;
+    /** The usual way they are told */
+    how?: string;
+    /** The way used when mail and chat are the thing that is down */
+    when_down?: string;
+  }[];
+  copies: {
+    /** A place outside the business's own systems where this arrangement, the continuity plans and the contact list can be read */
+    place: string;
+    /** The person id or role that holds that copy */
+    held_by: string;
+  }[];
+  /** The crisis arrangement this one replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** How one kind of buyer moves from first hearing of the business to being a customer: the stages, what the person is trying to do at each, the page or person they meet, and the record that would show someone reached it. It names where the path breaks and the one change proposed. At <business>/marketing/customer-journeys/<id>.json (ISO 9241-210:2019 human-centred design (context of use, user needs, evaluation)). */
 export type CustomerJourney = {
   /** The business this record belongs to */
@@ -4645,6 +4771,43 @@ export type DataRoomCatalog = {
     concepts?: string[];
     forms?: string[];
   }[];
+};
+
+/** On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found. At <business>/it/data-source-checks/<id>.json (ISO/IEC 25012:2008 data quality model (accuracy, credibility, currentness)). */
+export type DataSourceCheck = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The source, by the name it goes by, since a source the business has not joined has no record of its own */
+  source: string;
+  /** The connection it comes in through, when the business has joined it already */
+  connection?: string;
+  /**
+   * The day it was looked at
+   * @format date
+   */
+  checked_on: string;
+  /** How the source gathers its facts, such as from public filings or from what its users type in */
+  gathers: string;
+  /** What it has, how far back its facts go and how often they are renewed */
+  holds?: string;
+  /** The other source its facts were compared with */
+  compared_with?: string;
+  /** How many of its facts were compared */
+  sampled?: number;
+  /** How many of those were wrong */
+  wrong?: number;
+  /** What shows that the source is who it claims to be */
+  proves_itself?: string;
+  /** What shows that nothing was altered on the way */
+  unchanged?: string;
+  /** Whether details about people come in with it. It is empty when nobody could tell */
+  personal_data?: boolean;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One company in the fund's pipeline (deals/<id>.json), from sourced to invested or passed. An investment it makes becomes a nested venture under portfolio/. */
@@ -9159,6 +9322,39 @@ export type Incident = {
   /** The postmortem id, when the business wrote one */
   postmortem?: string;
   /**
+   * When it began, which can be long before anybody noticed
+   * @format date-time
+   */
+  started_at?: string;
+  /** The person, agent or alert that raised it */
+  reported_by?: string;
+  /** The person or agent role working on it */
+  assigned_to?: string;
+  /** Who or what has to act next, when that is not the one it is assigned to */
+  waiting_on?: string;
+  /** How people go on working until it is over, or that they cannot */
+  workaround?: string;
+  /**
+   * The best guess of when normal service returns, corrected as more is known
+   * @format date-time
+   */
+  expected_back_at?: string;
+  /** The supplier's own reference for the case, when the fault is theirs to fix */
+  supplier_ticket?: string;
+  /** The incident id already open for the same trouble */
+  duplicate_of?: string;
+  /** The continuity plan id that was started because of it */
+  plan_activated?: string;
+  /** What data was exposed, when any was */
+  data_reached?: {
+    /** The record types exposed */
+    records?: string[];
+    /** About how many people the data concerns */
+    people?: number;
+  };
+  /** How many hours of work could not be recovered */
+  data_lost_hours?: number;
+  /**
    * When it last changed
    * @format date
    */
@@ -9840,6 +10036,96 @@ export type IpAsset = {
   updated?: string;
 };
 
+/** At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back. At <business>/it/calendar/<id>.json (RFC 5545 iCalendar (DTSTART, DURATION and RRULE, read in a named time zone); ISO/IEC 20000-1:2018 clause 8.1, operational planning and control). */
+export type ItCalendarEntry = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** What the entry is called on the calendar */
+  name: string;
+  /** A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins */
+  kind: "job" | "backup" | "upkeep" | "open-window" | "closed-window";
+  /** What it is for, or why nothing may change in a closed window, such as a launch week */
+  purpose?: string;
+  /** The services it keeps up, or the ones the window is for. Left out when it holds for all of them */
+  services?: string[];
+  /** The systems, devices and data stores it uses, copies or cares for */
+  configuration_items?: string[];
+  /** Which data it reads or copies, and which data it changes */
+  data?: string;
+  /** The connection it brings data in or sends it out through, when it is a feed */
+  connection?: string;
+  /** The report or other copy it makes afresh, when it makes one */
+  artifact?: string;
+  /**
+   * The day and hour it first starts
+   * @format date-time
+   */
+  starts: string;
+  /** How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once */
+  repeats?: string;
+  /** The IANA time zone its hours are read in, such as America/Chicago. Left out when it is the business's own */
+  timezone?: string;
+  /** How long it usually takes, or how long the window lasts */
+  takes_minutes?: number;
+  /** The entries that must finish before it starts */
+  after?: string[];
+  copies?: {
+    /** Where a backup puts a copy. It names the place and never what opens it */
+    place: string;
+    /** Whether that place stands apart from the systems it copies */
+    apart?: boolean;
+    /** How many days a copy is kept there */
+    kept_days?: number;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One group of the business's own people or agents needs something of its systems that it does not get today. At <business>/it/needs/<id>.json (ISO/IEC/IEEE 29148:2018 stakeholder needs; ISO/IEC 20000-1:2018 8.3.2 business relationship management). */
+export type ItCustomerNeed = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The need or problem in one line, in the words of whoever raised it */
+  title: string;
+  /** The person or role that raised it, by id. It is empty when nobody asked and the need was seen */
+  raised_by?: string;
+  /** Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted */
+  groups: string[];
+  /** What they want to be able to do, said as the result and not as a tool to buy */
+  wants: string;
+  /** What they get today, with the figure where there is one. It says so when they get nothing */
+  gets?: string;
+  /** The level that has to be reached for the need to count as met, such as an answer within one working day */
+  level?: string;
+  /** The service the business already runs that should cover the need. It is empty when none does */
+  service?: string;
+  /** What it costs the business, and those who have the need, while it goes unmet */
+  costs?: string;
+  /**
+   * The first day it costs them that, which can still be ahead
+   * @format date
+   */
+  costs_from?: string;
+  /** Why what they get falls short of what they want */
+  cause?: string;
+  /** The requirements written because of this need, so that each one can be followed back to whoever asked */
+  requirements?: string[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One group of jobs that call for like skills, kept so they are compared, paid and planned together: what its jobs share, which jobs and teams are in it, the steps from its first job to its last, what it is used for and whether its equal jobs were found to be paid alike. Every job sits in one family at one step. What each step pays is in the compensation plan, not here. At <business>/people/job-families/<id>.json (APQC PCF 8.0, 21432 Manage job families). */
 export type JobFamily = {
   /** The business this record belongs to */
@@ -10246,6 +10532,39 @@ export type JobRequisition = {
      */
     until?: string;
   };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One job that was due at this hour ran and ended this way, or never started. At <business>/it/job-runs/<id>.json (ISO/IEC 20000-1:2018 clause 8.1, operational planning and control). */
+export type JobRun = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The job or backup on the calendar that ran, or that should have */
+  job: string;
+  /**
+   * When it should have started
+   * @format date-time
+   */
+  due: string;
+  /**
+   * When it began. Left out when it never started
+   * @format date-time
+   */
+  began?: string;
+  /**
+   * When it ended. Left out when it never started
+   * @format date-time
+   */
+  ended?: string;
+  /** How it ended */
+  outcome: "completed" | "failed" | "stopped" | "never-started";
+  /** Whether what it made was opened after the run and is complete and readable. Left out when it made nothing */
+  whole?: "yes" | "no" | "not-checked";
   /**
    * When it last changed
    * @format date
@@ -14628,6 +14947,64 @@ export type Pcf = {
   }[];
 };
 
+/** Between these days this tester attacked these systems with the written leave of the owner of each, and cleared everything away on this day. At <business>/it/penetration-tests/<id>.json (NIST SP 800-115, technical guide to information security testing and assessment). */
+export type PenetrationTest = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** What the test is called */
+  name: string;
+  leave: {
+    /** One system that may be attacked */
+    system: string;
+    /** The person id or party id of whoever owns that system and gave leave, a host or a supplier included */
+    given_by: string;
+    /**
+     * The day they gave it
+     * @format date
+     */
+    on: string;
+    /** Where the leave is written: a contract, an artifact or the owner's published terms, as a record route or a web address */
+    written_in: string;
+  }[];
+  /** The systems, data and kinds of attack that are not allowed, one each. An empty list says that nothing was ruled out */
+  off_limits: string[];
+  /**
+   * The first day of the attack
+   * @format date
+   */
+  starts: string;
+  /**
+   * The last day of the attack
+   * @format date
+   */
+  ends: string;
+  /** The person id or party id of whoever carries it out */
+  tester: string;
+  /** The agreement an outside tester works under */
+  contract?: string;
+  /** The kinds of attack that were tried, one each, in general terms and never as a working exploit */
+  methods?: string[];
+  found?: {
+    /** One weakness found, which the finding describes */
+    finding: string;
+    /** How much harm the tester judges it can do, so the worst is mended first */
+    severity: "low" | "medium" | "high" | "critical";
+  }[];
+  /**
+   * The day the testers' accounts, tools and copies were all gone
+   * @format date
+   */
+  cleaned_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The venture's people (people/people.json): who is in it, in which role, and which functions (hats) each owns. It is to human capital what venture.json is to the venture. A founder also has a file in people/founders/. Names only: no personal details. */
 export type People = {
   venture: string;
@@ -18373,6 +18750,39 @@ export type Scaffold = {
   };
 };
 
+/** This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason. At <business>/it/security-alerts/<id>.json (ISO/IEC 27035-1:2023, information security incident management; NIST SP 800-61r3). */
+export type SecurityAlert = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** What the guard saw and in which system, in one line */
+  title: string;
+  /** What sort of guard raised it */
+  source: "sign-in" | "network" | "application" | "device" | "door" | "other";
+  /** The guard itself, when the business lists it among its controls */
+  control?: string;
+  /**
+   * When it came in
+   * @format date-time
+   */
+  came_at: string;
+  /** The person id or worker id of whoever read it and judged it */
+  read_by?: string;
+  /** Whether it was a real threat. Left out until somebody has judged it */
+  real?: "yes" | "no" | "not-known";
+  /** What showed that it was real or was not */
+  real_why?: string;
+  /** The incident it opened or belongs to, when it was real. Several warnings can lead to one */
+  incident?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One group of buyers the business treats as one: how a buyer is placed in it, how many there are, what one is worth and whether it is being pursued. It narrows a customer profile and sits inside a market. At <business>/marketing/segments/<id>.json (ISO 20252:2019 market, opinion and social research (universe, sampling frame, population definition)). */
 export type Segment = {
   /** The business this record belongs to */
@@ -18636,6 +19046,21 @@ export type ServiceRequest = {
    * @format date-time
    */
   fulfilled_at?: string;
+  /** The person, worker or party id it is for, when that is not the one who asked */
+  beneficiary?: string;
+  /** How it reached the business */
+  channel?: "chat" | "email" | "phone" | "portal" | "in-person" | "agent";
+  /** What is asked for, when its kind is access */
+  access_action?: "grant" | "change" | "remove";
+  /**
+   * The last day the access is good for, when it is not for good
+   * @format date
+   */
+  access_ends?: string;
+  /** The person or role that has picked it up */
+  assigned_to?: string;
+  /** Who or what holds it up, when something does */
+  waiting_on?: string;
   /**
    * When it last changed
    * @format date
@@ -18677,6 +19102,38 @@ export type Service = {
   };
   /** How a person gets help with it and where a request for it goes */
   support?: string;
+  /** Who depends on it, one id each: a person, a role, an org unit or a customer segment, where users says it in words */
+  user_groups?: string[];
+  /** What it does not cover, one plain sentence each, so nobody counts on something it never promised */
+  excludes?: string[];
+  /** Who may ask for it and on what condition, which can be wider or narrower than who uses it today */
+  eligibility?: string;
+  /** How long an ordinary request for it takes to fulfil, as people are told, such as within one working day */
+  request_time?: string;
+  /** What the business loses as an outage goes on, earliest first */
+  outage_impact?: {
+    /** How many hours into the outage this loss begins */
+    after_hours: number;
+    /** What is lost from then on, and for whom */
+    loss: string;
+  }[];
+  /** How the business finds out that it is down before anybody reports it */
+  health_check?: {
+    /** The address or action that is tried */
+    tries: string;
+    every_minutes?: number;
+    /** The answer that counts as up */
+    expects?: string;
+  };
+  /** Who is alerted when it goes down, in the order they are tried */
+  alert_route?: {
+    /** The person, role or agent alerted */
+    who: string;
+    /** The channel used, such as a phone call or a message */
+    how?: string;
+    /** How long the alert goes unanswered before it reaches them */
+    after_minutes?: number;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -20039,6 +20496,69 @@ export type Swot = {
   updated?: string;
 };
 
+/** One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer. At <business>/it/system-tests/<id>.json (ISO/IEC/IEEE 29119-3:2021, test documentation). */
+export type SystemTest = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** What is tried, in one line */
+  title: string;
+  /** Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again */
+  kind: "before-use" | "in-place" | "way-back" | "after-recovery";
+  /** The change that is tried, or whose way back is tried */
+  change?: string;
+  /** The release that is tried, as one bundle or once it is in */
+  release?: string;
+  /** The services that are tried */
+  services?: string[];
+  /** The systems and devices that are tried or that it has to work with, and the environment it is tried in */
+  configuration_items?: string[];
+  /** The incident after which it is checked that everything is back */
+  incident?: string;
+  /** Who tries it, by person id or role and never by name */
+  testers?: string[];
+  /**
+   * The first day it is tried
+   * @format date
+   */
+  starts?: string;
+  /**
+   * The last day it is tried, early enough to mend what fails and try again
+   * @format date
+   */
+  ends?: string;
+  /** Which data is used, and how real people's details are kept out of it */
+  data?: string;
+  checks: {
+    /** One real task that is tried, or one thing that is looked at */
+    task: string;
+    /** What must be seen for it to pass, written before it is tried */
+    expected: string;
+    /** What was seen */
+    seen?: string;
+    /** How it went. It is left out until the test is over, and not run means that it was planned and left undone */
+    outcome?: "passed" | "failed" | "not-run";
+  }[];
+  /** The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen */
+  result?: "passed" | "failed";
+  /** The person id of whoever stands behind the answer */
+  confirmed_by?: string;
+  /**
+   * The day they gave it
+   * @format date
+   */
+  confirmed_on?: string;
+  /** The earlier test of the same thing that this one replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The systems of record create-venture offers per function (packages/naive/src/engine/systems-catalog.json): each system's kind, what its address looks like, and the code that connects to it, if any. */
 export type SystemsCatalog = {
   version: string;
@@ -20932,6 +21452,84 @@ export type UpgradeRegistry = {
   };
 };
 
+/** This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day. At <business>/it/user-accounts/<id>.json (ISO/IEC 24760-1, identity management; ISO/IEC 27001:2022 Annex A 5.18, access rights; NIST SP 800-63B-4, authentication). */
+export type UserAccount = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  holder: {
+    /** What sort of holder it has, which says where the id leads: a person to the people record, an agent to its worker record, a program to its configuration item and an outside helper to its party record */
+    kind: "person" | "agent" | "program" | "outside-helper";
+    /** The id of the one holder, who answers for the account. Never a name */
+    id: string;
+  };
+  /** The ids of others who sign in with the same account. Left out when nobody does */
+  shared_with?: string[];
+  /** The system whose list of users it is kept in: the shared user directory, or the system itself when that keeps its own list */
+  directory: string;
+  opens: {
+    /** One system the holder can sign in to with it */
+    system: string;
+    /** How far it goes there: only look, also change things, or also change the settings and other people's access */
+    reach: "read" | "change" | "administer";
+    /** The requests that gave, changed or took away this way in */
+    asked_in?: string[];
+    /**
+     * The day this one way in was taken away while the account lived on. The entry stays
+     * @format date
+     */
+    closed_on?: string;
+  }[];
+  proofs?: {
+    /** How the holder proves who they are, one entry for each way, by kind and never by value */
+    kind: "password" | "passkey" | "security-key" | "smart-card" | "app-code" | "text-code" | "service-key";
+  }[];
+  /**
+   * The last day anybody signed in with it, as the directory showed when its list was last read
+   * @format date
+   */
+  last_used?: string;
+  locked?: {
+    /**
+     * The day it was locked. The whole entry is taken out when it is opened again
+     * @format date
+     */
+    on: string;
+    /** Why it was locked */
+    why: string;
+  };
+  reviewed?: {
+    /** The last answer to whether the account is still needed as it is */
+    answer: "keep" | "change" | "remove";
+    /** The person id of whoever gave that answer */
+    by: string;
+    /**
+     * The day they gave it
+     * @format date
+     */
+    on: string;
+    /** The round in which it was asked */
+    audit?: string;
+  };
+  /**
+   * The day it must close, set in advance for an outside helper or somebody who is leaving. It stops working by itself that day
+   * @format date
+   */
+  ends?: string;
+  /**
+   * The day it did close, with every way in it still had
+   * @format date
+   */
+  closed_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One piece of cited evidence behind a validation record (EE-026), shared by every validation sub-score. packages/naive/src/checks/check-validation.ts grades each item from its kind, audience, sample, specificity and age (adapted from GRADE), and grades the record from its items. A claim with no evidence grades very low. */
 export type ValidationEvidence = {
   id: string;
@@ -21496,12 +22094,29 @@ export type VentureDataModel = {
     identifier?: string;
     /** Whether it holds data about an identified person, which decides what may be kept and for how long */
     personal_data?: boolean;
+    /** How secret the data is, graded as a configuration item's data_class is */
+    confidentiality?: "public" | "internal" | "confidential" | "restricted";
+    /** What the data may be used for, when it is about people, as they were told */
+    allowed_uses?: {
+      /** The use, in plain words */
+      use: string;
+      /** What allows it (GDPR article 6) */
+      ground: "consent" | "contract" | "legal-obligation" | "vital-interests" | "public-task" | "legitimate-interests";
+    }[];
     attributes?: {
       name: string;
       definition: string;
       datatype?: "text" | "number" | "boolean" | "date" | "date-time" | "money" | "reference" | "list";
       /** The values it may take: a list, a range, a format or the entity it points at */
       value_domain?: string;
+      /** Whether somebody types it, another system sends it or code works it out */
+      origin?: "entered" | "imported" | "derived";
+      /** What the connected systems call it, where they use another name */
+      known_as?: {
+        /** The connection id */
+        connection: string;
+        name: string;
+      }[];
       required?: boolean;
     }[];
     relates_to?: {

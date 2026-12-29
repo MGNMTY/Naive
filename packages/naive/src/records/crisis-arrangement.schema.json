@@ -1,0 +1,283 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "crisis-arrangement.schema.json",
+  "title": "Crisis arrangement",
+  "description": "When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour. At <business>/it/crisis-arrangements/<id>.json (ISO 22301:2019, clause 8.4.2 (response structure) and clause 8.4.3 (warning and communication)).",
+  "type": "object",
+  "required": [
+    "id",
+    "leads",
+    "stands_in",
+    "signs",
+    "may_start",
+    "tells",
+    "copies"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "leads": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id or role that leads in a crisis"
+    },
+    "stands_in": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The person ids or roles that lead when the leader cannot be reached, in order. An empty list says that nobody can"
+    },
+    "signs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "shows"
+        ],
+        "properties": {
+          "shows": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One thing that can be seen or counted and shows that a crisis has begun"
+          },
+          "starts": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The continuity plans this sign starts. Left out when it only calls the leader"
+          }
+        }
+      }
+    },
+    "may_start": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The person ids or roles that may declare a crisis and start the plans without asking anybody"
+    },
+    "hands_over": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "team",
+          "who"
+        ],
+        "properties": {
+          "team": {
+            "enum": [
+              "first-response",
+              "system-recovery",
+              "carrying-on"
+            ],
+            "description": "The part of the work, in the order in which one follows the other"
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person id or role that heads it"
+          },
+          "until": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be true before it hands on to the next"
+          }
+        }
+      }
+    },
+    "tells": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "who",
+          "within_hours",
+          "told_by"
+        ],
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who is told: a person id, a party id, a role, or a group such as all customers"
+          },
+          "within_hours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The most hours after a crisis is declared by which they have been told. The smallest number is told first"
+          },
+          "told_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person id or role that tells them"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The usual way they are told"
+          },
+          "when_down": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The way used when mail and chat are the thing that is down"
+          }
+        }
+      }
+    },
+    "copies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "place",
+          "held_by"
+        ],
+        "properties": {
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "A place outside the business's own systems where this arrangement, the continuity plans and the contact list can be read"
+          },
+          "held_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person id or role that holds that copy"
+          }
+        }
+      }
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The crisis arrangement this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Crisis arrangement follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
