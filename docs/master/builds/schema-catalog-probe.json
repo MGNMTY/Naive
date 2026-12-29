@@ -1,0 +1,32 @@
+{
+  "id": "schema-catalog-probe",
+  "realizes": [
+    "B1"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-703",
+    "EE-689"
+  ],
+  "no_design": "It moves what one test does into a copy. The test of the schema catalog, locked by the build b1-wire-schema-check, wrote a schema into the real records folder and took it away again, while other steps can be reading that folder. It now does so in a copy and asks for the same result. This record holds that correction of a locked test: it is housekeeping, one of the kinds EE-689 allows, and the commit of `packages/naive/src/records/schema-catalog-check-test.ts` is 6f3c1381244cd8a805e693888cf2dbd8fa5286d0. No record, state or event of a business changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B1",
+        "case": "while the test of the schema catalog runs, the real records folder gains no schema",
+        "test": "packages/naive/src/records/schema-catalog-probe-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/schema-catalog-probe-test.ts"
+    ],
+    "skeleton": "19de85ddee614b1956769d45b664023684aef49c",
+    "frozen": [
+      "packages/naive/src/records/schema-catalog-probe-test.ts"
+    ],
+    "agreed_by": "EE-703"
+  }
+}
