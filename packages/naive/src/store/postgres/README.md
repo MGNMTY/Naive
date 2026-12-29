@@ -78,6 +78,8 @@ The short brief of a hand-off stands on the hand-off itself, in `brief_text`, wh
 
 ## What waits to go live
 
+A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. [`begin.ts`](./begin.ts) writes the first one, together with the business.
+
 A strategy document, such as the vision or the business model, is drafted at any time, and it goes live only once there is a test plan, a pre-registration (EE-700). The record types that wait are listed once, in [`engine/live-after.ts`](../../engine/live-after.ts), which a business folder reads too. Until then an AI's document waits as a draft, and a person's own document or their yes to a draft is refused, saying that the test plan is missing. A person may make it live anyway and say why: the version keeps the reason and what was missing (`despite`), and the next change is refused again. An AI's reason counts for nothing. [Erasing](./erase.sql), which is only proposed, does not reach that reason. An initiative that is only proposed is not live and does not wait. A test plan that is itself a draft does not count, and one that was taken back counts no more. As in a folder, this holds only while the business runs Strategy: its own `venture` record names the functions in `departments`, and while there is no such record every function counts ([live-after.sql](./live-after.sql), held to a folder's list by [live-after-test.ts](./live-after-test.ts)).
 
 ## Not built
@@ -85,5 +87,4 @@ A strategy document, such as the vision or the business model, is drafted at any
 - Not built: making a signing key active, because these tables check no signature, and making a role's permissions active, because they hold neither the reach the role has nor what the founder handed over. Both are refused, for a person too.
 - It has never run on Neon ([running on Neon](../../../../../docs/master/D13-hosted-platform/running-on-neon.md)).
 - A write is not refused here while the process that makes it is blocked, as it is in a folder: not built.
-- A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. [`begin.ts`](./begin.ts) writes the first one, together with the business.
 - Not built: the text of a raw source, which functions a business has switched off, and what is due for a process that runs once for each record.
