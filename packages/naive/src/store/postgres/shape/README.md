@@ -22,8 +22,7 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   record are not edited this way either. So a master type's table keeps one row per version, each holding
   its own period, and every other table keeps one row per record.
 - `makeRecordTables` in [`../tables.ts`](../tables.ts) loads the tables of a business, a master
-  record type's dated and every other undated. It is a step of its own and not inside `makeTables`, because
-  erasing a person has to vacuum these tables and the erase test's vacuum loop is frozen.
+  record type's dated and every other undated. It is a step of its own and not inside `makeTables`.
 - A later version of a master record does not overwrite the row. `datedCopyStatements` closes the period
   the version before it held on the day of the write and opens the new one from that day, so no date is
   left uncovered and none is covered twice. Two writes on one day leave one row, the later one, because a
@@ -82,10 +81,11 @@ would ask for one column name. Each moves aside or is kept whole instead of bein
 A person who asks to be forgotten is forgotten here too. Erasing rewrites the versions in place, and the copy fires on
 an update as well as an insert, so the row loses the person's details with the version it came from
 (`fills-test.ts`, "a person erased from the history is erased from the table too").
+A dated table keeps a row for each earlier period, and erasing rewrites those rows too, each from its own version, while
+the periods stay as they were ([`erased-files-test.ts`](../erased-files-test.ts)).
 
-What the row loses, the file still holds until the table is vacuumed, as it does for the history. So the operator step
-that vacuums the history after an erasure has to name every record table the words were found in as well. That list
-belongs where a business's database is set up, which is why `makeRecordTables` is a step of its own.
+What the row loses, the file still holds until the table is written anew, as it does for the history.
+[`emptyFiles`](../erased-files.ts) writes every table of the records anew, these included, so nobody keeps a list of them.
 
 ## A table that already holds records, and getting one back
 

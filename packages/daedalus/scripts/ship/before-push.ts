@@ -43,7 +43,7 @@ const SMALL = { files: 10, lines: 200 };
 /** What checks others: a script whose name begins with `check-` or `lint-`, the scripts that choose or run the steps, a workflow, and a configuration of the packages, the compiler or Lean. A test of those is not one. */
 const SHARED = /^(test\.ts|scripts\/.+\.ts|packages\/daedalus\/scripts\/.+\.(ts|sh)|packages\/(daedalus|naive)\/src\/checks\/.+\.ts|packages\/daedalus\/src\/testing\/.+\.ts|\.github\/.+)$|(^|\/)(check|lint)-[^/]+\.(ts|mjs)$|(^|\/)eslint\.config\.\w+$|(^|\/)((package(-lock)?|tsconfig[^/]*|lake-manifest)\.json|lakefile\.toml|lean-toolchain)$/;
 /** A step the change reaches only through what it reads runs here when it takes at most this long. GitHub runs the others. */
-const SHORT_SECONDS = 15;
+const SHORT_SECONDS = 30;
 
 /** The change, as the gates need it. `builds` are the build records it adds. */
 export interface Change {
