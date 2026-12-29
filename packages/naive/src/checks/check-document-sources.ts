@@ -15,18 +15,21 @@
 //
 // It fails when:
 //   - a sourced row has no entry, an entry is for another address than its row cites, or shows too little to look for;
-//   - a source this change touches does not hold a heading noted from it, or is not there;
-//   - its site gives no answer, or a server error, over several minutes. That line begins NOT OPENED HERE and not FAIL, because
-//     nobody opened the source: it says nothing about the change, and it never counts as checked;
-//   - a source refuses programs, or is a picture with no text, and is not marked `by_hand`. Such a source is not got round:
-//     a person has to open it, and nothing here proves what it says. It is asked for once
-//     all the same, and if it does open its headings have to be there. Those entries may only shrink once a register is on main;
-//   - a site says that it is asked too often (status 429) until two minutes were spent waiting for it, or asks for a longer wait
-//     than is left of them. Until then the check waits as long as the site asks for, or for pauses that grow where it names none. Each site is asked for one address at a time;
+//   - a source this change touches does not hold a heading noted from it, or is not there, or no site has its name;
+//   - a source is a picture with no text and is not marked `by_hand`. A marked source is left to a person, and nothing here
+//     proves what it says. It is asked for once all the same, and if it does open its headings have to be there. Those
+//     entries may only shrink once a register is on main;
 //   - a register has no sources and is not named in registers-without-sources.json, which may only shrink.
 //
-// A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
-// merge queue and main open nothing, so a site that goes down turns no other change red.
+// It does not fail a pull request when this machine could not read a source (EE-783). With --all it does. The line then begins NOT OPENED HERE, and the source does not count as checked:
+//   - its site gives no answer, or a server error, over several minutes;
+//   - its site refuses programs, or answers with a page that asks a visitor to wait while it is verified. That is not got round;
+//   - its site says that it is asked too often (status 429) until two minutes were spent waiting for it, or asks for a longer wait
+//     than is left of them. Until then the check waits as long as the site asks for, or for pauses that grow where it names none. Each site is asked for one address at a time.
+// Every night .github/workflows/document-sources.yml opens all sources again, and keeps an issue with what fails and what was not opened.
+//
+// A pull request opens only what it touches: a new register, or a row whose address, headings, mark, document or items differ
+// from the ones on main. The merge queue and main open nothing.
 //
 // What it does not check: that a source is the best one to follow, that all of it was read, or that the contents of a row
 // follow from it. It shows that the document is there and holds the headings noted for the row.
@@ -46,7 +49,7 @@ import { plain, sourceText } from "./source-text.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
 
-/** Why no program opened a source, so that a person has to. A heading that was not found is never a reason. */
+/** Why a source is left to a person. A heading that was not found is never a reason. */
 export const BY_HAND = ["refuses programs", "a picture, with no text in it"] as const;
 export type ByHand = (typeof BY_HAND)[number];
 
@@ -57,7 +60,7 @@ export type Entry = {
   /** The day it was opened, YYYY-MM-DD. */
   readonly opened: string;
   readonly headings: readonly string[];
-  /** Set when its site refuses programs or it is a picture, so a person has to open it. Nothing here proves what it says. */
+  /** Set when the source is left to a person, because its site refuses programs or it is a picture. Nothing here proves what it says. */
   readonly by_hand?: ByHand;
 };
 /** `document-sources.json`, beside the register it belongs to. */
@@ -110,6 +113,10 @@ const QUIET = 35_000;
 type Site = { readonly turn: Semaphore.Semaphore; waited: number; pause: number; closed: boolean; mute: number };
 /** The headers with which Amazon's and Cloudflare's guards say that they answered with a challenge for a person, not with the page. */
 const CHALLENGED = ["x-amzn-waf-action", "cf-mitigated"] as const;
+/** What a guard's own page says to a visitor in place of the document. Only looked for in a short page that holds none of the headings. */
+const GUARD = /request is being verified|checking your browser|verify(ing)? (that )?you are (a )?human|just a moment\.\.\./i;
+/** The most letters and digits such a page holds. */
+const GUARD_HOLDS = 1_000;
 const CHALLENGE = { _tag: "Refuses", why: "is there, and the site answers a program with a challenge that only a person can pass, so a person has to open it" } as const satisfies Opened;
 
 /** Opens over the network. An address that does not answer is asked three times, a refusal once, and a site that is asked too often is waited for. */
@@ -126,10 +133,15 @@ export const openerThatWaits = (patience: Patience): Layer.Layer<"naive/checks/O
     const bytes = new Uint8Array(yield* r.arrayBuffer);
     return (r.status === 202 && bytes.length === 0 ? CHALLENGE : { _tag: "Open", bytes }) satisfies Opened;
   });
+  /** A host name that nobody has is an answer: the address is wrong, and it is not asked for again after the long pauses. A name server that gives no answer says something else. */
+  const noSuchHost = (e: unknown): boolean => {
+    for (let at = e; at instanceof Error || (typeof at === "object" && at !== null); at = "reason" in at ? at.reason : "cause" in at ? at.cause : null) if ("code" in at && at.code === "ENOTFOUND") return true;
+    return false;
+  };
   const answered = (url: string) => once(url).pipe(
     Effect.timeout(patience.answer ?? ANSWER),
     Effect.retry({ times: 2, schedule: Schedule.exponential("300 millis") }),
-    Effect.catch((e) => Effect.succeed({ _tag: "Missing", why: `does not answer, asked three times: ${e.message}`, silent: true, mute: !(e instanceof CannotRun) } satisfies Opened)),
+    Effect.catch((e) => Effect.succeed(noSuchHost(e) ? { _tag: "Missing", why: "is not there: no site has this name" } satisfies Opened : { _tag: "Missing", why: `does not answer, asked three times: ${e.message}`, silent: true, mute: !(e instanceof CannotRun) } satisfies Opened)),
   );
   const sites = new Map<string, Site>();
   const siteOf = (url: string): Site => {
@@ -229,10 +241,12 @@ export const newByHand = (before: Sources | null, after: Sources): readonly stri
 };
 
 export type Noted = { readonly register: Register; readonly sources: Sources };
-/** The entries a change touches: new ones, and ones whose address, headings, mark or register row is not the base's. Pure. */
+/** What of a register's row a source answers for: the document it is, and what it holds. Which record holds an item is no matter of the source. */
+const sourcedPart = (r: Register["rows"][number]) => [r.document, r.contents.map((c) => c.item)];
+/** The entries a change touches: new ones, and ones whose address, headings, mark, document or items are not the base's. Pure. */
 const touched = (before: Noted | null, after: Noted): readonly Entry[] => {
   const stateOf = (n: Noted | null) => {
-    const rows = new Map(n?.register.rows.map((r) => [r.activity, JSON.stringify(r)]));
+    const rows = new Map(n?.register.rows.map((r) => [r.activity, JSON.stringify(sourcedPart(r))]));
     return new Map(n?.sources.entries.map((e) => [e.activity, JSON.stringify([e.url, e.headings, e.by_hand ?? null, rows.get(e.activity) ?? null])]));
   };
   const was = stateOf(before), is = stateOf(after);
@@ -243,21 +257,24 @@ export const toOpen = (before: Noted | null, after: Noted): readonly Entry[] => 
 /** The touched entries left to a person. They are asked for once all the same. Pure. */
 export const toAsk = (before: Noted | null, after: Noted): readonly Entry[] => touched(before, after).filter((e) => e.by_hand !== undefined);
 
-/** What came of one entry. `stranger` when what came holds none of its headings, so it may not be the document at all, and `blank` when it holds no text. */
-export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly passed?: boolean; readonly tooOften?: boolean; readonly stranger?: boolean; readonly blank?: boolean; readonly by_hand?: boolean };
+/** What came of one entry. `stranger` when what came holds none of its headings, so it may not be the document at all, `blank` when it holds no text, and `unread` when its site refused or sent a guard's page. */
+export type Read = { readonly activity: string; readonly url: string; readonly found: number; readonly of: number; readonly problem: string | null; readonly silent?: boolean; readonly passed?: boolean; readonly tooOften?: boolean; readonly stranger?: boolean; readonly blank?: boolean; readonly unread?: boolean; readonly by_hand?: boolean };
+/** Whether this machine could not read the source, which says nothing about the source. Pure. */
+export const notOpened = (r: Read): boolean => r.problem !== null && (r.silent === true || r.tooOften === true || r.unread === true);
 /** Opens one entry's source and looks for each heading. */
 export const readEntry = Effect.fn("readEntry")(function* (e: Entry, anyway = false): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
   const came = (found: number, problem: string | null): Read => ({ activity: e.activity, url: e.url, found, of: e.headings.length, problem });
   const answer = yield* (yield* Opener).open(e.url, anyway);
-  if (answer._tag === "Refuses") return came(0, `the source ${answer.why}. Cite one a program can open, or mark it by_hand: "${BY_HAND[0]}"`);
+  if (answer._tag === "Refuses") return { ...came(0, `the source ${answer.why}. Cite one a program can open, or mark it by_hand: "${BY_HAND[0]}"`), unread: true };
   if (answer._tag === "TooOften") return { ...came(0, `the source ${answer.why}`), tooOften: true };
   if (answer._tag === "Missing") return { ...came(0, `the source ${answer.why}`), silent: answer.silent === true, passed: answer.passed === true };
-  const text = yield* sourceText(answer.bytes).pipe(Effect.map((t) => ({ text: plain(t), begins: t.replace(/\s+/g, " ").trim().slice(0, 80), why: "" })), Effect.catch((err) => Effect.succeed({ text: null, begins: "", why: String(err.cause) })));
+  const text = yield* sourceText(answer.bytes).pipe(Effect.map((t) => ({ text: plain(t), all: t.replace(/\s+/g, " "), begins: t.replace(/\s+/g, " ").trim().slice(0, 80), why: "" })), Effect.catch((err) => Effect.succeed({ text: null, all: "", begins: "", why: String(err.cause) })));
   if (text.text === null) return { ...came(0, `the source is damaged: ${text.why}`), blank: true };
   const { text: held } = text;
   if (held === "") return { ...came(0, `the source is a picture, or a page with no text in it. Cite one with text, or mark it by_hand: "${BY_HAND[1]}"`), blank: true };
   const lacks = e.headings.filter((h) => !held.includes(plain(h)));
   const says = `the source does not hold ${lacks.map((h) => `"${h}"`).join(", ")}`;
+  if (lacks.length === e.headings.length && held.length <= GUARD_HOLDS && GUARD.test(text.all)) return { ...came(0, `the site answered with a page that asks a visitor to wait. What came begins "${text.begins}"`), stranger: true, unread: true };
   if (lacks.length === e.headings.length) return { ...came(0, `${says}. What came begins "${text.begins}"`), stranger: true };
   return came(e.headings.length - lacks.length, lacks.length ? says : null);
 });
@@ -268,7 +285,7 @@ export const readEntry = Effect.fn("readEntry")(function* (e: Entry, anyway = fa
  */
 export const askEntry = Effect.fn("askEntry")(function* (e: Entry): Effect.fn.Return<Read, never, "naive/checks/Opener"> {
   const r = yield* readEntry(e, true);
-  const excused = r.silent === true || r.tooOften === true || BY_HAND.some((reason) => r.problem?.includes(`by_hand: "${reason}"`));
+  const excused = notOpened(r) || BY_HAND.some((reason) => r.problem?.includes(`by_hand: "${reason}"`));
   return excused ? { ...r, by_hand: true, problem: null } : r;
 });
 
@@ -293,11 +310,11 @@ export const readEntries = Effect.fn("readEntries")(function* (entries: readonly
   return reads;
 });
 
-/** The line that says what came of one entry. A source that nobody opened has a line of its own: it fails the run, and says nothing about the source. Pure. */
+/** The line that says what came of one entry. A source that this machine could not read has a line of its own, and does not fail the run. Pure. */
 export const sayRead = (r: Read): string => {
   if (r.problem === null) return r.by_hand ? `pass  ${r.activity} is left to a person: ${r.url} did not open here` : `pass  ${r.activity} ${r.found} of ${r.of} headings found in ${r.url}`;
-  if (r.silent !== true && r.tooOften !== true) return `FAIL  ${r.activity} ${r.url}: ${r.problem}`;
-  return `NOT OPENED HERE  ${r.activity} ${r.url}: ${r.problem}. It does not count as checked, so this run fails. A source that a pull request touches has to be opened by its required check \`test\`, which is red until it has`;
+  if (!notOpened(r)) return `FAIL  ${r.activity} ${r.url}: ${r.problem}`;
+  return `NOT OPENED HERE  ${r.activity} ${r.url}: ${r.problem}. It does not count as checked. It does not stop a pull request, so \`test\` passes over it, and the nightly run opens it again`;
 };
 
 /** A file as it stood where this branch left main, or null when it was not there. */
@@ -349,12 +366,14 @@ const openOne = Effect.fn("openOne")(function* (url: string) {
   return { ok: text !== "", line: text === "" ? `FAIL  ${url} opens, and no text can be read in it` : `pass  ${url} opens and holds ${text.length} letters and digits` };
 });
 
-/** What a whole run says, a line for each source it opened and each finding, and the code it ends with. Pure. */
-export const sayRun = (r: { readonly reads: readonly Read[]; readonly findings: readonly string[]; readonly entries: number; readonly registers: number; readonly byHand: number }): { readonly lines: readonly string[]; readonly code: 0 | 1 } => {
+/** What a whole run says, a line for each source it opened and each finding, and the code it ends with. A `strict` run also fails for a source that was not opened. Pure. */
+export const sayRun = (r: { readonly reads: readonly Read[]; readonly findings: readonly string[]; readonly entries: number; readonly registers: number; readonly byHand: number }, strict = false): { readonly lines: readonly string[]; readonly code: 0 | 1 } => {
   const said = [...r.reads.map(sayRead), ...r.findings.map((f) => `FAIL  ${f}`)];
-  if (r.findings.length > 0 || r.reads.some((x) => x.problem !== null)) return { lines: said, code: 1 };
+  if (r.findings.length > 0 || r.reads.some((x) => x.problem !== null && (strict || !notOpened(x)))) return { lines: said, code: 1 };
+  const closed = r.reads.filter(notOpened).length;
   return { code: 0, lines: [...said,
-    `pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`,
+    ...(closed ? [`note  ${closed} sources could not be read from this machine and are not checked`] : []),
+    `pass  ${r.reads.filter((x) => !x.by_hand).length - closed} sources opened and every heading noted from them found`,
     `pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`,
     ...(WITHOUT.length ? [`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`] : [])] };
 };
@@ -386,7 +405,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const mode: Mode = all >= 0 ? "all" : landing || process.argv.includes("--none") ? "none" : "changed";
   const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
   if (r) {
-    const { lines, code } = sayRun(r);
+    const { lines, code } = sayRun(r, mode === "all");
     endWith(lines, code);
   } else process.exit(1);
 }
