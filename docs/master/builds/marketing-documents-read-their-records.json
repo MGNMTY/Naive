@@ -51,7 +51,7 @@
     "acceptance": [
       "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
     ],
-    "skeleton": "a8ccc64b69a937c16bbd45733251a4dbfe2bb381",
+    "skeleton": "e05c1b400100817a2f0a2e5a3cbd5748d49c11e3",
     "frozen": [
       "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
     ],
