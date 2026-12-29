@@ -26,9 +26,9 @@ Start every build by loading pstack's poteto-mode and reading its harness adapte
 - A builder that may pause leaves a "where I stopped" note on its pull request.
 - Every new rule ships with its check, and the check ships with a shrink-only list: today's violations are recorded, a new violation fails, the list may only shrink, and a fixed item still listed fails until the list is trimmed. Register each list so preflight refuses growth and the builder work list offers it as checkable work. Never add a line to a shrink-only list to get a pull request green; fix the code or ask a person.
 
-## Gate 1: the design is on main
+## Gate 1: the design is written down and verified
 
-- Every view the build realizes is installed in `docs/master/`, verified by Torian, merged. A design that lives only in project files or a thread does not count (master-design, rule 4).
+- Every view the build realizes is installed in `docs/master/` and verified by Torian. It may arrive in the pull request that carries the code (EE-777). A design that lives only in project files or a thread does not count (master-design, rule 4).
 - Name the views and the drivers (A0) the build serves. No view, no build.
 
 ## Gate 2: the five-step pass on current main
