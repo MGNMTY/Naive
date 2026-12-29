@@ -2,12 +2,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DesignTemplate, InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionNetworkModelComputation, ProductionPerformanceComputation, ProductionStrategy, SupplierPerformanceComputation, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
+import { ProductionNetworkModelComputation, ProductionPerformanceComputation, SupplierPerformanceComputation, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
 import { E4_1_1, E4_1_4_1, E4_2_5_2, E4_3_2_6 } from "../../../handles.ts";
 import { Constraints } from "../../../../../records/types/constraints.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10234, name: "Define production network and supply constraints"
@@ -37,7 +38,7 @@ export const e4_1_1_6: Element = {
       kept_until: proposed({ none: "no rule for keeping or deleting it is written yet" }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProductionStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: ProductionStrategy, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ProductionStrategy, place: "inside" },

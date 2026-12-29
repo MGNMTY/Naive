@@ -7751,6 +7751,339 @@
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
     },
     {
+      "id": "production-strategy",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/production-strategy.schema.json",
+      "generator": "packages/naive/src/engine/generators/production-strategy.ts",
+      "route": "supply-chain/strategies",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/strategies/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/strategies/*.json"
+      ],
+      "refs": [
+        {
+          "field": "products[]",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "priorities[].goal",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "fulfilment[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "capacities[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "capacities[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "network[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "constraints[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "constraints[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].bill_of_materials",
+          "to": "bill-of-materials",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].steps[].items[]",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].steps[].assets[]",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].steps[].skills[]",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].changeovers[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "routes[].changeovers[].from",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "production-strategy",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "How one product line is made and reaches the customer: which goal wins when two clash, who makes, holds and delivers each product, how much can be made, the places it runs through and where that is weak, the route of each product, and how making follows demand. A person approves it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "quality-standard",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/quality-standard.schema.json",
+      "generator": "packages/naive/src/engine/generators/quality-standard.ts",
+      "route": "supply-chain/quality-standards",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/quality-standards/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/quality-standards/*.json"
+      ],
+      "refs": [
+        {
+          "field": "product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "bill_of_materials",
+          "to": "bill-of-materials",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "targets[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "targets[].test.skills[]",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "quality-standard",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "How good one product or material must be and how that is tested: each target with its figure, and for each the test, the sample, the line it passes at and who may do it. Inspections are judged against it, and a person approves it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "distribution-limit",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/distribution-limit.schema.json",
+      "generator": "packages/naive/src/engine/generators/distribution-limit.ts",
+      "route": "supply-chain/distribution-limits",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/distribution-limits/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/distribution-limits/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "carrier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One limit on storing or moving goods: the place, route, asset or item it holds for, what it limits, the figure, where the figure comes from, whether it can be moved and what that costs, and when it is looked at again. A person accepts it before a plan is held to it. How an item keeps is its quality standard, and how much of it to hold is on the item.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "plant-event",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/plant-event.schema.json",
+      "generator": "packages/naive/src/engine/generators/plant-event.ts",
+      "route": "supply-chain/plant-events",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/plant-events/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/plant-events/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "production_orders[]",
+          "to": "production-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "alarm",
+          "to": "plant-alarm",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One thing that happened on the production floor while it ran: a fault, an alarm going off or a stop, with the machine, when it began and ended, why, the units lost, who was told and what was done about it. It stays open until it is dealt with.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "plant-alarm",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/plant-alarm.schema.json",
+      "generator": "packages/naive/src/engine/generators/plant-alarm.ts",
+      "route": "supply-chain/plant-alarms",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/plant-alarms/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/plant-alarms/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One alarm of the plant: what it warns of, the level that sets it off and why that level, its words, look and sound, what the operator does and in how long, and who switched it off and until when. Each time it goes off is a plant event.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "request-for-quotation",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/request-for-quotation.schema.json",
+      "generator": "packages/naive/src/engine/generators/request-for-quotation.ts",
+      "route": "supply-chain/requests-for-quotation",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/requests-for-quotation/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/requests-for-quotation/*.json"
+      ],
+      "refs": [
+        {
+          "field": "requisitions[]",
+          "to": "requisition",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].quality_standard",
+          "to": "quality-standard",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "suppliers[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One round of asking for prices: what is wanted, which suppliers are asked and why, what each quote must say, the last day to answer, how the quotes are judged, and the questions and answers sent to all of them. A person approves it before it goes out, and each answer is a quote.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "supplier-capacity",
+      "layer": "operations",
+      "function": "supply-chain",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/supplier-capacity.schema.json",
+      "generator": "packages/naive/src/engine/generators/supplier-capacity.ts",
+      "route": "supply-chain/supplier-capacities",
+      "catalog": "packages/naive/src/functions/supply-chain/record-types.json",
+      "paths": [
+        "instance/**/supply-chain/supplier-capacities/*.json",
+        "packages/naive/src/records/examples/**/supply-chain/supplier-capacities/*.json"
+      ],
+      "refs": [
+        {
+          "field": "supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "skill",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "exchange",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One dated statement of how much of one thing one supplier can deliver: on average, at its highest and at its lowest, how much of that is promised to the business, and how that is known. A new figure is a new statement.",
+      "source_role": "of-record"
+    },
+    {
       "id": "warranty-claim-code",
       "layer": "purpose",
       "function": "products",

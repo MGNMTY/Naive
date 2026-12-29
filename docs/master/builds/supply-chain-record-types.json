@@ -1,0 +1,38 @@
+{
+  "id": "supply-chain-record-types",
+  "realizes": [
+    "C2.4"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own: seven record types and six fields join the catalog this function already keeps, and the specification that says what each holds, who writes it and why is the code this record freezes. This record was written after the work: the code was finished on 2026-12-26, and the first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.4",
+        "case": "each new type and field takes a good record and refuses a bad one, and a field may be left out, so an older record still stands",
+        "test": "packages/naive/src/functions/supply-chain/new-record-types-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/supply-chain/new-record-types-spec-test.ts",
+      "packages/naive/src/functions/supply-chain/new-record-types-test.ts"
+    ],
+    "skeleton": "1d609e6684be3a2a8525fbe7f42d12cf8a5ffb30",
+    "frozen": [
+      "packages/naive/src/functions/supply-chain/new-record-type-shapes.ts",
+      "packages/naive/src/functions/supply-chain/new-record-types-cases.ts",
+      "packages/naive/src/functions/supply-chain/new-record-types-spec-test.ts",
+      "packages/naive/src/functions/supply-chain/new-record-types-test.ts",
+      "packages/naive/src/functions/supply-chain/new-record-types.ts"
+    ],
+    "agreed_by": "EE-679"
+  }
+}

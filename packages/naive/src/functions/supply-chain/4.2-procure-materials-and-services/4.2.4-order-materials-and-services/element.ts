@@ -14,6 +14,7 @@ import { InventoryItem } from "../../../../records/types/inventory-item.record.t
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
+import { RequestForQuotation } from "../../../../records/types/request-for-quotation.record.ts";
 import { Requisition } from "../../../../records/types/requisition.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
@@ -27,7 +28,7 @@ const InvoiceArrived = owed("invoice-arrived", "trigger", "an event with no modu
 // APQC PCF 8.0, element 10279, name: "Order materials and services"
 // APQC PCF 8.0, element 10279, definition: "Creating and approving requisitions and distributing purchase orders accordingly. Hasten the procurement process to satisfy internal needs. Suggested KPI"
 // Ours, printed from the slots below, name: "Place and follow each order for materials and services"
-// Ours, printed from the slots below, definition: "Place and follow each order for materials and services, so that what was ordered of materials and services arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the purchase order record. What is ordered, and how much, is stated by the purchase order record. What it costs is stated by the purchase order record. Where and by when it arrives is stated by the purchase order record. Its progress is stated by the purchase order record. What happens when it is late, wrong or sent back is stated by the supplier contract record and the purchase order record. It starts when a requisition is raised, a supplier confirms a date, a supplier misses a date, a receipt arrives or an invoice arrives. It reads the procurement plan, supplier, supplier contract, budget, inventory item, shipment and invoice records. It is held to the function switch, sourcing policy and its controls and decision rights records. The supply chain agent performs it. It writes the requisition and purchase order records. It raises a request to send purchase order and a request to pay."
+// Ours, printed from the slots below, definition: "Place and follow each order for materials and services, so that what was ordered of materials and services arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the purchase order record. What is ordered, and how much, is stated by the purchase order record. What it costs is stated by the purchase order record. Where and by when it arrives is stated by the purchase order record. Its progress is stated by the purchase order record. What happens when it is late, wrong or sent back is stated by the supplier contract record and the purchase order record. It starts when a requisition is raised, a supplier confirms a date, a supplier misses a date, a receipt arrives or an invoice arrives. It reads the procurement plan, supplier, supplier contract, budget, inventory item, shipment and invoice records. It is held to the function switch, sourcing policy and its controls and decision rights records. The supply chain agent performs it. It writes the request for quotation, requisition and purchase order records. It raises a request to send purchase order and a request to pay."
 export const e4_2_4: Element = {
   id: "4.2.4", level: 3, parent: E4_2,
   pcf_id: 10279,
@@ -41,6 +42,7 @@ export const e4_2_4: Element = {
     short: proposed([{ record: SupplierContract }, { record: PurchaseOrder }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
+    { record: RequestForQuotation, type: "stored", place: "inside" },
     { record: Requisition, type: "stored", place: "inside" },
     { record: PurchaseOrder, type: "stored", place: "inside" },
     { record: SendPurchaseOrderRequest, type: "stored", place: "inside" },
