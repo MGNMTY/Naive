@@ -42,6 +42,7 @@ Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-te
 text and starts no database.
 The tests that start a real Postgres are named below.
 The periods of a master record on a real Postgres: `node packages/naive/src/store/postgres/shape/dated-test.ts`.
+`node packages/naive/src/store/postgres/shape/column-names-test.ts` tries every word Postgres knows as a field, on a real Postgres.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
@@ -67,9 +68,8 @@ nor a row, because both are written in one transaction.
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 294 record types become a table with 2,540
-columns of their own and 781 fields kept whole beside them, and 24 are owed, because the record type has no schema yet,
-because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
+prints how many record types become a table, how many columns and fields kept whole beside them that makes, and, for each
+type it cannot make yet, the reason: the record type has no schema yet, nothing in it would be a column of its own, or it is computed from other records and a table of its own
 would keep the same fact twice. Nothing is skipped quietly.
 
 `node packages/naive/src/store/postgres/shape/all-tables-test.ts` makes all of them on a real Postgres beside the

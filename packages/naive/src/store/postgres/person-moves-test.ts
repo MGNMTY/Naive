@@ -3,7 +3,7 @@
 // attacks are plain SQL sent as naive_app, past all of our own code, and the rules are held to what the files' door says.
 //   node packages/naive/src/store/postgres/person-moves-test.ts
 // It needs a Postgres it may make databases on, at NAIVE_OWNER_URL. With none it starts one of its own, and removes it.
-import { after, describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inspect } from "node:util";
@@ -39,6 +39,8 @@ const change = (key: string, type: string, id: string, from: number, value: Valu
     return (yield* sql<{ did: Did }>`select change(${type}, ${id}, ${from}, ${JSON.stringify(value)}::text::json, null, null) as did`)[0]!.did;
   }));
 }));
+// A test plan is there, so no record type waits for one (./live-after-test.ts holds that rule).
+before(async () => { await change("key-founder", "pre-registration", "plan", 0, { id: "plan", status: "draft" }); });
 const live = (type: string, id: string): Promise<Value | undefined> => app.runPromise(Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   return yield* sql.withTransaction(Effect.gen(function* () {
@@ -218,8 +220,12 @@ test("every move the files' door keeps from an assistant or a program waits here
     }
   };
   for (const b of BLOCKS) {
-    const wrap = (s: string): Value => (b.list === null ? { id: "x", [b.at]: s } : { id: "x", status: "open", [b.list]: [{ [b.part_id ?? "id"]: "one", [b.at]: s }] });
-    for (const from of [null, ...Object.keys(b.states)]) for (const to of Object.keys(b.states)) ask(b.record, from === null ? (b.list === null ? null : { id: "x", status: "open" }) : wrap(from), wrap(to));
+    // A list is asked about in every state its record can be in, or in `open` where the record has no lifecycle of its own.
+    const own = b.list === null ? undefined : BLOCKS.find((r) => r.record === b.record && r.list === null);
+    for (const at of own ? Object.keys(own.states) : ["open"]) {
+      const wrap = (s: string): Value => (b.list === null ? { id: "x", [b.at]: s } : { id: "x", [own?.at ?? "status"]: at, [b.list]: [{ [b.part_id ?? "id"]: "one", [b.at]: s }] });
+      for (const from of [null, ...Object.keys(b.states)]) for (const to of Object.keys(b.states)) ask(b.record, from === null ? (b.list === null ? null : { id: "x", [own?.at ?? "status"]: at }) : wrap(from), wrap(to));
+    }
   }
   for (const id of ["connection", "permission", "role"]) {
     const states = Object.keys(KINDS.find((k) => k.id === id)!.states).filter((x) => x !== "absent");

@@ -2694,6 +2694,226 @@
         "platform": 0.7
       },
       "why": "When the business leans on a supplier for something it cannot do without, it has to know how much that supplier can really give before it promises its own customers more"
+    },
+    "assessment-tool": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Candidates can be compared only when each got the same questions and the same marking, and the law asks for proof that a tool measures the job as soon as one group passes it less often"
+    },
+    "background-check": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Buying a report on a person without the notice, the written yes and the copy before a no breaks the law each time, so each step has to be shown with its day"
+    },
+    "bargaining-round": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0,
+        "scale": 0.2,
+        "platform": 0.4
+      },
+      "why": "The law asks both sides to bargain in good faith, and the only proof is a dated record of the notices, the figures given and each offer and its answer"
+    },
+    "benefit-claim": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "A claim that goes unanswered hurts someone when they need the money most, and the law counts the days, so the dates and the answer are kept in sight without the reason anyone fell ill"
+    },
+    "benefit-enrollment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Money leaves a person's pay for cover they count on, so what the provider holds has to be readable beside the plan and the pay run before a gap is found by someone who is ill"
+    },
+    "candidate-assessment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A choice between people is fair and can be defended only if each judge wrote down what they saw, need by need, before hearing what the others thought"
+    },
+    "career-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "People leave when they see no next step, and a chance given without a written reason cannot be shown to have been open to everyone, so each person's wishes, gaps and next steps are written down and dated"
+    },
+    "compensation-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "The first person hired sets what the next one expects, so what each level pays, which benefits come with it and why are settled by a person before pay is promised one offer at a time"
+    },
+    "departure": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "When a person leaves, open access, unpaid money and work nobody holds each cost the business, so every item stays on one list until it is closed"
+    },
+    "employee-certificate": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Some work may not be done without a certificate in force, so who holds one, what it allows and the day it runs out must be known before the work is given out"
+    },
+    "employee-journey": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "People decide early whether they will stay, and the moments that decide it fall between functions, so somebody has to answer for each one from the notice to the last day"
+    },
+    "employee-suggestion": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "People stop saying what they see once nothing comes of it, so every idea is kept in their own words and stays open until it has an answer"
+    },
+    "employer-promise": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "People join on what they are told, and leave when it turns out untrue, so the promise is written with its proof and its gaps before any notice repeats it"
+    },
+    "employment-contract": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "The first person hired is owed what was agreed, and payroll, equal pay and every later change rest on it, so the terms are written in one place and signed before the work starts"
+    },
+    "inclusion-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "Good intentions leave no trace and a badly made step can itself be unlawful, so what keeps people out, what is done about it and how each step stays open to all are written and read by counsel before anyone acts on them"
+    },
+    "job-family": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Once two people do like work, nobody can show they are paid alike, or tell either what the next step is, until like jobs are grouped and put in order"
+    },
+    "job-requisition": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "Hiring commits the business to a person and to pay, so why a person is needed, what the job calls for and how candidates are judged are written and approved before anyone is sought"
+    },
+    "leave-of-absence": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A leave can be a right in law with days to answer in, and in a small team one person away leaves work undone, so the answer, the cover and the way back are written down once"
+    },
+    "performance-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Pay, promotion and separation rest on how someone worked, so what was asked, what was done and what the person answered have to be written while it is fresh and signed by a person"
+    },
+    "recruiting-event": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "An event costs money and people's days, and it is wasted when nobody calls the visitors or can say afterwards what it brought"
+    },
+    "succession-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A small business can stop on the day one person leaves, so which empty seat would stop it, and who could step in, has to be worked out while the seat is still filled"
+    },
+    "work-assignment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Work in another place brings another country's permits, taxes and work law with it, and a person who moves without knowing what they come back to may not come back"
     }
   }
 }

@@ -3,12 +3,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, JobRequisition, StaffingAlignment, StaffingAlignmentComputation } from "../../../../shared/owed.ts";
+import { Founder, StaffingAlignment, StaffingAlignmentComputation } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 // APQC PCF 8.0, element 21697, name: "Approve job requisition"
 // APQC PCF 8.0, element 21697, definition: "Reviewing and authorizing requests to fill positions to ensure alignment with workforce plans, budget constraints, and organizational approval requirements"
@@ -26,7 +27,7 @@ export const e7_2_1_3: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ record: JobRequisition }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: JobRequisition, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: JobRequisition, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: JobRequisition, place: "inside" },

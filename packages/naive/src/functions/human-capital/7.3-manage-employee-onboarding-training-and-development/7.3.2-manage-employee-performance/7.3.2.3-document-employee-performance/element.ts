@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, PerformanceReview, PromotionOrDemotionDecision } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent, PromotionOrDemotionDecision } from "../../../../shared/owed.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { TrainingPlan } from "../../../../../records/types/training-plan.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 21435, name: "Document employee performance"
 // APQC PCF 8.0, element 21435, definition: "Document the results of both formal reviews to include both positive and negative feedback and commentary. May include acknowledgement by involved parties."
@@ -24,7 +25,7 @@ export const e7_3_2_3: Element = {
     access: proposed({ record: Permission }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "no record says how long a review is kept" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PerformanceReview, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: PerformanceReview, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PerformanceReview, place: "inside" },

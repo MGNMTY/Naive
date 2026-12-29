@@ -88,6 +88,83 @@
       "type": "string",
       "description": "The obligation id that tracks the duty this registration creates"
     },
+    "deregistered_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the registration ended with the authority, when it has"
+    },
+    "nexus": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "detail"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "premises",
+              "staff",
+              "stock",
+              "sales",
+              "agent",
+              "incorporation",
+              "other"
+            ],
+            "description": "The kind of tie to the place"
+          },
+          "detail": {
+            "type": "string",
+            "description": "The tie in a sentence, such as the shop, the employee or the sales level passed"
+          },
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the tie began, which is when the duty may have started"
+          }
+        }
+      },
+      "description": "What makes the business taxable in this place, one entry per tie"
+    },
+    "registration_name": {
+      "type": "string",
+      "description": "The name the business is registered under with this authority, exactly as the authority holds it"
+    },
+    "wage_base": {
+      "type": "object",
+      "required": [
+        "amount",
+        "year"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "amount": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "description": "The ceiling"
+        },
+        "year": {
+          "type": "integer",
+          "description": "The calendar year it applies to"
+        }
+      },
+      "description": "The pay above which this tax stops for one person in a year"
+    },
     "updated": {
       "type": "string",
       "format": "date",
