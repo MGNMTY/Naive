@@ -6,9 +6,10 @@
   "five_step": "2026-12-25-what-a-run-lacks",
   "decisions": [
     "EE-544",
-    "EE-651"
+    "EE-651",
+    "EE-698"
   ],
-  "no_design": "It adds three rules to the agreed page on what a run lacks: a record that is there but lacks what the work needs is asked about too, found by trying the work's own entry guard. EE-651 settles it. It touches no other layer.",
+  "no_design": "It adds three rules to the agreed page on what a run lacks: a record that is there but lacks what the work needs is asked about too, found by trying the work's own entry guard. EE-651 settles it. It touches no other layer. The code was first written on another branch and cut out to stand here, so the order of the commits does not show that the failing tests came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
