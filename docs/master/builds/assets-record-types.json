@@ -29,7 +29,7 @@
     "corrections": [
       {
         "file": "packages/naive/src/functions/assets/needed-types-test.ts",
-        "at": "71cd62dd787103ef1ea00398ad2bdf3b7bebecc1",
+        "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
         "what": "The cases that ask who writes a type read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type. This is housekeeping, one of the kinds EE-689 names.",
         "agreed_by": "EE-689"
       },
