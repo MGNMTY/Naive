@@ -130,6 +130,11 @@ export const steps: Step[] = [
   ["program behind: a run is told which of its process's records rest on an older input, and nothing is written because of it (B15 8.2)", "node", ["packages/naive/src/engine/program/behind-test.ts"]],
   ["program behind, by whom: an older input names the activity that changed it, a person's answer rests on what they were shown, and a handoff on more than its page (B15 8.2)", "node", ["packages/naive/src/engine/program/behind-who-test.ts"]],
   ["a question about a missing record names what the waiting work checks in it, and an answer that would leave the work waiting is sent back once with the reason (RL-15)", "node", ["packages/naive/src/engine/program/looked-at-test.ts"]],
+  ["a record that is there but lacks what the waiting work checks is asked about for just that part, a second one is asked for where the work needs two, and nobody is asked for what another step or a waiting change brings (EE-651)", "node", ["packages/naive/src/engine/program/there-but-lacks-test.ts"]],
+  ["an answer about a record that changed while the question was open writes over nothing the person never saw (EE-651)", "node", ["packages/naive/src/engine/program/there-but-changed-test.ts"]],
+  ["nobody is asked to fill in what a record of the process's own lacks (EE-651)", "node", ["packages/naive/src/engine/program/own-not-asked-test.ts"]],
+  ["working out what a person is asked for asks the waiting work's own rule a bounded number of times (EE-651)", "node", ["packages/naive/src/engine/program/wants-test.ts"]],
+  ["a record that is there but lacks something, on a real Postgres: it is asked about for just that part, and the answer adds it to the record and sets the work going (EE-651)", "node", ["packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"]],
   ["two processes that lack one record and check different things in it get one question that asks for both, and a question each only where no one value suits both (EE-544, RL-15)", "node", ["packages/naive/src/engine/program/shared-checks-test.ts"]],
   ["program ask first, several at once: one answer speaks for the records it names, and what is worked out again is asked about anew (EE-582)", "node", ["packages/naive/src/engine/program/ask-first-several-test.ts"]],
   ["a program run out of tries goes on once a person writes the record by hand, tries once for each thing a person does, and is never woken by another run's write", "node", ["packages/naive/src/engine/program/out-of-tries-test.ts"]],
@@ -247,6 +252,7 @@ export const steps: Step[] = [
   ["before a push: a commit goes up to a ready pull request only with the gates and a reader passed on that commit and that text, and the gates are the ones GitHub runs (EE-763, BeforePush.tla)", "node", ["packages/daedalus/scripts/ship/before-push-test.ts"]],
   ["before a push: a pull request text that comes back with more blank lines in one place is the text that passed (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-text-test.ts"]],
   ["before a push: the closing lines that say Claude Code made a text make no other text (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-made-by-test.ts"]],
+  ["before a push: after one full pass a repeat runs only the quick checks and the reader, unless the repair is large, touches a check, or a join clashed (EE-779)", "node", ["packages/daedalus/scripts/ship/before-push-repeat-test.ts"]],
   ["before a push: a later reading is told that words which explain a fault are no repair of it (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-repairs-test.ts"]],
   ["before a push: the short steps that read what changed run here and the longer ones are counted, and lost sentences are asked for from a text GitHub does not hold yet (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-steps-test.ts"]],
   ["what is shown of a failed check: what it says is wrong, in its own words, and not what passed", "node", ["packages/daedalus/scripts/failed-lines-test.ts"]],
@@ -1094,6 +1100,8 @@ export const cheap: Step[] = [
   ["record placement: a type's first writer moves its entry from no writer known to some writers known, a second function's proves it, and no type is ever added to the lists", "node", ["packages/naive/src/checks/record-placement-moves-test.ts"]],
   ["the record placement check passes over a type only the projector writes, and the same type with any other writer still needs one", "node", ["packages/naive/src/checks/record-placement-projection-test.ts"]],
   ["packages/naive/lean/Naive/Generated/RecordPlacementCases.lean matches packages/naive/src/records/record-placement.ts and the declared writers (regenerate with node packages/naive/src/checks/record-placement-cases.ts; lake build checks the proof's definitions against it)", "node", ["packages/naive/src/checks/record-placement-cases.ts", "--check"]],
+  ["The records IT's documents are drawn from (EE-546): each field the register names on the eight types that gained fields is written through the door, read back from its own table, and refuses a wrong value", "node", ["packages/naive/src/functions/it/documents-on-tables-test.ts"]],
+  ["The record types IT asks for: every content that waits for a type is placed once, and each type's fields, pointers and writers hold together, and a type written unlike its specification in any one place is refused", "node", ["packages/naive/src/functions/it/record-types-asked-for-test.ts"]],
 ];
 
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.

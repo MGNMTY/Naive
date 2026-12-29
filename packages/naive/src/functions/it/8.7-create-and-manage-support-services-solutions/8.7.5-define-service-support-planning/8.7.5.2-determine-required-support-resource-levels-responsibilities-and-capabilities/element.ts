@@ -8,11 +8,14 @@ import { People } from "../../../../../records/types/people.record.ts";
 import { Skill } from "../../../../../records/types/skill.record.ts";
 import { SupportPolicy } from "../../../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Service } from "../../../../../records/types/service.record.ts";
+import { ServiceRequest } from "../../../../../records/types/service-request.record.ts";
 
 // APQC PCF 8.0, element 20897, name: "Determine required support resource levels, responsibilities, and capabilities"
 // APQC PCF 8.0, element 20897, definition: "Determining levels of required support resources along with their responsibilities, and capabilities to resolve IT issues. Evaluate and ensure that support resources are fulfilling their responsibilities n a timely manner."
 // Ours, printed from the slots below, name: "Determine each role in IT support"
-// Ours, printed from the slots below, definition: "Determine each role in IT support, so that every part of IT support has one holder who knows it is theirs. What its holder answers for is stated by the team plan record. What its holder may decide is stated by the team plan record. What its holder must be able to do is stated by the team plan record and the skill record. Who holds it is stated by the team plan record. Who oversees it is stated by the people record. Who stands in is stated by nothing, because no record names a stand-in for a support role. Its other object is the resources for staffing IT support, so that the work of staffing IT support is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by support demand, which activity 8.7.5.1 computes. What is there is stated by the team plan record. When it is needed is stated by the team plan record. Where it comes from is stated by the team plan record. What it costs is stated by hr cost, which activity 7.1.1.5 computes. What happens when there is not enough is stated by nothing, because no record says what happens when support has too few people. It starts when the support demand record is written. It reads the support demand, support policy and team plan records. The IT agent performs it."
+// Ours, printed from the slots below, definition: "Determine each role in IT support, so that every part of IT support has one holder who knows it is theirs. What its holder answers for is stated by the team plan record. What its holder may decide is stated by the team plan record. What its holder must be able to do is stated by the team plan record and the skill record. Who holds it is stated by the team plan record. Who oversees it is stated by the people record. Who stands in is stated by nothing, because no record names a stand-in for a support role. Its other object is the resources for staffing IT support, so that the work of staffing IT support is not stopped or slowed for want of something it needs. What is needed, and how much, is stated by support demand, which activity 8.7.5.1 computes. What is there is stated by the team plan record. When it is needed is stated by the team plan record. Where it comes from is stated by the team plan record. What it costs is stated by hr cost, which activity 7.1.1.5 computes. What happens when there is not enough is stated by nothing, because no record says what happens when support has too few people. It starts when the support demand record is written. It reads the support demand, support policy, team plan, service and service request records. The IT agent performs it. It writes the request record."
 export const e8_7_5_2: Element = {
   id: "8.7.5.2", level: 4, parent: E8_7_5,
   pcf_id: 20897,
@@ -35,12 +38,16 @@ export const e8_7_5_2: Element = {
       short: proposed({ none: "no record says what happens when support has too few people" }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: hole("the design says a request to Human capital for support people, and the process lists only the knowledge article request"),
+  outputs: proposed([
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], VERB_CLASS, null),
   inputs: proposed([
     { record: SupportDemand, place: "inside" },
     { record: SupportPolicy, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ServiceRequest, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

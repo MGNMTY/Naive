@@ -17,13 +17,15 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
 
 const ChangePlanned = owed("change-planned", "trigger", "an event with no module yet", "a change is planned");
 
 // APQC PCF 8.0, element 20840, name: "Manage change deployment control"
 // APQC PCF 8.0, element 20840, definition: "Creating and deploying an architecture for securing the changes deployed in the organization. Create and develop protocols that ensure proper and efficient use of deployed IT services and solutions. Test, evaluate, and implement the policies and protocols."
 // Ours, printed from the slots below, name: "Run the controls on releasing IT changes"
-// Ours, printed from the slots below, definition: "Run the controls on releasing IT changes, so that a mistake or a fraud in releasing IT changes is stopped, or seen soon after. The risk it holds down is stated by the change request record. What it checks or limits is stated by the change request record, the publication policy record and the obligation record. It is performed by the delegation record. When it runs is stated by the change request record. That it ran is shown by the change request record. What follows when it fails is stated by the change request record. It starts when a change is planned. It reads the product, bug, obligation, configuration item, service and connection records. It is held to the publication policy and delegation records. The IT agent performs it. It writes the change request record. It compiles deployment schedule."
+// Ours, printed from the slots below, definition: "Run the controls on releasing IT changes, so that a mistake or a fraud in releasing IT changes is stopped, or seen soon after. The risk it holds down is stated by the change request record. What it checks or limits is stated by the change request record, the publication policy record and the obligation record. It is performed by the delegation record. When it runs is stated by the change request record. That it ran is shown by the change request record. What follows when it fails is stated by the change request record. It starts when a change is planned. It reads the product, bug, obligation, configuration item, service and connection records. It is held to the publication policy and delegation records. The IT agent performs it. It writes the change request, system test and it calendar entry records. It compiles deployment schedule."
 export const e8_6_3: Element = {
   id: "8.6.3", level: 3, parent: E8_6,
   pcf_id: 20840,
@@ -39,6 +41,8 @@ export const e8_6_3: Element = {
   outputs: proposed([
     { record: ChangeRequest, type: "stored", place: "inside" },
     { record: DeploymentScheduleDocument, type: "compiled", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

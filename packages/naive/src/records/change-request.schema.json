@@ -115,6 +115,10 @@
           "hold_if": {
             "type": "string",
             "description": "What would stop the rollout here"
+          },
+          "result": {
+            "type": "string",
+            "description": "How it went for this group, and whether it moved on, paused or was backed out"
           }
         }
       }
@@ -135,6 +139,19 @@
         "rolled-back"
       ],
       "description": "How it went, reviewed after it was applied"
+    },
+    "carried_out_by": {
+      "type": "string",
+      "description": "The person or agent role that applies the change"
+    },
+    "downtime_minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How long the service is expected to be down or slow; zero when nobody will notice"
+    },
+    "verification": {
+      "type": "string",
+      "description": "What was checked after the change was applied, and what the check said"
     },
     "updated": {
       "type": "string",

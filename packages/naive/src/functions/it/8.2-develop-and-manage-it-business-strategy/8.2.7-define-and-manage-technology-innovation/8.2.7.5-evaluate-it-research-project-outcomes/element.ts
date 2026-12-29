@@ -7,11 +7,14 @@ import { ItAgent, PromoteConceptDecision } from "../../../../shared/owed.ts";
 import { Bet } from "../../../../../records/types/bet.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
+import { PreRegistration } from "../../../../../records/types/pre-registration.record.ts";
+import { ResearchSynthesis } from "../../../../../records/types/research-synthesis.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20939, name: "Evaluate IT research project outcomes"
 // APQC PCF 8.0, element 20939, definition: "Assessing IT research projects based on defined outcome expectations."
 // Ours, printed from the slots below, name: "Make the assessment of the result of trying out a new technology"
-// Ours, printed from the slots below, definition: "Make the assessment of the result of trying out a new technology, so that whether the result of trying out a new technology is good enough is known from evidence, and something is done about it. What is looked at is stated by the project record. It is held against the bet record and the project record. The evidence is stated by the bet record and the project record. What was found is stated by the bet record and the promote concept decision. Who judges is stated by the decision rights record. What is done about it is stated by the promote concept decision. It starts when the strategic intelligence on technology names a concept or a technology research review falls due. It reads the project and bet records. It is held to the decision rights record. The IT agent performs it. It records the promote concept decision."
+// Ours, printed from the slots below, definition: "Make the assessment of the result of trying out a new technology, so that whether the result of trying out a new technology is good enough is known from evidence, and something is done about it. What is looked at is stated by the project record. It is held against the bet record and the project record. The evidence is stated by the bet record and the project record. What was found is stated by the bet record and the promote concept decision. Who judges is stated by the decision rights record. What is done about it is stated by the promote concept decision. It starts when the strategic intelligence on technology names a concept or a technology research review falls due. It reads the project, bet and pre registration records. It is held to the decision rights record. The IT agent performs it. It writes the pre registration, research synthesis and request records. It records the promote concept decision."
 export const e8_2_7_5: Element = {
   id: "8.2.7.5", level: 4, parent: E8_2_7,
   pcf_id: 20939,
@@ -24,11 +27,17 @@ export const e8_2_7_5: Element = {
     by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     next: proposed({ decision: PromoteConceptDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PromoteConceptDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: PromoteConceptDecision, type: "stored", place: "inside" },
+    { record: PreRegistration, type: "stored", place: "inside" },
+    { record: ResearchSynthesis, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Project, place: "inside" },
     { record: Bet, place: "inside" },
+    { record: PreRegistration, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
