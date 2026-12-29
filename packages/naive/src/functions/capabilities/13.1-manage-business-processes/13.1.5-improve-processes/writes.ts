@@ -1,5 +1,5 @@
 // What the silent activities of 13.1.5 "Improve processes" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { BenchmarkComparison } from "../../../../records/types/benchmark-comparison.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";

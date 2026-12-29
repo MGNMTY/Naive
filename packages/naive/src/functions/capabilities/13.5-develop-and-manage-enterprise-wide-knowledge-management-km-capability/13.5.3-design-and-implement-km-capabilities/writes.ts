@@ -1,5 +1,5 @@
 // What the silent activities of 13.5.3 "Design and implement KM capabilities" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";

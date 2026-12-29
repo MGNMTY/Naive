@@ -1,5 +1,5 @@
 // What the silent activities of 13.8.8 "Review data models with stakeholders" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";

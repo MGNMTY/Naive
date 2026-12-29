@@ -1,5 +1,5 @@
 // What the silent activities of 13.5.4 "Evolve and sustain KM capabilities" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 // 13.5.4.1 was written with the activity, and nobody has agreed it yet.
 
 import { Budget } from "../../../../records/types/budget.record.ts";

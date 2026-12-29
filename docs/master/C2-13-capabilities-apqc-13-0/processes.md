@@ -145,7 +145,7 @@ APQC note (verbatim): "Planning, designing, and implementing the change. Ensure 
 
 ### 13.5 Develop and manage enterprise-wide knowledge management (KM) capability (APQC 11073)
 
-Definition: Decides how the business keeps and reuses what it knows, and checks how well that works. It owns no stored record, because the assessment it writes is owned at 13.0: its other results are decisions and requests to the owners of articles, funding, people and systems. (drafted, person confirms)
+Definition: Decides how the business keeps and reuses what it knows, and checks how well that works. It owns no stored record, because the assessment it writes is owned at 13.0: its other results are decisions, the articles, projects and changes it writes, and requests to the owners of funding, people and systems. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -218,7 +218,7 @@ APQC note (verbatim): "Determining the impacts of environmental health and safet
 
 ### 13.10 Manage sustainability (APQC 21588)
 
-Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the project steps it writes are owned at 13.0, and goals, obligations and projects are asked of their owners. (drafted, person confirms)
+Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the project steps it writes are owned at 13.0, projects are the venture's, a material topic is the business's, and goals and obligations are asked of their owners. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

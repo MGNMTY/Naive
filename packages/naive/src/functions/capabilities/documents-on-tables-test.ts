@@ -1,5 +1,5 @@
-// Every document of this function reads its records from the business's own tables, on a real Postgres, and every
-// field a section names reaches the page.
+// Every document of this function whose sections all come from its register reads its records from the business's own
+// tables, on a real Postgres, and every field a section names reaches the page.
 //   node packages/naive/src/functions/capabilities/documents-on-tables-test.ts
 //
 // One record of each type is filled from its own schema, each text value naming the field it stands in, so a column

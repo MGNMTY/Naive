@@ -1,6 +1,6 @@
 // A program made from a specification alone, for the tests of the tests (./writes-test.ts). No business ever runs it: it
-// looks up what to write instead of working it out. It shows that a right build passes every run of ./writes-run-for-tests.ts, and
-// with one fault put in, that a wrong build does not.
+// looks up what to write instead of working it out. It shows that a right build passes the runs of ./writes-run-for-tests.ts, but
+// for two things ./writes-stand-in-test.ts names, and with one fault put in, that a wrong build does not.
 
 import { Request } from "../../records/types/request.record.ts";
 import { create, modify, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
@@ -22,7 +22,7 @@ const by = (w: Write, how: "written" | "asked") => Object.entries(w.fields).filt
 const pick = (v: Values, fields: readonly string[]): Values => Object.fromEntries(Object.entries(v).filter(([k]) => fields.includes(k)));
 const required = (w: Write): readonly string[] => (readSchema(`${schemaOf(w.record.id)}.schema.json`) as { readonly required?: readonly string[] }).required ?? [];
 
-/** The fields only a person can say that a new record cannot be without. The runner has no way to ask for them first. */
+/** The fields only a person can say that a new record cannot be without. The stand-in does not ask for them first. */
 export const askedFirst = (w: Write): readonly string[] => (w.act === "create" ? by(w, "asked").filter((f) => required(w).includes(f)) : []);
 
 /** A value like the one given that says something else, so that a record can be there before a person has said it. */

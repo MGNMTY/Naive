@@ -2,7 +2,7 @@
 
 Up: [strategy](./README.md)
 
-Torian agreed this page on 2026-12-26 (`cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA`), and the three types it specifies are built: `prioritization-model`, `material-topic` and `initiative-performance`, defined in [`record-types.json`](./record-types.json).
+Torian agreed this page on 2026-12-26 (`cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA`), and the three types it specifies are built: `prioritization-model`, `material-topic` and `initiative-performance`. [`record-types.json`](./record-types.json) defines the first and the last.
 `material-topic` stands in the [shared list](../shared/record-types.json), because activities of Capabilities write it too (EE-710).
 The page keeps what was measured before them, how the drafts were vetted and why each shape is as it is.
 The specification they were built from is the build record [`strategy-record-types`](../../../../../docs/master/builds/strategy-record-types.json), the frozen specification [`needed-record-types-strategy.ts`](../../checks/needed-record-types-strategy.ts) and its acceptance test [`needed-record-types-strategy-test.ts`](../../checks/needed-record-types-strategy-test.ts).

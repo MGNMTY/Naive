@@ -1,5 +1,5 @@
 // What the silent activities of 13.9.2 "Develop EHS program" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { Control } from "../../../../records/types/control.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";

@@ -1,5 +1,5 @@
 // What the silent activities of 13.5.2 "Assess KM capabilities" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { BenchmarkComparison } from "../../../../records/types/benchmark-comparison.record.ts";

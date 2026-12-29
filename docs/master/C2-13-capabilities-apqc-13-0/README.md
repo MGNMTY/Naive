@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on three pages:
 - [The moves and scenarios of a business process and a postmortem](scenarios.md): the moves each may make and who makes them, and two people acting on one at once.
 - [The kinds](kinds.md): the 15 kinds, the lifecycle each follows, and what each of the nine new ones holds.
 
-No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, three process groups (13.2, 13.5 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
+No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, three process groups (13.2, 13.5 and 13.10) own no stored record: the records they write are owned at 13.0, by the venture or by the business.
 
 The code holds the 15 kinds on [the kinds page](kinds.md).
 

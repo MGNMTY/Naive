@@ -1,5 +1,5 @@
 // What the silent activities of 13.1.4 "Manage process performance" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";

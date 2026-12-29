@@ -1,5 +1,5 @@
 // What the silent activities of 13.8.9 "Refine data models" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { Artifact } from "../../../../records/types/artifact.record.ts";
 import { ChangeRequest } from "../../../../records/types/change-request.record.ts";

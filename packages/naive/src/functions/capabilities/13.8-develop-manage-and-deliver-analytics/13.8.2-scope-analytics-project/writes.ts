@@ -1,5 +1,5 @@
 // What the silent activities of 13.8.2 "Scope analytics project" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";

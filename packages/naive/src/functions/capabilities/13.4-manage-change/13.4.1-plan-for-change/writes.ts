@@ -1,5 +1,5 @@
 // What the silent activities of 13.4.1 "Plan for change" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 //
 // The change itself is a project of kind process. Each activity here fills its own part of that one project: 13.4.1.5 what
 // it is for and what it produces, 13.4.1.6 what is wrong today, 13.4.1.4 its team, 13.4.1.12 its sponsor and 13.4.1.14

@@ -1,5 +1,5 @@
 // What the silent activities of 13.6.1 "Define content management strategy" are to write.
-// A specification a person agreed (../../specified.ts). ./program.ts does what it says.
+// What each activity of this process writes, as a specification (../../specified.ts). ./program.ts does what it says.
 
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
