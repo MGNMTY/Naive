@@ -225,7 +225,7 @@
   ],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/payment-test.ts",
+      "path": "packages/naive/src/engine/kinds/payment-moves-test.ts",
       "scenario": "record-types/Request-anyone.cfg: an agent fires fulfil on a payment itself",
       "end_state": "the event is held for a person and the status does not move"
     },

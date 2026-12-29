@@ -93,10 +93,10 @@ const liveVersion = Effect.fnUntraced(function* (dir: string, type: string, id: 
 });
 
 /** One write through the door, under the task's session, and whether it is live or held. */
-const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
+const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base, corrects }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
   const door = theRouter();
   if (!door) return { ok: false, error: NO_ROUTER } satisfies Wrote;
-  const by = { run, task };
+  const by = { run, task, ...(corrects ? { corrects } : {}) };
   const said = {
     venture: `./${basename(dir)}`, workspace: dirname(dir), route: routeOf(type, rec.id), action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
     provenance: { agent: { id: person ?? actor, session: runSession(by) }, ...(answers.length ? { activity: "accept" } : {}), derived_from: [...answers, ...from] },

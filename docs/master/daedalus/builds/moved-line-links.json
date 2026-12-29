@@ -1,0 +1,43 @@
+{
+  "id": "moved-line-links",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-moved-line-links",
+  "decisions": [
+    "EE-699"
+  ],
+  "no_design": "It corrects one comparison in the only-shrinks check and touches no layer of a business. It has no state and no lifecycle: it compares two commits.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/effect-base/src/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-699",
+        "case": "a line that says a thing is not built is not new when only the line numbers in its links follow the code",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "such a line is new when its other words change, or when it points into another file",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
+      },
+      {
+        "source": "EE-699",
+        "case": "one line excuses one, on the page it stands on",
+        "test": "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
+    ],
+    "skeleton": "b8d3f18c1dba1d96329a50297b1dc032cb591a55",
+    "frozen": [
+      "packages/daedalus/src/checks/check-only-shrinks-links-test.ts"
+    ],
+    "agreed_by": "EE-699"
+  }
+}
