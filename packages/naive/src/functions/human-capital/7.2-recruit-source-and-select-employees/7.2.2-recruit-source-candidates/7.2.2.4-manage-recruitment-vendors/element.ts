@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { SupplierTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, JobRequisition, RecruitmentVendorRequest, SupplierContract, SupplierPerformanceComputation } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent, RecruitmentVendorRequest, SupplierContract, SupplierPerformanceComputation } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 // APQC PCF 8.0, element 10455, name: "Manage recruitment vendors"
 // APQC PCF 8.0, element 10455, definition: "Establishing and maintaining relationships with recruitment vendors (suppliers). Create and maintain relationships with third-party agencies such as staffing and firms to expand. Use these relationships to implement the sourcing process effectively."

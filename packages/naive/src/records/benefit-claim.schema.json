@@ -1,0 +1,369 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "benefit-claim.schema.json",
+  "title": "Benefit claim",
+  "description": "One claim a person made on a benefit, as the benefits provider holds it: which benefit, who decides, the day an answer is due, the answer with the plan's rule behind a no, and how and by when it can be appealed. The provider is the system of record, so only its connection's report changes this record. Help the business gives with a claim, or raising it to management, is a request of its own. This record never says what the claim was for: every health fact and paper stays outside the box. At <business>/people/benefit-claims/<id>.json (APQC PCF, 10495 Manage and administer benefits; 29 CFR 2560.503-1 (the days to answer a claim, a no in writing with its reason, and the appeal)).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "claimed_on",
+    "decided_by",
+    "source",
+    "fetched_at",
+    "origin_grade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "accepted",
+        "refused",
+        "ended"
+      ],
+      "description": "Where it stands in the mirror lifecycle; it starts pending and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person of the business who claims"
+    },
+    "for_whom": {
+      "enum": [
+        "self",
+        "partner",
+        "child",
+        "other-dependent"
+      ],
+      "description": "Whom the claim is for, by kind and never by name"
+    },
+    "enrollment": {
+      "type": "string",
+      "description": "The enrollment that covers it, which says which benefit it is"
+    },
+    "uncovered": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "plan",
+        "benefit"
+      ],
+      "description": "Which benefit is claimed, only when no enrollment covers it",
+      "properties": {
+        "plan": {
+          "type": "string",
+          "description": "The compensation plan that offers it"
+        },
+        "benefit": {
+          "type": "string",
+          "description": "The id of the benefit in that plan",
+          "pattern": "^[a-z0-9-]+$"
+        }
+      }
+    },
+    "claimed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the claim was made, from which the days to answer are counted"
+    },
+    "claimed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "currency"
+      ],
+      "description": "The amount claimed, when it is one",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "decided_by": {
+      "enum": [
+        "provider",
+        "business"
+      ],
+      "description": "Who decides it, as the provider lists it; when the business does, its own decision record holds the answer until the provider shows it"
+    },
+    "answer_due": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "description": "The day an answer is due",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        },
+        "rule": {
+          "type": "string",
+          "description": "The obligation that sets the number of days"
+        },
+        "was": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was due before it was put off"
+        },
+        "told_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person was told it was put off"
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "description": "The latest answer; the status says yes or no, and an earlier answer stays in the record's history",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was given"
+        },
+        "written_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it went to the person in writing"
+        },
+        "no_because": {
+          "enum": [
+            "not-covered",
+            "benefit-does-not-include-it",
+            "limit-reached",
+            "too-late",
+            "facts-missing",
+            "reason-is-in-the-letter"
+          ],
+          "description": "The reason for a no, or for paying less than was claimed; a health reason is never written here, only that the letter holds it"
+        },
+        "plan_rule": {
+          "type": "string",
+          "description": "The number of the section in the benefit's text that the no rests on"
+        },
+        "paid": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "currency"
+          ],
+          "description": "The amount paid",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "paid_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was paid"
+        }
+      }
+    },
+    "appeal": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How a no can be appealed, and the appeal once it is made",
+      "properties": {
+        "how": {
+          "enum": [
+            "letter",
+            "form",
+            "online",
+            "phone"
+          ],
+          "description": "How the person appeals"
+        },
+        "to": {
+          "enum": [
+            "provider",
+            "business",
+            "outside-reviewer"
+          ],
+          "description": "Who hears the appeal"
+        },
+        "by": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day to appeal"
+        },
+        "rule": {
+          "type": "string",
+          "description": "The obligation that sets the number of days"
+        },
+        "made_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person appealed"
+        },
+        "answer_due": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the appeal must be answered"
+        }
+      }
+    },
+    "source": {
+      "type": "string",
+      "description": "The connection to the outside system that is authoritative for it",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "The outside system's own number for this claim; never a member number or a tax number of the person",
+      "minLength": 1
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this version was read from the outside system"
+    },
+    "origin_grade": {
+      "enum": [
+        "original",
+        "stated",
+        "relayed"
+      ],
+      "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Benefit claim follows the mirror lifecycle",
+      "default": "pending",
+      "states": {
+        "pending": {
+          "stage": "open"
+        },
+        "accepted": {
+          "stage": "done"
+        },
+        "refused": {
+          "stage": "gone"
+        },
+        "ended": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request."
+        },
+        "accept": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record accepted {id}."
+        },
+        "refuse": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record refused {id}."
+        },
+        "appeal": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that a refused {id} is being looked at again."
+        },
+        "end": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that {id} is over in the outside system of record."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "pending"
+        },
+        {
+          "from": "pending",
+          "on": "accept",
+          "to": "accepted"
+        },
+        {
+          "from": "pending",
+          "on": "refuse",
+          "to": "refused"
+        },
+        {
+          "from": "refused",
+          "on": "appeal",
+          "to": "pending"
+        },
+        {
+          "from": "accepted",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "refused",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "pending",
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
+}

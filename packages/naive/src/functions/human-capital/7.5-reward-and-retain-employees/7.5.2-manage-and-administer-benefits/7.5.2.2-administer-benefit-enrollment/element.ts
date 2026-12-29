@@ -3,9 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BenefitEnrollment, CompensationPlan, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { BenefitEnrollment } from "../../../../../records/types/benefit-enrollment.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10505, name: "Administer benefit enrollment"
 // APQC PCF 8.0, element 10505, definition: "Handling the employee enrollment for obtaining benefits. Manage employee enrollment and eligibility, including work and life status/event changes. Encourage employees to enroll for benefits."
@@ -23,7 +25,7 @@ export const e7_5_2_2: Element = {
     due: proposed({ none: "no record says by when an employee is enrolled" }, TEMPLATE_DRAFT),
     answer: proposed({ record: BenefitEnrollment }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BenefitEnrollment, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: BenefitEnrollment, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CompensationPlan, place: "inside" },
