@@ -1,0 +1,24 @@
+{
+  "id": "EE-780",
+  "date": "2026-12-29",
+  "decision": "Pull request 1845 may land its two builds, `strategy-record-types` and `products-record-types`, together, although some of its commits belong to both.\n\nThis is an exception to one condition of EE-760, that builds which go up together each have their own commits. It holds for pull request 1845 and for no other. EE-760 stays as it is for every other pull request, and its other conditions hold for 1845 too: one owner, one subject and a build record for each build.\n\nTorian has not answered this. The project's coordinator, an agent, chose it on 2026-12-29, and Torian can change it.",
+  "why": "The pull request was opened on 2026-12-26 with commits that already belonged to both builds. EE-760 set its condition two days later. To give each build its own commits now, history that is already pushed would have to be written again, and AGENTS.md allows no force-push to a shared branch.\n\nThe cost: one of the two builds can't be undone by taking back its commits alone.\n\nThe coordinator rests the choice on a message by Torian that does not name this pull request. On 2026-12-29 at 05:09Z: \"Keep going with your recommendations as you have been.\" (cmsg_01TRojivaFzywKqAKrsycdv8LGHWXvB4M9msQjPu7dLqXN).",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-760"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/five-step/2026-12-26-record-types-strategy-and-products.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Another pull request joins builds that share commits and cites this decision, or this decision is cited as Torian's own answer.",
+    "owner": "F-master"
+  }
+}
