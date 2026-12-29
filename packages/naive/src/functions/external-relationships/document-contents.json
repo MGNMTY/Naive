@@ -2071,7 +2071,7 @@
    "document": "Outside counsel status report",
    "alternative": "Matter review note",
    "basis": "sourced",
-   "source": "https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
+   "source": "https://www.njsba.org/wp-content/uploads/2024/10/4124E.pdf",
    "writes": [
     "counsel-work"
    ],
@@ -2104,7 +2104,7 @@
      "item": "Work done but not yet billed",
      "state": "held",
      "fix": null,
-     "note": "",
+     "note": "Not in the source of this row: see https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
      "fields": [
       "counsel-work.unbilled.value",
       "counsel-work.unbilled.currency"
@@ -2115,7 +2115,7 @@
      "item": "What the next period is expected to cost",
      "state": "held",
      "fix": null,
-     "note": "",
+     "note": "Part of this is not in the source of this row (the cost of one period; the form asks for the cost still to come of preparation and of trial): see https://ohioattorneygeneral.gov/Files/Legal/Outside-Counsel/General-Appointments/Special-Counsel-Quarterly-Status-Report-Template.aspx",
      "fields": [
       "counsel-work.next_cost.value",
       "counsel-work.next_cost.currency"

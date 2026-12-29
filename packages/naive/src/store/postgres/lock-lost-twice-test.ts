@@ -16,13 +16,16 @@ after(() => pg.stop());
 const wait = (ms: number): Promise<void> => new Promise((done) => { setTimeout(done, ms); });
 const ask = <A extends object>(db: string, text: string) => pg.sql(db, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A>(text)));
 
+/** The run the engine works on. It holds two locks, one for its place in the run and one for its number as a copy, and counts as holding its places only with both. */
+const RUN = "test-run", PLACES = 2;
+
 /** An engine at work on a database of its own, that holds its places. */
 const working = async () => {
   const db = await pg.database();
   await Effect.runPromise(makeJobTables(Redacted.make(pg.url("owner", db))));
-  const held = async (): Promise<boolean> => (await ask<{ n: number }>("postgres", `select count(*)::int as n from pg_locks l join pg_database d on d.oid = l.database where d.datname = '${db}' and l.locktype = 'advisory'`))[0]!.n > 0;
+  const held = async (): Promise<boolean> => (await ask<{ n: number }>("postgres", `select count(*)::int as n from pg_locks l join pg_database d on d.oid = l.database where d.datname = '${db}' and l.locktype = 'advisory'`))[0]!.n >= PLACES;
   const until = async (): Promise<void> => { while (!(await held())) await wait(50); };
-  const copy = ManagedRuntime.make(engine().pipe(Layer.provide(JobsDatabase), Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ NAIVE_JOBS_URL: pg.url("naive_jobs", db) })))));
+  const copy = ManagedRuntime.make(engine(RUN).pipe(Layer.provide(JobsDatabase), Layer.provide(ConfigProvider.layer(ConfigProvider.fromUnknown({ NAIVE_JOBS_URL: pg.url("naive_jobs", db) })))));
   await copy.context();
   await until();
   return {
