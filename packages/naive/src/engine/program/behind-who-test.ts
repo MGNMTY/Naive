@@ -98,6 +98,15 @@ test("an answer rests on what stood when the person was asked, not on what chang
   assert.deepEqual(told, [{ ...entry, read, now }]);
 });
 
+test("a neighbour of the record they answer for counts as it stood when the person was asked", async () => {
+  const b = business(), p = process(sponsor); b.supplier("Boxes Ltd"); b.project();
+  const neighbour = (purpose: string): string => { const v = { id: "crates", name: "TEST crates", purpose, sponsor: "ben" }; b.put(`${PROJECTS}/crates.json`, v); return versionOf(v); };
+  const read = neighbour("TEST ONLY"), asked = await b.run(p), now = neighbour("TEST ONLY: changed");
+  await b.done(p, asked, { sponsor: "ana" });
+  await b.done(p);
+  assert.deepEqual(told, [{ ...entry, record: PROJECTS, input: "crates", read, now }]);
+});
+
 test("a person's answer does not hide that a step worked from an older input", async () => {
   const b = business(), read = b.supplier("Boxes Ltd");
   await b.done(process(setUp));

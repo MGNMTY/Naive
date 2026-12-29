@@ -1029,7 +1029,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const question: Question = { kind: "confirm", text: t.asks.text, type: typeAt(t.writes), schema: t.act?.record.schema ?? null, fill: [...(t.fill ?? []), ...(t.mayFill ?? [])], ...(t.mayFill?.length ? { mayFill: t.mayFill } : {}), why: !changing && (t.reject?.length ?? 0) > 0, ...(t.whyNo && !changing ? { whyNeeded: t.whyNo } : {}), ...(t.partsStay ? { partsStay: t.partsStay } : {}), ...(along.length ? { along } : {}), records: askedOf };
       c.lines.push({ ...lineOf(aid, tid, stepAt(t, "ask"), `${t.asks.text}${about}${goes}${about || goes ? "\n" : " "}Waiting on a person to confirm or reject ${ids}${lacking === undefined ? "" : `. Until then: ${lacking}`}`), wait, question });
       // What the person is shown beside the record they answer for, as it stands while they are asked.
-      const shown = basedOnOf(at.now, t.reads.filter((x) => x !== t.writes)), besides = (from: readonly string[]) => { const nameOf = (f: string) => f.slice(0, f.lastIndexOf("@")), named = new Set(from.map(nameOf)); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
+      const shown = basedOnOf(at.now, t.reads), nameOf = (f: string) => f.slice(0, f.lastIndexOf("@"));
+      // The record they answer for counts as it stands when it is written, and everything else as they were shown it.
+      const besides = (r: Rec, from: readonly string[] = basedOnOf(at.now, [t.writes]).filter((f) => nameOf(f) === routeOf(t.writes, r.id))) => { const named = new Set([routeOf(t.writes, r.id), ...from.map(nameOf)]); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
       const said = yield* DurableDeferred.await(confirmPoint(wait));
       // The answer is judged and dated on the day it is given, by the records as they are then, not as they were when it was asked.
       yield* readDay();
@@ -1146,12 +1148,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         let unput: string | null = null;
         for (const { act, rec } of one.answer === "confirm" ? (t.puts ?? []).flatMap((x) => x.records({ id: r.id, value }, at.facts, said.by).map((rec) => ({ act: x.act, rec }))) : []) {
-          const p = yield* write(aid, tid, act.place, rec, besides(basedOnOf(at.now, [t.writes])), act, at.now.get(act.place) ?? [], said.by);
+          const p = yield* write(aid, tid, act.place, rec, besides(r), act, at.now.get(act.place) ?? [], said.by);
           c.lines.push(writeLine(aid, tid, t, at.now.get(act.place) ?? [], rec.id, p, act.place));
           if (!p.ok) { unput = p.error ?? "the door refused it"; break; }
         }
         if (unput !== null) { again(unput); continue; }
-        const w = yield* write(aid, tid, t.writes, { id: r.id, value }, besides(kept?.basedOn ?? basedOnOf(at.now, [t.writes])), t.act, at.open, said.by);
+        const w = yield* write(aid, tid, t.writes, { id: r.id, value }, besides(r, kept?.basedOn), t.act, at.open, said.by);
         if (kept && w.there) { drop(`${was.id} is there already, because somebody made it while this was asked. Nothing is written over it, and what ${said.by} said is not used`); continue; }
         if (kept && w.ok) {
           c.proposed.delete(`${t.writes}/${r.id}`);
