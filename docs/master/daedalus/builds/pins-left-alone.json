@@ -47,7 +47,7 @@
     "acceptance": [
       "packages/daedalus/src/checks/doc-pins-cli-test.ts"
     ],
-    "skeleton": "4926569d931b5e75b60a24041cf0c865f840cc21",
+    "skeleton": "7ccfa66e66e126c98991fc3e148c83e702096274",
     "frozen": [
       "packages/daedalus/src/checks/doc-pins-cli-test.ts"
     ],
