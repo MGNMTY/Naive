@@ -36,6 +36,8 @@ export type StateAsk = {
   readonly names: boolean;
   /** The fields the waiting work checks besides those, and what it waits for in its own words (./looked-at.ts). */
   readonly checks?: readonly Checked[]; readonly until?: readonly string[];
+  /** The record that is there and lacks something, or null for one more beside those that are there. Left out for the first record of a type. */
+  readonly there?: string | null;
   /** The day the person said they do not have it yet. */
   readonly later?: string;
   /** Why their last answer was not taken. */
