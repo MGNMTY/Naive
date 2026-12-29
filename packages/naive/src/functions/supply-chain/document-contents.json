@@ -946,7 +946,7 @@
      "item": "What will be finished in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "production-order.quantity and scheduled_start exist, but nothing says when the units will be ready; production-order.scheduled_finish now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: production-order.quantity and scheduled_start exist, but nothing says when the units will be ready; production-order.scheduled_finish now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "production-order"
     },
@@ -1333,7 +1333,7 @@
      "item": "Which materials stop the work when they run out",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point and kind say nothing about what happens without the item; inventory-item.criticality now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "Before these fields were added: inventory-item.reorder_point and kind say nothing about what happens without the item; inventory-item.criticality now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -1452,7 +1452,7 @@
      "item": "What was measured at the last check, and on what date",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.inspected_at and verdict hold the date and the result, but inspection.defects is a count and no field holds a measured value; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the date of the last check, and measured results for anything but packaging): our own addition.",
+     "note": "Before these fields were added: inspection.inspected_at and verdict hold the date and the result, but inspection.defects is a count and no field holds a measured value; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the date of the last check, and measured results for anything but packaging): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -1988,7 +1988,7 @@
      "item": "The highest stock the destination should be filled up to, item by item",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point is one figure for the whole business and is a low mark, not a ceiling; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item.reorder_point is one figure for the whole business and is a low mark, not a ceiling; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2036,7 +2036,7 @@
      "item": "Each item to be stored and the stock level it is planned to be held at",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.on_hand is today's stock, not the planned level; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item.on_hand is today's stock, not the planned level; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2130,7 +2130,7 @@
      "item": "The stock level wanted there, lowest and highest",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point is one low mark for the whole business; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item.reorder_point is one low mark for the whole business; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2189,7 +2189,7 @@
      "item": "The date each batch still being made will be ready",
      "state": "absent",
      "fix": "other-record",
-     "note": "production-order has scheduled_start and finished_at and no planned finish, so goods not yet made have no ready date; production-order.scheduled_finish now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: production-order has scheduled_start and finished_at and no planned finish, so goods not yet made have no ready date; production-order.scheduled_finish now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -2268,7 +2268,7 @@
      "item": "For each item and place, the minimum and target stock, the order multiple and the days between orders",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier.moq and supplier.lead_time_days are one figure per supplier and reorder_point one per item; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: supplier.moq and supplier.lead_time_days are one figure per supplier and reorder_point one per item; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2408,7 +2408,7 @@
      "item": "Every planned dispatch beside the shipment that carried it out",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment has no field naming the plan or the dispatch it fulfils, so a match has to be guessed from item, place and date; shipment.planned_in now holds it, on a record this activity does not write. Part of this is not in the source of this row (the list of every planned dispatch, each set beside its shipment): our own addition.",
+     "note": "Before these fields were added: shipment has no field naming the plan or the dispatch it fulfils, so a match has to be guessed from item, place and date; shipment.planned_in now holds it, on a record this activity does not write. Part of this is not in the source of this row (the list of every planned dispatch, each set beside its shipment): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -2440,7 +2440,7 @@
      "item": "Why each late or short shipment missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.outcome says delivered-late, short or refused and not why; shipment.outcome_reason now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment.outcome says delivered-late, short or refused and not why; shipment.outcome_reason now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -2576,7 +2576,7 @@
      "item": "The seal numbers fixed to the doors, and again after each drop",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.tracking is the carrier's reference and nothing holds a seal; shipment.seals now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment.tracking is the carrier's reference and nothing holds a seal; shipment.seals now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -2786,7 +2786,7 @@
      "item": "The size and weight of each packed item, and how high it can be stacked",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item has unit and quantities and no size, weight or stacking field; inventory-item.packaging now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item has unit and quantities and no size, weight or stacking field; inventory-item.packaging now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2884,7 +2884,7 @@
      "item": "Which items must never run out and which can wait",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item has no field that ranks items; inventory-item.criticality now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item has no field that ranks items; inventory-item.criticality now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2964,7 +2964,7 @@
      "item": "What each carrier can move: kinds of transport, heaviest load and goods it refuses",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier.supplies[] can only say freight; supplier has no field for a load or a refused class; supplier.carriage now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: supplier.supplies[] can only say freight; supplier has no field for a load or a refused class; supplier.carriage now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -2972,7 +2972,7 @@
      "item": "The packed size and weight of what is sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item has no size or weight field, so a load cannot be matched to a vehicle; inventory-item.packaging now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: inventory-item has no size or weight field, so a load cannot be matched to a vehicle; inventory-item.packaging now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3160,7 +3160,7 @@
      "item": "What each candidate is judged on, and how much each point counts",
      "state": "absent",
      "fix": "other-record",
-     "note": "procurement-plan.approach is one sentence and no field lists criteria or weights; procurement-plan.selection now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: procurement-plan.approach is one sentence and no field lists criteria or weights; procurement-plan.selection now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -3184,7 +3184,7 @@
      "item": "The score each one got on each point, and why any was turned down",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier.risk_class says how critical it is and not how well it scored; the new evaluations list holds results and a reason; supplier.evaluations now holds it, on a record this activity does not write. Part of this is not in the source of this row (the score on each point; it sits in a separate attached table): our own addition.",
+     "note": "Before these fields were added: supplier.risk_class says how critical it is and not how well it scored; the new evaluations list holds results and a reason; supplier.evaluations now holds it, on a record this activity does not write. Part of this is not in the source of this row (the score on each point; it sits in a separate attached table): our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -3192,7 +3192,7 @@
      "item": "What each one can carry or refuses to carry",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier.supplies[] can only say freight or warehousing; supplier.carriage now holds it, on a record this activity does not write. Not in the source of this row: for what each can carry see https://log.logcluster.org/en/managing-transport-service-providers, and what it refuses is our own addition.",
+     "note": "Before these fields were added: supplier.supplies[] can only say freight or warehousing; supplier.carriage now holds it, on a record this activity does not write. Not in the source of this row: for what each can carry see https://log.logcluster.org/en/managing-transport-service-providers, and what it refuses is our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -3267,7 +3267,7 @@
      "item": "The stock level at each center below which more is sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point is one figure for all places; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the stock level, as a figure, that counts as a deficit): our own addition.",
+     "note": "Before these fields were added: inventory-item.reorder_point is one figure for all places; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the stock level, as a figure, that counts as a deficit): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3291,7 +3291,7 @@
      "item": "A record of each move, marked as a move between our own centers",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.from_place and to_place hold the two ends, but shipment.direction has only inbound and outbound; shipment.direction now holds it, on a record this activity does not write. Part of this is not in the source of this row (the mark that it is a move between own centers): our own addition.",
+     "note": "Before these fields were added: shipment.from_place and to_place hold the two ends, but shipment.direction has only inbound and outbound; shipment.direction now holds it, on a record this activity does not write. Part of this is not in the source of this row (the mark that it is a move between own centers): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -3726,7 +3726,7 @@
      "item": "The other suppliers who can take over each critical item",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.supplier names one approved supplier and supplier.single_source only says whether anyone else exists; no field names who the others are; inventory-item.alternate_suppliers now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item.supplier names one approved supplier and supplier.single_source only says whether anyone else exists; no field names who the others are; inventory-item.alternate_suppliers now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3854,7 +3854,7 @@
      "item": "What was spent in each category, and the share of each",
      "state": "absent",
      "fix": "other-record",
-     "note": "purchase-order.lines[].item is a part number or words and spend-register.purpose is a sentence; no field classifies a purchase, so spend cannot be added up by category; purchase-order.lines[].category now holds it, on a record this activity does not write. Part of this is not in the source of this row (the share of each category): our own addition.",
+     "note": "Before these fields were added: purchase-order.lines[].item is a part number or words and spend-register.purpose is a sentence; no field classifies a purchase, so spend cannot be added up by category; purchase-order.lines[].category now holds it, on a record this activity does not write. Part of this is not in the source of this row (the share of each category): our own addition.",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -3862,7 +3862,7 @@
      "item": "How much was bought under a contract and how much outside one",
      "state": "absent",
      "fix": "other-record",
-     "note": "purchase-order names a supplier but not the agreement it was placed under, so an order outside a contract cannot be told from one inside it; purchase-order.contract now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: purchase-order names a supplier but not the agreement it was placed under, so an order outside a contract cannot be told from one inside it; purchase-order.contract now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -4288,7 +4288,7 @@
      "item": "The criteria, their weights and what a supplier must meet before it is scored",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier holds facts about one supplier, not the rules of one choice; the plan this activity reads has only approach, one sentence; procurement-plan.selection now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: supplier holds facts about one supplier, not the rules of one choice; the plan this activity reads has only approach, one sentence; procurement-plan.selection now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -4998,7 +4998,7 @@
      "item": "The question each waiting person asked, and the answer given",
      "state": "absent",
      "fix": "other-record",
-     "note": "requisition has a free note only; support-case is for a customer, so no field holds a question from inside the business; requisition.inquiries now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "Before these fields were added: requisition has a free note only; support-case is for a customer, so no field holds a question from inside the business; requisition.inquiries now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "requisition"
     }
@@ -5031,7 +5031,7 @@
      "item": "What arrived in good condition on each line, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.arrived_on holds the date, but shipment.lines[] has one quantity and does not separate received or rejected units from those sent; shipment.lines[].received and shipment.lines[].rejected now hold it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment.arrived_on holds the date, but shipment.lines[] has one quantity and does not separate received or rejected units from those sent; shipment.lines[].received and shipment.lines[].rejected now hold it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -5206,7 +5206,7 @@
      "item": "The quality of what each delivery brought",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.verdict and inspection.defects hold the result, but inspection names only an item and a lot, so it cannot be tied to a delivery or a supplier; inspection.shipment now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "Before these fields were added: inspection.verdict and inspection.defects hold the result, but inspection names only an item and a lot, so it cannot be tied to a delivery or a supplier; inspection.shipment now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5214,7 +5214,7 @@
      "item": "What went wrong on an order, and whether it was put right",
      "state": "absent",
      "fix": "other-record",
-     "note": "supplier.note is free text and purchase-order has no field for a problem or how it was settled; purchase-order.exceptions now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: supplier.note is free text and purchase-order has no field for a problem or how it was settled; purchase-order.exceptions now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5277,7 +5277,7 @@
      "item": "The share of deliveries that came on time",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from the promise and shipment.arrived_on, never stored; purchase-order.delivery_date is overwritten when a supplier moves it, so the first promise is missing; purchase-order.first_promised_on now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: Computed from the promise and shipment.arrived_on, never stored; purchase-order.delivery_date is overwritten when a supplier moves it, so the first promise is missing; purchase-order.first_promised_on now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5285,7 +5285,7 @@
      "item": "The share of material accepted out of all received",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from received and rejected units, never stored; shipment.lines[].quantity is one figure that separates neither; shipment.lines[].received and shipment.lines[].rejected now hold it, on a record this activity does not write",
+     "note": "Before these fields were added: Computed from received and rejected units, never stored; shipment.lines[].quantity is one figure that separates neither; shipment.lines[].received and shipment.lines[].rejected now hold it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -5383,7 +5383,7 @@
      "item": "The change in terms to ask the supplier for, and what was agreed",
      "state": "absent",
      "fix": "other-record",
-     "note": "procurement-plan.approach is one free sentence and requisition has no terms field, so no field holds a term, its value now and the value asked for; procurement-plan.term_changes now holds it, on a record this activity does not write. Part of this is not in the source of this row (what was agreed): our own addition.",
+     "note": "Before these fields were added: procurement-plan.approach is one free sentence and requisition has no terms field, so no field holds a term, its value now and the value asked for; procurement-plan.term_changes now holds it, on a record this activity does not write. Part of this is not in the source of this row (what was agreed): our own addition.",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -5414,7 +5414,7 @@
      "item": "Which supplier and delivery each inspected lot came from",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection names an item and a lot; lot.purchase_orders leads to a supplier only when a lot was recorded, and no field names the delivery; inspection.shipment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the delivery each inspected lot came from): our own addition.",
+     "note": "Before these fields were added: inspection names an item and a lot; lot.purchase_orders leads to a supplier only when a lot was recorded, and no field names the delivery; inspection.shipment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the delivery each inspected lot came from): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5438,7 +5438,7 @@
      "item": "What the defects were and how serious each kind is",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.defects is only a count of failed units; no field describes a defect or grades it; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (what the defects were): our own addition.",
+     "note": "Before these fields were added: inspection.defects is only a count of failed units; no field describes a defect or grades it; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (what the defects were): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -6292,7 +6292,7 @@
      "item": "What was wrong, against which requirement, on how many units",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.acceptance states the whole standard and defects is one count; no field says which requirement failed or what was found; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the requirement it fails): our own addition.",
+     "note": "Before these fields were added: inspection.acceptance states the whole standard and defects is one count; no field says which requirement failed or what was found; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the requirement it fails): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -6847,7 +6847,7 @@
      "item": "Which kinds of fault make up most of the failures",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.defects is one total, so faults cannot be ranked by kind until each reading names its characteristic and the units that failed it; inspection.readings now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inspection.defects is one total, so faults cannot be ranked by kind until each reading names its characteristic and the units that failed it; inspection.readings now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inspection"
     },
@@ -7007,7 +7007,7 @@
      "item": "Which items are traced by lot",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.kind and gtin say what an item is, and no field says whether it is traced by lot, by serial number or not at all; inventory-item.traced_by now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: inventory-item.kind and gtin say what an item is, and no field says whether it is traced by lot, by serial number or not at all; inventory-item.traced_by now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -7330,7 +7330,7 @@
      "item": "How often each destination has to be served and by what kind of transport",
      "state": "absent",
      "fix": "other-record",
-     "note": "procurement-plan has demand dates and no frequency or mode; procurement-plan.lanes now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: procurement-plan has demand dates and no frequency or mode; procurement-plan.lanes now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -7472,7 +7472,7 @@
      "item": "What each stop needs, with its size and weight",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.lines[] has a quantity and no weight or volume, so loads cannot be combined; shipment.packages now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment.lines[] has a quantity and no weight or volume, so loads cannot be combined; shipment.packages now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -7480,7 +7480,7 @@
      "item": "The routes, with the stops in order and the time to leave each",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.from_place and to_place are two ends of one consignment and no record holds an ordered run; procurement-plan.dispatches now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment.from_place and to_place are two ends of one consignment and no record holds an ordered run; procurement-plan.dispatches now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -7580,7 +7580,7 @@
      "item": "How many units arrived in good order, without which delivery in full cannot be measured",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.lines[].quantity is what was sent and outcome short gives no number; shipment.lines[].received now holds it, on a record this activity does not write. Part of this is not in the source of this row (the count in units; it counts shipments): our own addition.",
+     "note": "Before these fields were added: shipment.lines[].quantity is what was sent and outcome short gives no number; shipment.lines[].received now holds it, on a record this activity does not write. Part of this is not in the source of this row (the count in units; it counts shipments): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8147,7 +8147,7 @@
      "item": "The level each place is meant to keep, so a short place shows",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.reorder_point is one figure for all places and locations[] holds only a place and a quantity; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: inventory-item.reorder_point is one figure for all places and locations[] holds only a place and a quantity; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     }
@@ -8477,7 +8477,7 @@
      "item": "How often each item is counted and which are due",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.counted_on holds the last count, and no field holds the interval; inventory-item.count_every_days now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: inventory-item.counted_on holds the last count, and no field holds the interval; inventory-item.count_every_days now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     }
@@ -8773,7 +8773,7 @@
      "item": "When it is to be collected and when it is to arrive",
      "state": "partly",
      "fix": "other-record",
-     "note": "promised_on is a day with no time and despatched_on is when it really left; the planned departure and arrival belong to the run, in procurement-plan dispatches; procurement-plan.dispatches now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: promised_on is a day with no time and despatched_on is when it really left; the planned departure and arrival belong to the run, in procurement-plan dispatches; procurement-plan.dispatches now holds it, on a record this activity does not write",
      "fields": [
       "shipment.promised_on"
      ],
@@ -8833,7 +8833,7 @@
      "item": "Which carrier and which kind of service is being scored",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.carrier names the firm, but no field says what service it was booked for, so a two day parcel and a pallet would be scored as one; shipment.service now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: shipment.carrier names the firm, but no field says what service it was booked for, so a two day parcel and a pallet would be scored as one; shipment.service now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8881,7 +8881,7 @@
      "item": "Failures that were not the carrier's doing, such as nobody in to receive",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.outcome says refused or late and never why, so blame cannot be set apart; shipment.outcome_reason now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment.outcome says refused or late and never why, so blame cannot be set apart; shipment.outcome_reason now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -9001,7 +9001,7 @@
      "item": "The agreed rate the bill is checked against",
      "state": "absent",
      "fix": "other-record",
-     "note": "quote.lines[].unit_price holds a rate and contract.terms[] a term, but shipment names neither; shipment.freight_quote now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: quote.lines[].unit_price holds a rate and contract.terms[] a term, but shipment names neither; shipment.freight_quote now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -9009,7 +9009,7 @@
      "item": "The weight and packages really shipped, against those billed",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment holds units and no weight, so a billed weight cannot be tested; shipment.packages now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment holds units and no weight, so a billed weight cannot be tested; shipment.packages now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -9161,7 +9161,7 @@
      "item": "The stops in order, each with its time",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment is one consignment with one destination, so it cannot hold an order of stops; the run is held once, in procurement-plan dispatches; procurement-plan.dispatches now holds it, on a record this activity does not write",
+     "note": "Before these fields were added: shipment is one consignment with one destination, so it cannot hold an order of stops; the run is held once, in procurement-plan dispatches; procurement-plan.dispatches now holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -9169,7 +9169,7 @@
      "item": "The driver and the vehicle for each run",
      "state": "partly",
      "fix": "other-record",
-     "note": "carrier names an outside firm and nothing names our own driver or vehicle; procurement-plan.dispatches now holds it, on a record this activity does not write. Part of this is not in the source of this row (the vehicle): our own addition.",
+     "note": "Before these fields were added: carrier names an outside firm and nothing names our own driver or vehicle; procurement-plan.dispatches now holds it, on a record this activity does not write. Part of this is not in the source of this row (the vehicle): our own addition.",
      "fields": [
       "shipment.carrier"
      ],
@@ -9326,7 +9326,7 @@
      "item": "Why the others failed",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.outcome says that it failed and not why; shipment.outcome_reason now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: shipment.outcome says that it failed and not why; shipment.outcome_reason now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "shipment"
     },
