@@ -1478,7 +1478,7 @@
      "item": "The share answered in the time promised",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value, computed from support-case.opened and the proposed final reply date against support-policy.targets[]",
+     "note": "metric-reading.value, computed from support-case.opened and support-case.complaint.final_response against support-policy.complaints.stages[].answer_days",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -1486,7 +1486,7 @@
      "item": "The share upheld, partly upheld and not upheld",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.value, which cannot be computed until a case can hold a finding on each issue",
+     "note": "metric-reading.value, computed from support-case.complaint.issues[].finding",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -2211,7 +2211,7 @@
      "item": "Whether the claim will be honored",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds it, and the letter fetches it so the letter and the decision cannot differ",
+     "note": "decision-record.answer holds it",
      "fields": [],
      "holder": "decision-record"
     },
