@@ -18,7 +18,7 @@ In short:
 - People are outside.
   Inside, a person is a pointer, a channel and a role, and a person's input enters only as a signed act through the router.
 - Every stateful thing is a node of a node kind on one machine.
-  On main, 165 kinds are registered (29 hand-written, 136 generated from record schemas) and 149 of 226 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with reasons.
+  On main, 165 kinds are registered (29 hand-written, 136 generated from record schemas) and 148 of 225 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with reasons.
 - Code decides.
   A model only answers questions, at a line a detector sets.
 
