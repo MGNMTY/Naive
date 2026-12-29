@@ -16406,8 +16406,6 @@ export type Requisition = {
       note?: string;
     }[];
   };
-  /** The quotes gathered for this request, kept as evidence of the choice, by quote id */
-  quotes?: string[];
   /** Questions people inside the business asked about this request, and the answers given */
   inquiries?: {
     /** Who asked, by people record id or role */
