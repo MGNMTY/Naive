@@ -1,0 +1,67 @@
+{
+  "id": "strategy-and-products-sources",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-28-document-sources",
+  "decisions": [
+    "EE-689",
+    "EE-703",
+    "EE-746",
+    "EE-764"
+  ],
+  "no_design": "Data beside two registers that are on main, in the shape and under the check that EE-746 agreed, and two names that EE-764 agreed. It adds no state, no record type and no step. The check reads its list of registers without headings from the folder it is run on, as it reads everything else there, because the list of this repository is now empty.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-746",
+        "case": "a function's register is on main with no headings from the documents it cites, or still stands on the list of those without",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-764",
+        "case": "one of the two renamed documents keeps its old name",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-746",
+        "case": "a note says that a content is not in the source of a row that cites none",
+        "test": "packages/naive/src/checks/registers-with-headings-test.ts"
+      },
+      {
+        "source": "EE-746",
+        "case": "the check is run on another folder than this repository and holds that folder's registers to this repository's list",
+        "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/registers-with-headings-test.ts",
+      "packages/naive/src/checks/check-document-sources-run-test.ts"
+    ],
+    "skeleton": "0333a13b7e6dbf15436be29561f12c2275ae829a",
+    "frozen": [
+      "packages/naive/src/checks/registers-with-headings-test.ts",
+      "packages/naive/src/checks/check-document-sources-run-test.ts"
+    ],
+    "agreed_by": "EE-746",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-document-sources-run-test.ts",
+        "at": "41b9687ce73d1e1185321726c7b9addf7ff89e8c",
+        "what": "The small repository of this test now holds its own list of registers without headings, because strategy and products leave this repository's list. It asks for all it asked before, and for one thing more: a register whose name was taken out of the list before it has headings fails by name. Of the kinds the decision names, this is housekeeping and an extra case",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/checks/registers-with-headings-test.ts",
+        "at": "50af82fb51f2b1d669aa03813cdea670872a8f61",
+        "what": "One question is renamed and the comment above says which rows it is about: a register has the file of headings for its sourced rows. The old words said that it keeps those of every document it cites, which the test never asked. What is asked stays the same. Of the kinds the decision names, this is a renamed question",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}
