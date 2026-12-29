@@ -868,7 +868,15 @@ export const SHARD_SECONDS = {
     "record writer: a valid record is written and logged with its bytes, an invalid one is refused, a version reads back as of its time, and another process never reads one half written": 3,
     "the rules across records: rudof finds what Apache Jena and the same rules in plain code find in 300 businesses drawn by chance, and a file of rules that could never find anything is refused (EE-550)": 1.8,
     "the rules across records in interview.ttl are ones Naive runs, read by the command a rule writer uses": 0.7,
-    "speed tests: a step whose test holds real time to a limit runs alone": 0.5
+    "speed tests: a step whose test holds real time to a limit runs alone": 0.5,
+    "the limit on what one action starts counts new runs, and a program that only reads what was written gets none, though the loop check and the check for two writers still look at it (B15 AE-2)": 4.8,
+    "two programs one action starts may write one record type when every write of both names what it does and no field is changed by both; a shared field or a write that names nothing is refused (B15 AE-3)": 5.1,
+    "two processes may change one field only where a person answers for both; one a model or code changes belongs to one (EE-618)": 4.9,
+    "a process counts as writing a record type beside another only where one of its steps writes it (EE-617)": 5.1,
+    "a run looks once more, before it says done, for records that came since it read, and asks a person, or a model that is asked record by record, about those alone": 3.9,
+    "the last look of a task that reads back only its own process's records passes over one another process made": 2.2,
+    "a model that labels or judges each record is asked only about the one that appeared when a run goes back for it, and a judge also about one that changed": 2.6,
+    "two processes ask a person about one field: the second question is put again by what stands now, and no answer is dropped (EE-618)": 4.6,
   }
 } as {
   readonly defaultSeconds: number;
