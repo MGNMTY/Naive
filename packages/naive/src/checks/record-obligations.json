@@ -1,0 +1,9 @@
+{
+  "says": "How many record types leave each obligation of their class unkept, for the obligations a check can read, and how many name no class at all (EE-409). Read by packages/naive/src/checks/check-record-obligations.ts, which fails when a count is above its number here or below it. The numbers may only shrink: give a record type its class in packages/naive/src/records/data-model.json, then run the check with --fix.",
+  "counts": {
+    "dated-versions": 0,
+    "never-dated": 0,
+    "stored-nowhere": 0,
+    "unclassed": 58
+  }
+}

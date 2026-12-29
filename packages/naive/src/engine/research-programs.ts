@@ -4,7 +4,7 @@
 
 import { existsSync, readFileSync } from "node:fs";
 import { ventureFile } from "../core/venture-paths.ts";
-import { catalog } from "./departments.ts";
+import { functionList } from "./function-list.ts";
 import { Effect } from "effect";
 import type { IoError, NotFound, ParseError } from "../core/effect/errors.ts";
 import { VentureFs, readJson } from "../core/effect/fs.ts";
@@ -40,14 +40,14 @@ export function programMethods(text: string): { methods: ResearchMethod[] | null
 }
 
 /** Whether an id names one of the functions in packages/naive/src/functions/departments.json. */
-export const isFunction = (fn: string) => catalog().some((d: { id: string }) => d.id === fn);
+export const isFunction = (fn: string) => functionList().some((d: { id: string }) => d.id === fn);
 
 /** The functions a venture lists in venture.json departments, in the catalog's order. Unknown ids are left out. */
 export function functionsOf(dir: string): string[] {
   const f = ventureFile(dir, "venture.json");
   if (!existsSync(f)) return [];
   const listed = new Set<unknown>(JSON.parse(readFileSync(f, "utf8")).departments ?? []);
-  return catalog().map((d: { id: string }) => d.id).filter((id: string) => listed.has(id));
+  return functionList().map((d: { id: string }) => d.id).filter((id: string) => listed.has(id));
 }
 
 /** functionsOf as an Effect: venture.json read through VentureFs. The catalog is the package's own departments.json. */
@@ -56,5 +56,5 @@ export const functionsOfEffect = Effect.fnUntraced(function* (dir: string): Effe
   if (!(yield* (yield* VentureFs).exists(f))) return [];
   const venture = (yield* readJson(f)) as { departments?: unknown[] };
   const listed = new Set<unknown>(venture.departments ?? []);
-  return catalog().map((d: { id: string }) => d.id).filter((id: string) => listed.has(id));
+  return functionList().map((d: { id: string }) => d.id).filter((id: string) => listed.has(id));
 });

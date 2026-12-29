@@ -23,6 +23,7 @@ import { availableParallelism } from "node:os";
 import { basename, dirname, join, relative, resolve } from "node:path";
 import { FILE, readsOf, REF, selects, type ReadsMap } from "../src/testing/step-reads-map.ts";
 import { cheap, exclusive, run, shardsFor, steps, type Step } from "../../../test.ts";
+import { failedLines } from "./failed-lines.ts";
 
 const root = join(dirname(new URL(import.meta.url).pathname), "../../..");
 const args = process.argv.slice(2);
@@ -33,6 +34,8 @@ const planOnly = args.includes("--plan");
 
 // The output of a command run at the root. The reads map is over 3 MB, past spawnSync's default buffer of 1 MB.
 const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
+// A pipe takes what Node prints in the background, so process.exit would cut off what it has not taken yet.
+const printed = () => new Promise<void>((done) => { process.stdout.write("", () => done()); });
 const git = (...a: string[]) => {
   const r = output("git", a);
   return r.status === 0 ? r.stdout.split("\n").filter(Boolean) : null;
@@ -136,6 +139,12 @@ if (stepReads) {
 if (changed.some((f) => under(f, "docs/master") && /\.md$/.test(f))) {
   add(["lost sentences: every sentence taken out of a view has a line under Lost sentences in the draft body (check-lost-sentences.ts)", "node",
     ["packages/daedalus/src/checks/check-lost-sentences.ts", "--base", base, ...(bodyArg >= 0 ? ["--body", resolve(args[bodyArg + 1] ?? "")] : [])]]);
+}
+
+// The only-shrinks check compares the gap tables and the not-built ledger with the base.
+if (changed.some((f) => under(f, "docs/master", "docs/debt/not-built"))) {
+  add(["only shrinks: this change brings no new open question and no new line that says a thing is not built (EE-699)", "node",
+    ["packages/daedalus/src/checks/check-only-shrinks.ts", "--base", base]]);
 }
 
 // A check that reads every source file of a scope names no path a step could match: the Effect foundation check
@@ -270,6 +279,7 @@ if (planOnly) {
   const picked = [...cheap, ...steps].filter(([name]) => all || chosen.has(name));
   console.log(JSON.stringify({ shards: shardsFor(picked), steps: picked.map(([name]) => name) }));
   console.error(`${picked.length} of ${cheap.length + steps.length} steps of node test.ts, on ${shardsFor(picked)} shards`);
+  await printed();
   process.exit(0);
 }
 // The run's order, which --list prints and the run below follows. A step in test.ts's `exclusive` runs alone here as it
@@ -283,6 +293,7 @@ if (listOnly) {
   for (const { name } of alone) console.log(`  ${name}`);
   if (unnamed.length) console.log(`no test names: ${unnamed.join(", ")}`);
   if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.log("lean: lake is not installed here; CI's lean job builds the proofs");
+  await printed();
   process.exit(0);
 }
 
@@ -296,7 +307,7 @@ const workers = Math.max(1, Math.floor(Number(process.env.TEST_WORKERS) || avail
 const report = (name: string, { ok, output }: { ok: boolean, output: string }) => {
   if (!ok) failed++;
   console.log(`${ok ? "pass" : "FAIL"}  ${name}`);
-  if (!ok) console.log(output.trim().split("\n").filter((l) => /FAIL|✗|error|Error|not /.test(l)).slice(0, 12).map((l) => `      ${l}`).join("\n"));
+  if (!ok) console.log(failedLines(output, 12).map((l) => `      ${l}`).join("\n"));
 };
 const runAll = async (list: typeof plan, size: number) => {
   let next = 0;
@@ -315,4 +326,5 @@ if (leanChanged && !plan.some(({ name }) => name.startsWith("lean"))) console.lo
 const owed = spawnSync("node", ["packages/daedalus/src/checks/check-docs-claims.ts", "--readmes"], { cwd: root, input: changed.join("\n"), encoding: "utf8" }).stdout?.trim();
 if (owed) console.log(`\nREADMEs next to changed code that this change does not update (docs-required asks for them or a "No docs change:" line):\n${owed}`);
 console.log(failed ? `\n${failed} failing` : "\nall passing");
+await printed();
 process.exit(failed ? 1 : 0);

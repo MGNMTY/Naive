@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Specific to the Effect platform (`effect/cluster` and `effect/workflow` at 4.2.1, all marked unstable; used only behind Naive's door, engine and clock ports) |
 | Serves | FD2 (durable replayable execution with deterministic idempotency and single-chain scheduling), FD3 (person-only activation, suspension, resumption, and retry/end answers) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models, one folder each in [models/](models/) (all 30 configs verified with TLC) |
-| Evidence | [models/door-entity/](models/door-entity/) ([DoorEntity](models/door-entity/DoorEntity.tla), [Tick](models/door-entity/Tick.tla), [Send](models/door-entity/Send.tla)); [models/durable-run](models/durable-run/DurableRun.tla) (section 3); [models/hosted-worker](models/hosted-worker/Worker.tla) (section 5); [models/sandbox-sync](models/sandbox-sync/Sync.tla); [models/staffing](models/staffing/Staffing.tla); [models/team-seat](models/team-seat/Move.tla) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models, one folder each in [models/](models/) (all 34 configs verified with TLC) |
+| Evidence | [models/door-entity/](models/door-entity/) ([DoorEntity](models/door-entity/DoorEntity.tla), [Tick](models/door-entity/Tick.tla), [Send](models/door-entity/Send.tla)); [models/durable-run](models/durable-run/DurableRun.tla) (section 3); [models/hosted-worker](models/hosted-worker/Worker.tla) (section 5); [models/sandbox-sync](models/sandbox-sync/Sync.tla); [models/staffing](models/staffing/Staffing.tla); [models/team-seat](models/team-seat/Move.tla); [models/worker-end](models/worker-end/End.tla) |
 | Encoded as schema | no |
 | Implemented | partly: a level 3 program run lives on `SingleRunner` over SQLite ([`engine/program/run.ts`](../../../packages/naive/src/engine/program/run.ts), section 3); the digital worker kind is built (section 5); the Business entity, `DeliverAt`, `ClusterCron` and Effect workers are not built |
 | Sources | 25 3. Cluster and durability; 25 3b. Effect cluster explained (Torian asked 03:21Z); 25 3c. Effect workers (agreed 03:25Z) |
@@ -48,7 +48,7 @@ The entity of interest is Naive's durability, clustering, and worker execution l
 | Structure | Two stores, one truth: `MessageStorage` is an execution journal, while facts live only on the timeline. Reads bypass entities directly to the store. Digital workers live at `operations/workers/<id>.json` with sandbox logs in `.naive/sandboxes.jsonl`. |
 | Derivation | Persisted message schemas are append-only across deploys (R5); program versions run side by side under pinned workflow names; owner changes and schema migrations arrive as `SubmitAct` messages. |
 | Effects | Outbound `Send` messages append a send-attempt fact before calling out and pass send id as the provider's idempotency key (holding for a person if the provider has none); the sandbox bridge syncs OpenShell create/stop/delete operations without leaving orphaned sandboxes. |
-| Observation | Verified by 30 [TLA+](ref:tla-plus) configs in six model suites, plus integration tests `run-test.ts` and `openshell-bridge-test.ts`. |
+| Observation | Verified by 34 [TLA+](ref:tla-plus) configs in seven model suites, plus integration tests `run-test.ts` and `openshell-bridge-test.ts`. |
 
 ## White box
 
@@ -204,6 +204,7 @@ sequenceDiagram
 - **Reads and writes:** each move writes the worker record through the door with the version it read, so a second move made from the same read is refused (`worker-moved`, [team-seat/Move.tla](models/team-seat/Move.tla)). The bridge reads the provenance log and appends one line per sandbox action to `.naive/sandboxes.jsonl`.
 - **Person decisions:** activate, suspend and resume.
 - **Failure paths:** the Worker config's path, where a create fails after OpenShell made the sandbox, so the bridge deletes that sandbox before it reports the failure; and the Resume config's path, where resume deletes the stopped sandbox it replaces. [`openshell-bridge-test.ts`](../../../packages/naive/src/engine/agents/openshell-bridge-test.ts) walks both.
+- **An end, whichever way it comes,** takes the worker's tokens and keys, and one that is killed is finished later. `EndNoLock.cfg`, `EndNoSweep.cfg` and `EndNoCompare.cfg` are the paths without its lock, its sweep and its compare ([the model](models/worker-end/README.md)).
 - **A sync that is killed, or two at once:** the next sync finds the sandbox by its id, which is logged before its policy is applied (`SyncLateLog.cfg` is the path without this), and one sync runs at a time (`SyncNoLock.cfg`). [The model's page](models/sandbox-sync/README.md) says how.
 - **End state:** the worker is ended, it has no live sandbox, and no token or key of it answers.
 - **Not built:** finding a sandbox whose sync was killed while OpenShell was still making it, because its id was never printed. That needs the bridge to choose the sandbox's name.
@@ -215,10 +216,10 @@ sequenceDiagram
 
 ## Models
 
-All 30 [TLA+](ref:tla-plus) configurations across the six model folders were verified with TLC. How each was run and what it printed are in [tlc-catalog.md](tlc-catalog.md), with the durable run and hosted worker models (sections 3.1 and 5.2).
+All 34 [TLA+](ref:tla-plus) configurations across the seven model folders were verified with TLC. How each was run and what it printed are in [tlc-catalog.md](tlc-catalog.md), with the durable run and hosted worker models (sections 3.1 and 5.2).
 
-- Holding configs (no error): `door-entity/` (`dedupe.cfg`, `tick-key.cfg`, `send-keyed.cfg`, `send-hold.cfg`); `durable-run/` (`design.cfg`); `hosted-worker/` (`Fixed.cfg`); `sandbox-sync/` (`Sync.cfg`); `staffing/` (`Fixed.cfg`); `team-seat/` (`Fixed.cfg`, `FixedSeat.cfg`, `MoveFixed.cfg`, `TeamBoth.cfg`, `TeamSeat.cfg`).
-- Bug configs (each violates its named invariant): `nodedupe.cfg` (`OnceOnTimeline`), `tick-nokey.cfg` (`OneTickPerSlot`), `send-plain.cfg` (`OnceOutside`), `onewait.cfg` (`RetryOnlyWhenAsked`), `memory.cfg` (`AskedOnce`), `Worker.cfg` (`EveryLiveSandboxIsLogged`), `Resume.cfg` (`EndedLeavesNoSandbox`), `SyncNoLock.cfg` (`AtMostOneRunning`), `SyncLateLog.cfg` (`EveryLiveSandboxIsLogged`), `Apply.cfg` (`AppliedMatchesChoice`), `Staffing.cfg` (`DeployedIsTrue`), `Bug.cfg` (`UniqueIds`), `BugSeat.cfg` (`StoredHoldsSeat`), `MoveBug.cfg` (`MadeFromRead`), `TeamBug.cfg` and `TeamSeatOnly.cfg` (`SeatKept`), `TeamBugRename.cfg` (`RenameKept`).
+- Holding configs (no error): `door-entity/` (`dedupe.cfg`, `tick-key.cfg`, `send-keyed.cfg`, `send-hold.cfg`); `durable-run/` (`design.cfg`); `hosted-worker/` (`Fixed.cfg`); `sandbox-sync/` (`Sync.cfg`); `staffing/` (`Fixed.cfg`); `team-seat/` (`Fixed.cfg`, `FixedSeat.cfg`, `MoveFixed.cfg`, `TeamBoth.cfg`, `TeamSeat.cfg`); `worker-end/` (`End.cfg`).
+- Bug configs (each violates its named invariant): `nodedupe.cfg` (`OnceOnTimeline`), `tick-nokey.cfg` (`OneTickPerSlot`), `send-plain.cfg` (`OnceOutside`), `onewait.cfg` (`RetryOnlyWhenAsked`), `memory.cfg` (`AskedOnce`), `Worker.cfg` (`EveryLiveSandboxIsLogged`), `Resume.cfg` (`EndedLeavesNoSandbox`), `SyncNoLock.cfg` (`AtMostOneRunning`), `SyncLateLog.cfg` (`EveryLiveSandboxIsLogged`), `Apply.cfg` (`AppliedMatchesChoice`), `Staffing.cfg` (`DeployedIsTrue`), `Bug.cfg` (`UniqueIds`), `BugSeat.cfg` (`StoredHoldsSeat`), `MoveBug.cfg` (`MadeFromRead`), `TeamBug.cfg` and `TeamSeatOnly.cfg` (`SeatKept`), `TeamBugRename.cfg` (`RenameKept`), `EndNoLock.cfg` (`EveryTokenIsListed`), `EndNoSweep.cfg` (`KilledCanFinish`), `EndNoCompare.cfg` (`EndedStaysEnded`).
 
 Build contract: [kinds/worker.json](kinds/worker.json). Tests: [`run-test.ts`](../../../packages/naive/src/engine/program/run-test.ts) and [`openshell-bridge-test.ts`](../../../packages/naive/src/engine/agents/openshell-bridge-test.ts).
 

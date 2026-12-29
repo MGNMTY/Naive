@@ -193,15 +193,17 @@ export interface Timeline {
  * and the hash of its last one. A chained line's hash covers every line before it in its journal, so a line
  * rewritten anywhere inside the prefix changes its journal's last hash and so this. A line written before the
  * chain carries no hash, and its time and place stand in, which is as far as a log with no chain can be held.
+ * The costs journal came later. It counts from its first line on, so a head taken before it stays what it was.
  */
 export function headOf(lines: readonly TimelineLine[]): Sha {
-  const parts = JOURNALS.map((id) => {
+  const parts = JOURNALS.flatMap((id) => {
     const mine = lines.filter((l) => l.place.journal === id);
+    if (id === "costs" && !mine.length) return [];
     const last = mine[mine.length - 1];
     const tail = last ? (last.place.seq !== null && isRecord(last.line) && typeof last.line.hash === "string"
       ? last.line.hash
       : `${last.place.at}|${last.place.line}`) : "";
-    return `${id}:${mine.length}:${tail}`;
+    return [`${id}:${mine.length}:${tail}`];
   });
   return createHash("sha256").update(parts.join("\n")).digest("hex") as Sha;
 }
