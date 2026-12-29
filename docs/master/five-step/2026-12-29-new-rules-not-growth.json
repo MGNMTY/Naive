@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-29-new-rules-not-growth",
+  "date": "2026-12-29",
+  "about": "A Daedalus rule that arrives with a change joins the list of rules with one SARIF result for a whole run, and the check on lists that may only shrink does not count it as growth (EE-784). Question: must a list that only shrinks refuse a rule main never had? No: another test asks for that very line. Delete: nothing. Simplify: the registry of rules on main says which rule is new, so nobody declares it. Accelerate: it is one more file read from main. Automate: the check does it on every pull request.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The check. It leaves a rule main's registry does not name out of one list's count, and holds that list entry by entry."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts",
+      "verdict": "add",
+      "why": "A new rule passes, and a rule main already has is refused by name, alone, beside a new one and in the place of another."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "verdict": "keep",
+      "why": "Says in its own words that a new rule joins it."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the new test."
+    }
+  ]
+}
