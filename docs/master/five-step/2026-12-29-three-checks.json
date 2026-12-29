@@ -1,7 +1,7 @@
 {
   "id": "2026-12-29-three-checks",
   "date": "2026-12-29",
-  "about": "Three checks on a pull request that ask for less (EE-777). Question: each of the three stopped pull requests over their paperwork. Delete: the lines about other open pull requests go, with the list of those excused from them, the model of their gate and its two tests. Simplify: the preflight reads a view, a five-step line and a decision as the change leaves them, with the reader it has. The reviewer's instructions lose more sentences than they gain.",
+  "about": "Three checks on a pull request that ask for less (EE-777). Question: each of the three stopped pull requests over their paperwork. Delete: the lines about other open pull requests go, with the list of those excused from them and the two tests of their gate. Simplify: the preflight reads a view, a five-step line and a decision as the change leaves them, with the reader it has. The reviewer's instructions lose more sentences than they gain.",
   "lines": [
     {
       "paths": "packages/daedalus/scripts/preflight*.ts",
@@ -45,13 +45,8 @@
     },
     {
       "paths": "docs/master/daedalus/models/catch-up/**",
-      "verdict": "delete",
-      "why": "The model of a gate that is gone."
-    },
-    {
-      "paths": "packages/daedalus/corpus/cases/model-catch-up.json",
-      "verdict": "delete",
-      "why": "The runs of that model."
+      "verdict": "keep",
+      "why": "The model of a gate that is gone. The pinned release of the kit still runs it here, so it goes after the pin has moved to a release without it."
     },
     {
       "paths": "packages/daedalus/scripts/open-pulls*.ts",

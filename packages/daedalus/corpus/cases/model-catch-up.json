@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-catch-up-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "catch-up",
+      "cfg": "cu-design.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/catch-up",
+      "cu-design.cfg"
+    ],
+    "about": "catch-up/cu-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-catch-up-open-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "catch-up",
+      "cfg": "cu-open-only.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/catch-up",
+      "cu-open-only.cfg"
+    ],
+    "about": "catch-up/cu-open-only.cfg breaks NoBlindPair, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoBlindPair"
+  },
+  {
+    "id": "model-catch-up-newer-only",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "catch-up",
+      "cfg": "cu-newer-only.cfg"
+    },
+    "args": [
+      "docs/master/daedalus/models/catch-up",
+      "cu-newer-only.cfg"
+    ],
+    "about": "catch-up/cu-newer-only.cfg breaks NoBlindPair, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoBlindPair"
+  }
+]

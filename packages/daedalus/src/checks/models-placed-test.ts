@@ -33,6 +33,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["before-push", "daedalus"],
   ["build", "daedalus"],
   ["build-spec", "daedalus"],
+  ["catch-up", "daedalus"],
   ["channel-kinds", "C5-channels-activities-conversations-identity-and-con"],
   ["channels", "C5-channels-activities-conversations-identity-and-con"],
   ["check-run", "daedalus"],
