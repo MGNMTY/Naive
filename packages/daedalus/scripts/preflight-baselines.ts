@@ -8,7 +8,8 @@
 //
 // The meta-check finds every baseline-shaped JSON file at the head (an object whose `says`, `about` or `note` says it
 // may only shrink) outside the five-step passes, and fails when one is not registered, when a registered file is gone,
-// or when its size at the head is above its size on main. Size is `listSize`: entries in its lists, plus numbers.
+// or when its size at the head is above its size on main. The head is taken joined with main, so a list main shortened
+// after the branch was made is not one the branch made longer. Size is `listSize`: entries in its lists, plus numbers.
 // A baseline that names `moves` is also held entry by entry (`moveProblems`), so one entry cannot take another's place.
 //
 // A baseline may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
@@ -247,8 +248,18 @@ const git = Effect.fn("baselines.git")(function* (args: readonly string[]) {
 
 const parse = (text: string): unknown => { try { return JSON.parse(text); } catch { return undefined; } };
 
-/** Reads every tracked JSON file at the head and the registered ones on `base`, and returns the findings. */
-export const checkBaselines = Effect.fn("checkBaselines")(function* (base: string, head = "HEAD") {
+/** The tree of `head` joined with `base`, by the base's own merge attributes, or `head` itself when they conflict: then the branch has to join main anyway, and is judged as it is. */
+const joinedWith = Effect.fn("baselines.joinedWith")(function* (base: string, head: string) {
+  const args = [`--attr-source=${base}`, "merge-tree", "--write-tree", "--no-messages", "--name-only", base, head];
+  const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: ROOT });
+  // Status 1 is a conflict; anything above it is git failing to merge at all.
+  if (r.status !== 0 && r.status !== 1) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  return r.status === 0 ? r.stdout.trim() : head;
+});
+
+/** Reads every tracked JSON file at the head joined with `base`, and the registered ones on `base`, and returns the findings. */
+export const checkBaselines = Effect.fn("checkBaselines")(function* (base: string, branch = "HEAD") {
+  const head = yield* joinedWith(base, branch);
   const files = (yield* git(["ls-tree", "-r", "--name-only", head])).split("\n").filter((f) => f.endsWith(".json") && !f.startsWith("tools/"));
   const seen: Seen[] = [];
   const registered = new Set(BASELINES.map((x) => x.file));

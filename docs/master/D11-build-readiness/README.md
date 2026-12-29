@@ -159,7 +159,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Derivation
 
 - `packages/naive/src/engine/kinds/build.ts` computes readiness purely from `(buildRecord, views, fiveStep, decisions, diff, frozenCheck)` with zero stored status field.
-- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no modified shrink-only baseline grew relative to `origin/main`, and that no entry joined or moved back in a baseline held entry by entry (`moves`), except on a Daedalus upgrade pull request that raises the version pin or a pull request that adds a person-signed baseline-reset decision (EE-371).
+- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no shrink-only baseline of the head, joined with `origin/main`, is longer than the one on `origin/main`, and that no entry joined or moved back in a baseline held entry by entry (`moves`), except on a Daedalus upgrade pull request that raises the version pin or a pull request that adds a person-signed baseline-reset decision (EE-371).
 - `packages/daedalus/src/checks/check-context-budgets.ts` derives byte sizes of living docs and enforces `context-budgets.json` shrinking. Binding: `packages/naive/src/engine/kinds/build.ts`, `packages/daedalus/scripts/preflight-baselines.ts`, `packages/daedalus/src/checks/check-context-budgets.ts`.
 
 ### Effects
