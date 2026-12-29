@@ -5,41 +5,43 @@
   },
   "events": [
     {
-      "kind": "create",
+      "kind": "propose",
       "payload": "product",
-      "sender": "code"
+      "sender": "model",
+      "decision": "EE-660"
     },
     {
-      "kind": "advance",
+      "kind": "build",
+      "payload": "product",
+      "sender": "model",
+      "decision": "EE-660"
+    },
+    {
+      "kind": "launch",
       "payload": "product",
       "sender": "person"
     },
     {
-      "kind": "recycle",
+      "kind": "retire",
       "payload": "product",
       "sender": "person"
     }
   ],
   "invariants": [
     {
-      "name": "a model never moves the record",
-      "tla": "AgentNeverMoves",
-      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/product.schema.json: false for an agent on create, advance and recycle. Naive's own code fires create alone, and reaches discovery only"
+      "name": "a record that is live or retired was made so by a person",
+      "tla": "LiveOrRetiredByPerson",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/product.schema.json: launch and retire fire only for a person actor; an agent's attempt is held"
     },
     {
-      "name": "a person's state is reached by a person",
-      "tla": "PersonOnly",
-      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+      "name": "what a live or retired record says was written or accepted by a person",
+      "tla": "LiveWordsByPerson",
+      "predicate": "approvedEdit in packages/naive/src/engine/kinds/approved-edit.ts over personStatesOf in packages/naive/src/engine/kinds/record-kind.ts: an edit by an agent or by Naive's own code in the state live or retired is held"
     },
     {
-      "name": "every move has a row from the state that stands, two writers at once included",
-      "tla": "EveryMoveHasARow",
-      "predicate": "compareEffect in packages/naive/src/store/record-write.ts: the bytes the admission judged are the write's base, compared under the record's lock"
-    },
-    {
-      "name": "the timeline never says more than the record",
-      "tla": "LineIsNeverAhead",
-      "predicate": "the commit in packages/naive/src/router/router.ts writes the record, then its provenance line"
+      "name": "a draft, a move to building and an edit before the record is live never wait (EE-660)",
+      "tla": "DraftsNeverWait",
+      "predicate": "mayFire over the by column of packages/naive/src/records/product.schema.json: true for an agent on propose and build; approvedEdit answers null in every state before live"
     }
   ],
   "operations": [
@@ -58,7 +60,7 @@
           "recovery": "fail"
         },
         {
-          "failure": "the record moved while the write was checked",
+          "failure": "the file changed while the write was checked",
           "error": "VersionConflict",
           "recovery": "retry"
         }
@@ -89,7 +91,7 @@
     {
       "type": "product",
       "route": "<business>/product/<id>.json",
-      "writer": "2.1",
+      "writer": "2.1.2.3",
       "owner": "2.1",
       "version": 1,
       "migration_from": null
@@ -98,26 +100,23 @@
   "derived": [],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
-      "scenario": "Product-anyone.cfg: an agent fires create itself, with no program check and no person",
-      "end_state": "absent"
+      "path": "packages/naive/src/interfaces/tests/product-status-test.ts",
+      "scenario": "ProductStatus-unheld.cfg: an agent fires launch on a product that is building",
+      "end_state": "building"
     },
     {
-      "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
-      "scenario": "Product-norecheck.cfg: a move judged before another person's move is written after it",
-      "end_state": "discovery"
-    },
-    {
-      "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
-      "scenario": "Product-logfirst.cfg: the process dies between the record and its provenance line",
-      "end_state": "beachhead"
+      "path": "packages/naive/src/interfaces/tests/product-status-test.ts",
+      "scenario": "ProductStatus-all-held.cfg: an agent fires propose on a new product",
+      "end_state": "idea"
     }
   ],
   "model_steps": [],
   "time": {
-    "clock_reads": [],
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
     "ordering_key": "the timeline seq of each act on the record",
-    "concurrent_writes": "two acts judged from one state: the first is written, the second finds the record moved and is refused with VersionConflict, and is made again from a fresh read"
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
   },
   "terms": [
     "product",
@@ -131,9 +130,9 @@
       "packages/naive/src/records/product.schema.json"
     ],
     "non_goals": [
-      "what the phase of an offering changes: the rules, the due list and the documents still read the phase of the business alone (not built)",
-      "a gate on a phase, such as the evidence an offering needs before it leaves Discovery (not built)",
-      "moving an offering's phase from the web app (not built)"
+      "narrowing `by: anyone` on propose and build: a person agreed that an agent's draft and its move to building do not wait (EE-660)",
+      "the timers the clock reads would start",
+      "the business's own limit within which Naive may mark one live (EE-542)"
     ],
     "prerequisites": []
   },
@@ -141,11 +140,11 @@
   "not_applicable": [
     {
       "item": 7,
-      "reason": "no field of product is computed by this kind; every field is written"
+      "reason": "no field of product is computed from its other fields; every field is written"
     },
     {
       "item": 9,
-      "reason": "no generator drafts an offering yet, so no model is asked anything by this kind; a person or a process writes the record"
+      "reason": "no generator drafts a product: an agent writes one through the door, which decides by code"
     }
   ]
 }

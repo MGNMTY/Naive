@@ -131,7 +131,7 @@ test("an agent does not settle a goal there", async () => {
   assert.match(r.error ?? "", /a person writes it there/);
 });
 test("a rule the business set in its own gate holds there too, and lets the rest through", async () => {
-  const b = business(), product = { id: "kiln", name: "Kiln", description: "A small kiln" }, by = { actor: "agent", actor_id: "products-agent", via: "program" };
+  const b = business(), product = { id: "kiln", name: "Kiln", description: "A small kiln" }, by = { actor: "agent", actor_id: "products-agent" };
   const free = await b.send("purpose/product/kiln", product, by);
   assert.equal(free.ok, true, free.error);
   const file = (free.result as { written: string }).written.replace("shared://", "");

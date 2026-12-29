@@ -6801,6 +6801,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "material-topic",
+    "record": "material-topic",
+    "schema": "material-topic.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Material topic follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "meeting",
     "record": "meeting",
     "schema": "meeting.schema.json",
@@ -8465,6 +8536,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "prioritization-model",
+    "record": "prioritization-model",
+    "schema": "prioritization-model.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Prioritization model follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "process",
     "record": "process",
     "schema": "process.schema.json",
@@ -8644,10 +8786,155 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "kind": "product",
     "record": "product",
     "schema": "product.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
+    "fallback": "idea",
+    "states": {
+      "idea": {
+        "stage": "proposed"
+      },
+      "building": {
+        "stage": "open"
+      },
+      "live": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing"
+      },
+      "build": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone moves {id} to building, an agent included, because nothing is offered yet"
+      },
+      "launch": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} live, because what the business offers commits it"
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}, because what the business stops offering commits it too"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "idea"
+      },
+      {
+        "from": "idea",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "product-capability",
+    "record": "product-capability",
+    "schema": "product-capability.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
+    "fallback": null,
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "building": {
+        "stage": "open"
+      },
+      "live": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing"
+      },
+      "build": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone moves {id} to building, an agent included, because nothing is offered yet"
+      },
+      "launch": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} live, because what the business offers commits it"
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person retires {id}, because what the business stops offering commits it too"
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "build",
+        "to": "building"
+      },
+      {
+        "from": "building",
+        "on": "launch",
+        "to": "live"
+      },
+      {
+        "from": "live",
+        "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "product-phase",
+    "record": "product",
+    "schema": "product.schema.json",
     "field": "phase",
     "list": null,
     "at": "phase",
     "part_id": null,
+    "own_field_only": true,
     "says": "One offering's own phase, moved by a person one step at a time",
     "fallback": "discovery",
     "states": {
@@ -8655,116 +8942,23 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "stage": "open"
       },
       "validation": {
-        "stage": "open",
-        "still_open": [
-          "name",
-          "description",
-          "market",
-          "job",
-          "technology",
-          "ai",
-          "offering",
-          "scope",
-          "part_of",
-          "business_model",
-          "revenue_description",
-          "allowed_from",
-          "flows_to",
-          "status",
-          "software",
-          "repo",
-          "offered_to",
-          "features",
-          "serves",
-          "license",
-          "contributors"
-        ]
+        "stage": "open"
       },
       "beachhead": {
-        "stage": "open",
-        "still_open": [
-          "name",
-          "description",
-          "market",
-          "job",
-          "technology",
-          "ai",
-          "offering",
-          "scope",
-          "part_of",
-          "business_model",
-          "revenue_description",
-          "allowed_from",
-          "flows_to",
-          "status",
-          "software",
-          "repo",
-          "offered_to",
-          "features",
-          "serves",
-          "license",
-          "contributors"
-        ]
+        "stage": "open"
       },
       "scale": {
-        "stage": "open",
-        "still_open": [
-          "name",
-          "description",
-          "market",
-          "job",
-          "technology",
-          "ai",
-          "offering",
-          "scope",
-          "part_of",
-          "business_model",
-          "revenue_description",
-          "allowed_from",
-          "flows_to",
-          "status",
-          "software",
-          "repo",
-          "offered_to",
-          "features",
-          "serves",
-          "license",
-          "contributors"
-        ]
+        "stage": "open"
       },
       "platform": {
-        "stage": "open",
-        "still_open": [
-          "name",
-          "description",
-          "market",
-          "job",
-          "technology",
-          "ai",
-          "offering",
-          "scope",
-          "part_of",
-          "business_model",
-          "revenue_description",
-          "allowed_from",
-          "flows_to",
-          "status",
-          "software",
-          "repo",
-          "offered_to",
-          "features",
-          "serves",
-          "license",
-          "contributors"
-        ]
+        "stage": "open"
       }
     },
     "events": {
       "create": {
         "class": "act",
-        "by": "code-or-person",
-        "agent": "hold",
-        "why": "A person, or Naive's own code, adds {id} in Discovery; an agent's waits for a person, and so does one written straight into a later phase."
+        "by": "anyone",
+        "why": "anyone adds {id} in Discovery, an agent included, because a draft commits the business to nothing"
       },
       "advance": {
         "class": "act",
@@ -12495,6 +12689,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "from": "draft",
         "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "warranty-claim-code",
+    "record": "warranty-claim-code",
+    "schema": "warranty-claim-code.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Warranty claim code follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
         "to": "retired"
       }
     ]

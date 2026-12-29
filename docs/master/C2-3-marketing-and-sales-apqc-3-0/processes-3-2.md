@@ -104,7 +104,7 @@ Definition: Chooses the channels through which the business reaches each target 
 | End state | every primary segment has a channel in testing or kept, and a customer journey |
 | Primary output | channel |
 | Outputs | channel (Stored); customer-journey (Stored); marketing-sitemap (Stored); execution roadmap (Compiled); request: channel capability (Request) |
-| Inputs | segment (function); stakeholder-profile (boundary); customer-experience-strategy (boundary); constraints (boundary); budget (boundary); connection (boundary); marketing-message (function); channel-performance (computed) |
+| Inputs | segment (function); stakeholder-profile (boundary); customer-experience-strategy (boundary, document); constraints (boundary); budget (boundary); connection (boundary); marketing-message (function); channel-performance (computed) |
 | Controls | publication policy (venture, person-only); marketing matrix (Naive method-level reference, plans the sitemap) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | channels with a verdict; primary segments with a journey |

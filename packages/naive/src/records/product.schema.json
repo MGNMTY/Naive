@@ -3,6 +3,61 @@
   "$id": "product.schema.json",
   "title": "Product",
   "description": "One product of a venture, stored as a card at products/<id>.json (EE-011). It holds the product's own market, job, technology, offering and business model; Product Anatomy judges it against the venture's core and assigns its portfolio role per phase.",
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A product is an idea, is built, is offered and is withdrawn, in that order. Only a person offers it or withdraws it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
+      "default": "idea",
+      "states": {
+        "idea": { "stage": "proposed" },
+        "building": { "stage": "open" },
+        "live": { "stage": "done" },
+        "retired": { "stage": "gone", "absorbing": true }
+      },
+      "events": {
+        "propose": { "class": "act", "by": "anyone", "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing" },
+        "build": { "class": "act", "by": "anyone", "why": "anyone moves {id} to building, an agent included, because nothing is offered yet" },
+        "launch": { "class": "act", "by": "person", "agent": "hold", "why": "only a person marks {id} live, because what the business offers commits it" },
+        "retire": { "class": "act", "by": "person", "agent": "hold", "why": "only a person retires {id}, because what the business stops offering commits it too" }
+      },
+      "moves": [
+        { "from": "absent", "on": "propose", "to": "idea" },
+        { "from": "idea", "on": "build", "to": "building" },
+        { "from": "building", "on": "launch", "to": "live" },
+        { "from": "live", "on": "retire", "to": "retired" }
+      ]
+    },
+    {
+      "field": "phase",
+      "kind": "product-phase",
+      "own_field_only": true,
+      "says": "One offering's own phase, moved by a person one step at a time",
+      "default": "discovery",
+      "states": {
+        "discovery": {"stage": "open"},
+        "validation": {"stage": "open"},
+        "beachhead": {"stage": "open"},
+        "scale": {"stage": "open"},
+        "platform": {"stage": "open"}
+      },
+      "events": {
+        "create": {"class": "act", "by": "anyone", "why": "anyone adds {id} in Discovery, an agent included, because a draft commits the business to nothing"},
+        "advance": {"class": "act", "by": "person", "agent": "hold", "why": "Only a person moves {id} to its next phase."},
+        "recycle": {"class": "act", "by": "person", "agent": "hold", "why": "Only a person sends {id} back a phase."}
+      },
+      "moves": [
+        {"from": "absent", "on": "create", "to": "discovery"},
+        {"from": "discovery", "on": "advance", "to": "validation"},
+        {"from": "validation", "on": "advance", "to": "beachhead"},
+        {"from": "beachhead", "on": "advance", "to": "scale"},
+        {"from": "scale", "on": "advance", "to": "platform"},
+        {"from": "validation", "on": "recycle", "to": "discovery"},
+        {"from": "beachhead", "on": "recycle", "to": "validation"},
+        {"from": "scale", "on": "recycle", "to": "beachhead"},
+        {"from": "platform", "on": "recycle", "to": "scale"}
+      ]
+    }
+  ],
   "type": "object",
   "required": [
     "id",
@@ -263,188 +318,5 @@
       }
     }
   },
-  "additionalProperties": false,
-  "transitions": [
-    {
-      "field": "phase",
-      "says": "One offering's own phase, moved by a person one step at a time",
-      "default": "discovery",
-      "states": {
-        "discovery": {
-          "stage": "open"
-        },
-        "validation": {
-          "stage": "open",
-          "still_open": [
-            "name",
-            "description",
-            "market",
-            "job",
-            "technology",
-            "ai",
-            "offering",
-            "scope",
-            "part_of",
-            "business_model",
-            "revenue_description",
-            "allowed_from",
-            "flows_to",
-            "status",
-            "software",
-            "repo",
-            "offered_to",
-            "features",
-            "serves",
-            "license",
-            "contributors"
-          ]
-        },
-        "beachhead": {
-          "stage": "open",
-          "still_open": [
-            "name",
-            "description",
-            "market",
-            "job",
-            "technology",
-            "ai",
-            "offering",
-            "scope",
-            "part_of",
-            "business_model",
-            "revenue_description",
-            "allowed_from",
-            "flows_to",
-            "status",
-            "software",
-            "repo",
-            "offered_to",
-            "features",
-            "serves",
-            "license",
-            "contributors"
-          ]
-        },
-        "scale": {
-          "stage": "open",
-          "still_open": [
-            "name",
-            "description",
-            "market",
-            "job",
-            "technology",
-            "ai",
-            "offering",
-            "scope",
-            "part_of",
-            "business_model",
-            "revenue_description",
-            "allowed_from",
-            "flows_to",
-            "status",
-            "software",
-            "repo",
-            "offered_to",
-            "features",
-            "serves",
-            "license",
-            "contributors"
-          ]
-        },
-        "platform": {
-          "stage": "open",
-          "still_open": [
-            "name",
-            "description",
-            "market",
-            "job",
-            "technology",
-            "ai",
-            "offering",
-            "scope",
-            "part_of",
-            "business_model",
-            "revenue_description",
-            "allowed_from",
-            "flows_to",
-            "status",
-            "software",
-            "repo",
-            "offered_to",
-            "features",
-            "serves",
-            "license",
-            "contributors"
-          ]
-        }
-      },
-      "events": {
-        "create": {
-          "class": "act",
-          "by": "code-or-person",
-          "agent": "hold",
-          "why": "A person, or Naive's own code, adds {id} in Discovery; an agent's waits for a person, and so does one written straight into a later phase."
-        },
-        "advance": {
-          "class": "act",
-          "by": "person",
-          "agent": "hold",
-          "why": "Only a person moves {id} to its next phase."
-        },
-        "recycle": {
-          "class": "act",
-          "by": "person",
-          "agent": "hold",
-          "why": "Only a person sends {id} back a phase."
-        }
-      },
-      "moves": [
-        {
-          "from": "absent",
-          "on": "create",
-          "to": "discovery"
-        },
-        {
-          "from": "discovery",
-          "on": "advance",
-          "to": "validation"
-        },
-        {
-          "from": "validation",
-          "on": "advance",
-          "to": "beachhead"
-        },
-        {
-          "from": "beachhead",
-          "on": "advance",
-          "to": "scale"
-        },
-        {
-          "from": "scale",
-          "on": "advance",
-          "to": "platform"
-        },
-        {
-          "from": "validation",
-          "on": "recycle",
-          "to": "discovery"
-        },
-        {
-          "from": "beachhead",
-          "on": "recycle",
-          "to": "validation"
-        },
-        {
-          "from": "scale",
-          "on": "recycle",
-          "to": "beachhead"
-        },
-        {
-          "from": "platform",
-          "on": "recycle",
-          "to": "scale"
-        }
-      ]
-    }
-  ]
+  "additionalProperties": false
 }

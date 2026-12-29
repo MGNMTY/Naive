@@ -1,7 +1,7 @@
 {
   "id": "EE-610",
   "date": "2026-12-26",
-  "decision": "An AI agent does not mark a product or a capability live or retired. Only a person makes that step, or Naive within a limit the business has set for it. An agent may propose the step, and its attempt is held for a person. The code holds this for a product: what an agent writes of one waits for a person. It does not hold it yet for product-capability, whose status any write may set.",
+  "decision": "An AI agent does not mark a product or a capability live or retired. Only a person makes that step, or Naive within a limit the business has set for it. An agent may propose the step, and its attempt is held for a person. The code does not hold this yet: product and product-capability have a status that any write may set.",
   "why": "The six summaries (https://claude.ai/artifact/Vv1A7NSoj2mmpgKuRVw7xt) were put to Torian on 2026-12-26 at 18:09Z, with this question and its recommended answer beside them (cmsg_01TRojivaFzywKqAKrsycdv85Fxk6YiMCfkSfLoSfqfAMN), and again at 18:41Z as item 2 of a list that names \"the five answers I recommended\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z he answered that list: \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). It was one answer to the whole list. In a test through the real router on 2026-12-26, on a throwaway business, an agent marked a product and a capability live and then retired, and nobody was asked. What a business offers for sale commits it, so the step follows EE-542: Naive decides within limits, and until those are built a person does.",
   "status": "in-force",
   "related": [

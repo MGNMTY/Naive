@@ -28,7 +28,9 @@ try {
   const drafted = await products.write(offering("retreats", "scale"), AGENT);
   expect("an AI's new offering written straight into Scale waits as a draft", drafted.ok && drafted.result?.draft === true && products.stored("retreats") === null, drafted);
   const added = await products.write(offering("retreats"), AGENT);
-  expect("and so does its new offering in Discovery", added.ok && added.result?.draft === true && products.stored("retreats") === null, added);
+  expect("its new offering in Discovery is written, as it was before offerings had a phase", added.ok && added.result?.draft === false && products.stored("retreats") !== null, added);
+  const reworded = await products.write(offering("retreats", undefined, { description: "A weekend with a coach", status: "building" }), AGENT);
+  expect("an AI rewords it and starts building it without waiting", reworded.ok && reworded.result?.draft !== true && products.stored("retreats")?.status === "building", reworded);
   const plain = await products.write(offering("coaching"));
   expect("a founder's offering is written with no phase named, which is Discovery", plain.ok && products.stored("coaching") !== null && phase("coaching") === undefined, plain);
   const skips = await products.write(offering("coaching", "beachhead"));
@@ -40,6 +42,10 @@ try {
 
   const live = await products.write(offering("workshops", "scale", { status: "live" }));
   expect("an offering already on sale is written where it stands, beside one in Validation", live.ok && phase("workshops") === "scale" && phase("coaching") === "validation", live);
+  const further = await products.write(offering("coaching", "validation", { description: "Ten sessions with a coach" }), AGENT);
+  expect("an AI rewords an offering in Validation that is not on sale", further.ok && further.result?.draft !== true && products.stored("coaching")?.description === "Ten sessions with a coach", further);
+  const onSale = await products.write(offering("workshops", "scale", { status: "live", description: "Two days" }), AGENT);
+  expect("and one on sale waits for the founder", onSale.ok && onSale.result?.draft === true && products.stored("workshops")?.description === "Eight sessions with a coach", onSale);
   expect("and the phase of the business has not moved", ofTheBusiness() === was, { was, is: ofTheBusiness() });
 
   // Two at once: one person moves it on while another sends it back.

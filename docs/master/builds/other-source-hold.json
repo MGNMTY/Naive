@@ -64,12 +64,6 @@
         "at": "21ef83cde3ddff820499368a7495f808926ccb7e",
         "what": "An extra case and a renamed one (EE-689). The case for two answers at once accepted either answer and looked at a refusal only when there was one, so it passed without any compare. The new case holds the source's lock until both answers wait for it, and then exactly one is refused and the accepted one stands. The older case keeps every assertion and is renamed to say only what it shows. No case and no assertion is removed, so the test asks for more than before.",
         "agreed_by": "EE-689"
-      },
-      {
-        "file": "packages/naive/src/interfaces/tests/other-source-hold-test.ts",
-        "at": "3dc91990ed8bcb54e8e31405acd4a622980ea61b",
-        "what": "Housekeeping (EE-689). In the case about a rule the business set in its own gate, an agent added the offering at once. An agent's offering waits for a person now, so Naive's own code writes both times. Every assertion stays, so the test asks for as much as before.",
-        "agreed_by": "EE-689"
       }
     ]
   }

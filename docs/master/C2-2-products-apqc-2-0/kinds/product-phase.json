@@ -1,0 +1,148 @@
+{
+  "kind": "product-phase",
+  "machine": {
+    "from_schema": "product-phase"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "product",
+      "sender": "model",
+      "decision": "EE-660"
+    },
+    {
+      "kind": "advance",
+      "payload": "product",
+      "sender": "person"
+    },
+    {
+      "kind": "recycle",
+      "payload": "product",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "only a person moves an offering out of Discovery, forward or back",
+      "tla": "PersonOnly",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of the product-phase block of packages/naive/src/records/product.schema.json: false for an agent and for Naive's own code on advance and recycle"
+    },
+    {
+      "name": "every move has a row from the state that stands, two writers at once included",
+      "tla": "EveryMoveHasARow",
+      "predicate": "compareEffect in packages/naive/src/store/record-write.ts: the bytes the admission judged are the write's base, compared under the record's lock"
+    },
+    {
+      "name": "the timeline never says more than the record",
+      "tla": "LineIsNeverAhead",
+      "predicate": "the commit in packages/naive/src/router/router.ts writes the record, then its provenance line"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write product-phase",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record moved while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "product",
+      "route": "<business>/product/<id>.json",
+      "writer": "2.1.2.3",
+      "owner": "2.1",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
+      "scenario": "ProductPhase-anyone.cfg: an agent fires advance on an offering in Discovery",
+      "end_state": "discovery"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
+      "scenario": "ProductPhase-norecheck.cfg: a move judged before another person's move is written after it",
+      "end_state": "discovery"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
+      "scenario": "ProductPhase-logfirst.cfg: the process dies between the record and its provenance line",
+      "end_state": "beachhead"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts judged from one state: the first is written, the second finds the record moved and is refused with VersionConflict, and is made again from a fresh read"
+  },
+  "terms": [
+    "product",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/product.schema.json"
+    ],
+    "non_goals": [
+      "holding what else an offering says: its status does that (kinds/product.json)",
+      "what the phase of an offering changes: the rules, the due list and the documents still read the phase of the business alone (not built)",
+      "a gate on a phase, such as the evidence an offering needs before it leaves Discovery (not built)",
+      "moving an offering's phase from the web app (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of product is computed by this kind; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "no model is asked anything by this kind: an agent writes an offering through the door, which decides by code"
+    }
+  ]
+}

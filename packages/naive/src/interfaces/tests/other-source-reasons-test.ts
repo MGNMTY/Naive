@@ -48,7 +48,7 @@ const business = (records: Record<string, string>) => {
 const written = (r: Answer): string => { assert.equal(r.ok, true, r.error); return (r.result as { written: string }).written; };
 
 test("an open decision that fails closed holds the record it decides, and the refusal names the decision", async () => {
-  const b = business({ product: "shared" }), at = written(await b.write("purpose/product/kiln", KILN, maya));
+  const b = business({ product: "shared" }), at = written(await b.write("purpose/product/kiln", KILN, agent));
   b.put("decisions/kiln-name.decision.json", { id: "kiln-name", question: "What is the kiln called?", status: "open", boundary: "fail-closed", decides: { record: "product", path: "product/kiln.json" }, provenance: { drafted_by: { kind: "agent", id: "strategy-agent" } } });
   const r = await b.write("purpose/product/kiln", { ...KILN, name: "Forge" }, agent);
   assert.equal(r.ok, false);

@@ -8,7 +8,7 @@ import {
 } from "../src/engine/kinds/record-kind.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
 import { type Actor, type KindId } from "../../statechart/src/machine.ts";
-import { readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
+import { blocksFrom, readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";
 import { RECORDS, readSchema } from "../src/records/index.ts";
@@ -159,6 +159,23 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   expect("each item of the list is its own node", recordAdmission(b, k, one, { id: "a", items: [{ id: "i1", status: "done" }] }, person).then === "pass");
   expect("an item that leaves an absorbing state is refused", recordAdmission(b, k, { id: "a", items: [{ id: "i1", status: "done" }] }, one, person).then === "refuse");
   expect("an item added to the list passes", recordAdmission(b, k, one, { id: "a", items: [{ id: "i1", status: "pending" }, { id: "i2", status: "pending" }] }, person).then === "pass");
+}
+
+// A second lifecycle of the record itself, beside the one on its status: a phase, say.
+{
+  const words = { type: "string", enum: ["on", "off"] };
+  const status = { field: "status", states: { on: { stage: "open" }, off: { stage: "open" } }, events: { start: { by: "anyone", why: "anyone starts it" }, stop: { by: "person", why: "only a person stops it" } }, moves: [{ from: "absent", on: "start", to: "on" }, { from: "on", on: "stop", to: "off" }] };
+  const second = { ...status, field: "phase", kind: "thing-phase", own_field_only: true };
+  const read = (...transitions: unknown[]) => blocksFrom(catalog, new Map([["thing.schema.json", "thing"]]), new Map([["thing.schema.json", { properties: { status: words, phase: words }, transitions }]]), validator);
+  const both = read(second, status);
+  expect("a second lifecycle sorts after the one on the status, whichever the schema names first", both.problems.length === 0 && both.blocks.map((b) => b.kind).join(",") === "thing,thing-phase", both.problems.join("; "));
+  for (const [what, transitions] of [
+    ["that does not say own_field_only", [status, { ...status, field: "phase", kind: "thing-phase" }]],
+    ["that is not named after the first", [status, { ...second, kind: "phase-of-thing" }]],
+    ["with no first one beside it", [second]],
+  ] as const) expect(`a second lifecycle ${what} is refused`, read(...transitions).problems.some((p) => p.includes("a record has one lifecycle of its own")));
+  const at = (b: ResolvedBlock) => recordAdmission(b, describeBlock(b), { id: "t", status: "off", phase: "off", name: "a" }, { id: "t", status: "off", phase: "off", name: "b" }, { kind: "agent", id: "it-agent", session: null }).then;
+  expect("the first holds an agent's new words where a person put the record, and the second does not", both.blocks.map(at).join(",") === "hold,pass");
 }
 
 // The repository as it stands.
