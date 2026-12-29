@@ -14,6 +14,7 @@
 //             build/<id>           a build record (D11) it needs merged on main
 //             acceptance/<person>  an output that is not code (an audit's verdicts) a person accepts, done once a person's
 //                                  message answers; unlike person/ it is something to show, not a precondition
+//             used/<build>         the recorded use of a merged build that names a design, done once every step went as it should
 //
 // The gates, in order:
 //   standing                                                                     reads as standing, never done
@@ -26,7 +27,7 @@
 //   built     every build is merged, one of them has acceptance tests, and        fails as building
 //             every view reads Implemented: yes
 //   finished  every view's not-built lines are closed and its stage done, and   fails as built
-//             every output it names is accepted
+//             every output it names is accepted, and the recorded use of every build it lists goes as it should
 // packages/daedalus/scripts/roadmap-state.ts reads the records and asks this rule for each item.
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../statechart/src/machine.ts";

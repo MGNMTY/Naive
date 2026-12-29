@@ -92,7 +92,7 @@ How the roadmap meets each face, one row per aspect. Each row names its binding.
 1. **The plan**, the only record a person writes for the roadmap (EE-360). [`docs/master/roadmap/plan.json`](../roadmap/plan.json) holds the phases and the `agreed_by` behind the set of items. Each item is its own file, `docs/master/roadmap/items/<id>.json`, so two pull requests that change two items never conflict. An item has an `id`, a `phase` (0 to 6), a `title`, `after` (the items it waits on), `agreed_by`, and what shows it is finished: `views` it finishes, `designs` it needs verified, `decisions` it needs in force and `builds` (D11 build record ids) it needs merged. It may be the one `standing` item (maintenance), a `milestone`, or wait on a named person (`waits_on`, answered by a person's message id). The person gate is a precondition and never shows the item finished. An item whose output is not code, such as an audit's verdicts, names it in `accepts` (`person`, `output`, and `answered_by`, the person's message id once they accept it); an acceptance counts as something to show, and the item reads `built` until it is answered. `scope` records what the item covers beyond its title, as agreed.
 2. **The views it covers**, from the header rows that already exist: Stage, Fold pass (verified by), and Implemented.
 3. **The not-built ledger**: open entries in `docs/debt/not-built/` whose file is one of the covered views.
-4. **The builds**: a listed build is merged when its record `<id>.json` is on the commit read, in either build folder (D11, EE-361). A revert removes the record, so the item regresses on the next read.
+4. **The builds**: a listed build is merged when its record `<id>.json` is on the commit read, in either build folder (D11, EE-361). Its use is the recording beside its design. A revert removes the record, so the item regresses on the next read.
 5. **The decisions**: a listed decision's `status` must read `in-force`.
 6. **The gap tables**: a covered view listed in `packages/daedalus/src/checks/gap-table/` has no gap table yet, so its 12 rows are open and unowned. Every open row in a written table has an owner, because check-gap-table refuses one without a ledger entry.
 
@@ -311,7 +311,7 @@ End state: item 2 shows `waiting` until item 1 is `done`, however far item 2's o
 
 ## Models
 
-`Roadmap.tla` (derived states), [RoadmapPlan.tla](../daedalus/models/roadmap-plan/RoadmapPlan.tla) (the plan while it changes) and [PhaseExit.tla](../daedalus/models/roadmap-exit/PhaseExit.tla) (a phase's exit and order). Each bug config is walked in What TLC checked and the runtime views.
+`Roadmap.tla` (derived states), `RoadmapPlan.tla` (the plan while it changes) and [PhaseExit.tla](../daedalus/models/roadmap-exit/PhaseExit.tla) (a phase's exit and order). Each bug config is walked in What TLC checked and the runtime views.
 
 ## Quality
 
