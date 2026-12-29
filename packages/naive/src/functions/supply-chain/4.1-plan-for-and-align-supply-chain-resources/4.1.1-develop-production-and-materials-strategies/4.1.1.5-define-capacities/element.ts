@@ -2,11 +2,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CapabilityTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionStrategy, SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
+import { SupplyChainAgent, SupplyChainsOwnApprovedPoliciesControl } from "../../../../shared/owed.ts";
 import { E4_1_1 } from "../../../handles.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 // APQC PCF 8.0, element 10233, name: "Define capacities"
@@ -25,7 +26,7 @@ export const e4_1_1_5: Element = {
     shortfall: proposed({ none: "no record says what it costs when too little can be made" }, TEMPLATE_DRAFT),
     owner: proposed({ none: "no record names who answers for how much can be made" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProductionStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: ProductionStrategy, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ProductionStrategy, place: "inside" },

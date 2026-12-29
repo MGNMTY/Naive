@@ -1,0 +1,255 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "plant-event.schema.json",
+  "title": "Plant event",
+  "description": "One thing that happened on the production floor while it ran: a fault, an alarm going off or a stop, with the machine, when it began and ended, why, the units lost, who was told and what was done about it. It stays open until it is dealt with. At <business>/supply-chain/plant-events/<id>.json (IEC 62264 (ISA-95) operations events).",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "asset",
+    "began_at",
+    "what"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "kind": {
+      "enum": [
+        "fault",
+        "alarm",
+        "stop"
+      ],
+      "description": "What sort of thing happened"
+    },
+    "asset": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The fixed asset id of the machine"
+    },
+    "began_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it began"
+    },
+    "ended_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it ended"
+    },
+    "what": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What happened, in the words of whoever saw it"
+    },
+    "seen_by": {
+      "type": "string",
+      "description": "The person or the system that reported it"
+    },
+    "production_orders": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The production order ids it touched"
+    },
+    "alarm": {
+      "type": "string",
+      "description": "The plant alarm id that went off"
+    },
+    "effect": {
+      "enum": [
+        "none",
+        "slowed",
+        "stopped"
+      ],
+      "description": "What it did to the work"
+    },
+    "safe_to_go_on": {
+      "type": "boolean",
+      "description": "Whether it is safe to go on"
+    },
+    "units_lost": {
+      "type": "number",
+      "minimum": 0,
+      "description": "Units not made or spoiled because of it"
+    },
+    "cause": {
+      "type": "string",
+      "description": "Why it happened, once known"
+    },
+    "upkeep_needed": {
+      "type": "string",
+      "description": "The upkeep it calls for that nobody planned"
+    },
+    "told": {
+      "type": "array",
+      "description": "Who was told",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person or role"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When"
+          }
+        }
+      }
+    },
+    "done": {
+      "type": "string",
+      "description": "What was done about it"
+    },
+    "loss": {
+      "enum": [
+        "breakdown",
+        "setup",
+        "no-material",
+        "no-people",
+        "slow",
+        "bad-units",
+        "other"
+      ],
+      "description": "The class of loss it is counted under"
+    },
+    "allowed_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person who allowed the line to stop or go on"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Plant event follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

@@ -2,12 +2,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ScheduleTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { AvailableToPromise, MasterProductionScheduleDocument, ProductionStrategy, StockPosition, StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { AvailableToPromise, MasterProductionScheduleDocument, StockPosition, StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_4, E4_4_3_1 } from "../../../handles.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 17041, name: "Maintain master production schedule"
 // APQC PCF 8.0, element 17041, definition: "Supervising and overseeing the plan for internal activities such as production, inventory, and staffing. Set the quantity of items to produce each week of a short-range planning horizon."
