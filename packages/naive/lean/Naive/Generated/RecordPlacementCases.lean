@@ -305,9 +305,10 @@ example : lifted ([["venture", "7.0", "7.6", "7.6.2", "7.6.2.2"]] : List (List S
 example : owner ([["venture", "11.0", "11.3", "11.3.4"]] : List (List String)) = some ["venture", "11.0", "11.3", "11.3.4"] := by decide
 example : lifted ([["venture", "11.0", "11.3", "11.3.4"]] : List (List String)) = some ["venture", "11.0", "11.3"] := by decide
 
--- record type legal-matter, written by 11.3.4
-example : owner ([["venture", "11.0", "11.3", "11.3.4"]] : List (List String)) = some ["venture", "11.0", "11.3", "11.3.4"] := by decide
-example : lifted ([["venture", "11.0", "11.3", "11.3.4"]] : List (List String)) = some ["venture", "11.0", "11.3"] := by decide
+-- record type legal-matter, written by 11.3.4, 12.4.5.1
+example : owner ([["venture", "11.0", "11.3", "11.3.4"], ["venture", "12.0", "12.4", "12.4.5", "12.4.5.1"]] : List (List String)) = some ["venture"] := by decide
+example : lifted ([["venture", "11.0", "11.3", "11.3.4"], ["venture", "12.0", "12.4", "12.4.5", "12.4.5.1"]] : List (List String)) = some ["venture"] := by decide
+example : lcp2 (["venture", "11.0", "11.3", "11.3.4"] : List String) ["venture", "12.0", "12.4", "12.4.5", "12.4.5.1"] = ["venture"] := by decide
 
 -- record type legal-opinion, written by 11.3.4, 12.4.8
 example : owner ([["venture", "11.0", "11.3", "11.3.4"], ["venture", "12.0", "12.4", "12.4.8"]] : List (List String)) = some ["venture"] := by decide

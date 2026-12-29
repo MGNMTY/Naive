@@ -56,10 +56,6 @@ export const OWNED_ELSEWHERE: readonly OwnedElsewhere[] = [
     contents: [{ activity: E8_1_6_4, at: 7 }, { activity: E8_3_3_4, at: 6 }, { activity: E8_3_5_3, at: 7 }, { activity: E8_6_5_2, at: 5 }],
   },
   {
-    type: "obligation-assessment", owner: "risk-and-compliance",
-    contents: [{ activity: E8_2_7_2, at: 2 }, { activity: E8_3_1_1, at: 1 }, { activity: E8_3_3_1, at: 0 }, { activity: E8_3_3_1, at: 1 }, { activity: E8_3_5_1, at: 1 }],
-  },
-  {
     type: "performance-assessment", owner: "capabilities",
     contents: [{ activity: E8_1_1_2, at: 4 }, { activity: E8_2_5_8, at: 0 }],
   },
@@ -82,10 +78,6 @@ export const OWNED_ELSEWHERE: readonly OwnedElsewhere[] = [
   {
     type: "role-activity-diagram", owner: "the whole business",
     contents: [{ activity: E8_1_4_2, at: 4 }, { activity: E8_1_6_3, at: 3 }, { activity: E8_2_1_3, at: 1 }],
-  },
-  {
-    type: "rule-watch", owner: "risk-and-compliance",
-    contents: [{ activity: E8_3_1_1, at: 6 }, { activity: E8_3_5_1, at: 6 }],
   },
   {
     type: "service-limit", owner: "the whole business",
