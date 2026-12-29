@@ -84,6 +84,122 @@
       "format": "date",
       "description": "When the next calibration or periodic check is due"
     },
+    "shipment": {
+      "type": "string",
+      "description": "The shipment id whose goods were inspected, for an incoming check"
+    },
+    "readings": {
+      "type": "array",
+      "description": "One line per characteristic checked or calibration point read, so a result is held for each test and faults can be counted by kind. A yes-or-no check carries units_failed and no value",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "characteristic"
+        ],
+        "properties": {
+          "characteristic": {
+            "type": "string",
+            "description": "What was checked, in the words of the quality standard, such as seam strength, or the point calibrated",
+            "minLength": 1
+          },
+          "value": {
+            "type": "number",
+            "description": "What was read, when it was measured"
+          },
+          "unit": {
+            "type": "string",
+            "description": "A case-sensitive UCUM code, as evidence.results[].measured[].unit uses: N, kg, Cel, mm"
+          },
+          "limit": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "The range it had to fall in, in the same unit, both ends included. Set only where no quality standard holds it, such as for a calibration point",
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            }
+          },
+          "expected": {
+            "type": "number",
+            "description": "For a calibration, what the reference showed at this point"
+          },
+          "stage": {
+            "enum": [
+              "as-found",
+              "as-left"
+            ],
+            "description": "For a calibration, whether it was read before or after adjustment (ISO/IEC 17025:2017 clause 7.8.4.1 asks for both when an item is adjusted)"
+          },
+          "units_failed": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many units of the sample failed on this characteristic. One unit may fail on several, so these need not add up to defects"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "major",
+              "minor"
+            ],
+            "description": "How serious a failure on it is, by the three classes of defect MIL-STD-105E names"
+          }
+        }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The fixed asset ids of the equipment the test was made with. asset is the thing calibrated; this is what did the measuring"
+    },
+    "reference_standard": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For a calibration, the reference the instrument was compared with. Its uncertainty must be smaller than the tolerance of the instrument",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "What it is, with its serial or identification number",
+          "minLength": 1
+        },
+        "certificate": {
+          "type": "string",
+          "description": "The certificate that ties the reference to a national standard"
+        },
+        "uncertainty": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The expanded uncertainty on that certificate"
+        },
+        "unit": {
+          "type": "string",
+          "description": "The UCUM code the uncertainty is in"
+        }
+      },
+      "required": [
+        "name"
+      ]
+    },
+    "started_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When testing began; inspected_at is when it was finished"
+    },
+    "deviation": {
+      "type": "string",
+      "description": "Any step skipped or done differently from the procedure, and why. Absent means the procedure was followed as written"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "The person who approved the verdict and so released the lot, or allowed it with a concession. It may not be the agent, and inspected_by stays the tester"
+    },
     "updated": {
       "type": "string",
       "format": "date",

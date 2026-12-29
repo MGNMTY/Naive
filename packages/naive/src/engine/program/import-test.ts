@@ -56,11 +56,12 @@ test("import 2: a missing required record fails with RecordMissing and writes th
   assert.equal(calls[0]!.workspace, "/w");
   assert.deepEqual(calls[0]!.input, { id: "wants-validation-problem", wants: "validation-problem", about: "validation-problem is missing", from: "1.1.1", basis: ["1.1.1@r1"], raised: "2026-12-21", status: "requested" });
 });
-test("a request for a missing type names the process when the activity that needs it has no APQC number", async () => {
+test("import 2b: an activity we number ourselves asks in the name of its element, because the door refuses a request from anything else", async () => {
   const calls = door();
-  missing(await run(importRecord(DIR, ValidationProblem, { ...importer, element: "5.3.3.N1" }, required)));
-  const { from, basis } = calls[0]!.input as Readonly<Record<string, unknown>>;
-  assert.deepEqual([from, basis], ["5.3.3", ["5.3.3.N1@r1"]]);
+  missing(await run(importRecord(DIR, ValidationProblem, { element: "12.4.1.N1", run: "r1" }, required)));
+  const { from, basis } = calls[0]!.input as { readonly from: string; readonly basis: readonly string[] };
+  assert.equal(from, "12.4.1");
+  assert.deepEqual(basis, ["12.4.1@r1"], "the basis names the element and the run");
 });
 test("import 3: a second importer joins the one request, basis names both, and what the first wrote is kept (NoDedupe)", async () => {
   const calls = door();

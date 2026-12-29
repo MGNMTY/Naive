@@ -2,6 +2,114 @@
   "function": "shared",
   "types": [
     {
+      "id": "advice-given",
+      "title": "Advice given",
+      "description": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "folder": "business/advice-given",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 37000:2021 stakeholder engagement",
+      "required": [
+        "question",
+        "advisor",
+        "stake"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The question put to them"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship id: one party in one role, where the question bears on one"
+        },
+        "advisor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id, or the party id of someone outside"
+        },
+        "knows": {
+          "type": "string",
+          "description": "What they know of the matter"
+        },
+        "told": {
+          "type": "string",
+          "description": "What they were told"
+        },
+        "keep_private": {
+          "type": "string",
+          "description": "What they were asked to keep to themselves"
+        },
+        "stake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they stand to gain from the answer, or that they stand to gain nothing"
+        },
+        "said": {
+          "type": "string",
+          "description": "What they advised, in writing"
+        },
+        "differs": {
+          "type": "array",
+          "description": "Where another advisor said something else",
+          "items": {
+            "type": "object",
+            "required": [
+              "advice",
+              "how"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "advice": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The id of the other advice"
+              },
+              "how": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the two differ"
+              }
+            }
+          }
+        },
+        "heard_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they gave it"
+        },
+        "heard_in": {
+          "type": "string",
+          "description": "The route of the meeting or interaction it was given in"
+        },
+        "ask_again_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When they are asked again"
+        },
+        "done": {
+          "type": "string",
+          "description": "What was done with the advice, and why where it was not followed"
+        }
+      },
+      "refs": [
+        {
+          "field": "differs[].advice",
+          "to": "advice-given"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0.2,
+        "validation": 0.3,
+        "beachhead": 0.4,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "A founder asks many people for advice, and without the question, the stake and the outcome beside each answer the loudest advisor wins"
+    },
+    {
       "id": "customer-requirement",
       "title": "Customer requirement",
       "description": "One thing a customer asks the business to meet, in clear words the customer agreed to: what is to be delivered and what is not, by when, what it must be like, whether it is a must or a wish, how it will be judged, the terms on it and what is still open. Approving it says the business has checked that it can meet it.",

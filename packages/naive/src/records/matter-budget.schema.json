@@ -1,0 +1,355 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "matter-budget.schema.json",
+  "title": "Matter budget",
+  "description": "One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it. At <business>/relationships/matter-budgets/<id>.json (LEDES budget format; UTBMS task codes; ABA Model Rule 1.5).",
+  "type": "object",
+  "required": [
+    "id",
+    "matter",
+    "from",
+    "version",
+    "stages"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "replaces": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The matter budget id this one takes the place of. The earlier one stays in force until this one is approved"
+    },
+    "matter": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The legal matter id"
+    },
+    "from": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The party id of the lawyer or firm that sent it"
+    },
+    "version": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Its number among the budgets sent for this matter"
+    },
+    "sent_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was sent"
+    },
+    "plan": {
+      "type": "string",
+      "description": "How they mean to handle the matter"
+    },
+    "expected_result": {
+      "type": "string",
+      "description": "The result they expect"
+    },
+    "stages": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What each stage will cost; the total is the sum of the fees and the expenses",
+      "items": {
+        "type": "object",
+        "required": [
+          "name",
+          "cost"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stage of the work"
+          },
+          "task_code": {
+            "type": "string",
+            "pattern": "^[A-Z][0-9]{3}$",
+            "description": "The UTBMS code its hours are billed under, such as L110"
+          },
+          "cost": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "What its fees will come to",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "by": {
+            "type": "string",
+            "format": "date",
+            "description": "When it will be done"
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The hours expected"
+          },
+          "expenses": {
+            "type": "array",
+            "description": "What it will cost beside the fees",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "amount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Travel, an expert, an investigator or another cost"
+                },
+                "amount": {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "description": "What it will come to",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "rates": {
+      "type": "array",
+      "description": "The hourly rates behind the figures",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "rate"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The lawyer, or their level, the rate is for"
+          },
+          "rate": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "What an hour costs",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The guesses the figures rest on"
+    },
+    "finance_found": {
+      "type": "string",
+      "description": "What Finance found when it read it"
+    },
+    "serves": {
+      "type": "array",
+      "description": "Which functions the work serves, and whether each stands behind the cost",
+      "items": {
+        "type": "object",
+        "required": [
+          "function",
+          "backs"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "function": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The function id"
+          },
+          "backs": {
+            "type": "boolean",
+            "description": "Whether it stands behind the cost"
+          }
+        }
+      }
+    },
+    "questions": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What the business asked them about it before saying yes or no"
+    },
+    "change_rule": {
+      "type": "string",
+      "description": "How a later change is told and agreed"
+    },
+    "document": {
+      "type": "string",
+      "description": "The artifact id of the budget as it was sent"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Matter budget follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
