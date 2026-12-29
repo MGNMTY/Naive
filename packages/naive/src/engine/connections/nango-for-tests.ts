@@ -6,6 +6,8 @@ import { HttpClient, HttpClientResponse } from "effect/http";
 
 export const OWNER = "test-founder@example.com", GUEST = "test-guest@example.com";
 
+/** One mail that came in, in the form that reading-mail.ts reads. */
+export type Came = { id: string; threadId: string; labelIds: string[]; internalDate: string; payload: unknown };
 type Draft = { id: string; threadId: string; raw: string };
 /** A no from Gmail, in the form that nango.ts reads. */
 const upstream = (status: number, reason = "other"): [number, unknown] => [424, { error: { code: "script_http_error", upstream: { status, body: { error: { code: status, errors: [{ reason }] } } } } }];
@@ -13,7 +15,7 @@ const NOT_FOUND = upstream(404);
 /** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. */
 export const standIn = () => {
   const s = {
-    signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[],
+    signIns: [] as { id: string; ref: string; address: string; works: boolean }[], drafts: [] as Draft[], sent: [] as { id: string; threadId: string; raw: string }[], came: [] as Came[],
     asked: [] as { method: string; path: string; headers: Readonly<Record<string, string | undefined>>; body: unknown }[], linkFor: 1800, down: false, signedOut: false,
     next: null as null | "lost-after" | "lost-before" | "hangs" | number | [number, string], slow: 0, n: 0, moreDrafts: false,
   };
@@ -31,13 +33,14 @@ export const standIn = () => {
     if (name === "get-message") { const d = s.drafts.find((x) => `m-${x.id}` === input["id"]); return d ? [200, { id: input["id"], threadId: d.threadId, payload: { headers: (input["metadataHeaders"] as string[]).flatMap((h) => header(d.raw, h) ? [{ name: h, value: header(d.raw, h) }] : []) } }] : NOT_FOUND; }
     if (name === "get-thread") {
       const at = String(Date.UTC(2026, 11, 25, 12)), own = [...s.sent.map((m) => ({ ...m, labelIds: ["SENT"] })), ...s.drafts.map((m) => ({ ...m, labelIds: ["DRAFT"] }))].filter((m) => m.threadId === input["id"]);
-      const messages = [...own.map((m) => ({ id: m.id, threadId: m.threadId, labelIds: m.labelIds, internalDate: at, payload: payload(m.raw) }))];
+      const messages = [...own.map((m) => ({ id: m.id, threadId: m.threadId, labelIds: m.labelIds, internalDate: at, payload: payload(m.raw) })), ...s.came.filter((m) => m.threadId === input["id"])];
       return messages.length ? [200, { id: input["id"], messages }] : NOT_FOUND;
     }
     const d = s.drafts.find((x) => x.id === input["id"]);
     if (!d) return NOT_FOUND;
     if (name === "get-draft") return [200, { id: d.id, message: { id: "m", threadId: d.threadId, payload: payload(d.raw) } }];
     s.drafts = s.drafts.filter((x) => x !== d);
+    if (name === "delete-draft") return [200, { success: true }];
     const m = { ...d, id: id() }; s.sent.push(m);
     return [200, { id: m.id, threadId: m.threadId, labelIds: ["SENT"] }];
   };
@@ -51,7 +54,7 @@ export const standIn = () => {
     if (method === "DELETE") { s.signIns = s.signIns.filter((x) => x !== c); return [200, { success: true }]; }
     if (!c.works) return [424, { error: { code: "script_http_error", payload: { error: { code: "invalid_credentials", message: `no more for ${c.address}` } }, upstream: { status: 424, body: { error: { code: "invalid_credentials" } } } } }];
     if (s.signedOut) return upstream(401);
-    const change = name === "create-draft" || name === "send-draft", next = change ? s.next : null;
+    const change = name === "create-draft" || name === "send-draft" || name === "delete-draft", next = change ? s.next : null;
     if (change) s.next = null;
     if (next === "lost-before") return "lost";
     if (next === "hangs") return "hangs";
