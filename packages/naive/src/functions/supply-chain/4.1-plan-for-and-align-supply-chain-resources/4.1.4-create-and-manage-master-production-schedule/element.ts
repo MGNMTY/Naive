@@ -3,7 +3,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ScheduleTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AvailableToPromise, FunctionSwitchControl, MasterProductionScheduleDocument, ProductionNetworkModel, ProductionNetworkModelComputation, ProductionStrategy, StockPosition, SupplyChainAgent } from "../../../shared/owed.ts";
+import { AvailableToPromise, FunctionSwitchControl, MasterProductionScheduleDocument, ProductionNetworkModel, ProductionNetworkModelComputation, StockPosition, SupplyChainAgent } from "../../../shared/owed.ts";
 import { E4, E4_1, E4_1_4_1 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { BillOfMaterials } from "../../../../records/types/bill-of-materials.record.ts";
@@ -11,6 +11,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
 import { ProductionOrder } from "../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../records/types/production-strategy.record.ts";
 
 const DemandForecastAccepted = owed("demand-forecast-accepted", "trigger", "an event with no module yet", "a demand forecast is accepted");
 const ConstrainedMaterialsPlanAccepted = owed("constrained-materials-plan-accepted", "trigger", "an event with no module yet", "the constrained materials plan is accepted");

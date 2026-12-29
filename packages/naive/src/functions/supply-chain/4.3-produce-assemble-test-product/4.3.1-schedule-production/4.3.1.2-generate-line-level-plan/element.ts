@@ -2,11 +2,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { PlantModel, PlantModelComputation, ProductionPerformanceComputation, ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { PlantModel, PlantModelComputation, ProductionPerformanceComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_3_1, E4_3_1_1, E4_3_2_6 } from "../../../handles.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 10306, name: "Generate line level plan"
 // APQC PCF 8.0, element 10306, definition: "Initiating the line-level plan for production. Break down the production schedule into specific lines, specifying the various objectives the production schedule."

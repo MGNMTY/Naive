@@ -2,11 +2,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { GoalTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionPerformanceComputation, ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { ProductionPerformanceComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_1, E4_3_2_6 } from "../../../handles.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 10229, name: "Define manufacturing goals"
 // APQC PCF 8.0, element 10229, definition: "Creating quantifiable strategic objectives for each manufacturing segment in conjunction with sales projections."
@@ -24,7 +25,7 @@ export const e4_1_1_1: Element = {
     serves: proposed({ record: Goal }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProductionStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: ProductionStrategy, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Goal, place: "inside" },

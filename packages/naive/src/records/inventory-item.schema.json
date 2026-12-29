@@ -115,6 +115,11 @@
               "kept_by": {
                 "type": "string",
                 "description": "The party id that keeps these figures and places the order, when a partner does"
+              },
+              "safety_stock": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The stock kept back at this place in case supply fails, never promised to an order"
               }
             }
           }

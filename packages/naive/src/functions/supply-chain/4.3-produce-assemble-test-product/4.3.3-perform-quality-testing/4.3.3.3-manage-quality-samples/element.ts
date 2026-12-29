@@ -2,10 +2,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InventoryTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_3_3 } from "../../../handles.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { Lot } from "../../../../../records/types/lot.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 
 // APQC PCF 8.0, element 20956, name: "Manage quality samples"
 // APQC PCF 8.0, element 20956, definition: "Selecting a set of elements from a product lot to draw conclusions or make inferences about the quality of the product lot from which the sample is drawn. Sampling is frequently used because gathering data on every product produced by a company is often impossible, impractical, or too costly to collect."
