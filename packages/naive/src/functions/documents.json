@@ -6705,6 +6705,7 @@
           "from": "people/org-units/*.json",
           "as": "table",
           "optional": true,
+          "holding": ["remit", "meets"],
           "columns": [
             {
               "title": "Group",
@@ -7188,6 +7189,7 @@
           "as": "table",
           "items": "roles",
           "optional": true,
+          "holding": ["gap"],
           "columns": [
             {
               "title": "Role",
