@@ -217,8 +217,9 @@ export const problemsIn = async function* (s: Specified, program: Program): Asyn
     add(when, unlike(ran, filesFor(first), [...settled, ...also])); finished(when, ran, true);
     const i = s.inputs[0];
     if (!i) continue;
+    // The run may ask a person to change what they settled. Nobody says yes here, so nothing of it may be live.
     // What is made of the change beside it is one open choice (pull request 1809). That the settled record stands is not.
-    const c = changed(i), after = await go(begin, next, step(c.put, r.leaves(heldOf(c.now))));
+    const c = changed(i), after = await go(begin, next, { ...step(c.put, r.leaves(heldOf(c.now))), told: null });
     for (const l of settled) { const got = after.live.get(fileOf(l.record, l.id)) ?? {}; add(`${when} and ${i.record.id} changed`, Object.keys(l.value).filter((k) => k !== "provenance" && !same(got[k], l.value[k])).map((k) => `${k} of the settled ${l.record.id} was changed`)); }
   }
   yield out;

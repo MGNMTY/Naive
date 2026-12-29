@@ -5,7 +5,7 @@
 //   node packages/naive/src/functions/assets/silent-activities-run-test.ts [activity]
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { create, modify, placeOf } from "../../engine/program/acts.ts";
+import { create, modify, modifyRaised, placeOf } from "../../engine/program/acts.ts";
 import { activity, process as programOf, task, type Facts, type Program, type Rec, type Task } from "../../engine/program/program.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { MaintenancePlan } from "../../records/types/maintenance-plan.record.ts";
@@ -78,7 +78,7 @@ const build = (s: Specified, x: Fault): Program => {
     } else {
       const given = x.copies ? ["wants", "status", "from", "raised", "basis"] : [];
       tasks[`${id}.N${n * 2 + 1}`] = task.worker.generate({ title: "Ask", ...all, act: create(Request), fills: ["id", ...worker, ...given], each: isNew });
-      tasks[`${id}.N${n * 2 + 2}`] = task.worker.generate({ title: "Ask again", ...all, act: modify(Request, ["about", "basis"]), fills: ["id", ...worker], each: stale });
+      tasks[`${id}.N${n * 2 + 2}`] = task.worker.generate({ title: "Ask again", ...all, act: modifyRaised(Request, ["about", "basis"]), fills: ["id", ...worker], each: stale });
     }
   };
   const first = s.writes[0]?.record;
