@@ -202,6 +202,16 @@
       "paths": "packages/daedalus/src/testing/shard-seconds.ts",
       "verdict": "keep",
       "why": "Holds the record schemas step under its name. That name counts the types allowed no schema, and anatomy-input is one of the types taken out (EE-573)."
+    },
+    {
+      "paths": "packages/naive/src/engine/feature-report.ts",
+      "verdict": "keep",
+      "why": "Counts a capability in the new proposed state, so the statuses of the feature report add up to its features."
+    },
+    {
+      "paths": "packages/naive/src/engine/feature-report-test.ts",
+      "verdict": "keep",
+      "why": "Gains the case of a proposed capability in the portfolio's counts and first line."
     }
   ]
 }

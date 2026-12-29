@@ -23,7 +23,7 @@
       ]
     },
     "case": {
-      "says": "A thing that arrives and is worked to a close: a defect, a customer contact, a risk, an action somebody owns. Anyone works it and resolves it, because that is the work; only a person drops it, because closing something without doing it is a judgment.",
+      "says": "A thing that arrives and is worked to a close: a defect, a customer contact, a risk, an action somebody owns. Only a person files, works, resolves, reopens or drops it, and an agent's attempt waits for a person as a draft.",
       "states": {
         "open": { "stage": "open", "says": "Filed, and nobody has started it" },
         "working": { "stage": "open", "says": "Someone is working it" },
@@ -31,10 +31,10 @@
         "dropped": { "stage": "gone", "absorbing": true, "says": "It will not be worked; a new case is a new record" }
       },
       "events": {
-        "file": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone files {id}" },
-        "start": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone starts working {id}" },
-        "resolve": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone resolves {id}" },
-        "reopen": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone reopens {id} when it comes back" },
+        "file": { "class": "act", "by": "person", "agent": "hold", "why": "only a person files {id}" },
+        "start": { "class": "act", "by": "person", "agent": "hold", "why": "only a person starts working {id}" },
+        "resolve": { "class": "act", "by": "person", "agent": "hold", "why": "only a person resolves {id}" },
+        "reopen": { "class": "act", "by": "person", "agent": "hold", "why": "only a person reopens {id} when it comes back" },
         "drop": { "class": "act", "by": "person", "agent": "hold", "why": "only a person decides {id} will not be worked" }
       },
       "moves": [
@@ -88,7 +88,7 @@
       ]
     },
     "plan": {
-      "says": "A thing planned, then run, then met or missed: a goal, an initiative, a milestone, a raise. Anyone writes the plan; only a person adopts it or says how it ended, because saying a plan was met is a judgment about the business.",
+      "says": "A thing planned, then run, then met or missed: a goal, an initiative, a milestone, a raise. Naive's own code or a person writes it, and only a person adopts it or says how it ended. An agent's attempt waits for a person as a draft.",
       "states": {
         "planned": { "stage": "proposed", "says": "Written, and nobody has adopted it" },
         "active": { "stage": "open", "says": "Adopted and being worked" },
@@ -97,7 +97,7 @@
         "dropped": { "stage": "gone", "says": "Given up; a person reopens it as a correction" }
       },
       "events": {
-        "plan": { "class": "act", "by": "anyone", "agent": "hold", "why": "anyone writes {id}" },
+        "plan": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's own code or a person proposes {id}" },
         "activate": { "class": "act", "by": "person", "agent": "hold", "why": "only a person adopts {id}" },
         "complete": { "class": "act", "by": "person", "agent": "hold", "why": "only a person says {id} was met" },
         "miss": { "class": "act", "by": "person", "agent": "hold", "why": "only a person says {id} was missed" },
