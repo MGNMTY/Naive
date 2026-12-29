@@ -25,7 +25,7 @@
 // merge queue and main open nothing, so a site that goes down turns no other change red.
 //
 // What it does not check: that a source is the best one to follow, that all of it was read, or that the contents of a row
-// follow from it. It shows that the document is there and holds the headings the contents were taken from.
+// follow from it. It shows that the document is there and holds the headings noted for the row.
 
 import { join } from "node:path";
 import { Context, type Duration, Effect, Layer, Schedule } from "effect";
