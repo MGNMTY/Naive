@@ -152,7 +152,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 
 | Config | Result |
 |---|---|
-| `roadmap-plan/design.cfg` | holds in 173,764 distinct states |
+| `roadmap-plan/design.cfg` | holds |
 | `roadmap-plan/no-rewire.cfg` | breaks `OrderKept` |
 | `roadmap-plan/drop-builds.cfg` | breaks `NoOrphanBuild` |
 | `roadmap-plan/no-list-check.cfg` | breaks `NoOrphanBuild` |
@@ -249,7 +249,7 @@ The code changes after a proof passes ([drawn](requirements.md)). Each broken [m
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg`, `plan-counts.cfg` and `use-ignored.cfg` get wrong. Each failure is a seeded bad input in the plan, accept, tested or used test of `packages/daedalus/scripts/`.
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg`, `plan-counts.cfg` and `use-ignored.cfg` get wrong. Each failure is a seeded bad input in a test in `packages/daedalus/scripts/`.
 
 ```mermaid
 sequenceDiagram
@@ -271,6 +271,7 @@ sequenceDiagram
   Note over M: vacuous-done.cfg: an item that lists nothing reads unplanned, never done
   Note over M: accept-unanswered.cfg: an item whose output Torian has not yet accepted reads built, not done
   Note over M: plan-counts.cfg: an item whose only merged build lists no acceptance test reads building
+  Note over M: use-ignored.cfg: an item whose recorded use fails reads built
 ```
 
 End state: only a plan that keeps every rule reaches main, and every read derives states from it.

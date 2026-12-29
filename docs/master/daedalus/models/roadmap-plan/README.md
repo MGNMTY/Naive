@@ -6,7 +6,7 @@ The model of the roadmap while its plan changes ([D12](../../../D12-roadmap-stat
 
 | Config | Guard left out | Result |
 |---|---|---|
-| design.cfg | none | holds: every rule in 173,764 distinct states (4 items, 2 builds of which 1 has acceptance tests and a recorded use, up to 6 plan changes) |
+| design.cfg | none | holds: every rule (4 items, 2 builds of which 1 has acceptance tests and a recorded use, up to 6 plan changes) |
 | no-rewire.cfg | removing an item does not rewire its followers | `OrderKept` breaks in 4 steps: a, then b after a, then c after b, then b removed, and c no longer waits on a |
 | drop-builds.cfg | a removal or rescope drops a started build | `NoOrphanBuild` breaks in 4 steps: a lists a build, its pull request opens, a is removed |
 | no-list-check.cfg | a build's pull request opens with no item listing it | `NoOrphanBuild` breaks in 1 step |
