@@ -39,7 +39,7 @@ const GENERATED = new Set([
   "packages/naive/src/terms/ontology.md",
 ]);
 
-/** The docs claims lock: only check-docs-claims --fix-pins writes it, beside a doc that pins a claim. */
+/** The docs claims lock: only check-docs-claims --fix-pins, --renumber-pins and --confirm write it, beside a doc that pins a claim. */
 export const CLAIMS_LOCK = "doc-claims.lock.json";
 
 /** The standards catalog: one record per standard. Catalog data the docs cite, not code. */
