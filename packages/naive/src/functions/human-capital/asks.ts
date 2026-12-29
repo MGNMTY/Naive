@@ -12,12 +12,12 @@ import { type Given, type Reads, writesOneRecord } from "./writes-one-record.ts"
 type From = readonly [Reads, ...Reads[]];
 const TO_WHOM = "Write for the person who has to act on it. Use plain, whole sentences. Say only what the records shown say: name no figure, name or date that is not in them, and where one is missing, say that it is missing.";
 
-/** Asks the function that owns a record type for one. `which` says which one, by a name that is fixed or worked out from the inputs. */
-export const asksFor = (element: ElementId, ask: { readonly title: string; readonly wants: RecordHandle; readonly which: string | ((_g: Given) => string); readonly from: From; readonly told: string }): Activity => {
-  const { which } = ask, named = `${requestIdFor(ask.wants)}-${typeof which === "string" ? which : ""}`;
+/** Asks the function that owns a record type for one. `which` is what the wanted record is to be called, fixed or worked out from the inputs, so the record that comes under that name answers the request (EE-609). Where another process asks for the type about a record of the same type, `about` is the type it is about here, and `which` that record's id with a word for this want. */
+export const asksFor = (element: ElementId, ask: { readonly title: string; readonly wants: RecordHandle; readonly which: string | ((_g: Given) => string); readonly about?: RecordHandle; readonly from: From; readonly told: string }): Activity => {
+  const { which } = ask, type = ask.about ?? ask.wants;
   return writesOneRecord<Request>(element.split(".").length === 3 ? `${element}.N1` : element, {
-    title: ask.title, writes: Request, named, from: ask.from,
-    settled: (g) => ({ id: typeof which === "string" ? named : `${named}${which(g)}`, wants: ask.wants.id, from: element, status: "requested", basis: [...g.routes], raised: g.today }),
+    title: ask.title, writes: Request, named: requestIdFor(ask.wants, { type, id: typeof which === "string" ? which : "" }), from: ask.from,
+    settled: (g) => ({ id: requestIdFor(ask.wants, { type, id: typeof which === "string" ? which : which(g) }), wants: ask.wants.id, from: element, status: "requested", basis: [...g.routes], raised: g.today }),
     renews: ["basis"], raised: true,
     worded: { fields: ["about"], told: `${ask.told}\n${TO_WHOM}` },
     open: (r) => r.status === "requested",

@@ -17,6 +17,7 @@
 //
 // The tests: silent-activities-test.ts holds this file to itself, and silent-activities-acceptance-test.ts holds the
 // programs to it. Each activity here fails the second one until it is written.
+import { requestIdFor } from "../../engine/program/request-id.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
 import { E7_1_1_5, E7_1_1_6, E7_1_1_8, E7_1_2_2, E7_1_2_4, E7_1_2_5, E7_1_2_7, E7_1_2_8, E7_1_2_9, E7_1_2_11, E7_1_2_12, E7_1_3_3, E7_2_2_4, E7_2_2_5, E7_3_1_3, E7_3_2_4, E7_3_4_1, E7_3_4_7, E7_4_1, E7_4_3, E7_4_5, E7_5_4, E7_7_4, E7_7_5, E7_7_7_1, E7_7_8_3 } from "./handles.ts";
@@ -96,13 +97,14 @@ const aYearAfter = (now: string): string => `${Number(now.slice(0, 4)) + 1}${now
 /** The last day of the latest period whose hours were approved. */
 const payPeriod = (g: Given): string => String(g.inputs.filter((i) => i.type === Timesheet.id).map((i) => i.value["period_end"]).toSorted().at(-1));
 
+const called = (wants: RecordHandle, subject: string | ((_g: Given) => string), type: RecordHandle): { readonly id: Field } => ({ id: code((g) => requestIdFor(wants, { type, id: typeof subject === "string" ? subject : subject(g) })) });
 /**
  * Asks the function that owns a record type for one. The request is named after the record wanted and which one it is,
- * `wants-<type>-<subject>`, never after who asks: an activity elsewhere that wants the same record joins this request. What
+ * by the id that record is to have, or by the record `of` it is about where Finance asks for one of the type about another of its own (EE-609), never after who asks: an activity elsewhere that wants the same record joins this request. What
  * it asks is a worker's wording; `about` here says to a person what that has to cover.
  */
-const asks = (wants: RecordHandle, subject: string | ((_g: Given) => string), about: string): Writes => ({ record: Request, wants, about, fields: (activity) => ({
-  id: code((g) => `wants-${wants.id}-${typeof subject === "string" ? subject : subject(g)}`), wants: fixed(wants.id), about: worker(), from: fixed(activity), status: fixed("requested"),
+const asks = (wants: RecordHandle, subject: string | ((_g: Given) => string), about: string, of: RecordHandle = wants): Writes => ({ record: Request, wants, about, fields: (activity) => ({
+  ...called(wants, subject, of), wants: fixed(wants.id), about: worker(), from: fixed(activity), status: fixed("requested"),
   basis: code((g) => g.inputs.map(pathOf).toSorted()), raised: code((g) => g.first.slice(0, 10)),
 }) });
 /** An open question for the founder, who decides it. Naive drafts the options and never the answer. */
@@ -117,7 +119,7 @@ const theMoney = helps(Budget, "at least one line", "lines[].amount");
 export const SILENT: readonly Silent[] = [
   { activity: E7_1_1_5, writes: asks(Budget, "planned-roles", "what each planned role costs, and from which month"), from: [thePlan, helps(Budget, "at least one line, so the same cost is not asked for twice", "lines[].amount")] },
   { activity: E7_1_1_6, writes: asks(Metric, "work-on-people", "a measure of the work on people, and the goal it serves"), from: [aGoal, thePlan] },
-  { activity: E7_1_1_8, writes: asks(Connection, "tool-for-people", "a tool the work on people needs, and what it has to hold"), from: [thePlan, helps(Constraints, "at least one thing the business must not do", "must_not[].statement")] },
+  { activity: E7_1_1_8, writes: asks(Connection, "team-plan-tool-for-people", "a tool the work on people needs, and what it has to hold", TeamPlan), from: [thePlan, helps(Constraints, "at least one thing the business must not do", "must_not[].statement")] },
   { activity: E7_1_2_2, writes: question("people-pay-and-rewards", "How should the business pay and reward the people who work here?"), from: [aGoal, thePlan, theMoney], later: ["compensation-plan"] },
   { activity: E7_1_2_4, writes: question("people-recognition", "Which programs should reward strong work and good leadership?"), from: [aGoal, whoWorksHere, theMoney], later: ["people-program"] },
   { activity: E7_1_2_5, writes: question("people-fair-chance", "What should the business do so that everybody has a fair chance here?"), from: [whoWorksHere, helps(Policy, "a policy that is approved", "title")], later: ["inclusion-plan"] },
@@ -128,7 +130,7 @@ export const SILENT: readonly Silent[] = [
   { activity: E7_1_2_12, writes: question("people-benefits", "Which benefits should the business offer, and what may they cost?"), from: [whoWorksHere, theMoney], later: ["compensation-plan"] },
   { activity: E7_1_3_3, writes: asks(StakeholderUpdate, "plan-for-people", "how the plan for people is going, and who should hear it"), from: [thePlan] },
   { activity: E7_2_2_4, writes: asks(Supplier, "finds-candidates", "a firm that finds candidates, for which role and on what terms"), from: [needs(TeamPlan, "a role nobody fills yet", "roles[].why"), theMoney], later: ["job-requisition"] },
-  { activity: E7_2_2_5, writes: asks(Policy, "referrals", "the rule for putting somebody forward, and what is given for it"), from: [whoWorksHere, theMoney], later: ["relationship"] },
+  { activity: E7_2_2_5, writes: asks(Policy, "team-plan-referrals", "the rule for putting somebody forward, and what is given for it", TeamPlan), from: [whoWorksHere, theMoney], later: ["relationship"] },
   { activity: E7_3_1_3, writes: { record: Meeting, fields: () => ({
     id: code((g) => `check-in-${theOne(g, TrainingRecord)?.id}`), title: fixed("How the start went"), goal: fixed("Hear from somebody new what helped in their first weeks and what was missing"),
     outcome_expected: fixed(["What to keep and what to change for the next person who starts"]), called_by: fixed("human-capital-agent"),
@@ -144,7 +146,7 @@ export const SILENT: readonly Silent[] = [
   }) }, from: [needs(Contract, "an agreement that was signed and is not void", "title"), helps(Meeting, "a talk that was held", "closed_at")], later: ["relationship"] },
   { activity: E7_4_5, writes: asks(Obligation, "employer", "a duty the law puts on an employer here, and who imposes it"), from: [whoWorksHere, helps(Obligation, "a duty that applies, so the same one is not asked for twice", "title")] },
   { activity: E7_5_4, writes: asks(PayRun, payPeriod, "paying the people for one period, by its first and last day"), from: [needs(Timesheet, "hours that were approved", "period_start"), whoWorksHere, helps(Obligation, "a duty that applies", "title")], later: ["employment-contract"] },
-  { activity: E7_7_4, writes: asks(Connection, "staff-system", "a staff system that fails or is missing, and what has to work again"), from: [needs(Connection, "a system that is not revoked", "title")] },
+  { activity: E7_7_4, writes: asks(Connection, "team-plan-staff-system", "a staff system that fails or is missing, and what has to work again", TeamPlan), from: [needs(Connection, "a system that is not revoked", "title")] },
   { activity: E7_7_5, writes: asks(Metric, "figure-on-people", "a figure about the people here, and the question it answers"), from: [aGoal, helps(Metric, "a measure in use, so the same one is not asked for twice", "name")] },
   { activity: E7_7_7_1, writes: asks(ResearchSynthesis, "question-on-people", "the question about the people here that no report answers, and who asks it"), from: [aGoal] },
   { activity: E7_7_8_3, writes: { record: Artifact, fields: () => ({

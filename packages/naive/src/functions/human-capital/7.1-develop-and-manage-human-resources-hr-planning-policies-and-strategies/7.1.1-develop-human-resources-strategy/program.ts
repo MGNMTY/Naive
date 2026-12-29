@@ -64,7 +64,7 @@ export const program = process(e7_1_1, {
       tasks: {},
     }),
     "7.1.1.8": asksFor(E7_1_1_8, {
-      title: "Develop strategy for HR systems/technologies/tools", wants: Connection, which: "tool-for-people",
+      title: "Develop strategy for HR systems/technologies/tools", wants: Connection, about: TeamPlan, which: "team-plan-tool-for-people",
       from: [needs(TeamPlan), helps(Constraints, { says: "something the business must not do", good: (c) => c.must_not.length > 0 })],
       told: "Ask for the connection of a tool the work on people needs. In `about`, say what the tool has to do for the roles in the team plan and what it has to hold, and name what the business must not do that the tool has to respect. Name no product.",
     }),
