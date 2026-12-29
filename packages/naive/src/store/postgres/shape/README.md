@@ -67,8 +67,8 @@ nor a row, because both are written in one transaction.
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 287 record types become a table with 2,430
-columns of their own and 746 fields kept whole beside them, and 24 are owed, because the record type has no schema yet,
+prints what it would make and, for each type it cannot make yet, the reason: 294 record types become a table with 2,524
+columns of their own and 760 fields kept whole beside them, and 24 are owed, because the record type has no schema yet,
 because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
 would keep the same fact twice. Nothing is skipped quietly.
 
