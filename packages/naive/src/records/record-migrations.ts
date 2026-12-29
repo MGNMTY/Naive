@@ -4,7 +4,7 @@
 
 import type { RecordMigration } from "./schema-version.ts";
 
-/** Hours a timesheet once called sick or leave are only away: whoever approves the hours reads every line (EE-533). */
+/** Hours a timesheet once called sick or leave are only away: whoever approves the hours reads every line (EE-665). */
 const timesheetWithoutReasons: RecordMigration = {
   type: "timesheet",
   from: 1,

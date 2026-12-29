@@ -3,10 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ChannelYieldComputation, HumanCapitalAgent, JobRequisition, PublishPostingRequest, StakeholderProfile } from "../../../../shared/owed.ts";
+import { ChannelYieldComputation, HumanCapitalAgent, PublishPostingRequest, StakeholderProfile } from "../../../../shared/owed.ts";
 import { InternalTerms } from "../../../../../records/types/internal-terms.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 import { Role } from "../../../../../records/types/role.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 // APQC PCF 8.0, element 10448, name: "Post job requisitions"
 // APQC PCF 8.0, element 10448, definition: "Posting and advertising job descriptions. Display open job descriptions internally and externally. Use public portals, online portals, and websites to upload these requisitions in order for applications to be received."

@@ -103,7 +103,7 @@ import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
 import { computedStore } from "../../router/computed.ts";
-import { call, draftOf, files, glob, groups, lockRoutes, registerComputed, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
+import { call, draftOf, files, glob, groups, lockRoutes, registerComputed, repo, resolve as resolveRoute, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 import { actingAgent, agentFromEnv, entries, record } from "../../core/provenance.ts";
 import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
@@ -112,6 +112,7 @@ import { reasonsFromArgs, whyLines } from "../../engine/reasons.ts";
 import { impact } from "../../engine/impact.ts";
 import { goesOnLines } from "../../engine/program/open-runs.ts";
 import { runSync } from "../../core/effect/run.ts";
+import { notByHand, writeHelp } from "./write-help.ts";
 // Gate group hook (X-2): held drafts kept side by side.
 import { pick as pickDraft, settle as settleDraft } from "../../engine/gate-drafts.ts";
 import { asRouted, findVenture } from "./find-venture.ts";
@@ -603,6 +604,14 @@ if (opt("confidence") !== undefined) provenance.confidence = Number(opt("confide
 if (flag("revert")) provenance.activity = "rollback";
 // Prerequisites hook (EE-217): a person's explicit override of the lock on this route, kept on the provenance line.
 if (flag("override")) provenance.override = { by: opt("by") ?? process.env.MENTURA_PERSON, why: opt("why") };
+// A write with nothing to write says which file it takes and what the record holds.
+if (action === "write" && input === undefined) {
+  const { r: at, params } = resolveRoute(cmd);
+  if (at?.kind === "record" && at.form === "json" && at.schema && at.actions.includes("write")) {
+    console.error(at.writer === "projection" ? notByHand(cmd) : runSync(writeHelp(cmd, at.collection === "item" ? String(params.id) : undefined, join(repo, at.schema), { flags: scope ? " --scope workspace" : "", onlyPerson: at.writer === "person" })));
+    process.exit(2);
+  }
+}
 const as = opt("as");
 const actor = as === "person" || as === "public" ? as : "agent";
 // The person a call is for. A name is never dropped: one given for a call that is no person's is refused.
