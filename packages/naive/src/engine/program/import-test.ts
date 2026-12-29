@@ -61,7 +61,7 @@ test("import 2b: an activity we number ourselves asks in the name of its element
   missing(await run(importRecord(DIR, ValidationProblem, { element: "12.4.1.N1", run: "r1" }, required)));
   const { from, basis } = calls[0]!.input as { readonly from: string; readonly basis: readonly string[] };
   assert.equal(from, "12.4.1");
-  assert.deepEqual(basis, ["12.4.1.N1@r1"], "the basis still says which activity it was");
+  assert.deepEqual(basis, ["12.4.1@r1"], "the basis names the element and the run");
 });
 test("import 3: a second importer joins the one request, basis names both, and what the first wrote is kept (NoDedupe)", async () => {
   const calls = door();
