@@ -4,13 +4,15 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProjectTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetsAgent, CapitalPlan, ConstructionPlan, ObtainResourcesRequest, RetireReplacedAssetRequest } from "../../../shared/owed.ts";
+import { AssetsAgent, CapitalPlan, ObtainResourcesRequest, RetireReplacedAssetRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { ConstructionPlan } from "../../../../records/types/construction-plan.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Permit } from "../../../../records/types/permit.record.ts";
 import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { SiteDiary } from "../../../../records/types/site-diary.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { WorkOrder } from "../../../../records/types/work-order.record.ts";
 
@@ -19,7 +21,7 @@ const BuildApprovedAndPermitsIssued = owed("build-approved-and-permits-issued", 
 // APQC PCF 8.0, element 19229, name: "Schedule and perform construction work"
 // APQC PCF 8.0, element 19229, definition: "Arranging a timetable for which to perform construction work. Schedule resources to contract assets for new or replacement assets. Reschedule or redesign assets if needed."
 // Ours, printed from the slots below, name: "Carry out the project for an approved build"
-// Ours, printed from the slots below, definition: "Carry out the project for an approved build, so that an approved build is finished once, on time, for what was agreed. What it makes is stated by the construction plan record. What is in it and out of it is stated by the construction plan record. When it starts and ends is stated by the construction plan record. The money and hours it may use are stated by the capital plan record and the work order record. Who works on it is stated by the construction plan record and the work order record. What could stop it is stated by the risk record. The result is accepted only by the decision rights record. It starts when the build is approved and its permits are issued. It reads the construction plan, permit, supplier, purchase order and fixed asset records. It is held to the permit and decision rights records. The assets agent performs it. It writes the work order and construction plan records. It raises a request to obtain resources and a request to retire replaced asset."
+// Ours, printed from the slots below, definition: "Carry out the project for an approved build, so that an approved build is finished once, on time, for what was agreed. What it makes is stated by the construction plan record. What is in it and out of it is stated by the construction plan record. When it starts and ends is stated by the construction plan record. The money and hours it may use are stated by the capital plan record and the work order record. Who works on it is stated by the construction plan record and the work order record. What could stop it is stated by the risk record. The result is accepted only by the decision rights record. It starts when the build is approved and its permits are issued. It reads the construction plan, permit, supplier, purchase order and fixed asset records. It is held to the permit and decision rights records. The assets agent performs it. It writes the work order, construction plan and site diary records. It raises a request to obtain resources and a request to retire replaced asset."
 export const e10_2_3: Element = {
   id: "10.2.3", level: 3, parent: E10_2,
   pcf_id: 19229,
@@ -38,6 +40,7 @@ export const e10_2_3: Element = {
     { record: ConstructionPlan, type: "stored", place: "inside" },
     { record: ObtainResourcesRequest, type: "stored", place: "inside" },
     { record: RetireReplacedAssetRequest, type: "stored", place: "inside" },
+    { record: SiteDiary, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

@@ -1,0 +1,688 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "maintenance-procedure.schema.json",
+  "title": "Maintenance procedure",
+  "description": "How one upkeep job is done on one kind of equipment or building part: what the thing must go on doing, the steps, when the job is due, who may do it, what it takes, how the power is shut off and locked, how it is checked before it goes back to work, and what is written down. The maintenance plan says which approach each class of asset gets and what it costs. A work order is the job done once by these steps. At <business>/assets/maintenance-procedures/<id>.json (29 CFR 1910.147(c)(4) energy control procedure; ISO 55001:2024 asset management, operational planning and control).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "covers",
+    "steps"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the job is called, such as monthly service of the band saw"
+    },
+    "covers": {
+      "type": "object",
+      "required": [
+        "kind"
+      ],
+      "additionalProperties": false,
+      "description": "The kind of equipment or building part it is for",
+      "properties": {
+        "kind": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The kind in plain words, such as band saws with a blade over 3 m or flat roofs"
+        },
+        "category": {
+          "enum": [
+            "computer",
+            "phone",
+            "peripheral",
+            "furniture",
+            "production-equipment",
+            "lab-equipment",
+            "vehicle",
+            "other"
+          ],
+          "description": "The asset register category it falls in, where it is equipment"
+        },
+        "maker_model": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The maker and model it holds for, where it holds for one only"
+        },
+        "assets": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The register items it is used on, by fixed asset id"
+        },
+        "sites": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The places whose building parts it is used on, by the short name the business uses for each"
+        }
+      }
+    },
+    "must_keep_doing": {
+      "type": "array",
+      "description": "What the equipment or building part must go on doing, and the condition that takes",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "does"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the function, unique in the procedure"
+          },
+          "does": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it must go on doing"
+          },
+          "condition": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The condition it must be kept in to do that"
+          },
+          "level": {
+            "type": "object",
+            "required": [
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The level it must hold, where it is a figure",
+            "properties": {
+              "low": {
+                "type": "number",
+                "description": "The lowest figure that is still good"
+              },
+              "high": {
+                "type": "number",
+                "description": "The highest figure that is still good"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unit the figures are in"
+              }
+            }
+          }
+        }
+      }
+    },
+    "due": {
+      "type": "array",
+      "description": "When the job is done, one line per rule. The first rule that is met makes it due",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the rule, unique in the procedure"
+          },
+          "on": {
+            "enum": [
+              "calendar",
+              "use",
+              "sign"
+            ],
+            "description": "Whether it goes by the calendar, by how much the thing has run or by a sign that it needs it"
+          },
+          "every": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "The number of units between one time and the next"
+          },
+          "unit": {
+            "enum": [
+              "day",
+              "week",
+              "month",
+              "year",
+              "hours-run",
+              "km",
+              "miles",
+              "cycles",
+              "units-made"
+            ],
+            "description": "The unit it is counted in"
+          },
+          "sign": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The sign that makes it due, such as a reading past its limit or a new noise"
+          }
+        }
+      }
+    },
+    "people": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who may do the job, and what they were trained in",
+      "properties": {
+        "roles": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The roles that may do it, by role id"
+        },
+        "skills": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The skills each person must have been trained in, by skill id"
+        },
+        "how_many": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many people must be there"
+        },
+        "licensed_supplier_only": {
+          "type": "boolean",
+          "description": "True when only a licensed supplier may do it"
+        }
+      }
+    },
+    "parts": {
+      "type": "array",
+      "description": "The parts and materials it uses up",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the part, unique in the procedure"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is"
+          },
+          "item": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The inventory item it is taken from, by id, where the business stocks it"
+          },
+          "quantity": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many or how much"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit of the quantity, such as each or litre"
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "The tools and instruments it needs",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the tool, unique in the procedure"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is"
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The tool itself, by fixed asset id, where it is on the register"
+          }
+        }
+      }
+    },
+    "protection": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What each person wears or puts up to keep safe, such as cut-proof gloves"
+    },
+    "substances": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The hazardous substances it uses or meets, by hazardous substance id"
+    },
+    "time": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The time it takes",
+      "properties": {
+        "work_hours": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The hours of work, added up over the people who do it"
+        },
+        "stopped_hours": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The hours the equipment is out of use"
+        }
+      }
+    },
+    "shut_off": {
+      "type": "object",
+      "required": [
+        "needed"
+      ],
+      "additionalProperties": false,
+      "description": "How the equipment is made safe before anyone starts, and how it is given back",
+      "properties": {
+        "needed": {
+          "type": "boolean",
+          "description": "Whether anything could start up or let go of energy during the job"
+        },
+        "not_needed_why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why no written shut-off is needed, where none is"
+        },
+        "tell": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Who is told before the shut-off and again before the restart, by the work they do"
+        },
+        "sources": {
+          "type": "array",
+          "description": "Each source of energy, in the order it is shut off",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "energy",
+              "point"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "A short name for the source, unique in the procedure"
+              },
+              "energy": {
+                "enum": [
+                  "electrical",
+                  "hydraulic",
+                  "compressed-air",
+                  "gas",
+                  "steam",
+                  "mechanical",
+                  "gravity",
+                  "heat",
+                  "chemical",
+                  "other"
+                ],
+                "description": "What kind of energy it is"
+              },
+              "strength": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "unit"
+                ],
+                "additionalProperties": false,
+                "description": "How much of it there is",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0,
+                    "description": "The figure"
+                  },
+                  "unit": {
+                    "type": "string",
+                    "minLength": 1,
+                    "description": "The unit, such as V, bar or kg"
+                  }
+                }
+              },
+              "point": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The switch, valve or plug that cuts it off, and where it is"
+              },
+              "held_by": {
+                "enum": [
+                  "lock",
+                  "lock-and-tag",
+                  "tag",
+                  "block-or-pin",
+                  "blank",
+                  "unplugged-and-in-hand",
+                  "other"
+                ],
+                "description": "What holds it off"
+              },
+              "left_over": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How energy still stored after the shut-off is let out or held back"
+              },
+              "test": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How it is tested that the energy is gone"
+              }
+            }
+          }
+        },
+        "locks_put_on_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who puts the locks on, and how each person in a group is covered"
+        },
+        "locks_taken_off_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who takes each lock away"
+        },
+        "lock_owner_away": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is done when the person who put a lock on is not there to take it off"
+        },
+        "obligations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The laws and rules the shut-off answers to, by obligation id"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "minItems": 1,
+      "description": "The work, in order, from the time the equipment is safe",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "do"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the step, unique in the procedure"
+          },
+          "do": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is done"
+          },
+          "good_when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows that the step is done right"
+          },
+          "careful": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What could go wrong or hurt someone at this step"
+          },
+          "picture": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of a picture or short film of the step"
+          }
+        }
+      }
+    },
+    "back_to_work": {
+      "type": "array",
+      "description": "What is checked before it goes back to work, in order",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "check"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the check, unique in the procedure"
+          },
+          "check": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is looked at, tried or measured"
+          },
+          "passes_when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What a pass looks like"
+          },
+          "by": {
+            "enum": [
+              "whoever-did-the-job",
+              "someone-else"
+            ],
+            "description": "Whether whoever did the job may make the check"
+          }
+        }
+      }
+    },
+    "write_down": {
+      "type": "array",
+      "description": "What is written down after each job, and who learns from it",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the entry, unique in the procedure"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The fact that is written down"
+          },
+          "read_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who learns from it, by role or function"
+          }
+        }
+      }
+    },
+    "maker_document": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The maker's manual or drawing it was drawn from, by technical document record id"
+    },
+    "owner": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Who answers for keeping it right, by people record id"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When it is next read against what the jobs have shown"
+    },
+    "replaces": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The procedure this one takes the place of, by id"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Maintenance procedure follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

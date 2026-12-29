@@ -1,0 +1,632 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "site-diary.schema.json",
+  "title": "Site diary",
+  "description": "One day on one building site: the weather, who worked there, what was built and delivered, who looked round for danger, which quality checks were made, what was found wrong, late or unsafe, what work was stopped and what let it start again. It is written on the day and not changed afterwards. At <business>/assets/site-diaries/<id>.json (UFGS 01 45 00 Quality Control (August 2023, Change 3), 1.12.2 and 1.12.3 daily records; 29 CFR 1926.20(b)(2) inspections and 1926.32(f) competent person).",
+  "type": "object",
+  "required": [
+    "id",
+    "construction_plan",
+    "day",
+    "kept_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "construction_plan": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The build the day belongs to, by construction plan id. The plan holds the site"
+    },
+    "day": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it tells of"
+    },
+    "kept_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who wrote it, by people record id"
+    },
+    "weather": {
+      "type": "object",
+      "required": [
+        "seen"
+      ],
+      "additionalProperties": false,
+      "description": "The weather on the site over the working day",
+      "properties": {
+        "seen": {
+          "type": "array",
+          "description": "What the weather did",
+          "items": {
+            "enum": [
+              "sun",
+              "cloud",
+              "rain",
+              "snow",
+              "frost",
+              "fog",
+              "storm"
+            ]
+          }
+        },
+        "low": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "description": "The lowest temperature while work went on",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "enum": [
+                "C",
+                "F"
+              ]
+            }
+          }
+        },
+        "high": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "description": "The highest temperature while work went on",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "enum": [
+                "C",
+                "F"
+              ]
+            }
+          }
+        },
+        "wind": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "description": "The strongest wind",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "enum": [
+                "km/h",
+                "mph",
+                "m/s"
+              ]
+            }
+          }
+        },
+        "rain": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "description": "How much rain or melted snow fell",
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "unit": {
+              "enum": [
+                "mm",
+                "in"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "on_site": {
+      "type": "array",
+      "description": "Who worked there, one entry for each crew",
+      "items": {
+        "type": "object",
+        "required": [
+          "did",
+          "count",
+          "hours"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "builder": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The crew, by builder id in the construction plan"
+          },
+          "supplier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The firm they came from, by supplier id, where the plan does not name them"
+          },
+          "people": {
+            "type": "array",
+            "description": "The business's own people in the crew, by people record id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "did": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The trade or work they did"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many people came"
+          },
+          "hours": {
+            "type": "number",
+            "description": "The hours they worked, added over the crew",
+            "minimum": 0
+          },
+          "machines": {
+            "type": "array",
+            "description": "The machines the crew had on the site",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "hours"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The machine"
+                },
+                "asset": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "The register item it is, by fixed asset id, when it is the business's own"
+                },
+                "hours": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The hours it ran"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "built": {
+      "type": "array",
+      "description": "The work that was done",
+      "items": {
+        "type": "object",
+        "required": [
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was done and where"
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The piece of work it is part of, by task id in the construction plan"
+          },
+          "work_order": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The work order it was done under, by id"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much was done",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "photos": {
+            "type": "array",
+            "description": "Photographs of it, by artifact id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          }
+        }
+      }
+    },
+    "delivered": {
+      "type": "array",
+      "description": "What arrived on the site",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "taken"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What arrived"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much arrived",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "resource": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The resource in the construction plan it is, by resource id"
+          },
+          "purchase_order": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The order it came from, by purchase order id"
+          },
+          "taken": {
+            "enum": [
+              "accepted",
+              "accepted-in-part",
+              "refused"
+            ],
+            "description": "Whether it was accepted"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was wrong with it, where not all of it was accepted"
+          },
+          "stored": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it was put"
+          }
+        }
+      }
+    },
+    "rounds": {
+      "type": "array",
+      "description": "Each look round the site for danger",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "by",
+          "fit_because",
+          "looked_at"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the round, unique in the day"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was made"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who looked, by people record id, or by party id for someone outside"
+          },
+          "fit_because": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What makes them able to see the danger and allowed to act on it at once"
+          },
+          "training_records": {
+            "type": "array",
+            "description": "The training that shows it, by training record id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "looked_at": {
+            "type": "array",
+            "description": "What they looked at",
+            "items": {
+              "enum": [
+                "site",
+                "materials",
+                "equipment",
+                "ways-in-and-out"
+              ]
+            }
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "The quality checks made that day",
+      "items": {
+        "type": "object",
+        "required": [
+          "check",
+          "result",
+          "by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The check, by its id in the construction plan"
+          },
+          "result": {
+            "enum": [
+              "passed",
+              "failed"
+            ],
+            "description": "What it showed"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who checked, by people record id, or by party id for someone outside"
+          },
+          "inspection": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The inspection that holds the readings, by id, where one was written"
+          }
+        }
+      }
+    },
+    "found": {
+      "type": "array",
+      "description": "What was found wrong, late or unsafe",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "what",
+          "found_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for it, unique in the day"
+          },
+          "kind": {
+            "enum": [
+              "wrong",
+              "late",
+              "unsafe"
+            ],
+            "description": "What sort of trouble it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was found and where"
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The piece of work it touches, by task id in the construction plan"
+          },
+          "round": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The round it was found on, by its id in this record, where it was"
+          },
+          "found_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who found it, by people record id, or by party id for someone outside"
+          },
+          "done_at_once": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was done about it on the spot"
+          },
+          "work_order": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The work order whose defect list takes it on, by id"
+          },
+          "corrective_action": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The corrective action that takes it on, by id"
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The hazard report or other request it led to, by request id"
+          }
+        }
+      }
+    },
+    "instructions": {
+      "type": "array",
+      "description": "Each instruction given to a builder that day",
+      "items": {
+        "type": "object",
+        "required": [
+          "to",
+          "said",
+          "by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who was told, by builder id in the construction plan"
+          },
+          "said": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they were told to do or not to do"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who told them, by people record id"
+          }
+        }
+      }
+    },
+    "stops": {
+      "type": "array",
+      "description": "The work that was stopped",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "at",
+          "by",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the stop, unique in the day"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which work was stopped"
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The piece of work, by task id in the construction plan"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was stopped"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who stopped it, by people record id, or by party id for someone outside"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it was stopped"
+          },
+          "found": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "What was found that led to it, by its id in this record, where something was"
+          }
+        }
+      }
+    },
+    "restarts": {
+      "type": "array",
+      "description": "The stopped work that started again that day",
+      "items": {
+        "type": "object",
+        "required": [
+          "stop",
+          "at",
+          "by",
+          "because"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "diary": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The site diary of the day it was stopped, by id, where that was an earlier day"
+          },
+          "stop": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The stop it ends, by its id in that day's record"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it started again"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who said it could, by people record id, or by party id for someone outside"
+          },
+          "because": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What had been put right"
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}
