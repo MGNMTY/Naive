@@ -102,3 +102,31 @@ Chunk: fake-id
   Endpoints: mail.example.com:443 [L7 rest, allow POST /v1/send, allow GET /v1/list/**]
   Binaries: /usr/bin/node
 ```
+
+## What NVIDIA's pages say
+
+Lines copied on 2026-12-29 from the four pages for version 0.1.11, under `https://docs.nvidia.com/openshell/v0.1.11/how-it-works/`:
+
+```text
+sandboxes/overview
+  openshell sandbox create --name worker --detach -- ./worker
+  openshell sandbox create --annotation "policy-source-file=/home/you/policies/research policy.yaml" -- claude
+  openshell sandbox stop my-sandbox
+  openshell sandbox delete my-sandbox
+policies/manage-policies
+  openshell sandbox create --name my-sandbox --policy ./policy.yaml
+  openshell policy set my-sandbox --policy policy.yaml --wait
+providers/profiles
+  openshell sandbox create --provider repo-reader
+  openshell sandbox provider list provider-demo
+  openshell sandbox provider attach provider-demo work-github --wait --timeout 30
+  openshell sandbox provider detach provider-demo work-github --wait --timeout 30
+policies/advisor
+  openshell sandbox create --name <name> --approval-mode auto
+  openshell settings get <sandbox-name>
+  openshell rule get <sandbox-name> --status pending
+  openshell rule approve <sandbox-name> --chunk-id <proposal-id>
+  openshell rule reject <sandbox-name> \
+```
+
+None of the four pages holds `policy apply`, `openshell provider attach`, `openshell config`, `--worker`, `--generation`, or `--sandbox` on a `rule` command.

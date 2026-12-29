@@ -28,7 +28,7 @@ Outside the model: a sandbox the host is first asked for more than three seconds
 
 - [One sync holds the lock, and a dead sync's lock is taken over](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L547-L550): the action `Read`, and the lock's release in `Leave`.
 - [A create cut short is given time to arrive](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L577-L578): the guard `"settle"` in `Clear`.
-- [Whatever the log names for the worker is deleted, and each delete is logged](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L594-L598): the actions `Clear` and `Deleted`.
-- [The name is logged, and only then is the host asked for the sandbox](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L605-L607): the actions `Name` and `Ask`.
-- [The move is logged as applied](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L705): the action `Applied`.
+- [Whatever the log names for the worker is deleted, and each delete is logged](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L595-L599): the actions `Clear` and `Deleted`.
+- [The name is logged, and only then is the host asked for the sandbox](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L606-L608): the actions `Name` and `Ask`.
+- [The move is logged as applied](../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L716): the action `Applied`.
 - `Arrive`, `Die` and `Again` are the host, the killed and the repeated processes of [`openshell-sync-test.ts`](../../../../../packages/naive/src/interfaces/tests/openshell-sync-test.ts), and of a real OpenShell in [`openshell-real.ts`](../../../../../packages/naive/src/interfaces/tests/openshell-real.ts).
