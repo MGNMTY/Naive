@@ -49,30 +49,6 @@
   ],
   "operations": [
     {
-      "name": "draft penetration-test",
-      "effect": "outside",
-      "failures": [
-        {
-          "failure": "the model cannot be reached or times out",
-          "error": "CannotRun",
-          "recovery": "retry"
-        },
-        {
-          "failure": "the model's answer is not a valid record",
-          "error": "SchemaInvalid",
-          "recovery": "request"
-        }
-      ],
-      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
-      "span": "step",
-      "attributes": [
-        "engine",
-        "operation",
-        "record",
-        "run"
-      ]
-    },
-    {
       "name": "write penetration-test",
       "effect": "write",
       "failures": [

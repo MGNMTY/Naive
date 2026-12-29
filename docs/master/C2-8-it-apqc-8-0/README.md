@@ -127,7 +127,7 @@ Re-derive item 3 may drop `venture-data-model` and `instruction-file`. If it doe
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`create`, `submit`, `retire-proposed`, `cancel-draft`) after a model step whose output passed the schema check. The sender is code.
+- A program writes a draft (`create`, `submit`, `retire-proposed`, `cancel-draft`) once it passes the schema check. The sender is code.
 - Every other act (`approve`, `reject`, `start`, `resolve`, `reopen`, `close`, `withdraw`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a software release are code's (the runner), as the schema already says.
 
@@ -310,7 +310,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | 5 | open | not built (owner F-master): an incident or service request nobody starts waits with no reminder, and a running release the runner never reports stays running; decided: the person responsible is reminded, sooner for a serious incident, and nothing is closed automatically; after a set time a release with no report shows as unclear, a person checks it, and it is not run again automatically (EE-615) |
 | 6 | answered | the door writes an act id once (the `write` operation of each contract in [`kinds/`](kinds/)) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves every change and release ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865)) |
-| 8 | answered | one model step per draft, inside its workflow run's budget ([the programs view](../B15-programs/README.md)) |
+| 8 | answered | at most one model step per draft, inside its workflow run's budget ([the programs view](../B15-programs/README.md)) |
 | 9 | answered | a deploy leaves the box and cannot be undone, so only a person starts a release ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865), step 4) |
 | 10 | answered | two acts on one record are ordered by timeline seq and the second is refused; two edits of one draft are a version conflict (item 10 of each contract in [`kinds/`](kinds/)) |
 | 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([Models](#models), AbsorbingStays) |
