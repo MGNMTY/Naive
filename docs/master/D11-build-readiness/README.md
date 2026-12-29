@@ -233,7 +233,7 @@ sequenceDiagram
 
 ### Flow 4: two pull requests reach one view
 
-1. Before work starts an author asks [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts) for the open pull requests on the same views: [the overlap list](gates-before-work.md#15-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run.
+1. Before work an author asks [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts) for the open pull requests on the same views: [the overlap list](gates-before-work.md#15-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run.
 2. Neither owes the other a line, and neither waits for the other (EE-777).
 3. Failure path: the two do not fit together. The merge queue tests the second joined with the first, and a failing test puts it out.
 
