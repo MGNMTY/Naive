@@ -267,7 +267,7 @@ Second scenario (record-changed): element b read version 1 of a record and a per
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
 | [person-wait](../B15-programs/models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
 | [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and until the business sets limits only a person decides (Mechanism, EE-542) | design holds (60 distinct states); nodoorcheck breaks in 4 steps and anyholder breaks in 3 steps |
-| [record-changed](models/record-changed/README.md) | Every reader of a changed record has one answer, one change is one run, an approved result is not replaced | `RecordChanged.cfg` holds (68,160 distinct states); five break, walked in the Runtime view. `RecordChangedKey.cfg` holds (1,364): no change is answered by another's answer; two break |
+| [record-changed](models/record-changed/README.md) | Every reader of a changed record has one answer, one change is one run, an approved result is not replaced | `RecordChanged.cfg` holds; five break, walked in the Runtime view. `RecordChangedKey.cfg` holds: no change is answered by another's answer; two break |
 
 ## 9. Quality
 

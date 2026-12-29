@@ -82,7 +82,7 @@
         "it is stopped and waits for a person"
       ],
       "recommended": "it finishes on the version it read, and the input's answer applies as to a finished run",
-      "why": "A run pinned to what it read is the rule runs already follow for a contract change (B1 version pin). This choice is limited to a run that is not standing at a question. For a run standing at a question, the same recommendation was shown wrong by measurements on the real runner in pull request 1809 (https://github.com/MGNMTY/Naive/pull/1809, 2026-12-26): the run does wake on the change but only asks again, and the finished steps before the question stay as they were, so a person would approve old work. After a supplier changed, the run asked for payment of an order that still named the old one. That case is covered by pull request 1809, whose recommendation is to redo the steps that rest on the changed record, inside the same run, before asking again.",
+      "why": "A run pinned to what it read is the rule runs already follow for a contract change (B1 version pin). This choice is limited to a run that is not standing at a question. A run standing at a question is left to pull request 1809 (https://github.com/MGNMTY/Naive/pull/1809).",
       "covered_elsewhere": [
         {
           "case": "a run standing at a question to a person when a record it read changes",
@@ -90,7 +90,7 @@
           "recommended_there": "the steps that rest on the changed record are done again inside the same run, and then the person is asked"
         },
         {
-          "case": "edge case, measured on the runner in pull request 1809: a run out of tries that asks a person to retry or end is not woken by a change to a record its stuck step only reads; only a record the stuck step writes lets it go on by itself",
+          "case": "edge case: a run out of tries that asks a person to retry or end, when a record its stuck step reads changes",
           "by": "https://github.com/MGNMTY/Naive/pull/1809",
           "recommended_there": "a run out of tries goes on when a person changed what its stuck step reads, and never on a write by a program's run"
         }
@@ -198,6 +198,12 @@
         "at": "a72415bb25c34fdbf6d9bd22fd73bcf61b8601e3",
         "what": "Every change, answer and run key names the id of the record that changed, because the key of element, record type and version was the same for two records of one type at one version.",
         "agreed_by": "EE-688"
+      },
+      {
+        "file": "packages/naive/src/functions/metamodel/record-changed-test.ts",
+        "at": "6b7337dd80a305e3e87d1ee37636b2fd38c01972",
+        "what": "Housekeeping: the comment at the head of the file said the owner had not chosen and that the runner held the step while the build was a skeleton. The choices are agreed (EE-620) and the build is filled, so the comment says that. No test or assertion changes, so the file asks for as much as before.",
+        "agreed_by": "EE-689"
       }
     ]
   }

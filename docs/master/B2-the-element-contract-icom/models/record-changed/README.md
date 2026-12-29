@@ -26,8 +26,7 @@ The chart is one element's reading of one record, drawn by hand from the model's
 ## What holds
 
 `RecordChanged.cfg`: two elements, three versions, two phases, and every way the two inputs
-can be written as a start state. TLC 1.7.4, 2026-12-26: holds, 257,386 states generated,
-68,160 distinct, depth 16.
+can be written as a start state. TLC 1.7.4, 2026-12-26: holds.
 
 | Invariant | What it says |
 |---|---|
@@ -41,11 +40,11 @@ can be written as a start state. TLC 1.7.4, 2026-12-26: holds, 257,386 states ge
 
 | Config | The mistake it makes | What it breaks | TLC |
 |---|---|---|---|
-| `RecordChangedSilence.cfg` | An input that states nothing gets no answer. | `NoSilence` | 3 states on the path, 127 distinct when found |
-| `RecordChangedTwice.cfg` | A run-again fires on every delivery of the ask. | `OncePerChange` | 5 states, 1,197 distinct |
-| `RecordChangedOverwrite.cfg` | A run started again replaces an approved record. | `ApprovedIsNeverReplacedByARun` | 5 states, 1,170 distinct |
-| `RecordChangedSelfStart.cfg` | An element's own write counts as a change to it. | `NeverStartedByItsOwnWrite` | 3 states, 100 distinct |
-| `RecordChangedLostAtGate.cfg` | The phase is left with a raised item unanswered. | `RaisedIsAnsweredAtItsGate` | 4 states, 307 distinct |
+| `RecordChangedSilence.cfg` | An input that states nothing gets no answer. | `NoSilence` | breaks |
+| `RecordChangedTwice.cfg` | A run-again fires on every delivery of the ask. | `OncePerChange` | breaks |
+| `RecordChangedOverwrite.cfg` | A run started again replaces an approved record. | `ApprovedIsNeverReplacedByARun` | breaks |
+| `RecordChangedSelfStart.cfg` | An element's own write counts as a change to it. | `NeverStartedByItsOwnWrite` | breaks |
+| `RecordChangedLostAtGate.cfg` | The phase is left with a raised item unanswered. | `RaisedIsAnsweredAtItsGate` | breaks |
 
 ## The bug paths
 
@@ -114,9 +113,9 @@ settled itself.
 
 | Config | The key | TLC 1.7.4, 2026-12-26 |
 |---|---|---|
-| `RecordChangedKey.cfg` | Names the record and the write. | holds, 4,552 states generated, 1,364 distinct, depth 9 |
-| `RecordChangedKeyTypeOnly.cfg` | Names the type and the version only, as the code first did. | breaks `NoneSettledByAnother`, 4 states on the path, 43 distinct when found |
-| `RecordChangedKeyNoWrite.cfg` | Names the record, not the write. | breaks `NoneSettledByAnother`, 5 states, 104 distinct |
+| `RecordChangedKey.cfg` | Names the record and the write. | holds |
+| `RecordChangedKeyTypeOnly.cfg` | Names the type and the version only, as the code first did. | breaks `NoneSettledByAnother` |
+| `RecordChangedKeyNoWrite.cfg` | Names the record, not the write. | breaks `NoneSettledByAnother` |
 
 **Type only.** Records p and q hold A. A person writes B to p, then B to q, and an item is
 raised for each. A person answers the item about p. The item about q is no longer open, and
@@ -170,17 +169,9 @@ new version of any approved result. An answer says what was approved when it was
 a person may approve after that, so the run mechanism asks again as it starts the run.
 
 **(e) A run still going when the record changes.** It finishes on the version it read. This
-is limited to a run that is not standing at a question. For a run standing at a question it
-was shown wrong by measurements on the real runner, in pull request 1809 on 2026-12-26. Such
-a run does wake on the change, but it only asks again, and the finished steps before the
-question stay as they were. So a person would approve old work: after a supplier changed, the
-run asked for payment of an order that still named the old one. Pull request 1809 covers that
-case, and it recommends that the steps that rest on the changed record are done again, inside
-the same run, before the person is asked again.
-
-One more measurement there is an edge case for the same choice. A run out of tries, which
-asks a person to retry or end, is not woken by a change to a record its stuck step only
-reads. Only a record the stuck step writes lets it go on by itself.
+is limited to a run that is not standing at a question. A run standing at a question is
+out of this build: pull request 1809 covers it, with a run out of tries that asks a person
+to retry or end.
 
 ## What the model leaves out
 
