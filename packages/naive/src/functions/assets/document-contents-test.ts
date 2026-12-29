@@ -1,5 +1,5 @@
 // Assets' register against filled records: every field the register says holds something takes a real value on a record the
-// validator accepts, and every field of the nine types refuses a value of the wrong shape.
+// validator accepts, and every field of the twenty-three types refuses a value of the wrong shape.
 //   node packages/naive/src/functions/assets/document-contents-test.ts
 import { readFileSync } from "node:fs";
 import { splitField, type Register } from "../../checks/check-document-contents.ts";
@@ -44,7 +44,7 @@ const stepsOf = (path: string): Step[] => path.split(".").flatMap((p): Step[] =>
 
 const types = Object.keys(TEST_RECORDS);
 ok("each filled record is accepted by the validator", types.filter((t) => !accepted(t, TEST_RECORDS[t] ?? {})).map((t) => `${t}: ${verdict(t, TEST_RECORDS[t] ?? {}).stdout}`));
-ok("the filled records use every field of the nine types", types.flatMap((t) =>
+ok("the filled records use every field of the twenty-three types", types.flatMap((t) =>
   placesIn(shapeOf(t)).filter((p) => valueAt(TEST_RECORDS[t] ?? {}, p) === undefined).map((p) => `${t}.${p.join(".")} has no value`)));
 
 // A number where words or an object belong, and an object everywhere else: no field of these types takes both.

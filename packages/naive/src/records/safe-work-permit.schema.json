@@ -1,0 +1,707 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "safe-work-permit.schema.json",
+  "title": "Safe work permit",
+  "description": "One leave, given inside the business, to start one dangerous job at one place for a set number of hours: the dangers, how each machine is shut off and who holds the keys, who does the work, which tools were found sound, who said it may start and who may stop it, and that all was clear before the machine ran again. What an authority allows is a permit. What the job is and what it costs is on its work order. At <business>/assets/safe-work-permits/<id>.json (HSE HSG250 permit-to-work systems, Figure 1; 29 CFR 1910.147(d) to (f) lockout, release and group lockout; 29 CFR 1910.146(f) entry permit).",
+  "type": "object",
+  "required": [
+    "id",
+    "work_order",
+    "kinds",
+    "place"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "fulfilled",
+        "cancelled"
+      ],
+      "description": "Where it stands in the request lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "work_order": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The job it gives leave for, by work order id"
+    },
+    "kinds": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": {
+        "enum": [
+          "stored-or-live-energy",
+          "electrical",
+          "hot-work",
+          "confined-space",
+          "work-at-height",
+          "digging",
+          "lifting",
+          "opening-pipes-or-vessels",
+          "hazardous-substance",
+          "dismantling",
+          "other"
+        ]
+      },
+      "description": "What makes the job dangerous enough to need leave"
+    },
+    "place": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where exactly the work is done, by the short name the business uses for the place and the spot in it"
+    },
+    "limits": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the leave does not cover, so that nobody goes on to a second job under it"
+    },
+    "procedure": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The maintenance procedure that gives the shut-off steps, by id"
+    },
+    "obligations": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The laws and rules that hold the job, by obligation id"
+    },
+    "authority_permit": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The permission an authority gave for the same work, by permit id, where one is needed"
+    },
+    "beside": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The other safe work permits in force at the same place or machine, by id"
+    },
+    "dangers": {
+      "type": "array",
+      "description": "What could hurt someone there, and what is done about each",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "danger"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the danger, unique in the permit"
+          },
+          "danger": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What could hurt someone, and how"
+          },
+          "risk": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "The risk record it comes from, by id, where there is one"
+          },
+          "substance": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The hazardous substance it comes from, by id, where there is one"
+          },
+          "guarded_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is done to remove it or keep people from it"
+          },
+          "seen_in_place_by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who saw that this was in place before the start, by people record id"
+          }
+        }
+      }
+    },
+    "crew": {
+      "type": "array",
+      "description": "Who does the work or stands by, and what shows that they are trained",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "part"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the person, unique in the permit"
+          },
+          "person": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who they are, by people record id, where they are in the business"
+          },
+          "party": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who they are, by party id, where they come from outside"
+          },
+          "part": {
+            "enum": [
+              "leads",
+              "works",
+              "shuts-off",
+              "stands-watch",
+              "rescues"
+            ],
+            "description": "Their part in the job"
+          },
+          "training": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The training records that show they are trained for it, by id"
+          },
+          "proof": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of the licence or certificate of someone from outside"
+          },
+          "told_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the dangers and the rules of the job were explained to them"
+          }
+        }
+      }
+    },
+    "shut_offs": {
+      "type": "array",
+      "description": "Each switch, valve or other point that was shut off, and who holds its key",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "point",
+          "held_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the shut-off, unique in the permit"
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The machine it cuts off, by fixed asset id"
+          },
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The switch, valve or plug that was shut off"
+          },
+          "held_by": {
+            "enum": [
+              "lock",
+              "lock-and-tag",
+              "tag",
+              "block-or-pin",
+              "blank",
+              "unplugged-and-in-hand",
+              "other"
+            ],
+            "description": "What holds it off"
+          },
+          "lock_number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The number on the lock or tag. Never the code that opens it"
+          },
+          "key_with": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "Who holds a key or has their own lock on it, by their short names in the crew"
+          },
+          "put_on_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was shut off and locked"
+          },
+          "let_out": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What stored energy or contents were let out, drained or held back, and how"
+          },
+          "tested_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who tested that it was dead, by their short name in the crew"
+          },
+          "tested_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was tested"
+          },
+          "taken_off_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who took the lock away, by their short name in the crew"
+          },
+          "taken_off_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the lock was taken away"
+          }
+        }
+      }
+    },
+    "tests": {
+      "type": "array",
+      "description": "The readings taken before and during the work, such as the air in a tank",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what",
+          "value",
+          "unit"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the reading, unique in the permit"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was measured"
+          },
+          "value": {
+            "type": "number",
+            "description": "The figure that was read"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit it is in"
+          },
+          "low": {
+            "type": "number",
+            "description": "The lowest figure at which work may go on"
+          },
+          "high": {
+            "type": "number",
+            "description": "The highest figure at which work may go on"
+          },
+          "taken_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who took it, by their short name in the crew"
+          },
+          "taken_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was taken"
+          },
+          "taken_with": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The instrument, by fixed asset id"
+          }
+        }
+      }
+    },
+    "tools": {
+      "type": "array",
+      "description": "The tools and protective equipment looked at before the start",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "sound"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the tool, unique in the permit"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is"
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The tool, by fixed asset id, where it is on the register"
+          },
+          "sound": {
+            "type": "boolean",
+            "description": "Whether it was found safe to use"
+          },
+          "fault": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was wrong with it, where it was not sound"
+          },
+          "looked_at_by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who looked at it, by people record id"
+          },
+          "looked_at_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was looked at"
+          }
+        }
+      }
+    },
+    "emergency": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What is done if it goes wrong",
+      "properties": {
+        "get_out": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How people are got out and who does it"
+        },
+        "alarm": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How help is called from the spot, by the means and never by a number"
+        },
+        "plan": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The emergency plan of the place, by emergency plan record id"
+        }
+      }
+    },
+    "from": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the leave begins"
+    },
+    "to": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the leave runs out"
+    },
+    "issued_by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Who said the job may start, by people record id"
+    },
+    "accepted_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who took charge of the job on those terms, by their short name in the crew"
+    },
+    "may_stop": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who may stop the job",
+      "properties": {
+        "anyone": {
+          "type": "boolean",
+          "description": "True when anyone who sees a danger may stop it"
+        },
+        "people": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$"
+          },
+          "description": "Who else may stop it or call it off, by people record id"
+        }
+      }
+    },
+    "extended": {
+      "type": "array",
+      "description": "Each time the hours were made longer",
+      "items": {
+        "type": "object",
+        "required": [
+          "to",
+          "agreed_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the leave now runs out"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why more time was needed"
+          },
+          "agreed_by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who agreed after looking at the spot again, by people record id"
+          },
+          "agreed_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When they agreed"
+          },
+          "now_led_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who leads the job from then on, by their short name in the crew"
+          }
+        }
+      }
+    },
+    "stops": {
+      "type": "array",
+      "description": "Each time the work was stopped before it was done",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "at",
+          "why"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the stop, unique in the permit"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was stopped"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who stopped it, by people record id, where they are in the business"
+          },
+          "party": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who stopped it, by party id, where they come from outside"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why it was stopped"
+          },
+          "left_safe": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How the spot was left, and which locks stayed on"
+          },
+          "again_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When work went on, where it did"
+          },
+          "again_by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who said it could go on, by people record id"
+          }
+        }
+      }
+    },
+    "clear": {
+      "type": "object",
+      "required": [
+        "tools_out",
+        "guards_on",
+        "people_clear",
+        "people_told",
+        "seen_by",
+        "seen_at"
+      ],
+      "additionalProperties": false,
+      "description": "What was seen before the machine ran again",
+      "properties": {
+        "tools_out": {
+          "type": "boolean",
+          "description": "Whether all tools and loose parts were out"
+        },
+        "guards_on": {
+          "type": "boolean",
+          "description": "Whether every guard was back on"
+        },
+        "people_clear": {
+          "type": "boolean",
+          "description": "Whether everyone was clear of the machine"
+        },
+        "people_told": {
+          "type": "boolean",
+          "description": "Whether those who work with the machine were told it would start"
+        },
+        "seen_by": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "Who looked, by people record id"
+        },
+        "seen_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When they looked"
+        },
+        "left_to_do": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What of the job is still to be done, where it is not finished"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Safe work permit follows the request lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "submitted": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "open"
+        },
+        "rejected": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "fulfilled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "reject": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person turns {id} down."
+        },
+        "fulfil": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that an approved {id} was carried out."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        },
+        "cancel-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "on": "reject",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "on": "fulfil",
+          "to": "fulfilled"
+        },
+        {
+          "from": "approved",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "draft",
+          "on": "cancel-draft",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}
