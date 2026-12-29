@@ -183,6 +183,8 @@
     "no-held-call",
     "tools-on-postgres",
     "runs-on-postgres",
+    "business-record-on-postgres",
+    "rules-read-the-tables",
     "runs-side-by-side",
     "empty-fields-on-postgres",
     "column-names-on-postgres",

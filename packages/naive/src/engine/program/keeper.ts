@@ -69,6 +69,8 @@ export type KeeperShape = {
   readonly walks: boolean;
   /** Holds one record, so two writers of it take turns. */
   readonly hold: (_record: string) => Does<void, Scope>;
+  /** Runs a hand-written rule, which asks for records by the files a folder keeps them in. It is refused by name when it asks for what is not kept here (./rule-files.ts). */
+  readonly answer: <A>(_rule: Effect.Effect<A, NaiveError, "kernel/Files">) => Does<A>;
   /** What one raw source says. */
   readonly text: (_source: string) => Does<string>;
   /** What runs wrote at these places, the oldest first, or only what one run wrote. */
