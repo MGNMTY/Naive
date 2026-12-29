@@ -768,7 +768,7 @@
      "item": "Which space changes and what it is used for today",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease.kind does not say which rooms or their use, and permit.site is only a short name. The drafted workplace-layout holds it in areas[].use, lease; candidate: workplace-layout",
+     "note": "lease.premises[] names each space let and what it may be used for, and no field says which one changes or what it is used for today. The drafted workplace-layout holds it in areas[].use, lease; candidate: workplace-layout",
      "fields": [],
      "holder": null
     },
@@ -934,7 +934,7 @@
      "item": "Where it was, where it goes and the day it moved",
      "state": "partly",
      "fix": "add-field",
-     "note": "fixed-asset.location holds only where the item is kept now, with no earlier place and no date of the move. Part of this is not in the source of this row (the day it moved): our own addition. The drafted asset-book-record holds it in changes[].date, changes[].moved_from, changes[].moved_to; candidate: asset-book-record",
+     "note": "fixed-asset.location holds only where the item is kept now, with no earlier place; handovers[].date is the day it changed hands, which need not be the day it moved. Part of this is not in the source of this row (the day it moved): our own addition. The drafted asset-book-record holds it in changes[].date, changes[].moved_from, changes[].moved_to; candidate: asset-book-record",
      "fields": [
       "fixed-asset.location"
      ],
@@ -950,13 +950,13 @@
     },
     {
      "item": "Who held it before and who holds it now",
-     "state": "partly",
-     "fix": "add-field",
-     "note": "fixed-asset.custodian holds the present holder only. The drafted asset-book-record holds it in changes[].moved_from, changes[].moved_to; candidate: asset-book-record",
+     "state": "held",
+     "fix": null,
+     "note": "fixed-asset.custodian holds the present holder and handovers[] who released it before.",
      "fields": [
-      "fixed-asset.custodian"
-     ],
-     "holder": null
+      "fixed-asset.custodian",
+      "fixed-asset.handovers[].released_by"
+     ]
     },
     {
      "item": "Who released it and who accepted it",
@@ -1602,7 +1602,7 @@
      "item": "Each main component chosen, its maker and the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has name and serial and no maker, and inventory-item.supplier names a seller and no reason. The drafted construction-plan holds part of it in resources[].what, resources[].supplier, resources[].also_looked_at[].why_not, but the maker of the component has no field of its own; candidate: construction-plan",
+     "note": "fixed-asset.model holds the maker and the model only once the thing is on the register, and gives no reason; inventory-item.supplier names a seller. The drafted construction-plan holds part of it in resources[].what, resources[].supplier, resources[].also_looked_at[].why_not, but the maker of the component has no field of its own; candidate: construction-plan",
      "fields": [],
      "holder": null
     },
@@ -1847,10 +1847,13 @@
      "item": "What was done each day, where and by whom",
      "state": "partly",
      "fix": "add-field",
-     "note": "work-order.performed.result and performed.by are written once for the whole job, so a build of several weeks keeps no account by day. The drafted site-diary holds it in built[].what, on_site[].builder; candidate: site-diary",
+     "note": "work-order.performed.checks[] holds each task done with its day and who did it, and no line says where on the site; performed.result is written once for the whole job. The drafted site-diary holds it in built[].what, on_site[].builder; candidate: site-diary",
      "fields": [
       "work-order.performed.result",
-      "work-order.performed.by"
+      "work-order.performed.by",
+      "work-order.performed.checks[].check",
+      "work-order.performed.checks[].on",
+      "work-order.performed.checks[].by"
      ],
      "holder": null
     },
@@ -1874,14 +1877,15 @@
     },
     {
      "item": "What was checked, the result and what was put right",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "work-order.defects[] holds what was built wrong and when it was closed; a check that passed has no place there and is an inspection of kind in-process, with its verdict.",
+     "state": "held",
+     "fix": null,
+     "note": "work-order.performed.checks[] holds each check and its result, and defects[] what was built wrong and when it was closed.",
      "fields": [
+      "work-order.performed.checks[].check",
+      "work-order.performed.checks[].result",
       "work-order.defects[].breach",
       "work-order.defects[].closed"
-     ],
-     "holder": "inspection"
+     ]
     },
     {
      "item": "Instructions given to the contractor and requests answered",
@@ -2185,11 +2189,14 @@
     },
     {
      "item": "The result of each check or test and its date",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "inspection.verdict and inspected_at hold it per check, with kinds in-process and final; work-order.performed.result is one statement for the whole job.",
-     "fields": [],
-     "holder": "inspection"
+     "state": "held",
+     "fix": null,
+     "note": "work-order.performed.checks[] holds the result of each check and its date.",
+     "fields": [
+      "work-order.performed.checks[].check",
+      "work-order.performed.checks[].result",
+      "work-order.performed.checks[].on"
+     ]
     },
     {
      "item": "Each item that does not comply, where it is and who puts it right",
@@ -2473,19 +2480,23 @@
     },
     {
      "item": "Each check and test, the steps followed and what counts as a pass",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "No field of work-order holds a test; inspection has the kind commissioning, with procedure for the steps and acceptance for the standard. Part of this is not in the source of this row (the steps followed and what counts as a pass): our own addition.",
-     "fields": [],
+     "note": "work-order.performed.checks[].check names each check, and not its steps or what counts as a pass; inspection has the kind commissioning, with procedure for the steps and acceptance for the standard. Part of this is not in the source of this row (the steps followed and what counts as a pass): our own addition.",
+     "fields": [
+      "work-order.performed.checks[].check"
+     ],
      "holder": "inspection"
     },
     {
      "item": "The result of each test",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "work-order.performed.result is one statement for the job; inspection.verdict and inspected_at hold the result of each test, and a repeat test is another inspection. Not in the source of this row: our own addition.",
-     "fields": [],
-     "holder": "inspection"
+     "state": "held",
+     "fix": null,
+     "note": "work-order.performed.checks[] holds the result of each test, and a repeat test is another line. Not in the source of this row: our own addition.",
+     "fields": [
+      "work-order.performed.checks[].check",
+      "work-order.performed.checks[].result"
+     ]
     },
     {
      "item": "The problems found, who fixes each and when it was closed",
@@ -2634,7 +2645,7 @@
      "item": "The condition of each asset when it was last looked at",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.status says in use, in storage, in repair or disposed, which is not condition; work-order.performed.result holds an inspection only as prose, so no two readings can be compared. The drafted asset-condition holds it in looked_on, works, signs; candidate: asset-condition",
+     "note": "fixed-asset.status says in use, in storage, in repair or disposed, which is not condition; work-order.performed.checks[] holds what each check showed, and no field sums that up as the condition of the item. The drafted asset-condition holds it in looked_on, works, signs; candidate: asset-condition",
      "fields": [],
      "holder": null
     },
@@ -2878,11 +2889,13 @@
     },
     {
      "item": "The levels of urgency, in order",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "work-order.priority fixes four levels, immediate, high, normal and low; maintenance-plan has no level at all",
-     "fields": [],
-     "holder": "work-order"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-plan.priority_rules[] has one line for each of the four levels, immediate, high, normal and low, with what puts a job there",
+     "fields": [
+      "maintenance-plan.priority_rules[].priority",
+      "maintenance-plan.priority_rules[].test"
+     ]
     },
     {
      "item": "What puts a job in each level, with examples",
@@ -3203,7 +3216,7 @@
      "item": "The parts and materials needed, how many, and whether they are in hand",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.performed.parts holds the parts already fitted, in plain words, and has no quantity and nothing on what is still missing. Part of this is not in the source of this row (how many of each part): our own addition. The drafted job-readiness holds it in needs[].what, needs[].amount, needs[].on_the_spot; candidate: job-readiness",
+     "note": "work-order.performed.parts_fitted[] holds the parts and their quantity only once they are fitted, and nothing says what is needed before the job or still missing. Part of this is not in the source of this row (how many of each part): our own addition. The drafted job-readiness holds it in needs[].what, needs[].amount, needs[].on_the_spot; candidate: job-readiness",
      "fields": [],
      "holder": null
     },
@@ -3299,7 +3312,7 @@
      "item": "Who checked it, who is not the one who did the work, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.inspected_by and inspected_at hold both; work-order.performed.by names only who did the work. Part of this is not in the source of this row (date of the check, and that the checker did not do the work): our own addition.",
+     "note": "inspection.inspected_by and inspected_at hold both; work-order.performed.by names who did the work and performed.checks[].by who made each check during it, and neither is a second person who checks the finished job. Part of this is not in the source of this row (date of the check, and that the checker did not do the work): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -3525,7 +3538,7 @@
      "item": "How the figure is worked out, so anybody gets the same one",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.measurement_function holds the formula; maintenance-plan.targets[] has only a name, a target, a unit and the current figure",
+     "note": "metric.measurement_function holds the formula, and maintenance-plan.targets[].metric names the metric it is read from",
      "fields": [],
      "holder": "metric"
     },
@@ -3577,10 +3590,12 @@
     },
     {
      "item": "The larger goal it serves",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "metric.goal names it; maintenance-plan.capital_lines[].goal ties a purchase to a goal and no field ties a target to one. Part of this is not in the source of this row (the goal named against each target): our own addition.",
-     "fields": [],
+     "note": "maintenance-plan.goals[] holds the goals the whole plan serves, and metric.goal the one behind each target. Part of this is not in the source of this row (the goal named against each target): our own addition.",
+     "fields": [
+      "maintenance-plan.goals"
+     ],
      "holder": "metric"
     }
    ]
@@ -3699,7 +3714,7 @@
      "item": "The result of each check: fine, adjusted or needs repair, with any reading taken",
      "state": "partly",
      "fix": "add-field",
-     "note": "work-order.performed.result is one passage for the whole job, so a single check or a measured figure cannot be compared with the last time. The drafted asset-condition holds it in signs[].measured, signs[].normal; candidate: asset-condition",
+     "note": "work-order.performed.checks[] holds the result of each check, and no field holds a reading taken. The drafted asset-condition holds it in signs[].measured, signs[].normal; candidate: asset-condition",
      "fields": [
       "work-order.performed.result",
       "work-order.performed.checks"
@@ -4423,7 +4438,7 @@
      "item": "Who runs each take-back route",
      "state": "absent",
      "fix": "other-record",
-     "note": "The recycler or collector is a supplier, and supplier.name holds who it is; fixed-asset, the only record written, names nobody who takes an item back",
+     "note": "The recycler or collector is a supplier, and supplier.name holds who it is; fixed-asset.disposal.recipient names who took one item once it left, and not who runs a route",
      "fields": [],
      "holder": "supplier"
     },
@@ -5149,7 +5164,7 @@
      "item": "The condition the place was left in",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease.document is the signed lease and lease.note is free text; no field points to the state of the place at the end. The drafted site-closure holds it in examination.report, handover.still_wrong; candidate: site-closure",
+     "note": "lease.document is the signed lease and lease.note is free text; work-order.defects[] holds each thing that fell short, on a record this activity does not write, and no field holds the state of the place as a whole. The drafted site-closure holds it in examination.report, handover.still_wrong; candidate: site-closure",
      "fields": [],
      "holder": null
     },
@@ -5590,7 +5605,7 @@
      "item": "What it is made of, with the share of each part",
      "state": "absent",
      "fix": "add-field",
-     "note": "hazardous-substance holds sections 1, 2, 7, 8 and 14 of the sheet and none of section 3, so the ingredients are nowhere. The drafted waste-stream holds it in contains[].what, contains[].percent; candidate: waste-stream",
+     "note": "hazardous-substance holds nothing from section 3 of the sheet, where the ingredients are. The drafted waste-stream holds it in contains[].what, contains[].percent; candidate: waste-stream",
      "fields": [],
      "holder": null
     },
