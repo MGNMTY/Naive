@@ -19,6 +19,8 @@ import { agreed, agreePlan, draftPlan, redraftPlan } from "./plan.ts";
 export const program = process(e5_3_1, {
   title: "Perform service delivery system planning",
   subject: ServiceOffer,
+  // An offer off sale can leave a plan and open requests behind, and only a person clears those.
+  evenEnded: true,
   activities: {
     // First, because it waits for nobody: a plan waits for a person.
     "5.3.1.N1": askForEquipment,

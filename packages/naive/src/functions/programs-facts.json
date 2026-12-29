@@ -4887,7 +4887,8 @@
       ],
       "subject": {
         "place": "service-delivery/offers",
-        "intake": []
+        "intake": [],
+        "evenEnded": true
       },
       "writes": [
         "operations/requests",
