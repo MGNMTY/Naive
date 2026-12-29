@@ -2818,14 +2818,14 @@
    "document": "Technology radar",
    "alternative": "Technology watch list",
    "basis": "sourced",
-   "source": "https://oit.va.gov/Services/TRM/ToolPage.aspx?tid=10437",
+   "source": "https://www.thoughtworks.com/content/dam/thoughtworks/documents/radar/2026/04/tr_technology_radar_vol_34_en.pdf",
    "writes": [],
    "contents": [
     {
      "item": "Each technology being watched but not yet used, what kind of thing it is and what it could be used for",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted technology-assessment would, in its name, summary, standing and enables; configuration-item is something the business runs, connection is a system it is joined to and research-synthesis is one finished study",
+     "note": "no record type in the model holds it; drafted technology-assessment would, in its name, summary, standing and enables; configuration-item is something the business runs, connection is a system it is joined to and research-synthesis is one finished study.",
      "fields": [],
      "holder": null
     },
@@ -2833,7 +2833,7 @@
      "item": "The call on each one, whether to keep away, study it, try it or rely on it, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted technology-assessment would, in its verdict of take up, try, watch or leave with the reason; decision-record is one question settled once, and a standing on a radar moves from round to round",
+     "note": "no record type in the model holds it; drafted technology-assessment would, in its verdict of take up, try, watch or leave with the reason; decision-record is one question settled once, and a standing on a radar moves from round to round.",
      "fields": [],
      "holder": null
     },
@@ -2841,7 +2841,7 @@
      "item": "What has moved since the radar was last drawn",
      "state": "absent",
      "fix": "drop",
-     "note": "The movement is worked out by comparing the dated calls on a technology, so a stored copy could only drift away from them. Not in the source of this row: see https://raw.githubusercontent.com/thoughtworks/build-your-own-radar/master/README.md.",
+     "note": "The movement is worked out by comparing the dated calls on a technology, so a stored copy could only drift away from them.",
      "fields": [],
      "holder": null
     },
@@ -2849,7 +2849,7 @@
      "item": "What the business already runs for the same job, and in which version",
      "state": "absent",
      "fix": "other-record",
-     "note": "configuration-item.version with its name and kind shows the present tool that a newcomer on the radar would have to beat. Part of this is not in the source of this row (which of them is running, and its version): our own addition.",
+     "note": "configuration-item.version with its name and kind shows the present tool that a newcomer on the radar would have to beat. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -2857,7 +2857,7 @@
      "item": "The day the maker stops looking after something in use today",
      "state": "absent",
      "fix": "other-record",
-     "note": "configuration-item.support_ends holds the last day the maker sends fixes, which is what turns a watched replacement into an urgent one.",
+     "note": "configuration-item.support_ends holds the last day the maker sends fixes, which is what turns a watched replacement into an urgent one. Part of this is not in the source of this row (the exact day support ends, for every technology in use): our own addition.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -2873,7 +2873,7 @@
      "item": "The release notes, trials or articles each entry rests on",
      "state": "absent",
      "fix": "other-record",
-     "note": "signal.cites[].ref and the page beside it keep what an entry rests on, and the rating on the record tells a seller's claim from a tested one",
+     "note": "signal.cites[].ref and the page beside it keep what an entry rests on, and the rating on the record tells a seller's claim from a tested one. Part of this is not in the source of this row (the release note, trial or article named for every entry): our own addition.",
      "fields": [],
      "holder": "signal"
     }

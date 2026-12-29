@@ -521,16 +521,15 @@
   },
   {
    "activity": "8.2.1.2",
-   "url": "https://oit.va.gov/Services/TRM/ToolPage.aspx?tid=10437",
-   "opened": "2026-12-28",
+   "url": "https://www.thoughtworks.com/content/dam/thoughtworks/documents/radar/2026/04/tr_technology_radar_vol_34_en.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Vendor Release Information",
-    "Vendor End of Life Date",
-    "Current Decision Matrix",
-    "Comparable Technologies",
-    "Adoption Benefits",
-    "Adoption Risks",
-    "Technology/Standard Usage Requirements"
+    "Technology Radar",
+    "About the Radar",
+    "Radar at a glance",
+    "Caution Assess Trial Adopt",
+    "New Moved in/out No change",
+    "Languages and Frameworks"
    ]
   },
   {
