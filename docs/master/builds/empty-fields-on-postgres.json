@@ -49,6 +49,12 @@
         "at": "25e0071bf4c2b31f20c8ac81800c297af1227455",
         "what": "A wrong example. The test writes one example of every record type, and its list of people named no founder, which the tables now refuse (build people-founder-on-postgres). The example names one. Every assertion is as it was.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/store/postgres/shape/empty-fields-test.ts",
+        "at": "8e8414dcc793a8a42687b797b27608f8ba9de4a0",
+        "what": "A wrong example. The test filled every field with a stand-in value, also the state of the equipment register, which has a lifecycle now. Each record begins in a state its lifecycle knows. Every assertion is as it was.",
+        "agreed_by": "EE-689"
       }
     ]
   }
