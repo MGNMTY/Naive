@@ -19,7 +19,7 @@ export const use = {
   id: "run-again",
   who: "a founder on the first day",
   wants: "A founder runs a finished process again from one of its steps",
-  world: (given: { readonly folder: string; readonly database?: string }) => Effect.gen(function* () {
+  world: Effect.fnUntraced(function* (given: { readonly folder: string; readonly database?: string }) {
     const at = given.database!, owner = Redacted.make(at);
     yield* Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;
