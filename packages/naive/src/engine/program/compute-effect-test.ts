@@ -22,6 +22,9 @@ await import(join(new URL("../../", import.meta.url).pathname, "router/router.ts
 const ORDERS = placeOf(PurchaseOrder);
 const order = { id: "po-1", supplier: "sup-1", currency: "USD", lines: [{ item: "Box", quantity: 10, unit_price: 2 }], status: "draft" };
 
+/** This business holds every order for a person, by a rule of its own. A program would otherwise keep its own draft of one live (EE-531). */
+const HOLDS = { gate: { rules: [{ id: "all-orders", routes: [`${ORDERS}/**`], actors: ["agent"], then: "draft", why: "Ana reads every order" }] } };
+
 /** Runs one task with this rule on a business of its own, and gives back what the run said and the order the door holds. */
 const ranWith = async (compute: Effect.Effect<readonly Rec[], NaiveError>) => {
   const program = process({ id: "4.2.4", level: 3 }, { maxTries: 1, activities: { "4.2.4.1": activity({
@@ -32,6 +35,7 @@ const ranWith = async (compute: Effect.Effect<readonly Rec[], NaiveError>) => {
   mkdirSync(join(dir, placeOf(Supplier)), { recursive: true });
   writeFileSync(join(dir, placeOf(Supplier), "sup-1.json"), JSON.stringify({ id: "sup-1", name: "Boxes Ltd", status: "approved" }));
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "test", name: "Test", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } }));
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify(HOLDS));
   const rt = ManagedRuntime.make(programLayer(program, dir, {}, layerMemory));
   try {
     const said = JSON.stringify(await rt.runPromise(Effect.result(runProgram(program, dir, {}))));
