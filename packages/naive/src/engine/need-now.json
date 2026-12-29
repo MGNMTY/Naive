@@ -810,22 +810,6 @@
       },
       "why": "How your products and agents must behave is a strategy statement; say it before you delegate to agents (EE-053)"
     },
-    "anatomy-input": {
-      "base": {
-        "discovery": 0,
-        "validation": 0.3,
-        "beachhead": 0.7,
-        "scale": 0.9,
-        "platform": 0.9
-      },
-      "when": [
-        {
-          "if": "products>=2",
-          "at_least": 0.7
-        }
-      ],
-      "why": "Only when one product has parts that need their own roles, as Naive and Mentura do; follows the anatomy answers prior"
-    },
     "decision-impact": {
       "base": {
         "discovery": 0.3,
@@ -3054,6 +3038,46 @@
         "platform": 0.8
       },
       "why": "Good enough has to be written down before the work is checked, or every check is somebody's opinion on the day"
+    },
+    "warranty-claim-code": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "Once a business stands behind goods it sells, claims can only be counted and paid the same way if the faults and repairs are named once"
+    },
+    "prioritization-model": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "Once there are more initiatives than the business can carry, they can only be compared if what they are scored on was written down before anything was scored"
+    },
+    "material-topic": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A business that answers to customers, lenders or a regulator for its effect on people and the environment first has to say which topics matter and where"
+    },
+    "initiative-performance": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "A gap says that an initiative is behind and never why, and the why is lost unless the person who knows it writes it down at the time"
     },
     "customer-merge": {
       "base": {

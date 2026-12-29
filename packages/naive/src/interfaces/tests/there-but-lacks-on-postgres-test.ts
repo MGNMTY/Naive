@@ -85,6 +85,6 @@ describe("a record that is there but lacks something, on Postgres", { concurrenc
     assert.deepEqual(next.asked?.map((a) => [a.place, a.there, a.fill, a.checks, a.until]), [[PRODUCTS, "test-boxes", [], [{ field: "status", has: ["live"] }], [ON_SALE]]], JSON.stringify(next));
     const done = await b.does(JSON.stringify({ status: "live" }));
     assert.deepEqual([done.outcome, done.run], ["done", next.run], JSON.stringify(done));
-    assert.deepEqual((await b.products()).map((v) => [v.person, v.value["name"], v.value["status"]]), [["test-person", BOXES["name"], undefined], ["test-person", BOXES["name"], "live"]]);
+    assert.deepEqual((await b.products()).map((v) => [v.person, v.value["name"], v.value["status"]]), [["test-person", BOXES["name"], undefined], ["test-person", BOXES["name"], "building"], ["test-person", BOXES["name"], "live"]]);
   });
 });

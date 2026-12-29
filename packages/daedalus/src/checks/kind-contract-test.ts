@@ -2,7 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import type { MachineTable } from "../../../statechart/src/machine.ts";
-import type { KindContract, Located, World } from "./kind-contract.ts";
+import type { DecisionRead, KindContract, Located, World } from "./kind-contract.ts";
 import { contractFindings, levelOf, shaOfTable, skeletonOf } from "./kind-contract.ts";
 import { invariantsOf } from "./check-design-docs-contracts.ts";
 
@@ -20,6 +20,7 @@ const world = (over: Partial<World> = {}): World => ({
   schemaKinds: new Set(["generated"]),
   invariants: new Set(["Safe"]),
   builds: new Set(["b1"]),
+  decisions: new Map(),
   ...over,
 });
 const full = (over: Partial<KindContract> = {}): KindContract => ({
@@ -96,6 +97,70 @@ test("the skeleton holds the machine and opens every item; a derived kind's even
   assert.equal(contractFindings([at(s)], world()).filter((f) => f.gate === "contract-machine").length, 0);
   const d = skeletonOf({ id: "d" as never, table: { ...table, events: [], moves: [] } }, null);
   assert.deepEqual(d.not_applicable.map((n) => n.item), [1, 2]);
+});
+
+// An event the code opens to anyone passes only on a decision in force that names that event of that kind's contract.
+const CONTRACT = "docs/master/B1-levels-0-to-6/kinds/thing.json";
+const opens = (target: string, over: Partial<DecisionRead> = {}): DecisionRead => ({
+  id: "EE-900", status: "in-force", affects: [{ kind: "path", target, root: "repo", expect: "exists" }], ...over,
+});
+const cites = (sender: "code" | "model" | "person" | "outside", decision = "EE-900"): KindContract =>
+  full({ events: [{ kind: "close", payload: "thing", sender: "person" }, { kind: "touch", payload: "thing", sender, decision }] });
+const open = (c: KindContract, ...ds: DecisionRead[]): string[] =>
+  contractFindings([at(c)], world({ decisions: new Map(ds.map((d) => [d.id, d])) })).map((f) => `${f.gate} ${f.message}`);
+const refused = (out: string[], why: RegExp): void => {
+  assert.equal(out.length, 1, out.join("\n"));
+  assert.match(out[0]!, /^contract-2 event touch of kind thing is open to anyone in the code/);
+  assert.match(out[0]!, why);
+};
+
+test("an open event passes when the contract names the model and a decision in force names the event", () => {
+  assert.deepEqual(open(cites("model"), opens(`${CONTRACT}#touch`)), []);
+});
+test("an open event is refused when the contract cites no decision for it", () => {
+  const c = full({ events: [{ kind: "close", payload: "thing", sender: "person" }, { kind: "touch", payload: "thing", sender: "model" }] });
+  refused(open(c, opens(`${CONTRACT}#touch`)), /cites no decision/);
+});
+test("an open event is refused when the cited decision does not exist", () => {
+  refused(open(cites("model", "EE-901"), opens(`${CONTRACT}#touch`)), /EE-901, which is not in docs\/decisions/);
+});
+test("an open event is refused when the cited decision is not in force or another decision replaces it", () => {
+  const target = `${CONTRACT}#touch`;
+  for (const status of ["superseded", "proposed", "withdrawn"]) refused(open(cites("model"), opens(target, { status })), new RegExp(`EE-900, which is ${status}`));
+  refused(open(cites("model"), opens(target), { id: "EE-902", status: "in-force", supersedes: ["EE-900"] }), /EE-900, which EE-902 replaces/);
+  refused(open(cites("model"), opens(target), { id: "EE-902", status: "in-force", affects: [{ kind: "decision", target: "EE-900", expect: "superseded" }] }), /EE-900, which EE-902 replaces/);
+  assert.deepEqual(open(cites("model"), opens(target), { id: "EE-902", status: "proposed", supersedes: ["EE-900"] }), [], "a proposal replaces nothing yet");
+});
+test("an open event is refused when the decision is about another kind", () => {
+  refused(open(cites("model"), opens("docs/master/B1-levels-0-to-6/kinds/other.json#touch")), /EE-900, whose affects does not name .*thing\.json#touch/);
+});
+test("an open event is refused when the decision covers another event of the same kind, or the kind and no event", () => {
+  refused(open(cites("model"), opens(`${CONTRACT}#close`)), /whose affects does not name .*thing\.json#touch/);
+  refused(open(cites("model"), opens(CONTRACT)), /whose affects does not name .*thing\.json#touch/);
+  refused(open(cites("model"), opens(`${CONTRACT}#touch`, { affects: [{ kind: "path", target: `${CONTRACT}#touch`, root: "repo", expect: "absent" }] })), /whose affects does not name/);
+});
+test("an open event is refused when the contract does not name the model as its sender", () => {
+  for (const sender of ["code", "outside"] as const) refused(open(cites(sender), opens(`${CONTRACT}#touch`)), new RegExp(`names ${sender} as its sender`));
+});
+test("an open event the contract gives to a person is refused, even with a decision", () => {
+  refused(open(cites("person"), opens(`${CONTRACT}#touch`)), /names person as its sender/);
+});
+test("an open event is refused when the kind has two contracts, or the contract declares the event twice", () => {
+  const ds = new Map([["EE-900", opens(`${CONTRACT}#touch`)]]);
+  const two = contractFindings([at(cites("model")), at(cites("model"), "B2-the-element-contract-icom")], world({ decisions: ds }));
+  assert.ok(two.some((f) => f.gate === "contract-2" && /has 2 contracts/.test(f.message)));
+  const twice = cites("model");
+  refused(open({ ...twice, events: [...twice.events, { kind: "touch", payload: "thing", sender: "person" }] }, opens(`${CONTRACT}#touch`)), /declares it 2 times/);
+});
+test("the product contracts cite their decision for the two events an agent may send, and no other", async () => {
+  const { readFileSync } = await import("node:fs");
+  const folder = "C2-2-products-apqc-2-0";
+  for (const id of ["product", "product-capability"]) {
+    const c = JSON.parse(readFileSync(new URL(`../../../../docs/master/${folder}/kinds/${id}.json`, import.meta.url), "utf8")) as KindContract;
+    assert.deepEqual(c.events.map((e) => [e.kind, e.sender, e.decision]), [
+      ["propose", "model", "EE-660"], ["build", "model", "EE-660"], ["launch", "person", undefined], ["retire", "person", undefined],
+    ], id);
+  }
 });
 test("levels and invariant names", () => {
   assert.equal(levelOf("1.0"), 1);

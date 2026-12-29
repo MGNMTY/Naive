@@ -1,0 +1,132 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "warranty-claim-code.schema.json",
+  "title": "Warranty claim code",
+  "description": "One code a warranty claim is sorted by: whether it names a fault, a repair or a trouble, what it means, the cover it falls under and the repair time allowed for it. Claims are read against the list, one record a code, so a code is added or retired without a new version of the promise to customers. At <business>/product/warranty-claim-codes/<id>.json (Prevost warranty procedure, April 2026, claim codes with allowed repair times).",
+  "type": "object",
+  "required": [
+    "id",
+    "code",
+    "kind",
+    "means"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "code": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The code as a claim writes it, such as R-204"
+    },
+    "kind": {
+      "enum": [
+        "fault",
+        "repair",
+        "trouble"
+      ],
+      "description": "What the code names: what is wrong, what is done about it, or what the customer sees"
+    },
+    "means": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the code stands for, in words"
+    },
+    "cover": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The cover it falls under, in words; left out for a code under no cover"
+    },
+    "repair_minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The repair time allowed, in whole minutes; left out for a code with no repair"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Warranty claim code follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

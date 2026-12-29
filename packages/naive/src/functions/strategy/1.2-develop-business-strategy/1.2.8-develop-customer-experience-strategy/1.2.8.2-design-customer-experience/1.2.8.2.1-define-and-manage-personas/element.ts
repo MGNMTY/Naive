@@ -10,7 +10,7 @@ import { ValidationInterview } from "../../../../../../records/types/validation-
 // APQC PCF 8.0, element 16612, name: "Define and manage personas"
 // APQC PCF 8.0, element 16612, definition: "Identifying a set of characteristics that define the demographic and behavioral patterns of the customer. Further, use persona scoring to design your marketing strategies around personas, and measure and optimize your interactions with the contacts classified by a certain persona."
 // Ours, printed from the slots below, name: "Define and update the classification of typical customers"
-// Ours, printed from the slots below, definition: "Define and update the classification of typical customers, so that two people put the same typical customers in the same group. The groups are stated by the customer experience strategy record. Which group is part of which is stated by nothing, because the typical customers stand side by side, and none is part of another. What puts a thing in a group is stated by the stakeholder profile record and the validation interview record. Who relies on it is stated by the customer experience strategy record. It is changed only by the role record. It starts when the customer profile is accepted or bugs cross a line. It reads the stakeholder profile and validation interview records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Define and update the classification of typical customers, so that two people put the same typical customers in the same group. The groups are stated by the customer experience strategy record. Which group is part of which is stated by nothing, because the typical customers stand side by side, and none is part of another. What puts a thing in a group is stated by the stakeholder profile record and the validation interview record. Who relies on it is stated by the customer experience strategy record. It is changed only by the role record. It starts when the customer profile is accepted or bugs cross a line. It reads the stakeholder profile and validation interview records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_2_1: Element = {
   id: "1.2.8.2.1", level: 5, parent: E1_2_8_2,
   pcf_id: 16612,
@@ -22,8 +22,8 @@ export const e1_2_8_2_1: Element = {
     used_by: proposed({ record: CustomerExperienceStrategy }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: Role }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },
     { record: ValidationInterview, place: "inside" },

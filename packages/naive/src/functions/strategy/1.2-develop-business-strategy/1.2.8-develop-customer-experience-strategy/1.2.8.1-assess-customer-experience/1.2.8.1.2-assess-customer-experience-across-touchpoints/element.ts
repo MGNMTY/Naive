@@ -14,7 +14,7 @@ import { ValidationProblem } from "../../../../../../records/types/validation-pr
 // APQC PCF 8.0, element 19962, name: "Assess customer experience across touchpoints"
 // APQC PCF 8.0, element 19962, definition: "Evaluating customer experiences, expectations, and suggestions in both liked and disliked areas of the product or services. Analyze all modes of communication, human and physical interactions, or customers’ experience during the relationship lifecycle with your organization. Evaluate the gaps/further development/alterations to the existing product/service to attain better customer response."
 // Ours, printed from the slots below, name: "Carry out the assessment of each place where customers meet the business"
-// Ours, printed from the slots below, definition: "Carry out the assessment of each place where customers meet the business, so that whether each place where customers meet the business is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer experience strategy record. It is held against the stakeholder profile record and the validation problem record. The evidence is stated by the validation interview record, the validation feedback record and the product record. What was found is stated by the customer experience strategy record. Who judges is stated by the role record. What is done about it is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the validation interview, validation feedback and product records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Carry out the assessment of each place where customers meet the business, so that whether each place where customers meet the business is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer experience strategy record. It is held against the stakeholder profile record and the validation problem record. The evidence is stated by the validation interview record, the validation feedback record and the product record. What was found is stated by the customer experience strategy record. Who judges is stated by the role record. What is done about it is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the validation interview, validation feedback and product records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_1_2: Element = {
   id: "1.2.8.1.2", level: 5, parent: E1_2_8_1,
   pcf_id: 19962,
@@ -27,8 +27,8 @@ export const e1_2_8_1_2: Element = {
     by: proposed({ record: Role }, TEMPLATE_DRAFT),
     next: proposed({ record: CustomerExperienceStrategy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ValidationInterview, place: "inside" },
     { record: ValidationFeedback, place: "inside" },

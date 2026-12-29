@@ -25,7 +25,7 @@ const BugsCrossedLine = owed("bugs-crossed-line", "trigger", "an event with no m
 // APQC PCF 8.0, element 19959, name: "Develop customer experience strategy"
 // APQC PCF 8.0, element 19959, definition: "Defining a roadmap to meet customer expectations while considering how it will affect the business."
 // Ours, printed from the slots below, name: "Develop the strategy for how customers experience the business"
-// Ours, printed from the slots below, definition: "Develop the strategy for how customers experience the business, so that the separate choices about how customers experience the business pull the same way. The goal it serves is stated by the customer experience strategy record and the goal record. What stands in the way is stated by the bug record and the validation feedback record. The approach chosen is stated by the customer experience strategy record. What it chooses not to do is stated by nothing, because no record says which kinds of experience the business chooses not to give. Why it should work is stated by the validation interview record and the validation problem record. Whether it works is seen from product satisfaction, which activity 6.5.3.4 computes. It is settled, and changed, only by the decision rights record. It starts when the customer profile is accepted or bugs cross a line. It reads the stakeholder profile, validation problem, validation interview, validation feedback, product, product capability, bug and marketing brand records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Develop the strategy for how customers experience the business, so that the separate choices about how customers experience the business pull the same way. The goal it serves is stated by the customer experience strategy record and the goal record. What stands in the way is stated by the bug record and the validation feedback record. The approach chosen is stated by the customer experience strategy record. What it chooses not to do is stated by nothing, because no record says which kinds of experience the business chooses not to give. Why it should work is stated by the validation interview record and the validation problem record. Whether it works is seen from product satisfaction, which activity 6.5.3.4 computes. It is settled, and changed, only by the decision rights record. It starts when the customer profile is accepted or bugs cross a line. It reads the stakeholder profile, validation problem, validation interview, validation feedback, product, product capability, bug and marketing brand records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8: Element = {
   id: "1.2.8", level: 3, parent: E1_2,
   pcf_id: 19959,
@@ -39,8 +39,8 @@ export const e1_2_8: Element = {
     progress: proposed({ computed: ProductSatisfactionComputation }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], VIEW_DRAFT),
+  output_types: proposed(["compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },
     { record: ValidationProblem, place: "inside" },

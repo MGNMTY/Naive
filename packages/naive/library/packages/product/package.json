@@ -38,7 +38,8 @@
     "a person has confirmed every required record and every record this package reads"
   ],
   "schemas": [
-    "packages/naive/src/records/product.schema.json"
+    "packages/naive/src/records/product.schema.json",
+    "packages/naive/src/records/warranty-claim-code.schema.json"
   ],
   "templates": [],
   "checks": [
@@ -46,5 +47,9 @@
     "packages/naive/src/checks/lint-product.ts"
   ],
   "skill": null,
-  "use_model": []
+  "use_model": [],
+  "layer": "purpose",
+  "records": [
+    "warranty-claim-code"
+  ]
 }

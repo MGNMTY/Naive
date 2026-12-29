@@ -85,6 +85,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["answer-again", "B15-programs"],
   ["held-chain", "B15-programs"],
   ["missing-records", "B15-programs"],
+  ["product-status", "C2-2-products-apqc-2-0"],
   ["program-draft", "B12-authority-and-threat-model"],
   ["requirement-state", "daedalus"],
   ["split-intake", "B15-programs"],
