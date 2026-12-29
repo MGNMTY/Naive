@@ -1,0 +1,143 @@
+{
+  "kind": "benefit-enrollment",
+  "machine": {
+    "from_schema": "benefit-enrollment"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "benefit-enrollment",
+      "sender": "code"
+    },
+    {
+      "kind": "accept",
+      "payload": "benefit-enrollment",
+      "sender": "code"
+    },
+    {
+      "kind": "refuse",
+      "payload": "benefit-enrollment",
+      "sender": "code"
+    },
+    {
+      "kind": "appeal",
+      "payload": "benefit-enrollment",
+      "sender": "code"
+    },
+    {
+      "kind": "end",
+      "payload": "benefit-enrollment",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/benefit-enrollment.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: every event is the connection's own (by sync), so a person's or an agent's attempt is refused"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write benefit-enrollment",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "benefit-enrollment",
+      "route": "<business>/people/benefit-enrollments/<id>.json",
+      "writer": "7.5.2",
+      "owner": "7.5",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Mirror-anyone.cfg: an agent fires create on a record of the type benefit-enrollment itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "benefit-enrollment",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/benefit-enrollment.schema.json",
+      "packages/naive/src/engine/generators/benefit-enrollment.ts"
+    ],
+    "non_goals": [
+      "enrolling the person, which the benefits provider does",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of benefit-enrollment is computed from its other fields; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: only the connection's report of what the benefits provider decided creates or moves the record"
+    }
+  ]
+}
