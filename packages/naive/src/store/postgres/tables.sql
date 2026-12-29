@@ -67,6 +67,7 @@ create table run (
   run uuid primary key default gen_random_uuid(), business text not null references business, name text not null, version text not null, reads text[] not null,
   person text not null references person, opened timestamptz not null default clock_timestamp(), closed timestamptz,
   waits json, answer json, again json,
+  rerun json, -- on a run started again from a step of a finished one: that run, the step, who asked, and the steps it had met
   ended json -- the line a finished run leaves, as the run log shows it
 );
 create unique index one_open_run on run (business, name) where closed is null;
@@ -212,9 +213,10 @@ $$;
 -- Saves a change, or keeps it as a draft when a person has to approve it. `reads` is null when nothing new was read: the
 -- links stay as they were, also the ones this person may not see.
 -- `built_on` names drafts it was written from, so it waits for them even when nobody has to approve it. A run that writes a
--- record again before a person answered takes its own earlier draft back. `despite` is why a person makes it live before
--- what it waits for is there (./live-after.sql).
-create function change(kind text, rid text, from_n int, v json, reads jsonb, for_task text, built_on jsonb default null, despite text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+-- record again before a person answered takes its own earlier draft back. `beside` is a rerun's: a record any version of
+-- which came from anybody but a run, or got a person's yes, then stays in force, and the change waits (EE-597).
+-- `despite` is why a person makes it live before what it waits for is there (./live-after.sql).
+create function change(kind text, rid text, from_n int, v json, reads jsonb, for_task text, built_on jsonb default null, despite text default null, beside boolean default false) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
   declare kept version; waiting draft; made uuid; broke text; asks boolean; still jsonb;
   begin
   perform set_config('naive.engine', 'yes', true);
@@ -231,7 +233,8 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
     broke := coalesce(no_step(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb), not_as_registered(kind, rid, kept.value::jsonb, v::jsonb, through() is null), not_as_given(kind, rid, kept.value::jsonb, v::jsonb), held_already(kind, rid, v::jsonb),
       not_theirs(kind, rid, case when not is_back(kept) then kept.value::jsonb end, v::jsonb, through(), for_task));
     if broke is not null then perform refuse('no-step', broke); end if;
-    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or live_wait(kind, v::jsonb) is not null);
+    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or live_wait(kind, v::jsonb) is not null)
+      or beside and through() is not null and exists (select 1 from version x where x.business = here() and x.type = kind and x.id = rid and (x.via is null or coalesce(x.task, '') not like 'run:%/%'));
     select jsonb_agg(b) into still from jsonb_to_recordset(built_on) b(type text, id text)
       where exists (select 1 from draft d where d.business = here() and d.type = b.type and d.id = b.id and d.verdict is null and i_can('read', d.type)) and (b.type, b.id) <> (kind, rid);
     if not asks and still is null then return keep(kind, rid, from_n + 1, v, reads, false, false, null, for_task, null, live_despite(kind, v::jsonb, despite)); end if;
@@ -505,7 +508,7 @@ alter table taken_back enable row level security;
 
 -- Columns are named one by one, which also keeps back Postgres's own (where a row lies tells how many lie before it).
 revoke execute on all functions in schema public from public;
-grant execute on function sign_in(text, text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, json, jsonb, text, jsonb, text), decide(uuid, boolean, text, json, int, text, text, jsonb), withdraw(uuid, text), draft_reads(uuid), drafted_from(uuid), newest(text, text), shaken(text, text) to naive_app;
+grant execute on function sign_in(text, text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, json, jsonb, text, jsonb, text, boolean), decide(uuid, boolean, text, json, int, text, text, jsonb), withdraw(uuid, text), draft_reads(uuid), drafted_from(uuid), newest(text, text), shaken(text, text) to naive_app;
 grant execute on function run_ended(uuid, json) to naive_app;
 grant execute on function take_back(text, text, int, text), gone(text, text, int) to naive_app;
 grant select (id, name) on business, person to naive_app;
@@ -514,7 +517,7 @@ grant select (business, role, type, can) on role_right to naive_app;
 grant select (business, type) on gated to naive_app;
 grant select (business, type, id, n, value, person, via, approved, alone, draft, task, despite, at) on version to naive_app;
 grant select (business, type, id, n, on_type, on_id, on_n) on rests_on to naive_app;
-grant select (run, business, name, version, reads, person, opened, closed, waits, answer, again, ended), insert (business, name, version, reads, person), update (closed, waits, answer, again) on run to naive_app;
+grant select (run, business, name, version, reads, person, opened, closed, waits, answer, again, rerun, ended), insert (business, name, version, reads, person, rerun), update (closed, waits, answer, again) on run to naive_app;
 grant select (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request, at), insert (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request) on cost_entry to naive_app;
 grant select (draft, business, type, id, task, base, value, asks, rev, paths, person, via, at, verdict, decided_by, decided_at, why) on draft to naive_app;
 grant select (business, task, type, id, n, answer, person, via, at), insert (business, task, type, id, n, answer, person, via) on answer to naive_app;

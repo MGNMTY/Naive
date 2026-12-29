@@ -457,9 +457,9 @@ The walk from draft to answer, with each bug path, is the [runtime view](models/
 
 ### 8.14 The models of this view
 
-All 135 TLC configurations across the 25 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 150 TLC configurations across the 27 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (135 total) |
+| Model | What it checks | Verified TLC configs (150 total) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
@@ -483,6 +483,8 @@ All 135 TLC configurations across the 25 model folders were verified with TLC (s
 | [subject-question](models/subject-question/README.md) | One question for every subject that is due ([one-run-per-subject.md](one-run-per-subject.md#statechart-and-models)) | `sq-design.cfg` holds; `sq-each.cfg`, `sq-joins.cfg` and `sq-unkeyed.cfg` break |
 | [split-intake](models/split-intake/README.md) | An activity that both creates a record and has a person accept it ([one-run-per-subject.md](one-run-per-subject.md#an-activity-that-both-creates-and-accepts)) | `si-design.cfg` and `si-chart.cfg` hold; `si-whole.cfg`, `si-forgets.cfg`, `si-run.cfg`, `si-half.cfg`, `si-early.cfg` and `si-far.cfg` break |
 | [one-task-call](models/one-task-call/OneTaskCall.tla) | One task called on its own: its record is made once, only that task runs, and a wait always has a request behind it ([work that runs alone](work-that-runs-alone.md)) | `otc-design.cfg` holds; `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` break |
+| [rerun](models/rerun/README.md) | A run that is over, run again from one of its steps ([running a process again](run-again.md)) | `rr-design.cfg` holds; `rr-late.cfg`, `rr-trusts.cfg`, `rr-order.cfg`, `rr-chain.cfg`, `rr-noclaim.cfg`, `rr-agent.cfg` and `rr-reopens.cfg` break |
+| [beside](models/beside/README.md) | A record that is made again while a person stands behind the one in force ([run it again](run-again.md)) | `bs-design.cfg` holds; each of the six others leaves out one guard and breaks |
 | [held-chain](models/held-chain/README.md) | What a run builds on its own held draft waits, goes live or ends with it ([run-lifecycle.md](#813-what-a-run-builds-on-its-own-held-draft)) | `hc-design.cfg` and `hc-keeps.cfg` hold; `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` break |
 | [web-search](models/web-search/README.md) | One web search: only Naive runs it, within the month's limit, and only a page Naive opened is proof ([searching the web](searching-the-web.md#7-model)) | `ws-design.cfg` holds; `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` break |
 | [ask-first](models/ask-first/README.md) | A new record that lacks what only a person can say ([asking before a record exists](asking-before-a-record-exists.md)) | `af-design.cfg` holds; `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` break |

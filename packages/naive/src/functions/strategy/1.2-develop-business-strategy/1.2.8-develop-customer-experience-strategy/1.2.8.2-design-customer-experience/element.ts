@@ -13,7 +13,7 @@ import { ValidationProblem } from "../../../../../records/types/validation-probl
 // APQC PCF 8.0, element 19964, name: "Design customer experience"
 // APQC PCF 8.0, element 19964, definition: "Creating a design of how customers interact with the business by analyzing data captured through various customer interaction and customer involvement. These will be captured through various channels such as customer satisfaction surveys, feedback forms, product reviews, targeted studies, observational studies, or voice of customer research."
 // Ours, printed from the slots below, name: "Design the customer experience of all customers"
-// Ours, printed from the slots below, definition: "Design the customer experience of all customers, so that all customers find dealing with the business easy, and come back. The one it belongs to is stated by the stakeholder profile record. What they go through is stated by the customer experience strategy record. How it goes for them is seen from the validation interview record and the validation feedback record. Where it fails them is stated by the customer experience strategy record. What the business does behind each stage is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, stakeholder profile, validation problem, validation interview, validation feedback, product and marketing brand records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Design the customer experience of all customers, so that all customers find dealing with the business easy, and come back. The one it belongs to is stated by the stakeholder profile record. What they go through is stated by the customer experience strategy record. How it goes for them is seen from the validation interview record and the validation feedback record. Where it fails them is stated by the customer experience strategy record. What the business does behind each stage is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, stakeholder profile, validation problem, validation interview, validation feedback, product and marketing brand records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_2: Element = {
   id: "1.2.8.2", level: 4, parent: E1_2_8,
   pcf_id: 19964,
@@ -25,8 +25,8 @@ export const e1_2_8_2: Element = {
     breaks: proposed({ record: CustomerExperienceStrategy }, TEMPLATE_DRAFT),
     behind: proposed({ record: CustomerExperienceStrategy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerExperienceStrategy, place: "inside" },
     { record: StakeholderProfile, place: "inside" },

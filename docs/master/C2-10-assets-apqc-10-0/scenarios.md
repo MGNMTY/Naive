@@ -6,7 +6,7 @@ How the kinds with a lifecycle of their own move, and what happens when two peop
 
 ## The moves
 
-A lease and an item on the asset register have lifecycles of their own, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+A lease and an item on the asset register have lifecycles of their own, not one of the shared six. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
 
 ```mermaid
 stateDiagram-v2
@@ -45,6 +45,46 @@ stateDiagram-v2
 ```
 
 Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`assets-door-test.ts`](../../../packages/naive/src/interfaces/tests/assets-door-test.ts) runs them.
+
+## Scenario 2: an item is sold (10.4.3)
+
+Trigger: a disposition decision says sell. Where: the hosted working copy. Nodes: `decision:D`, `fixed-asset:A`, `request:RO12`. Not one step of this scenario is in code.
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder
+  end
+  box Hosted
+    participant A as Assets 10.4.3
+    participant D as Door
+    participant N as Finance 9.3.3
+  end
+  A->>D: draft the sale decision with the offers
+  Note over D: decision D: drafted, held
+  F->>D: sign the sale (a signed act)
+  Note over D: decision D: drafted to decided
+  A->>D: close the register entry
+  Note over D: fixed-asset A: in use to disposed
+  A->>D: raise request RO12 (record proceeds)
+  Note over D: request RO12: absent to open
+  D->>N: route RO12 to the owner of the journal entry
+  N->>D: write the journal entry
+  Note over D: request RO12: open to answered
+  alt Finance closes the register entry itself
+    N->>D: write fixed-asset
+    D-->>N: refused: only elements of 10.0 write the register
+  end
+```
+
+1. 10.4.3 drafts the sale as a decision with the offers it found. Node `decision:D`: absent to drafted, held for a person.
+2. The founder signs the sale. Node `decision:D`: drafted to decided. Selling is a change of ownership, so no delegation to an agent reaches it.
+3. 10.4.3 closes the item on the register, citing the decision. Node `fixed-asset:A`: in use to disposed.
+4. 10.4.3 raises request RO12 through the door. Node `request:RO12`: absent to open. Assets writes no money record.
+5. The door routes it to Finance 9.3.3, which writes the journal entry for the proceeds. Node `request:RO12`: open to answered.
+6. Failure: a Finance step closes the register entry itself. The door refuses it, because every writer of the register is under 10.0. Were it allowed, the register's owner would move to the venture. The refusal waits on condition AS-2.
+7. Finance never answers: the request stays open, the item is disposed on the register and the proceeds are not in the books. The request's own wait rule applies (the inputs and requests view), and the gap shows in Finance's close.
+8. End: the item is disposed with its evidence, and the journal entry cites the sale.
 
 ### Scenario 3: two people act on one item of equipment, and a process dies (10.4)
 

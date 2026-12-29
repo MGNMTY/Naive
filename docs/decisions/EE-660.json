@@ -13,6 +13,30 @@
       "target": "packages/naive/src/functions/products/README.md",
       "root": "repo",
       "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-2-products-apqc-2-0/kinds/product.json#propose",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-2-products-apqc-2-0/kinds/product.json#build",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-2-products-apqc-2-0/kinds/product-capability.json#propose",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "docs/master/C2-2-products-apqc-2-0/kinds/product-capability.json#build",
+      "root": "repo",
+      "expect": "exists"
     }
   ],
   "enforcer": {
