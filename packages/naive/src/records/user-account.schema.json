@@ -1,0 +1,268 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "user-account.schema.json",
+  "title": "User account",
+  "description": "This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day. At <business>/it/user-accounts/<id>.json (ISO/IEC 24760-1, identity management; ISO/IEC 27001:2022 Annex A 5.18, access rights; NIST SP 800-63B-4, authentication).",
+  "type": "object",
+  "required": [
+    "id",
+    "holder",
+    "directory",
+    "opens"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "holder": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind",
+        "id"
+      ],
+      "properties": {
+        "kind": {
+          "enum": [
+            "person",
+            "agent",
+            "program",
+            "outside-helper"
+          ],
+          "description": "What sort of holder it has, which says where the id leads: a person to the people record, an agent to its worker record, a program to its configuration item and an outside helper to its party record"
+        },
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The id of the one holder, who answers for the account. Never a name"
+        }
+      }
+    },
+    "shared_with": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The ids of others who sign in with the same account. Left out when nobody does"
+    },
+    "directory": {
+      "type": "string",
+      "description": "The system whose list of users it is kept in: the shared user directory, or the system itself when that keeps its own list"
+    },
+    "opens": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "system",
+          "reach"
+        ],
+        "properties": {
+          "system": {
+            "type": "string",
+            "description": "One system the holder can sign in to with it"
+          },
+          "reach": {
+            "enum": [
+              "read",
+              "change",
+              "administer"
+            ],
+            "description": "How far it goes there: only look, also change things, or also change the settings and other people's access"
+          },
+          "asked_in": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The requests that gave, changed or took away this way in"
+          },
+          "closed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day this one way in was taken away while the account lived on. The entry stays"
+          }
+        }
+      }
+    },
+    "proofs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "password",
+              "passkey",
+              "security-key",
+              "smart-card",
+              "app-code",
+              "text-code",
+              "service-key"
+            ],
+            "description": "How the holder proves who they are, one entry for each way, by kind and never by value"
+          }
+        }
+      }
+    },
+    "last_used": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day anybody signed in with it, as the directory showed when its list was last read"
+    },
+    "locked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "why"
+      ],
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was locked. The whole entry is taken out when it is opened again"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why it was locked"
+        }
+      }
+    },
+    "reviewed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "by",
+        "on"
+      ],
+      "properties": {
+        "answer": {
+          "enum": [
+            "keep",
+            "change",
+            "remove"
+          ],
+          "description": "The last answer to whether the account is still needed as it is"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id of whoever gave that answer"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they gave it"
+        },
+        "audit": {
+          "type": "string",
+          "description": "The round in which it was asked"
+        }
+      }
+    },
+    "ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it must close, set in advance for an outside helper or somebody who is leaving. It stops working by itself that day"
+    },
+    "closed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it did close, with every way in it still had"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "User account follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

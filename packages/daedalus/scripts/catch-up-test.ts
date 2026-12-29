@@ -1,4 +1,4 @@
-// The overlap list of the catch-up gate (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1): a
+// The overlap list (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1): a
 // pull request's topic is the set of views its build records realize and whose folders it changes, two pieces of
 // open work overlap when their topics share a view or one changes a kind contract a view of the other uses, and
 // sharing only files is not an overlap. Every input is in memory; nothing here reads GitHub.
@@ -127,7 +127,7 @@ test("lines: the topic, each overlap with author, date and what is shared, and t
   assert.match(text, /B2\D+0/);
 });
 
-test("lines: an empty topic owes nothing, and a topic with no overlap says none", () => {
-  assert.match(linesOf(overlaps(new Set(), [], [])).join("\n"), /nothing owed/);
+test("lines: an empty topic overlaps nothing, and a topic with no overlap says none", () => {
+  assert.match(linesOf(overlaps(new Set(), [], [])).join("\n"), /nothing overlaps/);
   assert.match(linesOf(overlaps(new Set(["B15"]), [], [])).join("\n"), /no open work overlaps/i);
 });

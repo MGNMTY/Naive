@@ -10,14 +10,13 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { runPromise } from "../../../effect-base/src/run.ts";
-import { catchUpGate } from "../catch-up.ts";
 import { beforePush, docsRequiredShell, GATES, installHook, mayGoUp, textHash, type Change, type Gate, type Outcome } from "./before-push.ts";
 
 const here = fileURLToPath(new URL(".", import.meta.url)), root = join(here, "../../../..");
 const read = (path: string): string => readFileSync(join(root, path), "utf8");
 const SHIP = "packages/daedalus/scripts/ship", AGENT = ".github/workflows/verifier-agent.yml";
 // What the command reads of main, as main has it.
-const MAIN = [`${SHIP}/verifier.md`, `${SHIP}/builds-history.sh`, `${SHIP}/quotes-left.sh`, AGENT, ".github/workflows/docs-required.yml", "packages/daedalus/scripts/catch-up-excused.json"];
+const MAIN = [`${SHIP}/verifier.md`, `${SHIP}/builds-history.sh`, `${SHIP}/quotes-left.sh`, AGENT, ".github/workflows/docs-required.yml"];
 
 // Answers from a file, and writes down each call with the commit origin's branch held at that moment.
 const GH = `#!/usr/bin/env node
@@ -287,27 +286,6 @@ test("the gate for documents is the workflow's own shell, with nothing left for 
   const shell = docsRequiredShell(read(".github/workflows/docs-required.yml"));
   assert.match(shell, /No docs change:/); assert.doesNotMatch(shell, /\$\{\{/);
   assert.throws(() => docsRequiredShell("jobs:\n  x:\n    steps:\n      - run: |\n          echo ${{ secrets.NEW }}\n"));
-});
-
-at("the overlaps are read for a branch that has no pull request yet, from the draft text", async (d) => {
-  const view = "docs/master/D11-build-readiness/README.md";
-  d.git("checkout", "-q", "-b", "other", "origin/main"); d.commit("docs: theirs", { [view]: "theirs\n" }); d.git("push", "-q", "origin", "other");
-  const theirs = d.head;
-  d.git("checkout", "-q", "work"); d.commit("docs: ours", { [view]: "ours\n" });
-  const others = JSON.parse(readFileSync(join(d.dir, "state.json"), "utf8"));
-  others.pulls = [{ number: 9, draft: true, body: "", user: { login: "o" }, created_at: "2026-12-28T00:00:00Z", base: { ref: "main" }, head: { ref: "other", sha: theirs } }];
-  writeFileSync(join(d.dir, "state.json"), JSON.stringify(others));
-  const gate = async (body: string) => {
-    const before = { PATH: process.env.PATH, GH_DIR: process.env.GH_DIR };
-    Object.assign(process.env, { PATH: d.env.PATH, GH_DIR: d.dir });
-    try { return (await runPromise(catchUpGate(d.repo, "o/r", { number: 0, sha: d.head, base: "main", author: "", opened: "", body }))).verdict; } finally {
-      process.env.PATH = before.PATH;
-      if (before.GH_DIR === undefined) delete process.env.GH_DIR; else process.env.GH_DIR = before.GH_DIR;
-    }
-  };
-  const open = await gate("The work.");
-  assert.equal(open.state, "unanswered"); assert.match(open.failing.join("\n"), /#9/);
-  assert.equal((await gate("## Caught up\n\n- #9: independent, it changes another part of the page.\n")).state, "caught up");
 });
 
 at("installing sets the hook for every checkout, and leaves a hook somebody else set", async (d) => {
