@@ -144,7 +144,7 @@
      "item": "A dated rating of how well each group's work is served by its people, steps, information and tools",
      "state": "absent",
      "fix": "other-record",
-     "note": "performance-assessment.judgement and summary hold it, with assessed_on for the day it was judged, because process.measures counts runs and says nothing about how well the people, steps and tools serve the work. Not in the source of this row: our own addition.",
+     "note": "performance-assessment.judgement says how well a group's work is served, assessed_on gives the day, and summary says where it falls short. It has no field apart for people, steps, information and tools, so summary has to name them. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "performance-assessment"
     },
@@ -5069,7 +5069,7 @@
      "item": "Whether each project is on course, at risk or off course, with the reason",
      "state": "absent",
      "fix": "other-record",
-     "note": "performance-assessment.judgement, summary and causes hold it, with the project as its record; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
+     "note": "performance-assessment.record names the project, judgement says how it stands and causes[] gives the reasons. It has no word of its own for at risk, so summary has to say that; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
      "fields": [],
      "holder": "performance-assessment"
     },
