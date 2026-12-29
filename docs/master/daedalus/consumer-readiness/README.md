@@ -136,7 +136,7 @@ The node carries no stored state. Binding: [`kinds.ts`](../../../../packages/dae
 |---|---|---|
 | `unasked` | nothing | below 1 |
 | `asked` | an interface request from a named consumer, with status requested or approved | 1 to 2 |
-| `specified` | a build record on main with a frozen spec and acceptance tests that failed at the skeleton commit | 3, the plan's **designed** |
+| `specified` | a build record on main with a frozen spec and acceptance tests | 3, the plan's **designed** |
 | `built` | its acceptance tests pass on main | 4, which the plan does not name |
 | `canaried` | a known-good and a known-bad case in the corpus, and the last health run saw it fire on a seeded bad input on main | 5 to 6, the plan's **built** at 5 |
 | `released` | a release tag carries it, so a consumer's pin can reach it | 6. It is there, and nothing has leaned on it |
@@ -214,7 +214,7 @@ sequenceDiagram
   D->>J: file request R7, status requested
   D->>D: its own interface.json declares uses Daedalus#R7
   Note over K: unasked to asked, one consumer
-  D->>D: freeze the spec; its tests fail at the skeleton commit
+  D->>D: freeze the spec and its tests
   Note over K: asked to specified, then built when they pass on main
   D->>C: add a known-good and a known-bad case
   C->>C: the nightly health run seeds a bad input and the rule fires

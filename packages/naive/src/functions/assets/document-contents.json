@@ -5938,7 +5938,7 @@
    "document": "Hazardous waste determination, with the disposal route chosen",
    "alternative": "Waste profile sheet agreed with the receiving facility",
    "basis": "sourced",
-   "source": "https://ars.usda.gov/ARSUserFiles/60401000/iSHEMs/Hazardous%20Waste%20Determination%20Form.PDF",
+   "source": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardouswastedeterminationsummarysheetpdf.pdf",
    "writes": [
     "waste-stream"
    ],
@@ -5956,7 +5956,7 @@
      "item": "How much of it the business makes in a month",
      "state": "held",
      "fix": null,
-     "note": "waste-stream holds it in made[].month, made[].size. Part of this is not in the source of this row (that the amount is per month): our own addition.",
+     "note": "waste-stream holds it in made[].month, made[].size.",
      "fields": [
       "waste-stream.made[].month",
       "waste-stream.made[].size"
@@ -5966,7 +5966,7 @@
      "item": "What it is made of, with the share of each part",
      "state": "held",
      "fix": null,
-     "note": "waste-stream holds it in contains[].what, contains[].percent.",
+     "note": "waste-stream holds it in contains[].what, contains[].percent. Not in the source of this row: our own addition.",
      "fields": [
       "waste-stream.contains[].what",
       "waste-stream.contains[].percent"
@@ -5986,7 +5986,7 @@
      "item": "The final determination: hazardous, universal waste, used oil, medical or not hazardous",
      "state": "held",
      "fix": null,
-     "note": "waste-stream.judged.result says hazardous, hazardous under lighter rules or not hazardous, and judged.class says universal waste, used oil or medical waste.",
+     "note": "waste-stream.judged.result says hazardous, hazardous under lighter rules or not hazardous, and judged.class says universal waste, used oil or medical waste. Part of this is not in the source of this row (medical waste): our own addition.",
      "fields": [
       "waste-stream.judged.result",
       "waste-stream.judged.class"
