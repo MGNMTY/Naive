@@ -94,9 +94,9 @@ test("every shipped record-state trigger names its record type by handle, and ea
   for (const { id, type, state, fields } of found) {
     const module: Record<string, unknown> = await import(`../records/types/${type.id}.record.ts`);
     assert.ok(Object.values(module).includes(type), `${id} waits for ${type.id} by its handle`);
-    const schema: { readonly properties: Record<string, unknown> } = readSchema(type.id);
+    const { properties } = readSchema(type.id) as { readonly properties: Record<string, unknown> };
     assert.ok(state !== undefined || fields?.length, `${id} says which state or field of ${type.id} it waits for`);
-    for (const field of fields ?? []) assert.ok(field in schema.properties, `${id} waits for ${type.id}.${field}`);
+    for (const field of fields ?? []) assert.ok(field in properties, `${id} waits for ${type.id}.${field}`);
   }
 });
 test("the shipped programs have no trigger cycle", () => {
