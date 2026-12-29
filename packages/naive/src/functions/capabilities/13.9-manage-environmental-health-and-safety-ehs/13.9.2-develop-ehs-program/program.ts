@@ -4,7 +4,7 @@
 // All four activities do what ./writes.ts says of them.
 
 import { e13_9_2 } from "./element.ts";
-import { create, placeOf } from "../../../../engine/program/acts.ts";
+import { create, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { leaving } from "../../../../engine/program/ask-first.ts";
 import { activity, changed, process, task, type Facts, type Guard, type Rec } from "../../../../engine/program/program.ts";
 import { Control } from "../../../../records/types/control.record.ts";
@@ -150,16 +150,16 @@ export const program = process(e13_9_2, {
             }];
           },
         }),
-        "13.9.2.1.N2": leaving(task.worker.generate({
+        "13.9.2.1.N2": task.worker.generate({
           title: "Put the duties under safe work and under the environment", act: create(MaterialTopic, "id", { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
           prompt: prompts.underOneSubject, fills: ["effect", "obligations"], refuse: strangeDuty,
           each: (f) => SUBJECTS.map(({ id, name, pillar }) => ({
             about: id, inputs: { subject: name, roles: filled(f), places: show(all(f, Lease), "kind", "status"), substances: show(all(f, HazardousSubstance), "name", "status"), duties: show(applying(f), "title", "basis") },
             fixed: { id, name, pillar, value_chain: ["own-operations"], status: "proposed" },
           })),
-        }), ["reason"]),
+        }),
         "13.9.2.1.N3": task.person({
-          title: "Say whether each subject matters enough to manage", act: create(MaterialTopic, "id", { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
+          title: "Say whether each subject matters enough to manage", act: modify(MaterialTopic, ["reason", "status"], { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
           asks: { id: "material", text: "For each of these subjects: is what the business does large enough that you must manage it and tell others about it? If yes, say why. If no, say no and why not, and the subject is closed with that reason." },
           only: isSubject, fill: ["reason"], confirm: { status: "active" }, whyNo: true, reject: (why) => ({ status: "retired", reason: why }),
         }),

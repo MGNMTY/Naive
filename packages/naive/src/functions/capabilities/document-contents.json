@@ -4,10 +4,10 @@
  "function": "capabilities",
  "baseline": {
   "items": 1335,
-  "held": 398,
+  "held": 400,
   "partly": 65,
-  "absent": 872,
-  "noHolder": 52,
+  "absent": 870,
+  "noHolder": 49,
   "uncovered": 0
  },
  "rows": [
@@ -13269,6 +13269,7 @@
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
    "writes": [
+    "material-topic",
     "request"
    ],
    "contents": [
@@ -13290,10 +13291,13 @@
     },
     {
      "item": "The subject it falls under, such as air, noise, waste, water or dangerous goods",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it yet. Strategy's material topic is to hold it, with the part Capabilities adds (EE-710).",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "material-topic.name names the subject and material-topic.obligations lists the duties that fall under it.",
+     "fields": [
+      "material-topic.name",
+      "material-topic.obligations"
+     ],
      "holder": null
     },
     {
@@ -14008,6 +14012,7 @@
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
    "writes": [
+    "material-topic",
     "request"
    ],
    "contents": [
@@ -14045,10 +14050,13 @@
     },
     {
      "item": "The environmental, social or conduct subject it bears on",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it yet. Strategy's material topic is to hold it, with the part Capabilities adds (EE-710). Part of this is not in the source of this row (the social and conduct subjects): from APQC's definition of the activity.",
-     "fields": [],
+     "state": "held",
+     "fix": null,
+     "note": "material-topic.name names the subject and material-topic.obligations lists the duties that fall under it. Part of this is not in the source of this row (the social and conduct subjects): from APQC's definition of the activity.",
+     "fields": [
+      "material-topic.name",
+      "material-topic.obligations"
+     ],
      "holder": null
     },
     {
@@ -14597,10 +14605,10 @@
     {
      "item": "The policies, practices and planned work on each sustainability subject",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it yet. Strategy's material topic is to hold it, with the part Capabilities adds (EE-710).",
+     "fix": "other-record",
+     "note": "material-topic.policies, processes and projects hold it, and this activity writes no topic.",
      "fields": [],
-     "holder": null
+     "holder": "material-topic"
     },
     {
      "item": "The environment figures for the period: energy, emissions, pollution, land, water and waste",

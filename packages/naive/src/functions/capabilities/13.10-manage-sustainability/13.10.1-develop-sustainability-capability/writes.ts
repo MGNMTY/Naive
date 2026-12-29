@@ -156,7 +156,7 @@ export const writes: Specifications = {
         reads: { process: { id: "test-cooking" }, contract: { id: "test-shop-agreement" }, supplier: { id: "test-farm" }, obligation: { id: "test-other-duty" } },
         leaves: [
           { write: 0, is: { basis: ["obligation/test-other-duty", "contract/test-shop-agreement", "process/test-cooking", "supplier/test-farm"] } },
-          { write: 2, is: { obligations: ["test-other-duty"] } },
+          { write: 2, is: { id: "pay-and-hours", name: "Pay and hours", pillar: "social", obligations: ["test-other-duty"] } },
         ],
       },
     ],

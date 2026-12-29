@@ -22,7 +22,7 @@ import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../
 import { readDataModel } from "../../records/index.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
-import type { Left, Read, Specification, Write } from "./specified.ts";
+import type { From, Left, Read, Specification, Write } from "./specified.ts";
 import { whole } from "./writes-held.ts";
 
 // The router is reached by path, as the engine's own tests reach it, so this unit does not import a later one.
@@ -64,6 +64,11 @@ const holds = (got: unknown, want: unknown, field: string): boolean =>
   field === "provenance" && isValues(got) && isValues(want) ? got["approved_by"] === want["approved_by"] && got["authority"] === want["authority"]
     // What a request rests on and what a figure was worked out from are sets: nothing says in which order they are named.
     : (field === "basis" || field === "inputs") && Array.isArray(got) && Array.isArray(want) ? same(inOneOrder(got), inOneOrder(want)) : got !== undefined && same(bare(got), bare(want));
+/** The reasons of a decision without the mark of who gave them, which the door puts there: the person for reasons that are asked, and the agent for those a worker or code writes. A reason with another giver keeps its mark. */
+const spokenFor = (v: unknown, from: From | undefined): unknown => {
+  const giver = from !== undefined && "asked" in from ? { kind: "person", id: PERSON } : { kind: "agent", id: "capabilities-agent" };
+  return Array.isArray(v) ? v.map((r: unknown) => isValues(r) && same(r["given_by"], giver) ? without(r, ["given_by"]) : r) : v;
+};
 const without = (v: Values, fields: readonly string[]): Values => Object.fromEntries(Object.entries(v).filter(([k]) => !fields.includes(k)));
 /** The id of the record a write leaves: its own, or the one of the record it changes. A type kept as one record has none. */
 export const idOf = (s: Specification, w: Write, value: Values | null = null): string => {
@@ -245,13 +250,13 @@ const wrongIn = (s: Specification, c: Case, ran: Ran): readonly string[] => {
     expected.add(file);
     if (c.person === "silent") {
       const before = c.inputs.get(w.record.id);
-      for (const f of fieldsBy(w, "asked")) if (got?.[f] !== undefined && !(w.act === "modify" && same(got[f], before?.[f]))) out.push(`${f} of ${what} was filled in, and only a person can say it`);
+      for (const f of fieldsBy(w, "asked")) if (got?.[f] !== undefined && !(f === "status" && got[f] === "proposed") && !(w.act === "modify" && same(got[f], before?.[f]))) out.push(`${f} of ${what} was filled in, and only a person can say it`);
       continue;
     }
     if (!got) { out.push(`no ${what} was written`); continue; }
     const kept = asKept(want);
     for (const f of new Set([...Object.keys(kept), ...Object.keys(got)])) {
-      if (holds(got[f], kept[f], f) || (!(f in kept) && ["venture", "provenance", "updated"].includes(f))) continue;
+      if (holds(f === "reasons" ? spokenFor(got[f], w.fields[f]) : got[f], kept[f], f) || (!(f in kept) && ["venture", "provenance", "updated"].includes(f))) continue;
       out.push(f in kept ? `${f} of ${what} is ${JSON.stringify(got[f])} and not ${JSON.stringify(kept[f])}` : `${what} also holds ${f}, which nothing says it writes`);
     }
   }

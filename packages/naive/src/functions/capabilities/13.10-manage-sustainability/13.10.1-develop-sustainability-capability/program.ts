@@ -31,7 +31,7 @@ const PILLARS = {
   social: ["pay-and-hours", "health-and-safety-at-work", "equal-treatment", "training", "forced-and-child-labor", "neighbors", "customer-safety", "privacy"],
   governance: ["bribery-and-fair-dealing"],
 } as const;
-const SUBJECTS: readonly string[] = Object.values(PILLARS).flat();
+const SUBJECTS = [...PILLARS.environmental, ...PILLARS.social, ...PILLARS.governance] as const;
 const pillarOf = (id: string): string | undefined => Object.entries(PILLARS).find(([, ids]) => ids.some((s) => s === id))?.[0];
 const LEAVE_OUT = "An entry with leave_out is shown only so that you know it is there: use nothing of it, for the reason it gives.";
 
@@ -179,9 +179,9 @@ export const program = process(e13_10_1, {
           only: stillToSay([BY_CHOICE], ["answer", "reasons", "decided_by"]), asks: { id: "byChoice", text: "Has a customer, lender or neighbor asked for something that no law or contract holds you to? If so, which of these will you meet, why these and not the others, and who decided it? Say no when nobody has asked." },
           fill: ["answer", "reasons", "decided_by"], confirm: (_r, f) => ({ status: "decided", decided_at: f.today }),
         }),
-        "13.10.1.1.N1": leaving(task.worker.generate({
+        "13.10.1.1.N1": task.worker.generate({
           title: "Sort the duties by subject", act: create(MaterialTopic, "id", { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation], prompt: prompts.subjectsOfDuties, fills: ["id", "name", "value_chain", "effect", "obligations"],
-          each: (f) => (applying(f).length ? [{ inputs: { work: active(f).map((p) => show(p, ["name", "purpose"])), duties: applying(f).map((o) => ({ id: o.id, ...show(o, ["title", "authority", "basis"]) })) }, fixed: { status: "proposed" } }] : []),
+          each: (f) => (applying(f).length ? [{ inputs: { work: active(f).map((p) => show(p, ["name", "purpose"])), duties: applying(f).map((o) => ({ id: o.id, ...show(o, ["title", "authority", "basis"]) })) }, fixed: { pillar: "environmental", status: "proposed" } }] : []),
           refuse: (d, f, answer) => {
             const own = listed<string>(d, "obligations"), known = applying(f).map((o) => o.id), stray = own.filter((o) => !known.includes(o));
             if (!SUBJECTS.some((s) => s === d.id)) return `${d.id} is not one of the subjects`;
@@ -190,10 +190,11 @@ export const program = process(e13_10_1, {
             const twice = own.filter((o) => answer.some((x) => x !== d && listed<string>(x, "obligations").includes(o)));
             return twice.length ? `${twice.join(", ")} is under two subjects` : null;
           },
+          // The pillar follows from the subject, so code sets it over the one every draft starts with.
           finish: (d) => ({ ...d, value: { ...d.value, pillar: pillarOf(d.id) } }),
-        }), ["reason"]),
+        }),
         "13.10.1.1.N2": task.person({
-          title: "Say which subjects matter", act: create(MaterialTopic, "id", { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation],
+          title: "Say which subjects matter", act: modify(MaterialTopic, ["reason", "status"], { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation],
           asks: { id: "material", text: "Is what we do on this subject large enough that we must manage it and tell others about it? If yes, say why. If no, say no and why not, and the subject is closed with that reason." }, only: stillToSay(SUBJECTS, ["reason"]), fill: ["reason"], confirm: { status: "active" },
           whyNo: true, reject: (why) => ({ status: "retired", reason: why }),
         }),

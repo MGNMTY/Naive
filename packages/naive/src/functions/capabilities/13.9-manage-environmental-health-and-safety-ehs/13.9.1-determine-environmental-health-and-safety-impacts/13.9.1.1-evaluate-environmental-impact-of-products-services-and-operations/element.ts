@@ -9,6 +9,8 @@ import { EnvironmentalAspect } from "../../../../../records/types/environmental-
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { HazardousSubstance } from "../../../../../records/types/hazardous-substance.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
+import { Metric } from "../../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";

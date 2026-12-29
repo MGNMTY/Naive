@@ -33,8 +33,10 @@ const other = (v: unknown): readonly unknown[] => {
   if (Array.isArray(v)) return v.flatMap((x, i) => other(x).map((o) => v.with(i, o)));
   return v !== null && typeof v === "object" ? Object.entries(v).flatMap(([k, x]) => other(x).map((o) => ({ ...v, [k]: o }))) : [];
 };
+/** The other values of a field that takes one of a list. */
+const listed = (w: Write, field: string, v: unknown): readonly unknown[] => ((readSchema(`${schemaOf(w.record.id)}.schema.json`) as { readonly properties?: Readonly<Record<string, { readonly enum?: readonly unknown[] }>> }).properties?.[field]?.enum ?? []).filter((x) => x !== v);
 const holding = (w: Write, value: Values): Values => askedFirst(w).reduce<Values>((so, f) => {
-  const found = other(value[f]).map((o) => ({ ...so, [f]: o })).find((x) => validateValue(`${schemaOf(w.record.id)}.schema.json`, x).status === 0);
+  const found = [...other(value[f]), ...listed(w, f, value[f])].map((o) => ({ ...so, [f]: o })).find((x) => validateValue(`${schemaOf(w.record.id)}.schema.json`, x).status === 0);
   if (!found) throw new Error(`no other value for ${w.record.id}.${f}`);
   return found;
 }, value);
@@ -66,7 +68,9 @@ export const standIn = (id: string, s: Specification, fault?: Fault): Program =>
     const only = onlyIdOf(placeOf(w.record)), fields = Object.keys(w.fields) as [string, ...string[]];
     const before = asked.filter((f) => !askedFirst(w).includes(f)), settled = fields.filter((f) => !written.includes(f) && !before.includes(f));
     const act = w.act === "create" ? create(record) : modify(record, [...fields.filter((f) => !before.includes(f)), ...before] as [string, ...string[]]);
-    const code = (v: Values): Values => pick(asked.length ? holding(w, v) : v, settled);
+    // A person's yes or no settles the state of a new record, which starts proposed.
+    const judged = w.act === "create" && asked.includes("status");
+    const code = (v: Values): Values => ({ ...pick(asked.length ? holding(w, v) : v, settled), ...(judged ? { status: "proposed" } : {}) });
     const reads = s.reads.map((r) => r.record);
     // A change only a person's yes brings about is made by that yes, so a no leaves the record as it was.
     const withYes = w.act === "modify" && w.due?.by === "person" && !written.length;
@@ -84,7 +88,7 @@ export const standIn = (id: string, s: Specification, fault?: Fault): Program =>
     }
     if (asked.length) add(task.person({
       title: `Ask about the ${w.record.id}`, act: modify(record, withYes ? fields : asked as [string, ...string[]]), reads: [], mayRead: [...reads, w.record], asks: { id: `ask-${at}`, text: `What do you say about this ${w.record.id}?` },
-      mayFill: asked, confirm: withYes ? (_r, f) => pick(leaves(f, at) ?? {}, settled) : () => ({}), only: (r, f) => { const v = leaves(f, at); return v !== null && r.id === (only ?? one(v)) && !asked.every((k) => same(r.value[k], v[k])); },
+      mayFill: judged ? asked.filter((k) => k !== "status") : asked, ...(judged ? { reject: (why: string) => ({ status: "retired", reason: why }) } : {}), confirm: judged ? () => ({ status: "active" }) : withYes ? (_r, f) => pick(leaves(f, at) ?? {}, settled) : () => ({}), only: (r, f) => { const v = leaves(f, at); return v !== null && r.id === (only ?? one(v)) && !asked.every((k) => same(r.value[k], v[k])); },
     }));
   }
   if (fault === "writes one more record") add(task.code.compute({
