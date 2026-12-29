@@ -33,7 +33,7 @@ const turnedDown = async (each: (() => readonly Brief[]) | undefined) => {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "acme", name: "TEST", parent: null, phase: "beachhead", owner: "self", status: "active", layers: { purpose: true, knowledge: true, operations: true, evidence: true } }));
   appears("p-1");
   const p = process({ id: "13.2.2", level: 3 }, { activities: { "13.2.2.1": activity({ title: "Set a project up", entry: { says: "always", reads: [], holds: () => true }, exit: every(PROJECTS, "is there", () => null), tasks: {
-    "13.2.2.1.N1": leaving(task.worker.generate({ title: "Propose one", act: create(Project), reads: [Project], prompt: { id: "propose", text: "PROPOSE" }, ...(each ? { each } : {}) }), ["sponsor"]),
+    "13.2.2.1.N1": leaving(task.worker.generate({ title: "Propose one", act: create(Project), fills: ["id", "name", "purpose"], reads: [Project], prompt: { id: "propose", text: "PROPOSE" }, ...(each ? { each } : {}) }), ["sponsor"]),
     "13.2.2.1.N2": task.person({ title: "Say who answers for it", act: create(Project), reads: [Project], asks: { id: "sponsor", text: "Who answers for it?" }, fill: ["sponsor"], confirm: {} }),
     "13.2.2.1.N3": task.worker.label({ title: "Name a manager", reads: [Project], act: modify(Project, ["manager"]), site: QUESTIONS, owns: ["manager"], only: (r) => r.value["manager"] === "nobody yet",
       ask: () => { appears("p-2"); return { state: {}, questions: {} }; }, decide: (r) => ({ value: { ...r.value, manager: "Test Manager" }, verdict: "settled", why: "TEST" }) }),
