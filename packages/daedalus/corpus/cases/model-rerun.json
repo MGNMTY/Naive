@@ -1,0 +1,129 @@
+[
+  {
+    "id": "model-rerun-rr-agent",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-agent.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-agent.cfg"
+    ],
+    "about": "rerun/rr-agent.cfg breaks APersonAsked, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks APersonAsked"
+  },
+  {
+    "id": "model-rerun-rr-chain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-chain.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-chain.cfg"
+    ],
+    "about": "rerun/rr-chain.cfg breaks CarriesNothingBuiltOnRedone, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks CarriesNothingBuiltOnRedone"
+  },
+  {
+    "id": "model-rerun-rr-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-design.cfg"
+    ],
+    "about": "rerun/rr-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-rerun-rr-late",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-late.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-late.cfg"
+    ],
+    "about": "rerun/rr-late.cfg breaks StaysARerun, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks StaysARerun"
+  },
+  {
+    "id": "model-rerun-rr-noclaim",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-noclaim.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-noclaim.cfg"
+    ],
+    "about": "rerun/rr-noclaim.cfg breaks OneRunOpen, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks OneRunOpen"
+  },
+  {
+    "id": "model-rerun-rr-order",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-order.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-order.cfg"
+    ],
+    "about": "rerun/rr-order.cfg breaks CarriesNothingBuiltOnIt, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks CarriesNothingBuiltOnIt"
+  },
+  {
+    "id": "model-rerun-rr-reopens",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-reopens.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-reopens.cfg"
+    ],
+    "about": "rerun/rr-reopens.cfg breaks TheOldRunStands, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks TheOldRunStands"
+  },
+  {
+    "id": "model-rerun-rr-trusts",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "rerun",
+      "cfg": "rr-trusts.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/rerun",
+      "rr-trusts.cfg"
+    ],
+    "about": "rerun/rr-trusts.cfg breaks CarriesOnlyProven, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks CarriesOnlyProven"
+  }
+]
