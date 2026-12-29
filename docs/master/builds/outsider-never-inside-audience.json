@@ -1,0 +1,54 @@
+{
+  "id": "outsider-never-inside-audience",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-334",
+    "EE-303"
+  ],
+  "no_design": "a fix that widens the build outsider-never-founder-audience. A disclosure goes to a party outside the business and names who that party is (EE-334), and an audience cleared for internal fields reads what an outside party does not (EE-303). The founder is one of four such audiences; the team, an employee and the board are the others. EE-749 records Torian's yes for the founder only. Whether the rule covers the other three is a question put to Torian on 2026-12-29 and not answered yet, so agreed_by is empty and this build may not merge. This branch starts from the failing test, and its code is written after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/router/orchestration/disclose.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-303",
+        "case": "a document for a party marked for the team, an employee or the board is refused as one for the founder is, and nothing is written",
+        "test": "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+      },
+      {
+        "source": "EE-303",
+        "case": "a kind written for the team or the board first is refused when no audience is named, and the answer names the audiences outside the business",
+        "test": "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+      },
+      {
+        "source": "EE-303",
+        "case": "a kind written for the team alone says that it is for nobody outside the business",
+        "test": "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+      },
+      {
+        "source": "EE-334",
+        "case": "one marked for a reader inside before the rule is not approved or sent, and a person withdraws it",
+        "test": "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+      },
+      {
+        "source": "EE-334",
+        "case": "the same document is drafted, approved and sent for an audience outside the business",
+        "test": "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
+    ],
+    "agreed_by": ""
+  }
+}
