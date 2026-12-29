@@ -16,13 +16,10 @@ import { create, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { citationProblem, citedUrls, unreadUrls } from "../../../../engine/program/sources.ts";
 import { askedBy } from "../../../../records/request-join.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
-import { Constraints } from "../../../../records/types/constraints.record.ts";
-import { ExitCriteria } from "../../../../records/types/exit-criteria.record.ts";
-import { Goal } from "../../../../records/types/goal.record.ts";
 import { Icp } from "../../../../records/types/icp.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
-import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
+import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
 import {
   activity, allOf, anyOf, asWhen, both, every, has, judged, met, process, task, unchecked, unwritten,
@@ -255,6 +252,10 @@ const computeRefused = (f: Facts): readonly Rec[] => (f.tried?.get("1.1.1.1") ??
   .filter((r) => !isGuess(r) && r.value.basis !== "interview" && f.verdicts.get("1.1.1.1.N2")?.get(r.id) === "uncited")
   .map((r) => ({ id: r.id, value: { ...r.value, basis: "guess" } }));
 
+/** What the model writes of the synthesis that records a search for competitors that found none. Code fills its searches in. */
+const NONE_FOUND_FIELDS = ["id", "status", "question", "findings", "conclusion", "limitations"] as const;
+/** The one research synthesis this process writes. 1.1.2 names its own differently, so neither changes the other's. */
+const OURS = { ids: [NONE_FOUND] } as const;
 /** What the model writes of a request it raises. */
 const REQUEST_FIELDS = ["id", "wants", "about", "from", "basis", "raised", "status"] as const;
 
@@ -281,10 +282,10 @@ export const program = process(e1_1_1, {
         "1.1.1.1.N2": task.worker.judge({ title: "Check every claim cites a source", judges: COMPETITORS, question: prompts.claimsCited, answers: ["cited", "uncited"], pages: { unread: "uncited" } }),
         "1.1.1.1.N8": task.code.compute({ title: "Mark as a guess every competitor the check still refuses", reads: [Competitor], act: modify(Competitor, ["basis"]), compute: computeRefused }),
         "1.1.1.1.N3": task.hole("Learn the venture's strategy", "intake carried from strategy/intake; tasks not written yet"),
-        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: [PROBLEMS, ICPS], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.noneFound,
+        "1.1.1.1.N4": task.worker.generate({ title: "Record the searches when no competitor is found", reads: [ValidationProblem, Icp], act: create(ResearchSynthesis, "id", OURS), fills: NONE_FOUND_FIELDS, prompt: prompts.noneFound,
           each: (f) => competitorsOf(f).length ? [] : [{ inputs: { [PROBLEMS]: valuesOf(f, PROBLEMS), [ICPS]: valuesOf(f, ICPS) } }],
           finish: (d, f) => ({ ...d, value: { ...d.value, searches: (f.searched ?? []).filter((s) => s.task === "1.1.1.1.N1").map(({ task: _task, ...s }) => s) } }) }),
-        "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
+        "1.1.1.1.N5": task.person({ title: "Confirm that no competitor exists", reads: [ResearchSynthesis], act: modify(ResearchSynthesis, ["status"], OURS), asks: prompts.confirmNoneFound, confirm: { status: "approved" }, only: (r, f) => r.id === NONE_FOUND && competitorsOf(f).length === 0 }),
       },
     }),
     "1.1.1.2": activity({
@@ -382,5 +383,5 @@ export const program = process(e1_1_1, {
     }),
   },
   triggers: [{ kind: "schedule", every: "once" }, { kind: "schedule", every: "monthly" }, { kind: "request" }],
-  writes: [Constraints, ExitCriteria, Goal, Icp, PreRegistration, ValidationProblem, IndustryAnatomy, Competitor],
+  writes: [IndustryAnatomy, Competitor],
 });
