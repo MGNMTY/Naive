@@ -14,6 +14,16 @@
       "why": "The command before a push and the reviewer's instructions ask what GitHub asks."
     },
     {
+      "paths": "packages/daedalus/scripts/catch-up-test.ts",
+      "verdict": "keep",
+      "why": "It tests the list."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up-partitions-test.ts",
+      "verdict": "keep",
+      "why": "It tests that the list reads every partition."
+    },
+    {
       "paths": "packages/daedalus/scripts/catch-up.ts",
       "verdict": "keep",
       "why": "The list of open work on the same views stays for an author to read before work starts. What judged the answers goes."
@@ -54,9 +64,9 @@
       "why": "The places that name the model, the excused list and the steps' times."
     },
     {
-      "paths": "packages/naive/src/engine/kinds/build.ts",
+      "paths": "packages/naive/src/engine/kinds/build*.ts",
       "verdict": "keep",
-      "why": "The words of the first three gates."
+      "why": "The words of the first three gates, and the test that runs them."
     },
     {
       "paths": "packages/naive/src/records/data-model.json",
