@@ -187,7 +187,7 @@ The component node kind ([the component](models/component/README.md), [its table
 
 | # | State | Answer |
 |---|---|---|
-| 1 | open | A held component keeps its binding, and nothing restales it when the document's own definition rebinds that passage to another field. The record changing is row 2; the binding changing is not built, and follows this view's row 1. |
+| 1 | open | A held component keeps its binding, and nothing restales it when the document's own definition rebinds that passage to another field. The record changing is row 2; the binding changing is not built, and follows this view's row 1. The door admits no component write either, so no approval is stored that could be restaled (not built). |
 | 2 | answered | A write to a bound record moves a waiting or held component to stale, unless its figures are stored, and an old yes no longer fits the passage made next ([the component](models/component/README.md), `FactWritten` and `FactMoves`; the `bound-record-changed` move). |
 | 3 | answered | The activity that writes the bound record produces the component, which is a `binds` edge from the activity's own node; a computed component is derived on read and nothing starts itself. The projector fires `fill` and `compute`, and a person or a limit answers ([section 4.1](#41-two-kinds-of-document-one-kind-of-view)). |
 | 4 | answered | A component whose record is not there is empty, and `fill` is refused without one that carries its hash (`has-a-record`), so an empty passage is a state and never a blank that reads as a fact ([the component](models/component/README.md), `HeldOnSomething`). |
