@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/scenarios.md",
+  "anchor": "40f6733c434cf330",
+  "owner": "F-master",
+  "text": "| 11 | open | a process that dies halfway leaves a state the table has ([scenario](#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333), step 6); not built (owner F-master): finding the missing timeline line and writing it |"
+}
