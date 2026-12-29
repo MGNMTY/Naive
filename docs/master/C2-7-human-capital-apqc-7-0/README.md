@@ -450,25 +450,6 @@ A new version follows rule 2.
 |---|---|---|
 | 10 | answered | [rule 4](../README.md#rules-for-two-records-about-the-same-thing), for one person with days that overlap |
 
-### Gap table for the `employee-communication` kind
-
-The 12 questions for `employee-communication/<id>`, a kind generated from its record schema, with the TLC model of its lifecycle.
-
-| # | State | Answer |
-|---|---|---|
-| 1 | answered | a schema carries a version, and a breaking change ships a checked migration ([Record-type versions and migrations](../D2-element-and-record-type-modules-in-effect/README.md#record-type-versions-and-migrations-r4-r5)) |
-| 2 | answered | it names the project, the change request, the services, the goals and the people it speaks of by id and copies nothing from them, so what they say is read again on every read; [check-ventures.ts](../../../packages/naive/src/checks/check-ventures.ts) finds an id that names nothing |
-| 3 | answered | Naive's code or a person writes it as `draft` and puts it forward; it never starts itself ([employee-communication.schema.json](../../../packages/naive/src/records/employee-communication.schema.json)) |
-| 4 | answered | a plan with no aim is refused by its schema ([employee-communication.schema.json](../../../packages/naive/src/records/employee-communication.schema.json)) |
-| 5 | open | a deadline on a `employee-communication` that waits for a person is not built; the escalation it would use is [B15](../B15-programs/README.md) 8.4 rule 5 |
-| 6 | answered | an event with no row from the state the record stands in is refused, so a repeated act moves nothing ([record-acts-test.ts](../../../packages/naive/src/engine/kinds/record-acts-test.ts)) |
-| 7 | answered | a person approves a plan before it stands, and a later plan names the one it `replaces` ([employee-communication.schema.json](../../../packages/naive/src/records/employee-communication.schema.json)) |
-| 8 | answered | a move calls nothing; a model's draft is paid from its run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
-| 9 | not applicable | the record is a fact kept in the box; what is sent to anyone is a delivery with its own record |
-| 10 | answered | a write names the version it read, and the second of two writers is refused and reads again ([write-effects.ts](../../../packages/naive/src/router/write-effects.ts)) |
-| 11 | answered | a person retires a draft or an approved plan, or supersedes an approved one; `superseded` and `retired` stay ([Document.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla)) |
-| 12 | answered | code or a person puts it forward or takes it back to rework; only a person approves, supersedes or retires it; an agent's act is held or refused ([record-acts-test.ts](../../../packages/naive/src/engine/kinds/record-acts-test.ts)) |
-
 ## Open work
 
 - Not built; owner F-master: record schemas for the ten new types of the needs and for a benefit claim, the help given to a leaver and each support program (EE-615), account pointer and status fields on a person entry, the move of staff names to the table of contact details (EE-612), and the role labor representative on the relationship kind.

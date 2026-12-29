@@ -321,6 +321,12 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | EE-338 | Imports are typed by the declared inputs. | not built |
 | EE-348 | Each kind's build contract, here element and element-slot. | `check-design-docs` contract gates |
 
+## Gap table for the `employee-communication` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 2: a later plan names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
 ## 12. Gap table
 
 The 12 questions of the [gap table](../README.md#gap-table) for this view (the element and record-type modules). The kinds have their own tables above.

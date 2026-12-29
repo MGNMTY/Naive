@@ -131,7 +131,6 @@ A record inside the box is state, not an output. The venture's outputs are only 
 ### 3a. Level 0's node kinds: phase, start and board-meeting
 
 Three kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json), [the start contract](kinds/start.json), and [the board-meeting contract](kinds/board-meeting.json) (D11, EE-348).
-Two kinds that several functions write are the venture's as well: [the people-program contract](kinds/people-program.json) and [the employee-communication contract](kinds/employee-communication.json).
 
 - **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now. The golden records are reviewed at the gate, lightly in Discovery and strictly from Beachhead on, and Discovery may not finish while it rests on a guess ([Open work](#open-work)).
   Signing up starts it in Discovery, in a record the founder signs ([EE-623](../../decisions/EE-623.json)): not built.
