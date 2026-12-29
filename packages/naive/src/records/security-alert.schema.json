@@ -1,0 +1,187 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "security-alert.schema.json",
+  "title": "Security alert",
+  "description": "This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason. At <business>/it/security-alerts/<id>.json (ISO/IEC 27035-1:2023, information security incident management; NIST SP 800-61r3).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "source",
+    "came_at"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the guard saw and in which system, in one line"
+    },
+    "source": {
+      "enum": [
+        "sign-in",
+        "network",
+        "application",
+        "device",
+        "door",
+        "other"
+      ],
+      "description": "What sort of guard raised it"
+    },
+    "control": {
+      "type": "string",
+      "description": "The guard itself, when the business lists it among its controls"
+    },
+    "came_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it came in"
+    },
+    "read_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id or worker id of whoever read it and judged it"
+    },
+    "real": {
+      "enum": [
+        "yes",
+        "no",
+        "not-known"
+      ],
+      "description": "Whether it was a real threat. Left out until somebody has judged it"
+    },
+    "real_why": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What showed that it was real or was not"
+    },
+    "incident": {
+      "type": "string",
+      "description": "The incident it opened or belongs to, when it was real. Several warnings can lead to one"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Security alert follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

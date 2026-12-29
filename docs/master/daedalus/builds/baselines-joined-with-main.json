@@ -1,0 +1,47 @@
+{
+  "id": "baselines-joined-with-main",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-409",
+    "EE-703"
+  ],
+  "no_design": "It corrects what the baseline gate of EE-409 compares with main: the head joined with main, and no longer the head by itself, so a list that main shortened after the branch was made does not read as one the branch made longer. Which lists may only shrink and when one may grow do not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-409",
+        "case": "a branch that is only behind main has grown no list, no folder of lists and no list held entry by entry",
+        "test": "packages/daedalus/scripts/preflight-baselines-joined-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a branch that is behind and adds an entry fails",
+        "test": "packages/daedalus/scripts/preflight-baselines-joined-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a head that holds the newest main and adds an entry fails, as in the merge queue",
+        "test": "packages/daedalus/scripts/preflight-baselines-joined-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a list that conflicts with main is judged as the branch has it",
+        "test": "packages/daedalus/scripts/preflight-baselines-joined-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-baselines-joined-test.ts"
+    ],
+    "skeleton": "5d34423cffbeebb440bfa7b86312f7a7d103bcd0",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-baselines-joined-test.ts"
+    ],
+    "agreed_by": "EE-409"
+  }
+}
