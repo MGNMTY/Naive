@@ -73,7 +73,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "7b1bb69c723ca00193364582725f02cae1231151",
     "frozen": [
       "packages/daedalus/scripts/ship/before-push-repeat-test.ts"
     ],
