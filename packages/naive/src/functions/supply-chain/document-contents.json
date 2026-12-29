@@ -7,7 +7,7 @@
   "held": 259,
   "partly": 57,
   "absent": 574,
-  "noHolder": 121,
+  "noHolder": 115,
   "uncovered": 0
  },
  "rows": [
@@ -1322,9 +1322,9 @@
    "pcf": 10244,
    "name": "Identify critical materials and supplier capacity",
    "document": "Critical materials and supplier capacity sheet",
-   "alternative": "Capacity map, one row per production step",
+   "alternative": "Survey of one supplier's production, one per supplier",
    "basis": "sourced",
-   "source": "https://www.odette.org/uploads/resources/document/LG11_Production_Capacity_Assessment-Tool.pdf",
+   "source": "https://www.gsa.gov/system/files/2026-12/SF1405-14g.pdf",
    "writes": [
     "procurement-plan"
    ],
@@ -1349,7 +1349,7 @@
      "item": "How much of each is needed in each period",
      "state": "held",
      "fix": null,
-     "note": "procurement-plan.demand[] holds the need item by item with its date",
+     "note": "procurement-plan.demand[] holds the need item by item with its date. Our own addition: the need for each period.",
      "fields": [
       "procurement-plan.demand[].item",
       "procurement-plan.demand[].quantity",
@@ -1360,7 +1360,7 @@
      "item": "What each supplier can make of it in a normal, a lean and a peak period",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: supplier-capacity. From APQC's definition of the activity: the lean period.",
+     "note": "new type: supplier-capacity. From APQC's definition of the activity: the lean period. Our own addition: the normal and the peak period.",
      "fields": [],
      "holder": null
     },
@@ -1376,7 +1376,7 @@
      "item": "The step at the supplier that limits its output",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: supplier-capacity",
+     "note": "new type: supplier-capacity. Our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4447,10 +4447,10 @@
     {
      "item": "The two parties and who signed for each",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.counterparty names the other side, and signers[] says who signed for each side",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When it starts and ends, how it renews and the notice to end it",
@@ -4463,10 +4463,10 @@
     {
      "item": "What is to be supplied, item by item, with quantities",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract. Our own addition: the quantities.",
+     "fix": "other-record",
+     "note": "contract.lines[] holds each item with its quantity and unit. Our own addition: the quantities.",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When and where each delivery is due",
@@ -4479,10 +4479,10 @@
     {
      "item": "The price of each item and how it is paid",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.lines[].unit_price holds the price of one, and payment_terms how it is paid",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "The performance promised, and what follows when it is missed",
@@ -4531,18 +4531,18 @@
     {
      "item": "Every change since it was signed, with its date and who agreed it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract. Our own addition: the date of each change and who agreed it.",
+     "fix": "other-record",
+     "note": "each change is a contract of its own: amends points at the first one, and signers[] holds who agreed and the day. Our own addition: the date of each change and who agreed it.",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "Who manages it on each side",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.contacts[] names a person on each side with the role manages",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "What each side must deliver, to what standard and by when",
@@ -4563,10 +4563,10 @@
     {
      "item": "When the contract is next reviewed",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.review_due holds the day",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "What went wrong and what is being done to put it right",
@@ -6673,7 +6673,7 @@
    "document": "Sample collection form",
    "alternative": "Sample register, one line per sample held",
    "basis": "sourced",
-   "source": "https://www.gmp-navigator.com/files/guidemgr/trs929-annex4-guidelinessamplingpharmproducts.pdf",
+   "source": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs929-annex4-guidelinessamplingpharmproducts.pdf",
    "writes": [
     "inspection"
    ],
