@@ -12,7 +12,7 @@
     "EE-686",
     "EE-698"
   ],
-  "no_design": "the Service delivery view names the service offer and the service engagement as records whose lifecycle model is open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen. The code came first: the acceptance tests were committed as the failing first commit only after the code was finished, by splitting finished work into two commits. Without the code they fail. Torian agreed on 2026-12-28 that such work may still merge when its record says so (EE-698).",
+  "no_design": "the Service delivery view names the service offer and the service engagement as records whose lifecycle model is open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen. The code came first: the acceptance tests were committed as the failing first commit only after the code was finished, by splitting finished work into two commits. Without the code they fail. Torian agreed on 2026-12-28 that such work may still merge when its record says so (EE-698). It corrects person-moves-test.ts, which the build person-moves-on-postgres locks, under EE-689, as extra cases: the test wrote the state of a record that holds a list as open, which a service engagement does not have, and now asks about each list in every state its record can be in.",
   "spec": {
     "version": 1,
     "kinds": [
