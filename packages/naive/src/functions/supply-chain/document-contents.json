@@ -4447,10 +4447,10 @@
     {
      "item": "The two parties and who signed for each",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.counterparty names the other side, and signers[] says who signed for each side",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When it starts and ends, how it renews and the notice to end it",
@@ -4463,10 +4463,10 @@
     {
      "item": "What is to be supplied, item by item, with quantities",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract. Our own addition: the quantities.",
+     "fix": "other-record",
+     "note": "contract.lines[] holds each item with its quantity and unit. Our own addition: the quantities.",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When and where each delivery is due",
@@ -4479,10 +4479,10 @@
     {
      "item": "The price of each item and how it is paid",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.lines[].unit_price holds the price of one, and payment_terms how it is paid",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "The performance promised, and what follows when it is missed",
@@ -4531,18 +4531,18 @@
     {
      "item": "Every change since it was signed, with its date and who agreed it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract. Our own addition: the date of each change and who agreed it.",
+     "fix": "other-record",
+     "note": "each change is a contract of its own: amends points at the first one, and signers[] holds who agreed and the day. Our own addition: the date of each change and who agreed it.",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "Who manages it on each side",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.contacts[] names a person on each side with the role manages",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "What each side must deliver, to what standard and by when",
@@ -4563,10 +4563,10 @@
     {
      "item": "When the contract is next reviewed",
      "state": "absent",
-     "fix": "add-field",
-     "note": "new type: supplier-contract",
+     "fix": "other-record",
+     "note": "contract.review_due holds the day",
      "fields": [],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "What went wrong and what is being done to put it right",
