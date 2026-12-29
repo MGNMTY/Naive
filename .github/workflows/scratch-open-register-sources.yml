@@ -1,0 +1,32 @@
+# Scratch, never for main: opens every source of the waiting registers from GitHub's machines, so their owners see in one
+# go which sites refuse GitHub, instead of one site per full test run. It changes no check.
+name: scratch-open-register-sources
+on:
+  push:
+    branches: [claude/project-thread-yi95wy]
+permissions:
+  contents: read
+jobs:
+  open:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      max-parallel: 8
+      matrix:
+        include:
+          - { fn: finance, ref: claude/project-thread-t0ebso-register }
+          - { fn: strategy, ref: claude/project-thread-0leaqx-run-cost }
+          - { fn: products, ref: claude/project-thread-0leaqx-run-cost }
+          - { fn: assets, ref: claude/project-thread-s4l06s }
+          - { fn: marketing-and-sales, ref: claude/project-thread-yu58s8 }
+          - { fn: supply-chain, ref: claude/project-thread-pzau79 }
+          - { fn: capabilities, ref: claude/project-thread-pljhgv }
+          - { fn: external-relationships, ref: claude/project-thread-24nuxl }
+    steps:
+      - uses: actions/checkout@v4
+        with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
+      - uses: actions/setup-node@v4
+        with: { node-version: "22.19", cache: npm }
+      - run: npm ci --ignore-scripts
+      - run: node packages/naive/src/checks/check-document-sources.ts --all ${{ matrix.fn }}
