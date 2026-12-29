@@ -6,9 +6,9 @@
 //
 // Where the machine has a proxy it is used: the check starts itself again with Node told to, and never goes past it.
 //
-// A register (`document-contents.json`, one per function) cites a published document per row. Beside it stands
-// `document-sources.json`: for each of those rows the address, the day it was opened, and at least three headings or field
-// labels found there, word for word. Headings only: no passage of a source is copied here.
+// A row of a register (`document-contents.json`, one per function) with the basis `sourced` cites a published document.
+// Beside the register stands `document-sources.json`: for each of those rows the address, the day it was opened, and at least
+// three headings or field labels found there, word for word. Headings only: no passage of a source is copied here.
 //
 // test.ts names the functions' folder after the script. The script reads that folder anyway; the name is what makes the
 // quick check run this step when only a register or its sources changed.
@@ -178,7 +178,7 @@ const joined = (before: Without | null, now: readonly string[]): readonly string
 export const unnoted = (registers: readonly { readonly function: string; readonly sources: Sources | null }[], without: readonly string[]): readonly string[] =>
   registers.flatMap((r) => {
     const listed = without.includes(r.function);
-    if (r.sources === null && !listed) return [`${r.function} has a register and no document-sources.json, which says for each row what was read in the document it cites`];
+    if (r.sources === null && !listed) return [`${r.function} has a register and no document-sources.json, which says for each sourced row what was read in the document it cites`];
     if (r.sources !== null && listed) return [`${r.function} has its document-sources.json by now: take it out of ${WITHOUT_AT}`];
     return [];
   });

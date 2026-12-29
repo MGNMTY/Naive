@@ -1,6 +1,6 @@
 {
  "version": "1.0.0",
- "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "note": "What was read in the document that each row of document-contents.json with the basis sourced cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
  "function": "products",
  "entries": [
   {
