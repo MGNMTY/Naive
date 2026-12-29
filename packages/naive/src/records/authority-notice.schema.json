@@ -115,6 +115,11 @@
       "pattern": "^[a-z0-9-]+$",
       "description": "The risk id it raises or proves"
     },
+    "corrective_action": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The corrective action id that carries what the business promised in its answer"
+    },
     "updated": {
       "type": "string",
       "format": "date",
