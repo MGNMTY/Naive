@@ -135,7 +135,7 @@
     },
     {
       "path": "packages/naive/src/interfaces/tests/service-delivery-door-test.ts",
-      "scenario": "ServiceEngagementChanges-norecheck.cfg: a move judged before another person's move is written after it",
+      "scenario": "ServiceEngagementChanges-norecheck.cfg: a change turned down is not approved by a later write",
       "end_state": "rejected"
     }
   ],
