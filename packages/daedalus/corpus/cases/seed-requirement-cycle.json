@@ -18,7 +18,7 @@
     "edits": [
       {
         "replace": "packages/naive/src/functions/finance/pcf/p9-2-1.ts",
-        "from": "  outputs: proposed([\n    { record: CreditDecision, type: \"stored\", place: \"inside\" },\n    { record: Policy, type: \"stored\", place: \"inside\" },\n    { record: CreditScore, type: \"computed\", place: \"inside\", by: CreditScoreComputation },\n    { record: CreditAndCollectionReportDocument, type: \"compiled\", place: \"inside\" },\n    { record: AccountStatusRequest, type: \"stored\", place: \"inside\" },\n  ], VIEW_DRAFT),\n",
+        "from": "  outputs: proposed([\n    { record: CreditDecision, type: \"stored\", place: \"inside\" },\n    { record: Policy, type: \"stored\", place: \"inside\" },\n    { record: CreditScore, type: \"computed\", place: \"inside\", by: CreditScoreComputation },\n    { record: CreditAndCollectionReportDocument, type: \"compiled\", place: \"inside\" },\n    { record: AccountStatusRequest, type: \"stored\", place: \"inside\" },\n    { record: CreditReview, type: \"stored\", place: \"inside\" },\n  ], VIEW_DRAFT),\n",
         "to": "  outputs: [{ record: { id: \"budget\" }, type: \"stored\", place: \"inside\" }],\n",
         "or": "packages/naive/src/functions/finance/9.2-perform-revenue-accounting/9.2.1-process-customer-credit/element.ts"
       },
