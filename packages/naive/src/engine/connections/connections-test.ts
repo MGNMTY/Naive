@@ -386,6 +386,18 @@ on("a connection whose record was taken back reaches nothing, is not written bac
   assert.equal(m.nango.signIns.length, 0);
 });
 
+on("a sign-in refused while its record is taken back is still a no, and the call ends as failed", async (m) => {
+  const c = await m.ready(), now = (await m.ok(Effect.flatMap(Records, (r) => r.list(m.who, "connection")))).find((x) => x.id === c)!;
+  m.nango.slow = 800;
+  const sends = m.no(sendMail(m.who, c, "invite/one"));
+  for (let i = 0; i < 1000 && !(await m.state("invite/one/send")); i++) await new Promise((r) => setTimeout(r, 5));
+  m.nango.signedOut = true;
+  await m.ok(Effect.flatMap(Records, (r) => r.as(m.who, Effect.flatMap(SqlClient.SqlClient, (s) => s`select take_back('connection', ${c}, ${now.n}, 'a test')`))));
+  assert.equal(await m.state("invite/one/send"), "calling", "the answer comes after the record was taken back");
+  assert.equal(await sends, "SignInRefused");
+  assert.equal(await m.state("invite/one/send"), "failed");
+});
+
 on("a mail left unclear on a connection that was ended waits for a person to look", async (m) => {
   const c = await m.ready();
   m.nango.next = "lost-after";

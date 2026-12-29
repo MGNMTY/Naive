@@ -104,7 +104,7 @@ A person task's `shows` puts the record in the question. The answer is judged an
 
 - Called by: [`packages/naive/importers/run-program.ts`](../../../../../packages/naive/importers/run-program.ts), which the loop spawns, [`naive process`](../../interfaces/cli/process.ts), and the program module in each process's folder. Read as data by due, the loop, prerequisites, skipped work, phase proof and the function agents' briefs, through `functions/programs-facts.json`.
 - Calls: the router port ([`../../core/effect/router-port.ts`](../../core/effect/router-port.ts)) for every write, the `naive/Model` service for every worker step, the `naive/SourceReader` service for every cited page, `VentureFs` for every read, the route table for a record type's logical files, [`../../core/venture-paths.ts`](../../core/venture-paths.ts) for where the business's layout keeps them, and the business clock. [`program-layout-test.ts`](../../interfaces/tests/program-layout-test.ts) runs a program on every layout.
-- Does not call [the connection port](../connections/README.md), which is there for Gmail only. The first line of the next section is about every other tool.
+- Does not call [the connection port](../connections/README.md), which is there for Gmail only. The line on fetch and send steps in the next section is about every other tool.
 - Reads and writes the record types a program names, by route (`purpose/competitor`, `industries`).
 
 ## Not built

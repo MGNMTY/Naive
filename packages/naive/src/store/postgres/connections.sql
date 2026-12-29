@@ -139,7 +139,7 @@ create function connect_failed(cid text, because text) returns void language plp
   begin
     perform hold_still();
     perform 1 from outside_account x where x.business = here() and x.connection = cid and x.person = me() and x.outside is not null for update;
-    if not found or (connection_now(cid)).value ->> 'status' <> 'connected' then return; end if;
+    if not found or (connection_now(cid)).value ->> 'status' is distinct from 'connected' then return; end if;
     update outside_account set failed_why = because where business = here() and connection = cid;
     perform move_connection(cid, 'failing');
   end
