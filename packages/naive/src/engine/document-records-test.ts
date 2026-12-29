@@ -42,8 +42,8 @@ const tried = <A, E>(key: string, work: (r: typeof Records.Service, s: Session) 
   const s = yield* r.connect(key);
   return yield* work(r, s);
 })));
-const write = (type: string, id: string, base: number, value: Record<string, unknown>) =>
-  as("test-key-founder", (r, s) => r.change(s, { type, id, base, value: value as never, reads: [], task: "write" }));
+const write = (type: string, id: string, base: number, value: Record<string, unknown>, despite?: string) =>
+  as("test-key-founder", (r, s) => r.change(s, { type, id, base, value: value as never, reads: [], task: "write", ...(despite && { despite }) }));
 const copy = (key = "test-key-founder", id = "competitive-analysis") =>
   as(key, (_r, s) => documentFrom(s, id, { at: AT, business: "Magnanimity" }));
 
@@ -87,7 +87,9 @@ ok("the copy follows the record", changed.markdown.includes("$10 a seat a month"
 ok("the citation moves to the new version", changed.cited.some((c) => c.id === "clickup" && c.n === 2), changed.cited);
 
 // The value proposition is one record of the business, at a path with no star.
-await write("value-proposition", "ours", 0, { statement: "A business that runs itself inside limits its founder sets", advantage: "Every document is a view over records nobody typed" });
+// This business has no test plan, so the founder says why it goes live without one (EE-700).
+const NO_PLAN = "this test is of the copy, not of the test plan";
+await write("value-proposition", "ours", 0, { statement: "A business that runs itself inside limits its founder sets", advantage: "Every document is a view over records nobody typed" }, NO_PLAN);
 const valued = await copy();
 ok("a one-of-a-kind record is read at its own path", valued.markdown.includes("A business that runs itself"), valued.markdown);
 ok("that section is no longer missing", !valued.missing.includes("value"), valued.missing);
@@ -125,7 +127,7 @@ ok("the copy still shows the version the founder approved", pending.markdown.inc
 ok("it still cites that version, not the draft", pending.cited.some((c) => c.type === "value-proposition" && c.n === 1), pending.cited);
 
 // Two records of a one-of-a-kind type would both answer to one path, which is refused rather than guessed at.
-await write("value-proposition", "second", 0, { statement: "Another statement", advantage: "Another advantage" });
+await write("value-proposition", "second", 0, { statement: "Another statement", advantage: "Another advantage" }, NO_PLAN);
 const both = await tried("test-key-founder", (_r, s) => recordsFor(s, "competitive-analysis"));
 ok("two records at one path are refused", both._tag === "Failure" && JSON.stringify(both.cause).includes("two-records-at-one-path"), both._tag === "Failure" ? JSON.stringify(both.cause).slice(0, 300) : both);
 
