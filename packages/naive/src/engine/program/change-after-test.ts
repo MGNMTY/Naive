@@ -14,6 +14,7 @@ import type { QuestionFile } from "../../core/judge-questions.ts";
 import { validateValue } from "../../records/validate.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { Service } from "../../records/types/service.record.ts";
+import { Supplier } from "../../records/types/supplier.record.ts";
 import { allows, modify, placeOf } from "./acts.ts";
 import { due, type DueProgram } from "../due.ts";
 import { asksForChange, changeAsked, changeSaidAgain, closesChange, closesChanges, openChanges, ownerLooks } from "./change-after.ts";
@@ -223,6 +224,17 @@ test("a run for one record closes no request about another", async () => {
   const each = program({ id: "8.2.3", level: 3 }, { subject: Service, activities: { "8.2.3.N1": activity({ title: "Work", entry: always, exit: looked, tasks: { "8.2.3.N1.N1": work(), "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") } }) } });
   await b.run(each, (asked) => { const id = /whose id is "([^"]+)"/.exec(asked)![1]!; about.push(id); return [{ id, description: "TEST made for aim one" }]; }, { subject: "p-3" });
   assert.deepEqual([about, b.read(R, OTHER)!["status"], b.read(R, CHANGE)!["status"]], [["p-3"], "answered", "requested"]);
+});
+test("a run for one supplier closes no request about another supplier's record, whether code or a model does the work", async () => {
+  const code = task.code.compute({ title: "Look at it again", act: modify(Service, ["description"], { while: { field: "status", is: ["active"] } }), reads: [Service, Request], compute: (f) => (f.records.get(S) ?? []).map((r) => ({ id: r.id, value: r.value })) });
+  for (const t of [code, work()]) {
+    const b = business(), OTHER = CHANGE.replace("p-1", "p-3"), v = (id: string, basis: string): V => ({ id, wants: "service", about: "TEST its name is aim one", from: "8.2.2", status: "requested", basis: [basis, "supplier/s-2"] });
+    for (const [id, supplier] of [["p-1", "s-1"], ["p-3", "s-2"]] as const) { b.service(id, { description: "TEST made for aim one", supplier }); b.put(placeOf(Supplier), supplier, { id: supplier, name: `TEST ${supplier}`, status: "active" }); }
+    b.put(R, CHANGE, v(CHANGE, "service/p-1")); b.put(R, OTHER, v(OTHER, "service/p-3"));
+    const p = program({ id: "8.2.3", level: 3 }, { subject: Supplier, activities: { "8.2.3.N1": activity({ title: "Work", entry: always, exit: looked, tasks: { "8.2.3.N1.N1": t, "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") } }) } });
+    await b.run(p, () => [{ id: "p-3", description: "TEST made for aim one" }], { subject: "s-2" });
+    assert.deepEqual([b.read(R, OTHER)!["status"], b.read(R, CHANGE)!["status"]], ["answered", "requested"], t.kind);
+  }
 });
 test("a request stays open while the judge its work asks gave no answer", async () => {
   const b = business();
