@@ -12,7 +12,7 @@ One command that says whether each of the eleven items agreed on 2026-12-25 is r
 |---|---|
 | [`items.ts`](./items.ts) | The eleven items as data. The type has no way to write a proof without a change it must refuse |
 | [`prove.ts`](./prove.ts) | Runs an item's proofs and says how each run came out |
-| [`unrun.ts`](./unrun.ts) | Finds the tests and checks that no step, workflow, import or corpus case starts, the rules whose command runs another file, and the rules that have no check of their own yet |
+| [`unrun.ts`](./unrun.ts) | Finds the tests and checks that no step, workflow, import or corpus case starts, and the rules whose command runs another file |
 | [`thread-load.ts`](./thread-load.ts) | Reads what a new thread is sent before anybody types, at no cost. It cannot see the account's own skills, so it never says "nothing extra" without a request saved from a hosted thread |
 | [`cli.ts`](./cli.ts), [`open.json`](./open.json) | The command, and what is still open. The list may only shrink (EE-409) |
 | [`stand-ins.ts`](./stand-ins.ts) | Each item finished in miniature, and a fake of each that looks finished |

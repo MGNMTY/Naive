@@ -112,7 +112,7 @@ export const Rule = Schema.Struct({
   subject: Subject,
   move: Move,
   file: Schema.String,                 // the module that holds the rule today, repository relative
-  run: Run,                            // a command with its argv, TLC on one config, or none: no check yet
+  run: Run,                            // the corpus's union: a command with its argv, or TLC on one config
   says: Schema.String,                 // the finding it prints, so a known-bad case can name it
   list: Schema.optional(Schema.String),// its shrink-only list, when it has one
   lands: Schema.Literals(["advisory", "registered", "required"]),

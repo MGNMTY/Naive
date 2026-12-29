@@ -4,8 +4,8 @@ import type { Lands, Rule, Severity, Subject } from "./schema.ts";
 
 const cmd = (...argv: string[]) => ({ _tag: "command" as const, argv });
 
-/** A candidate rule whose own check is not written yet (EE-431). */
-const NOT_WRITTEN = { _tag: "none" as const };
+/** The command of a candidate rule whose own check is not written yet (EE-431): there is nothing to start. */
+const NOT_WRITTEN = cmd();
 
 /** Canonical sorted list of Daedalus rules. */
 export const RULES: readonly Rule[] = [

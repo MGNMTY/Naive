@@ -23,8 +23,9 @@ const live = RULES.filter((r) => !r.retired);
 /** The rules that compare two commits: their commands name the commits in braces, and this test gives none (EE-758). */
 const comparing = live.filter((r) => r.run._tag === "command" && r.run.argv.some((a) => a === "{base}" || a === "{head}"));
 /** The rules that are started when no commits are given. */
-const commands = live.filter((r) => r.run._tag === "command" && r.id !== "daedalus:config-manifest" && !comparing.includes(r));
-const noCommand = live.filter((r) => r.run._tag !== "command");
+const commands = live.filter((r) => r.run._tag === "command" && r.run.argv.length > 0 && r.id !== "daedalus:config-manifest" && !comparing.includes(r));
+/** The rules with nothing to start: one that needs a model, and those whose own check is not written yet (EE-431). */
+const noCommand = live.filter((r) => r.run._tag !== "command" || r.run.argv.length === 0);
 const FILES = {
   "/repo/daedalus.manifest.json": JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: "." }], allowedTopLevelFolders: [] }),
   "/repo/package.json": JSON.stringify({ name: "demo", version: "1.0.0", repository: { type: "git", url: "git+https://github.com/MGNMTY/Demo.git" } }, null, 2),
@@ -107,6 +108,7 @@ test("a rule that exits with a status that is neither pass nor fail could not ru
 
 test("a rule that has no command to run is written as a rule that could not run", async () => {
   assert.ok(noCommand.length > 0);
+  assert.ok(noCommand.some((r) => r.run._tag === "command"));
   const log = await world().checkAll();
   for (const r of noCommand) {
     assert.deepEqual(resultsOf(log, r.id), []);
