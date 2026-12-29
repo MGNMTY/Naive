@@ -5011,6 +5011,109 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "obligation",
+    "record": "obligation",
+    "schema": "obligation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one duty with a date stands. Naive's code raises it and says when the date was missed; only a person says it was met or does not apply.",
+    "fallback": "upcoming",
+    "states": {
+      "upcoming": {
+        "stage": "proposed"
+      },
+      "met": {
+        "stage": "done"
+      },
+      "missed": {
+        "stage": "open"
+      },
+      "not-applicable": {
+        "stage": "gone"
+      }
+    },
+    "events": {
+      "record": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} on the compliance calendar."
+      },
+      "meet": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} was met, because a person files, signs and pays, and the proof is theirs."
+      },
+      "miss": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person records that the date of {id} passed with nothing filed."
+      },
+      "rule-out": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} does not apply to the business."
+      },
+      "apply-again": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} applies after all."
+      },
+      "come-round": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person sets the next date of {id}, which comes round again."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "record",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "meet",
+        "to": "met"
+      },
+      {
+        "from": "upcoming",
+        "on": "miss",
+        "to": "missed"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "rule-out",
+        "to": "not-applicable"
+      },
+      {
+        "from": "not-applicable",
+        "on": "apply-again",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "met"
+        ],
+        "on": "come-round",
+        "to": "upcoming"
+      }
+    ]
+  },
+  {
     "kind": "org-unit",
     "record": "org-unit",
     "schema": "org-unit.schema.json",
@@ -5718,6 +5821,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "postmortem",
+    "record": "postmortem",
+    "schema": "postmortem.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one postmortem stands. A person reviews it before it closes.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "reviewed": {
+        "stage": "open"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "review": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reviews {id}."
+      },
+      "send-back": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends {id} back to be written again."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "review",
+        "to": "reviewed"
+      },
+      {
+        "from": "reviewed",
+        "on": "send-back",
+        "to": "draft"
+      },
+      {
+        "from": "reviewed",
+        "on": "close",
+        "to": "closed"
+      }
+    ]
+  },
+  {
     "kind": "press-release",
     "record": "press-release",
     "schema": "press-release.schema.json",
@@ -5931,6 +6105,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "from": "draft",
         "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "process",
+    "record": "process",
+    "schema": "process.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one business process stands. A person adopts it and retires it.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "adopt": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person adopts {id}, because people will work by it."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once people work by it."
+      },
+      "drop-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while it is a draft."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "adopt",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "drop-draft",
         "to": "retired"
       }
     ]
