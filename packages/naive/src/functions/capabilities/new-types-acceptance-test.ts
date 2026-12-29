@@ -1,5 +1,5 @@
 // The record types and fields Capabilities' documents need (new-record-types.ts), asked of the repository. It fails for each
-// one until a person has agreed it and it is built, with the whole schema as proposed. new-types-test.ts shows that the
+// one until it is built, with the whole schema as proposed. new-types-test.ts shows that the
 // check it runs (new-types-check-for-tests.ts) passes a right build and refuses wrong ones.
 //   node packages/naive/src/functions/capabilities/new-types-acceptance-test.ts
 import { test } from "node:test";

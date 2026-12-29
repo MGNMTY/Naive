@@ -1,8 +1,7 @@
-// The record types Capabilities' documents need and main does not have: a proposal, not agreed yet, and read by no
-// generator. Twenty-two were drafted on 2026-12-23 and four more were owed with no draft. Each is held here to one rule:
+// The record types Capabilities' documents need, as agreed (EE-679): why each one is a record. No generator reads this. Twenty-two were drafted on 2026-12-23 and four more were owed with no draft. Each is held here to one rule:
 // a record is a fact the business asserts, never a document, a section of one, or a figure worked out from other records.
 //
-//   FACTS     the types that pass, why each is a fact, and the type on main that comes nearest with a field it lacks.
+//   FACTS     the types that pass, why each is a fact, and the older type that comes nearest with a field it lacks.
 //             new-record-types.ts holds their fields, their class, who writes them and the contents each one settles
 //   INPUTS    what the activity that writes one does about an input that is not as it should be. What becomes of a record a
 //             person already approved is not settled here
@@ -10,7 +9,7 @@
 //   DROPPED   a field of a draft that is not stored, and why
 //   READERS   a record that can harm the person who raised it: who may read what, and what the store cannot keep apart yet
 //
-// new-types-test.ts holds this page to the register and the record schemas; new-types-acceptance-test.ts fails for each type until it is agreed and built.
+// new-types-test.ts holds this page to the register and the record schemas; new-types-acceptance-test.ts fails for each type until it is built.
 
 export type Fact = { readonly fact: string; readonly near: { readonly type: string; readonly lacks: string } };
 
@@ -62,10 +61,6 @@ export const FACTS: Readonly<Record<string, Fact>> = {
   "quality-characteristic": {
     fact: "This trait of this product or process must stay between these limits.",
     near: { type: "metric", lacks: "lowest" },
-  },
-  "sustainability-topic": {
-    fact: "This subject is, or is not, one the business must answer for, and these duties, policies and pieces of work fall under it.",
-    near: { type: "policy", lacks: "material" },
   },
 };
 
@@ -142,12 +137,6 @@ export const INPUTS: Readonly<Record<string, { readonly missing: string; readonl
     changed: "When a case, a requirement or the product changes, it proposes the trait or its limits again and shows the new beside the old.",
     taken_back: "When the need or the requirement is withdrawn, the trait is marked as resting on nothing, and a person decides whether to retire it.",
   },
-  "sustainability-topic": {
-    missing: "When no duty or request on a subject is known, the subject is proposed only if the business has an effect on it, and the entry shows no duty.",
-    poor: "When it is not clear which subject a duty falls under, a person is asked. The duty is not put under a subject by guess.",
-    changed: "When a duty is added or its reach changes, the subject it falls under is proposed with it, and whether the subject is material is asked again.",
-    taken_back: "When a duty no longer applies, its link is proposed to be taken off. The subject stays while the business still has an effect on it.",
-  },
 };
 
 export const FOLDED: Readonly<Record<string, { readonly into: string; readonly why: string }>> = {
@@ -169,6 +158,7 @@ export const FOLDED: Readonly<Record<string, { readonly into: string; readonly w
   "quality-plan": { into: "quality-characteristic, project-step, policy and decision-record", why: "A quality plan is a document. What it asserts is one trait and its limits at a time. The dates are steps of a project, the scope and standards are a policy, and the way chosen is a decision." },
   "readiness-check": { into: "survey, survey-response, metric, metric-reading, decision-record", why: "The survey holds the statements, scale, audience and dates. A response may leave the customer out, so staff can answer without a name, and each area or group has its own dated reading with how many answered. The metric's bands hold the line below which an area is not ready, and the advice to go or wait is a decision." },
   "reward-plan": { into: "people-program and reward-given", why: "Both are shared drafts. A reward program starts, ends and is approved on its own, which people-program holds, and each reward given is a record of its own. It still lacks what each thing given is worth, and how often or when it is given." },
+  "sustainability-topic": { into: "material-topic", why: "Strategy's record already holds what the business must manage and tell others about. The part of Capabilities is added there, so one topic has one record (EE-710)." },
   "tool-or-template": { into: "knowledge-article", why: "A template in use already has a title, a use, an owner and a review date there. A tool is a configuration-item." },
 };
 
@@ -327,14 +317,6 @@ export const DROPPED: Readonly<Record<string, Readonly<Record<string, string>>>>
     "culture_now": "It is a reading on a metric.",
     "culture_wished": "It is a reading on a second metric.",
     "asked": "survey.audience holds who was asked, and a reading for each group what they answered.",
-  },
-  "sustainability-topic": {
-    "effects": "One text says the effect. The size and direction of each one on the environment stand on its environmental aspect.",
-    "counts and left_out": "What a figure counts is metric.boundary.",
-    "size and size_for_business": "No content asks for them. The answer kept is whether it is material, with the reason.",
-    "matters_to": "What somebody asked for is on the stakeholder entry and in the decision on which requests are met.",
-    "judged_on": "The store keeps the day.",
-    "metrics": "No waiting content asks for the link. A statement finds the figures through the metrics themselves.",
   },
 };
 
