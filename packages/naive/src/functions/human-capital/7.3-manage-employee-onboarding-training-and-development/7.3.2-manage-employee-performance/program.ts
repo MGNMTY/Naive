@@ -33,7 +33,7 @@ export const program = process(e7_3_2, {
     }),
     "7.3.2.4": asksTheFounder(E7_3_2_4, {
       title: "Monitor and update performance program", id: "people-reviews", question: "What should change in the way work is reviewed here?",
-      from: [needs(People, { shows: seatsOf }), needs(Meeting, { says: "a talk that was held", good: (m) => m.status === "closed", shows: (m) => ({ closed_at: m.closed_at }) }), helps(OrgUnit, { says: "a unit in force", good: (u) => u.status === "active" })],
+      from: [needs(People, { shows: seatsOf }), needs(Meeting, { says: "a talk that was held", good: (m) => m.status === "closed", shows: (m) => ({ closed_at: m.closed_at }) }), helps(OrgUnit, { says: "a unit in force", good: (u) => u.status === "active", shows: (u) => ({ name: u.name, classification: u.classification, purpose: u.purpose }) })],
       told: "Draft the choices for how work is reviewed here. You are shown how many people work here and in which roles, which units there are, and when talks were held, and never what was said in one, because that is for the people who were there. Each option changes one thing about the reviews, such as how often they are held, who takes part or what is talked about, and says which of these facts it rests on and which units it would touch. One option is to change nothing. Judge no person, name nobody, and do not guess what came out of a talk.",
     }),
   },
