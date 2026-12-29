@@ -311,7 +311,8 @@ export type Mode = "changed" | "none" | "all";
 /**
  * What this run opens, and a line to print when it leaves the opening to another run. The merge queue and main open
  * nothing, because a pull request opened its own sources before it got there. The reviewer's evidence job runs beside the
- * required `test` on the same head, so it opens nothing either: a site asked twice at once may refuse one of the two. Pure.
+ * required `test` on the same head, so it opens nothing either: a site asked twice at once may refuse one of the two.
+ * GitHub gives a step the id of its job as GITHUB_JOB, and `evidence` is that id in .github/workflows/verifier-agent.yml. Pure.
  */
 export const openWhere = (env: Readonly<Record<string, string | undefined>>, args: readonly string[]): { readonly mode: Mode; readonly says: string | null } => {
   if (args.includes("--all")) return { mode: "all", says: null };
