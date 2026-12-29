@@ -70,7 +70,7 @@ export const startPostgres = async (): Promise<TestServer> => {
     const [server] = await sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s<{ server_version: string }>`show server_version`));
     mustBeOurs(server?.server_version, "the server at NAIVE_OWNER_URL");
   }
-  for (const role of ["naive_app", "naive_jobs"]) await sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${role}') then create role ${role} login; end if; end $$`)));
+  for (const role of ["naive_app", "naive_jobs", "naive_begin"]) await sql("postgres", Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(`do $$ begin if not exists (select 1 from pg_roles where rolname = '${role}') then create role ${role} login; end if; end $$`)));
   let made = 0;
   const database = async (): Promise<string> => {
     const name = `naive_test_${process.pid}_${made++}`;
