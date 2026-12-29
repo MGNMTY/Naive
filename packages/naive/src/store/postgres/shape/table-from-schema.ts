@@ -170,7 +170,7 @@ export const copyStatements = (t: Table): readonly string[] => {
  * The copy that fills a dated table, where the record's own history is the table. A master record is edited, so every
  * version keeps the period it held: the open period closes on the day the next version is written, and the new one opens
  * from that day. A second write on the same day replaces that day's row, because a period is a day and the day's last
- * value is the day's value. Nothing earlier is ever touched, which is the one thing an `update` cannot promise
+ * value is the day's value. A later version touches nothing earlier, which is the one thing an `update` cannot promise
  * (`docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md`).
  *
  * The day comes from the version's own clock, so a record holds from the day it was written. Backdating a fact to the
@@ -187,6 +187,11 @@ export const datedCopyStatements = (t: Table): readonly string[] => {
       "begin",
       "  perform set_config('naive.engine', 'yes', true);",
       ...leftOut(t),
+      "  -- A version that is there already keeps its period. Erasing rewrote its words, so its own row takes them over, in an earlier period too.",
+      "  if tg_op = 'UPDATE' then",
+      `    update ${t.name} set known = now(), rest = ${rest}${names.map((n, i) => `, ${n} = ${values[i]}`).join("")} where business = new.business and id = new.id and n = new.n;`,
+      "    return new;",
+      "  end if;",
       "  -- A version that is not the newest changes nothing: the newest version is the record.",
       `  if exists (select 1 from ${t.name} where business = new.business and id = new.id and n > new.n) then return new; end if;`,
       "  -- The day's last value is the day's value.",
