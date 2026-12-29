@@ -30,7 +30,7 @@
    },
    {
     "source": "D12",
-    "case": "a design with no recording beside it, or a recording with no step, counts as used",
+    "case": "a design with no recording beside it, or a recording with no step, counts as used; it counts as failing",
     "test": "packages/daedalus/scripts/roadmap-state-used-test.ts"
    },
    {
