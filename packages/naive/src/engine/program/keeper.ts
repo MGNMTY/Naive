@@ -97,8 +97,8 @@ export type KeeperShape = {
     readonly costs: (_run?: string) => Does<readonly CostEntry[]>;
     /** Whether the loop's schedule is kept here, which says for which records a process is due. */
     readonly scheduled: boolean;
-    /** The engine that remembers a run's finished steps, or null for the one the business's folder names. */
-    readonly engine: Layer.Layer<WorkflowEngine> | null;
+    /** The engine that remembers one run's finished steps, by the run's id, or null for the one the business's folder names. It works on that run only, so the run's workflow is in a group of that name. */
+    readonly engine: ((_run: string) => Layer.Layer<WorkflowEngine>) | null;
     readonly claim: (_name: string) => Does<void, Scope>;
     readonly standing: (_name: string) => Does<(RunStanding & { readonly version: string | null }) | null>;
     /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. */
