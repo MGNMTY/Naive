@@ -19,6 +19,16 @@
       "why": "Says in its own words that a new rule joins it."
     },
     {
+      "paths": "packages/daedalus/src/rules/*.ts",
+      "verdict": "keep",
+      "why": "The registry's words on the check, and the head comment of the test that holds the list, name the exception."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Its entry for the list names the exception."
+    },
+    {
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Runs the new test."
