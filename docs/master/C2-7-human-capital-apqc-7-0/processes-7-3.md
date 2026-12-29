@@ -64,16 +64,16 @@ Definition: Sets what the business will fund for learning, lays out career paths
 | Activity | What it adds |
 |---|---|
 | 7.3.3.1 Define employee development guidelines | development guidelines as the training plan's budget and limits |
-| 7.3.3.2 Develop employee career plans and career paths | career plans and paths in the training plan |
+| 7.3.3.2 Develop employee career plans and career paths | career plans and paths (`career-plan`), and the training they need in the training plan |
 | 7.3.3.3 Manage employee skill and competency development | skill and competency development actions |
-| 7.3.3.4 Establish succession plans | successors' development in the training plan |
+| 7.3.3.4 Establish succession plans | succession plans (`succession-plan`), and successors' development in the training plan |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a review names a development need, or the team plan names a successor |
 | End state | a training plan accepted by a person, within budget |
 | Primary output | training-plan |
-| Outputs | training-plan (Stored) |
+| Outputs | training-plan (Stored); career-plan (Stored); succession-plan (Stored) |
 | Inputs | people (function); skill (function); team-plan (function); performance-review (own); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -93,7 +93,7 @@ Definition: Finds the training the business needs, plans and runs it, records wh
 | 7.3.4.3 Align learning programs with competencies and skills | learning programs mapped to skills in the training plan |
 | 7.3.4.4 Establish training needs by analysis of required and available skills | training needs in the training plan |
 | 7.3.4.5 Develop, conduct, and manage employee and/or management training programs | training run, as training records |
-| 7.3.4.6 Manage examinations and certifications | examinations and certificates, as training records with expiry |
+| 7.3.4.6 Manage examinations and certifications | examinations as training records, and certificates with their expiry (`employee-certificate`) |
 | 7.3.4.7 Monitor and evaluate learning programs | computed learning evaluation |
 
 | Contract (drafted, person confirms) | Value |
@@ -101,7 +101,7 @@ Definition: Finds the training the business needs, plans and runs it, records wh
 | Trigger | a training plan is adopted, or a certificate nears expiry |
 | End state | every planned action has a training record, and expiring certificates are flagged |
 | Primary output | training-record |
-| Outputs | training-record (Stored); training-plan (Stored); development needs (Computed); learning evaluation (Computed) |
+| Outputs | training-record (Stored); training-plan (Stored); development needs (Computed); learning evaluation (Computed); employee-certificate (Stored) |
 | Inputs | skill (function); people (function); process (boundary); postmortem (boundary); goal (boundary); obligation (boundary) |
 | Controls | none |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |

@@ -1,0 +1,498 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "benefit-enrollment.schema.json",
+  "title": "Benefit enrollment",
+  "description": "One person's choice on one benefit, as the benefits provider holds it: whether they joined or turned it down, whom it covers, from which day to which, what is taken from their pay and what the provider lists as given. The provider is the system of record, so only its connection's report changes this record. The names of family members and every health fact stay with the provider. At <business>/people/benefit-enrollments/<id>.json (APQC PCF, 10495 Manage and administer benefits; 29 CFR 2590.701-6 (the days to join a group health plan after a change in life)).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "plan",
+    "benefit",
+    "choice",
+    "source",
+    "fetched_at",
+    "origin_grade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "pending",
+        "accepted",
+        "refused",
+        "ended"
+      ],
+      "description": "Where it stands in the mirror lifecycle; it starts pending and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person of the business whose choice it is"
+    },
+    "plan": {
+      "type": "string",
+      "description": "The compensation plan that offers the benefit"
+    },
+    "benefit": {
+      "type": "string",
+      "description": "The id of the benefit in that plan",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "choice": {
+      "enum": [
+        "joined",
+        "declined"
+      ],
+      "description": "Whether the person joined or turned it down"
+    },
+    "chosen_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the person chose"
+    },
+    "confirm_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day the provider has to confirm the choice. When it passes with no word, that is neither a yes nor a no, and the owner of this record is told"
+    },
+    "chance": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "because"
+      ],
+      "description": "What let the person choose at this time",
+      "properties": {
+        "because": {
+          "enum": [
+            "joined-the-business",
+            "yearly-window",
+            "change-in-life",
+            "change-in-work",
+            "leaving-the-business"
+          ],
+          "description": "What opened the choice; a change in life is not described further"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it happened, from which the days to choose are counted"
+        }
+      }
+    },
+    "option": {
+      "type": "string",
+      "description": "Which option of the benefit was chosen, by the provider's name for it"
+    },
+    "covers": {
+      "type": "array",
+      "description": "Whom it covers, by kind and never by name",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "who"
+        ],
+        "properties": {
+          "who": {
+            "enum": [
+              "self",
+              "partner",
+              "child",
+              "other-dependent"
+            ],
+            "description": "The kind of person covered"
+          },
+          "how_many": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many of them"
+          }
+        }
+      }
+    },
+    "cover_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day of cover"
+    },
+    "cover_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day of cover, once it is known"
+    },
+    "ends_because": {
+      "enum": [
+        "chose-to-stop",
+        "left-the-business",
+        "no-longer-allowed",
+        "benefit-ended",
+        "chose-again",
+        "not-paid"
+      ],
+      "description": "Why the cover stops"
+    },
+    "from_pay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "per"
+      ],
+      "description": "What is taken from the person's pay for it",
+      "properties": {
+        "amount": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "currency"
+          ],
+          "description": "The amount, when it is a fixed one",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "share": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "The part in a hundred of pay, when it is a share"
+        },
+        "per": {
+          "enum": [
+            "hour",
+            "week",
+            "two-weeks",
+            "half-month",
+            "month",
+            "quarter",
+            "year",
+            "once"
+          ],
+          "description": "How often it is taken"
+        },
+        "starts": {
+          "type": "string",
+          "format": "date",
+          "description": "The first pay day it is taken"
+        }
+      }
+    },
+    "from_business": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "amount",
+        "per"
+      ],
+      "description": "What the provider asks the business to pay for this person",
+      "properties": {
+        "amount": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "currency"
+          ],
+          "description": "The amount",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "per": {
+          "enum": [
+            "hour",
+            "week",
+            "two-weeks",
+            "half-month",
+            "month",
+            "quarter",
+            "year",
+            "once"
+          ],
+          "description": "The period it is for"
+        }
+      }
+    },
+    "expects_to_need": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "currency"
+      ],
+      "description": "What the person asked to have set aside for the plan year, when the benefit lets them name an amount",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "given": {
+      "type": "array",
+      "description": "What the provider lists as put in or given for the person, period by period, claims left out",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "from",
+          "until",
+          "amount"
+        ],
+        "properties": {
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the period"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the period"
+          },
+          "amount": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "currency"
+            ],
+            "description": "The amount the provider lists",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "pays_out": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from"
+      ],
+      "description": "What a retirement benefit pays the person, and from when",
+      "properties": {
+        "amount": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "currency"
+          ],
+          "description": "The amount",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "per": {
+          "enum": [
+            "hour",
+            "week",
+            "two-weeks",
+            "half-month",
+            "month",
+            "quarter",
+            "year",
+            "once"
+          ],
+          "description": "How often it is paid"
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day it is paid"
+        }
+      }
+    },
+    "refused_because": {
+      "enum": [
+        "not-allowed-to-join",
+        "too-late",
+        "facts-missing",
+        "option-not-offered",
+        "other"
+      ],
+      "description": "Why the provider did not accept the choice; a health reason is never written here"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The enrollment this choice takes the place of"
+    },
+    "source": {
+      "type": "string",
+      "description": "The connection to the outside system that is authoritative for it",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source_id": {
+      "type": "string",
+      "description": "The outside system's own number for this enrollment; never a member number or a tax number of the person",
+      "minLength": 1
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When this version was read from the outside system"
+    },
+    "origin_grade": {
+      "enum": [
+        "original",
+        "stated",
+        "relayed"
+      ],
+      "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Benefit enrollment follows the mirror lifecycle",
+      "default": "pending",
+      "states": {
+        "pending": {
+          "stage": "open"
+        },
+        "accepted": {
+          "stage": "done"
+        },
+        "refused": {
+          "stage": "gone"
+        },
+        "ended": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request."
+        },
+        "accept": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record accepted {id}."
+        },
+        "refuse": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that the outside system of record refused {id}."
+        },
+        "appeal": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that a refused {id} is being looked at again."
+        },
+        "end": {
+          "class": "observation",
+          "by": {
+            "system": "sync"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "The connection reports that {id} is over in the outside system of record."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "pending"
+        },
+        {
+          "from": "pending",
+          "on": "accept",
+          "to": "accepted"
+        },
+        {
+          "from": "pending",
+          "on": "refuse",
+          "to": "refused"
+        },
+        {
+          "from": "refused",
+          "on": "appeal",
+          "to": "pending"
+        },
+        {
+          "from": "accepted",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "refused",
+          "on": "end",
+          "to": "ended"
+        },
+        {
+          "from": "pending",
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
+}
