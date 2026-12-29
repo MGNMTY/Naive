@@ -8,12 +8,13 @@ import { AccessGrant } from "../../../../../records/types/access-grant.record.ts
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
+import { SiteClosure } from "../../../../../records/types/site-closure.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 13133, name: "Prepare handover to new operator or landowner"
 // APQC PCF 8.0, element 13133, definition: "Supporting handover to new operator or landowner. Include proper documentation on asset history and current state to enable orderly transition."
 // Ours, printed from the slots below, name: "Carry out the process for handing a site over to its owner or its next user"
-// Ours, printed from the slots below, definition: "Carry out the process for handing a site over to its owner or its next user, so that handing a site over to its owner or its next user comes out the same way each time, whoever does the work. What starts it is stated by the end lease decision. What it takes in is stated by the lease record, the fixed asset record, the access grant record and the work order record. The steps are stated by nothing, because no record writes the steps down. The rules it is held to are stated by the lease record and the decision rights record. What comes out is stated by the handover pack record, the lease record and the access grant record. Whether it goes right is seen from the access grant record. Who answers for it is stated by the decision rights record. It starts when the work order record is written. It reads the lease, fixed asset, access grant and work order records. It is held to the lease's restoration and handover terms and decision rights records. The assets agent performs it. It writes the fixed asset, lease and access grant records. It records the end lease decision. It compiles handover pack."
+// Ours, printed from the slots below, definition: "Carry out the process for handing a site over to its owner or its next user, so that handing a site over to its owner or its next user comes out the same way each time, whoever does the work. What starts it is stated by the end lease decision. What it takes in is stated by the lease record, the fixed asset record, the access grant record and the work order record. The steps are stated by nothing, because no record writes the steps down. The rules it is held to are stated by the lease record and the decision rights record. What comes out is stated by the handover pack record, the lease record and the access grant record. Whether it goes right is seen from the access grant record. Who answers for it is stated by the decision rights record. It starts when the work order record is written. It reads the lease, fixed asset, access grant and work order records. It is held to the lease's restoration and handover terms and decision rights records. The assets agent performs it. It writes the fixed asset, lease, access grant and site closure records. It records the end lease decision. It compiles handover pack."
 export const e10_4_10_4: Element = {
   id: "10.4.10.4", level: 4, parent: E10_4_10,
   pcf_id: 13133,
@@ -33,6 +34,7 @@ export const e10_4_10_4: Element = {
     { record: AccessGrant, type: "stored", place: "inside" },
     { record: HandoverPackDocument, type: "compiled", place: "inside" },
     { record: EndLeaseDecision, type: "stored", place: "inside" },
+    { record: SiteClosure, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored","compiled"], CONTRACT_CHOICE),
   inputs: proposed([

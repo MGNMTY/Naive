@@ -1,6 +1,8 @@
-// One filled record of each of the nine types Assets owns, with every field used once. TEST ONLY: the words, dates and
-// sums are made up to try the fields and say nothing about any business. The two tests beside this file read it.
+// One filled record of each of the twenty-three types Assets owns, with every field used once. TEST ONLY: the words, dates
+// and sums are made up to try the fields and say nothing about any business. Nine are written here, and the fourteen of
+// needed-types.ts are in test-records-of-needed-types.ts. The tests beside this file read them all from TEST_RECORDS.
 import type { Json } from "../../records/validate.ts";
+import { NEEDED_TEST_RECORDS } from "./test-records-of-needed-types.ts";
 
 const day = "2026-12-26";
 const usd = (value: number) => ({ value, currency: "USD" });
@@ -13,6 +15,13 @@ export const TEST_RECORDS: Readonly<Record<string, { readonly [field: string]: J
     cost: 1200, currency: "USD", ownership: "leased", owner: "test-lessor", capitalized: true, useful_life_months: 36, warranty_end: "2027-01-05",
     spend: "test-spend", purchase_order: "test-order", lease: "test-lease", status: "disposed",
     disposal: { date: day, method: "sold", wiped: true, recipient: "test-buyer", evidence: "TEST receipt", proceeds: 300 }, note: "TEST note",
+    in_use_on: "2026-01-12", moves: [{ on: "2026-03-02", from: "TEST workshop", to: "TEST desk", why: "TEST the work moved to the studio" }],
+    worth: [{ amount: 300, as_of: "2026-12-20", basis: "TEST offer", by: "test-buyer" }],
+    spread: [
+      { for: "tax", method: "TEST declining balance", life_months: 60, end_worth: 0, tax_class: "TEST five-year class", business_share: 100, first_year: 240 },
+      { for: "books", method: "straight-line", end_worth: 120 },
+    ],
+    changes: [{ kind: "improvement", on: "2026-02-10", amount: 100, why: "TEST more memory" }],
   },
   lease: {
     id: "test-lease", kind: "premises", counterparty: "TEST landlord",
@@ -50,7 +59,7 @@ export const TEST_RECORDS: Readonly<Record<string, { readonly [field: string]: J
     period: { from: "2027-01-01", to: "2027-12-31" },
     approach: [{ asset_class: "computer", policy: "replace-on-cycle", interval_months: 36, why: "TEST a dead laptop stops all work", basis: "TEST maker's manual", done_by: "supplier" }],
     targets: [{ id: "days-out", measure: "TEST days out of use", metric: "test-metric", target: 2, unit: "days", current: 3 }],
-    capital_lines: [{ id: "laptop", item: "TEST laptop", need_by: "2027-06-01", cost: usd(1300), goal: "test-goal", funding: "cash", replaces: "test-laptop" }],
+    capital_lines: [{ id: "laptop", item: "TEST laptop", need_by: "2027-06-01", cost: usd(1300), goal: "test-goal", funding: "finance", replaces: "test-laptop", guaranteed_by: "test-person", purchase_orders: ["test-new-laptop-order"] }],
     budget: "test-budget", priority_rules: [{ id: "now", priority: "immediate", test: "TEST someone could be hurt", respond_within_hours: 4, raise_when: "TEST it spreads" }],
     owner: "test-person", review_due: "2027-06-30",
   },
@@ -87,4 +96,5 @@ export const TEST_RECORDS: Readonly<Record<string, { readonly [field: string]: J
     available_from: "2027-02-01", source: { listing: "TEST listing", read_on: day }, requirements_met: [{ requirement: "TEST step-free door", met: "yes", needed: true, note: "TEST seen" }],
     lease: "test-lease",
   },
+  ...NEEDED_TEST_RECORDS,
 };

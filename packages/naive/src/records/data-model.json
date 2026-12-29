@@ -4829,6 +4829,16 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "capital_lines[].guaranteed_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "capital_lines[].purchase_orders",
+          "to": "purchase-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "budget",
           "to": "budget",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -7752,6 +7762,1236 @@
         }
       ],
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
+    },
+    {
+      "id": "construction-plan",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/construction-plan.schema.json",
+      "generator": "packages/naive/src/engine/generators/construction-plan.ts",
+      "writer": "function",
+      "route": "assets/construction-plans",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/construction-plans/*.json",
+        "packages/naive/src/records/examples/**/assets/construction-plans/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "builders[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "rules[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "permissions[].permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "permissions[].papers",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].quote",
+          "to": "quote",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].also_looked_at[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].also_looked_at[].quote",
+          "to": "quote",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tasks[].work_orders",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "changes",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "maintenance_plan",
+          "to": "maintenance-plan",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "builders[].overseen_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "resources[].people",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "date_changes.by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "milestones[].signed_off_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the budget is on the project, the planned purchase is a line of the maintenance plan, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary.",
+      "decision_class": "spend-money",
+      "source_role": "of-record"
+    },
+    {
+      "id": "maintenance-procedure",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/maintenance-procedure.schema.json",
+      "generator": "packages/naive/src/engine/generators/maintenance-procedure.ts",
+      "writer": "function",
+      "route": "assets/maintenance-procedures",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/maintenance-procedures/*.json",
+        "packages/naive/src/records/examples/**/assets/maintenance-procedures/*.json"
+      ],
+      "refs": [
+        {
+          "field": "covers.assets",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "people.roles",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "people.skills",
+          "to": "skill",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "parts[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tools[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "substances",
+          "to": "hazardous-substance",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "shut_off.obligations",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].picture",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "maintenance-procedure",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "How one upkeep job is done on one kind of equipment or building part: what the thing must go on doing, the steps, when the job is due, who may do it, what it takes, how the power is shut off and locked, how it is checked before it goes back to work, and what is written down. The maintenance plan says which approach each class of asset gets and what it costs. A work order is the job done once by these steps.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "waste-stream",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/waste-stream.schema.json",
+      "generator": "packages/naive/src/engine/generators/waste-stream.ts",
+      "writer": "function",
+      "route": "assets/waste-streams",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/waste-streams/*.json",
+        "packages/naive/src/records/examples/**/assets/waste-streams/*.json"
+      ],
+      "refs": [
+        {
+          "field": "comes_from.process",
+          "to": "process",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "comes_from.assets",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contains[].substance",
+          "to": "hazardous-substance",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "judged.person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "judged.document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "limits[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ways[].route",
+          "to": "take-back-route",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ways[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "watch.person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "watch.tells",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "calls[].said_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "calls[].told",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "less[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. Each load that has gone is on its waste manifest.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "asset-condition",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/asset-condition.schema.json",
+      "generator": "packages/naive/src/engine/generators/asset-condition.ts",
+      "route": "assets/conditions",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/conditions/*.json",
+        "packages/naive/src/records/examples/**/assets/conditions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "looked_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "outside_party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "signs[].taken_with",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "signs[].photo",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "if_it_fails.goals",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "if_it_fails.risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "with",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One look at one asset on one day: why it was looked at, how well it works, what was measured or seen, how hard it is used, what follows if it fails, and whether it is sound. It is written once and never edited, so how an asset ages is read from its looks in order. The work that follows is a work order. A check that passes or fails goods, a new installation or a gauge is an inspection.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "part-disposition",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/part-disposition.schema.json",
+      "generator": "packages/naive/src/engine/generators/part-disposition.ts",
+      "writer": "function",
+      "route": "assets/part-dispositions",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/part-dispositions/*.json",
+        "packages/naive/src/records/examples/**/assets/part-dispositions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "taken_out.work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "substances",
+          "to": "hazardous-substance",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "waste_stream",
+          "to": "waste-stream",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "settled.decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "settled.person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "route",
+          "to": "take-back-route",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "hands[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "hands[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "hands[].shipment",
+          "to": "shipment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "destination.asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "destination.item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "destination.party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "proofs[].document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "missing.stock_count",
+          "to": "stock-count",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "destination.manifest",
+          "to": "waste-manifest",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and a load that went to a recycler is on its waste manifest.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "site-closure",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/site-closure.schema.json",
+      "generator": "packages/naive/src/engine/generators/site-closure.ts",
+      "writer": "function",
+      "route": "assets/site-closures",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/site-closures/*.json",
+        "packages/naive/src/records/examples/**/assets/site-closures/*.json"
+      ],
+      "refs": [
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "assets",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "examination.person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "examination.supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "examination.report",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "findings[].substance",
+          "to": "hazardous-substance",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].lead",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "steps[].permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].proven_dead_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "told[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "told[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "told[].filing",
+          "to": "filing",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "told[].document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "debris[].manifest",
+          "to": "waste-manifest",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "kept_out[].then_by",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "left_behind[].substance",
+          "to": "hazardous-substance",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "bring_back_to[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tests[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tests[].report",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "payers[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "accepted[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "accepted[].notice",
+          "to": "authority-notice",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "accepted[].document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "handover.signatures[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "handover.signatures[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "handover.document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One place or piece of equipment the business leaves for good, from the reason for leaving to the day both sides signed for it. It holds what was found there, what was shut off, who was told, what was left and how clean it had to be. The rent and notice stay on the lease, each job and its cost on its work order, and the duty to watch the place afterwards on its obligation.",
+      "decision_class": "legal-or-terms",
+      "source_role": "of-record"
+    },
+    {
+      "id": "site-diary",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/site-diary.schema.json",
+      "generator": "packages/naive/src/engine/generators/site-diary.ts",
+      "writer": "function",
+      "route": "assets/site-diaries",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/site-diaries/*.json",
+        "packages/naive/src/records/examples/**/assets/site-diaries/*.json"
+      ],
+      "refs": [
+        {
+          "field": "construction_plan",
+          "to": "construction-plan",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "on_site[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "built[].work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "built[].photos",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "delivered[].purchase_order",
+          "to": "purchase-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "rounds[].training_records",
+          "to": "training-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "checks[].inspection",
+          "to": "inspection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "found[].work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "found[].corrective_action",
+          "to": "corrective-action",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "found[].request",
+          "to": "request",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "restarts[].diary",
+          "to": "site-diary",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "on_site[].machines[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "instructions[].by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "kept_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "on_site[].people",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One day on one building site: the weather, who worked there, what was built and delivered, who looked round for danger, which quality checks were made, what was found wrong, late or unsafe, what work was stopped and what let it start again. It is written on the day and not changed afterwards.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "job-readiness",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/job-readiness.schema.json",
+      "generator": "packages/naive/src/engine/generators/job-readiness.ts",
+      "writer": "function",
+      "route": "assets/job-readiness-checks",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/job-readiness-checks/*.json",
+        "packages/naive/src/records/examples/**/assets/job-readiness-checks/*.json"
+      ],
+      "refs": [
+        {
+          "field": "job.construction_plan",
+          "to": "construction-plan",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "job.work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "needs[].purchase_order",
+          "to": "purchase-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "needs[].request",
+          "to": "request",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "needs[].permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "needs[].safe_work_permit",
+          "to": "safe-work-permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "people[].training_records",
+          "to": "training-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "equipment[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "looked_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "start.by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One look at whether one building or repair job can start: what it needs and whether each thing is on the spot, what each person showed that they are trained and licensed for, whether each tool and machine was found safe, and who said the job may start. It is written once. A later look at the same job is a new record.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "safe-work-permit",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/safe-work-permit.schema.json",
+      "generator": "packages/naive/src/engine/generators/safe-work-permit.ts",
+      "writer": "function",
+      "route": "assets/safe-work-permits",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/safe-work-permits/*.json",
+        "packages/naive/src/records/examples/**/assets/safe-work-permits/*.json"
+      ],
+      "refs": [
+        {
+          "field": "work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "procedure",
+          "to": "maintenance-procedure",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "obligations",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "authority_permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "beside",
+          "to": "safe-work-permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "dangers[].risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "dangers[].substance",
+          "to": "hazardous-substance",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "dangers[].seen_in_place_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "crew[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "crew[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "crew[].training",
+          "to": "training-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "crew[].proof",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "shut_offs[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tests[].taken_with",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tools[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "tools[].looked_at_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "issued_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "may_stop.people",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "extended[].agreed_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "stops[].by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "stops[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "stops[].again_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "clear.seen_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One leave, given inside the business, to start one dangerous job at one place for a set number of hours: the dangers, how each machine is shut off and who holds the keys, who does the work, which tools were found sound, who said it may start and who may stop it, and that all was clear before the machine ran again. What an authority allows is a permit. What the job is and what it costs is on its work order.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "take-back-route",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/take-back-route.schema.json",
+      "generator": "packages/naive/src/engine/generators/take-back-route.ts",
+      "writer": "function",
+      "route": "assets/take-back-routes",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/take-back-routes/*.json",
+        "packages/naive/src/records/examples/**/assets/take-back-routes/*.json"
+      ],
+      "refs": [
+        {
+          "field": "run_by.party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "place.lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "accepts[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "accepts[].waste_stream",
+          "to": "waste-stream",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "read_from.document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "passes_on_to[].supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "spend",
+          "to": "spend-register",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "obligations",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. A part that went by the route names it on its part disposition.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "asset-booking",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/asset-booking.schema.json",
+      "generator": "packages/naive/src/engine/generators/asset-booking.ts",
+      "writer": "function",
+      "route": "assets/bookings",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/bookings/*.json",
+        "packages/naive/src/records/examples/**/assets/bookings/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "work_order",
+          "to": "work-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "production_order",
+          "to": "production-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "process",
+          "to": "process",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "comes_back.first",
+          "to": "asset-booking",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "asked_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "clashes[].booking",
+          "to": "asset-booking",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "clashes[].production_order",
+          "to": "production-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "clashes[].said_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "clashes[].moved_to",
+          "to": "asset-booking",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One stretch of time in which one machine or one place is set aside for one use: which it is, from when to when, how often it comes back, who asked, what it clashed with and who gave way, and when it was really used. The people who work in that time are on the shift schedule. The job done in it is a work order or a production order.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "workplace-layout",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/workplace-layout.schema.json",
+      "generator": "packages/naive/src/engine/generators/workplace-layout.ts",
+      "route": "assets/workplace-layouts",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/workplace-layouts/*.json",
+        "packages/naive/src/records/examples/**/assets/workplace-layouts/*.json"
+      ],
+      "refs": [
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "areas[].unit",
+          "to": "org-unit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "fitted[].asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "workplace-layout",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it and how it can grow. What it costs is on a cost estimate. Each design drawn up for a place is a version of its own.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "site-survey",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/site-survey.schema.json",
+      "generator": "packages/naive/src/engine/generators/site-survey.ts",
+      "writer": "function",
+      "route": "assets/site-surveys",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/site-surveys/*.json",
+        "packages/naive/src/records/examples/**/assets/site-surveys/*.json"
+      ],
+      "refs": [
+        {
+          "field": "property_option",
+          "to": "property-option",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lease",
+          "to": "lease",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "project",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "looks[].document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ownership.owner",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ownership.offered_by",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ownership.claims[].holder",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "uses[].permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One study of one piece of land or one building, made before the business commits to it or breaks into it. It says who may sell or let it, which uses are allowed, what it was used for before, what is in the ground and the walls, what state it is in and what must be put right. The rent, the terms and the score against the needs stay on the property option.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "cost-estimate",
+      "layer": "operations",
+      "function": "assets",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/cost-estimate.schema.json",
+      "generator": "packages/naive/src/engine/generators/cost-estimate.ts",
+      "writer": "function",
+      "route": "assets/cost-estimates",
+      "catalog": "packages/naive/src/functions/assets/record-types.json",
+      "paths": [
+        "instance/**/assets/cost-estimates/*.json",
+        "packages/naive/src/records/examples/**/assets/cost-estimates/*.json"
+      ],
+      "refs": [
+        {
+          "field": "project",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "property_option",
+          "to": "property-option",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "budget",
+          "to": "budget",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].quote",
+          "to": "quote",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "second_estimate.document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "like_work[].project",
+          "to": "project",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "overruns[].risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "finding.by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "layout",
+          "to": "workplace-layout",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "cost-estimate",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One estimate of what a building, a fit-out or another large piece of work will cost, from the design to the day it opens and over the years after. Each cost is one line with where its figure comes from, and the estimate says what it takes for granted, how far it could run over, where the money comes from and whether the work can be done for it. The purchases the business plans to make are lines of the maintenance plan, and the price of taking one place is on its property option.",
+      "source_role": "of-record"
     },
     {
       "id": "crisis-arrangement",
