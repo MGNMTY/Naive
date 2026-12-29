@@ -134,6 +134,12 @@ const stuck = await site((path, _, res) => { if (path !== "/stuck") res.end(PAGE
 const beside = await runPromise(readEntries(["stuck", "1", "2", "3"].map((path, i) => entry(`1.${i}`, `${stuck.at}/${path}`)), 80, 80).pipe(Effect.timeoutOrElse({ duration: "10 seconds", orElse: () => Effect.succeed([]) }), Effect.provide(openerThatWaits({ first: 40, most: 5_000, answer: 150, quiet: 50 }))));
 ok("one address that hangs does not keep the site's other addresses from being opened: the next time those are asked for first", beside.length === 4 && beside[0]?.silent === true && beside.slice(1).every((r) => r.problem === null), beside);
 stuck.close();
+// A source that is left to a person is asked for once all the same, whatever its site did for another address a moment before.
+const lefts = await site((path, _, res) => { if (path === "/busy") tooOften(res, "3600"); else if (path !== "/hangs") res.end("<p>Goals</p>"); });
+const askedFor = (before: string) => runPromise(Effect.flatMap(Opener, (o) => o.open(`${lefts.at}/${before}`)).pipe(Effect.andThen(askEntry(entry("1.1", `${lefts.at}/after-${before}`, { by_hand: "refuses programs" }))), Effect.provide(openerThatWaits({ first: 40, most: 400, answer: 150 }))));
+const [afterHang, afterBusy] = [await askedFor("hangs"), await askedFor("busy")];
+ok("a source left to a person is asked for although its site was silent or asked too often a moment before, and once it opens its headings have to be there", ["/after-hangs", "/after-busy"].every((path) => lefts.asked.some((x) => x.path === path)) && [afterHang, afterBusy].every((r) => r.problem?.includes("Strengths") === true), [afterHang, afterBusy]);
+lefts.close();
 ok("what is said of a source that was not opened holds for one the change does not touch too", dead.came !== undefined && !sayRead(dead.came).includes("same head"), dead.came && sayRead(dead.came));
 
 console.log(`\n${pass} pass, ${fail} fail`);

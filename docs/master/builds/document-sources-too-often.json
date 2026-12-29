@@ -101,6 +101,11 @@
     "source": "C1",
     "case": "one address that hangs does not keep the site's other addresses from being opened",
     "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a source left to a person is asked for although its site was silent or asked too often a moment before",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
    }
   ],
   "acceptance": [
