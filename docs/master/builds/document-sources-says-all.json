@@ -1,0 +1,39 @@
+{
+ "id": "document-sources-says-all",
+ "realizes": [
+  "C1"
+ ],
+ "five_step": "2026-12-28-document-sources",
+ "decisions": [
+  "EE-703",
+  "EE-746"
+ ],
+ "no_design": "A correction of check-document-sources.ts. The check ended itself while its output was still being read, so on a busy machine the last lines were lost, and with them the ones that name the source that failed. Now it ends once every line has been handed over. What it opens and what fails it do not change.",
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [
+   "tools/repos/effect/packages/effect/src/Effect.ts"
+  ],
+  "edge_cases": [
+   {
+    "source": "C1",
+    "case": "a reader that is slow gets every line, the last one too, and the exit code stays",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a run says each source and each finding, and fails while there is one",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+  ],
+  "skeleton": "",
+  "frozen": [
+   "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+  ],
+  "agreed_by": "EE-746"
+ }
+}
