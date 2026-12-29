@@ -203,7 +203,7 @@ export type ActivityCatalog = {
   }[];
 };
 
-/** Days since the founder last touched the venture and the current streak, at operations/activity/_summary.json (naive activity --write); feeds the docket. A long silence is a gentle nudge, never an alarm. Internal by default. */
+/** Days since the founder last touched the venture and the current streak, worked out from the activity records when it is read and kept nowhere (EE-639); feeds the docket. A long silence is a gentle nudge, never an alarm. Internal by default. */
 export type ActivitySummary = {
   venture: string;
   /**
@@ -1639,7 +1639,7 @@ export type Channel = {
   updated?: string;
 };
 
-/** What signals say about the competitive field as a whole, at <venture>/competition/landscape.json: one record for the venture, not one per competitor, rendered by the signal projector from the signals salient for it whatever company each is about. Only the projector writes it (writer projection in the data model); a person corrects what a signal says by emitting a superseding signal into the venture's local library. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. A recipe may render it (competition/landscape.recipe.ts), as it renders a collection's records. */
+/** What signals say about the competitive field as a whole, worked out from the signals when it is read and kept nowhere (EE-639): one record for the venture, not one per competitor, folded from the signals salient for it whatever company each is about. Nobody writes it; a person corrects what a signal says by emitting a superseding signal into the venture's local library. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. A recipe may render it (competition/landscape.recipe.ts), as it renders a collection's records. */
 export type CompetitiveLandscape = {
   $schema?: string;
   /** The earliest valid time of a salient signal (fold min over time) */
@@ -2921,7 +2921,7 @@ export type Deal = {
   note?: string;
 };
 
-/** The impact map of a merged decision version (packages/naive/src/engine/impact.ts), written beside the decision as decisions/<id>.impact.json: for each venture function, the records that depend on what the merge changed (by provenance, the where-used list and data-model refs), which of them were marked stale, an agent's note, and the open follow-up decisions proposed. Naive proposes; a person decides. */
+/** The impact map of a merged decision version (packages/naive/src/engine/impact.ts), worked out when it is read and kept nowhere (EE-639): for each venture function, the records that depend on what the merge changed (by provenance, the where-used list and data-model refs), which of them the merge marked stale, and the follow-up decisions proposed. Naive proposes; a person decides. */
 export type DecisionImpact = {
   decision: string;
   version: number;
@@ -2931,9 +2931,9 @@ export type DecisionImpact = {
     function: "strategy" | "validation" | "product" | "marketing" | "finance" | "people" | "customers" | "investors" | "money" | "operations";
     affected_records: string[];
     stale: string[];
-    /** An agent's draft of what changes for this function; null until one is written */
+    /** Always null: the map is kept nowhere, so nothing can write a note into it */
     note: string | null;
-    /** Open follow-up decision ids, proposed, never decided */
+    /** The ids of the follow-up decisions the merge proposed; the merge never decides one */
     proposed_decisions: string[];
   }[];
   /**
@@ -5884,7 +5884,7 @@ export type IdeaDump = {
   text: string;
 };
 
-/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. */
+/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. It is worked out from the idea map when it is read and kept nowhere (EE-639). */
 export type IdeaGraph = {
   version: string;
   venture: string;
