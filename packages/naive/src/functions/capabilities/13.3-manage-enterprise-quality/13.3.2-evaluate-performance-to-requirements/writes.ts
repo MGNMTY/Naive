@@ -87,7 +87,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [8], why: "It waits for a deviation field on inspection. Until then the note on the reading says what was done differently." },
+      { contents: [8], why: "The inspection says it in its deviation. This activity asks for that record and does not write it, and the note on the reading says what was done differently." },
     ],
   },
   "13.3.2.2": {
@@ -225,7 +225,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [2, 3, 5], why: "They are worked out whenever they are shown: the counts from the inspections, enough or not from metric.min_count, and the defects from the findings. Nothing stores them." },
-      { contents: [4], why: "It waits for a deviation field on inspection." },
+      { contents: [4], why: "The inspection says it in its deviation. This activity writes no inspection." },
     ],
   },
 };

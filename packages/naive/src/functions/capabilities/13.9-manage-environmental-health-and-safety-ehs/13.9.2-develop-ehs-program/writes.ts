@@ -238,7 +238,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [2, 4, 7], why: "A risk has no field yet for who might be hurt and how, for what the likelihood rests on, or for who judged it and when." }],
+    left: [{ contents: [2, 4, 7], why: "A risk says how it could hurt someone, what its likelihood rests on and who judged that. This activity asks for the risk and does not write it. A risk has no field yet for the day it was judged." }],
   },
   "13.9.2.3": {
     leaves: "The person in charge has signed what the business promises about safe work and the environment, the policy that states it is asked for, and what to do when someone is hurt is written down as steps unless a person says it was already.",
@@ -337,7 +337,7 @@ export const writes: Specifications = {
         leaves: [{ write: 2, is: { basis: ["obligation/test-ways-out", "risk/test-scalds"] } }],
       },
     ],
-    left: [{ contents: [3], why: "A policy has no field yet for what each role must do under it." }],
+    left: [{ contents: [3], why: "Each rule of a policy can say who carries it out. This activity asks for the policy and does not write it." }],
   },
   "13.9.2.4": {
     leaves: "Every time someone was hurt or nearly hurt, or something spilled, the event is on record with what, when and where, and whether the law wants to hear of it. There is an account of why it happened, starting from what the people there say, and when a step against a repeat is still to be done, it is asked for.",

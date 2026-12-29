@@ -771,7 +771,7 @@ export const writes: Specifications = {
         leaves: [{ write: 3, not_written: true }],
       },
     ],
-    left: [{ contents: [1], why: "It waits for the type it-customer-need, which the function that runs the systems owns and which is not built." }],
+    left: [{ contents: [1], why: "The need stands on an it-customer-need, which the function that runs the systems owns. This activity writes none." }],
   },
   "13.5.1.7": {
     leaves: "Everyone who has to learn the new way of keeping knowledge, which is all but the owner of the process, has an entry that says where they stand and what they must be able to do, and a plan to teach them is asked for when somebody cannot do their part yet.",

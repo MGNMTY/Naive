@@ -172,7 +172,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [3], why: "The model of what the business stores has no field yet for how closely a kind of content must be guarded." }],
+    left: [{ contents: [3], why: "The model of what the business stores says how secret each kind of data is, in its confidentiality. This activity does not write that model." }],
   },
   "13.6.3.2": {
     leaves: "The founder has decided how long each kind of content is kept and what happens to it then, and the schedule that says it kind by kind is asked for. Those two are always due. A place, a law, a check and a policy are asked for only where one is missing.",

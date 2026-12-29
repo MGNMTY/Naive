@@ -96,7 +96,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [4], why: "It waits for data-source-check, which would hold where the data comes from and whether it may be used. Data the business already holds would still have no place there." },
+      { contents: [4], why: "A data-source-check says what an outside source holds and how it was checked. This activity writes none, and data the business already holds has no place there." },
     ],
   },
 };

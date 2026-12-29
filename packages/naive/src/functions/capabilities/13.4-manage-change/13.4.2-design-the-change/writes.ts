@@ -198,7 +198,7 @@ export const writes: Specifications = {
         leaves: [{ write: 0, is: { id: "wants-training-plan-working-the-new-way-test-new-invoices", basis: ["project-stakeholder-register/test-bookkeepers", "project/test-new-invoices", "skill/test-online-invoices"] } }],
       },
     ],
-    left: [{ contents: [2, 3, 4, 5], why: "A training plan has no place yet for what each person can do afterwards, who teaches when nobody is hired, where it happens or what must be ready first. Each waits for a field of its own." }],
+    left: [{ contents: [2, 3, 4, 5], why: "A need in a training plan says what the person does once the gap is closed, in good_when. This activity asks for the plan and does not write it. The plan has no place yet for who teaches when nobody is hired, where it happens or what must be ready first." }],
   },
   "13.4.2.4": {
     leaves: "For each audience it is written down how closely it is involved, what it must know or do and what could upset it, and where the news could upset somebody, a person has signed off the words.",
@@ -662,7 +662,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [3], why: "The pay of one role waits for a job opening, a type that is drafted. A budget adds all pay together." },
+      { contents: [3], why: "The pay of one role stands on its job-requisition. This activity writes none, and a budget adds all pay together." },
       { contents: [5], why: "Whose money it is waits for a field a budget does not have. It says what a figure rests on, not which fund pays it." },
     ],
   },

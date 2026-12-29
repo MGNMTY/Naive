@@ -277,7 +277,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [7], why: "A drill is an exercise, and an exercise can name only a continuity plan. It waits for a field that names an emergency plan." },
+      { contents: [7], why: "A drill is an exercise, and the exercise names this plan in its emergency_plan. Another activity writes the exercise." },
       { contents: [8], why: "The plan says when it is next read again. It has no field yet for the day it was last reviewed." },
     ],
   },
@@ -418,7 +418,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [2, 4], why: "They wait for a record of each waste that says what makes it and what is already done with it. The reading names the kinds of waste until then." },
+      { contents: [2, 4], why: "A waste stream says what makes a waste and the ways it may go. This activity writes none, and its reading names the kinds of waste." },
       { contents: [7], why: "It waits for a record of a round of checks: the place, how often, the day and what was found." },
     ],
   },
@@ -485,8 +485,8 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [1], why: "A need in a training plan names people and cannot yet name a role, so a new person in the same role would start with nothing. The request says the role in words." },
-      { contents: [2, 3], why: "They wait for a record of a safety course that names the law or danger behind it and says how often it must be held." },
+      { contents: [1], why: "A need in a training plan can name the role it is for. This activity asks for the plan and does not write it, and the request says the role in words." },
+      { contents: [2, 3], why: "A need in a training plan names the law or danger behind it and says how often it falls due. This activity asks for the plan and does not write it." },
     ],
   },
   "13.9.3.6": {
@@ -535,7 +535,7 @@ export const writes: Specifications = {
       },
     ],
     tries: [],
-    left: [{ contents: [1, 2, 3, 4, 5, 6], why: "They wait for a record of one request for help: who asks, what about, how urgent it is, who must answer, by when and the answer. The service request serves only what the IT side provides, and is not used in its place." }],
+    left: [{ contents: [1, 2, 3, 4, 5, 6], why: "They belong to one request for help: who asks, what about, how urgent it is, who must answer, by when and the answer. A service request holds most of this. This activity writes none, and nothing says who must answer while it is open." }],
   },
 };
 

@@ -75,7 +75,7 @@ export const writes: Specifications = {
       },
       {
         record: Project, act: "create", one: "one proposed project for the improvement chosen. 13.1.5.3 fills in this same project and 13.2.3.1 starts it, so neither makes a second one",
-        only_when: "a person says the improvement chosen is too big for daily work. A small one is left to 13.1.5.4", due: { in_order: true, by: "person" },
+        only_when: "a person says the improvement chosen is too big for daily work. A small one is left to 13.1.5.4, which is not written yet", due: { in_order: true, by: "person" },
         fields: {
           id: { set: "improvement, and the day" },
           name: { written: ["process.name"], saying: "the improvement chosen, in a few words" },
@@ -239,7 +239,7 @@ export const writes: Specifications = {
       },
     ],
     left: [
-      { contents: [8], why: "On the day an improvement is chosen nobody can know what it brings. 13.1.5.4 makes the change and says on this same record what a later look found." },
+      { contents: [8], why: "On the day an improvement is chosen nobody can know what it brings. 13.1.5.4, which is not written yet, is to make the change and say on this same record what a later look found." },
       { contents: [2, 3, 4], why: "The process and its owner, the figure and the goal are already written where they belong. This activity reads them and shows them beside each option, and changes none of them." },
     ],
   },

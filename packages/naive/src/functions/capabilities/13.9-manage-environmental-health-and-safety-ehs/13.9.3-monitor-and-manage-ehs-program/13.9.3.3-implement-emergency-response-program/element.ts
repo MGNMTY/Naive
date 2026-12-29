@@ -9,11 +9,12 @@ import { EmergencyPlan } from "../../../../../records/types/emergency-plan.recor
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
+import { Exercise } from "../../../../../records/types/exercise.record.ts";
 
 // APQC PCF 8.0, element 11196, name: "Implement emergency response program"
 // APQC PCF 8.0, element 11196, definition: "Implementing a program for organizing, coordinating, and directing available resources to respond to the event. Conduct a risk assessment to identify potential emergency scenarios in order to create a program that ensures that resources are on hand--or quickly available--in case of emergencies."
 // Ours, printed from the slots below, name: "Put in place the process for answering an emergency"
-// Ours, printed from the slots below, definition: "Put in place the process for answering an emergency, so that answering an emergency comes out the same way each time, whoever does the work. What starts it is stated by the ehs event record. What it takes in is stated by the emergency plan record. The steps are stated by the emergency plan record. The rules it is held to are stated by the EHS policy decision and the obligation record. What comes out is stated by the ehs event record. Whether it goes right is seen from nothing, because drills are recorded only for the plans that keep the business running. Who answers for it is stated by the emergency plan record. It starts when the EHS reporting period ends or an EHS event crosses a line. It reads the ehs event and obligation records. It is held to the EHS policy record. The capabilities agent performs it. It writes the emergency plan and request records."
+// Ours, printed from the slots below, definition: "Put in place the process for answering an emergency, so that answering an emergency comes out the same way each time, whoever does the work. What starts it is stated by the ehs event record. What it takes in is stated by the emergency plan record. The steps are stated by the emergency plan record. The rules it is held to are stated by the EHS policy decision and the obligation record. What comes out is stated by the ehs event record. Whether it goes right is seen from the exercise record. Who answers for it is stated by the emergency plan record. It starts when the EHS reporting period ends or an EHS event crosses a line. It reads the ehs event and obligation records. It is held to the EHS policy record. The capabilities agent performs it. It writes the emergency plan and request records."
 export const e13_9_3_3: Element = {
   id: "13.9.3.3", level: 4, parent: E13_9_3,
   pcf_id: 11196,
@@ -24,7 +25,7 @@ export const e13_9_3_3: Element = {
     steps: proposed({ record: EmergencyPlan }, TEMPLATE_DRAFT),
     rules: proposed([{ decision: EhsPolicyDecision }, { record: Obligation }], TEMPLATE_DRAFT),
     result: proposed({ record: EhsEvent }, TEMPLATE_DRAFT),
-    watched: proposed({ none: "drills are recorded only for the plans that keep the business running" }, TEMPLATE_DRAFT),
+    watched: proposed({ record: Exercise }, TEMPLATE_DRAFT),
     owner: proposed({ record: EmergencyPlan }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: [

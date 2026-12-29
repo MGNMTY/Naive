@@ -52,7 +52,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [1, 8], why: "The measure holds them: its question, the claim it was worked out to test, how it is worked out and what it cannot show. Another activity writes the measure." },
-      { contents: [5, 6, 7], why: "The data model has no field for where a value comes from, for the tables that carry it, or for how sensitive a part is." },
+      { contents: [5, 6, 7], why: "The data model says whether a value is typed, sent or worked out, and how secret each kind of data is. This activity asks for the model and does not write it. The model has no field for the tables that carry a value." },
     ],
   },
 };

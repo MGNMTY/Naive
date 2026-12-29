@@ -13,7 +13,7 @@ const AnalyticModelSentBack = owed("analytic-model-sent-back", "trigger", "an ev
 // APQC PCF 8.0, element 21464, name: "Refine data models"
 // APQC PCF 8.0, element 21464, definition: "Make required changes to data model based upon review with stakeholders."
 // Ours, printed from the slots below, name: "Make each change to a model the review sent back"
-// Ours, printed from the slots below, definition: "Make each change to a model the review sent back, so that a model the review sent back is altered on purpose, and what depended on the old way still works. What is altered is stated by analytic model, which process 13.8.9 computes. Why it is made is stated by the model accepted decision. Whom and what it touches is stated by nothing, because the review does not say who already relies on the model. What could go wrong is stated by nothing, because no risk is written down for changing a model. How it is undone is stated by nothing, because nothing written says how to go back to the model before. It is approved only by the model accepted decision. That it took hold is shown by the model accepted decision. It starts when the review sends the analytic model back. It reads the analytic model and data set records. The capabilities agent performs it. It writes the request record. It computes analytic model."
+// Ours, printed from the slots below, definition: "Make each change to a model the review sent back, so that a model the review sent back is altered on purpose, and what depended on the old way still works. What is altered is stated by analytic model, which process 13.8.9 computes. Why it is made is stated by the model accepted decision. Whom and what it touches is stated by a request request that process 13.8.9 raises. What could go wrong is stated by nothing, because no risk is written down for changing a model. How it is undone is stated by a request request that process 13.8.9 raises. It is approved only by the model accepted decision. That it took hold is shown by the model accepted decision. It starts when the review sends the analytic model back. It reads the analytic model and data set records. The capabilities agent performs it. It writes the request record. It computes analytic model."
 export const e13_8_9: Element = {
   id: "13.8.9", level: 3, parent: E13_8,
   pcf_id: 21464,
@@ -21,9 +21,9 @@ export const e13_8_9: Element = {
   object: proposed(objectOf(ChangeTemplate, { of: AnalyticModel, words: "a model the review sent back" }, {
     from_to: proposed({ computed: AnalyticModelComputation, from: E13_8_9 }, TEMPLATE_DRAFT),
     reason: proposed({ decision: ModelAcceptedDecision }, TEMPLATE_DRAFT),
-    touches: proposed({ none: "the review does not say who already relies on the model" }, TEMPLATE_DRAFT),
+    touches: proposed({ request: Request, raised_by: E13_8_9 }, TEMPLATE_DRAFT),
     risk: proposed({ none: "no risk is written down for changing a model" }, TEMPLATE_DRAFT),
-    back: proposed({ none: "nothing written says how to go back to the model before" }, TEMPLATE_DRAFT),
+    back: proposed({ request: Request, raised_by: E13_8_9 }, TEMPLATE_DRAFT),
     approved_by: proposed({ decision: ModelAcceptedDecision }, TEMPLATE_DRAFT),
     done: proposed({ decision: ModelAcceptedDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),

@@ -483,7 +483,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [3], why: "What the system must do is a requirement, which 13.5.1.6 asks for." },
-      { contents: [4], why: "Where each need came from waits for an it-customer-need, which no record type holds yet." },
+      { contents: [4], why: "Who has each need stands on an it-customer-need, which the function that runs the systems owns. This activity writes none." },
       { contents: [5], why: "What the work takes for granted stands on its project, in what it assumes. This activity writes no project." },
       { contents: [7], why: "Which money pays for it waits for a field budget does not have." },
       { contents: [8], why: "Who answers for the content of each area stands on its content-group, in its owner. The activities that sort content write that." },

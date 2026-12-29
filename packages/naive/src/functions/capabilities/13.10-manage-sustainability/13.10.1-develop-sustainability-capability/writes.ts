@@ -348,7 +348,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [5], why: "A policy names one owner and has no field yet for what each role must do under it. A process written here names who does each step until then." }],
+    left: [{ contents: [5], why: "Each rule of a policy can say who carries it out. This activity asks for the policy and does not write it, and a process written here names who does each step." }],
   },
   "13.10.1.5": {
     leaves: "Each goal on people and the environment has a reading of where the business stands today, and when the goal is not reached yet, a proposed project with its cost, what it should bring and its first steps, each with a person and a day, and an entry for each supplier it touches.",

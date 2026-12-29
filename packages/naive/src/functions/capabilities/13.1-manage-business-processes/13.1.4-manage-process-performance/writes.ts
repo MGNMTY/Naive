@@ -69,7 +69,7 @@ export const writes: Specifications = {
         ],
       },
     ],
-    left: [{ contents: [3, 5], why: "A training plan has no field yet for the process it teaches, nor for who in the business gives the training. The words of the request name the process." }],
+    left: [{ contents: [3, 5], why: "A need in a training plan names the process it is for. This activity asks for the plan and does not write it, and the words of the request name the process. A training plan has no field yet for who in the business gives the training." }],
   },
 };
 

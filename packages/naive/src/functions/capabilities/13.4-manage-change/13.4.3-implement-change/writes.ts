@@ -303,7 +303,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [2], why: "The record of the change says here which role becomes which. Who holds a role today is read from the posts of the org units, and one person's own move stays with the people records, so this activity holds only a part of it." },
-      { contents: [5], why: "It waits for a departure, a type that is drafted. No type holds a leaver's last day, terms and help." },
+      { contents: [5], why: "A leaver's last day, terms and help stand on their departure, which the function that looks after people owns. This activity writes none." },
       { contents: [8], why: "What each group asked and what it was told goes on its stakeholder entry, and 13.4.3.4 writes it there." },
     ],
   },

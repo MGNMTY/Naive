@@ -387,7 +387,7 @@ export const writes: Specifications = {
     ],
     left: [
       { contents: [1], why: "The level the system must reach for its users stands on its service-level, which the function that runs the systems writes." },
-      { contents: [2], why: "What each part can carry waits for a field configuration-item does not have." },
+      { contents: [2], why: "What each part can carry stands on its configuration-item, in its capacity_limit. This activity writes none." },
     ],
   },
 };

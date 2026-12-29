@@ -12,7 +12,7 @@ import { Request } from "../../../../../records/types/request.record.ts";
 // APQC PCF 8.0, element 11106, name: "Assess IT needs and engage IT function"
 // APQC PCF 8.0, element 11106, definition: "Determining the IT needs for developing the knowledge management strategy, and collaborating with the IT function to implement the strategy. Assess requirements for technologies such as computer hardware, software, electronics, semiconductors, internet, and telecommunications equipment in order to effectively build and implement the strategy for knowledge management."
 // Ours, printed from the slots below, name: "Work out each requirement of the systems that hold what the business knows"
-// Ours, printed from the slots below, definition: "Work out each requirement of the systems that hold what the business knows, so that whoever makes the systems that hold what the business knows, and whoever checks it, mean the same thing by done. What must hold is stated by a request request that activity 13.5.1.6 raises. Where it comes from is stated by the KM strategy decision. What must meet it is stated by the connection record. By when it must hold is stated by nothing, because the request to IT carries no date. That it holds is shown by nothing, because nothing says how a new system is tested against what was asked for. It is changed or dropped only by the decision rights record. It starts when the KM strategy decision is taken. It reads the KM strategy record. It is held to the decision rights record. The capabilities agent performs it. It writes the request and project records."
+// Ours, printed from the slots below, definition: "Work out each requirement of the systems that hold what the business knows, so that whoever makes the systems that hold what the business knows, and whoever checks it, mean the same thing by done. What must hold is stated by a request request that activity 13.5.1.6 raises. Where it comes from is stated by the KM strategy decision. What must meet it is stated by the connection record. By when it must hold is stated by a request request that activity 13.5.1.6 raises. That it holds is shown by nothing, because nothing says how a new system is tested against what was asked for. It is changed or dropped only by the decision rights record. It starts when the KM strategy decision is taken. It reads the KM strategy record. It is held to the decision rights record. The capabilities agent performs it. It writes the request and project records."
 export const e13_5_1_6: Element = {
   id: "13.5.1.6", level: 4, parent: E13_5_1,
   pcf_id: 11106,
@@ -21,7 +21,7 @@ export const e13_5_1_6: Element = {
     must_hold: proposed({ request: Request, raised_by: E13_5_1_6 }, TEMPLATE_DRAFT),
     asked_by: proposed({ decision: KmStrategyDecision }, TEMPLATE_DRAFT),
     met_by: proposed({ record: Connection }, TEMPLATE_DRAFT),
-    due: proposed({ none: "the request to IT carries no date" }, TEMPLATE_DRAFT),
+    due: proposed({ request: Request, raised_by: E13_5_1_6 }, TEMPLATE_DRAFT),
     check: proposed({ none: "nothing says how a new system is tested against what was asked for" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
