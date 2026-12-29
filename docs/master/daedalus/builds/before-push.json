@@ -1,0 +1,67 @@
+{
+  "id": "before-push",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-504",
+    "EE-763"
+  ],
+  "no_design": "It runs the gates this repository already has, on the author's machine, and touches no layer of a business. Its order of events is modeled in docs/master/daedalus/models/before-push.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "BeforePush.tla",
+        "case": "a pass given to one commit is not used for another",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "BeforePush.tla",
+        "case": "a pass given to one text of the pull request is not used for another",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "BeforePush.tla",
+        "case": "a pull request that opens after the pass asks for its answer before the push",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "BeforePush.tla",
+        "case": "git refuses a push to a ready pull request that has no pass, and lets a draft's through",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "EE-504",
+        "case": "the reader gets main's instructions and the files the verifier on GitHub gets, and posts nothing",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "EE-504",
+        "case": "a step that a workflow gains and the command lacks turns the test red",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "EE-485",
+        "case": "the overlaps are asked for before the pull request exists",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      },
+      {
+        "source": "EE-504",
+        "case": "GitHub does not answer: nothing goes up",
+        "test": "packages/daedalus/scripts/ship/before-push-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/before-push-test.ts"
+    ],
+    "skeleton": "8d3de759a245f80f13b3bbd70ecfc2f51b852974",
+    "frozen": [
+      "packages/daedalus/scripts/ship/before-push-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8EQrgt2BRkcGRJ7CJMayU21"
+  }
+}

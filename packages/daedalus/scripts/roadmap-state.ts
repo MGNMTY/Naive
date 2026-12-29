@@ -726,13 +726,18 @@ export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, 
   return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r), rank), rank };
 });
 
-/** Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). */
+/**
+ * Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). The base is the
+ * commit where the head left it, so a build the base gained since then isn't read as one the change took away. The merge
+ * queue runs this on the joined result, where that commit is the base itself.
+ */
 export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: string, base: string, head: string) {
   const after = yield* readRoadmap(gitReader(root, head));
   if (after === undefined) return [`${PLAN} is missing at ${head}`];
   const bad = problems(after);
   if (bad.length) return bad;
-  const before = yield* readRoadmap(gitReader(root, base)).pipe(Effect.catch(() => Effect.succeed(undefined)));
+  const left = (yield* git(root, ["merge-base", base, head])).trim();
+  const before = yield* readRoadmap(gitReader(root, left)).pipe(Effect.catch(() => Effect.succeed(undefined)));
   // A record the change only moved between the two build folders is added at its new path, so the ids the base already
   // holds come off: a merged build is not asked for a roadmap item again (EE-361).
   const paths = lines(yield* git(root, ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", ...BUILD_DIRS.map((d) => `${d}/`)]));

@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-28-sarif-located-findings",
+  "date": "2026-12-28",
+  "about": "A SARIF result for each single finding, with its file and line (EE-730, EE-734). It follows the builds sarif-rule-runs and sarif-validator-check and stands on them. Question: can a checker say where each thing it found is, in the one adopted format, without learning the format? Delete: nothing. Simplify: the dispatch's report may carry the findings one by one, each a message with an optional file and line; the one mapping writes one result per finding, and a rule that hands over none keeps its one result for the whole run. A checker hands over plain findings and knows nothing of SARIF. The kit's manifest rule is the first, because it already runs in process with a file for each finding. Its checker reads each finding's real line from the JSON file, with the line's text and the lines around it, through the TypeScript compiler's JSON reader, which we already install; no new library. A finding about a whole file or a missing one has no line: the standard writes that as a location with no region (3.29.4), no line is made up, and those kinds are named with their reason. Microsoft's validator reads such a log and its warning is allowed on exactly those results. The rules that still give one result for a whole run are on a list that may only shrink. The build also corrects the first build's mapping: an advisory rule that found something is written as a fail at warning, not as a pass. Accelerate: none. Automate: none. For later builds, to be named on the roadmap: each other checker handing over its findings, the check against the OASIS schema file, ESLint's findings, baselines and waivers, the command that writes a log, and the claim of conformance.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "The dispatch's report gains optional located findings, the mapping writes one result per finding, and the list of whole-run rules and the test are added."
+    },
+    {
+      "paths": "packages/daedalus/src/ports/kit.ts",
+      "verdict": "keep",
+      "why": "The manifest rule's in-process runner hands over its findings one by one."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-config-manifest.ts",
+      "verdict": "keep",
+      "why": "Each finding about a JSON field gains its real line, and the kinds with no line by nature are named."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/json-lines.ts",
+      "verdict": "add",
+      "why": "The place of a field in a JSON file: its line, the line's text and the lines around it."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/manifest-lines-test.ts",
+      "verdict": "add",
+      "why": "The test of the lines and of the validator's reading."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "The list of whole-run rules is a baseline that may only shrink (EE-409)."
+    },
+    {
+      "paths": "docs/master/A2-terms/models/baseline/README.md",
+      "verdict": "keep",
+      "why": "Pinned line numbers into preflight-baselines.ts move by one, numbers only."
+    },
+    {
+      "paths": "docs/master/kernel/models/node-test/README.md",
+      "verdict": "keep",
+      "why": "A pinned line number into preflight-baselines.ts moves by one, numbers only."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "A line registers the new test."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Its list of files that are repository tooling, not records, gains the build's one new list file."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/sarif-located-findings.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "The standing item lists the build."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "The lines the docs are pinned to."
+    }
+  ]
+}
