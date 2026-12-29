@@ -1461,8 +1461,13 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** The fields the activities that are still to come say they set on a record of this place, so nobody is asked for them. A task that names none says nothing. */
-  const setsLater = (place: string, but: string): ReadonlySet<string> => new Set(ids.flatMap((id) => (c.met.has(id) || id === but ? [] : Object.values(p.activities[id]!.tasks).flatMap((t) => !("writes" in t) || !t.writes || t.writes.replace(/\/\[id\]$/, "") !== place ? []
-    : "act" in t && t.act?.act === "modify" ? t.act.owns : "owns" in t && t.owns ? t.owns.map((path) => path.split(".")[0]!) : t.kind === "person" ? [...(t.fill ?? []), ...(t.mayFill ?? []), ...(typeof t.confirm === "function" ? [] : Object.keys(t.confirm))] : []))));
+  const setsLater = (place: string, but: string): ReadonlySet<string> => {
+    const here = (at: string | undefined): boolean => at !== undefined && at.replace(/\/\[id\]$/, "") === place, tasks = ids.flatMap((id) => (c.met.has(id) || id === but ? [] : Object.values(p.activities[id]!.tasks)));
+    const itself = (t: Task): readonly string[] => ("act" in t && t.act?.act === "modify" ? t.act.owns : "owns" in t && t.owns ? t.owns.map((path) => path.split(".")[0]!) : t.kind === "person" ? [...(t.fill ?? []), ...(t.mayFill ?? []), ...(typeof t.confirm === "function" ? [] : Object.keys(t.confirm))] : []);
+    // What a person's yes puts in other records is said beside the question, with an act of its own.
+    const beside = (t: Task): readonly string[] => (t.kind === "person" ? (t.puts ?? []).flatMap(({ act }) => (act.act === "modify" && here(act.place) ? act.owns : [])) : []);
+    return new Set(tasks.flatMap((t) => [...("writes" in t && here(t.writes) ? itself(t) : []), ...beside(t)]));
+  };
   /**
    * What the closed activities want of the records a person may say something about (./wants.ts): fields of one that is
    * there, or one more beside those. One a draft waits to change is that draft's to settle, and one more is not asked for

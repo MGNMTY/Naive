@@ -12,7 +12,7 @@ import { dirname, join } from "node:path";
 import { ManagedRuntime } from "effect";
 import { Request } from "../../records/types/request.record.ts";
 import { Requirement } from "../../records/types/requirement.record.ts";
-import { create, own, placeOf } from "./acts.ts";
+import { create, modify, own, placeOf } from "./acts.ts";
 import { activity, every, ofOwn, process as program, task, type Facts, type Guard, type Program } from "./program.ts";
 import { programLayer, runProgram, type RunTrace } from "./run.ts";
 
@@ -69,6 +69,16 @@ test("nobody is asked for what a record of the process's own lacks", async () =>
 test("nobody is asked for the part that a later step a model answers says it sets", async () => {
   const later = activity({ title: "Say who owns it", entry: guard("never yet", [REQUIREMENTS], () => false), exit: every(REQUIREMENTS, "is there", () => null), tasks: {
     "1.1.1.2.N1": task.worker.generate({ title: "Name the owner", reads: [REQUIREMENTS], writes: REQUIREMENTS, schema: "requirement", prompt: { id: "test/owner", text: "TEST ONLY" }, owns: ["owner"] }),
+  } });
+  const b = business(waitingOn(owned, { "1.1.1.2": later }));
+  b.has("r-1");
+  const t = await b.run();
+  assert.deepEqual(asked(t).flatMap((r) => (r.checks ?? []).map((c) => c.field)), ["must_hold_by"], notes(t));
+});
+
+test("nobody is asked for the part that a later question says it puts in the record when a person says yes to another", async () => {
+  const later = activity({ title: "Agree to the boxes", entry: guard("never yet", [REQUIREMENTS], () => false), exit: every(REQUESTS, "is there", () => null), tasks: {
+    "1.1.1.2.N1": task.person({ title: "Say yes", act: modify(Request, ["status"]), reads: [Request], asks: { id: "boxes", text: "Buy these boxes?" }, confirm: { status: "approved" }, puts: [{ act: modify(Requirement, ["owner"]), records: () => [] }] }),
   } });
   const b = business(waitingOn(owned, { "1.1.1.2": later }));
   b.has("r-1");
