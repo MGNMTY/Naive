@@ -51,6 +51,14 @@
     "frozen": [
       "packages/daedalus/src/checks/doc-pins-cli-test.ts"
     ],
-    "agreed_by": "EE-771"
+    "agreed_by": "EE-771",
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/checks/doc-pins-cli-test.ts",
+        "at": "c501dfbfe20c968035cfd6fcd51b7061f2791d94",
+        "what": "A wrong example. The case that says who confirmed a claim stays renumbered under the same name that had recorded the pin, so it could not fail. It renumbers under another name now, and fails when the flag overwrites the first one. Every other case is as it was.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
