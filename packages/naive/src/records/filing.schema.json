@@ -112,6 +112,51 @@
       "type": "string",
       "description": "What proves it was received: the authority's confirmation reference, a receipt or a proof of mailing with its date"
     },
+    "made_under": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The permit, tax registration or other record this filing is made under, as a record route. Its number stays there"
+    },
+    "statements": {
+      "type": "array",
+      "description": "What the filing told the authority about each requirement, kept as it was stated on the day even if a later look finds otherwise",
+      "items": {
+        "type": "object",
+        "required": [
+          "requirement",
+          "met"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "requirement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The obligation id, or the permit condition or clause by its number"
+          },
+          "met": {
+            "enum": [
+              "yes",
+              "no",
+              "in-part"
+            ],
+            "description": "What was stated"
+          },
+          "known_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How the business knew: the test, reading or record it rests on, as a record route where there is one"
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The audit finding ids of the departures reported under it"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

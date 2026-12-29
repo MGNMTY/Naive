@@ -21,7 +21,7 @@
       "request": 19
     },
     "marketing-and-sales": {
-      "record-type": 27,
+      "record-type": 24,
       "control": 12,
       "computation": 21,
       "document-kind": 9,
@@ -41,7 +41,7 @@
       "request": 20
     },
     "service-delivery": {
-      "record-type": 15,
+      "record-type": 14,
       "control": 1,
       "computation": 11,
       "document-kind": 3,
@@ -81,7 +81,7 @@
       "request": 15
     },
     "finance": {
-      "record-type": 24,
+      "record-type": 23,
       "control": 15,
       "computation": 20,
       "document-kind": 14,
@@ -91,7 +91,7 @@
       "request": 21
     },
     "assets": {
-      "record-type": 12,
+      "record-type": 9,
       "control": 10,
       "computation": 6,
       "document-kind": 3,
@@ -111,7 +111,7 @@
       "request": 18
     },
     "external-relationships": {
-      "record-type": 10,
+      "record-type": 9,
       "control": 5,
       "computation": 6,
       "document-kind": 8,

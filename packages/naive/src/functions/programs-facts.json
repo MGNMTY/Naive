@@ -13435,7 +13435,8 @@
       "title": "Manage government relations",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13448,7 +13449,11 @@
         {
           "id": "12.2.1.2",
           "title": "Appoint responsible executives",
-          "tasks": []
+          "tasks": [
+            "12.2.1.2.N1",
+            "12.2.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.2.1.3",
@@ -13458,12 +13463,16 @@
         {
           "id": "12.2.1.4",
           "title": "Receive input from internal advisors",
-          "tasks": []
+          "tasks": [
+            "12.2.1.4.N1"
+          ]
         },
         {
           "id": "12.2.1.5",
           "title": "Receive input from external advisors",
-          "tasks": []
+          "tasks": [
+            "12.2.1.5.N1"
+          ]
         },
         {
           "id": "12.2.1.6",
@@ -13472,8 +13481,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "decisions",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "decisions",
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -13529,7 +13548,8 @@
       "title": "Manage relations with trade or industry groups",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13537,7 +13557,11 @@
         {
           "id": "12.2.3.1",
           "title": "Evaluate the requirements for strategic relationships",
-          "tasks": []
+          "tasks": [
+            "12.2.3.1.N1",
+            "12.2.3.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.2.3.2",
@@ -13547,12 +13571,30 @@
         {
           "id": "12.2.3.3",
           "title": "Extend or change the relationships",
-          "tasks": []
+          "tasks": [
+            "12.2.3.3.N1",
+            "12.2.3.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "decisions",
+        "operations/requests",
+        "relationships/partners"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -13631,18 +13673,34 @@
       "title": "Create ethics policies",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.1.N1",
+          "title": "Create ethics policies",
+          "tasks": [
+            "12.4.1.N1.N1",
+            "12.4.1.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests",
+        "strategy/values"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13652,18 +13710,34 @@
       "title": "Manage corporate governance policies",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.2.N1",
+          "title": "Manage corporate governance policies",
+          "tasks": [
+            "12.4.2.N1.N1",
+            "12.4.2.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "governance/delegation",
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13673,18 +13747,33 @@
       "title": "Develop and perform preventive law programs",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.3.N1",
+          "title": "Develop and perform preventive law programs",
+          "tasks": [
+            "12.4.3.N1.N1",
+            "12.4.3.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13694,7 +13783,8 @@
       "title": "Ensure compliance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13702,7 +13792,11 @@
         {
           "id": "12.4.4.1",
           "title": "Plan and initiate compliance program",
-          "tasks": []
+          "tasks": [
+            "12.4.4.1.N1",
+            "12.4.4.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.4.2",
@@ -13711,8 +13805,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -13778,7 +13880,8 @@
       "title": "Protect intellectual property",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13786,31 +13889,51 @@
         {
           "id": "12.4.6.1",
           "title": "Manage copyrights, patents, and trademarks",
-          "tasks": []
+          "tasks": [
+            "12.4.6.1.N1",
+            "12.4.6.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.2",
           "title": "Maintain intellectual property rights and restrictions",
-          "tasks": []
+          "tasks": [
+            "12.4.6.2.N1",
+            "12.4.6.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.3",
           "title": "Administer licensing terms",
-          "tasks": []
+          "tasks": [
+            "12.4.6.3.N1",
+            "12.4.6.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.4",
           "title": "Administer options",
-          "tasks": []
+          "tasks": [
+            "12.4.6.4.N1",
+            "12.4.6.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13820,18 +13943,33 @@
       "title": "Resolve disputes and litigations",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.7.N1",
+          "title": "Resolve disputes and litigations",
+          "tasks": [
+            "12.4.7.N1.N1",
+            "12.4.7.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "decisions"
+      ],
+      "needs": [
+        "decisions"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ]
     },
     {

@@ -232,6 +232,20 @@
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
             "description": "The register item it replaces, by id"
+          },
+          "guaranteed_by": {
+            "type": "string",
+            "pattern": "^[a-z][a-z0-9-]*$",
+            "description": "Who guarantees the loan or lease with their own money, by people record id, where someone does"
+          },
+          "purchase_orders": {
+            "type": "array",
+            "minItems": 1,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The purchase orders placed for it, by id. What they promise and is not paid yet is worked out from them"
           }
         }
       }

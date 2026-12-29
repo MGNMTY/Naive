@@ -5,10 +5,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerAccount, CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent, RecordObligationRequest } from "../../../shared/owed.ts";
+import { CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent, RecordObligationRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { LoyaltyProgram } from "../../../../records/types/loyalty-program.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -23,7 +25,7 @@ const LoyaltyProgramReviewDue = owed("loyalty-program-review-due", "trigger", "a
 // APQC PCF 8.0, element 18924, name: "Design and manage customer loyalty program"
 // APQC PCF 8.0, element 18924, definition: "Creating and managing a customer loyalty program. The loyalty program is a key part of marketing, with an elaborate strategy and process for acquiring, retaining, and engaging with members. Members are engaged and acquainted to the loyalty program, thus growing relationship and adding value through the program."
 // Ours, printed from the slots below, name: "Design and manage the program for customer loyalty"
-// Ours, printed from the slots below, definition: "Design and manage the program for customer loyalty, so that the separate work on customer loyalty adds up to one lasting benefit. The benefit it serves is stated by the loyalty program record. The work it holds together is stated by the loyalty program record. Who takes part is stated by the loyalty program record and the customer account record. The rules it runs by are stated by the loyalty program record. The money it may use is stated by the loyalty program record. Whether the benefit comes is seen from loyalty performance, which activity 3.2.7.4 computes. It is changed or ended only by the decision rights record. It starts when repeat customers cross a line the founder set or the loyalty program's review falls due. It reads the customer account, relationship, sales order, segment, obligation, customer measures and money summary records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the loyalty program, customer account and interaction records. It raises a compliance obligation request. It computes loyalty performance."
+// Ours, printed from the slots below, definition: "Design and manage the program for customer loyalty, so that the separate work on customer loyalty adds up to one lasting benefit. The benefit it serves is stated by the loyalty program record. The work it holds together is stated by the loyalty program record. Who takes part is stated by the loyalty program record and the customer account record. The rules it runs by are stated by the loyalty program record. The money it may use is stated by the loyalty program record. Whether the benefit comes is seen from loyalty performance, which activity 3.2.7.4 computes. It is changed or ended only by the decision rights record. It starts when repeat customers cross a line the founder set or the loyalty program's review falls due. It reads the customer account, relationship, sales order, segment, obligation, customer measures and money summary records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the loyalty program, customer account, interaction and loyalty entry records. It raises a compliance obligation request. It computes loyalty performance."
 export const e3_2_7: Element = {
   id: "3.2.7", level: 3, parent: E3_2,
   pcf_id: 18924,
@@ -43,6 +45,7 @@ export const e3_2_7: Element = {
     { record: Interaction, type: "stored", place: "inside" },
     { record: LoyaltyPerformance, type: "computed", place: "inside", by: LoyaltyPerformanceComputation },
     { record: RecordObligationRequest, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

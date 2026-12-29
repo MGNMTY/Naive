@@ -23,7 +23,7 @@ Definition: Watches each asset against its useful life, warranty and lease end, 
 | End state | every item on the watchlist has a decision taken, or open with a date |
 | Primary output | decision: asset disposition |
 | Outputs | decision: asset disposition (Decision); end-of-life-watchlist (Computed); request: replacement (Request) |
-| Inputs | fixed-asset (function); work-order (function); lease (function); capital-plan (function) |
+| Inputs | fixed-asset (function); work-order (function); lease (function); capital-plan (function, lines of the maintenance-plan) |
 | Controls | decision rights (spend-money, set-priorities) |
 | Mechanisms | code (store, compute, compile); assets agent (generate, judge); founder (decide, person store) |
 | Measures | items past life with no decision (should be 0) |
@@ -94,7 +94,7 @@ Definition: Breaks an asset into parts, removes hazardous and data-holding parts
 | Trigger | a disposition decision says dismantle |
 | End state | every part has a disposition entry and the parent record is closed |
 | Primary output | part-disposition |
-| Outputs | part-disposition (Stored); fixed-asset (Stored); decision: destroy data (Decision) |
+| Outputs | part-disposition (Stored); fixed-asset (Stored); decision: destroy data (Decision); safe-work-permit (Stored) |
 | Inputs | fixed-asset (function); hazardous-substance (function); risk (boundary) |
 | Controls | decision rights (irreversible-data-change, legal-or-terms) |
 | Mechanisms | assets agent (generate, judge); founder (decide, person store) |
@@ -191,7 +191,7 @@ Definition: Leaves a site safely and lawfully: clears and secures it, restores i
 | Trigger | the founder decides to leave a site |
 | End state | the site is handed over with written acceptance and its lease ended |
 | Primary output | lease |
-| Outputs | lease (Stored); work-order (Stored); access-grant (Stored); fixed-asset (Stored); handover-pack (Compiled); request: monitoring obligation (Request); decision: end lease (Decision) |
+| Outputs | lease (Stored); work-order (Stored); access-grant (Stored); fixed-asset (Stored); handover-pack (Compiled); request: monitoring obligation (Request); decision: end lease (Decision); site-closure (Stored) |
 | Inputs | lease (function); fixed-asset (function); access-grant (function); obligation (boundary); risk (boundary) |
 | Controls | the lease's restoration and handover terms; decision rights (legal-or-terms, spend-money) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -220,7 +220,7 @@ Definition: Keeps every hazardous material the business holds known and lawful: 
 | Trigger | a hazardous material arrives, a sheet is revised, a rule changes, or a material is due to leave |
 | End state | every material has a current sheet, its rules and controls, and, once it has left, a settled manifest |
 | Primary output | hazardous-substance |
-| Outputs | hazardous-substance (Stored); waste-manifest (Stored); disposition-due (Computed); audit-pack (Compiled); decision: disposition route (Decision); request: register obligation (Request) |
+| Outputs | hazardous-substance (Stored); waste-manifest (Stored); disposition-due (Computed); audit-pack (Compiled); decision: disposition route (Decision); request: register obligation (Request); waste-stream (Stored) |
 | Inputs | hazardous-substance (own); obligation (boundary); supplier (boundary); risk (boundary); fixed-asset (function) |
 | Controls | hazardous waste and transport rules; decision rights (spend-money, legal-or-terms) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

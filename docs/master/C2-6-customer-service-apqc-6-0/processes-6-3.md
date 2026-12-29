@@ -17,7 +17,7 @@ Definition: Records which customer holds which unit, so warranty claims and reca
 | Trigger | a registrable unit is sold, or a customer registers one |
 | End state | the registration recorded |
 | Primary output | product-registration |
-| Outputs | product-registration (Stored) |
+| Outputs | product-registration (Stored); customer-account (Stored) |
 | Inputs | product (boundary); sales-order (boundary); relationship (boundary) |
 | Controls | consent for contact about the unit |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge) |

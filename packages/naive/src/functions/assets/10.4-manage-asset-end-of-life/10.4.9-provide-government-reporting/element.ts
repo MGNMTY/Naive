@@ -5,11 +5,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AssetReturnDocument, AssetsAgent, PartDisposition } from "../../../shared/owed.ts";
+import { AssetReturnDocument, AssetsAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { PartDisposition } from "../../../../records/types/part-disposition.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { WasteManifest } from "../../../../records/types/waste-manifest.record.ts";
 

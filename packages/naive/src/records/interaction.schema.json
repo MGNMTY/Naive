@@ -245,6 +245,16 @@
         ]
       }
     },
+    "invoices": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "The invoice id"
+      },
+      "description": "The bills it was about"
+    },
     "updated": {
       "type": "string",
       "format": "date",
