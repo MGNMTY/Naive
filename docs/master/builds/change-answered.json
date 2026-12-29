@@ -89,14 +89,14 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/program/change-after-test.ts",
-        "at": "eb876cdb4d3056161a8196c6901e321b2e578951",
-        "what": "One more case: the later process starts when a change is asked for, and again when the open request says a further one. The older cases stay as they were. This is an extra case, one of the kinds EE-689 names.",
+        "at": "677c02058b24ab691f094482135493cf67cbb5de",
+        "what": "Five more cases: the later process starts when a change is asked for, and again when the open request says a further one; and a request stays open when it came while the work was under way, when a draft was refused, when the model left the record out, and when the judge gave no answer. The older cases stay as they were. These are extra cases, one of the kinds EE-689 names.",
         "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/checks/check-programs-change-after-test.ts",
-        "at": "eb876cdb4d3056161a8196c6901e321b2e578951",
-        "what": "The comment at the top names the condition by its new number, AE-12. No case changes. This is housekeeping, one of the kinds EE-689 names.",
+        "at": "677c02058b24ab691f094482135493cf67cbb5de",
+        "what": "The comment at the top names the condition by its new number, AE-12, which is housekeeping, and there is one more case: the step that did the work changes the record itself. The older cases stay as they were. Both are kinds EE-689 names.",
         "agreed_by": "EE-689"
       }
     ]

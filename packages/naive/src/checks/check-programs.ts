@@ -327,9 +327,9 @@ export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place)
  * Every type of which changes are asked for after the hand-over and that not exactly one process closes the requests of
  * (EE-654): nobody would answer them, or two would. Each side may name its records by how their ids begin, and then two
  * processes may each close for their own. A process that closes them names the step that did the work, and that step has
- * to read the requests. Pure.
+ * to read the requests and change the record itself, because the runner tells by the record what it got no answer about. Pure.
  */
-export const unclosedChanges = (programs: readonly Program[]): string[] => {
+export const unclosedChanges = (programs: readonly Program[], typeOf: TypeOf = () => null): string[] => {
   type Side = { readonly by: string; readonly type: string; readonly ids: readonly string[] };
   const asks: Side[] = [], closes: Side[] = [], problems: string[] = [];
   for (const p of programs) for (const a of Object.values(p.activities)) for (const [tid, t] of Object.entries(a.tasks)) {
@@ -340,6 +340,8 @@ export const unclosedChanges = (programs: readonly Program[]): string[] => {
     if (t.kind !== "compute" || t.after === undefined) continue;
     const work = Object.values(p.activities).flatMap((x) => Object.entries(x.tasks)).find(([id]) => id === t.after)?.[1];
     if (!work || !("reads" in work) || !work.reads.includes(act.place)) problems.push(`${tid} closes them after ${t.after}, which reads no request, so none would ever be closed`);
+    const changes = work && "writes" in work ? typeOf(work.writes) : null;
+    if (changes !== null && changes !== act.closes) problems.push(`${tid} closes them after ${t.after}, which changes a ${changes} and no ${act.closes}, so nothing shows that it looked at the record`);
   }
   /** Whether both speak of some one record, and the name of the records, as the names of the requests about them begin. */
   const meet = (x: Side, y: Side): boolean => x.type === y.type && !namedApart(x.ids, y.ids);
@@ -469,7 +471,7 @@ const check = Effect.fnUntraced(function* (fix: boolean): Effect.fn.Return<void,
   const typeOf = (place: string) => typeOfPlace(table, place);
   const cycles = triggerCycles(allPrograms, typeOf).map((c) => `trigger cycle ${[...c, c[0]].join(" starts ")}: each writes a record type the next has a record-state trigger on, with no schedule or person step between (B15 8.3)`);
   const written = asWritten(allPrograms, typeOf), setting = yield* readFanOut().pipe(Effect.mapError((e) => new CannotRun({ message: describe(e) })));
-  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...unclosedChanges(allPrograms), ...ownNameProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
+  const problems = [...programProblems(allPrograms, pcfElements, ALL_CODE_STEPS, baseline, typeOf), ...readProblems(allPrograms, table), ...actProblems(allPrograms, bare.tasks), ...allPrograms.flatMap(programEngineProblems).map((p) => `${p.at}: ${p.rule}: ${p.detail}`), ...cycles, ...unionProblems(allPrograms, typeOf), ...unclosedChanges(allPrograms, typeOf), ...ownNameProblems(allPrograms, typeOf), ...controlProblems(written, setting)];
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new CannotRun({ message: `${problems.length} program problems` });

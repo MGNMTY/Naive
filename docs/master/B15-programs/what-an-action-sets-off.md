@@ -172,10 +172,10 @@ Rule 3 is structural, so a code predicate decides it; part 6 also models what it
 A process that handed a record on leaves it alone, also when something the record rests on changes later ([EE-654](../../decisions/EE-654.json)). It asks for a look at it, with a request for a record of the same type.
 
 - **Asking** ([`asksForChange`](../../../packages/naive/src/engine/program/change-after.ts)). Code writes the request and names what changed. A further change is said in the request that is still open. Once that one is settled, the next change gets a request of its own, numbered 2, 3 and on.
-- **Answering** (`closesChanges`). The later process does the work and moves the request to `answered`. It closes only a request whose words are the ones it worked from. While its work was refused, or the record waits for a person's yes, the request stays open. It starts when a change is asked for (`changeAsked`), and again when the open request says a further change (`changeSaidAgain`).
+- **Answering** (`closesChanges`). The later process does the work and moves the request to `answered`. It closes only a request whose words are the ones it worked from. While the work gave no answer about the record, or the record waits for a person's yes, the request stays open. That is so when a draft was refused, when the model left the record out, and when the judge said nothing. A request that came while the work was under way stays open too, and the next run takes it. It starts when a change is asked for (`changeAsked`), and again when the open request says a further change (`changeSaidAgain`).
 - **No later process** (`ownerLooks`). The process that asks puts the request to a person, for the record's owner to answer, and their yes closes it. A later process that never looks at what changed is no process that can answer, so a person is asked there too.
 - **Many processes, one type.** Several processes make decisions or projects. Each side then names its own records by how their ids begin (`ids`), and each closes for its own.
-- **Check.** A pull request fails when a program asks for changes to records and nobody closes such requests, or more than one process does.
+- **Check.** A pull request fails when a program asks for changes to records and nobody closes such requests, or more than one process does. The step that did the work has to change the record itself.
 
 Model [change-after](models/change-after/README.md): `ca-design.cfg` holds, and its page walks one change from start to end.
 

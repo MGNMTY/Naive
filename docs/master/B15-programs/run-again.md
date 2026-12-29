@@ -22,19 +22,25 @@ A step here is an activity of the program, because an activity met is what a run
 
 A step whose exit check needs a judge's answer runs again, because an answer belongs to the run it was given in. A check that passes without one is asked like any other. A step that a run handed on to other runs was not met in it, so it runs again too.
 
-**What it does not decide.** A step that runs again meets the records the run before made. A task that creates still leaves a record that is there as it stands ([work that runs alone](work-that-runs-alone.md)), and a change to what a person approved still waits for their yes. A rerun changes neither rule. Another choice would go in one place, `write` in `run.ts`, where a task's act meets the record that is there.
+## A record a step made before
 
-## A record that a person already approved
+A step that runs again meets the records the run before made. Torian decided on 2026-12-26 that an approved record stays in force while its new version waits for a person ([EE-597](../../decisions/EE-597.json)). The rest of the rules below are the agents' choices. They hold for every process, in a rerun only, except RA-16: a no in an ordinary run also leaves the record as it was, when the question is about a waiting version that this run did not write. In an ordinary run a task that creates still leaves a record that is there as it stands ([work that runs alone](work-that-runs-alone.md)).
 
-Torian decided on 2026-12-26 that an approved record stays in force while its new version waits for a person ([EE-597](../../decisions/EE-597.json)). That is A. When the new version is taken or refused, and what happens to a record nobody approved, are the agents' choices, and the decision says so. Every process meets the same question when it runs again, so one answer serves all of them. Not built: until it is, a rerun does what B says for a record that a task creates, and a change to what a person approved waits for their yes.
-
-| Choice | What a rerun does | What it costs |
+| Id | Rule | Held by |
 |---|---|---|
-| A. New version beside it (chosen) | The approved record stays in force. What the rerun makes is a new version that waits beside it. The person takes it or refuses it at the next phase gate, or sooner if they want to. | A waiting version has to be shown, and refused or taken. |
-| B. Leave it | The approved record stays, and the rerun makes nothing for it. This is what the code does today with a record that a task creates. | The rerun repeats the step and its result is lost without a word. |
-| C. Replace it | The rerun's result takes its place at once. | A person's yes is set aside by a program, and what was sent or signed no longer matches the record. |
+| RA-10 | A step that makes a record it made before makes a new version of it, under the same name. A field it works out as it did the last time keeps what stands, so a state the record has reached since and words a person put in stay. A field it works out differently takes the new value. | `newVersion` in [`beside.ts`](../../../packages/naive/src/engine/program/beside.ts) |
+| RA-11 | A version a person stands behind stays in force, and the new one waits for a person's yes. They stand behind it once they said yes to any version of it or wrote one. A version an assistant wrote outside a run, and a file changed outside the door, count as a person's, because nobody can tell that no person was behind them. The same holds for a rerun's change to such a record. | the router in a folder, and `change` on Postgres |
+| RA-12 | A version nobody stands behind is replaced at once. One of a type that always waits for a yes waits as in any run. The one before stays readable in its history. | `write` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts) |
+| RA-13 | A step that creates leaves a record it did not make as it stands, whoever made it. A step that changes a record it never wrote before, with an act or without one, does what it does in any run, except that its change waits when a person stands behind the record. | `newVersion` |
+| RA-14 | Work that comes out as before writes nothing, and nobody is asked. That holds for a step that makes a record and for one that changes it. | `newVersion` |
+| RA-15 | The run does not wait for the answer, unless its process has a task that asks about that record. Work built on the waiting version waits with it, and is taken back when the run ends first ([part 8.13](run-lifecycle.md)). | the runner |
+| RA-16 | A no to the new version writes none of it. Where the question has settled the record already, the record stays as it was. Otherwise what the task writes on a no, if it writes anything, is written on what is in force, unless somebody else changed that field while the question stood: then the person is asked again. The new version goes with the no, also when this run did not write it. One exception: a task that keeps what was turned down (`turnedDown`) writes the no into a new version that its own run wrote, and that version stays. | `person` in `run.ts` |
+| RA-17 | A newer version takes the place of one the same process left waiting. A draft somebody else left waiting stays, also when the record itself changes meanwhile, and a step that would write another is refused. | `write` in `run.ts`, and `change` on Postgres |
 
-A is what EE-543 decided for a new version of an approved result. The phase gate is where master records are proposed to be looked at again. The same goes for a record that a repeated step made and nobody has approved, except that the new version takes its place at once, because no yes is set aside.
+A person takes a version that waits with `naive accept`, or in the process that asks.
+A no is not remembered, so the next rerun that works out the same asks again.
+The rules hold for the records Naive holds itself. One that another source holds, or that has an attribute mastered in one, is written as in any run.
+Except for a document (`artifact`), a yes given with `naive accept` does not put the new person's name in a field such as `approved_by`. The record's history names them.
 
 ## An input changes while a run stands at a question
 
@@ -97,6 +103,39 @@ stateDiagram-v2
 
 The model leaves out what a step writes, a second death, a record that changes after the rerun has decided, and the steps after the named one, because its person names the last. That a step resting on one of those runs again too is held by a case of [`rerun-test.ts`](../../../packages/naive/src/engine/program/rerun-test.ts).
 
+### A new version beside the one in force
+
+Drawn from the model, for the record. The model has one rerun with news, so the two moves of a later rerun are not in it. Cases of [`beside-test.ts`](../../../packages/naive/src/engine/program/beside-test.ts) hold them.
+
+```mermaid
+stateDiagram-v2
+  b0: In force
+  b1: In force, a new version waits
+  b2: The new version is in force
+  [*] --> b0
+  b0 --> b0: the step works out what it did before
+  b0 --> b2: it works out something else, and nobody stands behind the record
+  b0 --> b1: it works out something else, and a person stands behind the record
+  b1 --> b2: a person says yes
+  b1 --> b0: a person says no
+  b1 --> b1: a later rerun works out something else again, and its version takes the place
+  b1 --> b0: a later rerun works out what is in force
+```
+
+[`Beside.tla`](models/beside/Beside.tla), TLC. One record and one step done again, a person who may write into the record at any time, and one death of the process right after it wrote.
+
+| Config | What it changes | Result |
+|---|---|---|
+| `bs-design.cfg` | nothing | holds, 118 states |
+| `bs-overwrites.cfg` | the new version never waits | `InForceUntilYes` breaks |
+| `bs-forgets.cfg` | the new version is only what the step works out | `KeepsTheirWords` breaks |
+| `bs-anybodys.cfg` | the step replaces a record somebody else made | `OnlyItsOwn` breaks |
+| `bs-twice.cfg` | a run picked up again does not look for the version it left waiting | `OneWaits` breaks |
+| `bs-nags.cfg` | a version waits though the work came out as before | `AsksOnlyForNews` breaks |
+| `bs-stuck.cfg` | the run ends only once somebody answered | `Ends` breaks |
+
+The model has one record, so what is built on a waiting version is left to [`HeldChain.tla`](models/held-chain/HeldChain.tla).
+
 ## Runtime view: a founder runs a process again after a record changed
 
 Trigger: a founder ended a run at a question, changed the supplier by hand, and wants the order worked out again. The process is `buying`, made up for the tests. The founder's terminal starts each program. The records and the open run are on Postgres.
@@ -145,6 +184,53 @@ sequenceDiagram
   With `rr-agent` an agent throws away what a person had settled. RA-8 refuses it.
   With `rr-reopens` the ended run changes, and nobody can read what happened in it. RA-1 opens a new one.
 - **End state:** two rows in `run`, both closed. The first is as it was.
+
+## Runtime view: an approved project is worked out again
+
+Trigger: the supplier's name changed after the founder approved the project, and they run the process again from "Set the project up". The process is made up for the tests ([`beside-for-tests.ts`](../../../packages/naive/src/engine/program/beside-for-tests.ts)).
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder (person)
+  end
+  box Hosted
+    participant R as The runner (code)
+    participant K as The keeper (code)
+    participant T as Tables version and draft
+  end
+  F->>R: rerun from "Set the project up"
+  R->>K: the versions this step wrote of project/boxes
+  K->>T: read version and draft
+  Note over R: the purpose differs from the last time, the state and the manager do not
+  R->>K: write the new version, beside the one in force
+  K->>T: insert into draft
+  Note over T: project/boxes: active, unchanged
+  R->>F: go ahead with this project?
+  alt yes
+    F->>T: the draft becomes version 3
+    Note over T: project/boxes: active, with the new purpose
+  else no
+    F->>T: the draft is withdrawn
+    Note over T: project/boxes: active, with the purpose they approved
+  else bs-twice.cfg: the process dies right after it wrote the draft
+    Note over R: whoever picks it up finds the draft of this run and writes no second one
+  end
+```
+
+- **Reads:** the versions and drafts of the one record, and what the step reads.
+- **Writes:** one draft. On a yes one version of the project, and one of the request that is worked out from it. On a no, no version of the project.
+- **Authority:** the runner writes as the function's agent. Only the person's own yes puts the version in force.
+- **Keys and money:** none are touched.
+- **Person decides:** whether the new version takes the place of the old.
+- **Failure path:** the TLC path of `bs-twice.cfg`. [`beside-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/beside-on-postgres-test.ts) starts the program eight times and stops it after a set wait, longer each time, unless it is done before. The approved version is untouched and at most one version waits after each, and one waits in the end.
+- **Other paths the design refuses:** each is the TLC path of one config.
+  With `bs-overwrites.cfg` a program sets a person's yes aside, and RA-11 holds the version back.
+  With `bs-forgets.cfg` the manager they named is lost, and RA-10 keeps the field.
+  With `bs-anybodys.cfg` a record written by hand is taken over, and RA-13 leaves it.
+  With `bs-nags.cfg` the founder is asked about nothing, and RA-14 writes nothing.
+  With `bs-stuck.cfg` one unanswered question holds a whole process, and RA-15 lets it end.
+- **End state:** the run is closed. One version is in force, and none waits.
 
 ## The eight aspects
 

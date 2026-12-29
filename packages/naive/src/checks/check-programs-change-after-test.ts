@@ -48,6 +48,13 @@ test("the step that closes one works after a step of its own process that reads 
   const lone = program("8.2.3", { "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
   assert.match(unclosedChanges([program("8.2.1", asks("8.2.1")), lone]).join("\n"), /8\.2\.3\.N1\.N2 closes them after 8\.2\.3\.N1\.N1, which reads no request/);
 });
+test("the step that did the work changes the record itself", () => {
+  const typeOf = (place: string): string => place === placeOf(Budget) ? Budget.id : Service.id;
+  const aside = task.code.compute({ title: "Do something else", act: modify(Budget, ["title"]), reads: [Service, Request], compute: () => [] });
+  const beside = program("8.2.3", { "8.2.3.N1.N1": aside, "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") }), asking = program("8.2.1", asks("8.2.1"));
+  assert.match(unclosedChanges([asking, beside], typeOf).join("\n"), /^8\.2\.3\.N1\.N2 closes them after 8\.2\.3\.N1\.N1, which changes a budget and no service/);
+  assert.deepEqual(unclosedChanges([asking, later("8.2.3")], typeOf), []);
+});
 test("asking and closing are no clash, though both change the request", () => {
   const typeOf = (place: string): string => place === placeOf(Service) ? Service.id : place === placeOf(Request) ? Request.id : place;
   const start = (p: Program): Program => ({ ...p, triggers: [{ kind: "record-state", type: Budget, state: "created" }] });
