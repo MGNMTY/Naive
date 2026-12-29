@@ -4,9 +4,9 @@
  "function": "assets",
  "baseline": {
   "items": 543,
-  "held": 165,
+  "held": 170,
   "partly": 46,
-  "absent": 332,
+  "absent": 327,
   "noHolder": 146,
   "uncovered": 0
  },
