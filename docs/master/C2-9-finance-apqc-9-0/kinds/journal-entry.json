@@ -220,7 +220,7 @@
   ],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/journal-entry-test.ts",
+      "path": "packages/naive/src/engine/kinds/journal-entry-moves-test.ts",
       "scenario": "record-types/Commitment-anyone.cfg: an agent fires dispute on a journal-entry itself",
       "end_state": "the event is held for a person and the status does not move"
     }

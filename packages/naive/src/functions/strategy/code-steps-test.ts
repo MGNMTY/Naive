@@ -72,10 +72,10 @@ expect("the coaching example runs one line, its coaching product", coachingLines
 
 // ---- ideas: 1-2-3 develop-innovation-strategy, 1-2-2 evaluate-innovation-options.
 const noGraph = on(venture(), hasIdeas(ctx("develop-innovation-strategy")));
-expect("the innovation strategy is not needed with no idea graph", noGraph.holds === false && /no idea graph/.test(noGraph.why), noGraph);
-const emptyGraph = on({ ...venture(), "/v/ideas/graph.json": { version: 1, venture: "v", nodes: [], edges: [] } }, hasIdeas(ctx("develop-innovation-strategy")));
+expect("the innovation strategy is not needed with no idea map", noGraph.holds === false && /no idea graph/.test(noGraph.why), noGraph);
+const emptyGraph = on({ ...venture(), "/v/ideas/map.mdx": "---\ntype: idea-map\n---\n" }, hasIdeas(ctx("develop-innovation-strategy")));
 expect("an idea graph with no idea in it settles the step too", emptyGraph.holds === false && /holds no ideas/.test(emptyGraph.why), emptyGraph);
-const withIdeas = on({ ...venture(), "/v/purpose/ideas/graph.json": { version: 1, venture: "v", nodes: [{ id: "i-1", hash: "h", text: "t", depth: 0, builds_on: [], signal: 1, lane: "own" }], edges: [] } }, hasIdeas(ctx("evaluate-innovation-options")));
+const withIdeas = on({ ...venture(), "/v/purpose/ideas/map.mdx": `<Idea id="i-1" departments={["strategy"]} records={["icp"]} exists={false}>\nA test idea.\n</Idea>\n` }, hasIdeas(ctx("evaluate-innovation-options")));
 expect("the step is left to the agent once the graph holds an idea, which reads the routes", withIdeas.holds && /holds 1 ideas/.test(withIdeas.why), withIdeas);
 
 // ---- 1-2-5: organizational design.
