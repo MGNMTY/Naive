@@ -5,9 +5,10 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { DecisionTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AccountStatusRequest, CreditAndCollectionReportDocument, CreditDecision, CreditPolicyControl, CreditReviewDue, CreditScore, CreditScoreComputation, CustomerAccount, FinanceAgent, Receivables, ReceivablesComputation } from "../../../shared/owed.ts";
+import { AccountStatusRequest, CreditAndCollectionReportDocument, CreditDecision, CreditPolicyControl, CreditReviewDue, CreditScore, CreditScoreComputation, FinanceAgent, Receivables, ReceivablesComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CreditReview } from "../../../../records/types/credit-review.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";

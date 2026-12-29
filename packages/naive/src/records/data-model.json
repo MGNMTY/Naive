@@ -4128,6 +4128,16 @@
           "field": "outcome.competitor",
           "to": "competitor",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "rivals[].competitor",
+          "to": "competitor",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "service",
+          "to": "service-offer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One potential sale in the pipeline, from lead to won or lost (APQC PCF 3.5.1), with MEDDIC qualification and a win-loss reason once closed. Owned by the sales package and the marketing and sales function; only the marketing and sales agent (marketing-and-sales-agent) or a person writes it (writer function). Leads and win-loss reasons are the function's first research patterns"
@@ -6492,6 +6502,11 @@
           "field": "channel",
           "to": "channel",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "invoices[]",
+          "to": "invoice",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One dated exchange between the business and someone outside it: a call, a visit, an email, a post or a mention. It is appended once and never moved, and the pipeline, campaign and coverage counts are read from the interactions rather than stored."
@@ -6756,6 +6771,11 @@
         {
           "field": "engagement",
           "to": "service-engagement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -9774,6 +9794,405 @@
       "source_role": "of-record"
     },
     {
+      "id": "customer-merge",
+      "layer": "purpose",
+      "function": "marketing-and-sales",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/customer-merge.schema.json",
+      "generator": "packages/naive/src/engine/generators/customer-merge.ts",
+      "route": "customers/customer-merges",
+      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
+      "paths": [
+        "instance/**/customers/customer-merges/*.json",
+        "packages/naive/src/records/examples/**/customers/customer-merges/*.json"
+      ],
+      "refs": [
+        {
+          "field": "kept",
+          "to": "customer-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "joined[]",
+          "to": "customer-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "differences[].taken_from",
+          "to": "customer-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "undoes",
+          "to": "customer-merge",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One time customer accounts turned out to be the same customer and were joined: which were joined, which one stays, what showed it and which account was believed where they disagreed. A joined account keeps its state and its own fields. For as long as an entry names it as joined and no later entry undoes that one, every record that names it, such as an order or a loyalty entry, is read as naming the account in kept, and on from there when that one was joined in turn. A contract names no account: the contracts of the customer are found by the party of the relationship of each account, the kept one and every joined one. A joined account is not worked while the merge stands: no visit, review or action is due from it, and its open goals, actions, planned contacts and memberships are carried to the kept account. An entry is appended once and never moved; a merge that proves wrong is taken back by a later entry, and from that day each account is read and worked as itself again.",
+      "decision_class": "irreversible-data-change",
+      "source_role": "of-record"
+    },
+    {
+      "id": "loyalty-entry",
+      "layer": "purpose",
+      "function": "marketing-and-sales",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/loyalty-entry.schema.json",
+      "generator": "packages/naive/src/engine/generators/loyalty-entry.ts",
+      "route": "customers/loyalty-entries",
+      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
+      "paths": [
+        "instance/**/customers/loyalty-entries/*.json",
+        "packages/naive/src/records/examples/**/customers/loyalty-entries/*.json"
+      ],
+      "refs": [
+        {
+          "field": "program",
+          "to": "loyalty-program",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "member",
+          "to": "customer-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "order",
+          "to": "sales-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "corrects",
+          "to": "loyalty-entry",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One dated change to the credit of one loyalty member: earned, given, redeemed, lapsed or corrected. It is appended once and never moved. What a member still has, and what the business owes all members, is worked out from the entries and is never stored: earned, given and corrected-up add, and redeemed, lapsed and corrected-down take away. The rules and the worth of one unit are on the loyalty program.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "partner-course",
+      "layer": "purpose",
+      "function": "marketing-and-sales",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/partner-course.schema.json",
+      "generator": "packages/naive/src/engine/generators/partner-course.ts",
+      "route": "sales/partner-courses",
+      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
+      "paths": [
+        "instance/**/sales/partner-courses/*.json",
+        "packages/naive/src/records/examples/**/sales/partner-courses/*.json"
+      ],
+      "refs": [
+        {
+          "field": "topics[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "sessions[]",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "finished[].person",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "partner-course",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One course the business gives to people at its sales partners: the topics they are to learn, which of them are required, what a person must show to have finished, the sessions it was given in and who finished. Each session is an interaction, which holds its day, its place, who held it, who came and what was handed out.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "customer-account",
+      "layer": "purpose",
+      "function": null,
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/customer-account.schema.json",
+      "generator": "packages/naive/src/engine/generators/customer-account.ts",
+      "route": "customers/customer-accounts",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/customers/customer-accounts/*.json",
+        "packages/naive/src/records/examples/**/customers/customer-accounts/*.json"
+      ],
+      "refs": [
+        {
+          "field": "care.sponsor",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contacts[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contacts[].known_by[]",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contact_points[].system",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contact_points[].person",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contact_rhythm[].by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "goals[].metric",
+          "to": "metric",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "actions[].owner",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "actions[].contact",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "memberships[].program",
+          "to": "loyalty-program",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "memberships[].joined_through",
+          "to": "channel",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Customer Service writes its contact points too, when a customer registers a product (6.3.1), and nothing else on it. Billing terms and the credit limit are Finance's.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "relationship-assessment",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/relationship-assessment.schema.json",
+      "generator": "packages/naive/src/engine/generators/relationship-assessment.ts",
+      "route": "relationships/assessments",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/assessments/*.json",
+        "packages/naive/src/records/examples/**/relationships/assessments/*.json"
+      ],
+      "refs": [],
+      "note": "One judgement, on one day, of the business's tie with one outside body: how much the body can help or harm the business, how good the tie is and what shows it, where it is weak, and what it would take to better it. A later judgement is a new record. Who holds the tie is on the relationship.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "engagement-program",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/engagement-program.schema.json",
+      "generator": "packages/naive/src/engine/generators/engagement-program.ts",
+      "route": "relationships/engagement-programs",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/engagement-programs/*.json",
+        "packages/naive/src/records/examples/**/relationships/engagement-programs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "replaces",
+          "to": "engagement-program",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "opening.through",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "The plan for one relationship: what the business wants from it, what will show that it works, which contacts are made and in what order, and how long to wait between them. The engagement itself is a workflow run that reads this plan, and each contact held is a meeting, so nothing here says how far it has come.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "interest-declaration",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/interest-declaration.schema.json",
+      "generator": "packages/naive/src/engine/generators/interest-declaration.ts",
+      "route": "relationships/interests",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/interests/*.json",
+        "packages/naive/src/records/examples/**/relationships/interests/*.json"
+      ],
+      "refs": [],
+      "note": "One interest that someone who decides or acts for the business said they have in a matter: who they are, the matter, what they or someone close to them stands to gain, the day they said so, and what was done about it. A person closes it, which is the agreement to what was done.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "matter-budget",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/matter-budget.schema.json",
+      "generator": "packages/naive/src/engine/generators/matter-budget.ts",
+      "route": "relationships/matter-budgets",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/matter-budgets/*.json",
+        "packages/naive/src/records/examples/**/relationships/matter-budgets/*.json"
+      ],
+      "refs": [
+        {
+          "field": "replaces",
+          "to": "matter-budget",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "from",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it.",
+      "decision_class": "spend-money",
+      "source_role": "of-record"
+    },
+    {
+      "id": "counsel-work",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/counsel-work.schema.json",
+      "generator": "packages/naive/src/engine/generators/counsel-work.ts",
+      "route": "relationships/counsel-work",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/counsel-work/*.json",
+        "packages/naive/src/records/examples/**/relationships/counsel-work/*.json"
+      ],
+      "refs": [
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "from",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One piece of work asked of an outside lawyer or expert on one legal matter, such as advice, a filing or a report on how the case stands: what was asked for and by when, what it says of the case, what the business must choose, and what the check of it found. It is resolved when the work is handed over and closed when a person confirms that it answers what was asked.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "ip-use",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/ip-use.schema.json",
+      "generator": "packages/naive/src/engine/generators/ip-use.ts",
+      "route": "relationships/ip-uses",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/ip-uses/*.json",
+        "packages/naive/src/records/examples/**/relationships/ip-uses/*.json"
+      ],
+      "refs": [
+        {
+          "field": "right",
+          "to": "ip-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "licence",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One use by someone outside of a thing the business owns, such as a brand, a text, a design or an invention, as it was found: which right, who uses it, where and since when, who found it, whether a licence allows it and whether its terms are kept, and what was done about it. A person closes it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "advice-given",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/advice-given.schema.json",
+      "generator": "packages/naive/src/engine/generators/advice-given.ts",
+      "route": "business/advice-given",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/advice-given/*.json",
+        "packages/naive/src/records/examples/**/business/advice-given/*.json"
+      ],
+      "refs": [
+        {
+          "field": "differs[].advice",
+          "to": "advice-given",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "source_role": "of-record"
+    },
+    {
       "id": "credit-review",
       "layer": "purpose",
       "function": "finance",
@@ -10744,6 +11163,10 @@
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
+    },
+    {
+      "path": "packages/naive/src/functions/external-relationships/new-types.json",
+      "reason": "The shape of seven record types as a person agreed them on 2026-12-26, held against the types as built by new-types-acceptance-test.ts beside it; a build's specification, not a record"
     },
     {
       "path": "packages/naive/src/functions/finance/new-record-types.json",

@@ -1,0 +1,50 @@
+{
+  "id": "supply-chain-vendor-list",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-282",
+    "EE-698",
+    "EE-738"
+  ],
+  "no_design": "It adds no part of its own: one document that exists, the vendor list, shows fields that Supply Chain's register added. This record was written after the work: the code came first, and the first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-282",
+        "case": "a supplier was judged and the page does not say for what, when, by whom, with what outcome and why",
+        "test": "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
+      },
+      {
+        "source": "EE-282",
+        "case": "a problem on an order is not shown with what was agreed and how it ended",
+        "test": "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
+      },
+      {
+        "source": "EE-282",
+        "case": "an order is shown without its contract or its first promised date",
+        "test": "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
+      },
+      {
+        "source": "EE-218",
+        "case": "a business with no such records sees an empty table",
+        "test": "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
+    ],
+    "skeleton": "09d272cc1cf0185589838d3f92e00a642a1c53ac",
+    "frozen": [
+      "packages/naive/src/functions/supply-chain/vendor-list-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}

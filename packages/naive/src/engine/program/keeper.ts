@@ -19,7 +19,7 @@ import type { WorkflowRun } from "../due.ts";
 import type { Rec } from "./program.ts";
 
 /** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. */
-export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String) });
+export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String), value: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)) });
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
@@ -106,8 +106,10 @@ export type KeeperShape = {
     readonly engine: ((_run: string) => Layer.Layer<WorkflowEngine>) | null;
     readonly claim: (_name: string) => Does<void, Scope>;
     readonly standing: (_name: string) => Does<(RunStanding & { readonly version: string | null }) | null>;
-    /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. */
-    readonly open: (_name: string, _version: string, _places: readonly string[]) => Does<string>;
+    /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. `rerun` is kept in the same write as the opening, so no open rerun is ever taken for an ordinary run. */
+    readonly open: (_name: string, _version: string, _places: readonly string[], _rerun?: unknown) => Does<string>;
+    /** The line one finished run left in the run log, or null when no run of that id finished, or the one asking may not read it. */
+    readonly ran: (_run: string) => Does<WorkflowRun | null>;
     readonly began: (_name: string) => Does<string>;
     readonly waits: (_name: string, _on: RunWait) => Does<void>;
     readonly answered: (_name: string, _answer: unknown) => Does<void>;

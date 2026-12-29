@@ -80,6 +80,177 @@
     "note": {
       "type": "string"
     },
+    "needed_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The date the units must be ready, which the order is late against"
+    },
+    "scheduled_finish": {
+      "type": "string",
+      "format": "date",
+      "description": "The date the units are planned to be ready; finished_at is when they really were"
+    },
+    "basis": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The records the order was raised from, as type/id: the forecast, the sales orders it serves and the materials plan. A sales order's promised date stays on the sales order"
+    },
+    "changes": {
+      "type": "array",
+      "description": "Each change made to the order after it was first planned, oldest first",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "action",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it was changed"
+          },
+          "action": {
+            "type": "string",
+            "enum": [
+              "expedite",
+              "defer",
+              "increase",
+              "decrease",
+              "cancel"
+            ],
+            "description": "What was done: brought forward, put back, made larger, made smaller or cancelled"
+          },
+          "reason": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why, in a sentence"
+          }
+        }
+      }
+    },
+    "line": {
+      "type": "string",
+      "description": "Where it is made: the fixed asset id of the line or machine, or the workplace id when it is made at a bench. Left out when contract_manufacturer makes it (ISA-95 HierarchyScope and EquipmentRequirement)"
+    },
+    "operations": {
+      "type": "array",
+      "description": "The operations of this order in the order they run: planned when it is scheduled, actual as it is made (ISA-95 segment requirement and segment response)",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "step"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "step": {
+            "type": "string",
+            "description": "The process step id it carries out, or the work in plain words when no process holds it, such as a rework step"
+          },
+          "asset": {
+            "type": "string",
+            "description": "The fixed asset id of the machine or station it runs on, when that differs from line"
+          },
+          "person": {
+            "type": "string",
+            "description": "The person who does it, by people record id"
+          },
+          "setup_minutes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Minutes allowed for setting up before the first unit, inside the planned times"
+          },
+          "planned_start": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it is planned to start, setup included"
+          },
+          "planned_end": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it is planned to finish"
+          },
+          "started_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it really started"
+          },
+          "finished_at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it really finished"
+          }
+        }
+      }
+    },
+    "deviations": {
+      "type": "array",
+      "description": "A hold at release, units short, or a permitted departure from the bill or the process, each with its reason (WHO good manufacturing practices, batch processing records). A machine fault or a stop is not one of these",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "reason"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "hold",
+              "shortfall",
+              "departure"
+            ],
+            "description": "hold: not released yet; shortfall: fewer units than asked; departure: made differently from the bill or the process"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why, in plain words"
+          },
+          "on": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it was found or allowed"
+          },
+          "units": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Units not made because of it"
+          },
+          "approved_by": {
+            "type": "string",
+            "description": "The person who allowed it, for a departure"
+          }
+        }
+      }
+    },
+    "cost_account": {
+      "type": "string",
+      "description": "The ledger account id its costs settle to"
+    },
+    "rework_of": {
+      "type": "string",
+      "description": "The lot id whose defective units this order makes good or makes again. The lot names the order that first made it"
+    },
+    "reworked": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How many of the units counted in scrapped were set aside to be made good, not thrown away, so first pass yield is still produced over produced plus scrapped"
+    },
     "updated": {
       "type": "string",
       "format": "date",

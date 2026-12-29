@@ -4,7 +4,7 @@ Up: [Documents and snapshots](../../README.md)
 
 ## What this is
 
-One document component: a named passage that binds record fields, produced by one activity and referenced by any number of documents. Two models check it. `Component.tla` is its life, for the two kinds of component the constant `Derived` picks: one made from the records that somebody approves, and one the code computes from what it reads and nobody approves. `ComponentWho.tla` is who may do each step and for which version of the records, the rules of EE-622. A config checks the model its name starts with.
+One document component: a named passage that binds record fields, produced by one activity and referenced by any number of documents. Three models check it. `Component.tla` is its life, for the two kinds of component the constant `Derived` picks: one made from the records that somebody approves, and one the code computes from what it reads and nobody approves. `ComponentWho.tla` is who may do each step and for which version of the records, the rules of EE-622. `PassageLimit.tla` is when Naive may approve by itself, the rules of EE-643. A config checks the model its name starts with.
 
 A component holds no fact of its own. The fact is written once as a record, and every component that shows it binds to it, which is why `fact` in the model is the record's own state and not the component's: `none` before anybody writes it, `set` once written, `moved` once written again under a component that was already built on it.
 
@@ -34,6 +34,16 @@ A component holds no fact of its own. The fact is written once as a record, and 
 | `MadeFromARecord` | A passage that waits or is held was made from a record. |
 | `AMoveIsNoticed` | A passage held on a value that moved does not stay so, whatever dies. |
 
+`PassageLimit.tla` adds:
+
+| Rule | What it says |
+|---|---|
+| `OnlyWhileItIsOn` | Naive approved only while the business left the limit on. |
+| `EveryRecordWasApproved` | Somebody who signs for the business approved each record at the version the passage shows. |
+| `AsTheRecordsStand` | No record had moved when Naive approved. |
+| `NoWordsOfItsOwn` | Naive approved no passage that says something its records do not. |
+| `TurningOffKeepsAYes` | Turning the limit off takes no yes back. |
+
 ## Running it
 
 ```
@@ -62,6 +72,15 @@ node packages/daedalus/scripts/tla.ts docs/master/B9-documents-and-snapshots/mod
 | `ComponentWhoLimitOverLaw.cfg` | breaks `TheLawKeepsAPerson`: a limit covers what the law leaves to a person. |
 | `ComponentWhoApprovesAgain.cfg` | breaks `TakenBackStaysWithAPerson`: Naive approves again what a person took back. |
 | `ComponentWhoToldNotCompared.cfg` | breaks `AMoveIsNoticed`: the projector waits to be told of a write and dies before it acts. |
+| `PassageLimit.cfg` | holds: two records, each written twice by anybody, and a limit turned off and on at any moment. |
+| `PassageLimitOwnWords.cfg` | holds: the same for a passage with words of its own. |
+| `PassageLimitSaysMore.cfg` | breaks `NoWordsOfItsOwn`: Naive approves words no record holds. |
+| `PassageLimitAnybodysYes.cfg` | breaks `EveryRecordWasApproved`: a yes counts from a person who does not sign for the business. |
+| `PassageLimitAnOlderYes.cfg` | breaks `EveryRecordWasApproved`: a yes to an older version counts for this one. |
+| `PassageLimitOneRecordIsEnough.cfg` | breaks `EveryRecordWasApproved`: one approved record carries the rest. |
+| `PassageLimitAMovedRecord.cfg` | breaks `AsTheRecordsStand`: Naive approves a passage whose record has moved. |
+| `PassageLimitCannotBeTurnedOff.cfg` | breaks `OnlyWhileItIsOn`: the business's word is not read. |
+| `PassageLimitLimitReadBefore.cfg` | breaks `OnlyWhileItIsOn`: the limit is read, turned off, and the approval goes through. |
 
 ## The code that follows it
 
@@ -79,6 +98,8 @@ Each action of the models is one row of the kind's table.
 Who may fire each is the event's own row: [the projector fills](../../../../../packages/naive/src/engine/kinds/component.ts#L117-L117), [a person approves, and an agent's yes is held as a draft](../../../../../packages/naive/src/engine/kinds/component.ts#L118-L118), [Naive's door approves within a limit](../../../../../packages/naive/src/engine/kinds/component.ts#L119-L119), [a person takes a yes back](../../../../../packages/naive/src/engine/kinds/component.ts#L120-L120) and [the projector computes](../../../../../packages/naive/src/engine/kinds/component.ts#L121-L121).
 
 [`component-who-test.ts`](../../../../../packages/naive/src/engine/kinds/component-who-test.ts) replays the bug paths of `ComponentWho.tla` on that table, all but `ComponentWhoToldNotCompared.cfg`.
+
+`PassageLimit.tla`'s `NaiveApproves` is `approveAlone` in [`passage-limit.ts`](../../../../../packages/naive/src/engine/passage-limit.ts), its `Repeats` is `repeatsOnly`, and [`passage-limit-test.ts`](../../../../../packages/naive/src/engine/passage-limit-test.ts) walks its bug paths on a real business, all but `PassageLimitLimitReadBefore.cfg`.
 
 Nothing sends `bound-record-changed` to a component when a record it binds is written: the table declares the projector's reaction and the sending is not built.
 

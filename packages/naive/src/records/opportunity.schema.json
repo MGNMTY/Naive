@@ -31,6 +31,7 @@
         "cadence": { "enum": ["one-time", "monthly", "annual"] }
       }
     },
+    "service": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The service offer the sale is for, by service offer id, when it is for one" },
     "expected_close": { "type": ["string", "null"], "format": "date", "description": "When the deal is expected to close" },
     "qualification": {
       "type": "object",
@@ -206,6 +207,68 @@
               "owner": { "type": "string", "description": "The person or role who does it" },
               "due": { "type": "string", "format": "date", "description": "When it is due" },
               "done_on": { "type": "string", "format": "date", "description": "The day it was done" }
+            }
+          }
+        }
+      }
+    },
+    "rivals": {
+      "type": "array",
+      "description": "Each rival likely to offer for this sale. Every judgment says whether we know it or guess it. Each rival's published prices are on its competitor record",
+      "items": {
+        "type": "object",
+        "description": "One rival. It is named by its competitor record, or by name when there is none",
+        "required": ["likely"],
+        "anyOf": [{ "required": ["competitor"] }, { "required": ["name"] }],
+        "additionalProperties": false,
+        "properties": {
+          "competitor": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The competitor id, when there is a record for one" },
+          "name": { "type": "string", "minLength": 1, "description": "The rival by name, when there is no competitor record for it" },
+          "likely": {
+            "type": "object",
+            "required": ["chance", "basis"],
+            "additionalProperties": false,
+            "description": "How likely it is to make an offer",
+            "properties": {
+              "chance": { "enum": ["high", "medium", "low"], "description": "high: we expect an offer from it. medium: it may. low: it could but we do not expect it" },
+              "basis": { "enum": ["known", "guess"], "description": "known: the buyer, the rival or a source said so. guess: we judge it so" }
+            }
+          },
+          "holds_the_work": {
+            "type": "object",
+            "required": ["now", "basis"],
+            "additionalProperties": false,
+            "description": "Whether it does this work for the buyer today; left out while nobody has asked",
+            "properties": {
+              "now": { "type": "boolean", "description": "True when it holds the work now" },
+              "basis": { "enum": ["known", "guess"], "description": "known: the buyer, the rival or a source said so. guess: we judge it so" }
+            }
+          },
+          "against_ours": {
+            "type": "array",
+            "description": "Where its offer stands against ours in the buyer's eyes, one entry for each point",
+            "items": {
+              "type": "object",
+              "description": "One point the buyer compares",
+              "required": ["point", "rival_is", "basis"],
+              "additionalProperties": false,
+              "properties": {
+                "point": { "type": "string", "minLength": 1, "description": "What the buyer compares, such as the delivery time" },
+                "rival_is": { "enum": ["stronger", "weaker"], "description": "Whether the rival is stronger or weaker than us on it" },
+                "basis": { "enum": ["known", "guess"], "description": "known: the buyer, the rival or a source said so. guess: we judge it so" }
+              }
+            }
+          },
+          "price": {
+            "type": "object",
+            "required": ["lowest", "highest", "currency", "basis"],
+            "additionalProperties": false,
+            "description": "The range its price for this one sale is expected to fall in",
+            "properties": {
+              "lowest": { "type": "number", "minimum": 0, "description": "The lowest price we expect from it" },
+              "highest": { "type": "number", "minimum": 0, "description": "The highest price we expect from it" },
+              "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "ISO 4217 code, such as USD" },
+              "basis": { "enum": ["known", "guess"], "description": "known: the buyer, the rival or a source said so. guess: we judge it so" }
             }
           }
         }

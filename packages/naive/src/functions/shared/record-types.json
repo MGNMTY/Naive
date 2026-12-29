@@ -1,0 +1,774 @@
+{
+  "function": "shared",
+  "types": [
+    {
+      "id": "advice-given",
+      "title": "Advice given",
+      "description": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "folder": "business/advice-given",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 37000:2021 stakeholder engagement",
+      "required": [
+        "question",
+        "advisor",
+        "stake"
+      ],
+      "properties": {
+        "question": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The question put to them"
+        },
+        "relationship": {
+          "type": "string",
+          "description": "The relationship id: one party in one role, where the question bears on one"
+        },
+        "advisor": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person id, or the party id of someone outside"
+        },
+        "knows": {
+          "type": "string",
+          "description": "What they know of the matter"
+        },
+        "told": {
+          "type": "string",
+          "description": "What they were told"
+        },
+        "keep_private": {
+          "type": "string",
+          "description": "What they were asked to keep to themselves"
+        },
+        "stake": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they stand to gain from the answer, or that they stand to gain nothing"
+        },
+        "said": {
+          "type": "string",
+          "description": "What they advised, in writing"
+        },
+        "differs": {
+          "type": "array",
+          "description": "Where another advisor said something else",
+          "items": {
+            "type": "object",
+            "required": [
+              "advice",
+              "how"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "advice": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The id of the other advice"
+              },
+              "how": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the two differ"
+              }
+            }
+          }
+        },
+        "heard_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they gave it"
+        },
+        "heard_in": {
+          "type": "string",
+          "description": "The route of the meeting or interaction it was given in"
+        },
+        "ask_again_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When they are asked again"
+        },
+        "done": {
+          "type": "string",
+          "description": "What was done with the advice, and why where it was not followed"
+        }
+      },
+      "refs": [
+        {
+          "field": "differs[].advice",
+          "to": "advice-given"
+        }
+      ],
+      "source_role": "of-record",
+      "need_now": {
+        "discovery": 0.2,
+        "validation": 0.3,
+        "beachhead": 0.4,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "A founder asks many people for advice, and without the question, the stake and the outcome beside each answer the loudest advisor wins"
+    },
+    {
+      "id": "customer-account",
+      "title": "Customer account",
+      "description": "What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Customer Service writes its contact points too, when a customer registers a product (6.3.1), and nothing else on it. Billing terms and the credit limit are Finance's.",
+      "folder": "customers/customer-accounts",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "APQC PCF 8.0 3.4.2, 3.5.2 and 3.5.4.2 (key accounts, customer plans and account details); schema.org ProgramMembership (program, membershipNumber); DAMA-DMBOK2 (one agreed record for each customer)",
+      "source_role": "of-record",
+      "required": [
+        "relationship"
+      ],
+      "properties": {
+        "relationship": {
+          "type": "string",
+          "description": "The relationship id of this customer, which says who it is, who holds it on our side and where it stands",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "care": {
+          "type": "object",
+          "required": [
+            "level",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "How much care the business chose to give this customer; left out while nobody has chosen",
+          "properties": {
+            "level": {
+              "enum": [
+                "key",
+                "standard"
+              ],
+              "description": "key: one of the few customers given the closest care. standard: looked at and given the same care as others"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Why the customer was put at this level, in one line, with no personal details",
+              "minLength": 1
+            },
+            "sponsor": {
+              "type": "string",
+              "description": "Who in the leadership stands behind a key customer, by people record id",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "review_on": {
+              "type": "string",
+              "description": "The day the choice is looked at again",
+              "format": "date"
+            },
+            "ends_if": {
+              "type": "string",
+              "description": "What would make the business stop giving this care, such as two years without an order",
+              "minLength": 1
+            }
+          }
+        },
+        "planning": {
+          "type": "object",
+          "required": [
+            "depth",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "description": "How deeply the business plans together with a customer that resells or buys in volume",
+          "properties": {
+            "depth": {
+              "enum": [
+                "basics",
+                "shared-plan",
+                "joint-investment"
+              ],
+              "description": "basics: orders and terms only. shared-plan: both sides agree goals and actions. joint-investment: both sides also put in money or people"
+            },
+            "reason": {
+              "type": "string",
+              "description": "Why this depth suits the customer",
+              "minLength": 1
+            }
+          }
+        },
+        "customer_business": {
+          "type": "object",
+          "required": [
+            "does"
+          ],
+          "additionalProperties": false,
+          "description": "What the business has learned about how a business customer works and what matters to it",
+          "properties": {
+            "does": {
+              "type": "string",
+              "description": "What the customer's business does and whom it serves, in one or two sentences",
+              "minLength": 1
+            },
+            "earns_by": {
+              "type": "string",
+              "description": "How the customer makes its money",
+              "minLength": 1
+            },
+            "goals": {
+              "type": "array",
+              "description": "What the customer itself wants to reach with its business, which its purchases serve. What is planned together with it is in the goals of the account",
+              "items": {
+                "type": "string",
+                "description": "One goal of the customer's own, in its own terms",
+                "minLength": 1
+              }
+            },
+            "issues": {
+              "type": "array",
+              "description": "The issues that matter most to the customer, the most important first",
+              "items": {
+                "type": "string",
+                "description": "One issue, in the customer's terms",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "joint_view": {
+          "type": "array",
+          "description": "Where the two businesses stand together, one entry for each point and each side that sees it",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "seen_by",
+              "point"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "strength",
+                  "weakness",
+                  "opening",
+                  "threat"
+                ],
+                "description": "What sort of point it is for the two working together"
+              },
+              "seen_by": {
+                "enum": [
+                  "us",
+                  "them"
+                ],
+                "description": "Which side sees it so"
+              },
+              "point": {
+                "type": "string",
+                "description": "The point, in one sentence",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "category_roles": {
+          "type": "array",
+          "description": "The part each product category plays for a customer that resells",
+          "items": {
+            "type": "object",
+            "required": [
+              "category",
+              "role"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "category": {
+                "type": "string",
+                "description": "The product category, in the customer's own words",
+                "minLength": 1
+              },
+              "role": {
+                "type": "string",
+                "description": "What the category does for the customer, such as drawing visits or earning margin",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "contacts": {
+          "type": "array",
+          "description": "The people to deal with at the customer. A person is named by party id, never by contact details",
+          "items": {
+            "type": "object",
+            "required": [
+              "party"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "party": {
+                "type": "string",
+                "description": "The person, by party id; a private customer who speaks for themselves is named here too",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "about": {
+                "type": "array",
+                "description": "The subjects this person is the one to speak to or tell about",
+                "items": {
+                  "type": "string",
+                  "description": "One subject, such as deliveries, invoices or the shared promotion plan, with no personal details",
+                  "minLength": 1
+                }
+              },
+              "buying_role": {
+                "enum": [
+                  "initiator",
+                  "user",
+                  "influencer",
+                  "decider",
+                  "buyer",
+                  "gatekeeper",
+                  "affected"
+                ],
+                "description": "The part they play when the customer decides what to buy, across every sale and not only one"
+              },
+              "known_by": {
+                "type": "array",
+                "description": "Who on our side knows them",
+                "items": {
+                  "type": "string",
+                  "description": "One of our people, by people record id",
+                  "pattern": "^[a-z0-9-]+$"
+                }
+              },
+              "reach": {
+                "type": "object",
+                "required": [
+                  "ways"
+                ],
+                "additionalProperties": false,
+                "description": "How this person asked to be reached; what they agreed to receive is a consent and not kept here",
+                "properties": {
+                  "ways": {
+                    "type": "array",
+                    "minItems": 1,
+                    "description": "The ways they like, the best first",
+                    "items": {
+                      "enum": [
+                        "email",
+                        "phone-call",
+                        "text-message",
+                        "messaging-app",
+                        "post",
+                        "in-person"
+                      ],
+                      "description": "One way of reaching them"
+                    }
+                  },
+                  "when": {
+                    "type": "string",
+                    "description": "The days and hours that suit them, with the time zone and no other personal details",
+                    "minLength": 1
+                  },
+                  "language": {
+                    "type": "string",
+                    "description": "The language they want, as a code such as en or es",
+                    "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]+)*$"
+                  }
+                }
+              }
+            }
+          }
+        },
+        "contact_points": {
+          "type": "array",
+          "description": "Where each address, phone number and email of the customer is kept. The detail itself stays in the outside system. Customer Service may write these too, when a customer registers a product",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "system",
+              "reference"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "post-address",
+                  "delivery-place",
+                  "phone",
+                  "email",
+                  "messaging-app"
+                ],
+                "description": "What sort of detail it is"
+              },
+              "system": {
+                "type": "string",
+                "description": "The connection id of the outside system that holds the detail",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "reference": {
+                "type": "string",
+                "description": "That system's own id for the detail or for the customer, never the detail itself",
+                "minLength": 1
+              },
+              "person": {
+                "type": "string",
+                "description": "Whose detail it is, by party id, when it belongs to one person",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "uses": {
+                "type": "array",
+                "description": "What the detail is used for",
+                "items": {
+                  "enum": [
+                    "billing",
+                    "delivery",
+                    "questions"
+                  ],
+                  "description": "One use"
+                }
+              }
+            }
+          }
+        },
+        "contact_rhythm": {
+          "type": "array",
+          "description": "The visits and calls planned with this customer; each one that took place is an interaction. It is emptied when the relationship ends",
+          "items": {
+            "type": "object",
+            "required": [
+              "kind",
+              "every_days",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": [
+                  "visit",
+                  "call",
+                  "meeting",
+                  "message"
+                ],
+                "description": "What sort of contact is planned"
+              },
+              "every_days": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "How many days there are from one to the next"
+              },
+              "by": {
+                "type": "string",
+                "description": "Who makes the contact, by people record id",
+                "pattern": "^[a-z0-9-]+$"
+              }
+            }
+          }
+        },
+        "goals": {
+          "type": "array",
+          "description": "What is to be sold, won or kept with this customer. Left out while nobody has planned for it. Each activity that plans changes only the goals of its own plan",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "plan",
+              "statement",
+              "measure",
+              "by"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "A short name for the goal, unique in this account",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "plan": {
+                "enum": [
+                  "long-term",
+                  "period",
+                  "key-account"
+                ],
+                "description": "Which plan the goal belongs to. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer"
+              },
+              "statement": {
+                "type": "string",
+                "description": "The goal, in one sentence",
+                "minLength": 1
+              },
+              "measure": {
+                "type": "string",
+                "description": "What is counted to see whether it is reached",
+                "minLength": 1
+              },
+              "target": {
+                "type": "number",
+                "description": "The figure to reach, when what is counted is not money"
+              },
+              "target_amount": {
+                "type": "object",
+                "description": "The figure to reach, when what is counted is money",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "by": {
+                "type": "string",
+                "description": "The day by which it is to be reached",
+                "format": "date"
+              },
+              "metric": {
+                "type": "string",
+                "description": "The metric id that reads the measure, when there is one",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "good_for_customer": {
+                "type": "string",
+                "description": "What the customer gains when the goal is reached",
+                "minLength": 1
+              },
+              "strategy": {
+                "type": "string",
+                "description": "The way chosen to reach the goal",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "not_doing": {
+          "type": "array",
+          "description": "What was considered for this customer over the coming years and will not be done",
+          "items": {
+            "type": "string",
+            "description": "One thing that will not be done, with the reason",
+            "minLength": 1
+          }
+        },
+        "actions": {
+          "type": "array",
+          "description": "The actions agreed for the customer as a whole, with or without a goal behind them; the actions of one sale stay on its opportunity",
+          "items": {
+            "type": "object",
+            "required": [
+              "id",
+              "from",
+              "what",
+              "side",
+              "due"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "id": {
+                "type": "string",
+                "description": "A short name for the action, unique in this account",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "from": {
+                "enum": [
+                  "joint-session",
+                  "period",
+                  "key-account",
+                  "review"
+                ],
+                "description": "Where the action was agreed. joint-session: with the customer, planning together. period: in the plan for the sales of one period. key-account: in the plan for a key customer. review: when the plans were gone through"
+              },
+              "what": {
+                "type": "string",
+                "description": "What is to be done, with no personal details",
+                "minLength": 1
+              },
+              "side": {
+                "enum": [
+                  "us",
+                  "them"
+                ],
+                "description": "Which side does it"
+              },
+              "owner": {
+                "type": "string",
+                "description": "Who does it on our side, by people record id",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "contact": {
+                "type": "string",
+                "description": "Who does it on the customer's side, by party id",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "due": {
+                "type": "string",
+                "description": "The day it is due",
+                "format": "date"
+              },
+              "done_on": {
+                "type": "string",
+                "description": "The day it was done; left out while it is open",
+                "format": "date"
+              },
+              "result": {
+                "type": "string",
+                "description": "What became of it, with no personal details",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "changes": {
+          "type": "array",
+          "description": "What was changed in a plan after a person agreed it, the oldest first. Left out while there is no plan",
+          "items": {
+            "type": "object",
+            "required": [
+              "on",
+              "plan",
+              "what",
+              "why"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "on": {
+                "type": "string",
+                "description": "The day the change holds from",
+                "format": "date"
+              },
+              "plan": {
+                "enum": [
+                  "long-term",
+                  "period",
+                  "key-account"
+                ],
+                "description": "Which plan was changed. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer"
+              },
+              "what": {
+                "type": "string",
+                "description": "What is different now",
+                "minLength": 1
+              },
+              "why": {
+                "type": "string",
+                "description": "What called for the change",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "next_review": {
+          "type": "string",
+          "description": "The day the goals and actions for this customer are next gone through",
+          "format": "date"
+        },
+        "memberships": {
+          "type": "array",
+          "description": "The loyalty programs the customer belongs or belonged to; the credit earned and used is on the loyalty entries",
+          "items": {
+            "type": "object",
+            "required": [
+              "program",
+              "joined_on"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "program": {
+                "type": "string",
+                "description": "The loyalty program id",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "number": {
+                "type": "string",
+                "description": "The member number that is theirs alone, given when they buy; left out when the program gives none, such as a stamp card",
+                "minLength": 1
+              },
+              "joined_on": {
+                "type": "string",
+                "description": "The day they joined",
+                "format": "date"
+              },
+              "joined_through": {
+                "type": "string",
+                "description": "The channel id through which they joined",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "joined_at": {
+                "type": "string",
+                "description": "Where in that channel they signed up, such as the till, the order page or a named event",
+                "minLength": 1
+              },
+              "left_on": {
+                "type": "string",
+                "description": "The day they left the program; left out while they belong to it",
+                "format": "date"
+              }
+            }
+          }
+        }
+      },
+      "refs": [
+        {
+          "field": "care.sponsor",
+          "to": "people"
+        },
+        {
+          "field": "contacts[].party",
+          "to": "party"
+        },
+        {
+          "field": "contacts[].known_by[]",
+          "to": "people"
+        },
+        {
+          "field": "contact_points[].system",
+          "to": "connection"
+        },
+        {
+          "field": "contact_points[].person",
+          "to": "party"
+        },
+        {
+          "field": "contact_rhythm[].by",
+          "to": "people"
+        },
+        {
+          "field": "goals[].metric",
+          "to": "metric"
+        },
+        {
+          "field": "actions[].owner",
+          "to": "people"
+        },
+        {
+          "field": "actions[].contact",
+          "to": "party"
+        },
+        {
+          "field": "memberships[].program",
+          "to": "loyalty-program"
+        },
+        {
+          "field": "memberships[].joined_through",
+          "to": "channel"
+        }
+      ],
+      "still_open": {
+        "active": [
+          "contacts",
+          "contact_points",
+          "contact_rhythm",
+          "actions",
+          "memberships"
+        ]
+      },
+      "need_now": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.6,
+        "scale": 0.8,
+        "platform": 0.9
+      },
+      "why": "Once the same customers come back, the business has to know how closely to look after each, whom to speak to there and what was agreed, whoever answers them that day"
+    }
+  ]
+}
