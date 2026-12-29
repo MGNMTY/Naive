@@ -47,11 +47,6 @@
         "source": "2026-12-25-runs-on-postgres",
         "case": "a copy that loses its session, and finds its number taken, goes on under another",
         "test": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
-      },
-      {
-        "source": "2026-12-25-runs-on-postgres",
-        "case": "a run that was opened before every run had an engine of its own goes on, and ends",
-        "test": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
       }
     ],
     "acceptance": [
