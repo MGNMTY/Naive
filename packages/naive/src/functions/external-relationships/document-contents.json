@@ -177,7 +177,7 @@
    "document": "Shareholder update for the period",
    "alternative": "Annual meeting notice and minutes",
    "basis": "sourced",
-   "source": "https://500.co/content/investor-update-workshop",
+   "source": "https://www.skyvern.com/blog/investor-update-templates/",
    "writes": [
     "meeting",
     "disclosure",
@@ -204,7 +204,7 @@
      "item": "What went badly, what was learned and what is being done about it",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update.lowlights[] holds each as one line of text, the lesson and the step taken included",
+     "note": "stakeholder-update.lowlights[] holds each as one line of text, the lesson and the step taken included. Part of this is not in the source of this row (what was learned): our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -244,7 +244,7 @@
      "item": "Where any fundraise stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "raise.status, ask.amount and closes hold it, with targets[].amount for what is committed",
+     "note": "raise.status, ask.amount and closes hold it, with targets[].amount for what is committed. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "raise"
     }
@@ -2996,7 +2996,7 @@
    "document": "Press release",
    "alternative": "Media advisory, a short notice of an event with time and place",
    "basis": "sourced",
-   "source": "https://msktc.org/sites/default/files/2022-10/PressReleaseTemplate-508.pdf",
+   "source": "https://ies.ed.gov/ncee/rel/regions/central/pdf/CE5.3.2-Media-Release-Template.pdf",
    "writes": [
     "press-release"
    ],
@@ -3035,7 +3035,7 @@
      "item": "Quotes from named people, with the position that makes each worth quoting",
      "state": "held",
      "fix": null,
-     "note": "quotes[] holds who said it, the words, and the position as printed",
+     "note": "quotes[] holds who said it, the words, and the position as printed. Part of this is not in the source of this row (the position of the person quoted): our own addition.",
      "fields": [
       "press-release.quotes[].said_by",
       "press-release.quotes[].text",
@@ -3046,7 +3046,7 @@
      "item": "How a reader can take part or find out more",
      "state": "held",
      "fix": null,
-     "note": "the invitation is part of body and url is the page it sits on",
+     "note": "the invitation is part of body and url is the page it sits on. Part of this is not in the source of this row (how a reader can take part): our own addition.",
      "fields": [
       "press-release.body",
       "press-release.url"
