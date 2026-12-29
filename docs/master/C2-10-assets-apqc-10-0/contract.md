@@ -52,7 +52,7 @@ Four types sit at 10.0 because every stage of an asset's life writes them: acqui
 | Input | spend-register | Finance (9.0) | 3 | 10.2.1 |
 | Input | supplier | Supply Chain (4.0) | 4 | 10.2.2, 10.2.3, 10.3.1, 10.3.2, 10.4.8, 10.4.11 |
 | Input | purchase-order | Supply Chain (4.0) | 4 | 10.2.3 |
-| Input | supplier-contract | Supply Chain (4.0) after the split of contracts by counterparty role (supplier contracts) | 2 | 10.3.2 |
+| Input | supplier-contract | External Relationships (12.0), as `contract`, the one type for every party outside (EE-598) | 2 | 10.3.2 |
 | Input | risk | Risk and Compliance (11.0) | 8 | 10.1.2, 10.2.2, 10.2.4, 10.3.2, 10.4.5, 10.4.8, 10.4.10, 10.4.11 |
 | Input | obligation | Risk and Compliance (11.0) | 2 | 10.4.7, 10.4.9, 10.4.10, 10.4.11 |
 | Input | product | Products (2.0) | 11 | 10.2.2, 10.4.4 |
@@ -77,7 +77,7 @@ Inbound: a process imports a record that does not exist yet.
 | RQ2 | team-plan | 10.1.2 | Human Capital (7.0) | joins RQ1 |
 | RQ3 | team-plan | 10.2.1 | Human Capital (7.0) | joins RQ1 |
 | RQ4 | strategic-initiative | 10.1.1 | Strategy (1.0), owner 1.3 | 0 producers in today's code; answered by the C2.1 re-derivation, whose 1.3 processes declare the writes |
-| RQ5 | supplier-contract | 10.3.2 | Supply Chain (4.0), owner of supplier contracts after the split | 0 producers today (contract sits in External Relationships with no writer); 10.3.2.7 needs the service levels a supplier promised |
+| RQ5 | supplier-contract | 10.3.2 | External Relationships (12.0), owner of `contract` (EE-598) | 0 producers today (contract sits in External Relationships with no writer); 10.3.2.7 needs the service levels a supplier promised |
 
 Outbound: what a process asks of another owner when its result needs work there.
 

@@ -144,6 +144,516 @@
         }
       }
     },
+    "schedule": {
+      "type": "array",
+      "description": "What goes out, takes place or must be ready in this campaign, one line each. The communication calendar is every campaign's lines read in date order. How far a line has got is read from ready_on, done_on and cancelled_on",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "kind": {
+            "enum": [
+              "activity",
+              "deadline"
+            ],
+            "description": "An activity goes out or takes place; a deadline is something that must be ready or told by that day. Activity when absent"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it goes out or takes place, or the first day it is up"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it is up, for something that stays in place"
+          },
+          "channel": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The channel id that carries it"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the activity is, such as an email, a stall or a mailing"
+          },
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it happens, when it is not online"
+          },
+          "message": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The marketing message id holding its words"
+          },
+          "materials": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "What it needs made, such as a leaflet, a page or an image: a path in the asset register once it exists"
+          },
+          "occasion": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The season, holiday, event or busy time the day was chosen for"
+          },
+          "wave": {
+            "enum": [
+              "test",
+              "rollout"
+            ],
+            "description": "Whether this is a small trial or the full run"
+          },
+          "owner": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person or role who prepares it"
+          },
+          "ready_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day everything it needs was ready"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it went out, took place or was met"
+          },
+          "cancelled_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was called off"
+          }
+        }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "description": "The person or role who answers for the campaign"
+    },
+    "targets": {
+      "type": "array",
+      "description": "The numbers this campaign is held to, each with where it started. What it reached is counted under result or read from a metric, never typed here",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "measure",
+          "target"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "measure": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is counted, in words, such as replies"
+          },
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The metric id that reads it, when there is one. The figure before the campaign is then read from its readings"
+          },
+          "baseline": {
+            "type": "number",
+            "description": "The figure before the campaign began, when no metric reads it"
+          },
+          "target": {
+            "type": "number",
+            "description": "The figure to reach"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The unit, such as people, percent or a currency code"
+          },
+          "by": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is judged"
+          }
+        }
+      }
+    },
+    "audience_detail": {
+      "type": "object",
+      "description": "What this campaign needs to know of its audience beyond the segment: what they do now, what it wants of them, what is in the way and who sways them",
+      "additionalProperties": false,
+      "properties": {
+        "does_now": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What these people do today in place of what the campaign asks"
+        },
+        "wanted": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The one act the campaign wants from them"
+        },
+        "barriers": {
+          "type": "array",
+          "description": "What holds them back from that act",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "what"
+            ],
+            "properties": {
+              "what": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The barrier, in their terms"
+              },
+              "kind": {
+                "enum": [
+                  "belief",
+                  "cost",
+                  "effort",
+                  "knowledge",
+                  "social"
+                ],
+                "description": "What sort of barrier it is"
+              },
+              "answer": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How the campaign lowers it"
+              }
+            }
+          }
+        },
+        "others": {
+          "type": "array",
+          "description": "Other people who sway the audience or must also be reached",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "who",
+              "role"
+            ],
+            "properties": {
+              "who": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Who they are, or the segment id when there is one"
+              },
+              "role": {
+                "enum": [
+                  "influencer",
+                  "user",
+                  "gatekeeper",
+                  "partner"
+                ],
+                "description": "How they bear on the audience's choice"
+              }
+            }
+          }
+        },
+        "left_out": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who is not addressed, and why"
+        }
+      }
+    },
+    "offer_terms": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The rules on the incentive in offer: who may take it, what they must do, how many times, and until when. A percentage off is a discount on the price list, named here by its id"
+    },
+    "changes": {
+      "type": "array",
+      "description": "Each change made to the campaign once it was planned, a lesson taken up from an earlier campaign included, one entry per change, oldest first. An entry is added and never rewritten, except to say whether it was kept",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on",
+          "what",
+          "why"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it takes effect"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is altered: the offer, a channel, a message, the audience, the dates or the budget"
+          },
+          "from": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it was"
+          },
+          "to": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it became"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The likely cause it answers"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The records behind the reason, such as a test, a metric reading or a lesson on another campaign, written campaign/<id>/lessons/<lesson id>"
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it should do, written before it is made"
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person or role who makes it"
+          },
+          "kept": {
+            "enum": [
+              "yes",
+              "adjusted",
+              "no"
+            ],
+            "description": "What was decided once the effect was seen: it stays, it stays with a further change, or it is taken back. Absent until then"
+          }
+        }
+      }
+    },
+    "lessons": {
+      "type": "array",
+      "description": "What this campaign taught, one entry per lesson. A later campaign that takes one up says so under its own changes",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "statement",
+          "action"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "statement": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The lesson in one sentence, written so that it could be wrong"
+          },
+          "action": {
+            "enum": [
+              "repeat",
+              "change",
+              "stop"
+            ],
+            "description": "What later campaigns should do about it"
+          },
+          "evidence": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "description": "The counts, metric readings or exchanges it rests on"
+          }
+        }
+      }
+    },
+    "products": {
+      "type": "array",
+      "uniqueItems": true,
+      "description": "The product ids on promotion; empty or absent when the campaign promotes the business as a whole",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      }
+    },
+    "trade_terms": {
+      "type": "object",
+      "description": "The terms of a trade program: who may join, how the incentive is worked out, what it pays for and how it is claimed. Used when kind is trade-program.",
+      "properties": {
+        "open_to": {
+          "type": "object",
+          "description": "Who may take part, by name or by tier",
+          "properties": {
+            "partners": {
+              "type": "array",
+              "description": "Partner ids",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              }
+            },
+            "customers": {
+              "type": "array",
+              "description": "Customer ids",
+              "items": {
+                "type": "string",
+                "pattern": "^[a-z0-9][a-z0-9-]*$"
+              }
+            },
+            "tiers": {
+              "type": "array",
+              "description": "Partner tiers, each as the partner policy names it",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "additionalProperties": false
+        },
+        "mechanism": {
+          "type": "string",
+          "enum": [
+            "cost-share",
+            "volume-rebate",
+            "fixed-payment",
+            "free-goods",
+            "other"
+          ],
+          "description": "How the incentive is paid. Money off each unit is a discount on a price list and not an incentive here"
+        },
+        "rate": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "The percent the business pays: of the activity's cost on a cost share, of the purchase value on a rebate"
+        },
+        "amount": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "The sum the business pays, for a fixed payment such as one for shelf space",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "cap_per_partner": {
+          "type": "object",
+          "description": "The most one partner can receive",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "properties": {
+            "value": {
+              "type": "number"
+            },
+            "currency": {
+              "type": "string",
+              "description": "ISO 4217 code"
+            }
+          },
+          "additionalProperties": false
+        },
+        "qualifies": {
+          "type": "array",
+          "description": "The activities or purchases that earn the money",
+          "items": {
+            "type": "string"
+          }
+        },
+        "excludes": {
+          "type": "array",
+          "description": "What the money may never pay for",
+          "items": {
+            "type": "string"
+          }
+        },
+        "approval": {
+          "type": "string",
+          "description": "What must be approved before the partner starts, and by whom"
+        },
+        "claim": {
+          "type": "object",
+          "description": "How the partner claims. A price list discount this campaign runs leaves its own proof out when this is filled in",
+          "properties": {
+            "within_days": {
+              "type": "integer",
+              "description": "Days after the activity in which to claim"
+            },
+            "proof": {
+              "type": "array",
+              "description": "What the partner must send, such as a paid invoice or a copy of the advertisement",
+              "items": {
+                "type": "string"
+              }
+            },
+            "paid_within_days": {
+              "type": "integer",
+              "description": "Days from an accepted claim to payment"
+            }
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "partners": {
+      "type": "array",
+      "description": "The outside parties taking part, such as an agency, a reseller or a venue, and what each does in this campaign",
+      "items": {
+        "type": "object",
+        "required": [
+          "partner",
+          "does"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "partner": {
+            "type": "string",
+            "pattern": "^[a-z0-9][a-z0-9-]*$",
+            "description": "The partner id"
+          },
+          "does": {
+            "type": "string",
+            "description": "What it does here, in a sentence",
+            "minLength": 1
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
