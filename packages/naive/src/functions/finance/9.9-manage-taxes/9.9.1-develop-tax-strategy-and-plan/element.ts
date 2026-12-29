@@ -6,8 +6,9 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { PlanTemplate, StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { CustomerAccount, FinanceAgent, IntakeFinished, ObligationRequest, TaxComplianceComputation, TaxStrategyDecision } from "../../../shared/owed.ts";
+import { FinanceAgent, IntakeFinished, ObligationRequest, TaxComplianceComputation, TaxStrategyDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";

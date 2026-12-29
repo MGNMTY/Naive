@@ -4,12 +4,14 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AllianceProgramDecision, CustomerAccount, MarketingAndSalesAgent, PartnerAgreement, TradeCalendarDocument } from "../../../shared/owed.ts";
+import { AllianceProgramDecision, MarketingAndSalesAgent, TradeCalendarDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -26,21 +28,21 @@ const MajorCustomerNamed = owed("major-customer-named", "trigger", "an event wit
 // APQC PCF 8.0, element 10130, name: "Develop sales partner/alliance relationships"
 // APQC PCF 8.0, element 10130, definition: "Cultivating an alliance of partners by identifying, analyzing, negotiating, and managing partnerships with other economic agents."
 // Ours, printed from the slots below, name: "Build the relationship with new sales partners and major resellers"
-// Ours, printed from the slots below, definition: "Build the relationship with new sales partners and major resellers, so that new sales partners and major resellers and the business both keep getting what they stay for. The other side is stated by the relationship record and the customer account record. What the business gets from it is stated by the partner agreement record. What the business owes them is stated by the partner agreement record and the alliance program decision. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from the relationship record and the customer account record. It starts when a partner channel is selected or a major customer is named. It reads the channel, segment, relationship, product, competitor, obligation, risk and budget records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the partner agreement, relationship, customer account and campaign records. It records the alliance program decision. It compiles trade calendar."
+// Ours, printed from the slots below, definition: "Build the relationship with new sales partners and major resellers, so that new sales partners and major resellers and the business both keep getting what they stay for. The other side is stated by the relationship record and the customer account record. What the business gets from it is stated by the contract record. What the business owes them is stated by the contract record and the alliance program decision. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from the relationship record and the customer account record. It starts when a partner channel is selected or a major customer is named. It reads the channel, segment, relationship, product, competitor, obligation, risk and budget records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the contract, relationship, customer account and campaign records. It records the alliance program decision. It compiles trade calendar."
 export const e3_4_2: Element = {
   id: "3.4.2", level: 3, parent: E3_4,
   pcf_id: 10130,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.44), content: proposed("build", TEMPLATE_DRAFT) },
   object: proposed(objectOf(RelationshipTemplate, { of: Relationship, words: "new sales partners and major resellers" }, {
     party: proposed([{ record: Relationship }, { record: CustomerAccount }], TEMPLATE_DRAFT),
-    gives: proposed({ record: PartnerAgreement }, TEMPLATE_DRAFT),
-    owed: proposed([{ record: PartnerAgreement }, { decision: AllianceProgramDecision }], TEMPLATE_DRAFT),
+    gives: proposed({ record: Contract }, TEMPLATE_DRAFT),
+    owed: proposed([{ record: Contract }, { decision: AllianceProgramDecision }], TEMPLATE_DRAFT),
     contact: proposed({ record: Partner }, TEMPLATE_DRAFT),
     history: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     health: proposed([{ record: Relationship }, { record: CustomerAccount }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: PartnerAgreement, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Campaign, type: "stored", place: "inside" },
