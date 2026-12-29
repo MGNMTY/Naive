@@ -1919,7 +1919,7 @@
    "document": "Register of the tools that run and check controls",
    "alternative": "Security and management technologies table of a system security plan",
    "basis": "proposal",
-   "source": "NIST SP 800-137 section 2.3 and appendix D.1 for three of the seven contents; the rest is our own reading",
+   "source": "Our own proposal, written after reading NIST SP 800-137, section 2.3 and appendix D.1. Which contents rest on it is our own reading, and no check decides it",
    "writes": [
     "control"
    ],
