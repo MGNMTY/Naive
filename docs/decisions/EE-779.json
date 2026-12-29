@@ -1,0 +1,25 @@
+{
+  "id": "EE-779",
+  "date": "2026-12-29",
+  "decision": "Once a pull request has passed the full run of the command before a push, a repeat runs only the quick checks and the reader.\n\nWhat Torian agreed: this holds for a repeat after a small repair, and after a join with main that had no clash. GitHub still runs every test before anything reaches main.\n\nWhat this changes, as the agents read it: the first point that Torian agreed in EE-763, that the quick check, the merge checks, the overlap answers and the reviewer all run before every push. The parts that EE-777 leaves in place still all run before the first push that needs the command.\n\nWhat the agents added, and Torian has not answered by itself: (1) Torian did not say what counts as small. The agents take it as: at most ten files and 200 lines, added and taken out together, counted from the last full run and not from the last push, in the branch's own commits. A repair that touches one of these is never small: a script in `packages/naive/src/checks/` or `packages/daedalus/src/checks/`, one elsewhere whose name begins with `check-` or `lint-`, one that `test.ts` runs and is no test, the scripts that choose or run the steps, a workflow, or a configuration of the packages, the compiler or Lean. Their tests are not among those, and a module that a check imports from another folder counts like any other code. (2) A repair that is larger, a join that had a clash, and a pull request that never passed the full run get the full run, and so does a branch that was written again. (3) A repeat leaves out the steps that only read a changed file, and its quick check runs the steps for the repaired files alone. Every other gate runs as before. (4) A pull request has passed the full run when every check of the command passed on one commit. The reader comes after them, so a repair of what the reader found is a repeat. As before, the reader's answer stays good while the change, its messages, its text and the reader's instructions stay the same.",
+  "why": "On 2026-12-29 at 09:41Z the agent asked, as number 80: \"Once a pull request has passed the full run, may a repeat after a small repair or a clean join with main run only the quick checks and the reader? GitHub would still run every test before anything reaches main. The cost is that a few more would fail on GitHub instead of before the push. I recommend yes, because it goes straight at the biggest delay.\" (cmsg_01TRojivaFzywKqAKrsycdv8JXTmXgUC3aZHbe9X5B7fF4). At 09:42Z Torian answered: \"Go with your recommendation.\" (cmsg_01TRojivaFzywKqAKrsycdv8LUJq5kRBJCHh8gZxd8PrgJ).",
+  "status": "in-force",
+  "related": [
+    "EE-515",
+    "EE-763",
+    "EE-777"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/before-push.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A repeat after a small repair or a clean join runs everything again, or a pull request that never passed the full run goes up on the quick checks and the reader alone.",
+    "owner": "F-master"
+  }
+}
