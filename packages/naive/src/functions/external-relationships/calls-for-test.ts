@@ -197,6 +197,17 @@ for (const status of ["approved", "rejected", "withdrawn"]) {
   ]);
 }
 
+// ---- A renewal whose day has passed. The right is in force until somebody renews it or lets it go, so it stays due.
+const right = (due: string, status = "active"): Files => ({ "relationships/ip/mark.json": { id: "mark", title: "Test mark", right_type: "trademark", status, renewal_due: due, restrictions: ["Test limit"] } });
+const renewRight = (due: string, about = `Renew Test mark before ${due}`): Files => { const id = `wants-ip-asset--${due}--ip-asset--mark`; return { [requestAt(id)]: { id, wants: "ip-asset", about, from: "12.4.6.1", basis: ["relationships/ip/mark"], raised: "2027-03-01", status: "requested" } }; };
+await holds("a right still in force after its renewal day stays asked about, until the right itself lapses", protect, [
+  { put: right("2027-03-02"), after: renewRight("2027-03-02") },
+  { after: renewRight("2027-03-02") },
+  { after: renewRight("2027-03-02") },
+  { put: right("2027-03-02", "lapsed"), after: renewRight("2027-03-02", "Do nothing: relationships/ip/mark no longer calls for this") },
+]);
+await holds("a right already past its renewal day when the business first looks is asked about", protect, [{ put: right("2027-02-20"), after: renewRight("2027-02-20") }]);
+
 const added = question("m")[decisionAt("resolve-m")]!, more = { claim: "Test reason of a person's own", kind: "against", citations: [{ ref: "strategy/pricing" }] };
 const wider = (claim?: string): Files => { const q = question("m", claim)[decisionAt("resolve-m")]!; return { [decisionAt("resolve-m")]: { ...q, options: [...added["options"] as string[], "sell"], reasons: [...q["reasons"] as object[], more] } }; };
 await holds("an option and a reason a person adds to an open question stay when it is worded again", resolve, [

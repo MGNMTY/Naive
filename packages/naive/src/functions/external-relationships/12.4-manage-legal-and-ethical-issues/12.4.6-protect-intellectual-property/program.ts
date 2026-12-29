@@ -3,7 +3,7 @@
 
 import { e12_4_6 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
-import { asksFor, live, within } from "../../calls-for.ts";
+import { asksFor, dueBy, live, within } from "../../calls-for.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { IpAsset } from "../../../../records/types/ip-asset.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
@@ -20,7 +20,8 @@ export const program = process(e12_4_6, {
     "12.4.6.1": asksFor({
       activity: "12.4.6.1", title: "Manage copyrights, patents, and trademarks",
       opens: `a right in force falls due for renewal within ${AHEAD_DAYS} days`, reads: [IpAsset],
-      calls: (f) => live(f, IpAsset).filter(({ value }) => value.status === "active" && within(f, value.renewal_due, AHEAD_DAYS)).map(({ id, ref, value }) => ({
+      // One whose day has passed stays due while the right is still in force, because nobody has renewed it or let it go.
+      calls: (f) => live(f, IpAsset).filter(({ value }) => value.status === "active" && dueBy(f, value.renewal_due, AHEAD_DAYS)).map(({ id, ref, value }) => ({
         wants: IpAsset, subject: { type: IpAsset, id }, due: value.renewal_due, about: `Renew ${value.title} before ${value.renewal_due}`, basis: [ref],
       })),
     }),

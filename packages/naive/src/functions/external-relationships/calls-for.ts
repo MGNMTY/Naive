@@ -29,8 +29,10 @@ export const live = <T>(f: Facts, type: TypedHandle<T>): readonly Live<T>[] => {
   // The router checked each record against its schema when it was written, so its value has the type's shape.
   return (f.records.get(place) ?? []).map((r) => ({ id: r.id, ref: routeOf(place, r.id), value: { ...r.value, ...(block && r.value[block.at] == null ? { [block.at]: statusIn(block, r.value) } : {}) } as T }));
 };
+/** Whether a day is at most this many days off, or has passed. */
+export const dueBy = (f: Facts, day: string | null | undefined, days: number): boolean => !!day && day <= addDays(f.today, days);
 /** Whether a day is still to come and at most this many days off. */
-export const within = (f: Facts, day: string | null | undefined, days: number): boolean => !!day && day >= f.today && day <= addDays(f.today, days);
+export const within = (f: Facts, day: string | null | undefined, days: number): boolean => !!day && day >= f.today && dueBy(f, day, days);
 
 /** One thing to ask another record's owner for. `due` is the day it falls due, for what falls due again: the request's name carries it, so the next time is asked about too (EE-600). `basis` cites what calls for it, the record that decides it first. */
 export type Asked = { readonly wants: RecordHandle; readonly subject: About; readonly due?: string | null | undefined; readonly about: string; readonly basis: readonly [string, ...string[]] };
