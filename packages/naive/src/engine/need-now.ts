@@ -27,6 +27,7 @@ import { actionScope } from "../core/action-scope.ts";
 import { functionList } from "./function-list.ts";
 import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
 import { scale } from "./canonical.ts";
+import { isComputedOnRead } from "../records/computed-on-read.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
 import { resolve } from "../records/routes/routes.ts";
 import { runSync } from "../core/effect/run.ts";
@@ -153,8 +154,12 @@ export function neededRecords(needs: readonly CheckpointNeed[]): Map<string, Che
   return out;
 }
 
+const priors = (): { suggest: number; records: Record<string, Prior> } => load(join(root, "packages/naive/src/engine/need-now.json"));
+/** What each phase needs of each record type before any fact about a business is known. */
+export const basePriors = (): Readonly<Record<string, Prior | undefined>> => priors().records;
+
 export function needNow(dir: string) {
-  const N: { suggest: number; records: Record<string, Prior> } = load(join(root, "packages/naive/src/engine/need-now.json"));
+  const N = priors();
   const model: DataModel = readDataModel();
   const f = factsOf(dir);
   const v = load(ventureFile(dir, "venture.json"));
@@ -171,7 +176,8 @@ export function needNow(dir: string) {
   const needed = neededRecords(needs);
   const order = new Map([...needed.keys()].map((type, i): [string, number] => [type, i]));
   const rank = (type: string) => order.get(type) ?? order.size;
-  const rows = Object.entries(N.records).map(([type, spec]) => {
+  // A record type that is worked out when it is read is nobody's to write, so it is never suggested (EE-639).
+  const rows = Object.entries(N.records).filter(([type]) => !isComputedOnRead(type)).map(([type, spec]) => {
     const rec = model.records.find((r) => r.id === type);
     const rels = venturePaths(rec);
     const held = rels.some((g) => here.some((x) => glob(g).test(x)));
