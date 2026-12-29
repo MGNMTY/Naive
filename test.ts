@@ -1090,6 +1090,8 @@ export const cheap: Step[] = [
   ["record placement: a type's first writer moves its entry from no writer known to some writers known, a second function's proves it, and no type is ever added to the lists", "node", ["packages/naive/src/checks/record-placement-moves-test.ts"]],
   ["the record placement check passes over a type only the projector writes, and the same type with any other writer still needs one", "node", ["packages/naive/src/checks/record-placement-projection-test.ts"]],
   ["packages/naive/lean/Naive/Generated/RecordPlacementCases.lean matches packages/naive/src/records/record-placement.ts and the declared writers (regenerate with node packages/naive/src/checks/record-placement-cases.ts; lake build checks the proof's definitions against it)", "node", ["packages/naive/src/checks/record-placement-cases.ts", "--check"]],
+  ["The records IT's documents are drawn from (EE-546): each field the register names on the eight types that gained fields is written through the door, read back from its own table, and refuses a wrong value", "node", ["packages/naive/src/functions/it/documents-on-tables-test.ts"]],
+  ["The record types IT asks for: every content that waits for a type is placed once, and each type's fields, pointers and writers hold together, and a type written unlike its specification in any one place is refused", "node", ["packages/naive/src/functions/it/record-types-asked-for-test.ts"]],
 ];
 
 // The first two write the same repo files (company/site/generated/venture-facts.json, company/site/artifact). The third touched .naive in the venture.
