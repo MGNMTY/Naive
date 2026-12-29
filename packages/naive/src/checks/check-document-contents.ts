@@ -4,7 +4,7 @@
 // One register per function, each found by its own file rather than listed here, and each holding its own
 // baseline, so a function's register is written without touching another's.
 // The register of a function says, per activity, the document it produces and the contents that document must hold,
-// each taken from a published template or a named method. The activity's own element says which records it writes.
+// and names per row the published document or the named method it cites. The activity's own element says which records it writes.
 // This check holds the two against each other, so a document cannot claim a content item no record can carry.
 //
 // It fails when:

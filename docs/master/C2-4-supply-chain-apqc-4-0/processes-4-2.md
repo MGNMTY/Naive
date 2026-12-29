@@ -62,7 +62,7 @@ APQC note (verbatim): "Defining sourcing strategies and plans for categories of 
 
 ### 4.2.3 Select suppliers and develop/maintain contracts (APQC 10278)
 
-Definition: Chooses suppliers, validates and approves them, and negotiates, signs and keeps their contracts. Supplier contracts are this function's part of the split of contracts by counterparty role (E4). (drafted, person confirms)
+Definition: Chooses suppliers, validates and approves them, and negotiates, signs and keeps their contracts. A supplier contract is a `contract`, the one type for every party outside (EE-598); where these tables say supplier-contract, read contract. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|

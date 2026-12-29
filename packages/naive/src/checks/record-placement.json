@@ -10,7 +10,6 @@
     "anatomy-answers",
     "anatomy-input",
     "architecture-principle",
-    "artifact",
     "audit",
     "audit-finding",
     "authority-notice",
@@ -38,7 +37,6 @@
     "data-stream",
     "deal",
     "decision-queue-order",
-    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -106,7 +104,6 @@
     "marketing-message",
     "marketing-plan",
     "marketing-sitemap",
-    "meeting",
     "metric",
     "metric-reading",
     "mission",
@@ -114,7 +111,6 @@
     "naive-config",
     "obligation",
     "opportunity",
-    "org-unit",
     "ownership",
     "partner",
     "party",
@@ -210,6 +206,8 @@
     "worker-memory"
   ],
   "unproved": [
-    "request"
+    "artifact",
+    "decision-record",
+    "meeting"
   ]
 }

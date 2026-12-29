@@ -42,9 +42,18 @@ export const RulesListOutput = Schema.Struct({
   ids: Schema.Array(Schema.String),
 });
 
+/** The two commits to compare, given together or not at all (EE-758). */
+const commits = { base: Schema.optional(Schema.String), head: Schema.optional(Schema.String) };
+
 export const RuleCheckInput = Schema.Struct({
   root: Schema.String,
   id: Schema.String,
+  ...commits,
+});
+
+export const CheckAllInput = Schema.Struct({
+  root: Schema.String,
+  ...commits,
 });
 
 export const RuleCheckOutput = Schema.Struct({
@@ -55,6 +64,12 @@ export const RuleCheckOutput = Schema.Struct({
   findingsCount: Schema.Number,
   baseline: Schema.NullOr(Schema.String),
   summary: Schema.String,
+});
+
+/** A SARIF 2.1.0 log. Its shape is held by OASIS's schema in the rules' tests, not restated here. */
+export const SarifLogOutput = Schema.Struct({
+  version: Schema.Literal("2.1.0"),
+  runs: Schema.Array(Schema.Unknown),
 });
 
 export const WorktreeInspectInput = Schema.Struct({
@@ -145,6 +160,16 @@ export const CAPABILITIES: readonly Capability[] = [
     longRunning: false,
     inputSchema: RootInput,
     outputSchema: ConfigManifestOutput,
+  },
+  {
+    id: "check.all",
+    resource: "check",
+    summary: "Run every rule in force, in the registry's order, and give the SARIF 2.1.0 log of the run. A rule that cannot run is written into the log as such.",
+    actor: "agent",
+    writes: false,
+    longRunning: true,
+    inputSchema: CheckAllInput,
+    outputSchema: SarifLogOutput,
   },
   {
     id: "worktree.inspect",

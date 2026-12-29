@@ -116,6 +116,33 @@
                 "pattern": "^[A-Z]{3}$"
               }
             }
+          },
+          "answer": {
+            "enum": [
+              "accepted",
+              "changed",
+              "refused",
+              "added"
+            ],
+            "description": "The seller's answer to this line; added is a line the seller put in, such as a substitute"
+          },
+          "answer_reason": {
+            "type": "string",
+            "description": "Why it was changed or refused"
+          },
+          "replaces": {
+            "type": "string",
+            "description": "The line id this one stands in for, on an added line",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "promised_by": {
+            "type": "string",
+            "description": "The date promised for this line, when it differs from the order's",
+            "format": "date"
+          },
+          "asked": {
+            "type": "string",
+            "description": "What the buyer asked for, when the line as accepted differs from it"
           }
         }
       }
@@ -142,15 +169,17 @@
     "delivery": {
       "type": "object",
       "additionalProperties": false,
-      "description": "When and where it is wanted; a full address stays in the system of record the source map names",
+      "description": "When, where and how it is wanted; a full address stays in the system of record the source map names",
       "properties": {
         "requested_by": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "The day the customer asked for it"
         },
         "promised_by": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "The day the business promised it"
         },
         "place": {
           "type": "string",
@@ -158,7 +187,21 @@
         },
         "delivered_on": {
           "type": "string",
-          "format": "date"
+          "format": "date",
+          "description": "The day it was delivered"
+        },
+        "method": {
+          "type": "string",
+          "description": "How it reaches the customer, as agreed on the order",
+          "enum": [
+            "collection",
+            "post",
+            "courier",
+            "freight",
+            "own-delivery",
+            "electronic",
+            "on-site"
+          ]
         }
       }
     },
@@ -169,6 +212,310 @@
     "engagement": {
       "type": "string",
       "description": "The service delivery engagement id this order starts, when it starts one"
+    },
+    "adjustments": {
+      "type": "array",
+      "description": "Each discount taken off the order and each charge added to it, with the rule or campaign a discount came from. The line amounts are before these. Total is before tax, so a tax entry comes on top of it, and the amount payable is worked out and never stored",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "reason",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "discount",
+              "delivery",
+              "tax",
+              "optional-extra",
+              "other"
+            ]
+          },
+          "reason": {
+            "type": "string",
+            "description": "What it is for, in words the buyer would recognize",
+            "minLength": 1
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "How much, always as a positive number; a discount is taken off and every other kind is added",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "line": {
+            "type": "string",
+            "description": "The id of the order line it applies to; left out when it applies to the whole order"
+          },
+          "agreed_by_buyer": {
+            "type": "boolean",
+            "description": "Whether the buyer said yes to it, which an optional extra needs"
+          },
+          "price_list": {
+            "type": "string",
+            "description": "The price list id a discount came from"
+          },
+          "discount": {
+            "type": "string",
+            "description": "The id of the discount on that price list"
+          },
+          "offer_rule": {
+            "type": "string",
+            "description": "The id of the offer rule on that price list that picked it"
+          },
+          "campaign": {
+            "type": "string",
+            "description": "The campaign id that offered it"
+          }
+        }
+      }
+    },
+    "point_of_sale": {
+      "type": "object",
+      "description": "Where and by whom the sale was taken",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "channel": {
+          "type": "string",
+          "description": "The channel id it was sold through, such as one shop, a market stall or the website"
+        },
+        "till": {
+          "type": "string",
+          "description": "The till or terminal it was rung up on, when an outlet has more than one"
+        },
+        "by": {
+          "type": "string",
+          "description": "The person or role who served the customer; left out when the customer bought unaided"
+        }
+      }
+    },
+    "buyer_terms": {
+      "type": "object",
+      "description": "The terms the buyer was given with the order and how they were sent",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "confirmed_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the confirmation and terms were sent"
+        },
+        "medium": {
+          "enum": [
+            "email",
+            "download",
+            "paper",
+            "other"
+          ],
+          "description": "The form they were sent in, which the buyer must be able to keep"
+        },
+        "terms": {
+          "type": "string",
+          "description": "The version or path of the terms that applied"
+        },
+        "cancel_until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day the buyer may cancel without a reason"
+        },
+        "cancel_how": {
+          "type": "string",
+          "description": "How the buyer cancels, and who pays to return the goods"
+        },
+        "cancel_right_waived_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the buyer agreed to lose the right to cancel, such as before an instant download"
+        }
+      }
+    },
+    "buyer_reference": {
+      "type": "string",
+      "description": "The buyer's own number for this order, such as its purchase order number"
+    },
+    "acceptance_checks": {
+      "type": "array",
+      "description": "What was checked before the order was accepted",
+      "items": {
+        "type": "object",
+        "description": "One check",
+        "additionalProperties": false,
+        "properties": {
+          "check": {
+            "enum": [
+              "matches-quote",
+              "credit",
+              "availability",
+              "extra-cost",
+              "legal",
+              "other"
+            ],
+            "description": "What was looked at; extra-cost asks whether the order needs labour or stock the business would not otherwise pay for"
+          },
+          "result": {
+            "enum": [
+              "pass",
+              "fail",
+              "waived"
+            ],
+            "description": "waived: it failed or was skipped and a person accepted that"
+          },
+          "note": {
+            "type": "string",
+            "description": "What was found, or why it was waived"
+          },
+          "checked_on": {
+            "type": "string",
+            "description": "When it was checked",
+            "format": "date"
+          },
+          "checked_by": {
+            "type": "string",
+            "description": "The person or role who checked"
+          }
+        },
+        "required": [
+          "check",
+          "result",
+          "checked_on"
+        ]
+      }
+    },
+    "fulfilment": {
+      "type": "object",
+      "description": "How this order is to be filled",
+      "additionalProperties": false,
+      "properties": {
+        "route": {
+          "enum": [
+            "from-stock",
+            "make-to-order",
+            "service",
+            "partner",
+            "digital",
+            "mixed"
+          ],
+          "description": "The way it is filled; mixed when its lines go different ways"
+        },
+        "process": {
+          "type": "string",
+          "description": "The process id it follows",
+          "pattern": "^[a-z0-9][a-z0-9-]*$"
+        }
+      },
+      "required": [
+        "route"
+      ]
+    },
+    "amendments": {
+      "type": "array",
+      "description": "Each change or delay after the order was accepted, oldest first",
+      "items": {
+        "type": "object",
+        "description": "One change",
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "The change's id within the order",
+            "pattern": "^[a-z0-9][a-z0-9-]*$"
+          },
+          "on": {
+            "type": "string",
+            "description": "When it was raised or the customer was told",
+            "format": "date"
+          },
+          "kind": {
+            "enum": [
+              "delay",
+              "quantity",
+              "substitution",
+              "price",
+              "delivery",
+              "cancellation",
+              "other"
+            ],
+            "description": "What sort of change it is"
+          },
+          "change": {
+            "type": "string",
+            "description": "What changed"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why"
+          },
+          "asked_by": {
+            "enum": [
+              "customer",
+              "business"
+            ],
+            "description": "Which side wanted it"
+          },
+          "previous_date": {
+            "type": "string",
+            "description": "The date promised before this change",
+            "format": "date"
+          },
+          "revised_date": {
+            "type": "string",
+            "description": "The new date, absent when none can be given",
+            "format": "date"
+          },
+          "answer": {
+            "enum": [
+              "agreed",
+              "cancelled",
+              "no-answer"
+            ],
+            "description": "What the customer chose when asked"
+          },
+          "answered_on": {
+            "type": "string",
+            "description": "When the customer answered",
+            "format": "date"
+          },
+          "interaction": {
+            "type": "string",
+            "description": "The interaction id in which it was put to the customer"
+          },
+          "lines": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the order lines it touches; the whole order when absent"
+          }
+        },
+        "required": [
+          "id",
+          "on",
+          "kind",
+          "change",
+          "asked_by"
+        ]
+      }
+    },
+    "campaign": {
+      "type": "string",
+      "pattern": "^[a-z0-9][a-z0-9-]*$",
+      "description": "The campaign id that brought the order, when one did"
     },
     "updated": {
       "type": "string",
