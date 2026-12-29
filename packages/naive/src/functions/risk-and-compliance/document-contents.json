@@ -7,7 +7,7 @@
   "held": 123,
   "partly": 38,
   "absent": 182,
-  "noHolder": 34,
+  "noHolder": 31,
   "uncovered": 0
  },
  "rows": [
@@ -3372,9 +3372,10 @@
     {
      "item": "What counts as a disruption, and who may start the plan",
      "state": "absent",
-     "fix": "add-field",
-     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (a record type that is not in the data model yet). Part of this is not in the source of this row (what counts as a disruption): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it. Part of this is not in the source of this row (what counts as a disruption): our own addition.",
+     "fields": [],
+     "holder": "crisis-arrangement"
     },
     {
      "item": "Who does each part, and who takes over when that person cannot",
@@ -3409,16 +3410,18 @@
     {
      "item": "Who is told during the outage, by when, how, and by whom",
      "state": "absent",
-     "fix": "add-field",
-     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (a record type that is not in the data model yet). Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, within how many hours, by whom, how, and the way used when the usual one is down. Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
+     "fields": [],
+     "holder": "crisis-arrangement"
     },
     {
      "item": "Where copies of the plan and the contact list are kept, so they open when the usual systems do not",
      "state": "absent",
-     "fix": "add-field",
-     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (a record type that is not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it.",
+     "fields": [],
+     "holder": "crisis-arrangement"
     }
    ]
   },
