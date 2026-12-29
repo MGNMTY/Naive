@@ -82,7 +82,7 @@ stateDiagram-v2
   s6 --> s1: anybody starts the process again
 ```
 
-[`Rerun.tla`](models/rerun/Rerun.tla), TLC, 2026-12-26. One finished run of four steps, a person who names the last one, records that may stop passing at any time, somebody else who may start the same process, and one death of the process that drives it.
+[`Rerun.tla`](models/rerun/Rerun.tla), TLC, 2026-12-26. One finished run of four steps, a person who names the last one, records that may stop passing until the rerun decides what it takes over, somebody else who may start the same process, and one death of the process that drives it.
 
 | Config | What it changes | Result |
 |---|---|---|
@@ -95,7 +95,7 @@ stateDiagram-v2
 | `rr-agent` | an agent may ask | `APersonAsked` breaks |
 | `rr-reopens` | the old run is opened again | `TheOldRunStands` breaks |
 
-The model leaves out what a step writes, a second death, and the steps after the named one, because its person names the last. That a step resting on one of those runs again too is held by a case of [`rerun-test.ts`](../../../packages/naive/src/engine/program/rerun-test.ts).
+The model leaves out what a step writes, a second death, a record that changes after the rerun has decided, and the steps after the named one, because its person names the last. That a step resting on one of those runs again too is held by a case of [`rerun-test.ts`](../../../packages/naive/src/engine/program/rerun-test.ts).
 
 ## Runtime view: a founder runs a process again after a record changed
 
