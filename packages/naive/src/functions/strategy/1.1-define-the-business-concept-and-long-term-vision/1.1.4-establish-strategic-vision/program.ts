@@ -11,8 +11,8 @@
 
 import { e1_1_4 } from "./element.ts";
 import { E1_1_4_3 } from "../../handles.ts";
-import { activity, both, has, met, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
-import { create } from "../../../../engine/program/acts.ts";
+import { activity, both, has, met, ofOwn, process, task, unchecked, unwritten, type Check, type Facts, type Rec } from "../../../../engine/program/program.ts";
+import { create, ownRaised } from "../../../../engine/program/acts.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { StakeholderUpdate } from "../../../../records/types/stakeholder-update.record.ts";
@@ -105,9 +105,9 @@ export const program = process(e1_1_4, {
     "1.1.4.3": activity({
       title: "Communicate strategic vision to stakeholders",
       entry: both(has(VISION), met("1.1.4.1")),
-      exit: bothAsked,
+      exit: ofOwn("1.1.4", bothAsked, ownRaised(Request)),
       tasks: {
-        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [Vision], mayRead: [Request], act: create(Request), compute: askToTell }),
+        "1.1.4.3.N1": task.code.compute({ title: "Ask Marketing and Sales for the message and External Relationships for the stakeholder update", reads: [Vision], mayRead: [ownRaised(Request)], act: create(Request), compute: askToTell }),
       },
     }),
   },
