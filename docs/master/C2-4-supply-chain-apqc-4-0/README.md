@@ -250,7 +250,7 @@ The inspection, the stock count and the three new types have no model (Open work
 
 ## Decisions
 
-[What the rules already decide](folded-out.md#what-the-rules-already-decide): two choices of the December draft, and who owns each record type.
+[What the rules already decide](folded-out.md#what-the-rules-already-decide).
 
 | Id | Decision | Agreed |
 |---|---|---|
@@ -318,19 +318,19 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one place or item with the same limit from the same source |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one place or item and limit |
 
 ### Gap table for the `plant-alarm` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one machine and the same warning |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one machine and warning |
 
 ### Gap table for the `plant-event` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one machine with the same start and kind |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one machine, start and kind |
 
 ### Gap table for the `production-strategy` kind
 
@@ -348,12 +348,13 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same goods in one round |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one round and its goods |
 
 ## Open work
 
-- Not built; owner F-master: the product form field, and the switch's proposal and card.
-- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, one build contract each for the inspection and the stock count, and lifecycle models for those two, production-strategy and quality-standard.
+- Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
+- Of those three, a supplier's contract is a `contract` (EE-598), and the other two have schemas since 2026-12-29.
+- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, build contracts for the inspection and the stock count, and lifecycle models for both, production-strategy and quality-standard.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SC-2 and SC-5 to SC-9.
