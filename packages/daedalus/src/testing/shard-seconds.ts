@@ -868,7 +868,16 @@ export const SHARD_SECONDS = {
     "record writer: a valid record is written and logged with its bytes, an invalid one is refused, a version reads back as of its time, and another process never reads one half written": 3,
     "the rules across records: rudof finds what Apache Jena and the same rules in plain code find in 300 businesses drawn by chance, and a file of rules that could never find anything is refused (EE-550)": 1.8,
     "the rules across records in interview.ttl are ones Naive runs, read by the command a rule writer uses": 0.7,
-    "speed tests: a step whose test holds real time to a limit runs alone": 0.5
+    "speed tests: a step whose test holds real time to a limit runs alone": 0.5,
+    "worker end: through the router, killed halfway or raced, an ended worker keeps no unrevoked token or key and stays ended (End.tla)": 81.5,
+    "a merged decision's part is the acceptance of the person who merges: whatever a candidate brings, the parts it changes carry the merge's own stamp and the rest keep theirs, an id used twice writes nothing, and a role under a grant never changes an accepted part (B11 AcceptedByPerson)": 4.9,
+    "on Postgres too each reason on a decision says who gave it, whatever a run or a person sent (EE-031, EE-683)": 8,
+    "quick-check: a plan and a list longer than a pipe holds reach the program that reads them whole (EE-515)": 4.4,
+    "what External Relationships' documents must contain: an item another record holds names a field that record's schema defines, and none waits on a field of a record the function owns": 2.1,
+    "every document a register cites is there and holds the headings noted from it: the sources this change touches are opened over the network, row by row, and a heading that is not found fails": 11.6,
+    "a person confirms an idea slot in exactly the words shown: show and next print the words and the command, a confirm of a reading replaced since is refused, writes nothing and shows the new words, and a confirm at a terminal that names no reading is refused (EE-279)": 68.8,
+    "shard plan: a canary gets a machine to itself, the plan counts four workers a runner, and no step is lost or run twice (EE-371)": 0.3,
+    "a step that dies or hangs says so: the signal or exit code first, stopped at its limit, and every job of the test workflow has one (EE-359, EE-515)": 1.8
   }
 } as {
   readonly defaultSeconds: number;
