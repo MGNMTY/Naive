@@ -29,7 +29,7 @@ This view is the function's contract. The detail sits on three pages:
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
 Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the nine kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
-Six more kinds joined them on 2026-12-29.
+Six more joined them on 2026-12-29.
 
 ## Stakeholders and concerns
 
@@ -81,8 +81,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business gets what it sells made, bought, held and moved, at the cost and time it promised. | Goals and the budget, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person switches the function on, approves every requisition, order and plan, signs every supplier contract and decides every lot disposition. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the seven kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 13 record types owned at 4.0 or at a process group, and Supply chain's policies and controls, owned at the venture (the contract page, "Owners placed by T5 and T8"). | The bill of materials from Products; sales orders, recalls and return authorisations; policy and control kinds: `C2.11:policy`, `C2.11:control`. |
+| Behavior | Lifecycles of the kinds under Build contracts, in shared shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | Record types owned at 4.0 or at a process group, and Supply chain's policies and controls, owned at the venture (the contract page, "Owners placed by T5 and T8"). | The bill of materials from Products; sales orders, recalls and return authorisations; policy and control kinds: `C2.11:policy`, `C2.11:control`. |
 | Derivation | Computed: the switch's proposal, stock position, available to promise, supplier performance, landed cost and the others on the contract page. Compiled: the master production schedule and the quality specification. | The one forecast, Finance's. |
 | Effects | None of its own. A purchase order leaves through External relationships, a payment through Finance. | Customs declarations: `C2.9:customs-declaration`. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -144,12 +144,13 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla) | Run-design.cfg holds | Run-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
+| [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
 | [Supplier](../D2-element-and-record-type-modules-in-effect/models/record-types/Supplier.tla) | Supplier-design.cfg holds | Supplier-anyone.cfg breaks AgentNeverMoves, Supplier-norecheck.cfg breaks EveryMoveHasARow, Supplier-logfirst.cfg breaks LineIsNeverAhead |
 | [PurchaseOrder](../D2-element-and-record-type-modules-in-effect/models/record-types/PurchaseOrder.tla) | PurchaseOrder-design.cfg holds | PurchaseOrder-anyone.cfg, PurchaseOrder-norecheck.cfg and PurchaseOrder-logfirst.cfg break the same three |
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `inspection` and `stock-count` (Open work). A supplier's contract is a `contract` (EE-598).
+The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `inspection` and `stock-count` (Open work).
 
 ## Runtime view
 
@@ -227,7 +228,7 @@ The inspection, the stock count and the three new types have no model (Open work
 |---|---|---|
 | One owner per record type | every Supply chain record type has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the placement theorems for the rule itself |
 | No orphan read | every input has a writer, a computing element or a request | the same script: 11 reads of 5 types had no producer before, 0 after |
-| A person commits | no agent switches the function on, approves an order or signs a supplier contract | the design configs of the four shapes and the decision model |
+| A person commits | no agent switches the function on, approves an order or signs a supplier contract | the design configs of the shapes and the decision model |
 | One fact, one place | the master production schedule is the planned production orders; stock is computed from counts, shipments and orders | not measured yet |
 
 ### Conditions
@@ -354,8 +355,8 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 ## Open work
 
 - Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
-- Of those three, a supplier's contract is a `contract` (EE-598), and the other two have schemas since 2026-12-29.
-- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, build contracts for the inspection and the stock count, and models for those two, production-strategy and quality-standard.
+- Two of those three have schemas since 2026-12-29, and a supplier's contract is a `contract` (EE-598).
+- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and build contracts with lifecycle models for the inspection and the stock count.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SC-2 and SC-5 to SC-9.

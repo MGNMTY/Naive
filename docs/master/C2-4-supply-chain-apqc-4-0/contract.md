@@ -27,6 +27,13 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | lot | 4.3.1.4, 4.3.1.7, 4.3.2.1, 4.3.2.2, 4.3.3.4, 4.3.4.2 | 4.3 | 4.3 | production.json, one file per entry |
 | shipment | 4.4.2.1, 4.4.2.2, 4.4.2.4, 4.4.2.5, 4.4.3.2, 4.4.3.4, 4.4.3.8, 4.4.4.1, 4.4.5.1, 4.4.5.2, 4.4.5.3 | 4.4 | 4.4 | logistics-and-warehousing.json, one file per entry |
 | stock-count | 4.4.3.5, 4.4.3.6, 4.4.3.7 | 4.4.3 | 4.4 (lifted) | logistics-and-warehousing.json, one file per entry |
+| supplier-capacity | 4.1.3.3 | 4.1.3.3 | 4.1 (lifted) | supply-chain/supplier-capacities, one file per entry |
+| distribution-limit | 4.1.6.1, 4.1.6.2, 4.1.6.3, 4.1.6.4 | 4.1.6 | 4.1 (lifted) | supply-chain/distribution-limits, one file per limit |
+| request-for-quotation | 4.2.4.3 | 4.2.4.3 | 4.2 (lifted) | supply-chain/requests-for-quotation, one file per request |
+| plant-event | 4.3.2.3 | 4.3.2.3 | 4.3 (lifted) | supply-chain/plant-events, one file per event |
+| plant-alarm | 4.3.2.5 | 4.3.2.5 | 4.3 (lifted) | supply-chain/plant-alarms, one file per alarm |
+
+The last five rows were added on 2026-12-29 by the same two rules, from the activities that write each type.
 
 The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) also wrote the inspection, T8 would put its owner at 4.0. In this draft receiving starts a run of 4.3.3 instead.
 
