@@ -15,7 +15,8 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { url: "https://www.dcma.mil/Portals/31/Documents/Policy/DCMA_INST_1102.pdf", ref: main }
+          - { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-sec7-41.pdf", ref: main }
+          - { url: "https://www.fsis.usda.gov/sites/default/files/FSIS-Form/8400-4.pdf", ref: main }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
