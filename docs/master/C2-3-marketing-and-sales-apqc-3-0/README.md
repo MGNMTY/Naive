@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Program, Document and Register lifecycle shapes |
-| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Program, Document and Register lifecycle shapes, and on Opportunity |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 3.0 Market and Sell Products and Services, Definitions and Key Measures; the record schemas on main; the light-folded view of 2026-12-15 |
@@ -20,14 +20,15 @@ Up: [the master design](../README.md)
 
 Marketing and sales is function 3.0 of the 13. It finds who will buy, decides how to reach them and what to charge, and turns their interest into accepted orders. It owns the markets and segments, the brand and the public words, the channels, price lists, plans and campaigns, and the pipeline from lead to accepted order. It does not own the value proposition, which is Strategy's, or the customer's relationship record, which the venture owns. (drafted, person confirms)
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 5 process groups, 31 processes and 149 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 23 record types is owned, the level 1 boundary, 5 inbound and 13 outbound requests, the 3 needs, the reads deleted, today's workflows mapped to elements, and one contract row per process.
+- [The moves and scenarios of an opportunity](scenarios.md): the moves it may make and who makes each, and two people acting on one at once.
 
 No element is added to APQC's tree. Site copy failed the membership test and sits in an existing element (Decisions). A deal is an opportunity with a side field, and no deal type is kept. Money is never written here: a sales order crosses the boundary and Finance imports it to invoice.
 
-Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the ten kinds listed under Build contracts, and four record types of the re-derivation have no schema yet.
+Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the eleven kinds listed under Build contracts, and four record types of the re-derivation have no schema yet.
 
 ## Stakeholders and concerns
 
@@ -78,7 +79,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows who buys, reaches them in its own words at its own prices, and turns their interest into accepted orders. | Goals, the value proposition and the customer profile from Strategy, read as records. |
 | Function | 31 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person accepts segments, approves words and price lists, activates campaigns, issues quotes and orders, and commits or ends a relationship. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the ten kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the eleven kinds under Build contracts: ten in four shared shapes, and the opportunity's own. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 23 record types owned at 3.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The tool that runs a channel: `C5:connection`. |
 | Derivation | Computed: market share, channel and site performance, pricing and promotion performance, customer measures and insight, the sales forecast, the sales budget proposal, profitability. Compiled: the marketing plan, the go-to-market plan, the proposal, the site reading copy and the communication calendar. | The money summary, Finance's. |
 | Effects | None of its own. The founder sends quotes and contacts buyers from their own tools; publishing passes the venture's publish gate. | None. |
@@ -115,18 +116,24 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `customer-journey` | Document | 3.3 (3.3.5 and 3.3.6) | [customer-journey.json](kinds/customer-journey.json) |
 | `quote` | Commitment | writer 3.5.3, owner 3.5 | [quote.json](kinds/quote.json) |
 | `sales-order` | Commitment | 3.5 (3.5.4 and 3.5.6 to 3.5.8) | [sales-order.json](kinds/sales-order.json) |
+| `opportunity` | Opportunity | 3.5 (3.5.1, 3.5.3 and 3.5.7) | [opportunity.json](kinds/opportunity.json) |
+
+An opportunity has a lifecycle of its own, on its `pipeline_stage` field: [how each moves](scenarios.md#the-moves).
+
+Not built (owner F-master): the guards on the opportunity, that a won one names its customer record, and that a won or lost one says why and who gave the reason.
 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `submit`, `revise`, `retire-proposed`, `void-draft`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
+- Every other act of a kind in a shared shape (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
+- Naive's own code may put an opportunity on the list and qualify it (`capture`, `qualify`). A person makes its other moves (`offer`, `negotiate`, `win`, `lose`).
 - `settle` of a quote or a sales order is code's (the evidence system), as the schemas already say.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
-The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `opportunity`, `customer-account`, `customer-contract`, `partner-agreement`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
+The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `customer-account`, `customer-contract`, `partner-agreement`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
 
 ## Runtime view
 
@@ -205,6 +212,8 @@ sequenceDiagram
 8. A quote issued from PL1 before step 4 is not checked again against PL2 (gap table, row 2).
 9. End: PL2 is approved, PL1 is superseded, and new quotes cite PL2.
 
+On [a page of its own](scenarios.md): [two people act on one opportunity, and a process dies (3.5.3)](scenarios.md#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353). The last one fails when an agent acts (Opportunity-anyone), nothing is compared (Opportunity-norecheck) or the timeline is written first (Opportunity-logfirst).
+
 ## Relationships
 
 Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
@@ -236,8 +245,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Document-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for segments and channels | holds |
 | Register-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
+| [Opportunity](../D2-element-and-record-type-modules-in-effect/models/record-types/Opportunity.tla), Opportunity-design.cfg | only a person offers, negotiates, wins or loses an opportunity; code captures and qualifies | holds; Opportunity-anyone.cfg breaks AgentNeverMoves, Opportunity-norecheck.cfg breaks EveryMoveHasARow, Opportunity-logfirst.cfg breaks LineIsNeverAhead |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. The opportunity, the customer account and the other unbound types have no model (Open work).
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly. The customer account and the other unbound types have no model (Open work).
 
 ## Quality
 
@@ -302,11 +312,28 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | answered | only a person cancels, voids or retires, and settled, void, completed, cancelled, superseded and retired are absorbing ([Models](#models), AbsorbingStays) |
 | 12 | answered | code writes drafts and a person makes every other act ([Build contracts](#build-contracts)) |
 
+### Gap table for the `opportunity` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/opportunity.json)) |
+| 2 | open | not built (owner F-master): an opportunity is not looked at again when the customer profile it was qualified against changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of an opportunity whose expected close has passed |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | an offer leaves as a quote, a record of its own |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353)) |
+| 11 | answered | only a person marks one lost, lost and won are final, and new interest is a new opportunity ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
 - Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-593).
-- One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
+- One build contract each for the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions MS-4 to MS-8.
@@ -314,9 +341,4 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Folded out of this view
 
-- The light fold's section 2 table is replaced by the processes page and the contract page. Its rows change where the placement rule moves an owner (Build contracts) and where a read is deleted (the contract page, section 8).
-- The light fold's section 5 table of the four lifecycles is now the Models section.
-- The "To re-derive" list is closed. Its one item, the quote-to-order handoff to Finance, is resolved on the contract page, section 10, and in the note under Scenario 1.
-- The draft's list of four person choices is replaced by the table of rule results under Decisions and one line under Open work.
-- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
-- Earlier folds: old section references (2, 8, 10) replaced by links to the relationships view and the Finance view.
+What earlier folds changed is on [a page of its own](folded-out.md).

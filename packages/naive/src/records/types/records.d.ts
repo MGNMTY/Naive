@@ -203,7 +203,7 @@ export type ActivityCatalog = {
   }[];
 };
 
-/** Days since the founder last touched the venture and the current streak, at operations/activity/_summary.json (naive activity --write); feeds the docket. A long silence is a gentle nudge, never an alarm. Internal by default. */
+/** Days since the founder last touched the venture and the current streak, worked out from the activity records when it is read and kept nowhere (EE-639); feeds the docket. A long silence is a gentle nudge, never an alarm. Internal by default. */
 export type ActivitySummary = {
   venture: string;
   /**
@@ -1289,6 +1289,12 @@ export type Budget = {
     /** What the figure rests on: a record route (finance/spend/<id>, people/team-plan, validation/pricing) or the word assumption followed by the reasoning, so a guess is never mistaken for a fact */
     source: string;
     note?: string;
+    /** The ledger account id this planned amount will be booked to, so plan and actual can be compared line by line */
+    account?: string;
+    /** The person or role who may spend this line and answers for it */
+    owner?: string;
+    /** The project id the line is for, when the money belongs to one project */
+    project?: string;
   }[];
   note?: string;
 };
@@ -1577,7 +1583,7 @@ export type Channel = {
   updated?: string;
 };
 
-/** What signals say about the competitive field as a whole, at <venture>/competition/landscape.json: one record for the venture, not one per competitor, rendered by the signal projector from the signals salient for it whatever company each is about. Only the projector writes it (writer projection in the data model); a person corrects what a signal says by emitting a superseding signal into the venture's local library. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. A recipe may render it (competition/landscape.recipe.ts), as it renders a collection's records. */
+/** What signals say about the competitive field as a whole, worked out from the signals when it is read and kept nowhere (EE-639): one record for the venture, not one per competitor, folded from the signals salient for it whatever company each is about. Nobody writes it; a person corrects what a signal says by emitting a superseding signal into the venture's local library. Each field is filled by a fold a signal type's projects names, so a type may add fields. Every entry names the signal it came from and whether that signal still stands. A recipe may render it (competition/landscape.recipe.ts), as it renders a collection's records. */
 export type CompetitiveLandscape = {
   $schema?: string;
   /** The earliest valid time of a salient signal (fold min over time) */
@@ -2356,6 +2362,15 @@ export type CustomsDeclaration = {
     };
     /** The agreement a lower rate is claimed under, with the proof of origin held as evidence */
     preference_scheme?: string;
+    /** Freight, insurance and other costs of bringing the line to the border, as declared, whether or not they are inside the customs value */
+    charges?: {
+      value: number;
+      currency: string;
+    };
+    /** The rate as the tariff writes it, when it is not a plain percentage: an amount per kilogram or unit, or a percentage plus an amount */
+    duty_rate_text?: string;
+    /** The duty rate that would apply to the line without the preference */
+    standard_duty_rate_percent?: number;
   }[];
   duty_total?: {
     value: number;
@@ -2370,6 +2385,30 @@ export type CustomsDeclaration = {
   screening?: string;
   /** The payment id that settled the duty and tax */
   payment?: string;
+  /** The people id of the person who certified the declaration, or of the person who authorised the broker to */
+  declared_by?: string;
+  /**
+   * The last day the duty and tax on this declaration can be paid without interest or penalty
+   * @format date
+   */
+  duty_due_on?: string;
+  /** Charges beside the ordinary duty and import tax */
+  other_charges?: {
+    kind: "anti-dumping" | "countervailing" | "safeguard" | "processing-fee" | "harbour-fee" | "other";
+    /** The authority's case number, for a trade remedy */
+    case_number?: string;
+    /** What is charged */
+    amount: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** The customs procedure the goods are declared for, which decides whether duty is due now */
+  procedure?: "free-circulation" | "warehousing" | "temporary-admission" | "inward-processing" | "outward-processing" | "transit" | "export" | "re-export";
+  /** Whether the buyer and seller are related under the customs valuation rules, which decides if the price paid can be the customs value */
+  related_parties?: boolean;
+  /** The shipment id the declared goods travel in, which leads to the order they fill */
+  shipment?: string;
   /**
    * When it last changed
    * @format date
@@ -2566,7 +2605,7 @@ export type Deal = {
   note?: string;
 };
 
-/** The impact map of a merged decision version (packages/naive/src/engine/impact.ts), written beside the decision as decisions/<id>.impact.json: for each venture function, the records that depend on what the merge changed (by provenance, the where-used list and data-model refs), which of them were marked stale, an agent's note, and the open follow-up decisions proposed. Naive proposes; a person decides. */
+/** The impact map of a merged decision version (packages/naive/src/engine/impact.ts), worked out when it is read and kept nowhere (EE-639): for each venture function, the records that depend on what the merge changed (by provenance, the where-used list and data-model refs), which of them the merge marked stale, and the follow-up decisions proposed. Naive proposes; a person decides. */
 export type DecisionImpact = {
   decision: string;
   version: number;
@@ -2576,9 +2615,9 @@ export type DecisionImpact = {
     function: "strategy" | "validation" | "product" | "marketing" | "finance" | "people" | "customers" | "investors" | "money" | "operations";
     affected_records: string[];
     stale: string[];
-    /** An agent's draft of what changes for this function; null until one is written */
+    /** Always null: the map is kept nowhere, so nothing can write a note into it */
     note: string | null;
-    /** Open follow-up decision ids, proposed, never decided */
+    /** The ids of the follow-up decisions the merge proposed; the merge never decides one */
     proposed_decisions: string[];
   }[];
   /**
@@ -3910,6 +3949,45 @@ export type ExpenseClaim = {
     receipt?: string;
     /** The card statement line it reconciles to, as the statement names it */
     statement_line?: string;
+    /** The holder has questioned this charge with the bank */
+    disputed?: {
+      /**
+       * When it was questioned
+       * @format date
+       */
+      on: string;
+      /** Why */
+      reason: string;
+      /**
+       * When the bank settled it
+       * @format date
+       */
+      settled_on?: string;
+    };
+    /** Who was paid, as the receipt or the card statement names them */
+    merchant?: string;
+    /** Distance driven in the person's own vehicle, when that is what is claimed */
+    mileage?: {
+      distance: number;
+      unit: "mile" | "kilometre";
+      /** What is paid for each unit of distance */
+      rate: {
+        value: number;
+        currency: string;
+      };
+    };
+    /** Why the business needed it, where it was spent and who else it was for */
+    purpose?: string;
+    /** The part of this line that counts as the person's pay and not as a cost repaid */
+    taxable_pay?: {
+      /** How much counts as pay */
+      amount: {
+        value: number;
+        currency: string;
+      };
+      /** Which rule makes it pay, such as claimed too late or above the allowed rate */
+      reason: string;
+    };
   }[];
   total: {
     value: number;
@@ -3919,6 +3997,15 @@ export type ExpenseClaim = {
   payment?: string;
   /** The spend register id the cost was recorded under */
   spend?: string;
+  /** The expense claim id of the advance these costs are set against */
+  advance?: string;
+  /** Money back for a cost already paid, or money given before the cost; card lines are already told apart by paid_with */
+  kind?: "reimbursement" | "advance";
+  /**
+   * The day an advance must be accounted for and the unspent part returned
+   * @format date
+   */
+  settle_by?: string;
   /**
    * When it last changed
    * @format date
@@ -4240,6 +4327,153 @@ export type FinancialInstrument = {
   collateral?: string;
   /** What the business is bound to beyond the rate and the date, in plain words, with the contract holding the full wording */
   terms?: string;
+  /** How a letter of credit is paid */
+  available_by?: {
+    method?: "sight-payment" | "deferred-payment" | "acceptance" | "negotiation";
+    /** Days after shipment or sight, when it is not paid on sight */
+    days_after?: number;
+    /** Whether a second bank adds its own promise */
+    confirmed?: boolean;
+    /** The party id of the confirming bank */
+    confirming_bank?: string;
+  };
+  /** The party id of whoever is paid under a letter of credit or guarantee */
+  beneficiary?: string;
+  /** The contract id of the signed agreement the instrument sits under */
+  contract?: string;
+  /** The exchange rate a hedge fixes, for a forward, swap or option */
+  contract_rate?: {
+    /** The currency one unit of which is priced, ISO 4217 */
+    base_currency: string;
+    /** The currency it is priced in, ISO 4217 */
+    quote_currency: string;
+    /** Units of the quote currency for one unit of the base currency */
+    rate: number;
+  };
+  /** What it costs to enter, keep and leave the deal, beyond the rate */
+  costs?: {
+    /** What is charged, such as an arrangement fee */
+    what: string;
+    /** When it is charged */
+    when: "upfront" | "ongoing" | "on-exit";
+    /** The charge */
+    amount: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** How many days it would take to turn the holding into cash without a large loss */
+  days_to_cash?: number;
+  /** The form a hedge takes */
+  derivative_type?: "forward" | "future" | "swap" | "option" | "collar" | "cap";
+  /** The documents to be presented under a letter of credit, each as the credit words it */
+  documents_required?: {
+    /** Such as commercial invoice, bill of lading, packing list, certificate of origin or insurance certificate */
+    document: string;
+    originals?: number;
+    copies?: number;
+    /** What the document must say */
+    wording?: string;
+  }[];
+  /** The party id of the group company that holds or owes the instrument, when the business keeps more than one set of books */
+  entity?: string;
+  /** The amount repaid at maturity, when it is not the amount paid */
+  face_value?: {
+    value: number;
+    currency: string;
+  };
+  /** The number the market or the other side knows the instrument by */
+  identifier?: {
+    /** Which numbering it comes from; a counterparty reference is the other side's own number for the deal */
+    scheme: "isin" | "cusip" | "figi" | "counterparty-reference";
+    /** The number itself, never a card number or a bank account number */
+    value: string;
+  };
+  /**
+   * On a letter of credit, the last day the goods may be shipped for the bank to pay
+   * @format date
+   */
+  latest_shipment_date?: string;
+  /** Each side of a swap or a currency deal: what is paid and what is received */
+  legs?: {
+    /** Whether the business pays or receives it */
+    direction: "pay" | "receive";
+    /** The amount exchanged, or the amount interest is worked out on */
+    amount: {
+      value: number;
+      currency: string;
+    };
+    /** The fixed rate, on a fixed side */
+    rate_percent?: number;
+    /** The published rate followed, on a moving side */
+    index?: string;
+    /** The margin added to the index */
+    spread_percent?: number;
+    /** The agreed price per unit, on a commodity or currency deal */
+    price?: number;
+    /** What the price is per, such as a gallon */
+    unit?: string;
+    /** How days are counted, such as actual/360 */
+    day_count?: string;
+    /** How often it is paid, such as quarterly */
+    frequency?: string;
+  }[];
+  /** Each amount due under the instrument, in date order */
+  payment_schedule?: {
+    /**
+     * When it is due
+     * @format date
+     */
+    due: string;
+    /** Principal due */
+    principal?: {
+      value: number;
+      currency: string;
+    };
+    /** Interest due, where it is known */
+    interest?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** The purchase order id a letter of credit pays for */
+  purchase_order?: string;
+  /** What the business needs the money or the cover for, in a sentence */
+  purpose?: string;
+  /** What a moving rate follows */
+  rate_index?: {
+    /** The published rate it follows, such as SOFR */
+    name: string;
+    /** The margin added to it */
+    spread_percent?: number;
+    /**
+     * When the rate is next set
+     * @format date
+     */
+    next_reset?: string;
+    /** Why the rate is a fair market one, for a loan inside the group */
+    reason?: string;
+  };
+  /**
+   * The day the deal was agreed, which may be earlier than the day it starts
+   * @format date
+   */
+  trade_date?: string;
+  /** What the instrument was worth on a date */
+  valuations?: {
+    /**
+     * The date it was valued
+     * @format date
+     */
+    as_of: string;
+    /** Its value; negative when the business would have to pay to leave it */
+    amount: {
+      value: number;
+      currency: string;
+    };
+    /** Who gave the value or how it was reached */
+    source: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -4286,6 +4520,12 @@ export type FinancialStatement = {
       value: number;
       currency: string;
     };
+    /** The part of equity the figure belongs to, such as share capital, retained earnings, translation reserve or outside owners */
+    component?: string;
+    /** The exchange rate id this line was translated at, when it differs from the statement's own */
+    exchange_rate?: string;
+    /** Why the figure moved from the earlier period or differs from the plan, in plain words, when it moved enough to matter */
+    explanation?: string;
   }[];
   /** The financial statement id this one translates, when it is a translation */
   translated_from?: string;
@@ -4293,6 +4533,17 @@ export type FinancialStatement = {
   exchange_rate?: string;
   /** What a reader must know to read it, such as an estimate or a change of basis */
   note?: string;
+  /** What the statement tells its reader beside the figures, one entry per matter */
+  disclosures?: {
+    /** What kind of matter it is */
+    topic: "basis-of-preparation" | "accounting-policy" | "change-of-policy" | "estimate-or-judgement" | "going-concern" | "later-event" | "contingency" | "related-party" | "other";
+    /** The disclosure in plain words */
+    text: string;
+    /** The record route it rests on, such as a policy or a legal matter */
+    source?: string;
+  }[];
+  /** Whether the statement follows the legal entities for outside readers or the way the business is run */
+  view?: "statutory" | "management";
   /**
    * When it last changed
    * @format date
@@ -4394,11 +4645,17 @@ export type Forecast = {
     account?: string;
     /** The product id the line is for, on a sales or demand forecast */
     product?: string;
+    /** What the figure on this line rests on: a record route, or the word estimate with its method */
+    source?: string;
   }[];
   /** The budget id this forecast feeds or is measured against */
   budget?: string;
   /** The person or role who answers for the figures */
   owner?: string;
+  /** The project id the forecast is for; left out when it covers the whole business */
+  project?: string;
+  /** The financial statement the lines build, when the forecast is of a whole statement */
+  statement?: "profit-or-loss" | "balance-sheet" | "cash-flow";
   /**
    * When it last changed
    * @format date
@@ -4740,6 +4997,49 @@ export type FraudCase = {
   decision?: string;
   /** The risk id it realises, where one was already on the register */
   risk?: string;
+  /** Each payment or invoice in dispute */
+  disputed?: {
+    /** The route of the payment or invoice */
+    record: string;
+    /** The part in dispute */
+    amount: {
+      value: number;
+      currency: string;
+    };
+    /**
+     * When it was raised with the bank or the other side
+     * @format date
+     */
+    disputed_on?: string;
+  }[];
+  /** What was gathered and where it is kept */
+  evidence?: {
+    /** What it is and what it shows */
+    what: string;
+    /**
+     * When it was gathered
+     * @format date
+     */
+    gathered_on: string;
+    /** People record id of who gathered it */
+    gathered_by?: string;
+    /** A record route or a place, never the content */
+    kept_at: string;
+  }[];
+  /** What the investigation concluded */
+  finding?: {
+    /** What the evidence supports */
+    result: "proven" | "not-proven" | "no-fraud";
+    /** Why, in plain words */
+    reason?: string;
+    /**
+     * When it was concluded
+     * @format date
+     */
+    concluded_on: string;
+  };
+  /** The people record ids of our own people the case concerns */
+  involves_people?: string[];
   /**
    * When it last changed
    * @format date
@@ -5462,7 +5762,7 @@ export type IdeaDump = {
   text: string;
 };
 
-/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. */
+/** The structured form of a founder's idea map (EE-060): a Merkle DAG. Each idea's hash covers its text and the hashes of the ideas it builds on, so a change upstream changes every hash downstream. It holds no decisions. It is worked out from the idea map when it is read and kept nowhere (EE-639). */
 export type IdeaGraph = {
   version: string;
   venture: string;
@@ -6011,6 +6311,8 @@ export type Invoice = {
     account?: string;
     /** The product id the line sells, when it sells one */
     product?: string;
+    /** The invoice id of the sale this line claims on, when the line is a chargeback */
+    sale_invoice?: string;
   }[];
   tax_total?: {
     value: number;
@@ -6036,6 +6338,68 @@ export type Invoice = {
   }[];
   /** The spend register id a bill received was recorded under */
   spend?: string;
+  /** The customer's own order number or reference that they need to see on the bill (EN 16931 buyer reference) */
+  buyer_reference?: string;
+  /** The contract id the prices or terms on this invoice rest on */
+  contract?: string;
+  /** Why this invoice credits or corrects an earlier one, from a fixed list so reasons can be counted (UBL DiscrepancyResponse) */
+  correction_reason?: "billing-error" | "price" | "quantity" | "return" | "damaged" | "goodwill" | "dispute-settled" | "other";
+  /** The bill itself as it was received or sent, kept as proof */
+  document?: {
+    /** The artifact id or path where the file sits; the file is kept outside this record */
+    location: string;
+    /**
+     * When the bill arrived, which starts the clock on paying or disputing it
+     * @format date
+     */
+    received_on?: string;
+    /**
+     * When the file was destroyed under the retention rule, once it has been
+     * @format date
+     */
+    disposed_on?: string;
+  };
+  /** The party id of the group company that issued or received the invoice, when the business keeps more than one set of books */
+  entity?: string;
+  /** Each thing that stops this bill being paid as it stands, oldest first */
+  exceptions?: {
+    /** Why the bill is held */
+    kind: "not-received" | "short-or-damaged" | "quantity" | "price" | "duplicate" | "no-order" | "not-as-agreed" | "not-a-proper-invoice" | "tax" | "other";
+    /** The line it concerns, by its description, when it is one line and not the whole bill */
+    line?: string;
+    /** What differs, in plain words */
+    detail?: string;
+    /**
+     * When it was found
+     * @format date
+     */
+    found_on: string;
+    /** Who is settling it, by people record id or role */
+    owner?: string;
+    /**
+     * When the supplier was told
+     * @format date
+     */
+    told_supplier_on?: string;
+    /**
+     * When it was settled
+     * @format date
+     */
+    resolved_on?: string;
+    /** What settled it */
+    resolution?: string;
+  }[];
+  /** What the document is: a bill for goods or services, a credit or debit against an earlier bill, or a claim on a supplier for a price difference. Absent means an invoice (UNTDID 1001 document type) */
+  kind?: "invoice" | "credit-note" | "debit-note" | "chargeback";
+  /** The invoice id this one credits, corrects or claims against, when it is not a first bill (UBL BillingReference) */
+  original_invoice?: string;
+  /** The money account id the customer is asked to pay into, never an account number */
+  pay_to?: string;
+  /**
+   * The day the goods or service were provided, where it differs from the issue date (EN 16931 actual delivery date)
+   * @format date
+   */
+  supply_date?: string;
   /**
    * When it last changed
    * @format date
@@ -6120,9 +6484,19 @@ export type JournalEntry = {
       currency: string;
     };
     memo?: string;
+    /** The customer id this amount was earned from or spent on, when it can be traced to one */
+    customer?: string;
+    /** The financial instrument id this amount moves, for a loan, an investment or a hedge */
+    financial_instrument?: string;
+    /** The org unit id that earns or bears this amount, when the business reads its results by unit */
+    org_unit?: string;
+    /** The product id this amount was earned from or spent on, when it can be traced to one */
+    product?: string;
+    /** The project id this amount belongs to, so what a project has cost is read from the ledger */
+    project?: string;
   }[];
   /** What the entry was raised from */
-  source?: "invoice" | "payment" | "expense-claim" | "pay-run" | "customs-declaration" | "bank-statement" | "adjustment" | "opening-balance";
+  source?: "invoice" | "payment" | "expense-claim" | "pay-run" | "customs-declaration" | "bank-statement" | "purchase-order" | "financial-instrument" | "adjustment" | "opening-balance";
   /** The id of the record it was raised from */
   source_record?: string;
   /** The exchange rate id a converted entry used */
@@ -6134,6 +6508,21 @@ export type JournalEntry = {
    * @format date
    */
   posted_on?: string;
+  /** What sort of adjustment the entry is, when its source is adjustment, so a reader can list one sort without reading every memo */
+  adjustment_kind?: "accrual" | "prepayment" | "deferred-income" | "depreciation" | "allocation" | "intercompany" | "elimination" | "reclassification" | "correction" | "management";
+  /** The journal entry id in the other company's books that records the same transaction */
+  counterpart_entry?: string;
+  /** The other company of the group on the far side of the entry, named as the ledger accounts name it, for a transaction between two companies of one group */
+  counterparty_entity?: string;
+  /** What proves the entry and its amounts, each as a record route, a path or an artifact id: the calculation behind an estimate, the decision it rests on or the earlier return it corrects */
+  evidence?: string[];
+  /** Why the entry was made and how its amount was reached, written so that a reader needs to ask nothing more, when no document fixes the amount or the entry puts something right */
+  explanation?: string;
+  /**
+   * The date this entry is to be reversed, when it stands in for a cost or income that will be booked later
+   * @format date
+   */
+  reversal_date?: string;
   /**
    * When it last changed
    * @format date
@@ -6671,6 +7060,12 @@ export type LedgerAccount = {
   cost_driver?: string;
   /** What belongs on it and what does not */
   note?: string;
+  /** How the cost on this account moves as activity rises */
+  cost_behaviour?: "variable" | "fixed" | "step" | "mixed";
+  /** The tax registration id this account gathers tax for, on a tax account */
+  tax_registration?: string;
+  /** How tax treats what is posted here: as the books do, in a different year, or never */
+  tax_treatment?: "same-as-books" | "timing-difference" | "permanent-difference";
   /**
    * When it last changed
    * @format date
@@ -9168,11 +9563,54 @@ export type OrgUnit = {
      */
     since?: string;
     note?: string;
+    /** The seat this one reports to, by its id in this unit; left out when it reports to the head of the unit */
+    reports_to?: string;
+    /** The hours a week the seat takes, whoever holds it */
+    hours_per_week?: number;
+    /** Who does this seat's work while its holder is away: a person of the business, a role, or both */
+    backup?: {
+      person?: string;
+      role?: string;
+    };
+    /** On a committee with two sides, the side the seat speaks for; it never says whether a person belongs to a union */
+    speaks_for?: "business" | "employees";
   }[];
   /** The team record this unit is run as, when it is run as one */
   team?: string;
   /** The unit or role this one reports into when that is not its parent */
   reports_to?: string;
+  /** The markets the unit serves, in the business's own words */
+  serves_markets?: string[];
+  /** The work that stays in this unit when the rest is brought together, and why */
+  keeps?: {
+    /** The work that stays */
+    work: string;
+    /** Why it is not brought together with the rest */
+    why?: string;
+  }[];
+  /** How far a committee or a board may go */
+  remit?: {
+    /** What it may settle by itself */
+    settles?: string[];
+    /** What it may only recommend, for others to decide */
+    recommends?: string[];
+    /** What it leaves alone, such as pay talks or one person's complaint */
+    leaves_out?: string[];
+  };
+  /** The standing rules of its meetings; each meeting has a record of its own */
+  meets?: {
+    /** How often it meets */
+    how_often?: string;
+    /** How many must be there before it goes ahead, and from which side */
+    enough?: string;
+    /** Who runs the meetings and how that passes from one to another */
+    chair?: string;
+  };
+  /**
+   * The day the unit is next judged on whether it still does what it is for
+   * @format date
+   */
+  review_due?: string;
   /**
    * When it last changed
    * @format date
@@ -9449,11 +9887,23 @@ export type PayRun = {
         value: number;
         currency: string;
       };
+      /** True when the line is a benefit that is taxed but not paid out in money */
+      non_cash?: boolean;
+      /** The hours or units the line pays for, such as overtime hours */
+      quantity?: number;
+      /** The tax registration id a tax line is owed under */
+      tax_registration?: string;
+      /** The taxes this line counts as wages for, or reduces the wages for; an empty list means none */
+      taxable_for?: ("income-tax" | "social-security" | "medicare" | "unemployment" | "state-income-tax" | "local-income-tax")[];
     }[];
     net: {
       value: number;
       currency: string;
     };
+    /** The payment id that paid this person, where the person was paid by a payment of their own */
+    payment?: string;
+    /** The ids of the approved timesheets the line was paid from */
+    timesheets?: string[];
   }[];
   gross_total?: {
     value: number;
@@ -9473,6 +9923,13 @@ export type PayRun = {
   payment?: string;
   /** The journal entry id posted for the run */
   journal_entry?: string;
+  /** The earlier run this one puts right, and why; absent on a regular run */
+  corrects?: {
+    /** The pay run id being put right */
+    run: string;
+    /** What was missing or wrong and how it happened */
+    reason: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -9506,7 +9963,7 @@ export type Payment = {
   counterparty?: string;
   /** The invoice id it settles, in part or in full */
   invoice?: string;
-  method?: "transfer" | "card" | "direct-debit" | "standing-order" | "cash" | "other";
+  method?: "transfer" | "card" | "direct-debit" | "standing-order" | "check" | "cash" | "other";
   /** What the counterparty sees, usually the invoice number */
   remittance_information?: string;
   /** The reference that follows the payment from the instruction to the bank statement */
@@ -9520,6 +9977,51 @@ export type Payment = {
   spend?: string;
   /** The journal entry id posted for it */
   journal_entry?: string;
+  /** What the banks charged to move this payment and who bears it */
+  bank_charges?: {
+    /** The charge taken */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** Which side bears the charges, as ISO 20022 ChargeBearer */
+    borne_by?: "us" | "them" | "shared";
+  };
+  /** The number printed on the check, when the money moved by one */
+  check_number?: string;
+  /** The receipt number the payee's own system gave, such as a tax authority's acknowledgment number */
+  confirmation?: string;
+  /** The party id of the subsidiary or affiliate the payment is made or received for, when it is not the company that holds the money account */
+  on_behalf_of?: string;
+  /** Why money is given back or claimed back, on a payment of kind refund or reclaim */
+  reclaim_reason?: "overcharged" | "wrong-classification" | "wrong-value" | "late-preference-claim" | "goods-returned" | "goods-re-exported" | "duplicate-payment" | "other";
+  /** The payment id this one replaces, after a lost, stopped or returned payment */
+  replaces?: string;
+  /** Set when the bank sent the money back or refused to move it */
+  returned?: {
+    /**
+     * When it came back or was refused
+     * @format date
+     */
+    on: string;
+    /** The reason the bank gave */
+    reason: string;
+  };
+  /** What a tax payment covers */
+  tax_period?: {
+    /** The tax registration id it is paid under */
+    tax_registration: string;
+    /**
+     * First day of the tax period
+     * @format date
+     */
+    period_start: string;
+    /**
+     * Last day of the tax period
+     * @format date
+     */
+    period_end: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -9592,6 +10094,18 @@ export type People = {
     founder_file?: string;
     /** Another person's id, or null when the org link is unknown (EE-193). A string that names nobody, or a cycle, fails the check. */
     reports_to?: string | null;
+    /** The person here who helps them find their way while they are new, by id; not the one they report to */
+    mentor?: string;
+    /**
+     * The day this person and the one they report to agreed that what was planned for the first weeks was done; left out while it goes on
+     * @format date
+     */
+    onboarded_on?: string;
+    /**
+     * The day this person last read their own entry here and said it was right
+     * @format date
+     */
+    confirmed_on?: string;
   }[];
   /** The founder agreement, once there is one (governance/founder-agreement.json) */
   founder_agreement?: string;
@@ -13095,6 +13609,8 @@ export type Skill = {
     role: string;
     level?: number;
     why?: string;
+    /** The day or the phase from which the role needs it at this level; left out when it needs it now */
+    from?: string;
   }[];
   /** What the business decided to do about a competency nobody holds */
   gap?: {
@@ -13104,6 +13620,16 @@ export type Skill = {
     /** The goal the gap blocks */
     blocks?: string;
   };
+  /** The goals that depend on this competency, the one that depends on it most first */
+  serves?: string[];
+  /** Whether everyone in the business has to have it, those who lead others, or only the roles in needed_by */
+  asked_of?: "everyone" | "leaders" | "some-roles";
+  /** Why the business may never lose this competency; left out when it could be bought in */
+  must_keep?: string;
+  /** The routes of the processes, articles and other records where the knowledge sits besides the people who hold it */
+  kept_in?: string[];
+  /** The decision a person took to put the skill, its levels and the roles that need it in force */
+  decision?: string;
   /**
    * When it last changed
    * @format date
@@ -13290,6 +13816,13 @@ export type SpendRegister = {
   /** Finance owns it. cancel-requested waits on a cancel-or-downgrade decision */
   status: "active" | "cancel-requested" | "cancelled";
   note?: string;
+  /** The campaign id this charge pays for, when it pays for one */
+  campaign?: string;
+  /** How much the charge buys each period, such as 12 seats or 500 hours */
+  quantity?: {
+    value: number;
+    unit: string;
+  };
 };
 
 /** One investor or board update for one period, at investor-relations/updates/<id>.json (route investor-relations/updates/[id]), in the common investor update format: a headline, metrics defined the same way every time with their source, highlights, lowlights, at most three asks and runway (APQC PCF 12.1.3 communicate with shareholders, 12.3.1 report results to the board). The external-relationships function owns it, and only its agent (external-relationships-agent) or a person writes it (writer function). The agent drafts; a person approves and sends it, because sending outside on the venture's behalf is a public-commitment decision. */
@@ -13828,6 +14361,35 @@ export type TaxRegistration = {
   /** The obligation id that tracks the duty this registration creates */
   obligation?: string;
   /**
+   * The day the registration ended with the authority, when it has
+   * @format date
+   */
+  deregistered_on?: string;
+  /** What makes the business taxable in this place, one entry per tie */
+  nexus?: {
+    /** The kind of tie to the place */
+    kind: "premises" | "staff" | "stock" | "sales" | "agent" | "incorporation" | "other";
+    /** The tie in a sentence, such as the shop, the employee or the sales level passed */
+    detail: string;
+    /**
+     * The day the tie began, which is when the duty may have started
+     * @format date
+     */
+    since?: string;
+  }[];
+  /** The name the business is registered under with this authority, exactly as the authority holds it */
+  registration_name?: string;
+  /** The pay above which this tax stops for one person in a year */
+  wage_base?: {
+    /** The ceiling */
+    amount: {
+      value: number;
+      currency: string;
+    };
+    /** The calendar year it applies to */
+    year: number;
+  };
+  /**
    * When it last changed
    * @format date
    */
@@ -13863,6 +14425,28 @@ export type TeamPlan = {
       read?: string[];
       write?: string[];
     };
+    /** The goals this role is needed for, by goal id, so a role that serves no goal can be seen */
+    serves?: string[];
+    /** What has to happen before the role is needed, such as a number of employees or hours a week; finer than the phase in needed_by */
+    needed_when?: string;
+    /** For a role nobody fills yet: how the gap was found and how it will be closed */
+    gap?: {
+      /** What was looked at to see that somebody is missing */
+      found_by?: string;
+      /** What goes wrong for the business while the role stays open */
+      risk?: string;
+      /** Hire a person, buy the work in, teach somebody already here, give it to an agent, move somebody, or wait */
+      close_by?: "hire" | "contract" | "train" | "agent" | "move" | "wait";
+      /** The person who sees to it, by people record id */
+      owner?: string;
+      /**
+       * The day it should be closed
+       * @format date
+       */
+      by?: string;
+      /** What shows that closing it worked */
+      good_when?: string;
+    };
   }[];
   recruiting?: {
     role: string;
@@ -13873,6 +14457,32 @@ export type TeamPlan = {
     /** The agent role that drafts, searches and screens */
     assisted_by?: string;
   }[];
+  /** Each time the plan was read against the goals and the work */
+  reviews?: {
+    /**
+     * The day it was read
+     * @format date
+     */
+    on: string;
+    /** The person who led the review, by people record id */
+    by: string;
+    /** What changed around the plan since the review before, such as a goal, the headcount or a law */
+    around?: string;
+    /** What people said about the plan and what was done with it */
+    heard?: {
+      /** What was said, with no name when the person asked for none */
+      said: string;
+      /** What was done with it, or why nothing was */
+      done?: string;
+    }[];
+    /** Each change made to the plan because of it */
+    changed?: string[];
+  }[];
+  /**
+   * The day the plan is next read against the goals and the work
+   * @format date
+   */
+  review_due?: string;
 };
 
 /** One team of the venture as Team Topologies defines it (Skelton and Pais; EE-276), at <venture>/operations/teams/<id>.json (route operations/teams/[id]): a long-lived group with one topology, a mission, the part of the venture it owns (its bounded context, after Evans), a lead, its members as seats and how it interacts with other teams. A seat is a role, held by a digital worker, a person, or nobody yet. The team plan (operations/team-plan.json, EE-029) says which roles the venture needs and when; a team says who works together on what. Checked by packages/naive/src/checks/check-team.ts. */
@@ -14118,6 +14728,8 @@ export type Timesheet = {
     /** The customer the hours were worked for, when they were */
     customer?: string;
     billable?: boolean;
+    /** The org unit the work was done for, when it is not the one the person sits in */
+    org_unit?: string;
   }[];
   /** The shift schedule the period was planned against, when there was one */
   schedule?: string;
@@ -14131,6 +14743,11 @@ export type Timesheet = {
   approved_on?: string;
   /** Gaps and corrections stated plainly, because estimating hours from memory is not a record */
   note?: string;
+  /**
+   * The day the person whose hours these are said the record is complete and correct
+   * @format date
+   */
+  confirmed_on?: string;
   /**
    * When it last changed
    * @format date
@@ -14250,6 +14867,18 @@ export type TradeScreening = {
   end_use?: string;
   /** The people id of whoever ran the check */
   screened_by?: string;
+  /** Everyone who will finally use the goods, where they are not the party screened */
+  end_users?: string[];
+  /** What the determination covers, one entry per kind of goods, software or technology */
+  goods?: {
+    /** What it is and what it does, in plain words */
+    description: string;
+    /** The product id, where it is one of ours */
+    product?: string;
+    quantity?: number;
+  }[];
+  /** The record the check was run for, as type/id, such as a purchase order, a payment, a shipment or the party itself when first added */
+  screened_for?: string;
   /**
    * When it last changed
    * @format date
@@ -14286,6 +14915,12 @@ export type TrainingPlan = {
     level?: number;
     /** The goal the gap blocks */
     blocks?: string;
+    /** The process whose work calls for the competency */
+    process?: string;
+    /** Which gaps are closed first when money and hours do not reach for all */
+    priority?: "first" | "next" | "later";
+    /** What shows this gap is closed: what the person does on the real task, and how well */
+    good_when?: string;
   }[];
   /** ISO 10015 designing and planning: one way to close each need */
   actions?: {
@@ -14306,6 +14941,17 @@ export type TrainingPlan = {
       value: number;
       currency: string;
     };
+    /**
+     * The day it should be done by
+     * @format date
+     */
+    due?: string;
+    /** The role the person works in for a time to learn it, when the action is a job rotation or cross training */
+    in_role?: string;
+    /** Whether the people who have the gap must take it, or may choose to */
+    required?: boolean;
+    /** What could stop or slow it and what is done about that; never a health fact or another private matter of a person */
+    in_the_way?: string;
   }[];
   /** ISO 10015 evaluating outcomes: the measure read before and after on the task it was practised on */
   evaluation?: string;
@@ -14367,6 +15013,8 @@ export type TrainingRecord = {
   };
   /** Where the proof sits: the task it was practised on, the measure before and after, or the certificate */
   evidence?: string;
+  /** The policy the person read, when the training was reading one; completed_on says which text was in force */
+  policy?: string;
   /**
    * When it last changed
    * @format date

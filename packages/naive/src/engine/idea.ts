@@ -9,22 +9,29 @@
 //                                                       start an idea from the person's words, or from a thought they
 //                                                       captured (naive capture), kept exactly as they said it
 //   naive idea show <idea> [--json]                     each slot with its state, what it holds and the words behind it,
-//                                                       whether the idea is ready to start, and what to ask next
+//                                                       the command that confirms each waiting reading, whether the
+//                                                       idea is ready to start, and what to ask next
 //   naive idea next <idea> [--json]                     the one slot to ask about next, and how
 //   naive idea read <idea> <slot> --value <v> --words <w> --confidence <n> [--source person]
 //                                                       write down a reading, which waits for the person to confirm it
 //   naive idea listen <idea> --words <w> --send [--json]
 //                                                       ask the judge to read the slots it can out of the person's words
 //   naive idea set <idea> <slot> --value <v> --by <person> [--words <w>]
-//   naive idea confirm <idea> <slot> --by <person>
+//   naive idea confirm <idea> <slot> --reading <id> --by <person>
 //   naive idea clear <idea> <slot> --by <person>        a person's acts: state a value (which confirms it), confirm a
-//                                                       reading as it stands, or clear a slot
+//                                                       reading in the words shown, or clear a slot
 //   node packages/naive/src/engine/idea.ts <workspace> <command> <idea> [<slot>] [...]
 //
 // <idea> is the idea's id, or its path relative to the workspace (findIdea in idea-resolve.ts). A value is read as
 // JSON when it parses and as plain words otherwise, and the whole profile is checked against
 // idea-profile.schema.json before anything is written. Only the person whose idea it is (the folder it sits in)
 // acts as the person, and an acting agent is refused by the table (person-originates), not by a rule here.
+//
+// A person confirms exactly the words they were shown. `show` prints the confirm command of each waiting reading, and
+// `next` that of the one it asks about. The command's --reading names the reading's value and the words it was read from
+// (readingId). A confirm that names another reading than the slot holds is refused with the words it holds now, and
+// writes nothing. While a reading waits, a confirm that names none is refused the same way, at a terminal or away from
+// one. A slot already confirmed has nothing waiting, so a confirm of it writes nothing and says so.
 //
 // Code decides and the model only answers. `listen` asks the judge seam (judge in caching.ts) one request with a
 // Choice over the industry sectors, a Choice of customer type, a Choice of ambition tier and a Noul that the business
@@ -51,7 +58,9 @@ import { VentureFs, readJson } from "../core/effect/fs.ts";
 import { runMain } from "../core/effect/run.ts";
 import type { ChoiceAnswer, JudgeAnswer, JudgeQuestion, NoulAnswer } from "../core/judge-protocol.ts";
 import { question, questionsBeside } from "../core/judge-questions.ts";
+import { sha256 } from "../core/line-hash.ts";
 import { actingAgent, agentFromEnv } from "../core/provenance.ts";
+import { canonicalJson } from "../core/signal-id.ts";
 import { localDate, now as clockNow, zoneOf } from "../platform/clock.ts";
 import { validateValue } from "../records/validate.ts";
 import type { FounderIdea, IdeaProfile, Naics } from "../records/types/records.d.ts";
@@ -70,6 +79,18 @@ type Slot = NonNullable<Slots[SlotName]>;
  * industry, place, and an offering or a problem), then the rest in the design's order of its components.
  */
 export const ASK_ORDER: readonly SlotName[] = ["industry", "place", "offering", "problem", "customer", "revenue", "team", "practice", "resources", "ambition"];
+
+/** The name of a reading: the hash of what a person is shown to confirm, its value and the words it was read from. Pure. */
+export const readingId = (s: Pick<Slot, "value" | "words">): string => sha256(canonicalJson({ value: s.value, words: s.words ?? null })).slice(0, 12);
+
+/** What a person is shown to confirm: the value, and the words it was read from. Pure. */
+export const shownWords = (s: { readonly value?: unknown; readonly words?: string }): string => `${JSON.stringify(s.value)}${s.words ? `, read from ${JSON.stringify(s.words)}` : ""}`;
+
+/** The command that confirms a reading in the words shown. It names the idea by its path, which is never ambiguous. Pure. */
+const confirmCommand = (loc: Pick<Located, "path" | "owner">, slot: SlotName, s: Pick<Slot, "value" | "words">): string => {
+  const path = /^[\w./-]+$/.test(loc.path) ? loc.path : `'${loc.path.replaceAll("'", "'\\''")}'`;
+  return `naive idea confirm ${path} ${slot} --reading ${readingId(s)} --by ${loc.owner}`;
+};
 
 /** One slot as `show` reports it. */
 export interface SlotView { readonly slot: SlotName; readonly status: SlotStatus; readonly value?: unknown; readonly confidence?: number; readonly source?: string; readonly words?: string; readonly confirmed_by?: string }
@@ -194,11 +215,11 @@ export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: s
   return { id, path, profilePath, owner, profile, exists };
 });
 
-/** What one act wrote: the slot, its state before and after, and the provenance line's hash, or null when nothing changed. */
-export interface Acted { readonly slot: SlotName; readonly from: SlotStatus; readonly to: SlotStatus; readonly profile: string; readonly provenance: string | null }
+/** What one act wrote: the slot, its state before and after, the provenance line's hash, or null when nothing changed, and the words a confirm confirmed. */
+export interface Acted { readonly slot: SlotName; readonly from: SlotStatus; readonly to: SlotStatus; readonly profile: string; readonly provenance: string | null; readonly shown?: string }
 
 /** The input of one act on one slot. `by` names the person for set, confirm and clear. */
-export interface ActInput { readonly idea: string; readonly slot: string; readonly event: SlotEvent; readonly value?: unknown; readonly words?: string; readonly confidence?: number; readonly source?: "inferred" | "person"; readonly by?: string; readonly now?: Date; readonly agent?: { readonly id: string; readonly model?: string | null } }
+export interface ActInput { readonly idea: string; readonly slot: string; readonly event: SlotEvent; readonly value?: unknown; readonly words?: string; readonly confidence?: number; readonly source?: "inferred" | "person"; readonly by?: string; /** The reading a confirm is of (readingId). A confirm of a waiting reading that names none is refused. */ readonly reading?: string; readonly now?: Date; readonly agent?: { readonly id: string; readonly model?: string | null } }
 
 const isSlot = (s: string): s is SlotName => (ASK_ORDER as readonly string[]).includes(s);
 
@@ -215,10 +236,16 @@ export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInp
     if (!o.by) return yield* new Refused({ rule: "person-only", message: `naive idea ${o.event} is a person's act: name yourself (--by)` });
     if (!agentId && o.by !== loc.owner) return yield* new Refused({ rule: "person-only", message: `${o.by} is not the person whose idea ${loc.path} is (${loc.owner}): only they ${o.event} its slots` });
   }
-  const from = slotStatus(loc.profile.slots[o.slot] as Slot | undefined);
+  const held = loc.profile.slots[o.slot] as Slot | undefined;
+  const from = slotStatus(held);
   const payload: Partial<ReadPayload> = { source: o.source ?? "inferred", confidence: o.confidence, ...(o.words ? { words: o.words } : {}) };
   const step = transition(from, o.event, agentId ? "agent" : "person", payload, agentId ?? o.by ?? "person");
   if (step.refused) return yield* new Refused({ rule: step.refused.refuse_rule ?? `idea-slot-${step.refused.rule}`, message: `${o.slot}: ${step.refused.why}` });
+  if (o.event === "confirm" && held && o.reading !== readingId(held) && (o.reading || from !== "confirmed")) {
+    const why = !o.reading ? "a confirm names the reading you were shown (--reading)" : "the slot no longer holds the words you were shown";
+    const now = from === "confirmed" ? `You have already confirmed ${shownWords(held)}` : `It holds ${shownWords(held)}\nto confirm these words: ${confirmCommand(loc, o.slot, held)}`;
+    return yield* new Refused({ rule: "idea-words-shown", message: `${o.slot}: ${why}, so nothing was written. ${now}` });
+  }
   // A confirm of a confirmed slot and a clear of an empty one are the table's same-state rows: nothing to write.
   if ((o.event === "confirm" || o.event === "clear") && step.to === from) return { slot: o.slot, from, to: from, profile: loc.profilePath, provenance: null };
   if ((o.event === "read" || o.event === "set") && o.value === undefined) return yield* new Refused({ rule: "idea-slot", message: `${o.slot}: a ${o.event} carries the value (--value)` });
@@ -230,13 +257,22 @@ export const actOnSlot = Effect.fn("actOnSlot")(function* (ws: string, o: ActInp
     ? agentFromEnv("agent", "cli", { id: agentId, ...(o.agent?.model ? { model: o.agent.model } : {}) })
     : agentFromEnv("person", "cli", { id: o.by });
   const entry = yield* writeRecordEffect(ws, loc.profilePath, next, { agent: who, note: `${o.event} the ${o.slot} slot of idea ${loc.id} (EE-279): ${from} to ${step.to}` });
-  return { slot: o.slot, from, to: step.to, profile: loc.profilePath, provenance: entry.hash };
+  return { slot: o.slot, from, to: step.to, profile: loc.profilePath, provenance: entry.hash, ...(o.event === "confirm" && held ? { shown: shownWords(held) } : {}) };
 }, (act, ws, o) => Effect.flatMap(findIdea(ws, o.idea), (path) => withRecordLockEffect(ws, profileOf(path), act)));
 
 /** What `show` prints: every slot, whether the idea is ready to start, and what to ask next. */
 export const showIdea = Effect.fn("showIdea")(function* (ws: string, idea: string) {
   const loc = yield* locateIdea(ws, idea);
-  return { idea: loc.id, path: loc.path, profile: loc.exists ? loc.profilePath : null, slots: slotsOf(loc.profile), readiness: readiness(loc.profile), next: nextQuestion(loc.profile) };
+  const slots = slotsOf(loc.profile).map((v) => {
+    const s = loc.profile.slots[v.slot] as Slot | undefined;
+    return s && v.status === "unconfirmed" ? { ...v, confirm: confirmCommand(loc, v.slot, s) } : v;
+  });
+  const next = nextQuestion(loc.profile);
+  const asked = slots.find((v) => v.slot === next?.slot);
+  return {
+    idea: loc.id, path: loc.path, profile: loc.exists ? loc.profilePath : null, slots, readiness: readiness(loc.profile),
+    next: next && asked && "confirm" in asked ? { ...next, value: asked.value, ...(asked.words ? { words: asked.words } : {}), confirm: asked.confirm } : next,
+  };
 });
 
 // The judge's reading (plan item 7, from reference data only).
@@ -330,11 +366,11 @@ export const listen = Effect.fn("listen")(function* (ws: string, o: { idea: stri
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const argv = process.argv.slice(2);
-  const valued = ["--value", "--words", "--confidence", "--source", "--by", "--chunk"];
+  const valued = ["--value", "--words", "--confidence", "--source", "--by", "--chunk", "--reading"];
   const flag = (name: string): string | undefined => { const i = argv.indexOf(name); return i < 0 ? undefined : argv[i + 1]; };
   const [root, cmd, idea, slot] = argv.filter((a, i) => !a.startsWith("--") && !valued.includes(argv[i - 1]));
   const json = argv.includes("--json");
-  const usage = "usage: node packages/naive/src/engine/idea.ts <workspace> <new|show|next|read|listen|set|confirm|clear> <idea> [<slot>] [--value <v>] [--words <w>] [--chunk <id>] [--confidence <n>] [--source person] [--by <person>] [--send] [--json]";
+  const usage = "usage: node packages/naive/src/engine/idea.ts <workspace> <new|show|next|read|listen|set|confirm|clear> <idea> [<slot>] [--value <v>] [--words <w>] [--chunk <id>] [--confidence <n>] [--source person] [--reading <id>] [--by <person>] [--send] [--json]";
   const say = (o: unknown, text: string): void => console.log(json ? JSON.stringify(o, null, 2) : text);
   await runMain(Effect.gen(function* () {
     if (!root || !cmd || !idea) return yield* new CannotRun({ message: usage });
@@ -344,8 +380,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     }
     if (cmd === "show" || cmd === "next") {
       const s = yield* showIdea(root, idea);
-      if (cmd === "next") return say(s.next, s.next ? `${s.next.ask} ${s.next.slot}: ${s.next.why}` : "every slot is confirmed");
-      const lines = s.slots.map((v) => `  ${v.slot.padEnd(10)} ${v.status.padEnd(12)}${v.status === "empty" ? "" : ` ${JSON.stringify(v.value)} (${v.source}, ${v.confidence}${v.confirmed_by ? `, confirmed by ${v.confirmed_by}` : ""})`}`);
+      const under = (...rows: string[]): string => rows.map((row) => `\n             ${row}`).join("");
+      if (cmd === "next") return say(s.next, s.next ? `${s.next.ask} ${s.next.slot}: ${s.next.why}${"confirm" in s.next ? under(shownWords(s.next), `to confirm these words: ${s.next.confirm}`) : ""}` : "every slot is confirmed");
+      const lines = s.slots.map((v) => `  ${v.slot.padEnd(10)} ${v.status.padEnd(12)}${v.status === "empty" ? "" : ` ${JSON.stringify(v.value)} (${v.source}, ${v.confidence}${v.confirmed_by ? `, confirmed by ${v.confirmed_by}` : ""})`}${"confirm" in v ? under(...(v.words ? [`read from ${JSON.stringify(v.words)}`] : []), `to confirm these words: ${v.confirm}`) : ""}`);
       const ready = s.readiness.ready ? "ready to start: naive capture resolve" : `not ready to start: ${s.readiness.missing.join("; ")}`;
       return say(s, [`${s.idea} (${s.path})`, ...lines, ready, s.next ? `next: ${s.next.ask} ${s.next.slot}` : "next: nothing, every slot is confirmed"].join("\n"));
     }
@@ -357,7 +394,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const raw = flag("--value"), conf = flag("--confidence"), said = flag("--source");
     const source = said === "inferred" || said === "person" ? said : undefined;
     if (said !== undefined && !source) return yield* new CannotRun({ message: "--source is inferred or person" });
-    const out = yield* actOnSlot(root, { idea, slot, event: cmd as SlotEvent, value: raw === undefined ? undefined : parseValue(raw), words: flag("--words"), confidence: conf === undefined ? undefined : Number(conf), source, by: flag("--by") });
-    say(out, out.provenance ? `${out.slot}: ${out.from} to ${out.to} (${out.profile})` : `${out.slot}: ${out.to} already, nothing written`);
+    const out = yield* actOnSlot(root, { idea, slot, event: cmd as SlotEvent, value: raw === undefined ? undefined : parseValue(raw), words: flag("--words"), confidence: conf === undefined ? undefined : Number(conf), source, by: flag("--by"), reading: flag("--reading") });
+    say(out, out.provenance ? `${out.slot}: ${out.from} to ${out.to} (${out.profile})${out.shown ? `\nconfirmed: ${out.shown}` : ""}` : `${out.slot}: ${out.to} already, nothing written`);
   }));
 }

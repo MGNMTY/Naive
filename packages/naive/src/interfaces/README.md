@@ -150,6 +150,10 @@ With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` w
 
 The call that put a link ends after three seconds at most, and the link stays. So nobody has to open it before the other calls of that window are answered.
 
+For such a business `naive decisions`, `naive decide <id>`, `naive <record> read` and `naive <record> write --as person --by <you>` reach Postgres too ([`cli/records-on-postgres.ts`](./cli/records-on-postgres.ts)), and `--by` takes your id, your name or your first name, as in a folder. Every other record command is refused there by name, and changes no folder.
+
+On Postgres the MCP server offers only the tools that work there ([`mcp/on-postgres.ts`](./mcp/on-postgres.ts)): `mentura_ventures`, `mentura_read`, `mentura_write`, `mentura_decisions`, `mentura_process`, `mentura_routes`, `mentura_template` and the three that search the library. A read gives a record's version, such as `strategy/problem@3`, and a write names the versions it was worked out from, so nobody's newer change is lost. What a harness writes is always kept as an assistant's, also when it holds a person's key. Over HTTP it opens no business there, and offers only the last five.
+
 - `naive process` lists every question that waits on a person: which process, about which record by its name, what is asked in full, and what a yes may fill in.
 - `naive process <id> [--for <record>]` starts a process, such as 6.2.2, or carries it on, and shows what it asks. One that runs once for each record of a type takes in what is new and then runs for each record that is due, or for the one `--for` names by its name or id.
 - `naive process yes <question> --by <you> [--set <field>=<value>]...`, `naive process no <question> --by <you> [--why "<your words>"]`, and `naive process retry|end <question> --by <you>` answer one question, named by the code printed beside it. When two processes lack one record, the list asks for it once, and the code either process shows answers it. `--set targets.t1.at_least=40` changes one part of one line, and nothing after the `=` takes the line out. `end` closes the run at any question.
@@ -164,6 +168,7 @@ Only a person answers: `--by` or `MENTURA_PERSON` passes the same check a decisi
 An answer that is refused changes nothing.
 A process that needs a record only a person can give, or an AI model it cannot use, does what it can and then asks for it: what is missing, what waits on it, and each field to fill in or how to fix the tool (EE-544, [what a run lacks](../../../../docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md)). A yes writes the record as yours and the run goes on. A no keeps the question open without putting it again.
 It exits 0 when what ran is done, 1 when a run ended or stopped short, 2 when it refused, and 5 when a question waits or another process holds the run; a list of questions alone exits 0.
+When a run finishes, ends or stops, it says how many tokens the model used for it. A request that got no answer is named as unknown.
 `--fixtures <file>` answers in place of the model from saved answers.
 `naive due`, `naive loop plan` and `naive loop tick` end with how many questions wait.
 Tests: [`tests/process-test.ts`](./tests/process-test.ts) and [`tests/process-lacks-test.ts`](./tests/process-lacks-test.ts).

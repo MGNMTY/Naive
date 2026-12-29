@@ -854,7 +854,7 @@
         "instance/**/purpose/ideas/graph.json",
         "packages/naive/src/records/examples/**/purpose/ideas/graph.json"
       ],
-      "note": "The idea map as a Merkle DAG: each idea with the ideas it builds on, a hash over its text and theirs, its signal, and its lane (in order or on its own); laid out left to right by dependency and top down by signal (EE-060)"
+      "note": "The idea map as a Merkle DAG: each idea with the ideas it builds on, a hash over its text and theirs, its signal, and its lane (in order or on its own); laid out left to right by dependency and top down by signal (EE-060). Worked out from the idea map when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "validation-problem",
@@ -1215,7 +1215,7 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts)"
+      "note": "The impact map of a merged decision version: per function, the records that depend on what changed, which were marked stale, and the follow-up decisions proposed (packages/naive/src/engine/impact.ts). Worked out when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "design-document",
@@ -2160,7 +2160,7 @@
         "instance/**/operations/activity/_summary.json",
         "packages/naive/src/records/examples/**/operations/activity/_summary.json"
       ],
-      "note": "Days since last touch and the streak, for the docket; a long silence is a gentle nudge (naive activity --write)"
+      "note": "Days since last touch and the streak, for the docket; a long silence is a gentle nudge. Worked out from the days when it is read and kept nowhere (EE-639)"
     },
     {
       "id": "service-offer",
@@ -4417,7 +4417,7 @@
           "checked_by": null
         }
       ],
-      "note": "What signals say about the competitive field as a whole: one record for the venture, rendered by the signal projector from the signals salient for it whatever company each is about. Only the projector writes it; a person corrects it by emitting a superseding signal. A recipe renders it as one record, its one subject the whole pattern",
+      "note": "What signals say about the competitive field as a whole: one record for the venture, folded from the signals salient for it whatever company each is about. Worked out when it is read and kept nowhere (EE-639), so nobody writes it; a person corrects it by emitting a superseding signal. A recipe renders it as one record, its one subject the whole pattern",
       "settles": {
         "horizon": "90d",
         "cadence": "7d",
@@ -7732,6 +7732,10 @@
       "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
     },
     {
+      "path": "packages/naive/src/functions/*/document-sources.json",
+      "reason": "What was read in the documents a function's register cites: per row the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
+    },
+    {
       "path": "packages/naive/src/functions/metamodel/proposals.json",
       "reason": "Slot proposals for every APQC element from the evidence of 2026-12-15, each naming its source, read by packages/naive/importers/generate-pcf-elements.ts (EE-337); evidence, not a record"
     },
@@ -7816,12 +7820,20 @@
       "reason": "EE-483: per function and kind, how many names its elements and programs use for things that have no module yet, written by check-owed-names.ts --report and compared by it; a report of today's counts, not a record"
     },
     {
+      "path": "packages/naive/src/checks/registers-without-sources.json",
+      "reason": "The baseline of packages/naive/src/checks/check-document-sources.ts: the functions whose document register has no document-sources.json yet (EE-746). Naive's own, never a business's, and it may only shrink."
+    },
+    {
       "path": "packages/naive/src/checks/bare-tasks.json",
       "reason": "The written tasks that write a record and name no act, a list that may only shrink, read by packages/naive/src/checks/check-programs.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/record-references.json",
       "reason": "The references of Naive's own example businesses that point at no record, a list that may only shrink, read by packages/naive/src/checks/check-record-references.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/record-obligations.json",
+      "reason": "EE-409: how many record types leave each obligation of their class unkept and how many name no class, counts that may only shrink, read by packages/naive/src/checks/check-record-obligations.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/source-roles.json",

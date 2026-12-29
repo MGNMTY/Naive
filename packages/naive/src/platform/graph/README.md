@@ -27,6 +27,8 @@ The node kinds themselves are layer B, one file per kind in [`../../engine/kinds
 | [`checkpoints.ts`](./checkpoints.ts) | One replay over every node, and the cache. `stateOf` for one node, `ownViews` for the first stratum, `graphOf` for all three strata over the edges the kinds' own producers give, `valid` for the three keys, and `checkState`, which reports every node where the cached read and a full replay differ. The only I/O here, as Effect over `VentureFs`. |
 | [`checkpoints-test.ts`](./checkpoints-test.ts) | A cached read against a full replay over a memory venture, each of the three keys dropped in turn as the bug path TLC gave, and a tampered checkpoint the keys cannot catch and `checkState` does. |
 
+A write can have a consequence outside its record. A kind says what follows with `registerAfterWrite`, and the router runs it once the write is on disk: a worker's record that says ended takes the worker's tokens and keys.
+
 The door's three rules, in the order `step` reads them:
 
 ```mermaid
@@ -112,7 +114,7 @@ Replay is a left fold, so the fold of a prefix is always a sound place to resume
 ## Run and test
 
 - `node packages/statechart/src/machine-test.ts` is the machine's test, `node packages/naive/src/platform/graph/timeline-test.ts` the timeline's, `node packages/naive/src/platform/graph/propagate-test.ts` propagation's and `node packages/naive/src/platform/graph/checkpoints-test.ts` the cache's. The door's test is [`../../interfaces/tests/admit-test.ts`](../../interfaces/tests/admit-test.ts), because it reads the engine kinds and platform imports only core, records, store and the state rules. `node test.ts` runs all five.
-- `node packages/naive/src/platform/check-timeline.ts <venture dir>` decodes the venture's old provenance, checks the judge and run chains, and fails when two journals share a sequence number, every detector ledger and experiment log counted.
+- `node packages/naive/src/platform/check-timeline.ts <venture dir>` decodes the venture's old provenance, checks the judge, run and costs chains, and fails when two journals share a sequence number, every detector ledger and experiment log counted.
 - `node packages/daedalus/scripts/graph-lean.ts` writes [`GraphTables.lean`](../../../lean/Naive/Generated/GraphTables.lean) and [`GraphCases.lean`](../../../lean/Naive/Generated/GraphCases.lean) from the kinds registered here, and [`StatechartCases.lean`](../../../lean/Naive/Generated/StatechartCases.lean) from the charts in `statechart-cases.ts`. `--check` exits 1 when a committed file is stale. `lake build` in `packages/naive/lean` then checks every case against its model.
 - The generated cases run `stepByGuards`, which is the kind's own table and the real `step` with the guards read by name and with `reduce`, `raises`, `clears`, the states' entry and exit actions and their timers left out, because the Lean model models the control and not the data. One generator then covers every kind whatever its real guards read. A kind's own guards, reduce and timers are tested in `machine-test.ts` instead.
 

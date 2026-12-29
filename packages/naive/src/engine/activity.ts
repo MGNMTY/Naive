@@ -9,9 +9,10 @@
 // minutes or less between the founder's own messages, summed), the founder's messages, and tokens in (characters / 4).
 // A session belongs to the venture its working directory is in, else to a venture whose path the founder mentions.
 // Days are the venture's IANA time zone's (packages/naive/src/platform/clock.ts), so "today" is the founder's today.
-// --write writes operations/activity/<date>.json per day (packages/naive/src/records/activity.schema.json, internal) and
-// operations/activity/_summary.json (days since last touch, streak; packages/naive/src/records/activity-summary.schema.json) in each
-// venture. Reads transcripts only: nothing is sent anywhere, and nothing is scheduled.
+// --write writes operations/activity/<date>.json per day (packages/naive/src/records/activity.schema.json, internal) in
+// each venture. The summary (days since last touch, streak; packages/naive/src/records/activity-summary.schema.json) is
+// worked out from those days when it is read (summaryOf, through the route operations/activity-summary) and is kept
+// nowhere (EE-639). Reads transcripts only: nothing is sent anywhere, and nothing is scheduled.
 
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import { homedir } from "node:os";
@@ -146,7 +147,14 @@ export function summarize(venture: string, tz: string, activeDates: string[], to
   return out;
 }
 
-/** Writes each day's record and the summary into each venture's operations/activity/. */
+/** Where one day's record sits. The summary's own address in the same folder does not match. */
+export const DAY_FILE = /^operations\/activity\/\d{4}-\d{2}-\d{2}\.json$/;
+/** The activity summary the days give as of today, or null when no day is recorded. A day with no message is no activity. Pure. */
+export function summaryOf(venture: string, tz: string, days: readonly Pick<Activity, "date" | "messages">[], today: string): ActivitySummary | null {
+  return days.length ? summarize(venture, tz, days.filter((d) => (d.messages ?? 0) > 0).map((d) => d.date), today) : null;
+}
+
+/** Writes each day's record into each venture's operations/activity/. */
 export function writeActivity(result: VentureActivity[], now = clockNow()): string[] {
   const written: string[] = [];
   for (const v of result) {
@@ -158,11 +166,6 @@ export function writeActivity(result: VentureActivity[], now = clockNow()): stri
       writeRecord(v.dir, `operations/activity/${d.date}.json`, { ...d, computed: now.toISOString() }, { agent: programWriter("naive-activity"), activity: existsSync(p) ? "write" : "create", note: `activity of ${v.venture} on ${d.date}, from transcripts` });
       written.push(p);
     }
-    const dates = readdirSync(folder).filter((f) => /^\d{4}-\d{2}-\d{2}\.json$/.test(f)).map((f) => f.slice(0, 10))
-      .filter((d) => (readJson(join(folder, `${d}.json`))?.messages ?? 0) > 0);
-    const p = join(folder, "_summary.json");
-    writeRecord(v.dir, "operations/activity/_summary.json", summarize(v.venture, v.time_zone, dates, localDate(now, v.time_zone)), { agent: programWriter("naive-activity"), activity: existsSync(p) ? "write" : "create", note: `activity summary of ${v.venture}, from its days` });
-    written.push(p);
   }
   return written;
 }
