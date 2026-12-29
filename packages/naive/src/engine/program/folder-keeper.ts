@@ -9,7 +9,7 @@ import { CannotRun, IoError, type NaiveError, ParseError } from "../../core/effe
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
-import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { journalFile } from "../../core/timeline-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { nowIso } from "../../platform/clock.ts";
@@ -142,7 +142,7 @@ const placedAt = (places: readonly string[], name: string): { readonly place: st
  * a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
  */
 const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
-  const log = yield* entriesEffect(dir), names = new Set(tasks);
+  const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
   type Line = (typeof log)[number];
   const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return run === undefined || task === undefined ? null : { run, task }; };
   const isDraft = (e: Line): boolean => e.entity.startsWith("_drafts/");
