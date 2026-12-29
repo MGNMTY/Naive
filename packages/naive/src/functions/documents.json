@@ -5643,7 +5643,7 @@
         {
           "id": "who",
           "title": "Who can be a partner",
-          "hole": "Which kinds of organization or person may join as referral partners and who has joined. The partner record holds each one, but a section reads every partner record and cannot pick the referral partners, and this document goes outside the business."
+          "hole": "Which kinds of organization or person may join as referral partners, which no record type holds, and which organizations have joined. The partner record holds those, but a section reads every partner record and cannot pick the referral partners, and this document goes outside the business."
         },
         {
           "id": "terms",
