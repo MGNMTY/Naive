@@ -37,6 +37,10 @@ test("Naive's own code still changes an offering's other fields in every phase",
   for (const phase of PHASES) assert.equal(ask("product", at("product", phase), { ...at("product", phase), description: "What it is now" }, "code").then, "pass", phase);
 });
 
+test("an agent's change to what an offering says waits for a person in every phase", () => {
+  for (const phase of PHASES) assert.equal(ask("product", at("product", phase), { ...at("product", phase), description: "What it is now" }, "agent").then, "hold", phase);
+});
+
 test("a phase nobody knows is refused, on the record that stands and on the one being written", () => {
   assert.equal(ask("product", { id: "p", phase: "growth" }, at("product", "scale"), "person").then, "refuse");
   assert.equal(ask("product", at("product", "discovery"), { id: "p", phase: "growth" }, "person").then, "refuse");

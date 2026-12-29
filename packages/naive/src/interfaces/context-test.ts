@@ -61,7 +61,7 @@ const cli = (...a: string[]) => spawnSync("node", [join(repo, "packages/naive/sr
 const shop = JSON.parse(readFileSync(join(tandem, "products/shop-app.json"), "utf8"));
 await call({ venture: "tandem", route: "product/shop-app", action: "write", input: shop, actor: "person" });
 const lite = { ...shop, id: "shop-lite", name: "Tandem shop lite", part_of: ["shop-app"] };
-const wl = await call({ venture: "tandem", route: "product/shop-lite", action: "write", input: lite });
+const wl = await call({ venture: "tandem", route: "product/shop-lite", action: "write", input: lite, via: "program" });
 expect("fixtures: a person and an agent write two products", wl.ok, wl.error);
 
 // O-4: header first.

@@ -102,7 +102,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
 | `product` | Product | 2.1 | 2.1 | [product.json](kinds/product.json) |
 
-Each offering keeps a phase of its own, in the field `phase`, beside the phase of the business. A business in Scale may start an offering in Discovery, and an offering written with no phase is in Discovery. A person moves it one phase at a time, forward or back. A person who registers an offering that is already on sale may write it straight into the phase it is in. Naive's own code may add an offering in Discovery, and moves none. An agent adds and moves none. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+Each offering keeps a phase of its own, in the field `phase`, beside the phase of the business. A business in Scale may start an offering in Discovery, and an offering written with no phase is in Discovery. A person moves it one phase at a time, forward or back. A person who registers an offering that is already on sale may write it straight into the phase it is in. Naive's own code may add an offering in Discovery, and moves none. An agent adds and moves none, and what it changes in an offering waits for a person. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
 
 ```mermaid
 stateDiagram-v2
