@@ -125,7 +125,7 @@ An obligation has a lifecycle of its own: it comes round again, so met is not it
 
 Not built (owner F-master): the guards on the obligation, that met carries its evidence, and that Naive's code says missed only once the due date has passed.
 
-Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. No agent fires one of them itself: the code holds its attempt as a draft for a person, or refuses it where a person or the runner must act first-hand. One is still open: anyone drafts a disclosure. That gap counts under gate contract-2.
+Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. No agent fires one of them itself: the code holds its attempt as a draft for a person, or refuses it. One is still open: anyone drafts a disclosure. That gap counts under gate contract-2.
 
 Disclosure sits here because a disclosure to a regulator or an investor is a compliance act. Its writer is the disclose program, and no element declares that write yet.
 
