@@ -236,6 +236,14 @@
     "frozen": [
       "packages/naive/src/engine/document-selection-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/document-selection-test.ts",
+        "at": "5ec01391087713776bd2f9568e82ca61f99681a6",
+        "what": "Housekeeping: the kept record the test builds by hand gains the field despite, set to null, because main made that field required on every kept record and the test no longer passed the type check. No assertion changes, so the test asks for as much as before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
