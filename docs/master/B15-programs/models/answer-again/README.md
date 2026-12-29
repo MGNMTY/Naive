@@ -14,9 +14,9 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `AskAgain`: [`runProgram` in run.ts refuses it while the process is under way](../../../../../packages/naive/src/engine/program/run.ts#L1767), and a run started for it carries the question.
-- `Answers` and `Leaves`, which `OldStands` decides: [the run asks that question first, about the live record, and says that a no leaves it as it is](../../../../../packages/naive/src/engine/program/run.ts#L1607-L1611).
-- `Works`, which `SameRun` decides: [the same run then goes through the process's activities](../../../../../packages/naive/src/engine/program/run.ts#L1626-L1628).
+- `AskAgain`: [`runProgram` in run.ts refuses it while the process is under way](../../../../../packages/naive/src/engine/program/run.ts#L1757), and a run started for it carries the question.
+- `Answers` and `Leaves`, which `OldStands` decides: [the run asks that question first, about the live record, and says that a no leaves it as it is](../../../../../packages/naive/src/engine/program/run.ts#L1595-L1599).
+- `Works`, which `SameRun` decides: [the same run then goes through the process's activities](../../../../../packages/naive/src/engine/program/run.ts#L1614-L1616).
 
 ## Runtime view: a founder changes an answer after the process ended
 

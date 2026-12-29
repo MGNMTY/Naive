@@ -14,7 +14,7 @@ import { due, type WorkflowRun } from "../due.ts";
 import { runStateOf } from "../kinds/workflow-run.ts";
 import type { Instant } from "../../../../statechart/src/machine.ts";
 import { process as programFor, activity, every, met, has } from "./program.ts";
-import { APPROVE, boxes, buying, CASES, ORDER, ORDERS, RETURN, SUPPLIER, SUPPLIERS, wants } from "./rerun-for-tests.ts";
+import { APPROVE, boxes, buying, caring, CASES, ORDER, ORDERS, REPLY, RETURN, SUPPLIER, SUPPLIERS, wants } from "./rerun-for-tests.ts";
 import { mayCarry } from "./rerun.ts";
 import { programLayer, runProgram, type RunTrace } from "./run.ts";
 import { runLine } from "./start.ts";
@@ -45,6 +45,12 @@ test("it takes over the steps before the named one, and none that rests on it (C
   const named = programFor({ id: "4.2.5", level: 3 }, { activities: { a: activity({ title: "A", entry: met("c"), ...bare }), b: activity({ title: "B", entry: has(CASES), ...bare }), c: activity({ title: "C", entry: has(CASES), ...bare }), d: activity({ title: "D", entry: met("a"), ...bare }) } });
   assert.deepEqual(mayCarry(named, ["a", "b", "c", "d"], "c"), ["b"], "a waits for c by name");
   assert.deepEqual(mayCarry(named, ["a", "b", "c", "d"], "d"), ["a", "b", "c"]);
+});
+
+test("a step that rests on one listed after the named step is not taken over, because every step after the named one runs again", () => {
+  const bare = { exit: every(ORDERS, "is there", () => null), tasks: {} };
+  const p = programFor({ id: "4.2.5", level: 3 }, { activities: { a: activity({ title: "A", entry: met("c"), ...bare }), b: activity({ title: "B", entry: has(CASES), ...bare }), c: activity({ title: "C", entry: has(CASES), ...bare }) } });
+  assert.deepEqual(mayCarry(p, ["a", "b", "c"], "b"), []);
 });
 
 test("two activities that read each other's records keep the order of the program", () => {
@@ -123,6 +129,19 @@ test("a rerun is refused while a run is open, and whoever carries an open rerun 
       assert.ok(line.steps!.includes(SUPPLIER) && line.steps!.includes(ORDER));
     } finally { await rt.dispose(); }
   } finally { await b.stop(); }
+});
+
+test("a rerun that is refused leaves the open run as it was, though its record has ended", async () => {
+  const b = business(), rt = ManagedRuntime.make(programLayer(caring, b.dir, {}, layerMemory));
+  try {
+    const run = (opts: Parameters<typeof runProgram>[2] = {}) => rt.runPromise(runProgram(caring, b.dir, { subject: "case-1", ...opts }));
+    const open = await run();
+    assert.equal(open.outcome, "waiting", open.why);
+    b.put(`${CASES}/case-1.json`, { ...wants, severity: "P3", status: "closed" });
+    await assert.rejects(run({ rerun: { from: "an-older-run", step: REPLY, by: "test-person", met: [] } }), /under way already/);
+    const ended = await run();
+    assert.deepEqual([ended.run, ended.outcome, ended.rerun], [open.run, "ended", undefined], "the open run is closed as the run it is");
+  } finally { await rt.dispose(); await b.stop(); }
 });
 
 test("a rerun that finished is the last run of its process, so the schedule does not ask for one more", () => {

@@ -1,6 +1,6 @@
 // Working out what a person is asked for tries the waiting work's own rule on stand-in values (./wants.ts). A record type
 // with many word lists has more values than can ever be tried, so the rule is asked a bounded number of times, counted and
-// never timed, and the same words are not asked about twice (docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md,
+// never timed (docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md,
 // RL-16, EE-651). Records and rules are made up for the test.
 //   node packages/naive/src/engine/program/wants-test.ts
 

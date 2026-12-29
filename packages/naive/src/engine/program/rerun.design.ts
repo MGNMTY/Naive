@@ -41,14 +41,16 @@ runtime.not("authority", [G, T, D], "Who asked is settled once, before anything 
 runtime.must("behavior", W, "A rerun is a new run, and the run before stays as it was.", ["runProgram"], postgres(NEW_RUN));
 runtime.must("behavior", E, "A run nobody knows, a run of another process and a step the process does not have are refused, each with its reason.", ["rerunOf"], postgres(REFUSED));
 runtime.must("behavior", G, "It is refused while a run of the same process and subject is open, and that run stands.", ["runProgram"], postgres(REFUSED));
+runtime.must("behavior", G, "The refusal comes before anything else, so an open run whose record has ended is not closed in the name of a rerun that was refused.", ["runProgram"], folder("a rerun that is refused leaves"));
 runtime.must("behavior", T, "Several people who ask at once get one run between them.", ["runProgram", "one_open_run"], postgres(AT_ONCE));
 runtime.must("behavior", D, "Whoever starts the process after a death goes on with the same rerun, and finishes it.", ["Rerun", "runProgram"], postgres(KILLED));
 runtime.must("structure", W, "A rerun names the run, the step, who asked and what that run had met.", ["Rerun"], folder("a rerun is a new run"));
 runtime.must("structure", G, "The run's kind reads a rerun's line as one that settled what it took over.", ["runLine"], folder("the workflow-run kind"));
 runtime.not("structure", [E, T, D], "The four fields are written once and never change.");
-runtime.must("derivation", W, "Which steps rest on the named one is worked out from the program's entries, reads and writes. Nobody lists it.", ["mayCarry"], folder("it takes over the steps"));
+runtime.must("derivation", W, "Which steps rest on one that runs again is worked out from the program's entries, reads and writes. Nobody lists it.", ["mayCarry"], folder("it takes over the steps"));
 runtime.must("derivation", E, "A step worked out from one that runs again runs again too.", ["carryOver"], folder("a step before it that was worked out"));
 runtime.must("derivation", G, "Two steps that rest on each other keep the order of the program.", ["mayCarry"], folder("two activities that read"));
+runtime.must("derivation", G, "A step that rests on one after the named step runs again, because that one does.", ["mayCarry"], folder("a step that rests on one listed after"));
 runtime.not("derivation", [T], "It reads one program and one set of records, and writes nothing.");
 runtime.must("derivation", D, "What is taken over is worked out from a journaled read, so a run that is picked up again takes over the same.", ["carryOver"], postgres(KILLED));
 runtime.not("effects", ALL, "A rerun does nothing outside by itself. A step that sends asks a person as in any run.");
