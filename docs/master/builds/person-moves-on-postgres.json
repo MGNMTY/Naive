@@ -126,7 +126,7 @@
     "corrections": [
       {
         "file": "packages/naive/src/store/postgres/person-moves-test.ts",
-        "at": "75eaf08f52c5469545ba81600f313b156d275907",
+        "at": "b9a1ac75c511d6decac984a46ddb70a49969239c",
         "what": "A wrong example. The purchase order was the example of a record type with no lifecycle, and it has one now. The example is a marketing message. Every assertion is as it was.",
         "agreed_by": "EE-686"
       },
