@@ -21,9 +21,9 @@ const itself = ({ business: { id, name, timeZone }, founder, departments }: Begi
   layers: { purpose: false, knowledge: false, operations: false, evidence: false },
 });
 /**
- * Runs as naive_begin, for somebody whose address was just proved to be theirs. That role can begin a business and nothing
- * else (./begin.sql), so the record is written as the app, through the same door and the same rules as every later change,
- * signed in with the founder's own key. Gives the record's first version.
+ * Runs as naive_begin, for somebody whose address was just proved to be theirs. Of its own, that role can only begin a
+ * business (./begin.sql), so it takes the app's role, and the record is written through the same door and the same rules as
+ * every later change, signed in with the founder's own key. Gives the record's first version.
  */
 export const beginBusiness = Effect.fn("beginBusiness")(function* (b: Beginning) {
   const sql = yield* SqlClient.SqlClient, { business, founder } = b;

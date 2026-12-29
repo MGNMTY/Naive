@@ -1,6 +1,7 @@
--- Beginning a business. Runs once, as the owner, after tables.sql. naive_begin may do this one thing and read nothing: whoever
--- holds its password can begin a business of their own and open no other. The business's own record is then written as
--- naive_app, signed in as the founder, in the same transaction (./begin.ts), which is why it may take that role.
+-- Beginning a business. Runs once, as the owner, after tables.sql. Of its own, naive_begin may do this
+-- one thing. It may also take the role naive_app, because the business's own record is written as naive_app, signed in as the
+-- founder, in the same transaction (./begin.ts). So whoever holds its password can do what naive_app can: without somebody's
+-- key, that opens no business.
 create function begin_business(b text, called text, founder text, their_name text, their_key text, ai_key text, stays interval) returns void language plpgsql security definer set search_path = public, pg_temp as $f$
   begin
     insert into business (id, name) values (b, called) on conflict do nothing;
