@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. Four points the draft left as choi
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository; the policy and control rows follow from the decision that every function writes its own.
 
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | procurement-plan | 4.1.3.1, 4.1.3.3, 4.1.3.5, 4.1.5.2, 4.1.5.5, 4.1.5.6, 4.1.5.7, 4.1.5.9, 4.1.5.10, 4.1.6.1, 4.1.6.2, 4.1.6.3, 4.1.6.4, 4.2.1.1, 4.2.1.2, 4.2.1.6, 4.2.1.7, 4.2.2.1, 4.2.2.2, 4.2.2.3, 4.4.1.1, 4.4.1.2, 4.4.1.7 | 4.0 | 4.0 | supply-chain/, one file per entry |
@@ -15,16 +17,23 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | inventory-item | 4.1.3.4, 4.1.5.1 | 4.1 | 4.1 | supply-chain-plan.json, section |
 | policy | in Supply chain: 4.1.1.2, 4.1.1.3, 4.1.1.4, 4.1.7.3, 4.2.1.2, 4.4.1.4; also writers in every other function | 0 | venture (0) | the venture's policies, one file per policy |
 | control | in Supply chain: 4.2.1.2; also writers in every other function | 0 | venture (0) | the venture's controls, one file per control |
-| production-strategy (schema not built) | 4.1.1.1, 4.1.1.3, 4.1.1.5, 4.1.1.6, 4.1.1.7, 4.1.1.9, 4.1.3.6 | 4.1 | 4.1 | supply-chain-plan.json, section |
-| quality-standard (schema not built) | 4.1.8.1, 4.1.8.2 | 4.1.8 | 4.1 (lifted) | supply-chain-plan.json, section |
+| production-strategy | 4.1.1.1, 4.1.1.3, 4.1.1.5, 4.1.1.6, 4.1.1.7, 4.1.1.9, 4.1.3.6 | 4.1 | 4.1 | supply-chain/strategies, one file per strategy |
+| quality-standard | 4.1.8.1, 4.1.8.2 | 4.1.8 | 4.1 (lifted) | supply-chain/quality-standards, one file per standard |
 | purchase-order | 4.2.4.4, 4.2.4.5, 4.2.4.6, 4.2.4.7 | 4.2.4 | 4.2 (lifted) | procurement.json, one file per entry |
 | requisition | 4.2.4.1, 4.2.4.2, 4.2.4.3, 4.2.5.3 | 4.2 | 4.2 | procurement.json, one file per entry |
 | supplier | 4.2.3.1, 4.2.3.2, 4.2.5.1, 4.2.5.2 | 4.2 | 4.2 | procurement.json, section |
-| supplier-contract (schema not built) | 4.2.3.3, 4.2.3.4 | 4.2.3 | 4.2 (lifted) | procurement.json, one file per entry |
+| supplier-contract (read `contract`, EE-598) | 4.2.3.3, 4.2.3.4 | 4.2.3 | 12.4 | relationships/contracts, one file per contract |
 | inspection | 4.3.3.1, 4.3.3.2, 4.3.3.3, 4.3.3.4 | 4.3.3 | 4.3 (lifted) | production.json, one file per entry |
 | lot | 4.3.1.4, 4.3.1.7, 4.3.2.1, 4.3.2.2, 4.3.3.4, 4.3.4.2 | 4.3 | 4.3 | production.json, one file per entry |
 | shipment | 4.4.2.1, 4.4.2.2, 4.4.2.4, 4.4.2.5, 4.4.3.2, 4.4.3.4, 4.4.3.8, 4.4.4.1, 4.4.5.1, 4.4.5.2, 4.4.5.3 | 4.4 | 4.4 | logistics-and-warehousing.json, one file per entry |
 | stock-count | 4.4.3.5, 4.4.3.6, 4.4.3.7 | 4.4.3 | 4.4 (lifted) | logistics-and-warehousing.json, one file per entry |
+| supplier-capacity | 4.1.3.3 | 4.1.3.3 | 4.1 (lifted) | supply-chain/supplier-capacities, one file per entry |
+| distribution-limit | 4.1.6.1, 4.1.6.2, 4.1.6.3, 4.1.6.4 | 4.1.6 | 4.1 (lifted) | supply-chain/distribution-limits, one file per limit |
+| request-for-quotation | 4.2.4.3 | 4.2.4.3 | 4.2 (lifted) | supply-chain/requests-for-quotation, one file per request |
+| plant-event | 4.3.2.3 | 4.3.2.3 | 4.3 (lifted) | supply-chain/plant-events, one file per event |
+| plant-alarm | 4.3.2.5 | 4.3.2.5 | 4.3 (lifted) | supply-chain/plant-alarms, one file per alarm |
+
+The last five rows were added on 2026-12-29 by the same two rules, from the activities that write each type.
 
 The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) also wrote the inspection, T8 would put its owner at 4.0. In this draft receiving starts a run of 4.3.3 instead.
 
@@ -48,6 +57,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Input | support-policy | Customer Service (6.0) | 6 | 4.4.1 |
 | Input | return-authorisation | Customer Service (6.0) | 2 | 4.4.2 |
 | Input | recall | Customer Service (6.0) | 5 | 4.3.4 |
+| Input | contract (a supplier's, EE-598) | External relationships (12.0) | 12.4.9 | 4.1.3, 4.2.4, 4.4.2 |
 | Input | risk | Risk and compliance (11.0) | 8 | 4.2.3 |
 | Input | obligation | Risk and compliance (11.0) | 2 | 4.1.8, 4.3.4 |
 | Input | relationship | 0 | 30 | 4.1.2, 4.1.5, 4.4.1, 4.4.4, 4.4.5 |
@@ -55,7 +65,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Control | the switch-on decision (a person's, on code's proposal) | venture (0), a B6 decision | 0 | every process of 4.0 |
 | Control | decision rights, the spend-money decision class; regulatory obligations | venture (0); Risk and compliance (11.0) | 0 for decision rights | see the process contracts |
 | Control | Supply chain's own policies (sourcing, outsourcing, labor and materials, capital expense, deployment, delivery service) and the sourcing controls | venture (0) owns the record types; Supply chain writes these | written here (section 4) | see the process contracts |
-| Output | supplier, supplier-contract, purchase-order, requisition, shipment, inventory-item, lot, inspection, production-order, procurement-plan, production-strategy, quality-standard, stock-count; Supply chain's policies and controls | Supply chain | | read by Finance (purchase orders, receipts, landed cost), Products (quality standards and item specifications), Customer service (shipments, lots for recalls), Risk and compliance (contracts, inspections), External relationships (compiles supplier contracts) |
+| Output | supplier, purchase-order, requisition, shipment, inventory-item, lot, inspection, production-order, procurement-plan, production-strategy, quality-standard, distribution-limit, supplier-capacity, request-for-quotation, plant-event, plant-alarm, stock-count; Supply chain's policies and controls | Supply chain | | read by Finance (purchase orders, receipts, landed cost), Products (quality standards and item specifications), Customer service (shipments, lots for recalls), Risk and compliance (inspections) |
 | Output (Computed) | supply-chain-switch, stock-position, product-availability, available-to-promise, supplier-performance, landed-cost and the others in section 13 | Supply chain | | computed on read, never stored (C1 R6) |
 | Output (Compiled) | master-production-schedule, quality-specification | Supply chain | | B9 |
 | Mechanism | supply chain agent, code, the founder or a delegated person, people on the floor, partner feeds imported through the door | | | |
@@ -120,9 +130,9 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | production-strategy | 4.1.1 output; read by 4.1.3, 4.1.4, 4.2.1, 4.3.1, 4.4.1 and the switch | 4.1 (writers 4.1.1.1, .3, .5, .6, .7, .9 and 4.1.3.6) | new record type, a section of 4.1's master record supply-chain-plan.json; it holds the fulfilment model the switch reads. The elements are APQC, so no membership test on an element. Today's fold target (procurement-plan) does not fit: a plan for buying is not a strategy for making | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | quality-standard | 4.1.8 output; read by 4.2.3, 4.3.2, 4.3.3 and the switch | 4.1 (writers 4.1.8.1, 4.1.8.2) | new record type, a keyed map per product or material in supply-chain-plan.json. The fold target (inspection criteria) does not fit: inspection is one check appended once and never edited, while a standard is master data edited in place | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | supplier-contract | 4.2.3 output; read by 4.1.3, 4.2.4, 4.4.2; compiled by External relationships (12.0) | 4.2 (writers 4.2.3.3, 4.2.3.4) | the supplier part of today's contract type (E4: contracts split by counterparty role), keeping contract's fields (terms, obligations, renewal, notice) with the counterparty a supplier id. Transactional: one file per contract under procurement/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | production-strategy | 4.1.1 output; read by 4.1.3, 4.1.4, 4.2.1, 4.3.1, 4.4.1 and the switch | 4.1 (writers 4.1.1.1, .3, .5, .6, .7, .9 and 4.1.3.6) | new record type, a record of its own; it holds the fulfilment model the switch reads. The elements are APQC, so no membership test on an element. Today's fold target (procurement-plan) does not fit: a plan for buying is not a strategy for making | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as a record type of its own (EE-679) |
+| N2 | quality-standard | 4.1.8 output; read by 4.2.3, 4.3.2, 4.3.3 and the switch | 4.1 (writers 4.1.8.1, 4.1.8.2) | new record type, one record per product or material. The fold target (inspection criteria) does not fit: inspection is one check appended once and never edited, while a standard is master data edited in place | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as a record type of its own (EE-679) |
+| N3 | supplier-contract | 4.2.3 output; read by 4.1.3, 4.2.4, 4.4.2; compiled by External relationships (12.0) | 4.2 (writers 4.2.3.3, 4.2.3.4) | replaced by `contract`, the one type for every party outside (EE-598). Where this view still says supplier-contract, read contract | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 No element is added: every need is a record type written by an APQC activity, so there is no amendment and no membership test to run.
 
@@ -161,12 +171,12 @@ The light fold listed none. These are the items the brief, the switch and the cr
 | Item | Resolution |
 |---|---|
 | 1. The switch: physical products, services or both | Code proposes and a person switches on (Torian, 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv82a4phDAtuqZXcSjD1V31MM). supply-chain-switch is a Computed record at 4.0, worked out on every read from the facts in rule S0, per process group and per process (rules S1 to S8, [the switch](processes.md#the-switch-code-proposes-a-person-switches-on)). It is a proposal only: when it proposes an element that no signed decision covers, code raises a decision card, and the element runs only after a person decides it. The departments list follows the signed decision, never the proposal. The one stored fact the proposal needs that does not exist is whether a product is physical: a request to Products (RQ18). |
-| 2. Supplier contracts split here | supplier-contract (need N3) is the supplier part of contract under E4. Writers 4.2.3.3 and 4.2.3.4, so T8 puts its owner at 4.2. External relationships (12.0) compiles it with the other contracts and cites it; Risk and compliance opens the obligations in its terms on request (RO11). |
+| 2. Supplier contracts split here | no longer split: a supplier's contract is a `contract`, owned by External relationships (EE-598). 4.2.3.3 and 4.2.3.4 write none yet; Risk and compliance opens the obligations in its terms on request (RO11). |
 | 3. The catch-all supplier and purchase-order | Today supplier is written by 21 steps in 15 workflows and purchase-order by 7 workflows, many of them not buying (quality testing writes purchase-order). Now supplier has 4 writers, all in 4.2 (owner 4.2), and purchase-order 4 writers, all in 4.2.4 (owner 4.2). The 9 owned types that had no producer each have one now. |
 | 4. Departures from the light fold's target table | 4.1.1 writes production-strategy (N1), not procurement-plan. 4.1.3 does not write requisitions (4.2.4 and 4.2.5.3 do, keeping the owner at 4.2). 4.1.5 writes the dispatch plan on procurement-plan, not planned shipments (keeping shipment at 4.4). 4.1.8 writes quality-standard (N2), not inspection criteria. 4.4.2 and 4.4.3 do not write inventory-item: stock is derived (item 5). 4.1.1, 4.1.7, 4.2.1 and 4.4.1 write Supply chain's own policies, not requests as the fold said, because every function writes its own policies and controls (Torian, 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst). 4.1.3 writes no bill of materials: Products owns it (decision PD-3). |
 | 5. Stock and lot state are derived | inventory-item keeps identity and parameters (name, unit, reorder point, places); on_hand and committed become the Computed stock-position (4.4.3.1) from counts, shipments, production orders and sales orders (C1 R6). A lot's disposition 'shipped' is read from shipments. Both are code changes to record-types.json (not built). |
 | 6. Who owns procurement-plan and production-order | T8 puts both at 4.0: procurement-plan is written in 4.1 (materials, distribution), 4.2 (sourcing, category) and 4.4 (logistics network); production-order in 4.1.4 (planned) and 4.3 (scheduled, run). Both are transactional, one file per instance under the function's folder. |
-| 7. Widenings of existing types (not new types) | procurement-plan kind gains sourcing; shipment direction gains transfer, and its lines gain a disposition for returns; shipment gains delivery requirements for last mile; requisition gains quotes as evidence. Each is a widening before an addition (B5 part 3), a code change, not built. |
+| 7. Widenings of existing types (not new types) | procurement-plan kind gains sourcing; shipment direction gains transfer, and its lines gain a disposition for returns; shipment gains delivery requirements for last mile. Each is a widening before an addition (B5 part 3), and all are in the record schemas. |
 | 8. Strategy's requests addressed to every function | RO4 realign, RO8 inform and RO9 start initiative are accepted at 4.0 and become a run of the process the initiative names (for example a savings initiative runs 4.2.1.6); a misaligned manufacturing goal is changed in production-strategy by 4.1.1.1. |
 
 ## 13. Generated contract table
@@ -175,19 +185,19 @@ The light fold listed none. These are the items the brief, the switch and the cr
 |---|---|---|---|---|---|
 | 4.1.1 | a person switches 4.1 on (proposed at the first physical product), or a goal or product line changes; today's supply-chain intake opens the first run | production-strategy | production-strategy, policy, request: procedure, request: infrastructure | goal, constraints, product, budget, fixed-asset, supplier | 4.1 |
 | 4.1.2 | a planning period ends, a sales order lands outside the forecast band, or 4.1 switches on | request: demand forecast | request: demand forecast, decision: consensus forecast and method, available-to-promise, forecast-accuracy | product, opportunity, sales-order, forecast, stock-position, production-order, relationship | B6 or B8 node |
-| 4.1.3 | a demand forecast is recorded, a bill of materials changes, or a supplier's capacity changes | procurement-plan | procurement-plan, inventory-item, production-strategy, request: bill of materials revision | forecast, product, production-strategy, supplier, supplier-contract, purchase-order, stock-position, bill-of-materials | 4.0 |
+| 4.1.3 | a demand forecast is recorded, a bill of materials changes, or a supplier's capacity changes | procurement-plan | procurement-plan, supplier-capacity, inventory-item, production-strategy, request: bill of materials revision | forecast, product, production-strategy, supplier, supplier-contract, purchase-order, stock-position, bill-of-materials | 4.0 |
 | 4.1.4 | a demand forecast or the constrained materials plan is accepted, or a week of the short horizon closes | production-order | production-order, production-network-model, master-production-schedule | forecast, procurement-plan, production-strategy, bill-of-materials, stock-position, available-to-promise | 4.0 |
 | 4.1.5 | a demand forecast is recorded, a destination or partner is added, or attainment falls below its line | procurement-plan | procurement-plan, inventory-item, dispatch-attainment, landed-cost, capacity-utilization, request: storage facility | forecast, sales-order, lease, stock-position, supplier, shipment, purchase-order, relationship | 4.0 |
-| 4.1.6 | a distribution plan is drafted, or a facility, lease or carrier changes | procurement-plan | procurement-plan | lease, fixed-asset, budget, inventory-item, supplier | 4.0 |
+| 4.1.6 | a distribution plan is drafted, or a facility, lease or carrier changes | procurement-plan | procurement-plan, distribution-limit | lease, fixed-asset, budget, inventory-item, supplier | 4.0 |
 | 4.1.7 | the review date on the distribution plan, or attainment, cost or utilization crosses a line | decision: distribution network | decision: distribution network, request: sourcing relationship, policy | procurement-plan, dispatch-attainment, landed-cost, capacity-utilization, supplier | B6 or B8 node |
 | 4.1.8 | a product or bill of materials is approved, or non-conformance trends or quality support cases cross a line | quality-standard | quality-standard, quality-specification, request: send specification | product, bill-of-materials, inventory-item, support-case, obligation, nonconformance-trend | 4.1 |
 | 4.2.1 | 4.2 switches on, the budget changes, or the spend profile crosses a line | procurement-plan | procurement-plan, spend-profile, supply-match, policy, control, request: contingency plan | spend-register, budget, goal, purchase-order, supplier, production-strategy | 4.0 |
 | 4.2.2 | a category's spend crosses the line set in the procurement plan, or its review falls due | procurement-plan | procurement-plan | spend-profile, purchase-order, supplier, forecast, budget | 4.0 |
 | 4.2.3 | a plan or a request names a need no approved supplier meets, a contract nears its notice date, or 4.1.7 or 4.4.1 asks for a relationship | supplier | supplier, supplier-contract, request: open obligations | procurement-plan, quality-standard, risk, budget, supplier-performance | 4.2 |
-| 4.2.4 | a requisition is raised, a supplier confirms or misses a date, or a receipt or invoice arrives | purchase-order | requisition, purchase-order, request: send purchase order, request: pay | procurement-plan, supplier, supplier-contract, budget, inventory-item, shipment, invoice | 4.2 |
+| 4.2.4 | a requisition is raised, a supplier confirms or misses a date, or a receipt or invoice arrives | purchase-order | requisition, request-for-quotation, purchase-order, request: send purchase order, request: pay | procurement-plan, supplier, supplier-contract, budget, inventory-item, shipment, invoice | 4.2 |
 | 4.2.5 | a supplier's review date, a late or rejected delivery, or free stock at a reorder point | supplier | supplier, requisition, supplier-performance, delivered-quality, decision: supplier status | purchase-order, shipment, inspection, inventory-item, stock-position, support-case | 4.2 |
 | 4.3.1 | planned production orders enter the short horizon, or equipment availability changes | production-order | production-order, lot, plant-model, request: maintenance | production-order, bill-of-materials, production-strategy, inventory-item, stock-position, fixed-asset | 4.0 |
-| 4.3.2 | a production order is released | production-order | production-order, lot, production-performance, request: maintenance | production-order, lot, bill-of-materials, inventory-item, quality-standard, fixed-asset | 4.0 |
+| 4.3.2 | a production order is released | production-order | production-order, lot, plant-event, plant-alarm, production-performance, request: maintenance | production-order, lot, bill-of-materials, inventory-item, quality-standard, fixed-asset | 4.0 |
 | 4.3.3 | a lot is produced, an inbound delivery is received where a quality standard asks for incoming inspection, or a calibration falls due | inspection | inspection, lot, nonconformance-trend, request: corrective action | quality-standard, lot, production-order, shipment, fixed-asset, support-case | 4.3 |
 | 4.3.4 | production or incoming lot tracing first switches on, a lot is created, or a recall asks where units went | lot | lot, decision: lot numbering, lot-trace | production-order, purchase-order, shipment, inspection, recall, obligation | 4.3 |
 | 4.4.1 | 4.4 switches on, Customer service's support policy changes, or transport cost crosses a line | procurement-plan | procurement-plan, transport-cost, request: outsourcing, policy, request: measures | support-policy, production-strategy, procurement-plan, shipment, supplier, relationship | 4.0 |
@@ -205,6 +215,6 @@ Computed outputs and the element that computes each: supply-chain-switch (4.0, a
 - product.offering cannot tell a physical product from software (both are product). The switch for functions 4 and 5 needs a product form (RQ18); C2.2 should answer it, and C2.5 should use the same field for its own switch.
 - APQC 4.2 Procure materials and services covers services, so the department note 'only for physical goods' (departments.json) is too narrow for 4.2: the rule result is that 4.2 runs for a services business.
 - bill-of-materials is Products' (decision PD-3 in the Products view): Supply chain reads it and never writes it. The kind contract for bill-of-materials still sits in this view's folder; it moves to Products with the contract update (Open work in the view).
-- contract.schema.json's path is relationships/contracts; after the E4 split each part lives with its function (supplier contracts under procurement/), and External relationships compiles them.
+- contract.schema.json's path is relationships/contracts; a supplier's contract stays there with every other (EE-598).
 - The supplier schema cites APQC 4.2.2 and the purchase-order schema 4.2.3 for what PCF 8.0 numbers 4.2.3 and 4.2.4; their descriptions should be renumbered (code change, not built).
 

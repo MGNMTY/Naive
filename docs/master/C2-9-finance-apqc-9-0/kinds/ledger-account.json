@@ -29,7 +29,7 @@
     {
       "name": "a state only a person's event reaches was reached by a person",
       "tla": "PersonOnly",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Register.tla)"
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Register.tla)"
     },
     {
       "name": "a model never moves it",
@@ -155,7 +155,7 @@
       "test_layer": "ProvenanceLog over MemoryFs"
     },
     {
-      "service": "Connection (the one connection port, not built)",
+      "service": "Connection (the one connection port, built for Gmail only)",
       "methods": [
         "pull"
       ],

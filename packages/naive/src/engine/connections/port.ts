@@ -2,15 +2,15 @@
 // (docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md, EE-553).
 //
 //   const port = yield* Connections;
-//   const { connection, link } = yield* port.askToSignIn(who, terms);   // a link for this person, good for half an hour
-//   yield* port.signedIn(who, connection);                              // "connected", or "waiting", or "expired"
+//   const { connection, link } = yield* port.askToSignIn(who, service);   // a link for this person, good until Nango says it ends
+//   yield* port.signedIn(who, service, connection);                       // "connected", or "waiting", or "expired"
 //   yield* port.read(who, connection, job, input);
-//   yield* port.change(who, connection, job, { key, input, covers });   // at most once in the tool for one key
+//   yield* port.change(who, connection, job, { key, input, covers });   // `key` names the change
 //
 // Which connection may do what, whether a person said yes, and how a change stands are kept in Postgres and decided there
 // (../../store/postgres/connections.sql). The port asks, calls the vendor through `Outside` (./nango.ts), and writes how it
-// ended. A change with no answer is unclear. It is looked up in the tool once it can no longer land, and is never made
-// again to be safe.
+// ended. A change with no answer is unclear, and is never made again
+// to be safe.
 //
 // Not built: the bridge for incoming events, and the look on a schedule for the ones Naive was not told about.
 
@@ -34,50 +34,51 @@ export type ChangeJob<I, O, Kept> = ReadJob<I, O> & {
 export type ReadOver = <I, O>(_job: ReadJob<I, O>, _input: I) => Effect.Effect<O, ConnectionError>;
 export type Looked<Kept> = { readonly there: Kept } | "not-there" | "cannot-tell";
 
-/** The sign-in is refused at the service, or gone. The connection is failing until the person signs in again. */
+/** The sign-in is refused at the service, or gone. */
 export class SignInRefused extends Data.TaggedError("SignInRefused")<{ readonly service: string; readonly message: string }> {}
-/** The tool said no and did nothing. `missing` is true when what was asked about is not there. */
+/** It was turned down, and counts as not done. `missing` is true when what was asked about is not there. */
 export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string; readonly missing?: boolean }> {}
-/** The service, or Naive's way to it, is not taking calls now. Nothing was done. `wait` is in milliseconds, when it was said. */
+/** The service, or Naive's way to it, is not taking calls now. It counts as not done. `wait` is in milliseconds, when it was said. */
 export class NotTaken extends Data.TaggedError("NotTaken")<{ readonly service: string; readonly message: string; readonly wait: number | null }> {}
 /** No answer. A change may have been made. */
 export class NoAnswer extends Data.TaggedError("NoAnswer")<{ readonly service: string; readonly message: string }> {}
-/** A change that may have been made. It is looked up after `until`, by asking for the same change again, or by a person when the tool cannot say. */
+/** A change that may have been made. It is looked up after `until`, by asking for the same change again. When that cannot tell, a person says what they saw. */
 export class Unclear extends Data.TaggedError("Unclear")<{ readonly service: string; readonly call: string; readonly until: string; readonly person: boolean; readonly message: string }> {}
 
 export type OutsideError = SignInRefused | TurnedDown | NotTaken | NoAnswer;
 export type ConnectionError = NaiveError | OutsideError | Unclear;
 
-/** Where a person signs in. The address holds a secret of its own, so it is given to that person and kept nowhere. */
+/** Where a person signs in. The address is treated as a secret: it is given to that person and kept nowhere. */
 export type SignInLink = { readonly url: Redacted.Redacted; readonly until: DateTime.Utc };
 
 /** The vendor that holds the sign-ins and calls the tools. Only its adapter knows it. */
 export class Outside extends Context.Service<Outside, {
   /** A link that signs one person in. `ref` is all the vendor is told of who that is. `outside` names a sign-in to renew. */
   readonly link: (_to: { readonly service: string; readonly ref: string; readonly outside: string | null }) => Effect.Effect<SignInLink, OutsideError>;
-  /** The sign-in made under `ref`, and whether the service still takes it. */
+  /** The sign-in made under `ref`, and whether the vendor lists no sign-in fault on it. */
   readonly find: (_to: { readonly service: string; readonly ref: string }) => Effect.Effect<{ readonly outside: string; readonly works: boolean } | null, OutsideError>;
   /** Deletes a sign-in. One that is gone already counts as deleted. */
   readonly forget: (_to: { readonly service: string; readonly outside: string }) => Effect.Effect<void, OutsideError>;
-  /** Calls one tool. `key` is there for a change: the vendor drops a repeat of it for a day. */
+  /** Calls one tool. `key` is there for a change, and goes along so that the vendor can tell a repeat. */
   readonly call: (_to: { readonly service: string; readonly outside: string; readonly tool: string; readonly input: unknown; readonly key?: string }) => Effect.Effect<unknown, OutsideError>;
 }>()("naive/connections/Outside") {
   /** How long an answer is waited for. */
   static readonly PATIENCE = "60 seconds";
-  /** How long a call may still land after it left: the vendor works on one for two minutes at most, and a minute for the road. */
+  /** How long after it left a call is taken to be able to land. Naive's own choice, made with
+   *  https://nango.dev/docs/guides/platform/limits in view. */
   static readonly LANDS_WITHIN = "3 minutes";
 }
 
 /** A service as a business connects it: the words of its connection record, and the job that says whose account it is. */
 export type Service = { readonly id: string; readonly terms: Value; readonly whose: Effect.Effect<string, ConnectionError, ReaderOf> };
-/** Reads over a sign-in that is not connected yet, to see whose account it is. */
+/** Reads over a sign-in without asking what its connection allows, to see whose account it is. */
 export class ReaderOf extends Context.Service<ReaderOf, ReadOver>()("naive/connections/ReaderOf") {}
 
 export type Asked = { readonly connection: string; readonly status: ConnectionStatus; readonly link: SignInLink };
-/** What became of a sign-in. `waiting` is not a no: a service does not say when a person turns it down, so the link runs out. */
+/** What became of a sign-in. `waiting` is not a no: the port is not told of a person's no. */
 export type SignedIn = { readonly is: "connected"; readonly account: string } | { readonly is: "waiting" | "expired" };
 export type Change<I> = {
-  /** Names this one change for good. The same key never makes a second one. */
+  /** Names this one change. While a try of it is pending or done, no other try starts. */
   readonly key: string;
   readonly input: I;
   /** The hash of exactly what a person sees and says yes to, for a change that needs their yes. Worked out only when nothing was sent yet. */
@@ -91,7 +92,7 @@ export class Connections extends Context.Service<Connections, {
   readonly signedIn: (_who: Session, _service: Service, _connection: string) => Effect.Effect<SignedIn, ConnectionError>;
   /** Ends a connection here first, and then at the vendor. One the vendor would not delete now is left for `tidy`. */
   readonly end: (_who: Session, _connection: string) => Effect.Effect<void, ConnectionError>;
-  /** Deletes at the vendor every sign-in whose connection was ended. Gives how many are still there. */
+  /** Deletes at the vendor the sign-in that each connection kept, once it was ended or its record was taken back. Gives how many are still there. */
   readonly tidy: (_who: Session) => Effect.Effect<number, ConnectionError>;
   readonly read: <I, O>(_who: Session, _connection: string, _job: ReadJob<I, O>, _input: I) => Effect.Effect<O, ConnectionError>;
   /** A person's yes to one change as they saw it. */
@@ -121,7 +122,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     const got = yield* outside.call({ service: job.service, outside: to, tool: job.tool, input: job.gives(input) });
     return yield* Schema.decodeUnknownEffect(job.output)(got).pipe(Effect.mapError(() => unreadable(job.service)));
   });
-  /** Writes down that the service refuses this sign-in, whenever a call shows it. */
+  /** Writes down that the service refuses this sign-in. */
   const noticing = (who: Session, connection: string) => <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A, E | NaiveError> =>
     Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_failed(${connection}, ${e.message}) as it`) : Effect.void);
 
@@ -137,9 +138,14 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     if (!mine) return yield* new Refused({ rule: "no-connection", message: `${who.person} has no connection ${connection}` });
     if (mine.ended) return yield* new Refused({ rule: "connection-ended", message: `connection ${connection} was ended. Connect again to make a new one.` });
     const found = yield* outside.find({ service: service.id, ref: mine.ref });
-    if (!found?.works) return { is: mine.over ? "expired" : "waiting" } as const;
-    const account = yield* service.whose.pipe(Effect.provideService(ReaderOf, readOver(found.outside)));
-    yield* ask(who, sql`select connect_done(${connection}, ${found.outside}, ${account}) as it`);
+    const notYet = { is: mine.over ? "expired" : "waiting" } as const;
+    if (!found?.works) return notYet;
+    // A sign-in that the vendor still holds may be refused by the service, until the person signs in again.
+    const account = yield* service.whose.pipe(Effect.provideService(ReaderOf, readOver(found.outside)), noticing(who, connection), Effect.catchTag("SignInRefused", () => Effect.succeed(null)));
+    if (account === null) return notYet;
+    // A sign-in that now belongs to another account is not used any more, also when the connection was connected.
+    yield* ask(who, sql`select connect_done(${connection}, ${found.outside}, ${account}) as it`).pipe(Effect.tapError((e) =>
+      e instanceof Refused && e.rule === "another-account" ? ask(who, sql`select connect_failed(${connection}, ${"the sign-in is of another account"}) as it`) : Effect.void));
     return { is: "connected", account } as const;
   });
 
@@ -155,7 +161,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   });
 
   const span = (job: { readonly id: string; readonly service: string }, change: boolean) => ({ attributes: { ...asKind("tool"), "connection.service": job.service, "connection.job": job.id, "connection.change": change } });
-  /** Says on the span how a call ended, in one word. */
+  /** Says on the span how a call ended. */
   const ending = <A, R>(work: Effect.Effect<A, ConnectionError, R>) => work.pipe(
     Effect.tap(() => Effect.annotateCurrentSpan({ "connection.ended": "done" })),
     Effect.tapError((e) => Effect.annotateCurrentSpan({ "connection.ended": e instanceof Refused ? `refused ${e.rule}` : e._tag })));
@@ -191,7 +197,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
             const s = yield* standing;
             return yield* s ? unclear(s) : e;
           }
-          // What the tool turned down is turned down again. A sign-in or a pause can change, so those may be tried again.
+          // A change that was turned down is not tried again as it was. A sign-in or a pause can change, so those may be tried again.
           if (!isNaiveError(e)) yield* settle(who, call, "failed", { why: e.message, again: !(e instanceof TurnedDown) });
           return yield* e;
         })),
@@ -207,7 +213,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
       else yield* settle(who, s.call, "done", { outcome: yield* Schema.encodeEffect(job.kept)(saw.there).pipe(Effect.orDie) });
       return saw === "not-there" ? null : saw.there;
     });
-    /** What an earlier try of this change came to, or null when it may be tried now. */
+    /** What an earlier try of this change came to, or none when it may be tried now. */
     const earlier: (_s: Stands) => Effect.Effect<Option.Option<K>, ConnectionError> = Effect.fnUntraced(function* (s: Stands) {
       if (s.state === "failed") return Option.none();
       if (sameInput && !s.same || s.job !== job.id || s.connection !== connection) return yield* new Refused({ rule: "key-used", message: `${c.key} already names another change` });
@@ -237,7 +243,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
       const began = yield* ask<{ readonly go: string; readonly outside: string } | { readonly stands: Stands }>(who, sql`select call_begin(${c.key}, ${connection}, ${job.id}, ${asks}, ${covers}, ${Outside.LANDS_WITHIN}::text::interval) as it`);
       if ("go" in began) return yield* go(began.go, began.outside);
       if (began.stands.state === "failed") return yield* new TurnedDown({ service: job.service, message: began.stands.why ?? "it was turned down" });
-      // Somebody else asked for the same change a moment ago.
+      // Another call asked for the same change a moment ago.
       const theirs = yield* earlier(began.stands);
       return Option.isSome(theirs) ? theirs.value : yield* new TurnedDown({ service: job.service, message: "the same change, asked for a moment ago, was not made" });
     })).pipe(Effect.withSpan("naive.connection.call", span(job, true)));

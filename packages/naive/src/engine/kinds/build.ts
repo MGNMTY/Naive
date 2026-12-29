@@ -5,20 +5,21 @@
 //
 // The gates, in order, each over one edge kind the machine already has, and a node belongs to the gate its id
 // prefix names (gates 4 to 6 reuse `requires` rather than add edge kinds to the machine):
-//   1 requires  build-record, view/, five-step/   the record exists, every view on main and verified
-//   2 contains  path/                             every code path covered by a five-step line on main
+//   1 requires  build-record, view/, five-step/   the record exists, every view verified
+//   2 contains  path/                             every code path covered by a five-step line
 //   3 cites     decision/                         every cited decision in force
 //   4 requires  spec/, model/                     a spec (or a listed exemption), every model's design config
 //                                                 holds and each bug config fails (TLC)
 //   5 requires  skeleton/, agreed/, spec-hash/    the skeleton commit is an ancestor of the head, a person agreed
 //                                                 the spec, and the spec did not change after the skeleton
-//   6 requires  test/, frozen/                    every acceptance test failed at the skeleton and passes at the
-//                                                 head, and no frozen path changed after the skeleton
+//   6 requires  test/, frozen/                    every acceptance test passes at the head, a bug's failed at the
+//                                                 skeleton (EE-778), one that failed there still does once a locked
+//                                                 file is corrected, and no frozen path changed after the skeleton
 // The preflight (packages/daedalus/scripts/preflight.ts) reads those records, makes one node per thing a gate reads, and
 // asks this rule for the state. Gates 4 to 6 are the build spec of D11, docs/master/daedalus/models/build-spec/.
 
-import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../kernel/src/machine/machine.ts";
-import { describe } from "../../../../kernel/src/machine/machine.ts";
+import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../statechart/src/machine.ts";
+import { describe } from "../../../../statechart/src/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 export const STATUSES = ["unplanned", "designed", "passed", "decided", "modeled", "encoded", "ready"] as const;
@@ -26,12 +27,12 @@ export type BuildState = typeof STATUSES[number];
 
 /** The gate table: the order is the rule. A build is in the `fails` state of the first gate with a node not done. */
 export const GATES = [
-  { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is on main and verified" },
-  { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
-  { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
+  { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is there and verified" },
+  { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line" },
+  { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force" },
   { edge: "requires", prefixes: ["spec/", "model/"], fails: "decided", gate: "every model the spec names holds its design config and fails each bug config" },
   { edge: "requires", prefixes: ["skeleton/", "agreed/", "spec-hash/"], fails: "modeled", gate: "the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton" },
-  { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it" },
+  { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test passes at the head, a bug's failed at the skeleton (EE-778), one that failed there still does once a locked file is corrected, and no frozen path changed after it" },
 ] as const satisfies readonly { readonly edge: EdgeKind; readonly prefixes: readonly string[]; readonly fails: BuildState; readonly gate: string }[];
 
 /** Why a build is in its state: the gate it fails and the nodes that fail it. Both empty when it is ready. */

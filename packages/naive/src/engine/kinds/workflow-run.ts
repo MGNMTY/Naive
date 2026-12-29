@@ -1,5 +1,5 @@
 // The workflow run as a node kind (EE-227, EE-300): the lifecycle of one run of one function workflow, on the one
-// machine every node kind runs (packages/kernel/src/machine/machine.ts). This file is the table and the fold
+// machine every node kind runs (packages/statechart/src/machine.ts). This file is the table and the fold
 // that admits a run's events; the runner is packages/naive/src/engine/workflow-run.ts and the verdict on each step is
 // packages/naive/src/engine/run-proof.ts, which reads a run's state from here.
 //
@@ -27,11 +27,12 @@
 // a run abandoned or failed abandons its running children, and `finish` holds only when every child finished
 // (`children-finished`), which is the model's NoOrphanChild and FinishedMeansChildFinished.
 //
-// A person may rerun a run from a step (`naive workflow rerun <run> --from <step> --by <person>`): a new run node,
+// A person may rerun a run from a step (`naive process rerun`, or `naive workflow rerun` for the old runner): a new run node,
 // begun by `rerun` in place of `start`, which carries the steps before that one that the run it reran proved and
 // runs the rest. `rerun` is a person's act, and it carries only steps that still prove in the new run's own check
 // (`carries-only-proven`), which is the model's RerunCarriesOnlyProven. A carried step fires no step-start of its
-// own, because this run never reached it: the rerun settled it.
+// own, because this run never reached it: the rerun settled it. The runner of programs fires neither event: the line of
+// its run says that it is a rerun.
 //
 // A step settles when run-proof gives it proven, considered or reasoned. A person's step the runner reached is
 // skipped for a person, which moves the run to waiting; the later steps go on while it waits, because nothing in them
@@ -55,8 +56,8 @@
 
 import type {
   Actor, EventOf, EventSpec, FieldPath, Instant, KindId, NodeKind, NodeState, Parsed, StepCtx,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId, producer, step } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId, producer, step } from "../../../../statechart/src/machine.ts";
 
 /** The seven states of a run. */
 export type RunState = "absent" | "running" | "waiting" | "finished" | "failed" | "abandoned" | "incomplete";

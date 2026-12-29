@@ -1,0 +1,559 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "workplace-layout.schema.json",
+  "title": "Workplace layout",
+  "description": "One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it and how it can grow. What it costs is on a cost estimate. Each design drawn up for a place is a version of its own. At <business>/assets/workplace-layouts/<id>.json (29 CFR 1910.36 (exit routes); 42 U.S.C. 12183, 28 CFR 36.401 and 28 CFR 36.402 (new and altered places can be used by people with disabilities); schema.org FloorPlan; APQC PCF 8.0 5.1.2.7, 10.1.2 and 10.1.3).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "site",
+    "areas"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "What this version is called, such as Shop floor, second design",
+      "minLength": 1
+    },
+    "site": {
+      "type": "string",
+      "description": "The place it is for, by the short name the business uses for it; the address stays in the lease",
+      "minLength": 1
+    },
+    "lease": {
+      "type": "string",
+      "description": "The lease id the place is held under, when it is rented",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "kind": {
+      "enum": [
+        "office",
+        "shop",
+        "workshop",
+        "factory",
+        "warehouse",
+        "laboratory",
+        "other"
+      ],
+      "description": "What kind of place it is"
+    },
+    "areas": {
+      "type": "array",
+      "description": "The areas and what each is for",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "use"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "description": "A short name the other lines point to",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "use": {
+            "type": "string",
+            "description": "What it is for, such as reception, packing or offices",
+            "minLength": 1
+          },
+          "size": {
+            "type": "number",
+            "description": "How big it is",
+            "minimum": 0
+          },
+          "size_unit": {
+            "enum": [
+              "sqft",
+              "sqm"
+            ],
+            "description": "The unit of the size"
+          },
+          "seats": {
+            "type": "integer",
+            "description": "How many people it holds at work",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "description": "The org unit id that gets it",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "flows": {
+      "type": "array",
+      "description": "How people and things move through it",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "way"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "enum": [
+              "staff",
+              "customers",
+              "materials",
+              "vehicles",
+              "waste"
+            ],
+            "description": "What moves"
+          },
+          "way": {
+            "type": "string",
+            "description": "The way it goes, in words",
+            "minLength": 1
+          },
+          "through": {
+            "type": "array",
+            "description": "The area ids it passes, in order",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          }
+        }
+      }
+    },
+    "keep": {
+      "type": "array",
+      "description": "Which areas must be close together or kept apart",
+      "items": {
+        "type": "object",
+        "required": [
+          "areas",
+          "relation"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "areas": {
+            "type": "array",
+            "minItems": 2,
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            },
+            "description": "The area ids it holds for"
+          },
+          "relation": {
+            "enum": [
+              "close-together",
+              "apart"
+            ],
+            "description": "Whether they go together or apart"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Why"
+          }
+        }
+      }
+    },
+    "fitted": {
+      "type": "array",
+      "description": "What it needs or has in it",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "The thing, in words",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "machine",
+              "furniture",
+              "computer",
+              "power",
+              "water",
+              "network",
+              "other"
+            ],
+            "description": "What sort of thing it is"
+          },
+          "area": {
+            "type": "string",
+            "description": "The area id it stands in",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "quantity": {
+            "type": "number",
+            "description": "How many or how much",
+            "minimum": 0
+          },
+          "unit": {
+            "type": "string",
+            "description": "The unit of the quantity, when it is not a count",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "string",
+            "description": "The fixed asset id, once it is there",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "supplies": {
+      "type": "array",
+      "description": "How much power, water, drainage, data or air the building gives",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "amount"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "power",
+              "water",
+              "drainage",
+              "data",
+              "gas",
+              "air"
+            ],
+            "description": "What is given"
+          },
+          "amount": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How much, with its unit"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it comes in"
+          }
+        }
+      }
+    },
+    "allowances": {
+      "type": "array",
+      "description": "How much of the floor is left free",
+      "items": {
+        "type": "object",
+        "required": [
+          "for",
+          "share"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "for": {
+            "enum": [
+              "aisles",
+              "growth",
+              "other"
+            ],
+            "description": "What it is left for"
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "How much of the floor, in percent"
+          }
+        }
+      }
+    },
+    "most_people": {
+      "type": "integer",
+      "description": "The most people who may be in it at once, which the ways out must carry",
+      "minimum": 0
+    },
+    "exits": {
+      "type": "array",
+      "description": "The ways out in an emergency",
+      "items": {
+        "type": "object",
+        "required": [
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "name": {
+            "type": "string",
+            "description": "Which way out it is and where it leads",
+            "minLength": 1
+          },
+          "from": {
+            "type": "array",
+            "description": "The area ids it serves",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "width_inches": {
+            "type": "number",
+            "description": "Its narrowest width, in inches",
+            "minimum": 0
+          },
+          "height_inches": {
+            "type": "number",
+            "description": "Its lowest height, in inches",
+            "minimum": 0
+          },
+          "opens_without_key": {
+            "type": "boolean",
+            "description": "True when it opens from inside without a key, a tool or being shown how"
+          }
+        }
+      }
+    },
+    "access": {
+      "type": "array",
+      "description": "How people with disabilities get in and use it",
+      "items": {
+        "type": "object",
+        "required": [
+          "need",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "need": {
+            "enum": [
+              "moving",
+              "seeing",
+              "hearing",
+              "other"
+            ],
+            "description": "Which need it answers"
+          },
+          "what": {
+            "type": "string",
+            "description": "What makes it usable, such as a step-free door or a loop at the desk",
+            "minLength": 1
+          },
+          "area": {
+            "type": "string",
+            "description": "The area id it is in",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "falls_short": {
+            "type": "string",
+            "description": "What could not be done and why, when an old building stood in the way",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "altered": {
+      "type": "array",
+      "description": "What this version changes from the one before",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What is changed",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "layout",
+              "form",
+              "use",
+              "furniture-or-equipment"
+            ],
+            "description": "What sort of change it is"
+          },
+          "area": {
+            "type": "string",
+            "description": "The area id that is changed",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "growth": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "description": "How it can change as the business does",
+      "properties": {
+        "people": {
+          "type": "integer",
+          "description": "How many people it could hold at most",
+          "minimum": 0
+        },
+        "how": {
+          "type": "string",
+          "description": "What would be moved, added or given up",
+          "minLength": 1
+        }
+      }
+    },
+    "upkeep": {
+      "type": "string",
+      "description": "How it will be kept up, changed and one day taken down",
+      "minLength": 1
+    },
+    "specification": {
+      "type": "string",
+      "description": "The design specification id that says what the design is judged by",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "drawing": {
+      "type": "string",
+      "description": "Where the floor plan drawing is kept",
+      "minLength": 1
+    },
+    "matches_place_on": {
+      "type": "string",
+      "description": "The day someone last checked that the drawing shows the place as it now is",
+      "format": "date"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The workplace layout id of the version it replaces",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Workplace layout follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ApproveBuildDecision, AssetsAgent, BuildingCodesControl, CapitalPlan, ConstructionPlan, PropertyStrategy } from "../../../../shared/owed.ts";
+import { ApproveBuildDecision, AssetsAgent, BuildingCodesControl, CapitalPlan, PropertyStrategy } from "../../../../shared/owed.ts";
+import { ConstructionPlan } from "../../../../../records/types/construction-plan.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Permit } from "../../../../../records/types/permit.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
@@ -26,8 +27,8 @@ export const e10_2_2_4: Element = {
     shown_by: proposed({ record: WorkOrder }, TEMPLATE_DRAFT),
     approved_by: proposed({ decision: ApproveBuildDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ConstructionPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ConstructionPlan, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: CapitalPlan, place: "inside" },
     { record: PropertyStrategy, place: "inside" },

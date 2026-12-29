@@ -3,10 +3,8 @@
 
 import { e3_3_4 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
-import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 
 export const program = process(e3_3_4, {
   title: "Develop and manage promotional activities",
@@ -61,6 +59,5 @@ export const program = process(e3_3_4, {
     }),
   },
   triggers: [{ kind: "schedule", every: "daily", during: "campaign" }, { kind: "request" }],
-  requires: { meetings: [E3_1_1] },
-  writes: [DecisionRecord, MarketingMessage, Opportunity],
+  writes: [DecisionRecord, MarketingMessage],
 });

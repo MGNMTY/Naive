@@ -121,12 +121,6 @@
         "operations/requests",
         "purpose/competitor",
         "purpose/competitor/[id]",
-        "strategy/constraints",
-        "strategy/exit-criteria/[id]",
-        "strategy/goals/[id]",
-        "strategy/icp/[id]",
-        "strategy/pre-registration/[id]",
-        "strategy/problem",
         "validation/research-syntheses"
       ],
       "needs": [
@@ -145,7 +139,9 @@
         "purpose/competitor"
       ],
       "acts": [
-        "competitor"
+        "competitor",
+        "request",
+        "research-synthesis"
       ],
       "asks_model": [
         "intake",
@@ -162,14 +158,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.1.2.1",
@@ -204,9 +193,7 @@
         }
       ],
       "writes": [
-        "purpose/competitor/[id]",
         "strategy/pre-registration",
-        "strategy/pre-registration/[id]",
         "strategy/problem",
         "validation/feedback/[id]",
         "validation/interviews",
@@ -222,8 +209,13 @@
         "validation/interviews"
       ],
       "makes": [
+        "strategy/pre-registration",
         "validation/plan",
         "validation/research-syntheses"
+      ],
+      "acts": [
+        "pre-registration",
+        "research-synthesis"
       ],
       "asks_model": [
         "intake",
@@ -240,14 +232,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.1.3.1",
@@ -321,14 +306,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.1.4.1",
@@ -363,6 +341,12 @@
         "strategy/problem",
         "strategy/vision"
       ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
+      ],
       "asks_model": [
         "intake",
         "subject"
@@ -378,15 +362,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1",
-          "strategy/1.1.4"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.1.5.1",
@@ -429,6 +405,12 @@
         "strategy/constraints",
         "strategy/goals"
       ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
+      ],
       "asks_model": [
         "intake",
         "subject"
@@ -444,14 +426,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.1.1",
@@ -488,11 +463,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.2.1",
@@ -574,14 +545,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.3.1",
@@ -637,11 +601,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -661,11 +621,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.5.1",
@@ -727,14 +683,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.6.1",
@@ -771,11 +720,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.7.1",
@@ -811,14 +756,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.2.8.1",
@@ -876,11 +814,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -901,14 +835,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.3.1.1",
@@ -951,14 +878,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.3.2.1",
@@ -991,14 +911,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.3.3.1",
@@ -1031,14 +944,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.3.4.1",
@@ -1075,11 +981,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1104,17 +1006,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/goals",
-          "strategy/icp",
-          "strategy/pre-registration",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1135,14 +1027,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/pre-registration"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1163,15 +1048,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/icp",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.4.1.1",
@@ -1213,14 +1090,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "1.4.2.1",
@@ -1261,11 +1131,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1290,16 +1156,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/goals",
-          "strategy/icp",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.1.1",
@@ -1359,14 +1216,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ],
-        "records": [
-          "product"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.2.1",
@@ -1423,11 +1273,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.3.1",
@@ -1478,11 +1324,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.1.4.1",
@@ -1555,11 +1397,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.2.1.1",
@@ -1597,11 +1435,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.2.2.1",
@@ -1649,11 +1483,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.2.3.1",
@@ -1700,11 +1530,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.1.1",
@@ -1806,11 +1632,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.2.1",
@@ -1853,11 +1675,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.3.1",
@@ -1906,11 +1724,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "2.3.4.1",
@@ -1958,11 +1772,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "products/2.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -1987,12 +1797,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "records": [
-          "strategy/icp",
-          "product"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.1.1.1",
@@ -2053,11 +1858,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.1.2.1",
@@ -2103,11 +1904,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.1.1",
@@ -2145,11 +1942,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.2.1",
@@ -2169,13 +1962,27 @@
         {
           "id": "3.2.2.4",
           "title": "Assess brand performance management",
-          "tasks": []
+          "tasks": [
+            "3.2.2.4.N1",
+            "3.2.2.4.N2",
+            "3.2.2.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "marketing/brand",
-        "operations/handoff/[id]"
+        "decisions",
+        "marketing/brand"
+      ],
+      "needs": [
+        "customers/interactions",
+        "marketing/design-system"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2192,11 +1999,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.3.1",
@@ -2206,22 +2009,45 @@
         {
           "id": "3.2.3.2",
           "title": "Establish guidelines for applying pricing and discounting of products/services",
-          "tasks": []
+          "tasks": [
+            "3.2.3.2.N1",
+            "3.2.3.2.N2",
+            "3.2.3.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.2.3.3",
           "title": "Establish pricing targets",
-          "tasks": []
+          "tasks": [
+            "3.2.3.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.2.3.4",
           "title": "Approve pricing strategies/policies and targets",
-          "tasks": []
+          "tasks": [
+            "3.2.3.4.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "marketing/segments",
+        "product",
+        "service-delivery/offers",
+        "strategy/business-model",
+        "validation/pricing"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2238,11 +2064,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.4.1",
@@ -2313,11 +2135,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.5.1",
@@ -2332,12 +2150,20 @@
         {
           "id": "3.2.5.3",
           "title": "Monitor and report events influencing factors",
-          "tasks": []
+          "tasks": [
+            "3.2.5.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.2.5.4",
           "title": "Analyze channel performance",
-          "tasks": []
+          "tasks": [
+            "3.2.5.4.N1",
+            "3.2.5.4.N2",
+            "3.2.5.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.2.5.5",
@@ -2346,8 +2172,19 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "marketing/channels"
+      ],
+      "needs": [
+        "capabilities/metric-readings",
+        "marketing/channels"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "channel",
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2362,18 +2199,32 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "state": "proposed",
+          "where": {}
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "fields": [
+            "starts",
+            "ends",
+            "channels"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.6.1",
           "title": "Develop customer communication calendar",
-          "tasks": []
+          "tasks": [
+            "3.2.6.1.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.2.6.2",
@@ -2412,8 +2263,13 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "marketing/campaigns"
+      ],
+      "needs": [
+        "marketing/campaigns"
+      ],
+      "acts": [
+        "campaign"
       ],
       "asks_model": [
         "intake",
@@ -2428,13 +2284,19 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/channels",
+          "fields": [
+            "name",
+            "cost",
+            "cost_basis",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.2.7.1",
@@ -2444,7 +2306,11 @@
         {
           "id": "3.2.7.2",
           "title": "Acquire members to customer loyalty program",
-          "tasks": []
+          "tasks": [
+            "3.2.7.2.N1",
+            "3.2.7.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.2.7.3",
@@ -2454,7 +2320,12 @@
         {
           "id": "3.2.7.4",
           "title": "Monitor customer loyalty program benefits to the enterprise and the customer",
-          "tasks": []
+          "tasks": [
+            "3.2.7.4.N1",
+            "3.2.7.4.N2",
+            "3.2.7.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.2.7.5",
@@ -2463,9 +2334,20 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "marketing/campaigns"
+      ],
+      "needs": [
+        "customers/loyalty-programs",
+        "sales/orders"
+      ],
+      "makes": [
+        "decisions",
+        "marketing/campaigns"
+      ],
+      "acts": [
+        "campaign",
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2482,11 +2364,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -2507,11 +2385,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.2.1",
@@ -2531,12 +2405,25 @@
         {
           "id": "3.3.2.4",
           "title": "Determine projected ROI for marketing investment",
-          "tasks": []
+          "tasks": [
+            "3.3.2.4.N1",
+            "3.3.2.4.N2",
+            "3.3.2.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "marketing/plans"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2553,11 +2440,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.3.1",
@@ -2645,11 +2528,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.4.1",
@@ -2694,8 +2573,7 @@
       ],
       "writes": [
         "decisions/[id]",
-        "marketing/message/[id]",
-        "sales/opportunities/[id]"
+        "marketing/message/[id]"
       ],
       "asks_model": [
         "intake",
@@ -2712,11 +2590,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.5.1",
@@ -2763,11 +2637,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.6.1",
@@ -2814,21 +2684,25 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.7.1",
           "title": "Plan packaging strategy",
-          "tasks": []
+          "tasks": [
+            "3.3.7.1.N1",
+            "3.3.7.1.N2",
+            "3.3.7.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.3.7.2",
           "title": "Test packaging options",
-          "tasks": []
+          "tasks": [
+            "3.3.7.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.3.7.3",
@@ -2838,12 +2712,27 @@
         {
           "id": "3.3.7.4",
           "title": "Refine packaging",
-          "tasks": []
+          "tasks": [
+            "3.3.7.4.N1",
+            "3.3.7.4.N2",
+            "3.3.7.4.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "marketing/message/[id]"
+        "decisions"
+      ],
+      "needs": [
+        "product",
+        "strategy/pre-registration",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -2860,11 +2749,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -2884,11 +2769,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.3.9.1",
@@ -2921,11 +2802,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.4.1.1",
@@ -2966,13 +2843,27 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "state": "active",
+          "where": {
+            "kind": [
+              "trade-program"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "marketing/campaigns",
+          "fields": [
+            "starts",
+            "ends"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.4.2.1",
@@ -2982,12 +2873,20 @@
         {
           "id": "3.4.2.2",
           "title": "Design alliance programs and methods for selecting and managing relationships",
-          "tasks": []
+          "tasks": [
+            "3.4.2.2.N1",
+            "3.4.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.3",
           "title": "Select alliances",
-          "tasks": []
+          "tasks": [
+            "3.4.2.3.N1",
+            "3.4.2.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.4",
@@ -3002,12 +2901,22 @@
         {
           "id": "3.4.2.6",
           "title": "Conduct planning activities for major trade customers",
-          "tasks": []
+          "tasks": [
+            "3.4.2.6.N1",
+            "3.4.2.6.N2",
+            "3.4.2.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.7",
           "title": "Develop partner and alliance management strategies",
-          "tasks": []
+          "tasks": [
+            "3.4.2.7.N1",
+            "3.4.2.7.N2",
+            "3.4.2.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.8",
@@ -3022,7 +2931,10 @@
         {
           "id": "3.4.2.10",
           "title": "Develop promotional and category management calendars (trade marketing calendars)",
-          "tasks": []
+          "tasks": [
+            "3.4.2.10.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.4.2.11",
@@ -3032,12 +2944,34 @@
         {
           "id": "3.4.2.12",
           "title": "Communicate planning information to customer teams",
-          "tasks": []
+          "tasks": [
+            "3.4.2.12.N1",
+            "3.4.2.12.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "customers/interactions",
+        "decisions",
+        "marketing/campaigns",
+        "operations/meeting"
+      ],
+      "needs": [
+        "customers",
+        "marketing/campaigns",
+        "marketing/channels",
+        "relationships/partners"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions",
+        "operations/meeting"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction",
+        "meeting"
       ],
       "asks_model": [
         "intake",
@@ -3054,11 +2988,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.4.3.1",
@@ -3110,11 +3040,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -3135,14 +3061,27 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "3.4.5.N1",
+          "title": "Ask how the keeping of customers is to be measured",
+          "tasks": [
+            "3.4.5.N1.N1",
+            "3.4.5.N1.N2",
+            "3.4.5.N1.N3"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "decisions"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -3163,14 +3102,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ],
-        "records": [
-          "strategy/icp"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.1.1",
@@ -3205,7 +3137,12 @@
         {
           "id": "3.5.1.7",
           "title": "Determine sales resource allocation",
-          "tasks": []
+          "tasks": [
+            "3.5.1.7.N1",
+            "3.5.1.7.N2",
+            "3.5.1.7.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.1.8",
@@ -3220,10 +3157,17 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
+        "decisions",
         "sales/opportunities/[id]"
+      ],
+      "needs": [
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -3240,16 +3184,17 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.2.1",
           "title": "Select key customers/accounts",
-          "tasks": []
+          "tasks": [
+            "3.5.2.1.N1",
+            "3.5.2.1.N2",
+            "3.5.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.2.2",
@@ -3259,12 +3204,20 @@
         {
           "id": "3.5.2.3",
           "title": "Manage sales/key account plan",
-          "tasks": []
+          "tasks": [
+            "3.5.2.3.N1",
+            "3.5.2.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.2.4",
           "title": "Manage customer relationships",
-          "tasks": []
+          "tasks": [
+            "3.5.2.4.N1",
+            "3.5.2.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.2.5",
@@ -3276,10 +3229,19 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "sales/opportunities/[id]"
+        "customers/interactions",
+        "decisions"
+      ],
+      "needs": [
+        "sales/orders"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction"
       ],
       "asks_model": [
         "intake",
@@ -3296,11 +3258,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.3.1",
@@ -3315,7 +3273,13 @@
         {
           "id": "3.5.3.3",
           "title": "Review RFP/RFQ request",
-          "tasks": []
+          "tasks": [
+            "3.5.3.3.N1",
+            "3.5.3.3.N2",
+            "3.5.3.3.N3",
+            "3.5.3.3.N4"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.4",
@@ -3325,7 +3289,10 @@
         {
           "id": "3.5.3.5",
           "title": "Validate with strategy/business plans",
-          "tasks": []
+          "tasks": [
+            "3.5.3.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.6",
@@ -3350,17 +3317,31 @@
         {
           "id": "3.5.3.10",
           "title": "Conduct profitability analysis",
-          "tasks": []
+          "tasks": [
+            "3.5.3.10.N1",
+            "3.5.3.10.N2",
+            "3.5.3.10.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.11",
           "title": "Manage internal reviews",
-          "tasks": []
+          "tasks": [
+            "3.5.3.11.N1",
+            "3.5.3.11.N2",
+            "3.5.3.11.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.12",
           "title": "Manage internal approvals",
-          "tasks": []
+          "tasks": [
+            "3.5.3.12.N1",
+            "3.5.3.12.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.3.13",
@@ -3379,10 +3360,21 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]",
-        "operations/handoff/[id]",
+        "decisions",
+        "operations/meeting",
         "sales/opportunities/[id]"
+      ],
+      "needs": [
+        "sales/opportunities",
+        "sales/quotes"
+      ],
+      "makes": [
+        "decisions",
+        "operations/meeting"
+      ],
+      "acts": [
+        "decision-record",
+        "meeting"
       ],
       "asks_model": [
         "intake",
@@ -3399,11 +3391,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.4.1",
@@ -3471,11 +3459,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "3.5.5.1",
@@ -3489,12 +3473,21 @@
         {
           "id": "3.5.5.2",
           "title": "Provide marketing materials to sales partners/alliances",
-          "tasks": []
+          "tasks": [
+            "3.5.5.2.N1",
+            "3.5.5.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "3.5.5.3",
           "title": "Evaluate partner/alliance results",
-          "tasks": []
+          "tasks": [
+            "3.5.5.3.N1",
+            "3.5.5.3.N2",
+            "3.5.5.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "3.5.5.4",
@@ -3503,8 +3496,21 @@
         }
       ],
       "writes": [
-        "customers/[id]",
-        "decisions/[id]"
+        "customers/interactions",
+        "decisions"
+      ],
+      "needs": [
+        "marketing/publish-terms",
+        "public/assets",
+        "relationships/partners"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction"
       ],
       "asks_model": [
         "intake",
@@ -3521,16 +3527,11 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "customers/[id]",
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "decisions/[id]"
       ],
       "asks_model": [
         "intake",
@@ -3547,11 +3548,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -3573,16 +3570,11 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "marketing-and-sales/3.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "customers/[id]",
-        "decisions/[id]",
-        "sales/opportunities/[id]"
+        "decisions/[id]"
       ],
       "asks_model": [
         "intake",
@@ -3673,11 +3665,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.2.1",
@@ -3733,11 +3721,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.3.1",
@@ -3789,11 +3773,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.4.1",
@@ -3829,11 +3809,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.5.1",
@@ -3915,11 +3891,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.6.1",
@@ -3960,11 +3932,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.7.1",
@@ -4001,11 +3969,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.1.8.1",
@@ -4042,11 +4006,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.1.1",
@@ -4103,11 +4063,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.2.1",
@@ -4143,11 +4099,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.3.1",
@@ -4189,11 +4141,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.4.1",
@@ -4255,11 +4203,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.2.5.1",
@@ -4302,11 +4246,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.1.1",
@@ -4362,11 +4302,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.2.1",
@@ -4422,11 +4358,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.3.1",
@@ -4478,11 +4410,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.3.4.1",
@@ -4514,11 +4442,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.1.1",
@@ -4575,11 +4499,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.2.1",
@@ -4632,11 +4552,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.3.1",
@@ -4699,11 +4615,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.4.1",
@@ -4745,11 +4657,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "supply-chain/4.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "4.4.5.1",
@@ -4856,11 +4764,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.1.2.1",
@@ -4918,11 +4822,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.2.1.1",
@@ -4984,11 +4884,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.2.2.1",
@@ -5041,11 +4937,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.2.3.1",
@@ -5103,11 +4995,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5128,11 +5016,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5155,11 +5039,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5181,11 +5061,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5207,11 +5083,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.4.1.1",
@@ -5276,11 +5148,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.4.2.1",
@@ -5339,11 +5207,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "service-delivery/5.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "5.4.3.1",
@@ -5436,11 +5300,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5461,11 +5321,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5486,11 +5342,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5511,11 +5363,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5536,11 +5384,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5562,11 +5406,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.1.1",
@@ -5612,11 +5452,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.2.1",
@@ -5675,11 +5511,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.3.1",
@@ -5729,11 +5561,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.2.4.1",
@@ -5765,11 +5593,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -5789,11 +5613,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -5814,11 +5634,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.3.2.1",
@@ -5896,11 +5712,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.3.3.1",
@@ -5932,11 +5744,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.3.4.1",
@@ -5994,11 +5802,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6019,11 +5823,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6044,11 +5844,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6069,11 +5865,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6093,11 +5885,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6118,11 +5906,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -6148,11 +5932,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.1.1",
@@ -6192,11 +5972,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.2.1",
@@ -6233,11 +6009,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.3.1",
@@ -6285,11 +6057,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "6.5.4.1",
@@ -6336,11 +6104,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "customer-service/6.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6362,6 +6126,35 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/constraints",
+          "fields": [
+            "must_not"
+          ]
         }
       ],
       "requires": {},
@@ -6391,12 +6184,20 @@
         {
           "id": "7.1.1.5",
           "title": "Determine HR costs",
-          "tasks": []
+          "tasks": [
+            "7.1.1.5.N1",
+            "7.1.1.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.6",
           "title": "Establish HR measures",
-          "tasks": []
+          "tasks": [
+            "7.1.1.6.N1",
+            "7.1.1.6.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.7",
@@ -6406,7 +6207,11 @@
         {
           "id": "7.1.1.8",
           "title": "Develop strategy for HR systems/technologies/tools",
-          "tasks": []
+          "tasks": [
+            "7.1.1.8.N1",
+            "7.1.1.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.9",
@@ -6420,9 +6225,21 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "operations/requests",
         "people",
         "people/founders/[id]"
+      ],
+      "needs": [
+        "finance/budget",
+        "people/team-plan",
+        "strategy/constraints",
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6437,13 +6254,48 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "title",
+            "rules",
+            "review_date",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.1.2.1",
@@ -6460,10 +6312,10 @@
           "id": "7.1.2.2",
           "title": "Develop total compensation and rewards strategy",
           "tasks": [
-            "7.1.2.2.1",
-            "7.1.2.2.2",
-            "7.1.2.2.3"
-          ]
+            "7.1.2.2.N1",
+            "7.1.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.3",
@@ -6473,12 +6325,20 @@
         {
           "id": "7.1.2.4",
           "title": "Develop high performers/leadership programs",
-          "tasks": []
+          "tasks": [
+            "7.1.2.4.N1",
+            "7.1.2.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.5",
           "title": "Develop diversity, equity, and inclusion plan",
-          "tasks": []
+          "tasks": [
+            "7.1.2.5.N1",
+            "7.1.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.6",
@@ -6488,17 +6348,29 @@
         {
           "id": "7.1.2.7",
           "title": "Design talent acquisition program",
-          "tasks": []
+          "tasks": [
+            "7.1.2.7.N1",
+            "7.1.2.7.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.8",
           "title": "Design talent development program",
-          "tasks": []
+          "tasks": [
+            "7.1.2.8.N1",
+            "7.1.2.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.9",
           "title": "Develop other HR programs",
-          "tasks": []
+          "tasks": [
+            "7.1.2.9.N1",
+            "7.1.2.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.10",
@@ -6508,12 +6380,20 @@
         {
           "id": "7.1.2.11",
           "title": "Administer HR policies",
-          "tasks": []
+          "tasks": [
+            "7.1.2.11.N1",
+            "7.1.2.11.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.12",
           "title": "Plan employee benefits",
-          "tasks": []
+          "tasks": [
+            "7.1.2.12.N1",
+            "7.1.2.12.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.13",
@@ -6537,7 +6417,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/budget",
+        "legal/policies",
+        "people",
+        "people/team-plan",
+        "strategy/goals"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6556,13 +6452,16 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.1.3.1",
@@ -6577,7 +6476,11 @@
         {
           "id": "7.1.3.3",
           "title": "Communicate HR plans and provide updates to stakeholders",
-          "tasks": []
+          "tasks": [
+            "7.1.3.3.N1",
+            "7.1.3.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.3.4",
@@ -6586,8 +6489,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "operations/requests"
+      ],
+      "needs": [
+        "people/team-plan"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6604,11 +6515,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -6628,14 +6535,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ],
-        "records": [
-          "people/team-plan"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.1.1",
@@ -6689,13 +6589,30 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.2.1",
@@ -6715,12 +6632,20 @@
         {
           "id": "7.2.2.4",
           "title": "Manage recruitment vendors",
-          "tasks": []
+          "tasks": [
+            "7.2.2.4.N1",
+            "7.2.2.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.2.2.5",
           "title": "Manage employee referral programs",
-          "tasks": []
+          "tasks": [
+            "7.2.2.5.N1",
+            "7.2.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.2.2.6",
@@ -6729,7 +6654,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/budget",
+        "people",
+        "people/team-plan"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6746,11 +6682,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.3.1",
@@ -6791,11 +6723,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.4.1",
@@ -6832,11 +6760,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.2.5.1",
@@ -6877,13 +6801,26 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-records",
+          "fields": [
+            "title",
+            "verb",
+            "person"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-plans",
+          "fields": [
+            "name",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.1.1",
@@ -6898,12 +6835,26 @@
         {
           "id": "7.3.1.3",
           "title": "Monitor and update employee onboarding program",
-          "tasks": []
+          "tasks": [
+            "7.3.1.3.N1",
+            "7.3.1.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "operations/meeting"
+      ],
+      "needs": [
+        "people",
+        "people/training-plans",
+        "people/training-records"
+      ],
+      "makes": [
+        "operations/meeting"
+      ],
+      "acts": [
+        "meeting"
       ],
       "asks_model": [
         "intake",
@@ -6918,13 +6869,32 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "operations/meeting",
+          "fields": [
+            "closed_at",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/org-units",
+          "fields": [
+            "name",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.2.1",
@@ -6944,12 +6914,26 @@
         {
           "id": "7.3.2.4",
           "title": "Monitor and update performance program",
-          "tasks": []
+          "tasks": [
+            "7.3.2.4.N1",
+            "7.3.2.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "decisions"
+      ],
+      "needs": [
+        "operations/meeting",
+        "people",
+        "people/org-units"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -6966,11 +6950,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.3.1",
@@ -7014,18 +6994,58 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/skills",
+          "fields": [
+            "name",
+            "status",
+            "needed_by"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-plans",
+          "fields": [
+            "name",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-records",
+          "fields": [
+            "title",
+            "verb"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.3.4.1",
           "title": "Align organizational development needs to employees",
-          "tasks": []
+          "tasks": [
+            "7.3.4.1.N1",
+            "7.3.4.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.3.4.2",
@@ -7060,11 +7080,30 @@
         {
           "id": "7.3.4.7",
           "title": "Monitor and evaluate learning programs",
-          "tasks": []
+          "tasks": [
+            "7.3.4.7.N1",
+            "7.3.4.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "people/training-plans"
+      ],
+      "needs": [
+        "people",
+        "people/skills",
+        "people/training-records",
+        "strategy/goals"
+      ],
+      "makes": [
+        "decisions",
+        "people/training-plans"
+      ],
+      "acts": [
+        "decision-record",
+        "training-plan"
       ],
       "asks_model": [
         "intake",
@@ -7079,16 +7118,47 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "7.4.1.N1",
+          "title": "Manage labor relations",
+          "tasks": [
+            "7.4.1.N1.N1",
+            "7.4.1.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7105,11 +7175,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7127,16 +7193,50 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/contracts",
+          "fields": [
+            "title",
+            "counterparty",
+            "status",
+            "signed_on"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "operations/meeting",
+          "fields": [
+            "closed_at",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "7.4.3.N1",
+          "title": "Manage labor management partnerships",
+          "tasks": [
+            "7.4.3.N1.N1",
+            "7.4.3.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "people/org-units"
+      ],
+      "needs": [
+        "operations/meeting",
+        "relationships/contracts"
+      ],
+      "makes": [
+        "people/org-units"
+      ],
+      "acts": [
+        "org-unit"
       ],
       "asks_model": [
         "intake",
@@ -7153,11 +7253,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7175,16 +7271,47 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "7.4.5.N1",
+          "title": "Monitor legal and regulatory environment",
+          "tasks": [
+            "7.4.5.N1.N1",
+            "7.4.5.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7201,11 +7328,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.5.1.1",
@@ -7271,11 +7394,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.5.2.1",
@@ -7316,11 +7435,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.5.3.1",
@@ -7352,17 +7467,57 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "fields": [
+            "period_start",
+            "period_end",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "7.5.4.N1",
+          "title": "Administer payroll",
+          "tasks": [
+            "7.5.4.N1.N1",
+            "7.5.4.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people",
+        "people/timesheets"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7379,11 +7534,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7403,11 +7554,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -7428,11 +7575,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.6.2.1",
@@ -7474,11 +7617,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.6.3.1",
@@ -7504,11 +7643,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7528,11 +7663,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7552,11 +7683,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -7576,16 +7703,39 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "7.7.4.N1",
+          "title": "Manage human resource information systems",
+          "tasks": [
+            "7.7.4.N1.N1",
+            "7.7.4.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "it/connections"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7600,16 +7750,48 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "name",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
-      "activities": [],
+      "requires": {},
+      "activities": [
+        {
+          "id": "7.7.5.N1",
+          "title": "Develop and manage employee measures",
+          "tasks": [
+            "7.7.5.N1.N1",
+            "7.7.5.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7626,11 +7808,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7648,18 +7826,26 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.7.7.1",
           "title": "Determine stakeholder requirements",
-          "tasks": []
+          "tasks": [
+            "7.7.7.1.N1",
+            "7.7.7.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.7.7.2",
@@ -7683,7 +7869,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7698,13 +7893,17 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "validation/research-syntheses",
+          "fields": [
+            "question",
+            "status"
+          ]
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "7.7.8.1",
@@ -7719,11 +7918,24 @@
         {
           "id": "7.7.8.3",
           "title": "Communicate workforce analysis outcomes",
-          "tasks": []
+          "tasks": [
+            "7.7.8.3.N1",
+            "7.7.8.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "interface/artifact"
+      ],
+      "needs": [
+        "validation/research-syntheses"
+      ],
+      "makes": [
+        "interface/artifact"
+      ],
+      "acts": [
+        "artifact"
       ],
       "asks_model": [
         "intake",
@@ -7740,11 +7952,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7764,11 +7972,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7788,11 +7992,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7812,11 +8012,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "human-capital/7.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -7874,11 +8070,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.2.1",
@@ -7920,11 +8112,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.3.1",
@@ -7971,11 +8159,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.4.1",
@@ -8041,11 +8225,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.5.1",
@@ -8102,11 +8282,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.6.1",
@@ -8153,11 +8329,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.1.7.1",
@@ -8199,11 +8371,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.1.1",
@@ -8255,11 +8423,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.2.1",
@@ -8310,11 +8474,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.3.1",
@@ -8356,11 +8516,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.4.1",
@@ -8417,11 +8573,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.5.1",
@@ -8488,11 +8640,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.6.1",
@@ -8534,11 +8682,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.2.7.1",
@@ -8594,11 +8738,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.1.1",
@@ -8673,11 +8813,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.2.1",
@@ -8719,11 +8855,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.3.1",
@@ -8795,11 +8927,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.4.1",
@@ -8836,11 +8964,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.5.1",
@@ -8897,11 +9021,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.6.1",
@@ -8948,11 +9068,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.7.1",
@@ -9008,11 +9124,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.3.8.1",
@@ -9077,11 +9189,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.1.1",
@@ -9119,11 +9227,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.2.1",
@@ -9171,11 +9275,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.3.1",
@@ -9207,11 +9307,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.4.4.1",
@@ -9254,11 +9350,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.1.1",
@@ -9316,11 +9408,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.2.1",
@@ -9368,11 +9456,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.3.1",
@@ -9434,11 +9518,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.4.1",
@@ -9473,11 +9553,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.5.5.1",
@@ -9510,11 +9586,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.1.1",
@@ -9566,11 +9638,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.2.1",
@@ -9627,11 +9695,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.3.1",
@@ -9688,11 +9752,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.4.1",
@@ -9760,11 +9820,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.6.5.1",
@@ -9821,11 +9877,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.1.1",
@@ -9873,11 +9925,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.2.1",
@@ -9930,11 +9978,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.3.1",
@@ -9968,11 +10012,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.4.1",
@@ -10020,11 +10060,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.5.1",
@@ -10097,11 +10133,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.6.1",
@@ -10164,11 +10196,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.7.1",
@@ -10220,11 +10248,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "it/8.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "8.7.8.1",
@@ -10314,11 +10338,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.2.1",
@@ -10366,11 +10386,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.3.1",
@@ -10426,11 +10442,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.4.1",
@@ -10475,11 +10487,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.1.5.1",
@@ -10535,11 +10543,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.1.1",
@@ -10595,11 +10599,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.2.1",
@@ -10646,11 +10646,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.3.1",
@@ -10698,11 +10694,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.4.1",
@@ -10758,11 +10750,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.2.5.1",
@@ -10814,11 +10802,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.1.1",
@@ -10864,11 +10848,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.2.1",
@@ -10936,11 +10916,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.3.1",
@@ -11006,11 +10982,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.3.4.1",
@@ -11072,11 +11044,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.4.1.1",
@@ -11118,11 +11086,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.4.2.1",
@@ -11169,11 +11133,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.5.1.1",
@@ -11219,11 +11179,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.5.2.1",
@@ -11286,11 +11242,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.5.3.1",
@@ -11337,11 +11289,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.6.1.1",
@@ -11419,11 +11367,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.6.2.1",
@@ -11471,11 +11415,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.6.3.1",
@@ -11528,11 +11468,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.1.1",
@@ -11593,11 +11529,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.2.1",
@@ -11662,11 +11594,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.3.1",
@@ -11726,11 +11654,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.4.1",
@@ -11793,11 +11717,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.7.5.1",
@@ -11870,11 +11790,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -11896,11 +11812,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.8.1.1",
@@ -11946,11 +11858,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.8.2.1",
@@ -11981,11 +11889,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.8.3.1",
@@ -12026,11 +11930,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.9.1.1",
@@ -12067,11 +11967,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "9.9.2.1",
@@ -12130,11 +12026,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12154,11 +12046,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12180,11 +12068,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12204,11 +12088,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12229,11 +12109,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12253,11 +12129,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12277,11 +12149,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12301,11 +12169,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12326,11 +12190,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12351,11 +12211,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12375,11 +12231,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12399,11 +12251,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12423,11 +12271,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -12448,11 +12292,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "finance/9.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -12516,11 +12356,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.1.2.1",
@@ -12567,11 +12403,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.1.3.1",
@@ -12608,11 +12440,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.1.4.1",
@@ -12649,11 +12477,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.1.1",
@@ -12689,11 +12513,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.2.1",
@@ -12739,11 +12559,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.3.1",
@@ -12790,11 +12606,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.2.4.1",
@@ -12841,11 +12653,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.3.1.1",
@@ -12902,11 +12710,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.3.2.1",
@@ -12963,11 +12767,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.3.3.1",
@@ -13014,11 +12814,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.4.1.1",
@@ -13049,11 +12845,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13074,11 +12866,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13099,11 +12887,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13124,11 +12908,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13149,11 +12929,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -13173,11 +12949,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "assets/register/[id]",
@@ -13198,11 +12970,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -13222,11 +12990,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]"
@@ -13246,11 +13010,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.4.10.1",
@@ -13293,11 +13053,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "assets/10.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "10.4.11.1",
@@ -13417,11 +13173,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.1.2.1",
@@ -13491,11 +13243,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.1.3.1",
@@ -13556,11 +13304,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.2.1.1",
@@ -13607,11 +13351,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "11.2.2.1",
@@ -13679,11 +13419,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13706,11 +13442,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13732,11 +13464,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13758,11 +13486,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13784,11 +13508,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13810,11 +13530,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13837,11 +13553,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13863,11 +13575,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13889,11 +13597,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13915,11 +13619,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13942,11 +13642,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "risk-and-compliance/11.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -13972,15 +13668,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "strategy/1.1.1"
-        ],
-        "records": [
-          "strategy/goals",
-          "strategy/problem"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.1.1.N1",
@@ -14012,11 +13700,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14041,11 +13725,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14065,14 +13745,11 @@
       "title": "Manage government relations",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.2.1.1",
@@ -14082,7 +13759,11 @@
         {
           "id": "12.2.1.2",
           "title": "Appoint responsible executives",
-          "tasks": []
+          "tasks": [
+            "12.2.1.2.N1",
+            "12.2.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.2.1.3",
@@ -14092,12 +13773,16 @@
         {
           "id": "12.2.1.4",
           "title": "Receive input from internal advisors",
-          "tasks": []
+          "tasks": [
+            "12.2.1.4.N1"
+          ]
         },
         {
           "id": "12.2.1.5",
           "title": "Receive input from external advisors",
-          "tasks": []
+          "tasks": [
+            "12.2.1.5.N1"
+          ]
         },
         {
           "id": "12.2.1.6",
@@ -14106,8 +13791,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "decisions",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "decisions",
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -14124,11 +13819,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.2.2.1",
@@ -14167,19 +13858,20 @@
       "title": "Manage relations with trade or industry groups",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.2.3.1",
           "title": "Evaluate the requirements for strategic relationships",
-          "tasks": []
+          "tasks": [
+            "12.2.3.1.N1",
+            "12.2.3.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.2.3.2",
@@ -14189,12 +13881,30 @@
         {
           "id": "12.2.3.3",
           "title": "Extend or change the relationships",
-          "tasks": []
+          "tasks": [
+            "12.2.3.3.N1",
+            "12.2.3.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "decisions",
+        "operations/requests",
+        "relationships/partners"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -14211,11 +13921,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14236,11 +13942,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14262,11 +13964,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14285,22 +13983,34 @@
       "title": "Create ethics policies",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "requires": {},
+      "activities": [
+        {
+          "id": "12.4.1.N1",
+          "title": "Create ethics policies",
+          "tasks": [
+            "12.4.1.N1.N1",
+            "12.4.1.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests",
+        "strategy/values"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -14310,22 +14020,34 @@
       "title": "Manage corporate governance policies",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "requires": {},
+      "activities": [
+        {
+          "id": "12.4.2.N1",
+          "title": "Manage corporate governance policies",
+          "tasks": [
+            "12.4.2.N1.N1",
+            "12.4.2.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "governance/delegation",
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -14335,22 +14057,33 @@
       "title": "Develop and perform preventive law programs",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "requires": {},
+      "activities": [
+        {
+          "id": "12.4.3.N1",
+          "title": "Develop and perform preventive law programs",
+          "tasks": [
+            "12.4.3.N1.N1",
+            "12.4.3.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -14360,19 +14093,20 @@
       "title": "Ensure compliance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.4.1",
           "title": "Plan and initiate compliance program",
-          "tasks": []
+          "tasks": [
+            "12.4.4.1.N1",
+            "12.4.4.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.4.2",
@@ -14381,8 +14115,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -14399,11 +14141,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.5.1",
@@ -14452,43 +14190,60 @@
       "title": "Protect intellectual property",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "12.4.6.1",
           "title": "Manage copyrights, patents, and trademarks",
-          "tasks": []
+          "tasks": [
+            "12.4.6.1.N1",
+            "12.4.6.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.2",
           "title": "Maintain intellectual property rights and restrictions",
-          "tasks": []
+          "tasks": [
+            "12.4.6.2.N1",
+            "12.4.6.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.3",
           "title": "Administer licensing terms",
-          "tasks": []
+          "tasks": [
+            "12.4.6.3.N1",
+            "12.4.6.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.4",
           "title": "Administer options",
-          "tasks": []
+          "tasks": [
+            "12.4.6.4.N1",
+            "12.4.6.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -14498,22 +14253,33 @@
       "title": "Resolve disputes and litigations",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "requires": {},
+      "activities": [
+        {
+          "id": "12.4.7.N1",
+          "title": "Resolve disputes and litigations",
+          "tasks": [
+            "12.4.7.N1.N1",
+            "12.4.7.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "decisions"
+      ],
+      "needs": [
+        "decisions"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ]
     },
     {
@@ -14526,11 +14292,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14551,11 +14313,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14576,11 +14334,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14601,11 +14355,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14626,11 +14376,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14651,11 +14397,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14676,11 +14418,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "external-relationships/12.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -14751,11 +14489,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.2.1",
@@ -14787,11 +14521,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.3.1",
@@ -14845,11 +14575,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.4.1",
@@ -14889,11 +14615,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.1.5.1",
@@ -14936,11 +14658,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.2.1.1",
@@ -14978,11 +14696,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.2.2.1",
@@ -15025,11 +14739,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.2.3.1",
@@ -15105,11 +14815,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.1.1",
@@ -15162,11 +14868,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.2.1",
@@ -15213,11 +14915,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.3.1",
@@ -15266,11 +14964,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.3.4.1",
@@ -15330,11 +15024,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.1.1",
@@ -15432,11 +15122,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.2.1",
@@ -15504,11 +15190,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.3.1",
@@ -15556,11 +15238,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.4.4.1",
@@ -15599,11 +15277,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.1.1",
@@ -15671,11 +15345,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.2.1",
@@ -15712,11 +15382,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.3.1",
@@ -15764,11 +15430,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.5.4.1",
@@ -15806,11 +15468,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.1.1",
@@ -15873,11 +15531,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.2.1",
@@ -15914,11 +15568,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.3.1",
@@ -15950,11 +15600,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.4.1",
@@ -16007,11 +15653,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.5.1",
@@ -16073,11 +15715,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.6.1",
@@ -16115,11 +15753,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.6.7.1",
@@ -16156,11 +15790,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.7.1.1",
@@ -16192,11 +15822,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.7.2.1",
@@ -16244,11 +15870,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.7.3.1",
@@ -16311,11 +15933,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16336,11 +15954,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16361,11 +15975,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16386,11 +15996,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16411,11 +16017,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16436,11 +16038,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16461,11 +16059,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16486,11 +16080,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16511,11 +16101,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16536,11 +16122,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "decisions/[id]",
@@ -16561,11 +16143,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [],
       "writes": [
         "capabilities/processes/[id]",
@@ -16587,11 +16165,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.9.1.1",
@@ -16624,11 +16198,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.9.2.1",
@@ -16672,11 +16242,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.9.3.1",
@@ -16729,11 +16295,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.10.1.1",
@@ -16785,11 +16347,7 @@
           "kind": "request"
         }
       ],
-      "requires": {
-        "meetings": [
-          "capabilities/13.1.1"
-        ]
-      },
+      "requires": {},
       "activities": [
         {
           "id": "13.10.2.1",

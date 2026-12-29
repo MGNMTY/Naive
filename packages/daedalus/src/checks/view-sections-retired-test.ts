@@ -7,8 +7,8 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { join } from "node:path";
 import { Effect } from "effect";
-import { nodeFs, Files, type FilesShape } from "../../../kernel/src/ports/fs.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
+import { nodeFs, Files, type FilesShape } from "../../../effect-base/src/fs.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
 import { readViews, root, type View } from "./check-design-docs-baseline.ts";
 import { checkViewSections, readDaedalusViews } from "./check-view-sections.ts";
 

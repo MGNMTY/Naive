@@ -12,7 +12,7 @@ Up: [the master design](../README.md)
 | Verification method | analysis |
 | Evidence | [Metering](models/metering/Metering.tla) (`journal.cfg`, `buffer.cfg`); [TargetGap](models/target-gap/TargetGap.tla) (`tg-design.cfg`, `tg-agentaccepts.cfg`, `tg-agentdecides.cfg`, `tg-noreason.cfg`); [target-part](kinds/target-part.json); [gap](kinds/gap.json) |
 | Encoded as schema | partial (`target-part` and `gap` kinds encoded; cost entry and meter open) |
-| Implemented | partial (`target-part`, `gap`, door refusals, gap engine, and phase gate built; meter and cost entries open) |
+| Implemented | partial (`target-part`, `gap`, door refusals, gap engine, and phase gate built; cost entries built for the model answers of a process run; the rest of the meter open) |
 | Sources | new 2026-12-15 (Torian 05:05Z, confirmed 05:49Z); pstack review 2026-12-15 13:45Z; EE-266; EE-269; R1, R3, R8 gap triage 2026-12-15 |
 | Fold pass | new 2026-12-15, verified by Torian 05:49Z; 13-section spec pass 2026-12-19 |
 
@@ -37,7 +37,7 @@ Out of scope: architecture drivers ([A0](../A0-architecture-drivers/README.md)),
 |---|---|
 | Purpose | Measure cost per verified outcome in code (including failures, retries, and shared costs), enforce budgets before spend, and govern target architecture parts and gaps under person-only authority. |
 | Function | Classify level 3 outcomes as verified or unverified; record durable Stored cost entries per level 6 attempt; compute cost per verified outcome per period; enforce pre-spend budgets; manage `target-part` and `gap` lifecycles. |
-| Authority | Code verifies done conditions, computes costs, enforces budgets, and fires gap readings; only a person raises budgets, sets person-time rates, accepts/amends/removes `target-part`, or decides `gap`. Models never verify, estimate cost, or accept targets. |
+| Authority | Code verifies done conditions, computes costs, enforces budgets, and fires gap readings; only a person raises budgets, sets person-time rates, accepts/amends/removes `target-part`, or decides `gap`. Models never verify, estimate cost, or accept targets. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). |
 | Behavior | Spending attempts check budget first, write cost entries keyed by attempt id before results, and reconcile by request id; accepted `target-part` nodes trigger baseline gap readings and person-only decisions for blocking gaps. |
 | Structure | Owns [target-part](kinds/target-part.json) and [gap](kinds/gap.json). Defines Stored cost entries (run, step, attempt), valid-from price records, and the Computed period measure. |
 | Derivation | Computed cost per verified outcome ([B4](../B4-output-types-and-derivation/README.md)) divides all ended-run costs in a period by verified outcome count; subscription fees allocate by list-price-weighted tokens; gaps derive from evidenced baselines. |
@@ -344,7 +344,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 
 ### Concrete open builds enabled by this spec
 
-1. **Cost entry kind, durable timeline meter, and request-id reconciliation:** encode the Stored cost entry kind (keyed by run, step, attempt), append entries durably before attempt results (matching `Metering.tla` `journal.cfg`), and implement idempotent provider usage reconciliation by request id.
+1. **Cost entry kind, durable timeline meter, and request-id reconciliation:** the first part is built: each answer of a model in a process run leaves one entry, on the timeline in a folder and in a table on Postgres ([the runner](../../../packages/naive/src/engine/program/README.md)). An answer that never came is marked `unanswered` with no tokens, and a run shows its total tokens when it finishes, ends or stops (both agreed by Torian 2026-12-26 19:54Z); whether the cost of such a run counts as complete is still row 4 of the gap table. Still open: the judge, the reasoning loop, compute time, outside fees and person time. Encode the Stored cost entry kind (keyed by run, step, attempt), append entries durably before attempt results (matching `Metering.tla` `journal.cfg`), and implement idempotent provider usage reconciliation by request id.
 2. **Computed cost-per-verified-outcome measure and subscription allocator:** implement the code-only period formula (including failed/abandoned runs in the numerator), valid-from price table lookup, and list-price-weighted subscription cost allocation.
 3. **Single Bounds budget service and person-wait integration:** wire the shared pre-spend budget check across model, judge, worker, and outside-call steps (per [D1](../D1-the-levels-in-effect/README.md)) and transition budget-exhausted runs into person waits ([PersonWait](../B15-programs/models/person-wait/PersonWait.tla)).
 4. **Fresh gap on changed target and timeline gap events:** start a fresh gap when a merged change-the-target decision writes a new accepted part, and emit gap reading events on the timeline so readings replay cleanly (owner F-master).

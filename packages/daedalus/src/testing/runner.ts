@@ -8,10 +8,10 @@ import { Effect, Schema, Semaphore } from "effect";
 import { lstat, stat, symlink, unlink } from "node:fs/promises";
 import { dirname, join, resolve } from "node:path";
 import { pathToFileURL } from "node:url";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { Files } from "../../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../../kernel/src/ports/process.ts";
-import { argvOf, Case, CheckEntry, judge, readExit, readTlc, tlcArgs, type Edit, type Observed, type Outcome } from "./case.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { Files } from "../../../effect-base/src/fs.ts";
+import { runProcess } from "../../../effect-base/src/process.ts";
+import { argvOf, Case, CheckEntry, judge, memoryNow, readExit, readTlc, tlcArgs, type Edit, type Observed, type Outcome } from "./case.ts";
 import { Baseline, type Tree } from "./coverage.ts";
 
 /** The corpus beside this folder: the check registry, the cases (each file an array) and the baseline. */
@@ -172,10 +172,12 @@ export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string,
   if (!text.includes(edit.from)) return yield* new CannotRun({ message: `${at} does not hold ${JSON.stringify(edit.from)}` });
   yield* fs.writeText(path, text.replace(edit.from, edit.to)).pipe(Effect.mapError(cannot(`cannot write ${at}`)));
 });
+/** Runs git without its automatic housekeeping: since git 2.54 a commit starts it in the background, and it removes a
+ * worktree another case is halfway through adding. */
 const git = Effect.fnUntraced(function* (cwd: string, args: readonly string[]): Effect.fn.Return<string, CannotRun, "kernel/Process"> {
-  const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", ...args], cwd })
+  const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", "-c", "maintenance.auto=false", ...args], cwd })
     .pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
-  if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}` });
+  if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}${r.stopped === undefined ? "" : ` (${r.stopped} ended it)`}` });
   return r.stdout.trim();
 });
 
@@ -217,7 +219,7 @@ const tlc = Effect.fnUntraced(function* (root: string, folder: string, cfg: stri
     feature: "daedalus-canary", command: process.env["JAVA"] ?? "java", cwd: folder,
     args: tlcArgs(jar, meta, cfg, module),
   }).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })), Effect.ensuring(Effect.ignore(fs.remove(meta))));
-  return readTlc(r.status, r.stdout);
+  return readTlc(r.status, r.stdout, r.stopped);
 });
 
 /** Runs one case in the checkout at `dir`, at the given commits. */
@@ -230,7 +232,16 @@ const observe = Effect.fnUntraced(function* (dir: string, entry: CheckEntry, c: 
   const [command, ...args] = argvOf(entry.run.argv, c, commits);
   if (command === undefined) return yield* new CannotRun({ message: `${entry.id} has no command` });
   const r = yield* runProcess({ feature: "daedalus-canary", command, args, cwd: dir }).pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
-  return readExit(r.status, `${r.stdout}\n${r.stderr}`.trim());
+  return readExit(r.status, `${r.stdout}\n${r.stderr}`.trim(), r.stopped);
+});
+
+/** Adds the machine's memory to why a check could not run, read at once, before other cases change it. */
+const withMemory = Effect.fnUntraced(function* (seen: Observed): Effect.fn.Return<Observed, never, "kernel/Files"> {
+  if (seen.why === undefined) return seen;
+  const fs = yield* Files;
+  const read = (path: string) => Effect.orElseSucceed(fs.readText(path), () => "");
+  const memory = memoryNow(yield* read("/proc/meminfo"), yield* read("/proc/vmstat"));
+  return memory === undefined ? seen : { ...seen, why: `${seen.why}, ${memory}` };
 });
 
 /**
@@ -270,7 +281,7 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
         ),
       );
     });
-  const observed = yield* run.pipe(Effect.catch((e: CannotRun) => Effect.succeed<Observed>({ verdict: "cannot-run", text: e.message })));
+  const observed = yield* run.pipe(Effect.flatMap(withMemory), Effect.catch((e: CannotRun) => Effect.succeed<Observed>({ verdict: "cannot-run", text: e.message })));
   return { case: c, observed, outcome: judge(c, observed) };
 });
 

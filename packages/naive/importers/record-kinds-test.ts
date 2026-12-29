@@ -7,8 +7,10 @@ import {
   statusIn, type Block, type Catalog, type ResolvedBlock,
 } from "../src/engine/kinds/record-kind.ts";
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
-import { type Actor, type KindId } from "../../kernel/src/machine/machine.ts";
-import { readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
+import { type Actor, type KindId } from "../../statechart/src/machine.ts";
+import { blocksFrom, readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
+import { draftStates, proposedStates } from "../src/engine/record-draft.ts";
+import { kindViews } from "../src/checks/check-folder.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";
 import { RECORDS, readSchema } from "../src/records/index.ts";
@@ -161,6 +163,23 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
   expect("an item added to the list passes", recordAdmission(b, k, one, { id: "a", items: [{ id: "i1", status: "pending" }, { id: "i2", status: "pending" }] }, person).then === "pass");
 }
 
+// A second lifecycle of the record itself, beside the one on its status: a phase, say.
+{
+  const words = { type: "string", enum: ["on", "off"] };
+  const status = { field: "status", states: { on: { stage: "open" }, off: { stage: "open" } }, events: { start: { by: "anyone", why: "anyone starts it" }, stop: { by: "person", why: "only a person stops it" } }, moves: [{ from: "absent", on: "start", to: "on" }, { from: "on", on: "stop", to: "off" }] };
+  const second = { ...status, field: "phase", kind: "thing-phase", own_field_only: true };
+  const read = (...transitions: unknown[]) => blocksFrom(catalog, new Map([["thing.schema.json", "thing"]]), new Map([["thing.schema.json", { properties: { status: words, phase: words }, transitions }]]), validator);
+  const both = read(second, status);
+  expect("a second lifecycle sorts after the one on the status, whichever the schema names first", both.problems.length === 0 && both.blocks.map((b) => b.kind).join(",") === "thing,thing-phase", both.problems.join("; "));
+  for (const [what, transitions] of [
+    ["that does not say own_field_only", [status, { ...status, field: "phase", kind: "thing-phase" }]],
+    ["that is not named after the first", [status, { ...second, kind: "phase-of-thing" }]],
+    ["with no first one beside it", [second]],
+  ] as const) expect(`a second lifecycle ${what} is refused`, read(...transitions).problems.some((p) => p.includes("a record has one lifecycle of its own")));
+  const at = (b: ResolvedBlock) => recordAdmission(b, describeBlock(b), { id: "t", status: "off", phase: "off", name: "a" }, { id: "t", status: "off", phase: "off", name: "b" }, { kind: "agent", id: "it-agent", session: null }).then;
+  expect("the first holds an agent's new words where a person put the record, and the second does not", both.blocks.map(at).join(",") === "hold,pass");
+}
+
 // The repository as it stands.
 {
   const { blocks, problems } = await runPromise(readBlocks());
@@ -173,6 +192,13 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
     const values = statusEnum(schema, b.field);
     return values !== null && values.every((v) => v in b.states) && Object.keys(b.states).every((s) => values.includes(s));
   }));
+  const seconds = blocks.filter((b) => b.own_field_only);
+  expect("a record with a second lifecycle keeps the draft states of its first, at the door and in the folder check", seconds.length > 0 && seconds.every((b) => {
+    const first = blocks.find((x) => x.record === b.record && x.list === null && !x.own_field_only);
+    const want = first ? proposedStates(first.states).join(",") : "";
+    const folder = kindViews().find((k) => k.record === b.record && !k.parts)?.draft;
+    return want !== "" && draftStates().get(b.record)?.join(",") === want && folder?.join(",") === want;
+  }), seconds.map((b) => `${b.record}: ${draftStates().get(b.record)}`).join("; "));
   expect("blocks.ts matches a fresh run", readFileSync(join(root, "packages/naive/src/engine/kinds/blocks.ts"), "utf8") === renderBlocks(blocks));
   const coverage = JSON.parse(readFileSync(join(root, "packages/naive/src/checks/graph-coverage.json"), "utf8")) as { covered: Record<string, string>; exceptions: Record<string, string> };
   const next = withCoverage(coverage, blocks);

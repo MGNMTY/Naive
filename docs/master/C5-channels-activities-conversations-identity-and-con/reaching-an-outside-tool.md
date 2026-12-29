@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. They ran on two real Gmail accounts on 2026-12-25, and [their README](../../../packages/naive/src/engine/connections/README.md#what-the-real-run-showed) says what that showed. The bridge for incoming events, the look on a schedule and a business's own limits are not built.
+State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. Their tests run against a stand-in for Nango and Gmail, and no run on a real account has left a receipt. The rest of this page is not built: the bridge for incoming events, clearing what leaves for a tool, waiting and trying a change again, the look on a schedule, Nango's half of a trace, and a business's own limits.
 
 A process chooses a tool, such as Gmail to invite an interview guest. This page says how any step reaches any such tool, how the answer and the errors come back, how an event from outside comes in, and how all of it is seen. Which tool a process uses is chosen elsewhere.
 
@@ -52,7 +52,7 @@ Three systems have a port of their own and do not go through this one: the model
 4. The record of this change does not already say it was made.
 5. What leaves is cleared for that tool ([what may leave the box](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences)).
 
-The port writes the record of a change, with its key, before the call goes out. In Gmail today a send needs a person's yes to the exact draft each time, because a business cannot set its own limits yet. A change that check 1, 2 or 3 stops leaves a span and no record, since nothing was tried.
+The port writes the record of a change, with its key, before the call goes out. The record that a Gmail connection starts with asks for a person's yes to each mail, because a business cannot set its own limits yet. A change that check 1, 2 or 3 stops leaves a span and no record, since nothing was tried.
 
 ## 3. How a call can end
 
@@ -66,7 +66,7 @@ The port writes the record of a change, with its key, before the call goes out. 
 | Down before the call was taken | no | tried again, inside the step's time |
 | No answer | nobody knows | the change is unclear, and is looked up before anything else |
 
-A failure that Nango reports without saying whether the tool acted counts as no answer.
+An answer that says no, the tool's or Nango's own, ends the change as failed. A failure that does not settle it counts as no answer.
 
 An unclear change is never made again to be safe. When the longest time a call may take is over, Naive looks in the tool for what the step made. If the tool cannot be asked, a person looks. If the change is there, it is recorded as made. If it is not, the step may try again, and that try has a key of its own.
 
@@ -110,7 +110,7 @@ Nango's page does not say that it keeps our trace id. Whether its half can be jo
 
 ## 7. How it is proved
 
-Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). None has been made. The two Gmail accounts have [a run of their own](../../../packages/naive/src/engine/connections/on-real-gmail.ts), which covers the first and the fifth.
+Each row is a real run on a real test account, never a stand-in ([EE-552](../../decisions/EE-552.json)). [A script that a person runs](../../../packages/naive/src/engine/connections/on-real-gmail-for-tests.ts) goes through the first, the second and the fifth, and does not collect all the proof they ask for. No run has left a receipt, so no row is proved yet.
 
 | Case | Proof of use | Technical proof |
 |---|---|---|
@@ -201,7 +201,7 @@ stateDiagram-v2
 | `ot-told-only.cfg` (Naive never looks for itself) | `NothingLost` breaks |
 | `ot-twice.cfg` (the event's id is not its key) | `WrittenOnce` breaks in 3 steps |
 
-A whole program of several such calls, with a cancel and a lost engine, is [the kernel's model of outside work](../kernel/durable-work/README.md).
+This model covers one call. The model of a whole program of several such calls, with a cancel and a lost engine, left main with the kernel ([EE-539](../../decisions/EE-539.json)).
 
 ## 10. The eight aspects
 

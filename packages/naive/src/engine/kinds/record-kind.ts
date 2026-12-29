@@ -18,15 +18,15 @@
 // so an agent cannot reach a person's state that way. A record that already exists moves exactly one hop, which is
 // what keeps a met goal from reaching dropped through active in one write.
 //
-// Not built: guards, because a guard is a condition code reads and cannot be data; a block that needs one gets a
-// hand-written guard beside its generated table, and adding a `when` key to the shape is purely additive. The
+// A block holds no guard, because a guard is a condition code reads and cannot be data; one that needs it gets a
+// hand-written rule beside its generated table (`guarded`), and a `when` key in the shape is not built. The
 // kinds have no `timers`, no `reduce` and no `raises` either, so nothing a block declares raises a cause yet.
 
 import type {
   Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RefuseRule,
   RegisteredKind, Stage,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Intent as DoorIntent } from "../../platform/graph/admit.ts";
 import { admit, isRunner } from "../../platform/graph/admit.ts";
 import { approvedEdit, personStates } from "./approved-edit.ts";
@@ -67,6 +67,8 @@ export interface ResolvedBlock {
   readonly at: string;
   /** For a part: the field of each item that is its id. */
   readonly part_id: string | null;
+  /** A second lifecycle of the record itself, which judges the moves of its own field and leaves what else the record says to the first. */
+  readonly own_field_only?: true;
   readonly says: string | null;
   /** The state a record claims when the field is absent, or null when a missing status is refused. */
   readonly fallback: string | null;
@@ -140,6 +142,7 @@ export function resolve(
       kind: block.kind ?? (split.list === null ? record : `${record}-${split.list.replace(/\./g, "-")}`),
       record, schema, field: block.field, list: split.list, at: split.at,
       part_id: split.list === null ? null : block.part_id ?? "id",
+      ...(block.own_field_only ? { own_field_only: true as const } : {}),
       says: block.says ?? null,
       fallback: block.default ?? null,
       states, events, moves,
@@ -355,7 +358,8 @@ const mayChange = (b: ResolvedBlock, from: string, actor: Actor): readonly strin
  * What the door says about one write of a record whose schema carries this block. The status moves only along the
  * table: a move the table has no row for is refused for a person too, and a move only a person may make is held or
  * refused for an agent as the event says. A write that keeps the status passes, unless it is an agent's change to what
- * a person approved, which is held (./approved-edit.ts). `before` is the record as it stands, null
+ * a person approved, which is held (./approved-edit.ts). A block with `own_field_only` leaves that to the record's
+ * other block. `before` is the record as it stands, null
  * when the file is not there yet.
  */
 export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: unknown, after: unknown, actor: Actor): Admission {
@@ -366,7 +370,7 @@ export function recordAdmission(b: ResolvedBlock, kind: RegisteredKind, before: 
   const to = statusIn(b, after);
   if (from === null) return refuse("no-row", `${key} holds a ${b.at} the ${b.record} kind does not know, so the write is refused: fix the file first`);
   if (to === null) return refuse("no-row", `a ${b.record}'s ${b.at} is one of ${Object.keys(b.states).join(", ")}`);
-  const edit = approvedEdit({ past: heldFrom(b, actor), from, to, before, after, name: key, except: mayChange(b, from, actor), actor });
+  const edit = b.own_field_only ? null : approvedEdit({ past: heldFrom(b, actor), from, to, before, after, name: key, except: mayChange(b, from, actor), actor });
   if (from === to) return edit ?? { then: "pass", events: [] };
   const hops = from === ABSENT ? pathBetween(b, from, to) : (eventBetween(b, from, to) ? [eventBetween(b, from, to)!] : null);
   if (!hops) return refuse("no-row", `${key} is ${from}: a ${b.record} does not go from ${from} to ${to}${stepsTo(b, from, to)}`);
@@ -442,3 +446,13 @@ export function recordDoors(blocks: readonly ResolvedBlock[]): ReadonlyMap<strin
   }
   return out;
 }
+
+/** Why a write breaks a rule the table cannot say, or null. `facts` is what the record type's reader returned. */
+export type Guard = (before: unknown, after: unknown, facts: unknown) => string | null;
+
+/** A record type's door with a hand-written guard after its table: a write the guard refuses is refused, for a person too, and never waits as a draft. */
+export const guarded = (door: RecordDoor, guard: Guard) => (before: unknown, after: unknown, actor: Actor, facts: unknown): Admission => {
+  const table = door(before, after, actor);
+  const why = table.then === "refuse" ? null : guard(before, after, facts);
+  return why === null ? table : refuse("guard", why);
+};

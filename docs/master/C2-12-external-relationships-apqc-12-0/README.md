@@ -7,18 +7,18 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Document and Register lifecycle shapes and on the disclosure model |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 12.0 Manage External Relationships, Key Definitions; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; three points settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; three points settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (EE-615, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn) |
 
 ## 1. What this view holds
 
-External relationships is function 12.0 of the 13. It is the business's port to the stakeholders outside it who are not customers: lenders, analysts, shareholders and investors, the board, government and industry bodies, the community and the press. It owns only boundary state: the obligations owed to investors and lenders, the meetings and engagement programs with its counterparties, the positions it puts to government, its agreements with those parties, and the log of what it sent. It writes the relationships in its roles, and the relationship kind is the venture's. Everything it sends is compiled from other functions' records and adds no fact. (drafted, person confirms)
+External relationships is function 12.0 of the 13. It is the business's port to the stakeholders outside it who are not customers: lenders, analysts, shareholders and investors, the board, government and industry bodies, the community and the press. It owns only boundary state: the obligations owed to investors and lenders, the meetings and engagement programs with its counterparties, the positions it puts to government, every agreement with a party outside the business, customers and suppliers included (EE-598), and the log of what it sent. It writes the relationships in its roles, and the relationship kind is the venture's. Everything it sends is compiled from other functions' records and adds no fact. (drafted, person confirms)
 
 This view is the function's contract. The detail sits on three pages:
 
@@ -78,9 +78,9 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The parties outside the business that are not customers hear from it on time, with true figures, through a person. | Goals and values from Strategy, read as records. |
 | Function | 23 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person approves the bytes of every send, takes every position, signs every agreement and decides every settlement. | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the four kinds under Build contracts, in three shapes, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
-| Structure | 6 record types owned at 12.0 or at a process group (the contract page, "Owners placed by T5 and T8"); relationships written in 12's roles. | Meetings: `C4:meeting`. Board meetings: `C1:board-meeting`. Legal matters: `C2.11:legal-matter`. |
+| Authority | A person approves the bytes of every send, takes every position, signs every agreement and decides every settlement. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
+| Behavior | Lifecycles of the four kinds under Build contracts, in three shapes, and of the disclosure. Each kind added for the documents has the lifecycle model its row names. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
+| Structure | The 6 record types the re-derivation names, owned at 12.0 or at a process group (the contract page, "Owners placed by T5 and T8"); relationships written in 12's roles. | Meetings: `C4:meeting`. Board meetings: `C1:board-meeting`. Legal matters: `C2.11:legal-matter`. |
 | Derivation | Compiled: the lender packet, analyst briefing, board update, financial results report, audit findings report, code of ethics, governance summary and press release. Computed: relationship reviews, the compliance status at the boundary. | Statements, findings and the money summary, all other functions'. |
 | Effects | A disclosure leaves the box once, sent by a person. | Mail, calendar and conferencing through `C5:connection`. |
 | Observation | Every write, approval and delivery lands on the timeline through the door. | None. |
@@ -125,6 +125,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | Model | Design config | Bug config |
 |---|---|---|
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla) | Commitment-design.cfg holds | Commitment-anyone.cfg breaks AgentNeverMoves |
+| [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 
@@ -132,7 +133,22 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to Risk and compliance and [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json) to the venture. They use the [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) and [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) models.
 
-The re-derivation changes two rows above and renames a third, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` is the draft's `stakeholder-agreement`, kept for 12's own counterparty roles, owner 12.4 as above. Record types the re-derivation binds and no contract here holds yet: `meeting-obligation`, `engagement-program` and 12's part of the out log (Open work).
+The re-derivation changes two rows above, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` stays one type for every party outside, owner 12.4 as above; the draft's `stakeholder-agreement` is not made (EE-598). Record types the re-derivation binds and no contract here holds yet: `meeting-obligation` and 12's part of the out log (Open work).
+
+### Kinds added for the documents
+
+The six kinds below hold the records this function's documents need. They are declared the way the kinds above are, and the same rule names the sender of each event.
+
+| Kind | Lifecycle model | Writer | Owner | Contract |
+|---|---|---|---|---|
+| `advice-given` | Case | 0 | 0 | [advice-given.json](kinds/advice-given.json) |
+| `counsel-work` | Case | 12.4 | 12.4 | [counsel-work.json](kinds/counsel-work.json) |
+| `engagement-program` | Document | 12.0 | 12.0 | [engagement-program.json](kinds/engagement-program.json) |
+| `interest-declaration` | Case | 12.4 | 12.4 | [interest-declaration.json](kinds/interest-declaration.json) |
+| `ip-use` | Case | 12.4 | 12.4 | [ip-use.json](kinds/ip-use.json) |
+| `matter-budget` | Document | 12.4 | 12.4 | [matter-budget.json](kinds/matter-budget.json) |
+
+No program writes these six yet, nor `relationship-assessment`: this view and its elements name them as what an activity is to make.
 
 ## Runtime view
 
@@ -233,7 +249,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for advocacy positions | holds |
 | The disclosure model of the Risk and compliance view, Design.cfg | only a person approves, logs and delivers; bytes sent equal bytes approved; sent once | holds, as that view reports |
 
-The meeting obligation, the engagement program and the relationship in 12's roles have no model (Open work).
+The meeting obligation and the relationship in 12's roles have no model (Open work).
 
 ## Quality
 
@@ -294,17 +310,53 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered ask stays open and overdue, and nothing is sent from a guess ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 8) |
 | 6 | answered | a delivered disclosure refuses a second delivery ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213), step 6); a stale write fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-contract-a-person-moves-it), step 4) |
-| 7 | open | not built (owner F-master): a wrong figure found in an update already delivered, and how the correction is compiled and sent |
+| 7 | open | not built (owner F-master): a wrong figure found in an update already delivered, and how the correction is compiled and sent; decided: a correction that names the first copy is drafted, a person approves and sends it, and the first copy stays on record (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | what leaves is a disclosure, logged before it is delivered, with the approved bytes, sent by a person ([Scenario 2](#scenario-2-a-shareholder-update-is-compiled-and-sent-1213)) |
-| 10 | open | not built (owner F-master): two runs of 12.1.3 compiling the same occurrence at once, and the key that counts it once |
-| 11 | open | not built (owner F-master): a relationship ended part way, such as a facility repaid or a director leaving mid term, and what its obligations are left as |
+| 10 | open | not built (owner F-master): two runs of 12.1.3 compiling the same occurrence at once, and the key that counts it once; decided: one update for each due date, and the second run joins the first (EE-615) |
+| 11 | open | not built (owner F-master): a relationship ended part way, such as a facility repaid or a director leaving mid term, and what its obligations are left as; decided: what is still owed in both directions is listed, and a person closes or keeps each item (EE-615) |
 | 12 | answered | a person approves, signs, decides and sends; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `advice-given` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same question put to the same adviser ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `counsel-work` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same work on the same legal matter ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `engagement-program` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for two plans for the same relationship. A new version of a plan follows rule 2 and names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `interest-declaration` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same person, matter and interest ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `ip-use` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same right, user and place ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `matter-budget` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same version from the same lawyer for the same legal matter. A later `version` follows rule 2 and names the one it takes the place of in `replaces` ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
-- One build contract each for those types, with lifecycle models, and the `partner` contract folded into the relationship.
+- `engagement-program` has its schema and its contract now; no program writes it yet.
+- One build contract each for `meeting-obligation` and 12's part of the out log, with lifecycle models, and the `partner` contract folded into the relationship.
 - The writers of all 6 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The checks of conditions ER-4 to ER-9.

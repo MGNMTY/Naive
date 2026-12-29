@@ -3,7 +3,8 @@
 //   node packages/daedalus/src/ports/cli.ts plan [--json]
 //   node packages/daedalus/src/ports/cli.ts pin [--root <dir>] [--json]
 //   node packages/daedalus/src/ports/cli.ts rules list [--subject <subject>] [--lands <lands>] [--severity <severity>] [--json]
-//   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--json]
+//   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]
+//   node packages/daedalus/src/ports/cli.ts check all [--root <dir>] [--base <commit> --head <commit>]
 //   node packages/daedalus/src/ports/cli.ts inspect [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts query <kind> [arg] [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts contract [--json]
@@ -12,12 +13,13 @@
 import { resolve } from "node:path";
 import { pathToFileURL } from "node:url";
 import { Effect, Layer } from "effect";
-import { CannotRun } from "../../../kernel/src/ports/errors.ts";
-import { NodeFs } from "../../../kernel/src/ports/fs.ts";
-import { NodeProcessLive } from "../../../kernel/src/ports/process.ts";
-import { runCliEffect } from "../../../kernel/src/ports/run.ts";
+import { CannotRun } from "../../../effect-base/src/errors.ts";
+import { NodeFs } from "../../../effect-base/src/fs.ts";
+import { NodeProcessLive } from "../../../effect-base/src/process.ts";
+import { runCliEffect } from "../../../effect-base/src/run.ts";
+import { rangeOf } from "../rules/dispatch.ts";
 import type { ModuleState } from "../kinds.ts";
-import { formatRulesHuman, formatRulesJson } from "../rules/registry.ts";
+import { formatRulesHuman, formatRulesJson, RULES } from "../rules/registry.ts";
 import type { Lands, Severity, Subject } from "../rules/schema.ts";
 import { CAPABILITIES } from "./capabilities.ts";
 import { renderCliCommands, renderHttpRoutes, renderMcpTools, renderOpenApiDocument, validateTable } from "./contract.ts";
@@ -31,6 +33,9 @@ const flagValue = (argv: readonly string[], flag: string): string | undefined =>
   const idx = argv.indexOf(flag);
   return idx >= 0 && idx + 1 < argv.length ? argv[idx + 1] : undefined;
 };
+
+/** A commit given on the command line. A flag with nothing after it is an empty commit, so it is refused and not read as none given (EE-758). */
+const commitValue = (argv: readonly string[], flag: string): string | undefined => (argv.includes(flag) ? flagValue(argv, flag) ?? "" : undefined);
 
 const DaedalusCliLayer = Layer.provideMerge(
   DaedalusKitLive,
@@ -180,12 +185,23 @@ export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {
     return 0;
   }
 
+  if (cmd === "check" && argv[1] === "all") {
+    const log = yield* kit.checkAll(root, yield* rangeOf(commitValue(argv, "--base"), commitValue(argv, "--head")));
+    // The log is the whole answer, so nothing else is printed: it can be piped into a file.
+    console.log(JSON.stringify(log, null, 2));
+    const mustPass = new Set(RULES.filter((r) => !r.retired && r.lands === "required").map((r) => r.id));
+    const run = log.runs[0];
+    const failed = (run?.results ?? []).some((r) => r.kind === "fail" && mustPass.has(r.ruleId ?? ""));
+    const notRun = (run?.invocations ?? []).flatMap((i) => i.toolExecutionNotifications ?? []).some((n) => mustPass.has(n.associatedRule?.id ?? ""));
+    return failed || notRun ? 1 : 0;
+  }
+
   if (cmd === "check") {
     const ruleId = argv[1];
     if (!ruleId || ruleId.startsWith("--")) {
-      return yield* Effect.fail(new CannotRun({ message: "usage: daedalus check <rule-id> [--root <dir>] [--json]" }));
+      return yield* Effect.fail(new CannotRun({ message: "usage: daedalus check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]" }));
     }
-    const report = yield* kit.checkRule(root, ruleId);
+    const report = yield* kit.checkRule(root, ruleId, yield* rangeOf(commitValue(argv, "--base"), commitValue(argv, "--head")));
     if (json) console.log(JSON.stringify(report, null, 2));
     else {
       console.log(report.summary);

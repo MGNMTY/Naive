@@ -1,9 +1,9 @@
 /** What each of Naive's hand-written kinds depends on, read off its own nodes' state (EE-501, the Edges and propagation view). */
 import assert from "node:assert/strict";
 import test from "node:test";
-import { edgesOf, effective } from "../../../../kernel/src/graph/model-graph.ts";
-import { edgeRules, type OwnView } from "../../../../kernel/src/machine/propagate.ts";
-import { nodeId, type Instant, type KindId, type NodeId, type NodeState, type Sha } from "../../../../kernel/src/machine/machine.ts";
+import { edgesOf, effective } from "../../platform/graph/model-graph.ts";
+import { edgeRules, type OwnView } from "../../../../statechart/src/propagate.ts";
+import { nodeId, type Instant, type KindId, type NodeId, type NodeState, type Sha } from "../../../../statechart/src/machine.ts";
 import { rungNode } from "./document.ts";
 import { BLOCK_KINDS, KINDS, REGISTERED, WORDS } from "./index.ts";
 
@@ -27,6 +27,7 @@ const NONE: Readonly<Record<string, string>> = {
   decision: "its state holds no data yet, so the records it read are not in it",
   "extension-install": "its state holds the version it runs, and no node",
   "idea-slot": "the idea its id names is a record with no kind of its own",
+  limit: "it is one setting of the business, in force or off, and depends on no node",
   "loop-occurrence": "its state holds no data yet, so its loop is not in it",
   phase: "it is the business's own phase and depends on no node",
   publication: "its state holds the hash asked for and the hash served, and no node",

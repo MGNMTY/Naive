@@ -1,0 +1,31 @@
+{
+  "id": "EE-700",
+  "date": "2026-12-28",
+  "decision": "Naive may draft the mission, the vision and the other strategy documents at any time. Only making them live waits for the test plan, which is the pre-registration of EE-220. Bets, customer interviews, feedback, tests of an idea, a price or a solution, and buying or selling a company never wait for it.\n\nWhat the agents add, and the question did not say: a process of Strategy therefore starts without a test plan. What waits is the moment a person accepts the draft, and the refusal says that the test plan is missing. A person may still make a document live anyway and say why, as EE-217 allows, and an AI may not. In the words of the record types, what never waits is bet, validation-interview, validation-feedback, validation-plan, validation-pricing, validation-solution and corporate-transaction. A folder and Postgres follow the same rule, and change together. This replaces the sentence of EE-604 that keeps the 14 processes waiting for a pre-registration. The rest of EE-604 stands, and so does what EE-220 says about the pre-registration itself.\n\nNot built: today those 14 processes do not start, and a record only they write is refused, until a pre-registration is live.",
+  "why": "On 2026-12-27 at 19:40Z Torian was asked, as number 25 of a list that began \"Four new questions, and I recommend yes to all.\": \"you said a test plan comes before the mission, vision and other strategy documents. May Naive draft those at any time, with only making them live waiting for the plan? Bets, customer interviews, feedback, tests of an idea, price or solution, and buying or selling a company would never wait. Today, with Strategy switched on, Naive asks for a customer interview and then refuses the answer.\" (cmsg_01TRojivaFzywKqAKrsycdv8XMTATs8Us9ZZcb4c9huxEC). The question was put again on 2026-12-28 at 05:51Z: \"Questions 22, 24, 25 and 27 to 41 from my earlier posts are still open too.\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a third message said that this list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).",
+  "status": "in-force",
+  "related": [
+    "EE-217",
+    "EE-220",
+    "EE-604"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/prerequisites.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/programs-facts.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A strategy document that cannot be drafted without a test plan or that goes live without one and without a person's reason; or a bet, an interview, feedback, a test of an idea, a price or a solution, or a company deal that waits for a test plan.",
+    "owner": "F-master"
+  }
+}

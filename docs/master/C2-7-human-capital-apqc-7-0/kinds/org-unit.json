@@ -29,7 +29,7 @@
     {
       "name": "a model never moves the record",
       "tla": "AgentNeverMoves",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts over the by column of packages/naive/src/records/org-unit.schema.json: false for an agent on every event"
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/org-unit.schema.json: false for an agent on every event"
     },
     {
       "name": "a person's state is reached by a person",
@@ -120,8 +120,8 @@
     {
       "type": "org-unit",
       "route": "<business>/people/org-units/<id>.json",
-      "writer": "7.1.2",
-      "owner": "7.1",
+      "writer": "7.0",
+      "owner": "7.0",
       "version": 1,
       "migration_from": null
     }

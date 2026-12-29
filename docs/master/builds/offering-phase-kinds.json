@@ -1,0 +1,79 @@
+{
+  "id": "offering-phase-kinds",
+  "realizes": [
+    "C2.2"
+  ],
+  "five_step": "2026-12-29-offering-phase",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348",
+    "EE-624",
+    "EE-660",
+    "EE-689",
+    "EE-698"
+  ],
+  "no_design": "the Products view names the offering as a record whose transitions table and contract are open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen. The code came first: the acceptance tests were committed as the failing first commit only after the code was finished. Without the code they fail. Torian agreed on 2026-12-28 that such work may still merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "product",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Product-design.cfg",
+        "bug_cfgs": [
+          "Product-anyone.cfg",
+          "Product-norecheck.cfg",
+          "Product-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "Product-anyone.cfg",
+        "case": "an agent makes none of a person's moves: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts"
+      },
+      {
+        "source": "the tables of Build contracts",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts"
+      },
+      {
+        "source": "Product-norecheck.cfg",
+        "case": "an offering somebody sent back to Discovery is not moved to Beachhead by a write judged before that",
+        "test": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+      },
+      {
+        "source": "Product-logfirst.cfg",
+        "case": "a process killed between the record and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+    ],
+    "skeleton": "accf3d47a064bb5a3286a4fa3ca582e68de2e52c",
+    "frozen": [
+      "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
+    ],
+    "agreed_by": "EE-624",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
+        "at": "5761bde8bfed9e1d5c9b310af831495e5a6ae07e",
+        "what": "Housekeeping and an extra case (EE-689). The phase is a kind of its own, product-phase, because an offering's status became the product kind, so the test asks for that name. The extra case: the phase holds nothing else an offering says, so an agent changes a word of it in every phase. Every question that was there stays.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
+        "at": "5761bde8bfed9e1d5c9b310af831495e5a6ae07e",
+        "what": "Extra cases (EE-689). Three were added: an agent rewords its draft and starts building it without waiting, it rewords an offering in Validation that is not on sale, and what it changes in one on sale waits for the founder. Every question that was there stays.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

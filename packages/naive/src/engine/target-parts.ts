@@ -6,7 +6,9 @@
 //     (packages/naive/src/platform/graph/admit.ts), which refuses an agent's write that sets, changes or removes a
 //     part's acceptance, or changes a part a person accepted, before the gate, naming the command to run instead;
 //   - mentura merge of a decided target decision (merge in packages/naive/src/engine/decisions.ts) adds the chosen
-//     part through applyTargetPatch, which stamps it accepted by the person who merges, and never by a role.
+//     part through applyTargetPatch, which stamps it accepted by the person who merges, and never by a role. A
+//     candidate may bring the whole target or one field of a part instead, so stampMerged stamps every part the merge
+//     changed, and the target-part kind admits the result as it admits a write.
 //
 // naive target (packages/naive/src/engine/target.ts) and packages/naive/src/checks/check-target.ts read the same
 // slot and origin rules. No I/O, no clock and no model: the caller passes the stored record, the time and who is acting.
@@ -45,12 +47,18 @@ export const slotText = (slot: Slot): string =>
 /** Whether a part is accepted: it names who accepted it, or when. */
 export const isAccepted = (p: Partial<Part> | null | undefined): boolean => !!p && (p.accepted_by !== undefined || p.accepted_at !== undefined);
 
-/** Every part of a target keyed by its id, the concept of operations included. */
-export function partsById(t: Partial<TargetArchitecture> | null | undefined): Map<string, Part> {
-  const out = new Map<string, Part>();
-  for (const p of Array.isArray(t?.parts) ? t.parts : []) if (p && typeof p.id === "string") out.set(p.id, p);
-  if (t?.concept_of_operations) out.set(t.concept_of_operations.id ?? CONOPS_ID, t.concept_of_operations);
-  return out;
+/** Every part of a target in file order with the id it stands under, the concept of operations last. */
+export function partEntries(t: Partial<TargetArchitecture> | null | undefined): [string, Part][] {
+  const parts = (Array.isArray(t?.parts) ? t.parts : []).filter((p) => p && typeof p.id === "string").map((p): [string, Part] => [p.id, p]);
+  return t?.concept_of_operations ? [...parts, [t.concept_of_operations.id ?? CONOPS_ID, t.concept_of_operations]] : parts;
+}
+/** Every part of a target keyed by its id. Two parts under one id leave only the last, so ask usedTwice first. */
+export const partsById = (t: Partial<TargetArchitecture> | null | undefined): Map<string, Part> => new Map(partEntries(t));
+/** Why a target that holds two parts under one id is neither written nor read, or null when each id is used once. */
+export function usedTwice(t: Partial<TargetArchitecture> | null | undefined): string | null {
+  const ids = partEntries(t).map(([id]) => id);
+  const twice = ids.find((id, i) => ids.indexOf(id) < i);
+  return twice === undefined ? null : `part id ${twice} is used twice in the target, so nobody can tell which part a person accepted: write the target with each id once`;
 }
 
 const same = (a: unknown, b: unknown): boolean => JSON.stringify(a) === JSON.stringify(b);
@@ -85,4 +93,23 @@ export function applyTargetPatch(recordType: string | null, rec: Record<string, 
   }
   if (field === CONOPS_FIELD && value && typeof value === "object") return { ...rec, [CONOPS_FIELD]: stamp(value as Part) };
   return null;
+}
+
+/**
+ * A merged target with each part that is not the stored one, its acceptance included, stamped accepted by the person
+ * who merges at `at`. A candidate is an agent's draft, so an acceptance it carries is never the person's own; a part
+ * the merge left alone keeps the stamp it had.
+ */
+export function stampMerged(stored: Partial<TargetArchitecture> | null, next: Partial<TargetArchitecture>, { person, at }: { person: string; at: string }): Partial<TargetArchitecture> {
+  const before = partsById(stored);
+  const stamp = (p: Part, id: string): Part => {
+    const was = before.get(id);
+    const left = !!was && isAccepted(was) && samePart(p, was) && p.accepted_by === was.accepted_by && p.accepted_at === was.accepted_at;
+    return left ? p : { ...p, accepted_by: person, accepted_at: at };
+  };
+  return {
+    ...next,
+    ...(next.parts ? { parts: next.parts.map((p) => stamp(p, p.id)) } : {}),
+    ...(next.concept_of_operations ? { concept_of_operations: stamp(next.concept_of_operations, next.concept_of_operations.id ?? CONOPS_ID) } : {}),
+  };
 }

@@ -11,7 +11,9 @@
 // of the draft and the mail, and a keyed hash of what the founder said yes to. Right before a mail leaves, the draft is read again, and one
 // that changed waits for a new yes (EM-3). One whose address was changed is never sent, because it was made for one person.
 //
-// Naive reads only the conversations it started. A reply that Gmail put in another conversation is not found.
+// Of the mailbox Naive reads the addresses it sends as, and the drafts and conversations Naive made. When Gmail's answer to making a draft was lost, it also lists
+// the drafts since then whose subject holds the same words, whoever wrote them, and reads one header of each.
+// `repliesTo` reads the conversation of a mail Naive sent and no other. A reply in another conversation is not found.
 //
 // Not built: a look for replies that starts by itself, reminders, and a count of the mails a day.
 
@@ -25,7 +27,7 @@ import { type ChangeJob, type ConnectionError, Connections, type ReadJob, type R
 import { addressIn, headerOf, Listed, Part, partsOf, repliesIn } from "./reading-mail.ts";
 
 const service = "google-mail";
-/** A header of our own on every draft. It leaves with the mail, so it does not say whose it is. */
+/** A header of our own on every draft. It does not say whose it is, in case it leaves with the mail. */
 const MARK = "X-Draft-Mark", PAGE = 100;
 /** Drafts with these words in the subject since a minute before, because Gmail's clock is not ours. Null when it has no word. Pure. */
 const draftsLike = (subject: string, at: DateTime.Utc): string | null => {
@@ -46,15 +48,16 @@ const conversation = job("mail-replies", "get-thread", (id: string) => ({ id, fo
 const ifThere = <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A | null, E> => Effect.catchIf(work, (e) => e instanceof TurnedDown && e.missing === true, () => Effect.succeed(null));
 /** Whether a draft that Naive made still waits. */
 const waiting = (read: ReadOver, draft: string) => Effect.map(ifThere(read(readDraft, draft)), (d) => d !== null);
-/** The first mail that left in a draft's conversation, by Naive or by hand. Null when none did, or the conversation is gone. */
+/** The first mail listed as sent in a draft's conversation, by Naive or by hand. Null when none did, or the conversation is gone. */
 const leftIn = (read: ReadOver, thread: string) => Effect.map(ifThere(read(conversation, thread)), (t) => t?.messages?.find((m) => m.labelIds?.includes("SENT"))?.id ?? null);
 
 const DraftKept = Schema.Struct({ draft: Schema.String, thread: Schema.String });
 /**
- * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. Gmail keeps it and cannot search
- * for it, and it replaces a Message-ID with its own. So the drafts since then with the same subject are listed, and that header
- * of each is read. A draft of the person's own with another subject is never opened. Gmail drops the header once a person
- * changes the draft, so one with the same subject and no mark may be ours, and a person has to look.
+ * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. The drafts since then whose
+ * subject holds the same words are asked for, and that header of each is read. No other draft is opened. When none has the
+ * mark and one has no such header, that one may be ours and changed by a person, so a person has to look. One whose subject no
+ * longer holds those words, or that they sent themselves, is not found, and a second draft can be made. It leaves only with a
+ * yes of its own.
  */
 const makeDraft: ChangeJob<{ readonly raw: string; readonly mark: string; readonly subject: Effect.Effect<string, ConnectionError> }, typeof Ids.Type, typeof DraftKept.Type> = {
   ...job("mail-draft", "create-draft", ({ raw }) => ({ raw }), Ids),
@@ -72,14 +75,14 @@ const SentKept = Schema.Struct({ mail: Schema.String, thread: Schema.String });
 const sendDraft: ChangeJob<typeof DraftKept.Type, typeof Ids.Type, typeof SentKept.Type> = {
   ...job("mail-send", "send-draft", ({ draft }) => ({ id: draft }), Ids),
   kept: SentKept, keep: (o) => ({ mail: o.id, thread: o.threadId }),
-  // The mail is in the draft's own conversation once it left, and the draft waits until then. With neither, the person deleted
-  // one of them, and Gmail cannot say which.
+  // A sent mail in the draft's own conversation counts as this one, and a draft that still waits as not sent. With neither,
+  // this look cannot tell.
   look: Effect.fnUntraced(function* ({ draft, thread }, _at, read) {
     const mail = yield* leftIn(read, thread);
     return mail !== null ? { there: { mail, thread } } : (yield* waiting(read, draft)) ? "not-there" : "cannot-tell";
   }),
 };
-/** `deleted` now or before by Naive, `gone` before Naive came, or `sent`, by Naive or by the person themselves. */
+/** `deleted` when Naive asked for that and it is gone, `gone` when it was gone before Naive asked, or `sent`, by Naive or by hand. */
 const Dropped = Schema.Struct({ was: Schema.Literals(["deleted", "gone", "sent"]) });
 const deleteDraft: ChangeJob<typeof DraftKept.Type, { readonly success: boolean }, typeof Dropped.Type> = {
   ...job("mail-delete-draft", "delete-draft", ({ draft }) => ({ id: draft }), Schema.Struct({ success: Schema.Literal(true) })),
@@ -115,7 +118,7 @@ export const GMAIL: Service = {
 
 /** One mail to one person. */
 export type Mail = { readonly to: string; readonly subject: string; readonly words: string };
-/** A draft as it stands in the mailbox, for the person to see, and `covers`, the hash of all of it that they say yes to. */
+/** A draft as it stands in the mailbox, for the person to see, and `covers`, the hash of it that they say yes to. */
 export type Seen = { readonly from: string | null; readonly to: string; readonly copies: string | null; readonly subject: string; readonly words: string; readonly files: number; readonly covers: string };
 
 const ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
@@ -133,7 +136,8 @@ const chunks = (s: string, bytes: number): readonly string[] => {
   return out;
 };
 
-/** What a person sees of a draft. A field Gmail has and this does not show still changes `covers`. Pure. */
+/** What a person sees of a draft. `covers` is the hash of who it is from and to, every copy, where an answer goes, the subject,
+ *  and each part's type, file name, size and text. It does not hold another header, or what is inside a file Gmail keeps apart. Pure. */
 const seenOf = (payload: Part): Seen => {
   const header = (name: string) => headerOf(payload, name);
   const parts = partsOf(payload), text = parts.find((p) => p.mimeType === "text/plain" && !p.filename)?.body?.data;
@@ -144,7 +148,7 @@ const seenOf = (payload: Part): Seen => {
 };
 
 const draftKey = (name: string) => `${name}/draft`, sendKey = (name: string) => `${name}/send`, dropKey = (name: string) => `${name}/delete-draft`;
-/** The draft's own mark. It is worked out from the name, so a draft is found when nothing else is known of it. */
+/** The draft's own mark. It is worked out from the business, the person and the name. */
 const markOf = (who: Session, name: string) => sha(`${who.business}/${who.person}/${name}`).slice(0, 32);
 
 /** Writes the mail as a draft in the person's own mailbox, once for one name, and reads it back as they would see it. */
@@ -177,14 +181,15 @@ export const sendMail = Effect.fn("sendMail")(function* (who: Session, connectio
   }).pipe(Effect.provideService(Connections, port));
   return yield* port.change(who, connection, sendDraft, { key: sendKey(name), input, covers });
 });
-/** What came back in the conversation of a mail that Naive sent. Reading it again gives the same ids. */
+/** What came back in the conversation of a mail that Naive sent. Each reply has the id that Gmail lists it with. */
 export const repliesTo = Effect.fn("repliesTo")(function* (who: Session, connection: string, name: string) {
   const port = yield* Connections, { mail, thread } = yield* port.made(who, connection, sendDraft, sendKey(name));
   return repliesIn((yield* port.read(who, connection, conversation, thread)).messages ?? [], mail);
 });
 /**
  * Deletes the draft of one name from the mailbox when it never left, and says what became of it: `deleted`, already `gone`,
- * `sent`, or `never-made`. While a call for this draft may still land, it fails with `Unclear`, and asking again later settles it.
+ * `sent`, or `never-made` when none was found. While a call for this draft is unanswered, it waits or
+ * fails with `Unclear`: ask again later. A lost draft whose subject no longer holds the words is not found.
  * `subject` is asked for only when Gmail's answer to making the draft was lost, to find it by.
  */
 export const dropMail = Effect.fn("dropMail")(function* (who: Session, connection: string, name: string, subject: Effect.Effect<string, ConnectionError>) {

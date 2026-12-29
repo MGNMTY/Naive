@@ -11,7 +11,7 @@ import { Role } from "../../../../../../records/types/role.record.ts";
 // APQC PCF 8.0, element 19969, name: "Align experience with brand values and business strategies"
 // APQC PCF 8.0, element 19969, definition: "Aligning and defining a relevant, differentiated, and credible value proposition for the brand. Align experience to ensure that the product and service quality is consistent with brand promise and business strategies."
 // Ours, printed from the slots below, name: "Carry out the assessment of the fit between the planned experience, the brand and the strategy"
-// Ours, printed from the slots below, definition: "Carry out the assessment of the fit between the planned experience, the brand and the strategy, so that whether the fit between the planned experience, the brand and the strategy is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer experience strategy record. It is held against the marketing brand record and the long term strategy record. The evidence is stated by the product record and the marketing brand record. What was found is stated by the customer experience strategy record. Who judges is stated by the role record. What is done about it is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, product and marketing brand records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Carry out the assessment of the fit between the planned experience, the brand and the strategy, so that whether the fit between the planned experience, the brand and the strategy is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer experience strategy record. It is held against the marketing brand record and the long term strategy record. The evidence is stated by the product record and the marketing brand record. What was found is stated by the customer experience strategy record. Who judges is stated by the role record. What is done about it is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, product and marketing brand records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_2_6: Element = {
   id: "1.2.8.2.6", level: 5, parent: E1_2_8_2,
   pcf_id: 19969,
@@ -24,8 +24,8 @@ export const e1_2_8_2_6: Element = {
     by: proposed({ record: Role }, TEMPLATE_DRAFT),
     next: proposed({ record: CustomerExperienceStrategy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerExperienceStrategy, place: "inside" },
     { record: Product, place: "inside" },

@@ -14,8 +14,8 @@ Naive's master design is an architecture description under ISO/IEC/IEEE 42010: a
 1. **Verify before write.** Nothing enters the master design until Torian has verified it. Discuss in the thread; keep drafts outside the views; install only after his yes, and record the time of his yes in the view header.
 2. **Never claim done without evidence.** Status is a 15288 stage plus a verification method plus a link. No link, no claim.
 3. **Standard terms first.** Use a standard's term with its standard meaning before coining one. Cite the standard.
-4. **Design on main, then five steps, then decisions, then build.** Before any build that follows design work, in this order and never skipping one:
-   1. Push the master design to main: every verified view and fold installed in `docs/master/`, in a docs-only pull request, merged. A design that lives only in project files or a thread does not count.
+4. **Design, then five steps, then decisions, then build.** Before any build that follows design work, in this order and never skipping one:
+   1. Install every verified view and fold in `docs/master/`, on main already or in the pull request that carries the code (EE-777). A design that lives only in project files or a thread does not count.
    2. Run the 5-step algorithm (question, delete, simplify, accelerate, automate) against current main and the updated design, to prepare the code base for what the design changed. Cover every existing artifact the design touches (old workflows, scaffolds, earlier modules), with one keep, merge or delete line each, and name duplicates.
    3. Settle every open decision the pass raised, one card at a time, and record each.
    4. Only then write the build roadmap and build. A person's "build" or "go" approves the build; it never skips steps 1 to 3. If they are not done, say so and do them first.
@@ -60,6 +60,8 @@ Every view opens with this table:
 A TLA+ check is "verified by analysis, at design level". It never means implemented.
 
 ## Writing or changing a view
+
+The page comes last. It records a design that runs, so it links the design's `*.design.ts` module, and that design's groundwork is already there ([the way in](../daedalus/SKILL.md)).
 
 1. Name the driver it serves (view A0, Architecture drivers). A view that serves no driver is a candidate to cut.
 2. For anything with state or a loop, run pstack's statechart skill first, then write the runtime view (runtime-view skill) inside the view it exercises. Use the TLC bug path as the failure scenario.

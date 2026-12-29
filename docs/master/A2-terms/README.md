@@ -83,7 +83,7 @@ How each of the eight aspects above is met inside this view.
 | business | the word users see | decided earlier |
 | venture | level 0, the versioned model of one enterprise | decided 2026-12-15 02:06Z |
 | element | any of levels 1 to 6 ([Levels 0 to 6](../B1-levels-0-to-6/README.md)) | decided 2026-12-14 |
-| box | a digital twin of one organization that also serves as its system of record, kept by [event sourcing](ref:fowler-2005-event-sourcing). On the hosted Naive platform a box is a tenant (The box and its zones). A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); replaces the 2026-12-14 meaning "a box on an IDEF0 diagram" |
+| box | a proper name, not a class term: Naive's name for its own digital twin of an organization, which also serves as its system of record, kept by [event sourcing](ref:fowler-2005-event-sourcing). On the hosted Naive platform Naive's box is a tenant (The box and its zones). Outside Naive, and for the class, write digital twin of an organization. A box on an IDEF0 diagram is always written "IDEF0 box"; a business's A-0 IDEF0 box is its venture | decided by Torian 2026-12-17 08:54Z (EE-383); a proper name since 2026-12-22 06:45Z ([EE-506](../../decisions/EE-506.json)) |
 | digital twin of an organization | a live software model of an organization, kept in step with it, used to see and change how it runs | Gartner, "digital twin of an organization" (DTO) |
 | system of record | the authoritative source for a set of facts; other copies defer to it | common usage in enterprise architecture |
 | event sourcing | every change to state is stored as an event in an append-only log, and current state is derived by replaying that log | [Martin Fowler, "Event Sourcing" (2005)](ref:fowler-2005-event-sourcing) |
@@ -101,7 +101,7 @@ How each of the eight aspects above is met inside this view.
 | working copy | an editable copy of a rendered document kept inside the box, whose bound passages track their records ([Documents and snapshots](../B9-documents-and-snapshots/README.md)) | decided 2026-12-15 13:45Z |
 | business folder | a business's records at rest, outside any box, in the layout and schemas the conventions set; its states are claims until a replay into a box (The business folder) | decided 2026-12-16 17:26Z |
 
-A kernel word is described in the kernel's own view. A **node** is a stateful thing's position in the graph: one id over time, at least two conditions, and a reader of which one it is in ([what a node is](../kernel/vocabulary/what-a-node-is.md), [EE-519](../../decisions/EE-519.json)).
+A word of the state rules is described in [their Vocabulary view](../kernel/vocabulary/README.md). A **node** is a stateful thing's position in the graph: one id over time, at least two conditions, and a reader of which one it is in ([what a node is](../kernel/vocabulary/what-a-node-is.md), [EE-519](../../decisions/EE-519.json)).
 
 ### 5.2 Built term engine versus open `R-N1` verdict surface
 
@@ -124,9 +124,11 @@ The claims that fail today go on a list keyed per claim (term, file and subject)
 
 The first three terms are statechart, adopted and shrink-only.
 
+A name is either a class term or a proper name, the two designations the term engine's labels already keep apart ([EE-506](../../decisions/EE-506.json)). Every noun and every system node carries a class term and may carry a proper name, which has one referent and names its class. A proper name used generically or outside the thing it names is a failing claim, and the fix is its class term. Box is a proper name of a digital twin of an organization. Designations on the ontology's nouns are not built.
+
 | Term | Facts, computed from the thing | Today |
 |---|---|---|
-| statechart | the kernel's conformance scenarios run on the machine: a compound state entered, two parallel regions active, history restored, entry and exit actions in order, a done event when every region is final, a child transition winning | the machine expresses none of them |
+| statechart | the conformance cases of the state rules run on the machine: a compound state entered, two parallel regions active, history restored, entry and exit actions in order, a done event when every region is final, a child transition winning | the machine passes a case for each ([`conformance-features-test.ts`](../../../packages/statechart/src/conformance-features-test.ts)) |
 | adopted (a standard) | something uses its terms (a noun, a record type or a view's standards shard names it) and `checked` is set, so someone opened the standard and confirmed the record | 18 of 19 adopted records have `checked: null` |
 | shrink-only | the list at the head is a subset of the list on main, per key | `preflight-baselines.ts` compares total counts |
 

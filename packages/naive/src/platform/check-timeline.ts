@@ -18,9 +18,10 @@ import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { blobFile } from "../core/blobs.ts";
 import { isVentureDir, ventureDirs, ventureFile } from "../core/venture-paths.ts";
+import { computedAt } from "../records/computed-on-read.ts";
 import { checkRunChain, type RunLine } from "./run-chain.ts";
 import { decodeProvenance, journalFile, JOURNALS, type JournalId } from "./graph/timeline.ts";
-import type { Sha } from "../../../kernel/src/machine/machine.ts";
+import type { Sha } from "../../../statechart/src/machine.ts";
 
 export interface TimelineReport {
   readonly errors: readonly string[];
@@ -121,6 +122,8 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
     for (const [entity, held] of last) {
       const file = ventureFile(dir, entity);
       if (!existsSync(file)) {
+        // A record that is worked out when it is read is kept nowhere (EE-639), so a line written while it was still a file names nothing that is missing.
+        if (computedAt(entity) !== null) continue;
         const waits = draftedRecord(entity);
         if (waits !== null && held.withdrawn) continue;
         if (waits === null || (accepted.get(waits) ?? -1) <= held.line) errors.push(`${id}: ${entity} is named by the log and is not in the venture`);
@@ -133,7 +136,7 @@ export function checkVenture(dir: string): Omit<TimelineReport, "ventures"> {
     }
     errors.push(...chainErrors(id, "provenance", log));
   }
-  for (const journal of ["judge", "runs"] as const) {
+  for (const journal of ["judge", "runs", "costs"] as const) {
     const path = journalFile(dir, journal);
     if (path) errors.push(...chainErrors(id, journal, path));
   }

@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "data-source-check.schema.json",
+  "title": "Data source check",
+  "description": "On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found. At <business>/it/data-source-checks/<id>.json (ISO/IEC 25012:2008 data quality model (accuracy, credibility, currentness)).",
+  "type": "object",
+  "required": [
+    "id",
+    "source",
+    "checked_on",
+    "gathers"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The source, by the name it goes by, since a source the business has not joined has no record of its own"
+    },
+    "connection": {
+      "type": "string",
+      "description": "The connection it comes in through, when the business has joined it already"
+    },
+    "checked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was looked at"
+    },
+    "gathers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How the source gathers its facts, such as from public filings or from what its users type in"
+    },
+    "holds": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it has, how far back its facts go and how often they are renewed"
+    },
+    "compared_with": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The other source its facts were compared with"
+    },
+    "sampled": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How many of its facts were compared"
+    },
+    "wrong": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How many of those were wrong"
+    },
+    "proves_itself": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What shows that the source is who it claims to be"
+    },
+    "unchanged": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What shows that nothing was altered on the way"
+    },
+    "personal_data": {
+      "type": "boolean",
+      "description": "Whether details about people come in with it. It is empty when nobody could tell"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

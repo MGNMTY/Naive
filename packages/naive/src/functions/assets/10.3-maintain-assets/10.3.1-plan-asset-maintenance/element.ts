@@ -11,6 +11,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { MaintenancePlan } from "../../../../records/types/maintenance-plan.record.ts";
+import { MaintenanceProcedure } from "../../../../records/types/maintenance-procedure.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { WorkOrder } from "../../../../records/types/work-order.record.ts";
 
@@ -20,7 +21,7 @@ const MaintenanceForecastChanged = owed("maintenance-forecast-changed", "trigger
 // APQC PCF 8.0, element 19239, name: "Plan asset maintenance"
 // APQC PCF 8.0, element 19239, definition: "Ensuring that necessary resources are available and tasks are prioritized accordingly through planning. Provide strategies and policies that identify tasks that need to be completed, and the resources necessary to fulfill those tasks."
 // Ours, printed from the slots below, name: "Make the plan for keeping every asset fit to use"
-// Ours, printed from the slots below, definition: "Make the plan for keeping every asset fit to use, so that those who work on keeping every asset fit to use reach one result by a date, and each knows their part. The result it is meant to reach is stated by the maintenance plan record. The work that gets there is stated by the maintenance plan record. Who does each part is stated by the maintenance plan record. By when each part is done is stated by the maintenance plan record. The money and hours it may use are stated by the budget record. What it takes for granted is stated by maintenance forecast, which activity 10.3.1.2 computes. Whether it is on course is seen from maintenance performance, which activity 10.3.2.7 computes. It is approved only by the decision rights record. It starts when an asset is registered, a period starts or the maintenance forecast changes. It reads the fixed asset, work order, lease, supplier and budget records. It is held to the decision rights record. The assets agent performs it. It writes the maintenance plan record. It raises a request to replace instead of repair. It computes maintenance forecast."
+// Ours, printed from the slots below, definition: "Make the plan for keeping every asset fit to use, so that those who work on keeping every asset fit to use reach one result by a date, and each knows their part. The result it is meant to reach is stated by the maintenance plan record. The work that gets there is stated by the maintenance plan record. Who does each part is stated by the maintenance plan record. By when each part is done is stated by the maintenance plan record. The money and hours it may use are stated by the budget record. What it takes for granted is stated by maintenance forecast, which activity 10.3.1.2 computes. Whether it is on course is seen from maintenance performance, which activity 10.3.2.7 computes. It is approved only by the decision rights record. It starts when an asset is registered, a period starts or the maintenance forecast changes. It reads the fixed asset, work order, lease, supplier and budget records. It is held to the decision rights record. The assets agent performs it. It writes the maintenance plan and maintenance procedure records. It raises a request to replace instead of repair. It computes maintenance forecast."
 export const e10_3_1: Element = {
   id: "10.3.1", level: 3, parent: E10_3,
   pcf_id: 19239,
@@ -39,6 +40,7 @@ export const e10_3_1: Element = {
     { record: MaintenancePlan, type: "stored", place: "inside" },
     { record: MaintenanceForecast, type: "computed", place: "inside", by: MaintenanceForecastComputation },
     { record: ReplaceInsteadOfRepairRequest, type: "stored", place: "inside" },
+    { record: MaintenanceProcedure, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

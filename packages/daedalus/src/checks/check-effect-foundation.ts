@@ -35,21 +35,21 @@
 import { join } from "node:path";
 import { Effect } from "effect";
 import ts from "typescript";
-import { CannotRun, type KernelError } from "../../../kernel/src/ports/errors.ts";
-import { readJson, Files } from "../../../kernel/src/ports/fs.ts";
-import { describe, runMain } from "../../../kernel/src/ports/run.ts";
+import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
+import { readJson, Files } from "../../../effect-base/src/fs.ts";
+import { describe, runMain } from "../../../effect-base/src/run.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
 export const BASELINE = "packages/daedalus/src/checks/effect-foundation.json";
 /** The folders whose code must be Effect. */
-export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/kernel/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
+export const SCOPE: readonly string[] = ["packages/daedalus/src/checks", "packages/effect-base/src", "packages/statechart/src", "packages/daedalus/src/ports", "packages/naive/src", "packages/naive/frameworks", "packages/naive/importers", "packages/daedalus/scripts", "scripts"];
 /** Where a program begins, so running an effect and printing there is the design, with the reason each one is an edge. */
 export const ENTRY_POINTS: Readonly<Record<string, string>> = {
   "packages/naive/src/interfaces/cli": "the CLI: one process per command",
   "packages/naive/src/interfaces/mcp": "the MCP server: one process serving tools",
   "packages/naive/src/interfaces/api": "the local HTTP API: one process serving requests",
   "packages/naive/src/core/effect/run.ts": "the runners themselves (EE-125)",
-  "packages/kernel/src/ports/run.ts": "neutral shared CLI Effect runner (EE-511)",
+  "packages/effect-base/src/run.ts": "neutral shared CLI Effect runner (EE-511)",
   "packages/daedalus/src/ports/cli.ts": "Daedalus CLI driving port (EE-392, EE-477)",
   "packages/daedalus/src/ports/mcp.ts": "Daedalus MCP stdio driving port (EE-392, EE-425)",
   "packages/daedalus/src/ports/http.ts": "Daedalus local HTTP driving port (EE-392, EE-428)",

@@ -1,0 +1,23 @@
+{
+  "id": "EE-754",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: the risk register also shows who judged each figure, which functions a risk touches, whether it is not yet understood, how fast it strikes, and how it could hurt someone. EE-740 listed these five as something the agents added.\n\nWhat the agents add, and Torian has not answered by itself: each is read from a field of the risk's own record, and none is typed into the document. They are likelihood.by and impact.estimate.by, functions, emerging, onset, and safety.",
+  "why": "On 2026-12-28 at 08:51Z Torian was asked, as number 54 of a list: \"may it also show who judged each figure, which functions a risk touches, whether it's not yet understood, how fast it strikes, and how it could hurt someone?\" The list said \"Needs you, and I recommend yes to all four\" (cmsg_01TRojivaFzywKqAKrsycdv8TenGrjbkHDmrMQn9o6RpvF). At 14:37Z a later message said that these questions \"are still open and less urgent\" (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). At 15:23Z Torian answered: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).",
+  "status": "in-force",
+  "related": [
+    "EE-740"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The risk register loses one of the five, or shows one that is not read from the risk's record.",
+    "owner": "F-master"
+  }
+}

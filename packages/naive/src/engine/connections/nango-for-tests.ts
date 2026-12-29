@@ -1,16 +1,15 @@
-// A stand-in for Nango and the Gmail behind it, for tests: it speaks Nango's HTTP, keeps drafts and sent mail, and can lose an
-// answer. It proves what our side does, and never what Gmail does. How it says no,
-// and that a draft gets Gmail's own Message-ID, which no search by ours finds, are as a real account answered on 2026-12-25.
+// A stand-in for Nango and the Gmail behind it, for tests: it answers in the form that nango.ts reads, keeps drafts and sent mail, and can lose an
+// answer. It proves what our side does, and never what Gmail does.
 import { Effect } from "effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 import { HttpClient, HttpClientResponse } from "effect/http";
 
 export const OWNER = "test-founder@example.com", GUEST = "test-guest@example.com";
 
-/** One mail that came in, as Gmail gives it, in the conversation of one that was sent. */
+/** One mail that came in, in the form that reading-mail.ts reads. */
 export type Came = { id: string; threadId: string; labelIds: string[]; internalDate: string; payload: unknown };
 type Draft = { id: string; threadId: string; raw: string };
-/** Gmail's own no, as Nango hands it over. */
+/** A no from Gmail, in the form that nango.ts reads. */
 const upstream = (status: number, reason = "other"): [number, unknown] => [424, { error: { code: "script_http_error", upstream: { status, body: { error: { code: status, errors: [{ reason }] } } } } }];
 const NOT_FOUND = upstream(404);
 /** Nango and one Gmail behind it. `next` is what happens to the next change: it is lost after or before it was made, or answered with a status. */

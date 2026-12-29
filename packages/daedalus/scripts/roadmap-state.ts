@@ -10,6 +10,7 @@
 //   node packages/daedalus/scripts/roadmap-state.ts --plan-chart [--check]
 //   node packages/daedalus/scripts/roadmap-state.ts --check-plan --base <ref> [--head <ref>]
 //   node packages/daedalus/scripts/roadmap-state.ts --critical-path [--ref <ref>] [--plan <ref>]
+//   node packages/daedalus/scripts/roadmap-state.ts --requirements [--run] [--only <text>] [--all-passing] [--json]
 //   node packages/daedalus/scripts/roadmap-state.ts --init-roadmap --product <id> --title <title> --agreed-by <id> [--root <dir>]
 //
 // `--plan <ref>` reads the plan at one commit and the records at another, so the plan of today replays against the
@@ -18,6 +19,8 @@
 // plan without states, never committed; `--check` renders it and reports its size (EE-361). `--check-plan` checks a change to the plan
 // against its base (EE-360, docs/master/daedalus/models/roadmap-plan): a build record the change adds is listed by an item, no
 // listed build is unlisted, an item removed has its followers rewired, and every change to intent is cited.
+// `--requirements` goes one level below the items: the state of each requirement of each view on the working folder as it is
+// now, from the recorded runs of its proof (packages/daedalus/scripts/requirement-state.ts).
 // `--claims` adds who holds which build now (D11, "Claims: one agent per build"), read from GitHub by packages/daedalus/scripts/claims.ts.
 //
 // It is a script of this repository and not a `naive` command: `naive roadmap` names a business's decision roadmaps
@@ -26,15 +29,15 @@
 // (packages/daedalus/src/checks/gap-table/: a view listed there has no gap table yet, so its 12 rows are open and
 // unowned) and the not-built ledger (an entry's file name carries the doc it owns a line of).
 
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { Effect, Schema } from "effect";
-import { CannotRun, Refused } from "../../kernel/src/ports/errors.ts";
-import { NodeFs, Files } from "../../kernel/src/ports/fs.ts";
-import { runProcess } from "../../kernel/src/ports/process.ts";
-import { runMain } from "../../kernel/src/ports/run.ts";
+import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
+import { NodeFs, Files } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { runMain } from "../../effect-base/src/run.ts";
 import { nowIso } from "../../../packages/naive/src/platform/clock.ts";
 import { STATUSES, rollup, roadmapItemState, type RoadmapData, type RoadmapState, type ViewLevel } from "../../../packages/naive/src/engine/kinds/roadmap-item.ts";
-import type { EdgeKind, Effective, Instant, NodeId } from "../../kernel/src/machine/machine.ts";
+import type { EdgeKind, Effective, Instant, NodeId } from "../../statechart/src/machine.ts";
 import { ClaimRefsGit, claimReport } from "./claims.ts";
 import { orderItems, readItemRank } from "./roadmap-rank.ts";
 import { addedBuilds, BUILD_DIRS, buildIdOf } from "../src/builds.ts";
@@ -49,6 +52,8 @@ import {
   scaffoldRoadmap,
   validateLifecycleFields,
 } from "../src/lifecycle-roadmap.ts";
+import { Recording } from "../src/groundwork/use.ts";
+import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 
@@ -179,6 +184,12 @@ export interface Facts {
    * record on the ref by `readFacts`; a test's facts may leave it out.
    */
   readonly untested?: ReadonlySet<string>;
+  /**
+   * The merged builds that name a design, by id, and whether every recorded use of it went as it should (EE-589). A use
+   * is recorded before its build and fails then, so a build merges while this is false, and no item is done until it is
+   * true. Read by `readFacts`; a test's facts may leave it out.
+   */
+  readonly uses?: ReadonlyMap<string, boolean>;
 }
 
 export interface ItemState {
@@ -299,6 +310,7 @@ function requiresOf(i: Item, f: Facts): Effective[] {
   for (const d of list(i.decisions)) out.push(node(`decision/${d}`, f.decisions.get(d) === "in-force"));
   for (const b of list(i.builds)) out.push(node(`build/${b}`, f.builds.has(b)));
   if (list(i.builds).length > 0) out.push(node(`tested/${i.id}`, list(i.builds).some((b) => f.builds.has(b) && f.untested?.has(b) !== true)));
+  for (const b of list(i.builds)) if (f.builds.has(b) && f.uses?.has(b)) out.push(node(`used/${b}`, f.uses.get(b) === true));
   if (i.accepts) out.push(node(`acceptance/${i.accepts.person}`, i.accepts.answered_by !== undefined));
   return out;
 }
@@ -588,20 +600,23 @@ export const fsReader = (root: string): Reader => ({
     Effect.catch(() => Effect.succeed([] as string[])), Effect.provide(NodeFs)),
 });
 
+/** How many files are read at once: each read of a commit starts a git process. */
+const READS = { concurrency: 16 } as const;
+
 /** Reads the plan and its items, or none when the ref has no plan. */
 export const readRoadmap = Effect.fn("roadmap-state.readRoadmap")(function* (reader: Reader) {
   const planText = yield* reader.read(PLAN);
   if (planText === undefined) return undefined;
   const plan = yield* decode(Plan, PLAN, planText);
-  const items: Item[] = [];
-  for (const name of (yield* reader.list(ITEMS)).filter((n) => n.endsWith(".json")).sort()) {
+  const names = (yield* reader.list(ITEMS)).filter((n) => n.endsWith(".json")).sort();
+  const items = yield* Effect.forEach(names, (name) => Effect.gen(function* () {
     const text = yield* reader.read(`${ITEMS}/${name}`);
-    if (text === undefined) continue;
+    if (text === undefined) return [];
     const item = yield* decode(Item, `${ITEMS}/${name}`, text);
     if (`${item.id}.json` !== name) return yield* new Refused({ rule: "roadmap-state", message: `${ITEMS}/${name} holds item ${item.id}: the file is named for its id` });
-    items.push(item);
-  }
-  return { plan, items } satisfies Roadmap;
+    return [item];
+  }), READS);
+  return { plan, items: items.flat() } satisfies Roadmap;
 });
 
 const required = Effect.fn("roadmap-state.required")(function* (reader: Reader, what: string) {
@@ -619,8 +634,9 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
   const shards = lines(yield* git(root, ["ls-tree", "-r", "--name-only", ref, "packages/daedalus/src/checks/gap-table/"]).pipe(Effect.orElseSucceed(() => ""))).filter((f) => f.endsWith(".json"));
   const missing = new Set<string>();
   if (shards.length > 0) {
-    for (const f of shards) {
-      const m = ((yield* json(f, yield* git(root, ["show", `${ref}:${f}`]))) as { missing?: unknown }).missing;
+    const read = yield* Effect.forEach(shards, (f) => git(root, ["show", `${ref}:${f}`]).pipe(Effect.flatMap((text) => json(f, text))), READS);
+    for (const shard of read) {
+      const m = (shard as { missing?: unknown }).missing;
       if (typeof m === "string") missing.add(m);
     }
   } else {
@@ -629,20 +645,61 @@ export const readFacts = Effect.fn("roadmap-state.readFacts")(function* (root: s
   }
   const ledger = lines(yield* git(root, ["ls-tree", "--name-only", ref, "docs/debt/not-built/"]));
   const views = new Map<string, ViewFacts>();
-  for (const v of new Set(r.items.flatMap((i) => [...list(i.views), ...list(i.designs)]))) {
-    const folder = viewFolder(folders, v);
-    if (!folder) continue;
-    const readme = yield* git(root, ["show", `${ref}:docs/master/${folder}/README.md`]).pipe(Effect.option);
+  const listed = [...new Set(r.items.flatMap((i) => [...list(i.views), ...list(i.designs)]))].flatMap((v) => { const folder = viewFolder(folders, v); return folder ? [{ v, folder }] : []; });
+  const readmes = yield* Effect.forEach(listed, ({ v, folder }) => git(root, ["show", `${ref}:docs/master/${folder}/README.md`]).pipe(Effect.option, Effect.map((readme) => ({ v, folder, readme }))), READS);
+  for (const { v, folder, readme } of readmes) {
     if (readme._tag === "None") continue;
     const open = ledger.filter((f) => f.includes(`--docs__master__${folder.replaceAll("/", "__")}__`)).length;
     views.set(v, factsOf(v, readme.value, missing, open));
   }
   const decisions = new Map<string, string>();
-  for (const d of new Set(r.items.flatMap((i) => list(i.decisions)))) {
-    const text = yield* git(root, ["show", `${ref}:docs/decisions/${d}.json`]).pipe(Effect.option);
+  const texts = yield* Effect.forEach([...new Set(r.items.flatMap((i) => list(i.decisions)))], (d) => git(root, ["show", `${ref}:docs/decisions/${d}.json`]).pipe(Effect.option, Effect.map((text) => ({ d, text }))), READS);
+  for (const { d, text } of texts) {
     if (text._tag === "Some") decisions.set(d, String(((yield* json(`${d}.json`, text.value)) as { status?: unknown }).status ?? ""));
   }
-  return { views, decisions, builds: yield* buildIdsAt(root, ref), untested: yield* untestedAt(root, ref) } satisfies Facts;
+  const records = yield* recordsAt(root, ref);
+  return { views, decisions, builds: yield* buildIdsAt(root, ref), untested: untestedOf(records), uses: yield* usesOf(root, ref, records) } satisfies Facts;
+});
+
+/** One build record on a commit, with the fields read here. */
+interface BuildFile { readonly id: string; readonly record: { readonly design?: string; readonly spec?: { readonly acceptance?: readonly unknown[] } } }
+
+/** Every build record on a commit, from both build folders. */
+const recordsAt = Effect.fn("roadmap-state.recordsAt")(function* (root: string, ref: string) {
+  const paths: { id: string; path: string }[] = [];
+  for (const dir of BUILD_DIRS) {
+    for (const path of lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dir}/`]))) {
+      const id = buildIdOf(path);
+      if (id !== undefined) paths.push({ id, path });
+    }
+  }
+  return yield* Effect.forEach(paths, ({ id, path }) => git(root, ["show", `${ref}:${path}`]).pipe(
+    Effect.flatMap((text) => json(path, text)),
+    Effect.map((record) => ({ id, record: record as BuildFile["record"] })),
+  ), READS);
+});
+
+/**
+ * The builds on a commit whose record names a design, and whether every step of every recording beside that design went
+ * as it should. A design with no recording beside it, or one with no step, reads false: nobody has shown it is used.
+ */
+export const usesAt = Effect.fn("roadmap-state.usesAt")(function* (root: string, ref: string) {
+  return yield* usesOf(root, ref, yield* recordsAt(root, ref));
+});
+
+/** The builds with no acceptance test, from the records. Pure. */
+const untestedOf = (records: readonly BuildFile[]): ReadonlySet<string> =>
+  new Set(records.flatMap(({ id, record }) => (record.spec?.acceptance ?? []).length === 0 ? [id] : []));
+
+/** The recorded uses of the builds in the records that name a design. */
+const usesOf = Effect.fnUntraced(function* (root: string, ref: string, records: readonly BuildFile[]) {
+  const designs = records.flatMap(({ id, record }) => record.design === undefined ? [] : [{ id, design: record.design }]);
+  const uses = yield* Effect.forEach(designs, ({ id, design }) => Effect.gen(function* () {
+    const beside = lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dirname(design)}/`])).filter((p) => p.endsWith(".recording.json"));
+    const played = yield* Effect.forEach(beside, (p) => git(root, ["show", `${ref}:${p}`]).pipe(Effect.flatMap((text) => decode(Recording, p, text))));
+    return [id, played.length > 0 && played.every((r) => r.steps.length > 0 && r.steps.every((s) => s.missing.length === 0))] as const;
+  }), READS);
+  return new Map(uses);
 });
 
 /** The ids of every build record on a commit, from both build folders (D11, EE-361). A folder not on the commit holds none. */
@@ -659,18 +716,7 @@ export const buildIdsAt = Effect.fn("roadmap-state.buildIdsAt")(function* (root:
 
 /** The builds on a commit whose record has no spec or a spec with an empty acceptance list. */
 export const untestedAt = Effect.fn("roadmap-state.untestedAt")(function* (root: string, ref: string) {
-  const records: { id: string; path: string }[] = [];
-  for (const dir of BUILD_DIRS) {
-    for (const path of lines(yield* git(root, ["ls-tree", "--name-only", ref, `${dir}/`]))) {
-      const id = buildIdOf(path);
-      if (id !== undefined) records.push({ id, path });
-    }
-  }
-  const untested = yield* Effect.forEach(records, ({ id, path }) => Effect.gen(function* () {
-    const record = (yield* json(path, yield* git(root, ["show", `${ref}:${path}`]))) as { spec?: { acceptance?: readonly unknown[] } };
-    return (record.spec?.acceptance ?? []).length === 0 ? [id] : [];
-  }), { concurrency: 16 });
-  return new Set(untested.flat());
+  return untestedOf(yield* recordsAt(root, ref));
 });
 
 /** Reads the plan at `planRef` and the records at `ref`, and derives every item's state. */
@@ -680,13 +726,18 @@ export const roadmapState = Effect.fn("roadmap-state")(function* (root: string, 
   return { roadmap: r, phases: derive(r, yield* readFacts(root, ref, r), rank), rank };
 });
 
-/** Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). */
+/**
+ * Checks a change to the plan against its base: the head's problems and what the change breaks (EE-360). The base is the
+ * commit where the head left it, so a build the base gained since then isn't read as one the change took away. The merge
+ * queue runs this on the joined result, where that commit is the base itself.
+ */
 export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: string, base: string, head: string) {
   const after = yield* readRoadmap(gitReader(root, head));
   if (after === undefined) return [`${PLAN} is missing at ${head}`];
   const bad = problems(after);
   if (bad.length) return bad;
-  const before = yield* readRoadmap(gitReader(root, base)).pipe(Effect.catch(() => Effect.succeed(undefined)));
+  const left = (yield* git(root, ["merge-base", base, head])).trim();
+  const before = yield* readRoadmap(gitReader(root, left)).pipe(Effect.catch(() => Effect.succeed(undefined)));
   // A record the change only moved between the two build folders is added at its new path, so the ids the base already
   // holds come off: a merged build is not asked for a roadmap item again (EE-361).
   const paths = lines(yield* git(root, ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`, "--", ...BUILD_DIRS.map((d) => `${d}/`)]));
@@ -731,6 +782,23 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const text = planChart(r, yield* readItemRank(root));
       if (!args.includes("--check")) { process.stdout.write(text); return; }
       console.log(`pass  docs/reference/ROADMAP.md renders from the plan (${r.items.length} items, ${text.length} bytes). Print it with: node packages/daedalus/scripts/roadmap-state.ts --plan-chart`);
+      return;
+    }
+    if (args.includes("--requirements")) {
+      if (args.includes("--ref")) return yield* new Refused({ rule: "roadmap-state", message: "--requirements reads the working folder, because a proof runs there: check out the commit instead of naming it with --ref" });
+      const only = arg("--only");
+      const reading = yield* requirements.readRequirements(root, { run: args.includes("--run"), ...(only === undefined ? {} : { only }) });
+      if (reading.requirements.length === 0) return yield* new Refused({ rule: "roadmap-state", message: `no requirement's id holds ${JSON.stringify(only)}` });
+      if (args.includes("--json")) console.log(JSON.stringify(reading, null, 2));
+      else {
+        const { phases } = yield* roadmapState(root, "HEAD");
+        const items = new Map(phases.flatMap((p) => p.items).flatMap((i) => Object.keys(i.views).map((v) => [v, `roadmap item ${i.id}: ${stateText(i)}`] as const)));
+        for (const line of requirements.report(reading, items)) console.log(line);
+      }
+      const all = args.includes("--all-passing");
+      const open = requirements.unmet(reading.requirements, all);
+      for (const r of open) console.error(`FAIL  ${r.id} is ${r.state}: ${r.why}`);
+      if (open.length > 0) process.exitCode = 1;
       return;
     }
     const ref = arg("--ref") ?? "HEAD";

@@ -1,0 +1,74 @@
+{
+  "id": "metric-period",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "no_design": "One more field on the computation a metric already names, and the calendar arithmetic of its period.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B17 section 6",
+        "case": "MP-1: if a metric names a date, then its figure is from the records whose date is in the period, and no others",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-2: if a record lacks the date, then it is left out and the reading says how many were",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-3: if a past day is asked for, then the figure is of the period that holds it and is dated its last day",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-4: Naive's own choice, not asked of Torian: the period is the calendar day, week from Monday, month, quarter or year of the metric's frequency, and a metric with none of these gets no figure",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-5: Naive's own choice, not asked of Torian: if a date holds a time, then its day is read in the business's own time zone",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-6: Naive's own choice, not asked of Torian: if no record holds the date, then no figure is kept, never a 0",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-7: Naive's own choice, not asked of Torian: if a record holds something that is no date, then no figure is kept and the record is named",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-8: Naive's own choice, not asked of Torian: if the period ended before the definition took force, or has not begun, then no figure is kept",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-9: if a metric names another date under the same definition date, then no figure is kept until the change is dated",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MP-10: if a metric names no date, then its figure covers every record, as before",
+        "test": "packages/naive/src/interfaces/tests/metric-period-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/metric-period-test.ts"
+    ],
+    "skeleton": "5c5a405f8dcaf6d25243d93ee10f7fbd4d12dcaf",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/metric-period-test.ts"
+    ],
+    "agreed_by": "EE-627"
+  }
+}

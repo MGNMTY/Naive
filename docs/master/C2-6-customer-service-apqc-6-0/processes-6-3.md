@@ -10,14 +10,14 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 ### 6.3.1 Register products (APQC 20605)
 
-Definition: Records which customer holds which unit, so warranty claims and recalls can find the holder. A business that sells no registrable units does not run it. The rule (delete by default, no type until a business needs it) gives no record type now: product registration is listed as a dormant need, and the contract below is what 6.3.1 writes once a business raises it. (drafted, person confirms)
+Definition: Records which customer holds which unit, so warranty claims and recalls can find the holder. A business that sells no registrable units does not run it. Each registration is a record of its own (EE-615; not built). (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a registrable unit is sold, or a customer registers one |
 | End state | the registration recorded |
 | Primary output | product-registration |
-| Outputs | product-registration (Stored) |
+| Outputs | product-registration (Stored); customer-account (Stored) |
 | Inputs | product (boundary); sales-order (boundary); relationship (boundary) |
 | Controls | consent for contact about the unit |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge) |
@@ -32,11 +32,11 @@ Definition: Settles warranty claims: receives and validates each claim against t
 
 | Activity | What it adds |
 |---|---|
-| 6.3.2.1 Receive warranty claim (APQC 20096) | a warranty claim case (kind warranty) |
+| 6.3.2.1 Receive warranty claim (APQC 20096) | a warranty claim, in a record of its own beside the support case it came in as (EE-615; not built) |
 | 6.3.2.2 Validate warranty claim (APQC 12671) | validation against the warranty terms in the support policy (code) |
-| 6.3.2.3 Investigate warranty issues (APQC 20097) | the issue, root cause and corrective recommendation on the case, with requests for field service and the defective part |
-| 6.3.2.4 Determine responsible party (APQC 20101) | the responsible party on the case |
-| 6.3.2.5 Manage pre-authorizations (APQC 20102) | pre-authorization on the case, within the policy's limit |
+| 6.3.2.3 Investigate warranty issues (APQC 20097) | the issue, root cause and corrective recommendation on the claim, with requests for field service and the defective part |
+| 6.3.2.4 Determine responsible party (APQC 20101) | the responsible party on the claim |
+| 6.3.2.5 Manage pre-authorizations (APQC 20102) | pre-authorization on the claim, within the policy's limit |
 | 6.3.2.6 Approve or reject warranty claim (APQC 12668) | the approve or reject decision |
 | 6.3.2.7 Notify originator of approve/reject decision (APQC 20103) | the reply to the originator |
 | 6.3.2.8 Authorize payment (APQC 20104) | the payment decision and a request to Finance to pay |
@@ -63,7 +63,7 @@ Definition: Recovers the cost of a claim from the supplier responsible: decides 
 
 | Activity | What it adds |
 |---|---|
-| 6.3.3.1 Create supplier recovery claims (APQC 20107) | the decision to raise a recovery claim, from the investigation result |
+| 6.3.3.1 Create supplier recovery claims (APQC 20107) | the decision to raise a recovery claim, from the investigation result, and the claim in a record of its own (EE-615; not built) |
 | 6.3.3.2 Negotiate recoveries with suppliers (APQC 20108) | the request to Supply chain to negotiate the recovery and arrange the return of parts |
 
 | Contract (drafted, person confirms) | Value |

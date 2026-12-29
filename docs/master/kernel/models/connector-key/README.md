@@ -2,7 +2,7 @@
 
 Up: [the shared kernel](../../README.md)
 
-A connector key rotates with an overlap and is revoked from the time it was compromised; the thief's lines are marked, never deleted. Its design is in [the door](../../door-and-entry-classes/README.md#connector-keys).
+A connector key rotates with an overlap and is revoked from the time it was compromised; the thief's lines are marked, never deleted.
 
 | File | Holds |
 |---|---|
@@ -17,4 +17,4 @@ TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.
 
 ## The code it is held to
 
-- [The door's connector keys](../../door-and-entry-classes/README.md#connector-keys) and [identity's key checks](../../../../../packages/naive/src/core/identity.ts#L105-L125), which hold person keys today.
+- The door's connector keys and [identity's key checks](../../../../../packages/naive/src/core/identity.ts#L105-L125), which hold person keys today.

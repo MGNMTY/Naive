@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-readiness.schema.json",
+  "title": "Job readiness check",
+  "description": "One look at whether one building or repair job can start: what it needs and whether each thing is on the spot, what each person showed that they are trained and licensed for, whether each tool and machine was found safe, and who said the job may start. It is written once. A later look at the same job is a new record. At <business>/assets/job-readiness-checks/<id>.json (29 CFR 1926.20(b)(3) and (b)(4) unsafe tools and trained operators; ISO 9001:2015 7.2 competence).",
+  "type": "object",
+  "required": [
+    "id",
+    "job",
+    "looked_at",
+    "looked_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "job": {
+      "type": "object",
+      "required": [
+        "what"
+      ],
+      "additionalProperties": false,
+      "description": "The job that is looked at",
+      "properties": {
+        "what": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The job, in a few words"
+        },
+        "construction_plan": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The construction plan it is part of, by id, for building work"
+        },
+        "task": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The piece of work in that plan, by task id"
+        },
+        "work_order": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The work order for the job, by id, where one is open"
+        }
+      }
+    },
+    "looked_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When the look was made"
+    },
+    "looked_by": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who looked, by people record id"
+    },
+    "needs": {
+      "type": "array",
+      "description": "What the job needs: people, tools, material and papers",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "what",
+          "on_the_spot"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for it, unique in the record"
+          },
+          "kind": {
+            "enum": [
+              "people",
+              "machine",
+              "tool",
+              "material",
+              "paper"
+            ],
+            "description": "What it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is needed"
+          },
+          "resource": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The resource in the construction plan it stands for, by resource id"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much the job needs",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "on_the_spot": {
+            "type": "boolean",
+            "description": "True when all of it was there at the time of the look"
+          },
+          "on_the_spot_amount": {
+            "type": "number",
+            "description": "How much of it was there, in the same unit, where only a part was",
+            "minimum": 0
+          },
+          "expected_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the rest is due, where it is still to come"
+          },
+          "purchase_order": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The order it comes from, by purchase order id"
+          },
+          "request": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The request made to get it, by request id, where no order is placed yet"
+          },
+          "permit": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The permission it is, by permit id, for a paper"
+          },
+          "safe_work_permit": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The leave to do dangerous work it is, by safe work permit id, for a paper"
+          }
+        }
+      }
+    },
+    "people": {
+      "type": "array",
+      "description": "What each person showed before the start",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "part",
+          "able"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The person, by people record id, or by party id for someone outside"
+          },
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they do in the job"
+          },
+          "training_records": {
+            "type": "array",
+            "description": "The training that fits them for it, by training record id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "shown": {
+            "type": "array",
+            "description": "The licenses and certificates they showed on the spot",
+            "items": {
+              "type": "object",
+              "required": [
+                "what"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What the paper lets them do"
+                },
+                "issued_by": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Who gave it"
+                },
+                "valid_until": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The last day it holds"
+                }
+              }
+            }
+          },
+          "able": {
+            "type": "boolean",
+            "description": "True when what they showed covers their part"
+          }
+        }
+      }
+    },
+    "equipment": {
+      "type": "array",
+      "description": "What was found of each tool and machine",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "found",
+          "checked_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The tool or machine"
+          },
+          "need": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The need it answers, by its id in this record"
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The register item it is, by fixed asset id, where the business has it"
+          },
+          "found": {
+            "enum": [
+              "safe",
+              "unsafe"
+            ],
+            "description": "Whether it is safe to use"
+          },
+          "checked_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who checked it, by people record id, or by party id for someone outside"
+          },
+          "fault": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was wrong with it, where it is unsafe"
+          },
+          "put_out_of_use": {
+            "enum": [
+              "tagged",
+              "locked",
+              "taken-away"
+            ],
+            "description": "How an unsafe one was kept from being used"
+          }
+        }
+      }
+    },
+    "start": {
+      "type": "object",
+      "required": [
+        "answer",
+        "by",
+        "at"
+      ],
+      "additionalProperties": false,
+      "description": "The answer to whether the job may start",
+      "properties": {
+        "answer": {
+          "enum": [
+            "may-start",
+            "may-start-in-part",
+            "may-not-start"
+          ],
+          "description": "What was said"
+        },
+        "by": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "Who said so, by people record id"
+        },
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When they said so"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the answer rests on, or what must be put right first"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

@@ -2,11 +2,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CloseReturnRequest, QualityStandard, SupplyChainAgent } from "../../../../../shared/owed.ts";
+import { CloseReturnRequest, SupplyChainAgent } from "../../../../../shared/owed.ts";
 import { E4_4_2_5, E4_4_2_5_4 } from "../../../../handles.ts";
 import { InventoryItem } from "../../../../../../records/types/inventory-item.record.ts";
 import { Process } from "../../../../../../records/types/process.record.ts";
 import { ProcurementPlan } from "../../../../../../records/types/procurement-plan.record.ts";
+import { QualityStandard } from "../../../../../../records/types/quality-standard.record.ts";
 import { ReturnAuthorisation } from "../../../../../../records/types/return-authorisation.record.ts";
 import { Shipment } from "../../../../../../records/types/shipment.record.ts";
 import { StockCount } from "../../../../../../records/types/stock-count.record.ts";

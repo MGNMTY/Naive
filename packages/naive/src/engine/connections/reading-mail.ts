@@ -1,8 +1,7 @@
 // What a mail in Gmail says, as Gmail's own parts of it, and whether a person wrote it. Pure: nothing here reaches outside.
 //
-// A mail that a machine sent says so in its headers: `Auto-Submitted` (RFC 3834) on an "I am away", and a report on a mail
-// that could not be delivered (RFC 3464). One that says nothing counts as a person's, so an answer is never lost as noise.
-// How Gmail hands over a delivery report has not been seen on a real one.
+// A machine's mail is known by its headers, its parts or its sender: `Auto-Submitted` (RFC 3834), or a report on a mail that
+// could not be delivered (RFC 3464). One with none of the signs looked for here counts as a person's.
 
 import { DateTime, Option, Result, Schema } from "effect";
 import * as Base64Url from "effect/encoding/Base64Url";
@@ -26,12 +25,12 @@ export const addressIn = (header: string | null): string | null => {
   return (m?.[1] ?? m?.[2])?.toLowerCase() ?? null;
 };
 const textOf = (p: Part | undefined): string | null => {
-  if (p?.body?.data === undefined) return null;
+  if (p?.body?.data === undefined) return p?.body?.size === 0 ? "" : null;
   const text = Result.getOrElse(Base64Url.decodeString(p.body.data), () => "\uFFFD");
   return text.includes("\uFFFD") ? null : text;
 };
 const NAMED: Readonly<Record<string, string>> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
-/** The words of a page of HTML, one line for each block. */
+/** The words of a page of HTML, with a new line where one of a few blocks ends. */
 const plain = (html: string): string => html
   .replace(/<!--[\s\S]*?-->|<(style|script|head)\b[\s\S]*?<\/\1>/gi, "").replace(/\s+/g, " ").replace(/<br\b[^>]*>|<\/(?:p|div|tr|li|h[1-6]|blockquote)>/gi, "\n").replace(/<[^>]*>/g, "")
   .replace(/&(?:#(\d{1,7})|#x([0-9a-f]{1,6})|([a-z]+));/gi, (all, ten: string | undefined, hex: string | undefined, name: string | undefined) => {
@@ -53,15 +52,15 @@ const kindOf = (mail: Part): Kind => {
   return auto !== "" && auto !== "no" || says("x-autoreply") || says("x-autorespond") || /^(?:auto_reply|bulk|junk)$/.test(says("precedence").trim()) || mail.mimeType === "multipart/report" ? "automatic" : "person";
 };
 
-/** One mail that came in. `words` holds whatever of the earlier mail the writer left under theirs, and `whole` is false when some of it could not be read. */
+/** One mail that came in. `words` holds whatever of the earlier mail the writer left under theirs, and `whole` is false when the text to read, the plain one or else the HTML, is missing or could not be read. */
 export type Reply = { readonly mail: string; readonly at: DateTime.Utc | null; readonly kind: Kind; readonly sameAddress: boolean; readonly words: string; readonly files: number; readonly whole: boolean };
 export type Replies = { readonly replies: readonly Reply[]; readonly whole: boolean };
-/** Gmail starts a new conversation after this many mails. */
+/** From this many mails on, a conversation counts as full. */
 const LONGEST = 100;
 
 const replyOf = (m: Listed, to: string | null): Reply => {
   const mail = m.payload ?? {}, parts = partsOf(mail), text = (type: string) => parts.filter((p) => p.mimeType === type && !p.filename), read = (ps: readonly Part[]) => ps.map(textOf);
-  // The plain text and the HTML of a mail say the same, so the HTML is read only when the text is missing or empty.
+  // The plain text and the HTML of a mail are taken to say the same, so the HTML is read only when the text is missing or empty.
   const words = read(text("text/plain")), html = words.some((w) => w === null || w.trim() !== "") ? [] : read(text("text/html")), all = html.length ? html.map((h) => h === null ? null : plain(h)) : words;
   return {
     mail: m.id, at: Option.getOrNull(DateTime.make(Number(m.internalDate ?? NaN))), kind: kindOf(mail), sameAddress: to !== null && addressIn(headerOf(mail, "from")) === to,

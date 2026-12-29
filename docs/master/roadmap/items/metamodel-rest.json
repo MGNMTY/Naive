@@ -22,7 +22,12 @@
     "b8-import-request",
     "b17-metric-state",
     "ai-publication-design",
-    "draft-may-be-incomplete"
+    "draft-may-be-incomplete",
+    "component-who",
+    "passage-limit",
+    "computed-on-read",
+    "run-cost-entries",
+    "dated-master-records"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

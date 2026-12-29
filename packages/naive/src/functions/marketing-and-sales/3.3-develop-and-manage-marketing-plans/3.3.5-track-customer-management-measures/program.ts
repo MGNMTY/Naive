@@ -3,7 +3,6 @@
 
 import { e3_3_5 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E3_1_1 } from "../../handles.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
@@ -42,6 +41,5 @@ export const program = process(e3_3_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E3_1_1] },
   writes: [Customer, DecisionRecord],
 });

@@ -7,13 +7,14 @@ import { ExternalRelationshipsAgent, JoinKeepOrLeaveDecision, MembershipAgreemen
 import { owed } from "../../../../../records/record-type.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Partner } from "../../../../../records/types/partner.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 12881, name: "Extend or change the relationships"
 // APQC PCF 8.0, element 12881, definition: "Providing additional information or inclusion for third party trade or industry entities; or changing existing parameters to modify the current relationship. Communicate and execute changes."
 // Ours, printed from the slots below, name: "Make each change to a membership of a trade or industry group"
-// Ours, printed from the slots below, definition: "Make each change to a membership of a trade or industry group, so that a membership of a trade or industry group is altered on purpose, and what depended on the old way still works. What is altered is stated by the relationship record and the stakeholder agreement record. Why it is made is stated by relationship review, which activity 12.2.3.2 computes. Whom and what it touches is stated by the relationship record and the budget record. What could go wrong is stated by nothing, because no record says what a changed membership could cost the business. How it is undone is stated by the stakeholder agreement record. It is approved only by the decision rights record. That it took hold is shown by the relationship record and the stakeholder agreement record. It starts when the relationship review record is written or the join, keep or leave decision is taken. It reads the relationship, relationship review, join, keep or leave, stakeholder agreement and budget records. It is held to the decision rights record. The external relationships agent performs it. It writes the relationship record. It raises a membership agreement and fee request."
+// Ours, printed from the slots below, definition: "Make each change to a membership of a trade or industry group, so that a membership of a trade or industry group is altered on purpose, and what depended on the old way still works. What is altered is stated by the relationship record and the stakeholder agreement record. Why it is made is stated by relationship review, which activity 12.2.3.2 computes. Whom and what it touches is stated by the relationship record and the budget record. What could go wrong is stated by nothing, because no record says what a changed membership could cost the business. How it is undone is stated by the stakeholder agreement record. It is approved only by the decision rights record. That it took hold is shown by the relationship record and the stakeholder agreement record. It starts when the relationship review record is written or the join, keep or leave decision is taken. It reads the partner, relationship, relationship review, join, keep or leave, stakeholder agreement and budget records. It is held to the decision rights record. The external relationships agent performs it. It writes the relationship record. It raises a membership agreement and fee request."
 export const e12_2_3_3: Element = {
   id: "12.2.3.3", level: 4, parent: E12_2_3,
   pcf_id: 12881,
@@ -33,6 +34,7 @@ export const e12_2_3_3: Element = {
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Partner, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: RelationshipReview, place: "inside" },
     { record: JoinKeepOrLeaveDecision, place: "inside" },

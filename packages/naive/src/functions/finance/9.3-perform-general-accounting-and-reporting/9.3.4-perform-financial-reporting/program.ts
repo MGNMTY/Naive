@@ -5,7 +5,6 @@ import { e9_3_4 } from "./element.ts";
 import { boardStatementsRule } from "./9.3.4.5-prepare-statements-for-board-review/has-a-board.ts";
 import { filingsAndShareholderReportsRule } from "./9.3.4.6-produce-quarterly-annual-filings-and-shareholder-reports/outside-holders-or-a-filing.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 
@@ -64,6 +63,5 @@ export const program = process(e9_3_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord, MoneySummary],
 });

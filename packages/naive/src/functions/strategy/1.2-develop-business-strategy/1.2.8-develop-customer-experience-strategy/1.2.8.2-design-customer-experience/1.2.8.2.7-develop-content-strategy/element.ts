@@ -10,7 +10,7 @@ import { MarketingBrand } from "../../../../../../records/types/marketing-brand.
 // APQC PCF 8.0, element 19970, name: "Develop content strategy"
 // APQC PCF 8.0, element 19970, definition: "Planning, development, and management of content-written or in other media. Getting the right content to the right user at the right time through strategic planning of content creation, delivery, and governance."
 // Ours, printed from the slots below, name: "Develop the strategy for what the business publishes for its customers"
-// Ours, printed from the slots below, definition: "Develop the strategy for what the business publishes for its customers, so that the separate choices about what the business publishes for its customers pull the same way. The goal it serves is stated by the customer experience strategy record. What stands in the way is stated by nothing, because no record says what keeps the right words from reaching customers. The approach chosen is stated by the customer experience strategy record. What it chooses not to do is stated by nothing, because no record says what the business chooses not to publish. Why it should work is stated by the stakeholder profile record and the marketing brand record. Whether it works is seen from customer insight, which process 3.3.6 computes. It is settled, and changed, only by the decision rights record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, stakeholder profile and marketing brand records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Develop the strategy for what the business publishes for its customers, so that the separate choices about what the business publishes for its customers pull the same way. The goal it serves is stated by the customer experience strategy record. What stands in the way is stated by nothing, because no record says what keeps the right words from reaching customers. The approach chosen is stated by the customer experience strategy record. What it chooses not to do is stated by nothing, because no record says what the business chooses not to publish. Why it should work is stated by the stakeholder profile record and the marketing brand record. Whether it works is seen from customer insight, which process 3.3.6 computes. It is settled, and changed, only by the decision rights record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, stakeholder profile and marketing brand records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_2_7: Element = {
   id: "1.2.8.2.7", level: 5, parent: E1_2_8_2,
   pcf_id: 19970,
@@ -24,8 +24,8 @@ export const e1_2_8_2_7: Element = {
     progress: proposed({ computed: CustomerInsightComputation }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerExperienceStrategy, place: "inside" },
     { record: StakeholderProfile, place: "inside" },

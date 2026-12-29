@@ -1,7 +1,7 @@
 // A metric's derived state (B17 section 6). Build spec b17-metric-state, tests 1 to 7, written before the bodies.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../statechart/src/machine.ts";
 import { REGISTERED, STATES, inputFromEdges, metricState, metricStateKind, type MetricDefinition, type MetricInput, type MetricReadingIn } from "./metric-state.ts";
 
 const V1 = "2026-12-01";
@@ -35,6 +35,16 @@ test("metric 4: the MetricBreachStored trace: two readings, breach, a source mov
   const moved = metricState(input(two, { definition: def({ min_count: 2 }), sources: new Map([["finance/spend/a", "bbb"]]) }));
   assert.equal(moved.s, "stale");
   assert.deepEqual(moved.data.moved, ["finance/spend/a"]);
+});
+test("metric 4: a record added to a source after the reading makes it stale, and so does one that went away", () => {
+  const late = metricState(input([reading(95)], { sources: new Map([...sources, ["finance/spend/b", "bbb"]]) }));
+  assert.equal(late.s, "stale");
+  assert.deepEqual(late.data.moved, ["finance/spend/b"], "the state names the record that was added");
+  const both = { inputs: [{ route: "finance/spend/a", version: "aaa" }, { route: "finance/spend/b", version: "bbb" }] };
+  assert.equal(metricState(input([reading(95, both)], { sources: new Map([...sources, ["finance/spend/b", "bbb"]]) })).s, "within", "a reading that counted both is current");
+  const gone = metricState(input([reading(95, both)]));
+  assert.equal(gone.s, "stale");
+  assert.deepEqual(gone.data.moved, ["finance/spend/b"]);
 });
 test("metric 5: a reading under the old definition version beside one under the new is read by the new only", () => {
   const r = metricState(input([reading(50), reading(95, { as_of: "2026-12-11", definition_version: "2026-12-05" })], { definition: def({ version: "2026-12-05" }) }));

@@ -1,7 +1,8 @@
 // A verb that runs (docs/master/B15-programs/work-that-runs-alone.md, section 1). At the task level a verb is an act over a
 // record type, named by its imported handle: `create(Opportunity)` makes a record that does not exist yet, and
 // `modify(SupportCase, ["severity"])` changes only the named fields of one that does. A task carries its act, and the
-// runner holds it: a create leaves a record that is there already as it stands, and a modify refuses a record that is
+// runner holds it: a create leaves a record that is there already as it stands (in a rerun, a step makes a new version of what
+// it made before: ./beside.ts), and a modify refuses a record that is
 // not there or a change to a field it does not own. The act also says which task a call for a record reaches (./call.ts).
 
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -57,11 +58,25 @@ export const misnamed = (a: Act | undefined, id: string): string | null =>
 /** Changes the named fields of a record an element of the task's own process raised, so two processes that each correct what they asked for never meet on one record. */
 export const modifyRaised = <T extends { readonly from?: unknown }>(record: TypedHandle<T>, owns: readonly [FieldOf<T>, ...FieldOf<T>[]]): ModifyAct => ({ ...modify(record, owns), raisedHere: true });
 
+/**
+ * A record type of which a task reads only what its own process wrote before, such as the figure it kept last month: the
+ * records whose ids begin as given, or with `raisedHere` those an element of its process raised (their `from`).
+ */
+export type OwnRecords = { readonly own: RecordHandle; readonly ids: readonly [string, ...string[]] } | { readonly own: RecordHandle; readonly raisedHere: true };
+/** Reads back the records the task's process named so. The runner hands the task no other, so another process that writes the type gives it nothing new to do. */
+export const own = (type: RecordHandle, ids: readonly [string, ...string[]]): OwnRecords => ({ own: type, ids });
+/** Reads back the records the task's process raised, such as its requests, whatever they are named. */
+export const ownRaised = <T extends { readonly from?: unknown }>(type: TypedHandle<T>): OwnRecords => ({ own: type, raisedHere: true });
+
 const processOf = (element: string): string => element.split(".").slice(0, 3).join(".");
 /** Why a task may not change a record under a `raisedHere` act: another process raised it. Null when it may. Pure. */
 export const raisedElsewhere = (a: Act | undefined, value: Readonly<Record<string, unknown>> | null | undefined, task: string): string | null =>
   a?.act !== "modify" || !a.raisedHere || !value || (typeof value["from"] === "string" && processOf(value["from"]) === processOf(task)) ? null
     : `the task changes only a ${a.record.id} its own process raised, and ${typeof value["from"] === "string" ? `${value["from"]} raised this one` : "this one does not say who raised it"}`;
+
+/** Whether a record is one the task's own process wrote, as `own` or `ownRaised` says it. Pure. */
+export const isOwnRecord = (o: OwnRecords, r: { readonly id: string; readonly value: Readonly<Record<string, unknown>> }, task: string): boolean =>
+  "ids" in o ? o.ids.some((start) => r.id.startsWith(start)) : typeof r.value["from"] === "string" && processOf(r.value["from"]) === processOf(task);
 
 /** What an act answers about one write: go on, leave the record that is there as it stands, or refuse with the reason. */
 export type ActAnswer = { readonly go: "write" } | { readonly go: "there-already" } | { readonly go: "refuse"; readonly why: string };
@@ -81,6 +96,19 @@ export const allows = (a: Act, was: Readonly<Record<string, unknown>> | null, ne
   if (a.owns.every((k) => same(was[k], next[k]))) return { go: "there-already" };
   const moved = read === null ? [] : a.owns.filter((k) => !same(was[k], read[k]) && !same(was[k], next[k]));
   return moved.length ? { go: "refuse", why: `${moved.join(", ")} changed since the task read ${a.record.id}, so it is not written over` } : { go: "write" };
+};
+
+/**
+ * A changed record as it is written over the record as it stands: a field the act does not name, which the task left as it
+ * read it, is taken from what stands now, so the second of two processes that share a record keeps what the first wrote
+ * (EE-608). A field the task set itself stays as the task set it, for `allows` to judge. Pure.
+ */
+export const keepingOthers = (a: Act, read: Readonly<Record<string, unknown>>, now: Readonly<Record<string, unknown>>, next: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+  const theirs = a.act !== "modify" ? [] : [...new Set([...Object.keys(read), ...Object.keys(now)])].filter((k) => !(a.owns as readonly string[]).includes(k) && same(next[k], read[k]) && !same(now[k], read[k]));
+  if (!theirs.length) return next;
+  const kept = new Set(theirs);
+  return { ...Object.fromEntries(Object.entries(next).filter(([k]) => !kept.has(k))), ...Object.fromEntries(theirs.flatMap((k) => k in now ? [[k, now[k]]] : [])) };
 };
 
 /**

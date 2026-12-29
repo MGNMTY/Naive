@@ -72,7 +72,7 @@ import { readRuns, routeMatches, type WorkflowRun } from "./due.ts";
 import { workflowsOf, type DueWorkflow } from "./workflow-files.ts";
 import { chainText, checkRunChain } from "../platform/run-chain.ts";
 import type { FunctionWorkflow } from "../records/types/records.d.ts";
-import type { Instant } from "../../../kernel/src/machine/machine.ts";
+import type { Instant } from "../../../statechart/src/machine.ts";
 import { runStateOf, type RunSeen, type RunState } from "./kinds/workflow-run.ts";
 import { joinsOf } from "./workflow-group.ts";
 import { runsInFlight } from "./workflow-wait.ts";
@@ -305,7 +305,7 @@ export function verifyRun(run: WorkflowRun, workflow: DueWorkflow | undefined, f
   // A step that called another workflow names its child, which the kind reads as one child started and ended.
   const children = new Map((run.results ?? []).flatMap((r) => (r.child ? [[r.step, { run: r.child.run, end: r.child.end }] as const] : [])));
   // A rerun carried these steps from the run it reran, so they settle on the rerun itself and fire no step of their own.
-  const carried = new Set((run.results ?? []).filter((r) => r.carried).map((r) => r.step));
+  const carried = new Set([...(run.carried ?? []), ...(run.results ?? []).filter((r) => r.carried).map((r) => r.step)]);
   const st = runStateOf({
     ...seen,
     ...(run.rerun ? { rerun: run.rerun } : {}),

@@ -5,7 +5,7 @@ import { join, resolve } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 import { Effect, Schema } from "effect";
-import { ProcessFake } from "../../../kernel/src/ports/process.ts";
+import { ProcessFake } from "../../../effect-base/src/process.ts";
 import { dispatchRule } from "./dispatch.ts";
 import { findRule, formatRulesHuman, formatRulesJson, listRules, RULES, shrinkOnlyBaselines } from "./registry.ts";
 import { moveForSubject, Rule, ruleState, validateRegistry } from "./schema.ts";
@@ -147,7 +147,7 @@ test("dispatchRule refuses unknown and retired rule IDs and enforces advisory vs
   assert.equal(failReport.exitCode, 1);
 
   const advisoryReport = await Effect.runPromise(
-    dispatchRule("daedalus:first-consumer", { root: "/repo" }).pipe(
+    dispatchRule("daedalus:draft", { root: "/repo" }).pipe(
       Effect.provide(ProcessFake(() => ({ status: 1, stdout: "advisory finding", stderr: "" }))),
     ),
   );

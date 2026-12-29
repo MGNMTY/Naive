@@ -2,12 +2,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { GoalTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { NonconformanceTrend, ProductionStrategy, QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { NonconformanceTrend, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_8 } from "../../../handles.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 
 // APQC PCF 8.0, element 10371, name: "Establish quality targets"
@@ -26,7 +28,7 @@ export const e4_1_8_1: Element = {
     serves: proposed([{ record: ProductionStrategy }, { record: Obligation }], TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: QualityStandard, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: QualityStandard, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Product, place: "inside" },

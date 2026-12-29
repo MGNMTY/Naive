@@ -39,7 +39,7 @@
     {
       "name": "a model never moves the record",
       "tla": "AgentNeverMoves",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts over the by column of packages/naive/src/records/bug.schema.json: false for an agent on every event"
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/bug.schema.json: false for an agent on every event"
     },
     {
       "name": "a person's state is reached by a person",
@@ -139,7 +139,7 @@
   "derived": [],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "path": "packages/naive/src/engine/kinds/bug-test.ts",
       "scenario": "Bug-anyone.cfg: an agent fires file on a bug itself, with no program check and no person",
       "end_state": "absent"
     }
@@ -173,7 +173,6 @@
       "packages/naive/src/engine/generators/bug.ts"
     ],
     "non_goals": [
-      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
       "the timers the clock reads would start"
     ],
     "prerequisites": []
