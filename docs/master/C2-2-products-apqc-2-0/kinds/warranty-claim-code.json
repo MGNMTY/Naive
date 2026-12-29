@@ -140,7 +140,7 @@
       "prompt": "the questions of packages/naive/src/engine/generators/warranty-claim-code.ts (describe), answered from what the person said",
       "output": "warranty-claim-code",
       "check": "catalogGenerator(\"warranty-claim-code\").draft validates the answer against packages/naive/src/records/warranty-claim-code.schema.json; code writes it only when valid",
-      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for warranty-claim-code"
+      "fixture": "packages/naive/src/engine/generators/generators-test.ts: an answer for warranty-claim-code that the schema passes, and one it refuses"
     }
   ],
   "time": {
