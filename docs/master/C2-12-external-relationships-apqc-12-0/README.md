@@ -29,7 +29,6 @@ This view is the function's contract. The detail sits on three pages:
 No element is added to APQC's tree. Prospective investors are covered by widening 12.1.3, directors by widening 12.3.1 and 12.3.2, and board composition by widening 12.4.2. Legal matters, intellectual property and the raise are owned by other functions, and 12 asks for them.
 
 Not built; owner F-master: the re-derived contract of External relationships. The code today holds the four kinds listed under Build contracts, a stored stakeholder update and three workflows (intake, the monthly investor update and the weekly raise review).
-The four are `contract`, `press-release`, `partner` and `advocacy-position`. On 2026-12-29 six more joined them in that table: `advice-given`, `counsel-work`, `engagement-program`, `interest-declaration`, `ip-use` and `matter-budget`.
 
 ## Stakeholders and concerns
 
@@ -80,7 +79,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The parties outside the business that are not customers hear from it on time, with true figures, through a person. | Goals and values from Strategy, read as records. |
 | Function | 23 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves the bytes of every send, takes every position, signs every agreement and decides every settlement. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the kinds under Build contracts, each in the model its row names, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
+| Behavior | Lifecycles of the four kinds under Build contracts, in three shapes, and of the disclosure. Each kind added for the documents has the lifecycle model its row names. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
 | Structure | 6 record types owned at 12.0 or at a process group (the contract page, "Owners placed by T5 and T8"); relationships written in 12's roles. | Meetings: `C4:meeting`. Board meetings: `C1:board-meeting`. Legal matters: `C2.11:legal-matter`. |
 | Derivation | Compiled: the lender packet, analyst briefing, board update, financial results report, audit findings report, code of ethics, governance summary and press release. Computed: relationship reviews, the compliance status at the boundary. | Statements, findings and the money summary, all other functions'. |
 | Effects | A disclosure leaves the box once, sent by a person. | Mail, calendar and conferencing through `C5:connection`. |
@@ -111,14 +110,6 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `press-release` | Commitment | 12.5 | 12.5 | [press-release.json](kinds/press-release.json) |
 | `partner` | Register | 12.0 | 12.0 | [partner.json](kinds/partner.json) |
 | `advocacy-position` | Document | 12.0 | 12.0 | [advocacy-position.json](kinds/advocacy-position.json) |
-| `advice-given` | Case | 0 | 0 | [advice-given.json](kinds/advice-given.json) |
-| `counsel-work` | Case | 12.4 | 12.4 | [counsel-work.json](kinds/counsel-work.json) |
-| `engagement-program` | Document | 12.0 | 12.0 | [engagement-program.json](kinds/engagement-program.json) |
-| `interest-declaration` | Case | 12.4 | 12.4 | [interest-declaration.json](kinds/interest-declaration.json) |
-| `ip-use` | Case | 12.4 | 12.4 | [ip-use.json](kinds/ip-use.json) |
-| `matter-budget` | Document | 12.4 | 12.4 | [matter-budget.json](kinds/matter-budget.json) |
-
-No program writes the last six yet, nor `relationship-assessment`: this view and its elements name them as what an activity is to make.
 
 Every contract gives each event one sender by the same rule:
 
@@ -143,6 +134,21 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to Risk and compliance and [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json) to the venture. They use the [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) and [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) models.
 
 The re-derivation changes two rows above, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` stays one type for every party outside, owner 12.4 as above; the draft's `stakeholder-agreement` is not made (EE-598). Record types the re-derivation binds and no contract here holds yet: `meeting-obligation` and 12's part of the out log (Open work).
+
+### Kinds added for the documents
+
+The six kinds below came on 2026-12-29 for the records this function's documents need. They are declared the way the kinds above are, and the same rule names the sender of each event.
+
+| Kind | Lifecycle model | Writer | Owner | Contract |
+|---|---|---|---|---|
+| `advice-given` | Case | 0 | 0 | [advice-given.json](kinds/advice-given.json) |
+| `counsel-work` | Case | 12.4 | 12.4 | [counsel-work.json](kinds/counsel-work.json) |
+| `engagement-program` | Document | 12.0 | 12.0 | [engagement-program.json](kinds/engagement-program.json) |
+| `interest-declaration` | Case | 12.4 | 12.4 | [interest-declaration.json](kinds/interest-declaration.json) |
+| `ip-use` | Case | 12.4 | 12.4 | [ip-use.json](kinds/ip-use.json) |
+| `matter-budget` | Document | 12.4 | 12.4 | [matter-budget.json](kinds/matter-budget.json) |
+
+No program writes these six yet, nor `relationship-assessment`: this view and its elements name them as what an activity is to make.
 
 ## Runtime view
 
@@ -349,8 +355,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
-- Done of the line above on 2026-12-29: `engagement-program` has its schema and its contract, so that line is out of date on this one type. It keeps its words, because the only-shrinks check (EE-699) counts a reworded line as a new one. No program writes the type yet.
+- Part of the re-derived contract named at the top of this page, with the owner named there: record schemas for `meeting-obligation` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
+- `engagement-program` has its schema and its contract now; no program writes it yet.
 - One build contract each for those types, with lifecycle models, and the `partner` contract folded into the relationship.
 - The writers of all 6 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
