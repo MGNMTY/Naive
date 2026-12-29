@@ -151,6 +151,12 @@
         "at": "794f6fec6272d4b609d573afbe80702b8f1112fc",
         "what": "Extra cases. Two were added: a no is not written over what somebody else gave that field while the question stood, for a version this run wrote and for one that another run left waiting. No case that was there has changed.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "97340ae0786ec8842581dc38c9a399db492e4a20",
+        "what": "Extra cases. One was added: a no that is kept on the new version is written into it also when the version in force is approved. No case that was there has changed.",
+        "agreed_by": "EE-689"
       }
     ],
     "frozen": [
