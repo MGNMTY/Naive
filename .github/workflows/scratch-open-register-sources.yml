@@ -15,8 +15,8 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { url: "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf", ref: main, machine: 1 }
-          - { url: "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf", ref: main, machine: 2 }
+          - { url: "https://hebervalleyeis.udot.utah.gov/wp-content/uploads/2022/03/Heber-Valley-Corridor-EIS-Coordination-Plan-032322.pdf", ref: main, machine: 1 }
+          - { url: "https://hebervalleyeis.udot.utah.gov/wp-content/uploads/2022/03/Heber-Valley-Corridor-EIS-Coordination-Plan-032322.pdf", ref: main, machine: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
