@@ -233,6 +233,8 @@ stateDiagram-v2
   feeding --> stopped: stop (a person)
 ```
 
+The component kind is one passage of a document. The door admits no write of one yet: the kind's contract ([`component.json`](../../../../../docs/master/B9-documents-and-snapshots/kinds/component.json), under `concurrent_writes` and `non_goals`) says so as `not built` and names F-master as its owner. So nothing stores an approval, and Naive approves no component in a business. Whether it may is [`../passage-limit.ts`](../passage-limit.ts), under the limit `passages-that-only-repeat`, a kind of its own ([`limit.ts`](./limit.ts)): in force or off, turned by a person only, and kept in the business's settings.
+
 ## The transitions block
 
 Most record types are not kinds. A record schema declares a status as an enum, and any write may set it to any word in that enum: a bug goes from `open` straight to `wont-fix` and back, a support case is reopened after it was dropped, and nothing says who may do it. Those statuses are the long tail of [`../../checks/graph-coverage.json`](../../checks/README.md), each listed as not built. Beside them sit hand-written rules off the machine, each with its own refusal wording and its own idea of who decides: the bet's and the pre-registration's are still there, and the goal's was, until its block replaced it.
@@ -368,8 +370,6 @@ A kind says in `produces` what its nodes depend on, read off a node's own state 
 - The other blocks of the long tail (`graph-coverage.json`'s not-built class) are not written, and the bet's and the pre-registration's hand-written tables are not moved.
 - Every other kind of the venture graph (EE-300) is not built. Propagation over edges, one replay over every node and the checkpoint cache are built, in [`../../platform/graph/`](../../platform/graph/README.md).
 - The door asks the document kind who may make an artifact write and not its two guards, so [`../../checks/check-documents.ts`](../../checks/README.md) still holds the ladder at rest, and the kind has no `stored.intents`. A `superseded` state, for a rung a newer document replaces, is not built, and nothing reads a section's `requires.status` at a write.
-- The door admits no component write through the component kind, and there is no limit kind, so its `within-its-limit` guard finds no limit and Naive approves no component yet (not built).
-  On 2026-12-29 the limit kind came ([`limit.ts`](./limit.ts)), with the limit `passages-that-only-repeat` that a person turns in the business's settings, and [`../passage-limit.ts`](../passage-limit.ts) decides whether Naive may approve. The rest of the line above still holds: the door admits no component write, so no approval is stored.
 - The worker kind's `timers`, so nothing fires the expiry on its own; the eleventh unit owns it. The connection has no timer either, so a connection that stops answering is failing only once something reports it.
 - The worker kind's `stored.intents`, so its writes are not decoded into events the way the role's, the target part's and the permission configuration's are, and `stored.write` projects the status alone while `movePlan` still stamps who activated or ended a worker and when; the tenth unit owns both. The connection has no `stored.intents` either.
 - The `tooling` field on a role, which is what would say which clusters an agent requires and prefers; until it lands a worker reaches the connections its function owns, and a worker whose role is not a function agent reaches none.
