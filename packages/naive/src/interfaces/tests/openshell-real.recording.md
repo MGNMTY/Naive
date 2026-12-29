@@ -111,6 +111,8 @@ Lines copied on 2026-12-29 from the four pages for version 0.1.11, under `https:
 sandboxes/overview
   openshell sandbox create --name worker --detach -- ./worker
   openshell sandbox create --annotation "policy-source-file=/home/you/policies/research policy.yaml" -- claude
+  openshell sandbox create --from registry.example.com/your-org/claude-agent:latest --label env=dev --label team=platform -- claude
+  openshell sandbox create --output json
   openshell sandbox stop my-sandbox
   openshell sandbox delete my-sandbox
 policies/manage-policies
@@ -119,6 +121,7 @@ policies/manage-policies
 providers/profiles
   openshell sandbox create --provider repo-reader
   openshell sandbox provider list provider-demo
+    Add `--output json` or `--output yaml` to return the provider name and type
   openshell sandbox provider attach provider-demo work-github --wait --timeout 30
   openshell sandbox provider detach provider-demo work-github --wait --timeout 30
 policies/advisor
@@ -131,4 +134,5 @@ policies/advisor
     --reason "Scope this to docs/ paths only."
 ```
 
+[`openshell-recording-test.ts`](./openshell-recording-test.ts) holds the stand-in's commands and flags to these lines.
 None of the four pages holds `policy apply`, `openshell provider attach`, `openshell config`, `--worker`, `--generation`, or `--sandbox` on a `rule` command.
