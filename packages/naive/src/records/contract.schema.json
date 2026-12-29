@@ -178,7 +178,7 @@
           },
           "tests": {
             "type": "array",
-            "description": "Each time a covenant was tested. Whether it was met is worked out from the figures, never typed",
+            "description": "Each time a covenant was tested. The figures say whether it was met, so that is no field",
             "items": {
               "type": "object",
               "required": [
@@ -684,7 +684,7 @@
         },
         "stages": {
           "type": "array",
-          "description": "The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now is read from which conditions are met",
+          "description": "The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now follows from which conditions are met, so it is no field",
           "items": {
             "type": "object",
             "required": [

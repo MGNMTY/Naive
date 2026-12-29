@@ -2037,7 +2037,7 @@ export type Contract = {
     if_broken?: string;
     /** The days there are to put a miss right */
     cure_days?: number;
-    /** Each time a covenant was tested. Whether it was met is worked out from the figures, never typed */
+    /** Each time a covenant was tested. The figures say whether it was met, so that is no field */
     tests?: {
       /**
        * The day it was tested
@@ -2219,7 +2219,7 @@ export type Contract = {
     regions?: string[];
     /** The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group */
     segments?: string[];
-    /** The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now is read from which conditions are met */
+    /** The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now follows from which conditions are met, so it is no field */
     stages?: {
       /** A short name for the stage */
       id: string;
