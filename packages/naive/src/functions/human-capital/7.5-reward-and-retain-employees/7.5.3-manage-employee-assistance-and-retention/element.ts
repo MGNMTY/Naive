@@ -4,11 +4,12 @@ import { readersOfWhatItWrites, readsAndWritesExist } from "../../../metamodel/d
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CompensationPlan, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent, RetentionIndicatorCrossedLine, WorkforceProgramsDecision } from "../../../shared/owed.ts";
+import { EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent, RetentionIndicatorCrossedLine, WorkforceProgramsDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../records/types/compensation-plan.record.ts";
 
 const RewardsProgramNamed = owed("rewards-program-named", "trigger", "an event with no module yet", "the decision on total compensation and rewards names a program");
 

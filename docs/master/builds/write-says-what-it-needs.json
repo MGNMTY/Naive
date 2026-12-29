@@ -1,0 +1,49 @@
+{
+  "id": "write-says-what-it-needs",
+  "realizes": [
+    "A4"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-712",
+    "EE-698"
+  ],
+  "no_design": "It adds no part: one command that exists says what it takes, read from the record's own schema. This record was written after the work: the code came first, on December 26 (commit 952ff7ebd5), and the first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-712",
+        "case": "somebody runs the command with no file and is not told the file it takes, or a record is written",
+        "test": "packages/naive/src/interfaces/tests/write-help-test.ts"
+      },
+      {
+        "source": "EE-712",
+        "case": "a field the record must have is missing from what it shows, or it shows one the schema does not have",
+        "test": "packages/naive/src/interfaces/tests/write-help-test.ts"
+      },
+      {
+        "source": "EE-712",
+        "case": "a choice is shown without its answers, or a list without what each line must have",
+        "test": "packages/naive/src/interfaces/tests/write-help-test.ts"
+      },
+      {
+        "source": "EE-712",
+        "case": "a write that is given a record no longer writes it",
+        "test": "packages/naive/src/interfaces/tests/write-help-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/write-help-test.ts"
+    ],
+    "skeleton": "68a463fd699dc72d66630ceb68e8ae6c8e56c57e",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/write-help-test.ts"
+    ],
+    "agreed_by": "EE-712"
+  }
+}
