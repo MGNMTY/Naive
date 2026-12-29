@@ -451,7 +451,7 @@
               "currency"
             ],
             "additionalProperties": false,
-            "description": "What it is planned to cost. The planned cost of the build is the sum of these and the money kept back",
+            "description": "What it is planned to cost. Money kept back for overruns is on the cost estimate",
             "properties": {
               "value": {
                 "type": "number",

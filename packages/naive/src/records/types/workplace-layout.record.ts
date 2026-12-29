@@ -2,7 +2,7 @@
 import { recordType } from "../record-type.ts";
 import type { WorkplaceLayout as Record } from "./records.d.ts";
 
-/** One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it, how it can grow and what it costs. Each design drawn up for a place is a version of its own. */
+/** One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it and how it can grow. What it costs is on a cost estimate. Each design drawn up for a place is a version of its own. */
 export const WorkplaceLayout = recordType<Record>()({
   id: "workplace-layout",
   function: "assets",

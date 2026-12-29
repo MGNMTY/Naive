@@ -3626,7 +3626,7 @@ export type ConstructionPlan = {
     }[];
     /** The days between asking for it and having it on the spot */
     lead_time_days?: number;
-    /** What it is planned to cost. The planned cost of the build is the sum of these and the money kept back */
+    /** What it is planned to cost. Money kept back for overruns is on the cost estimate */
     cost?: {
       value: number;
       currency: string;
@@ -23426,7 +23426,7 @@ export type Worker = {
   note?: string;
 };
 
-/** One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it, how it can grow and what it costs. Each design drawn up for a place is a version of its own. At <business>/assets/workplace-layouts/<id>.json (29 CFR 1910.36 (exit routes); 42 U.S.C. 12183, 28 CFR 36.401 and 28 CFR 36.402 (new and altered places can be used by people with disabilities); schema.org FloorPlan; APQC PCF 8.0 5.1.2.7, 10.1.2 and 10.1.3). */
+/** One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it and how it can grow. What it costs is on a cost estimate. Each design drawn up for a place is a version of its own. At <business>/assets/workplace-layouts/<id>.json (29 CFR 1910.36 (exit routes); 42 U.S.C. 12183, 28 CFR 36.401 and 28 CFR 36.402 (new and altered places can be used by people with disabilities); schema.org FloorPlan; APQC PCF 8.0 5.1.2.7, 10.1.2 and 10.1.3). */
 export type WorkplaceLayout = {
   /** The business this record belongs to */
   venture?: string;

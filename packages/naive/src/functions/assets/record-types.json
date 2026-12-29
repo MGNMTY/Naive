@@ -694,7 +694,7 @@
                 "type": "object",
                 "required": ["value", "currency"],
                 "additionalProperties": false,
-                "description": "What it is planned to cost. The planned cost of the build is the sum of these and the money kept back",
+                "description": "What it is planned to cost. Money kept back for overruns is on the cost estimate",
                 "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
               },
               "uses": {
@@ -2653,7 +2653,7 @@
     {
       "id": "workplace-layout",
       "title": "Workplace layout",
-      "description": "One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it, how it can grow and what it costs. Each design drawn up for a place is a version of its own.",
+      "description": "One version of how one place of work is laid out: which area is for what, how people, materials and customers move through it, what is fitted in it, the ways out, how people with disabilities use it and how it can grow. What it costs is on a cost estimate. Each design drawn up for a place is a version of its own.",
       "folder": "assets/workplace-layouts",
       "data": "master",
       "lifecycle": "document",
