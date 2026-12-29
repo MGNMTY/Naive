@@ -51,12 +51,12 @@ const business = (config?: Value) => {
   if (config) put("naive.config.json", config);
   const supplier = (name: string): string => { const v = { id: "sup-1", name, status: "approved" }; put(`${SUPPLIERS}/sup-1.json`, v); return versionOf(v); };
   // Each call is a program of its own that starts and ends, as each command a founder gives is.
-  const run = async (p: Program, answer?: Said & { readonly run: string; readonly wait: string; readonly by: string }): Promise<RunTrace> => {
+  const run = async (p: Program, answer?: Said & { readonly run: string; readonly wait: string; readonly by: string }, subject?: string): Promise<RunTrace> => {
     told = "nothing asked";
     const rt = ManagedRuntime.make(programLayer(p, dir, { model: ModelFake(() => ({ text: "", calls: [], usage: null, model: "stand-in" })) }));
-    try { return await rt.runPromise(runProgram(p, dir, answer ? { answer } : {})); } finally { await rt.dispose(); }
+    try { return await rt.runPromise(runProgram(p, dir, { ...(answer ? { answer } : {}), ...(subject ? { subject } : {}) })); } finally { await rt.dispose(); }
   };
-  const done = async (p: Program): Promise<void> => { const t = await run(p); assert.equal(t.outcome, "done", t.lines.map((l) => l.note).join("\n")); };
+  const done = async (p: Program, subject?: string): Promise<void> => { const t = await run(p, undefined, subject); assert.equal(t.outcome, "done", t.lines.map((l) => l.note).join("\n")); };
   const yes = async (p: Program, t: RunTrace, fill?: Value): Promise<void> => {
     const after = await run(p, { answer: "confirm", ...(fill ? { fill } : {}), run: t.run!, wait: String(t.waitsOn), by: "ana" });
     assert.equal(after.outcome, "done", after.lines.map((l) => l.note).join("\n"));
@@ -161,7 +161,21 @@ test("what a person accepted rests on what every task of the draft read, and wha
   const seen = told as readonly Behind[], on = (place: string, record: string) => seen.filter((x) => x.place === place && x.record === record);
   assert.deepEqual(on(ORDERS, SUPPLIERS), [{ place: ORDERS, id: "po-1", element: BUY, record: SUPPLIERS, input: "sup-1", read: was, now }]);
   assert.deepEqual(on(ORDERS, PROJECTS), [{ place: ORDERS, id: "po-1", element: BUY, record: PROJECTS, input: "boxes", read: versionOf(project), now: versionOf(renamed) }]);
-  assert.deepEqual(on(REQUESTS, ORDERS).map(({ read: _hash, ...x }) => x), [{ place: REQUESTS, id: "room-po-1", element: BUY, record: ORDERS, input: "po-1", now: versionOf(moved) }]);
-  assert.notEqual(on(REQUESTS, ORDERS)[0]!.read, versionOf(moved));
+  assert.deepEqual(on(REQUESTS, ORDERS), [{ place: REQUESTS, id: "room-po-1", element: BUY, record: ORDERS, input: "po-1", read: versionOf(order), now: versionOf(moved) }]);
   assert.equal(seen.length, 3, JSON.stringify(seen, null, 1));
+});
+
+test("a run about one record is told about that record's own, and not about those of another", async () => {
+  const b = business(), was = { id: "boxes", name: "TEST boxes", purpose: "TEST ONLY", sponsor: "ana" };
+  b.put(`${PROJECTS}/boxes.json`, was); b.supplier("Boxes Ltd"); b.put(`${SUPPLIERS}/sup-2.json`, { id: "sup-2", name: "Tape Ltd", status: "approved" });
+  const order = program({ id: "4.2.4", level: 3 }, { maxTries: 1, behind: true, subject: Supplier, activities: { [BUY]: activity({ title: "Order", entry: always, exit: every(ORDERS, "is there", () => null), tasks: {
+    [`${BUY}.N1`]: task.code.compute({ title: "Draft the order", act: create(PurchaseOrder), reads: [Supplier, Project], compute: (f) => { told = f.behind; const of = records(f, SUPPLIERS)[0]!.id; return [{ id: `po-${of}`, value: { id: `po-${of}`, supplier: of, currency: "USD", lines: [{ item: "Box", quantity: 10, unit_price: 2 }], status: "draft" } }]; } }),
+  } }) } });
+  await b.done(order, "sup-1"); await b.done(order, "sup-2");
+  const renamed = { ...was, name: "TEST crates" };
+  b.put(`${PROJECTS}/boxes.json`, renamed);
+  for (const sup of ["sup-1", "sup-2"]) {
+    await b.done(order, sup);
+    assert.deepEqual(told, [{ place: ORDERS, id: `po-${sup}`, element: BUY, record: PROJECTS, input: "boxes", read: versionOf(was), now: versionOf(renamed) }]);
+  }
 });

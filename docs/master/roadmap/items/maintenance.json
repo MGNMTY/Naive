@@ -31,6 +31,7 @@
     "roadmap-refresh-plan",
     "budget-wording",
     "agent-prompt",
+    "idea-confirms-words-shown",
     "standards-of-the-layers",
     "code-placement",
     "rules-across-records",
@@ -121,6 +122,7 @@
     "release-idle-connection",
     "sandbox-sync-killed",
     "worker-end-settled",
+    "revoked-connection-cut",
     "merge-inside-the-grant",
     "daedalus-pin-0-3-6",
     "daedalus-pin-0-3-6-legacy-alias",
@@ -163,6 +165,7 @@
     "older-inputs-by-whom",
     "refill-on-postgres",
     "no-held-call",
+    "tools-on-postgres",
     "runs-on-postgres",
     "runs-side-by-side",
     "empty-fields-on-postgres",
@@ -203,7 +206,8 @@
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
-    "records-and-documents"
+    "records-and-documents",
+    "pins-left-alone"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
