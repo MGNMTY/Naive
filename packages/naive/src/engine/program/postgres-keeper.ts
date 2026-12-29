@@ -127,7 +127,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     const value = (stands ? namedGivers(rec.value, stands, theirs ? { kind: "person", id: person.person } : { kind: "agent", id: by.actor }) : rec.value) as Value;
     if (draft) {
       const shown = (yield* restsOn(from)).reads;
-      yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`, shown);
+      yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`, undefined, shown);
       return { ok: true };
     }
     const { reads, builtOn } = yield* restsOn(from);
@@ -169,8 +169,11 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       const read = new Map(values.map((v) => [`${v.type}/${v.id} ${v.n}`, versionOf(v.value)]));
       return [...last.values()].map((r): Rested => ({ place: placeOf.get(r.type)!, id: r.id, task: r.task, ...(r.stands ? { stands: true as const } : {}), on: r.reads.flatMap((x) => { const place = placeOf.get(x.type), was = read.get(`${x.type}/${x.id} ${x.n}`); return place === undefined || was === undefined ? [] : [{ place, id: x.id, read: was }]; }) }));
     })),
-    // Nobody types a name here: whoever holds the key is who answers.
-    meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
+    // Whoever holds the key is who answers. The name typed only has to be theirs, said as in a folder (`personMeant` in ../decisions.ts): by id, by name, or by first name.
+    meant: (said) => person.via !== null ? Effect.succeed({ why: `an assistant is signed in here for ${person.person}` }) : asRun(sql<{ name: string }>`select name from person where id = ${person.person}`).pipe(Effect.map((rows) => {
+      const low = said.trim().toLowerCase(), theirs = rows[0]?.name ?? person.person, name = theirs.toLowerCase();
+      return [person.person.toLowerCase(), name, name.split(/\s+/)[0]].includes(low) && low !== "" ? { by: person.person } : { why: `${said} is not who is signed in here. That is ${theirs} (${person.person})` };
+    })),
     held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),
     // The database compares by the versions a write names in `from` (restsOn).
     version: () => Effect.succeed(undefined),
