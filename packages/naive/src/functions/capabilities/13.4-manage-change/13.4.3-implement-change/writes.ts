@@ -292,11 +292,11 @@ export const writes: Specifications = {
       {
         when: "one person works here, in a role the team plan keeps",
         reads: {
-          people: { people: [{ id: "test-assistant", name: "Test assistant", role: "assistant", skills: ["Test value: talking to clients"] }] },
-          "team-plan": { roles: [{ id: "assistant", name: "Test assistant", occupant: "person", needed_by: "discovery", status: "filled" }] },
+          people: { people: [{ id: "test-founder", name: "Test founder", role: "founder", skills: ["Test value: talking to clients"] }] },
+          "team-plan": { roles: [{ id: "founder", name: "Test founder", occupant: "person", needed_by: "discovery", status: "filled" }] },
         },
         leaves: [
-          { write: 0, is: { options: ["The assistant keeps the job and looks after the page instead of the phone", "The assistant keeps the job, with fewer hours"], answer: "The assistant keeps the job and looks after the page instead of the phone" } },
+          { write: 0, is: { options: ["The founder keeps the job and looks after the page instead of the phone", "The founder keeps the job, with fewer hours"], answer: "The founder keeps the job and looks after the page instead of the phone" } },
           { write: 2, not_written: true }, { write: 3, not_written: true }, { write: 4, not_written: true },
         ],
       },

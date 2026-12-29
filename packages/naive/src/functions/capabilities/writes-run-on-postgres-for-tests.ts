@@ -29,6 +29,17 @@ const OWN = { name: "Test business", parent: null, phase: "discovery", owner: "s
 type Values = Readonly<Record<string, unknown>>;
 /** The examples all name one business. A record that names its business names the run's own while it is kept. */
 const named = (v: Values, was: string, now: string): Values => (v["venture"] === was ? { ...v, venture: now } : v);
+/** The database refuses a list of people that names no founder, so one joins an example that leaves them out, and is taken off again when it is read back. */
+const JOINED = { id: "test-joined-founder", name: "Test founder", role: "founder", hours_per_week: 0 };
+const peopleIn = (v: Values): readonly Values[] | null => Array.isArray(v["people"]) ? v["people"] as readonly Values[] : null;
+const withFounder = (type: RecordHandle, v: Values): Values => {
+  const people = type.id === "people" ? peopleIn(v) : null;
+  return !people || people.some((x) => x["role"] === "founder") ? v : { ...v, people: [...people, JOINED] };
+};
+const withoutJoined = (type: string, v: Values): Values => {
+  const people = type === "people" ? peopleIn(v) : null;
+  return people?.some((x) => x["id"] === JOINED.id) ? { ...v, people: people.filter((x) => x["id"] !== JOINED.id) } : v;
+};
 const idIn = (type: RecordHandle, v: Values): string => onlyIdOf(placeOf(type)) ?? (typeof v["id"] === "string" ? v["id"] : type.id);
 
 /** A Postgres with Naive's tables, the runner on it, and how to let it go. */
@@ -51,7 +62,7 @@ export const onItsOwnPostgres = async (): Promise<{ readonly runner: Runner; rea
     }));
     const keep = (type: RecordHandle, value: Values) => app.runPromise(Effect.gen(function* () {
       const r = yield* Records, who = yield* r.connect(key);
-      const id = idIn(type, value), said = named(asKept(value), EXAMPLES, business);
+      const id = idIn(type, value), said = withFounder(type, named(asKept(value), EXAMPLES, business));
       // A connection is declared, then connects, and only then fails or is taken back, so an example of one further on takes those steps.
       const before = type.id !== "connection" || said["status"] === "declared" ? [] : said["status"] === "connected" ? ["declared"] : ["declared", "connected"];
       const steps = [...before.map((status) => ({ ...said, status })), said];
@@ -93,7 +104,7 @@ export const onItsOwnPostgres = async (): Promise<{ readonly runner: Runner; rea
         const live = yield* r.as(who, sql<{ type: string; id: string; value: Values }>`select distinct on (type, id) type, id, value from version where type <> 'venture' order by type, id, n desc`);
         return { live, drafts: yield* r.waiting(who) };
       }));
-      const files = new Map([...kept.live, ...kept.drafts].map((k) => [fileOf({ id: k.type } as RecordHandle, k.id), named(k.value, business, EXAMPLES)] as const).filter(([file]) => !runnersOwn(file)));
+      const files = new Map([...kept.live, ...kept.drafts].map((k) => [fileOf({ id: k.type } as RecordHandle, k.id), withoutJoined(k.type, named(k.value, business, EXAMPLES))] as const).filter(([file]) => !runnersOwn(file)));
       const their = fileOf(DecisionRecord, THEIRS.id);
       if (theirs && !saw.strayed && same(files.get(their), THEIRS)) files.delete(their);
       return { trace, files, held: kept.drafts.length > 0, shown: saw.shown };
