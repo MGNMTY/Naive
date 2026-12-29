@@ -39,11 +39,12 @@
 // entity first (D4).
 
 import { createHash } from "node:crypto";
-import { Context, Data, Effect, type Exit, Layer, Option, Schema } from "effect";
+import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema } from "effect";
+import { ShardGroup } from "effect/cluster/ClusterSchema";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { durableEngine, runEngine } from "../../core/effect/durable.ts";
-import { Keeper, type KeeperShape, Wrote } from "./keeper.ts";
+import { Keeper, type KeeperShape, type Rested, Wrote } from "./keeper.ts";
 import { PROGRAMS, nameOf, type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
 import { ownersOf } from "./subject.ts";
@@ -60,6 +61,7 @@ import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
 import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct } from "./acts.ts";
 import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Proposal } from "./ask-first.ts";
+import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
 import { checkedIn, stillWaits } from "./looked-at.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
@@ -70,6 +72,7 @@ import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision, Request as Asked } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
+  type Behind,
   DEFAULT_TRIES, activityState, allOf, handedTo, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type ComputeTask, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
@@ -321,6 +324,8 @@ type Carried = {
   whys: Map<string, ReadonlyMap<string, string>>;
   /** The searches of this run in order, as a record names them. */
   searched: Searched[];
+  /** The process's own records that rest on an older input, as the last read found them, for a program that asks. */
+  behind?: readonly Behind[];
   /** The tools this run cannot use, and the activities each holds back, until a person says it is seen to. */
   tools: Map<ToolLack["tool"], { readonly lack: ToolLack; readonly held: Set<string> }>;
   /** What a person said they do not have yet, by place or tool, with the day they said it. */
@@ -351,7 +356,7 @@ const soundOf = (all: readonly Rec[], wrongWith: (_d: Rec, _beside: readonly Rec
 };
 /** A refusal as a person reads it. The pattern a value must match is for the model, which is told it in full. Pure. */
 export const inWords = (why: string): string => why.replace(/ does not match "\^[^"]*\$"/g, " is not written the way this record needs it");
-const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, ...(c.texts ? { texts: c.texts } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
+const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, ...(c.texts ? { texts: c.texts } : {}), ...(c.behind ? { behind: c.behind } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
 /** The run's own subject, which is the only record of its type in what a run reads. Pure. */
 const subjectIn = (records: ReadonlyMap<string, readonly Rec[]>, place: string): Pick<Facts, "subject"> => { const [subject] = records.get(place) ?? []; return subject ? { subject } : {}; };
 
@@ -424,13 +429,14 @@ export type Call = typeof Call.Type;
 /**
  * The workflow of one program. Its execution is keyed by the run, and a run is open for one business, process and
  * subject until it is done or ended (run lifecycle, seam 8), so the same subject asked again while its run is open
- * joins that run, and asked again after it closed starts a new one.
+ * joins that run, and asked again after it closed starts a new one. `group` is the run's id on an engine that works on that
+ * run only (./keeper.ts), so the engine finds the run in the one group it holds.
  */
-export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
+export const workflowOf = (p: Program, group = "default") => Workflow.make(`naive/program/${p.id}`, {
   payload: { dir: Schema.String, run: Schema.String, subject: Schema.String, version: Schema.optional(Schema.String), call: Schema.optional(Call), again: Schema.optional(AskAgain) },
   success: Schema.String,
   idempotencyKey: (x) => x.run,
-});
+}).annotate(ShardGroup, () => group);
 
 /**
  * A replay refused because the run is pinned to another program version (B1 R5, B15 8.1): the run stays waiting, and
@@ -469,7 +475,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const { dir, run, call } = payload, keeper = (yield* Keeper)(dir);
   const version = versionOf(p);
   const actor = `${functionOf(p)}-agent`;
-  const types = typesOf(p);
+  const types = typesOf(p), allTasks = Object.values(p.activities).flatMap((a) => Object.keys(a.tasks));
   const max = p.maxTries ?? DEFAULT_TRIES;
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
@@ -477,7 +483,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
-  let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0;
+  let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
   /** Takes the day again, once a person has answered: a run may wait for weeks, and what it does next is dated then. */
   const readDay = Effect.fnUntraced(function* () {
     c.today = yield* Activity.make({ name: `day/${days++}`, success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
@@ -499,6 +505,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const readAll = Effect.fnUntraced(function* () {
     let all = yield* readOnce();
     while (yield* follow(all)) all = yield* readOnce();
+    // Only a program that asks takes this step, so the steps of every other run keep their numbers.
+    if (p.behind) {
+      const rested = yield* Activity.make({ name: `behind/${behinds++}`, success: Facts$, error: Schema.String, execute: keeper.rests(types, allTasks).pipe(Effect.mapError((e) => e.message)) });
+      c.behind = behindOf(p, rested as readonly Rested[], all).filter((b) => whose(c, b.place, all.get(b.place)!.find((r) => r.id === b.id && r.held === undefined)!) !== "another");
+    }
     const s = c.subject;
     if (!s) return all;
     // Of its subject's type a run sees its own record only, so no task can pick another's. What compares reads `others`.
@@ -739,13 +750,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     say(`${rec.id} is kept in the run and written nowhere until a person ${leaves.length ? `says its ${leaves.join(" and ")}` : "says yes to it"}`);
   });
 
-  /** Works a task's records out by its rule, and writes each one or keeps it for a person. */
+  /** Works a task's records out by its rule, and writes each one or keeps it for a person. Answers why a rule that failed did, and then nothing is written. */
   const compute = Effect.fnUntraced(function* (aid: string, tid: string, t: ComputeTask, records: ReadonlyMap<string, readonly Rec[]>, from: From) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
+    const made = t.compute(factsOf(handedTo(tid, t, records), c)), worked = Effect.isEffect(made) ? yield* Effect.result(made) : Result.succeed(made);
+    if (Result.isFailure(worked)) return `${tid}: ${worked.failure.message}`;
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
-    const out = t.compute(factsOf(handedTo(tid, t, records), c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+    const out = worked.success.filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
@@ -755,6 +768,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         : yield* write(aid, tid, t.writes, r, from(r.id), t.act, before);
       c.lines.push(writeLine(aid, tid, t, before, r.id, w));
     }
+    return null;
   });
 
   /** The records kept for a person that rest on something that changed since, in one activity and place. Pure. */
@@ -773,7 +787,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       forget(tid);
       c.lines.push({ activity: aid, task: tid, note: "something it was worked out from changed while a person was asked, so it is worked out again" });
       const records = seenBy(all, placesOf(t));
-      if (t.kind === "compute") yield* compute(aid, tid, t, records, builtFrom(all, t)); else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
+      // A rule that fails here keeps nothing, and the run says why in a line of its own.
+      if (t.kind === "compute") { const why = yield* compute(aid, tid, t, records, builtFrom(all, t)); if (why) c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), why)); }
+      else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
     }
     return all;
   });
@@ -1234,7 +1250,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason); break;
       case "judge": yield* judge(aid, tid, t, records); break;
       case "label": yield* label(aid, tid, t, records, builtFrom(all, t)); break;
-      case "compute": yield* compute(aid, tid, t, records, builtFrom(all, t)); break;
+      case "compute": return yield* compute(aid, tid, t, records, builtFrom(all, t));
       case "rule": {
         const r = yield* Activity.make({
           name: `rule/${tid}/${rules++}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
@@ -1545,7 +1561,7 @@ export const personTask = (p: Program, id: string): { readonly activity: string;
  * registered on it. Each run gets its own, because the SQLite engine is for one process and several processes drive
  * runs of one business at once.
  */
-export const RunEngines = Context.Service<"naive/RunEngines", (_name: string) => Layer.Layer<WorkflowEngine>>("naive/RunEngines");
+export const RunEngines = Context.Service<"naive/RunEngines", { readonly of: (_name: string, _run: string) => Layer.Layer<WorkflowEngine>; /** Whether each engine works on one run only, which is then in a group of its own. */ readonly alone: boolean }>("naive/RunEngines");
 
 /** The services a program run needs: the engine of each run and the business's own services. */
 /** What reads outside a business for a run: cited pages, code repositories and the web search. */
@@ -1555,19 +1571,19 @@ export type ProgramServices = "naive/RunEngines" | VentureServices | Readers;
 /**
  * A layer that provides the business's services and, for each run, a durable engine with the program's workflow on it
  * (D4). A test passes one in-memory engine (`layerMemory` from effect/workflow/WorkflowEngine) as `engine`, which every
- * run then shares, and saved pages (`SourceReaderFake` from ./sources.ts) as `sources`; a real run reads cited pages over
+ * run then shares, or a function that makes the engine of one run by its id, and saved pages (`SourceReaderFake` from ./sources.ts) as `sources`; a real run reads cited pages over
  * fetch. Saved repositories (`RepositoryReaderFake` from ./repository.ts) stand in the same way for the ones git reads, and
  * a saved search (`WebSearchFake` from ./search.ts) for the service a business searches with.
  */
-export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine?: Layer.Layer<WorkflowEngine>, sources: Layer.Layer<"naive/SourceReader"> = SourceReaderLive, repositories: Layer.Layer<"naive/RepositoryReader", never, "kernel/Process" | "kernel/Files"> = RepositoryReaderLive, search: Layer.Layer<"naive/WebSearch", never, "naive/NaiveConfig"> = WebSearchLive()) => {
+export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine?: Layer.Layer<WorkflowEngine> | ((_run: string) => Layer.Layer<WorkflowEngine>), sources: Layer.Layer<"naive/SourceReader"> = SourceReaderLive, repositories: Layer.Layer<"naive/RepositoryReader", never, "kernel/Process" | "kernel/Files"> = RepositoryReaderLive, search: Layer.Layer<"naive/WebSearch", never, "naive/NaiveConfig"> = WebSearchLive()) => {
   // A run kept in the business's own folder works on the folder it is kept in, wherever that was when the run began, so a
   // renamed folder goes on and a copied one leaves the first alone. A host's shared store keeps the folder each run names.
   const body = bodyOf(p), here = engine !== undefined || durableEngine(dir) !== "postgres";
-  const flow = workflowOf(p).toLayer((payload) => body(here ? { ...payload, dir } : payload));
-  const engines = engine
-    ? Layer.effect(RunEngines, Effect.map(Effect.context<WorkflowEngine>(), (held) => () => Layer.succeedContext(held))).pipe(Layer.provide(flow.pipe(Layer.provideMerge(engine))))
-    : Layer.effect(RunEngines, Effect.map(Effect.context<VentureServices | Readers>(), (held) => (name: string) =>
-      flow.pipe(Layer.provideMerge(runEngine(dir, PROGRAMS, name)), Layer.provide(Layer.succeedContext(held)))));
+  const alone = typeof engine === "function", flow = (group?: string) => workflowOf(p, group).toLayer((payload) => body(here ? { ...payload, dir } : payload));
+  const engines = engine && !alone
+    ? Layer.effect(RunEngines, Effect.map(Effect.context<WorkflowEngine>(), (held) => ({ of: () => Layer.succeedContext(held), alone }))).pipe(Layer.provide(flow().pipe(Layer.provideMerge(engine))))
+    : Layer.effect(RunEngines, Effect.map(Effect.context<VentureServices | Readers>(), (held) => ({ of: (name: string, run: string) =>
+      flow(alone ? run : undefined).pipe(Layer.provideMerge(alone ? engine(run) : runEngine(dir, PROGRAMS, name)), Layer.provide(Layer.succeedContext(held))), alone })));
   return engines.pipe(Layer.provideMerge(sources), Layer.provideMerge(repositories), Layer.provideMerge(search), Layer.provideMerge(VentureLayer(dir, overrides)));
 };
 
@@ -1581,8 +1597,7 @@ const waitsOnUs = (lines: readonly TraceLine[], wait: string): boolean => {
 const LOOK = "2 millis";
 
 /** Hands a person's answer to the run that waits on it. A second time changes nothing: a wait answers once. */
-const handOver = Effect.fnUntraced(function* (p: Program, payload: { readonly dir: string; readonly run: string; readonly subject: string }, a: Handed) {
-  const workflow = workflowOf(p);
+const handOver = Effect.fnUntraced(function* (workflow: ReturnType<typeof workflowOf>, payload: { readonly dir: string; readonly run: string; readonly subject: string }, a: Handed) {
   if (a.answer === "confirm" || a.answer === "reject" || a.answer === "look") {
     const point = confirmPoint(a.wait), { run: _run, wait: _wait, ...value } = a;
     yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow, payload }), value: { ...value, looked: true } });
@@ -1598,9 +1613,9 @@ type Stopped =
   | { readonly kind: "waits"; readonly on: string; readonly lines: readonly TraceLine[] };
 
 /** Drives a run on its engine until it finishes, or until it waits on a person at a question the given answer is not for. */
-const drive = Effect.fnUntraced(function* (p: Program, payload: { readonly dir: string; readonly run: string; readonly subject: string }, answer: Handed | null): Effect.fn.Return<Stopped, never, WorkflowEngine> {
-  const flow = workflowOf(p), { run } = payload;
-  if (answer) yield* handOver(p, payload, answer);
+const drive = Effect.fnUntraced(function* (flow: ReturnType<typeof workflowOf>, payload: { readonly dir: string; readonly run: string; readonly subject: string }, answer: Handed | null): Effect.fn.Return<Stopped, never, WorkflowEngine> {
+  const { run } = payload;
+  if (answer) yield* handOver(flow, payload, answer);
   const id = yield* flow.execute(payload, { discard: true });
   let woken = false;
   while (true) {
@@ -1693,7 +1708,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     if (open?.waits && !answer && !look) return waitingOn(p, versionOf(p), run, started, open.waits.wait, open.waits.lines as readonly TraceLine[]);
     if (answer) yield* keeper.runs.answered(name, answer);
     // An answer a process took and died with is still on the run's file, so this one hands it over again.
-    const got = yield* drive(p, payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines(name)));
+    const got = yield* drive(workflowOf(p, engines.alone ? run : undefined), payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines.of(name, run)));
     if (got.kind === "waits") {
       yield* keeper.runs.waits(name, { wait: got.on, since: now().toISOString(), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
       return waitingOn(p, versionOf(p), run, started, got.on, got.lines);

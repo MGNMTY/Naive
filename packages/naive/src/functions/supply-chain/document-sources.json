@@ -392,13 +392,15 @@
   },
   {
    "activity": "4.1.8.1",
-   "url": "https://www.icrc.org/en/download/file/252616/annex_1_-_icrc_-_glo-_ins-_aql-_tarpaulin.pdf",
-   "opened": "2026-12-28",
+   "url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/trs1025/trs1025-annex10.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "AQL- Tarpaulin",
-    "Nonconformities classification",
-    "Critical nonconformity",
-    "Determination of lot acceptability"
+    "General requirements",
+    "Performance requirements",
+    "Types of visible defects",
+    "Critical visible defects",
+    "Imperfections that are not regarded as defects",
+    "Design requirements"
    ]
   },
   {

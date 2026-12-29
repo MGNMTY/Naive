@@ -1,0 +1,542 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "assessment-tool.schema.json",
+  "title": "Assessment tool",
+  "description": "One way of judging what a person can do, such as an interview, a skills test, a drug test or a work sample: the questions or tasks everyone gets, what it shows and how that is known, what it must not ask, who may run it, whether one group passes less often and what was done about it, how a person with a disability takes it, and what it costs. A person puts it in force before it is used; changed questions are a new tool that replaces the old one, so everyone judged with one tool was judged alike. At <business>/people/assessment-tools/<id>.json (29 CFR Part 1607 (evidence that a tool measures the job, watching whether a group passes less often); ISO 10667-1:2020 (what an assessment is for, how, by whom and what the results are used for); APQC PCF 8.0, Identify and deploy candidate selection tools).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "used_for"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the business calls it",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "screening",
+        "telephone-interview",
+        "people-interview",
+        "technical-interview",
+        "hiring-manager-interview",
+        "aptitude-test",
+        "technical-test",
+        "language-test",
+        "work-sample",
+        "drug-test",
+        "medical-exam",
+        "other"
+      ],
+      "description": "Which way of judging it is"
+    },
+    "used_for": {
+      "type": "string",
+      "description": "What it is for; its results are used for nothing else",
+      "minLength": 1
+    },
+    "shows": {
+      "type": "array",
+      "description": "What it shows about a person, each with why that matters in the work",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What it shows",
+            "minLength": 1
+          },
+          "skill": {
+            "type": "string",
+            "description": "The skill id it is, when the register holds it"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why a good result means good work in the job"
+          }
+        }
+      }
+    },
+    "proof": {
+      "type": "array",
+      "description": "How it is known that it shows this, for each job it is used for",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "how"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "job": {
+            "type": "string",
+            "description": "The role it was held against"
+          },
+          "how": {
+            "enum": [
+              "compared-with-later-work",
+              "sample-of-the-work",
+              "trait-the-work-needs",
+              "none-yet"
+            ],
+            "description": "What the evidence is: results compared with later work, the tool being a fair sample of the work, a trait shown to matter in the work, or nothing yet"
+          },
+          "found": {
+            "type": "string",
+            "description": "What the evidence says"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was looked at"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "Where the study or the comparison is kept"
+          }
+        }
+      }
+    },
+    "asks": {
+      "type": "array",
+      "description": "The questions or tasks, the same for everyone",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "The question or the task, as it is given",
+            "minLength": 1
+          },
+          "shows": {
+            "type": "array",
+            "description": "The ids of what it shows",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "good_answer": {
+            "type": "string",
+            "description": "What a good answer or a good piece of work has in it"
+          }
+        }
+      }
+    },
+    "must_not_ask": {
+      "type": "array",
+      "description": "What it leaves out and nobody asks while running it, such as health, disability, age, faith and family",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What is left out",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it is left out"
+          },
+          "ask_instead": {
+            "type": "string",
+            "description": "What may be asked in its place, such as whether the person can do a task of the job"
+          }
+        }
+      }
+    },
+    "taken": {
+      "enum": [
+        "in-writing",
+        "aloud",
+        "on-a-computer",
+        "by-doing-the-work",
+        "sample-taken"
+      ],
+      "description": "How a person takes it"
+    },
+    "conditions": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What is the same for everyone who takes it",
+      "properties": {
+        "minutes_allowed": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "The minutes each person gets for it"
+        },
+        "where": {
+          "type": "string",
+          "description": "Where it is taken"
+        },
+        "may_use": {
+          "type": "array",
+          "description": "What a person may have or use while taking it",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "told_first": {
+          "type": "array",
+          "description": "What each person is told before they agree to take it",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "scoring": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "how"
+      ],
+      "description": "How every result is marked, the same way for everyone",
+      "properties": {
+        "how": {
+          "type": "string",
+          "description": "How an answer becomes a mark",
+          "minLength": 1
+        },
+        "marks": {
+          "type": "array",
+          "description": "Each mark that can be given and what it means",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "mark",
+              "means"
+            ],
+            "properties": {
+              "mark": {
+                "type": "string",
+                "description": "The mark",
+                "minLength": 1
+              },
+              "means": {
+                "type": "string",
+                "description": "What was seen when it is given",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "only_after_offer": {
+      "type": "boolean",
+      "description": "Whether it may be used only once an offer is made, and then for everyone entering the job, as a medical exam must be"
+    },
+    "may_run": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who may run it",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "What a person must know or be to run it"
+        },
+        "training": {
+          "type": "string",
+          "description": "What they are shown before they run it"
+        },
+        "people": {
+          "type": "array",
+          "description": "The people who may run it now",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "person"
+            ],
+            "properties": {
+              "person": {
+                "type": "string",
+                "description": "The person"
+              },
+              "shown_in": {
+                "type": "string",
+                "description": "The training record that says they were shown how"
+              }
+            }
+          }
+        }
+      }
+    },
+    "group_checks": {
+      "type": "array",
+      "description": "Each look at whether one group of people passes less often, and what was done; it speaks of groups and never of a named person",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on",
+          "by",
+          "finding"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was looked at"
+          },
+          "by": {
+            "enum": [
+              "sex",
+              "race-or-ethnicity",
+              "sex-with-race-or-ethnicity"
+            ],
+            "description": "How people were grouped"
+          },
+          "read_from": {
+            "type": "string",
+            "description": "The applicant mix the pass rates were read in"
+          },
+          "finding": {
+            "enum": [
+              "no",
+              "yes",
+              "too-few-to-tell"
+            ],
+            "description": "Whether a group passed less than four fifths as often as the group that passed most"
+          },
+          "group": {
+            "type": "string",
+            "description": "The group that passed less often, left out when it is so small that a person could be known from it"
+          },
+          "other_tools": {
+            "type": "array",
+            "description": "Tools that show the same and were looked at because they may shut out fewer people",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "tool"
+              ],
+              "properties": {
+                "tool": {
+                  "type": "string",
+                  "description": "The other tool, by its id or its name",
+                  "minLength": 1
+                },
+                "found": {
+                  "type": "string",
+                  "description": "Whether it is as good and shuts out fewer"
+                }
+              }
+            }
+          },
+          "done": {
+            "enum": [
+              "kept-shown-to-fit-the-job",
+              "changed",
+              "replaced",
+              "stopped",
+              "watched"
+            ],
+            "description": "What was done about it"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why that was done"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision a person took on it"
+          }
+        }
+      }
+    },
+    "with_a_disability": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How a person with a disability takes it, so that it shows the skill and not the disability",
+      "properties": {
+        "how_to_ask": {
+          "type": "string",
+          "description": "How a person asks for a change, and whom they ask"
+        },
+        "changes": {
+          "type": "array",
+          "description": "The changes that can be made",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "change"
+            ],
+            "properties": {
+              "change": {
+                "type": "string",
+                "description": "What is changed, such as more time or another way to answer",
+                "minLength": 1
+              },
+              "still_shows": {
+                "type": "string",
+                "description": "Why it still shows the same skill"
+              }
+            }
+          }
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "value",
+        "currency"
+      ],
+      "description": "What it costs the business each time one person takes it",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "candidate_minutes": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The minutes it takes of a person's own time in all, with getting ready and travel"
+    },
+    "supplier": {
+      "type": "string",
+      "description": "The supplier it is bought from, when it is"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The tool this one takes the place of"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Assessment tool follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

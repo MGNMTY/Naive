@@ -3,12 +3,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CompensationPlan, Founder, ObjectivePerformanceComputation, WorkforceProgramsDecision } from "../../../../../shared/owed.ts";
+import { Founder, ObjectivePerformanceComputation, WorkforceProgramsDecision } from "../../../../../shared/owed.ts";
 import { Budget } from "../../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../../records/types/delegation.record.ts";
 import { Goal } from "../../../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../../../records/types/money-summary.record.ts";
+import { CompensationPlan } from "../../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10210, name: "Establish incentive strategy"
 // APQC PCF 8.0, element 10210, definition: "Creating a scheme of rewards and recognition for employees to promote a results-based culture. Create specific incentives to reach desired outcomes, such as landing key clients, growing the customer base, providing exceptional servicing, and increasing profit margins."
