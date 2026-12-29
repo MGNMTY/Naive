@@ -188,7 +188,7 @@ export const design = {
       { place: "runtime -> records", passes: ["the opened run with its rerun, as one row", "the line of the run before, as JSON"] },
     ],
     decidedBefore: [
-      { decision: "EE-543", holds: true, because: "A new version of a result that was approved waits beside it. That rule is not built, and nothing here goes against it: a create leaves the record as it stands, and a change to an approved one waits for a yes." },
+      { decision: "EE-543", holds: true, because: "A new version of a result that was approved waits beside it. ./beside.ts builds that for a step that runs again." },
       { decision: "EE-542", holds: true, because: "Naive decides within the limits of the business. A rerun sets aside what a finished run settled, and the agreed contract of the run's kind lets only a person ask for one." },
       { decision: "EE-548", holds: true, because: "Levels 3 to 6 run and end. A run that ended is never opened again: a rerun is a new one." },
       { decision: "EE-546", holds: true, because: "The open run is a row on Postgres and its steps are in Effect's journal there. The rerun is one more column of that row." },

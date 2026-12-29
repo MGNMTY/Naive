@@ -100,8 +100,14 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/program/beside-test.ts",
-        "at": "6e51462f10a2e93ded1d5e6bbe7310273b001aba",
-        "what": "A wrong example. The supplier that one case starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the case never saw an ordinary run's own change. What it checks is unchanged.",
+        "at": "68a65f67f36a1cbaf03138571302b566b336e3d4",
+        "what": "A wrong example. The supplier that one case starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the case never saw an ordinary run's own change. What it checks is unchanged. Extra cases: a task that names no act, a no that says something in the record, a draft somebody else left waiting, what a step leaves to a person, and the words a draft gives for why it waits.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+        "at": "68a65f67f36a1cbaf03138571302b566b336e3d4",
+        "what": "Extra cases. One was added: a version somebody's assistant wrote outside a run waits to be replaced too, as in a folder. No case that was there has changed.",
         "agreed_by": "EE-689"
       }
     ],

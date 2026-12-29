@@ -22,7 +22,7 @@ type HeldRequest = { dir: string; draft: string; input: Request; run: ProgramRun
 type Refused = { ok: false; error: string; record?: undefined };
 type Ruled = Refused | { ok: true; record: Request; base: string | null };
 
-/** What an ask leaves when a request is there: the process that raised it corrects it, also when its step runs again (EE-597), and every other ask joins it. */
+/** What an ask leaves when a request is there: the process that raised it corrects it, also when its step runs again (./README.md), and every other ask joins it. */
 const askedAgain = (first: Request, ask: Request, run: ProgramRun | null): Request => (run?.corrects || (run?.beside && ask.from === first.from) ? correctRequest(first, ask) : joinRequest(first, ask, run?.run ?? null));
 
 const anotherRecord = (first: Request, ask: Request): Refused => ({ ok: false, error: `${first.id} already asks for ${first.wants}, raised by ${first.from}, and this asks for ${ask.wants}: raise it under another id` });

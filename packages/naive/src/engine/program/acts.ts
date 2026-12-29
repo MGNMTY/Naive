@@ -1,7 +1,8 @@
 // A verb that runs (docs/master/B15-programs/work-that-runs-alone.md, section 1). At the task level a verb is an act over a
 // record type, named by its imported handle: `create(Opportunity)` makes a record that does not exist yet, and
 // `modify(SupportCase, ["severity"])` changes only the named fields of one that does. A task carries its act, and the
-// runner holds it: a create leaves a record that is there already as it stands, and a modify refuses a record that is
+// runner holds it: a create leaves a record that is there already as it stands (in a rerun, a step makes a new version of what
+// it made before: ./beside.ts), and a modify refuses a record that is
 // not there or a change to a field it does not own. The act also says which task a call for a record reaches (./call.ts).
 
 import type { RecordHandle } from "../../records/record-type.ts";
