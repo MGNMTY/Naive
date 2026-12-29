@@ -5,9 +5,9 @@
  "baseline": {
   "items": 408,
   "held": 135,
-  "partly": 262,
-  "absent": 11,
-  "noHolder": 46,
+  "partly": 263,
+  "absent": 10,
+  "noHolder": 43,
   "uncovered": 0
  },
  "rows": [
@@ -1097,7 +1097,7 @@
      "item": "Each open deal, who it is with and which service it would buy",
      "state": "partly",
      "fix": "add-field",
-     "note": "opportunity.title and account name the deal and the buyer; which service it is for is only words in the title. Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet; it is left out for custom work. Part of this is not in the source of this row (which service the deal would buy): our own addition.",
+     "note": "opportunity.title and account name the deal and the buyer; which service it is for is only words in the title. opportunity gains service (a service-offer id), left out for custom work. Part of this is not in the source of this row (which service the deal would buy): our own addition.",
      "fields": [
       "opportunity.title",
       "opportunity.account"
@@ -1127,10 +1127,14 @@
     },
     {
      "item": "How likely each deal is to be won",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.qualification says what is known about the buyer and pipeline_stage how far it has got; neither is a chance. Marketing and Sales proposes opportunity.win_probability for it, with percent, basis (what it was counted from) and as_of, not agreed yet.",
-     "fields": [],
+     "state": "partly",
+     "fix": "other-record",
+     "note": "opportunity.win_probability holds the chance in percent, what it rests on and the day it was judged.",
+     "fields": [
+      "opportunity.win_probability.percent",
+      "opportunity.win_probability.basis",
+      "opportunity.win_probability.as_of"
+     ],
      "holder": "opportunity"
     },
     {
@@ -1147,7 +1151,7 @@
      "item": "The hours of delivery work each deal would bring",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; Marketing and Sales proposes opportunity.service (a service-offer id), not agreed yet. For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed. Not in the source of this row: our own element, which plans delivery hours from the deals.",
+     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; opportunity gains service (a service-offer id). For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed. Not in the source of this row: our own element, which plans delivery hours from the deals.",
      "fields": [
       "service-offer.skills[].hours",
       "service-solution.opportunity",
@@ -1220,10 +1224,11 @@
      "item": "The new work expected from open deals",
      "state": "partly",
      "fix": "add-field",
-     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. The sum also needs the chance and which service the deal is for, and neither is held. Marketing and Sales proposes opportunity.win_probability and opportunity.service (a service-offer id), not agreed yet. Not in the source of this row: our own element, which splits demand into open jobs and open deals.",
+     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. win_probability holds the chance. The sum also needs which service the deal is for, which nothing holds, so opportunity gains service (a service-offer id). Not in the source of this row: our own element, which splits demand into open jobs and open deals.",
      "fields": [
       "opportunity.pipeline_stage",
-      "opportunity.expected_close"
+      "opportunity.expected_close",
+      "opportunity.win_probability.percent"
      ],
      "holder": "opportunity"
     },
@@ -2062,11 +2067,12 @@
      "item": "What is handed over and the test it must pass",
      "state": "partly",
      "fix": "add-field",
-     "note": "service-engagement.deliverables[].acceptance is the client's test of our work, not our test of the supplier's. The drafted supplier-contract holds what is handed over in lines[].description and quality as a term for the whole agreement in terms[]; it lacks lines[].acceptance, the test each thing must pass, since lines[].quality points at a standard for a product or material.",
+     "note": "service-engagement.deliverables[].acceptance is the client's test of our work, not our test of the supplier's. contract.lines[].description holds what a supplier hands over, and no field the test it must pass, so contract.lines[] gains acceptance.",
      "fields": [
-      "requisition.lines[].description"
+      "requisition.lines[].description",
+      "contract.lines[].description"
      ],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "When the work starts and when it must be done",
@@ -3402,12 +3408,15 @@
      "item": "When the customer pays, and what each payment waits for",
      "state": "partly",
      "fix": "other-record",
-     "note": "budget is the whole price and price_model how it is charged, with no parts; the drafted customer-contract holds each part in payments[] (due, amount, for), but it lacks the deliverable or event a payment waits for",
+     "note": "budget is the whole price and price_model how it is charged, with no parts; contract.charges[] holds each part: its amount, what it is for and when it is owed, in the words of the agreement",
      "fields": [
       "service-engagement.budget",
-      "service-engagement.price_model"
+      "service-engagement.price_model",
+      "contract.charges[].amount",
+      "contract.charges[].for",
+      "contract.charges[].due"
      ],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "Who on the customer's side can accept work or agree a change",
@@ -3938,12 +3947,15 @@
      "item": "When the customer is billed, for how much and on what event",
      "state": "partly",
      "fix": "other-record",
-     "note": "budget is the whole price and price_model how it is charged, with no parts; the drafted customer-contract holds each part in payments[] (due, amount, for), but it lacks the deliverable or event a payment waits for; what was invoiced and paid is read from Finance's invoice. Part of this is not in the source of this row (how much on each bill): see https://vita.ar.virginia.gov/media/vitavirginiagov/supply-chain/docs/Milestone-Deliverable-Template.docx.",
+     "note": "budget is the whole price and price_model how it is charged, with no parts; contract.charges[] holds each part: its amount, what it is for and when it is owed, in the words of the agreement; what was invoiced and paid is read from Finance's invoice. Part of this is not in the source of this row (how much on each bill): see https://vita.ar.virginia.gov/media/vitavirginiagov/supply-chain/docs/Milestone-Deliverable-Template.docx.",
      "fields": [
       "service-engagement.budget",
-      "service-engagement.price_model"
+      "service-engagement.price_model",
+      "contract.charges[].amount",
+      "contract.charges[].for",
+      "contract.charges[].due"
      ],
-     "holder": null
+     "holder": "contract"
     },
     {
      "item": "How, and how often, the customer hears how it is going",
@@ -4749,7 +4761,7 @@
      "item": "Anything credited, refunded or disputed, and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). The drafted customer-contract holds a dispute in disputes[], but no credit or refund. Part of this is not in the source of this row (any credit or refund, and the reason for any dispute): our own addition.",
+     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). Part of this is not in the source of this row (any credit or refund, and the reason for any dispute): our own addition.",
      "fields": [
       "invoice.status",
       "payment.kind"
@@ -4775,7 +4787,7 @@
      "item": "The statement that the account is settled and neither side owes more",
      "state": "partly",
      "fix": "add-field",
-     "note": "contract.status can say settled, with no date and nothing signed behind it; contract gains settled_on (date) and settlement (the artifact id or path of the signed release), beside its document field. The drafted customer-contract has neither. Part of this is not in the source of this row (that the contractor owes the client nothing either): our own addition.",
+     "note": "contract.status can say settled, with no date and nothing signed behind it; contract gains settled_on (date) and settlement (the artifact id or path of the signed release), beside its document field. Part of this is not in the source of this row (that the contractor owes the client nothing either): our own addition.",
      "fields": [
       "contract.status"
      ],

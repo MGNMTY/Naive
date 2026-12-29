@@ -2111,14 +2111,22 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "stage": "proposed"
       },
       "issued": {
-        "stage": "open"
+        "stage": "open",
+        "still_open": [
+          "ending",
+          "review_due"
+        ]
       },
       "settled": {
         "stage": "done",
         "absorbing": true
       },
       "disputed": {
-        "stage": "open"
+        "stage": "open",
+        "still_open": [
+          "ending",
+          "review_due"
+        ]
       },
       "void": {
         "stage": "gone",

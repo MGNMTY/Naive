@@ -52,10 +52,11 @@ The entity of interest is function 10.0 and every element below it. It sits insi
 | Strategy (1.0) | Inside the box | In: goals and strategic initiatives. |
 | Human capital (7.0) | Inside the box | In: the team plan and the people record. |
 | Finance (9.0) | Inside the box | In: budget and the spend register. Out: requests to secure financing, stop spend and record proceeds. Finance reads the register, the leases and the capital plan. |
-| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders, supplier contracts. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
+| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests to report a hazard, file a return and register an obligation. |
 | IT (8.0) | Inside the box | In: connections. Out: a request to end connections when an item is decommissioned. |
 | Products (2.0) | Inside the box | In: the product record, for what is built and what is taken back. |
+| External relationships (12.0) | Inside the box | In: supplier contracts. |
 | The venture (0) | Inside the box | Decision rights, delegation, the publication policy and the phase. |
 
 ```mermaid
@@ -68,6 +69,7 @@ flowchart LR
   A -- requests: resources, shipments, take-back --> SC[4.0 Supply chain]
   A -- requests: hazard, return, obligation --> RC[11.0 Risk and compliance]
   A -- request: end connections --> IT[8.0 IT]
+  X[12.0 External relationships] -- supplier contracts --> A
   A -- register, leases, capital plan --> ALL[Finance, IT, Products, Service delivery, Supply chain, Capabilities]
 ```
 
@@ -116,6 +118,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `waste-manifest` | Commitment | 10.4.11 | 10.4 | [waste-manifest.json](kinds/waste-manifest.json) |
 | `lease` | Lease | 10.0 (10.1.2, 10.1.3 and 10.4.10) | 10.0 | [lease.json](kinds/lease.json) |
 | `fixed-asset` | FixedAsset | 10.0 (10.1 to 10.4) | 10.0 | [fixed-asset.json](kinds/fixed-asset.json) |
+
+A lease record abstracts the signed lease and never replaces it. The signed agreement is a `contract` of type lease, kept by External relationships (EE-598).
 
 A lease and an item on the asset register have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
 

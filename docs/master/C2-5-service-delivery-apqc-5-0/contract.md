@@ -30,7 +30,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | product | Products (2.0) | 11 | 5.1.2 |
 | Input | opportunity | Marketing and sales (3.0) | 11 | 5.2.1 |
 | Input | sales-order | Marketing and sales (3.0), 3.5.4 | 5 | 5.3.3, 5.4.1 |
-| Input | customer-contract | Marketing and sales (3.0), the customer part of contract | 2 | 5.4.1, 5.4.3 |
+| Input | customer-contract | External relationships (12.0), as `contract`, the one type for every party outside (EE-598) | 2 | 5.4.1, 5.4.3 |
 | Input | supplier | Supply chain (4.0) | 4 | 5.1.2, 5.2.2, 5.3.1 |
 | Input | purchase-order | Supply chain (4.0) | 4 | 5.4.3 |
 | Input | support-case | Customer service (6.0) | 20 | 5.3.4 |
@@ -73,8 +73,8 @@ Inbound: a process imports a record that no workflow produces today.
 | RQ8 | timesheet | 5.1.1 | Human capital (7.0) | 0 producers today; hours behind the engagement margin |
 | RQ9 | sales-order | 5.3.3 | Marketing and sales (3.0), 3.5.4 | 0 producers today; a run is for a sold service |
 | RQ10 | sales-order | 5.4.1 | Marketing and sales (3.0), 3.5.4 | joins RQ9 |
-| RQ11 | customer-contract | 5.4.1 | Marketing and sales (3.0), the customer agreement split from contract | 0 producers today; the signed terms an engagement opens from |
-| RQ12 | customer-contract | 5.4.3 | Marketing and sales (3.0) | joins RQ11 |
+| RQ11 | customer-contract | 5.4.1 | External relationships (12.0), owner of `contract` (EE-598) | 0 producers today; the signed terms an engagement opens from |
+| RQ12 | customer-contract | 5.4.3 | External relationships (12.0), owner of `contract` (EE-598) | joins RQ11 |
 | RQ13 | forecast | 5.2.1 | Finance (9.0), 9.1.2 | 0 producers today; one forecast (C1 R7) |
 | RQ14 | invoice | 5.4.3 | Finance (9.0), 9.2.2 | 0 producers today; payments read back at close |
 | RQ15 | survey | 5.1.1 | Customer service (6.0), the customer part of survey | 0 producers today; results of RO1 |
@@ -192,7 +192,8 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
 | The connections view | A service system's parts cite connections (`C5:connection`). |
 | The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
-| The Marketing and sales view | Owner of sales orders, customer contracts and the price list; the port to the customer. |
+| The Marketing and sales view | Owner of sales orders and the price list; the port to the customer. |
+| The External relationships view | Keeps every contract, a customer's too (EE-598). |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
 | The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
