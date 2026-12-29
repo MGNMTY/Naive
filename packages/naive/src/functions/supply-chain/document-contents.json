@@ -3313,14 +3313,14 @@
    "document": "Quality target sheet, one row per characteristic of the item",
    "alternative": "Critical-to-quality tree, from what the customer needs down to a measured figure",
    "basis": "sourced",
-   "source": "https://www.icrc.org/en/download/file/252616/annex_1_-_icrc_-_glo-_ins-_aql-_tarpaulin.pdf",
+   "source": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/trs1025/trs1025-annex10.pdf",
    "writes": [],
    "contents": [
     {
      "item": "Each characteristic that matters and the need it serves",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance is free text about one check after the fact, and no record lists what an item must do before anything is made. Part of this is not in the source of this row (the need served by each characteristic of the tarpaulin itself): our own addition.",
+     "note": "new type: quality-standard; inspection.acceptance is free text about one check after the fact, and no record lists what an item must do before anything is made.",
      "fields": [],
      "holder": null
     },
@@ -3336,7 +3336,7 @@
      "item": "How serious a miss is: critical, major or minor",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bug.severity grades software faults P0 to P3 and nothing grades a miss on a physical characteristic",
+     "note": "new type: quality-standard; bug.severity grades software faults P0 to P3 and nothing grades a miss on a physical characteristic. Part of this is not in the source of this row (a class between critical and not critical): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3352,7 +3352,7 @@
      "item": "The law or outside standard that sets the lowest level allowed",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.basis cites the law, rule or clause and obligation.authority says who imposes it; this activity reads obligation and does not write it. Part of this is not in the source of this row (a law or standard that sets the level itself): our own addition.",
+     "note": "obligation.basis cites the law, rule or clause and obligation.authority says who imposes it; this activity reads obligation and does not write it.",
      "fields": [],
      "holder": "obligation"
     },
@@ -3360,7 +3360,7 @@
      "item": "What the supplier owes when a lot misses the target",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text with terms[].on set to them holds the penalty or replacement term, and terms[].measured_by names the record its figure comes from",
+     "note": "contract.terms[].text with terms[].on set to them holds the penalty or replacement term, and terms[].measured_by names the record its figure comes from. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -3368,7 +3368,7 @@
      "item": "Who approved the targets and from which date this version holds",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.approved_by and effective_from do this for a bill, and no record does it for a quality target. Part of this is not in the source of this row (who approved it): our own addition.",
+     "note": "new type: quality-standard; bill-of-materials.approved_by and effective_from do this for a bill, and no record does it for a quality target. Part of this is not in the source of this row (the date from which it holds): our own addition.",
      "fields": [],
      "holder": null
     }
