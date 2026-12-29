@@ -2368,7 +2368,7 @@
      "item": "What the work will cost",
      "state": "absent",
      "fix": "add-field",
-     "note": "No money field sits on control, policy or corrective-action, and budget.lines[].amount is by category and month; obligation-assessment.can_be_met.cost holds what meeting a rule costs (a record type that is not in the data model yet). Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
+     "note": "No field of control, policy or corrective-action says what the work costs, and budget.lines[].amount is by category and month; obligation-assessment.can_be_met.cost holds what meeting a rule costs (a record type that is not in the data model yet). Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
      "fields": []
     },
     {
@@ -3201,7 +3201,7 @@
      "item": "Who was consulted while it was drafted, and what they said",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of policy names anyone but its owner; meeting.attendees[].id and minutes[].text hold who was asked and what each said. Part of this is not in the source of this row (what they said): our own addition.",
+     "note": "policy names its owner and who carries each rule out, and nobody who was asked about it; meeting.attendees[].id and minutes[].text hold who was asked and what each said. Part of this is not in the source of this row (what they said): our own addition.",
      "fields": [],
      "holder": "meeting"
     },
