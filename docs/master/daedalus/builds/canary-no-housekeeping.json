@@ -25,7 +25,7 @@
     "acceptance": [
       "packages/daedalus/src/testing/git-housekeeping-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "602006c1f00b2d83a9276e2fdd7d276c2c3c09ad",
     "frozen": [
       "packages/daedalus/src/testing/git-housekeeping-test.ts"
     ],
