@@ -38,13 +38,13 @@ const buy = programFor({ id: "4.2.4", level: 3 }, { maxTries: 1, behind: true, a
   },
 }) } });
 
-type Said = { readonly refused?: string; readonly ok?: boolean; readonly outcome?: string; readonly told?: readonly Behind[]; readonly notes?: readonly string[] };
+type Said = { readonly refused?: string; readonly ok?: boolean; readonly outcome?: string; readonly told?: readonly Behind[]; readonly notes?: readonly string[]; readonly rests?: Readonly<Record<string, readonly string[]>> };
 const VALUES: Readonly<Record<string, (name: string) => Readonly<Record<string, unknown>>>> = {
   // A candidate, because what a program changes on an approved supplier waits for a person.
   [SUPPLIERS]: (name) => ({ id: "sup-1", name, status: "candidate", supplies: ["boxes"] }),
   [PROJECTS]: (name) => ({ id: "boxes", name, purpose: "TEST ONLY", sponsor: "test-person" }),
 };
-/** One program at work as the founder: writes a record by hand, starts the process, or says yes to its open question. Prints what came of it. */
+/** One program at work as the founder: writes a record by hand, starts the process, says yes to its open question, or reads what each task's write rests on. Prints what came of it. */
 const child = async ([does, place = "", name = ""]: readonly string[]): Promise<void> => {
   process.env["NAIVE_KEY"] = FOUNDER;
   const say = (v: Said): void => { process.stdout.write(`\n${JSON.stringify(v)}\n`); };
@@ -52,6 +52,10 @@ const child = async ([does, place = "", name = ""]: readonly string[]): Promise<
     if (does === "put") {
       const value = VALUES[place]!(name), w = yield* (yield* Keeper)(dir).write({ run: "by-hand", task: "test", actor: "test", person: who.person }, place, { id: String(value["id"]), value }, [], []);
       return say({ ok: w.ok, ...(w.error === undefined ? {} : { refused: w.error }) });
+    }
+    if (does === "rests") {
+      const rested = yield* (yield* Keeper)(dir).rests([ORDERS, SUPPLIERS, PROJECTS], [`${BUY}.N1`, `${BUY}.N2`]);
+      return say({ rests: Object.fromEntries(rested.map((r) => [r.task, r.on.map((o) => o.place).toSorted()])) });
     }
     let ran = yield* startRun(buy, dir, { saved: {} });
     if (ran.kind === "ran" && does === "yes") ran = yield* startRun(buy, dir, { saved: {}, answer: { run: ran.trace.run!, wait: String(ran.trace.waitsOn), by: who.person, answer: "confirm" } });
@@ -95,4 +99,9 @@ test("on Postgres, an input says which activity changed it, and an approval rest
   const last = await b.does("start"), project = last.told!.find((x) => x.record === PROJECTS);
   assert.deepEqual(shown(last).map((x) => x.split("/").slice(0, 2).join("/")), [PROJECTS, SUPPLIERS]);
   assert.deepEqual([project!.place, project!.id, project!.element, project!.input], [ORDERS, "po-1", BUY, "boxes"]);
+});
+
+test("on Postgres, what a person was shown is not taken for a reading of the task that drafted the record", async () => {
+  const b = await business(), { rests } = await b.does("rests");
+  assert.deepEqual(rests, { [`${BUY}.N1`]: [SUPPLIERS], [`${BUY}.N2`]: [PROJECTS, SUPPLIERS].toSorted() });
 });

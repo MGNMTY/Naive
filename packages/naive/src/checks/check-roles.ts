@@ -18,6 +18,8 @@
 //   - a library role's role.ts (EE-237) imports and its default export is a valid RoleProgram whose id is the role's,
 //     whose checks each have an id, a description and a run function, and repeat no default check
 //     (programProblems in packages/naive/src/checks/role-program.ts);
+//   - a role of a business names only skills its register holds (needs[].skill) and only its own people (agreed[].person);
+//     a role of the library or of Naive names neither, because it belongs to no business;
 //   - a venture role has no role.ts, because Naive never loads code from a venture folder.
 // The links to APQC's framework and to O*NET (EE-232):
 //   - each pcf[].id is a hierarchy id in packages/naive/src/functions/pcf.json, named once per role, and its raci is
@@ -53,6 +55,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { runPromise } from "../core/effect/run.ts";
+import { valuesAt } from "../core/field-path.ts";
 import { ventureFile } from "../core/venture-paths.ts";
 import { extendRole, LIBRARY, loadRoles, NAIVE_ROLES, naiveRoles, roleFiles, VENTURE_ROLES, type Role, type RoleFile } from "../roles/roles.ts";
 import { artifactKind, type ArtifactTypes } from "../engine/artifact-kind.ts";
@@ -61,6 +64,7 @@ import { functionsOf } from "../engine/research-programs.ts";
 import { elementTexts, occupationIndex, suggestOccupations, type Suggestion } from "../engine/onet-match.ts";
 import { validateValue } from "../records/validate.ts";
 import type { DataModel, DepartmentCatalog, DocumentCatalog, Onet, Pcf } from "../records/types/records.d.ts";
+import { heldRecords } from "./check-record-references.ts";
 import { importProgram, programFile } from "./role-program.ts";
 
 /** One scope's role files: the library's, Naive's own or a venture's. */
@@ -252,6 +256,18 @@ function referenceIds(root: string): Set<string> {
   return ids;
 }
 
+/**
+ * Every problem with the skills and people the role files of one scope name. `held` is what the business holds by record
+ * type (heldRecords in ./check-record-references.ts), or null for the library and for Naive's own roles, which no business holds.
+ */
+export function heldProblems(files: Scope["files"], held: ReadonlyMap<string, ReadonlySet<string>> | null): string[] {
+  const named: readonly (readonly [field: string, type: string])[] = [["needs[].skill", "skill"], ["agreed[].person", "people"]];
+  return files.flatMap((f) => named.flatMap(([field, type]) => valuesAt(f.value, field).flatMap((v) => {
+    if (held === null) return [`${f.file}: ${field} names ${JSON.stringify(v)}, but this role belongs to no business, so it names no record of one`];
+    return typeof v === "string" && held.get(type)?.has(v) ? [] : [`${f.file}: ${field} names ${JSON.stringify(v)}, which is no record of type ${type} in this business`];
+  })));
+}
+
 /** Every problem with role programs: a library role.ts that is not a valid RoleProgram for its role, and any venture role.ts. */
 export async function programFileProblems(root: string, venture?: string): Promise<string[]> {
   const errors: string[] = [];
@@ -291,6 +307,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   // A venture is its own business, so its overlay is checked with the library alone; with none, Naive's own roles are.
   const scopes: Scope[] = [{ name: "library", files: roleFiles(join(root, LIBRARY)) }, venture ? { name: "venture", files: roleFiles(ventureFile(venture, VENTURE_ROLES)) } : { name: "naive", files: roleFiles(join(root, NAIVE_ROLES)) }];
   const errors = [...roleProblems(scopes, links.functions.map((f) => f.id), links), ...await programFileProblems(root, venture)];
+  for (const s of scopes) errors.push(...heldProblems(s.files, s.name === "venture" && venture ? await runPromise(heldRecords(venture)) : null));
   if (onet && !references.has(onet.source)) errors.push(`${ONET_FILE}: source ${onet.source} is not a reference id in ${LAYERS}/<layer>/references/references.json`);
   const roles = venture ? loadRoles(venture, root) : naiveRoles(root);
   const run = venture ? functionsOf(venture) : links.functions.map((f) => f.id);

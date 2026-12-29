@@ -204,17 +204,20 @@
     {
       "name": "every live sandbox is logged",
       "tla": "EveryLiveSandboxIsLogged",
-      "predicate": "syncSandboxes in packages/naive/src/engine/agents/openshell-bridge.ts: the sandbox's id is logged before its policy is applied, a create that fails after openshell made the sandbox deletes it, and the next sync deletes one a killed sync left (Sync.tla)"
+      "predicate": "syncSandboxes in packages/naive/src/engine/agents/openshell-bridge.ts: the sandbox's id is logged before its policy is applied, a create that fails after openshell made the sandbox deletes it, and the next sync deletes one a killed sync left (Sync.tla)",
+      "stands_in_for": "OpenShell"
     },
     {
       "name": "an ended worker leaves no sandbox",
       "tla": "EndedLeavesNoSandbox",
-      "predicate": "syncSandboxes: resume deletes the stopped sandbox it replaces before it creates the next generation, and end deletes every sandbox the log still names for the worker, even when an earlier create was refused"
+      "predicate": "syncSandboxes: resume deletes the stopped sandbox it replaces before it creates the next generation, and end deletes every sandbox the log still names for the worker, even when an earlier create was refused",
+      "stands_in_for": "OpenShell"
     },
     {
       "name": "at most one sandbox runs per worker",
       "tla": "AtMostOneRunning",
-      "predicate": "syncSandboxes: one sync runs at a time under .naive/sandboxes.lock, and a create runs only after every sandbox the log names for the worker is deleted"
+      "predicate": "syncSandboxes: one sync runs at a time under .naive/sandboxes.lock, and a create runs only after every sandbox the log names for the worker is deleted",
+      "stands_in_for": "OpenShell"
     },
     {
       "name": "only a person activates",
@@ -525,7 +528,7 @@
     },
     {
       "path": "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
-      "scenario": "sandbox-sync SyncLateLog.cfg and SyncNoLock.cfg: a sync killed halfway, and two at once, over a stand-in host",
+      "scenario": "sandbox-sync SyncLateLog.cfg, SyncNoWait.cfg and SyncNoLock.cfg: a sync killed halfway, one killed while the host is asked, and two at once, over a stand-in host",
       "end_state": "one running sandbox, named by the log, and none after the worker ends"
     },
     {
