@@ -29,6 +29,22 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 
 Today's routes move with their owners: `it/changes` and `it/releases` go under `it/deployments/`, and `it/service-requests` under `it/support-services/` (a code change, not built). `it/connections/<id>.json` stays as it is, because each connection is a record of its own (EE-675).
 
+### The nine record types of EE-690
+
+[EE-690](../../decisions/EE-690.json) gives IT nine more record types. The owner follows the same rule (T8). The seven with a lifecycle are node kinds, each generated from its record schema, with a contract in [`kinds/`](kinds/). The writers are the activities that are to write the type, as each process states in its `what-it-writes.ts`.
+
+| Record type | Writers | Owner | Lifecycle model | Where it lives | Contract |
+|---|---|---|---|---|---|
+| `crisis-arrangement` | 8.3.4.3, 8.3.7.2 | 8.3 | Document | it/crisis-arrangements/<id>.json | [crisis-arrangement.json](kinds/crisis-arrangement.json) |
+| `data-source-check` | 8.4.2.3 | 8.4 (lifted) | none: a fact that does not change | it/data-source-checks/<id>.json | none, it is no kind |
+| `it-calendar-entry` | 8.5.3.3, 8.6.1.2, 8.6.3.5, 8.7.3.1, 8.7.6.6, 8.7.6.8 | 8.0 | Register | it/calendar/<id>.json | [it-calendar-entry.json](kinds/it-calendar-entry.json) |
+| `it-customer-need` | 8.1.1.1, 8.1.2.1, 8.1.4.2, 8.1.4.3, 8.1.5.1, 8.7.5.5 | 8.0 | Case | it/needs/<id>.json | [it-customer-need.json](kinds/it-customer-need.json) |
+| `job-run` | 8.7.6.2 | 8.7 (lifted) | none: a fact that does not change | it/job-runs/<id>.json | none, it is no kind |
+| `penetration-test` | 8.3.8.7 | 8.3 (lifted) | Program | it/penetration-tests/<id>.json | [penetration-test.json](kinds/penetration-test.json) |
+| `security-alert` | 8.3.5.7, 8.7.6.7 | 8.0 | Case | it/security-alerts/<id>.json | [security-alert.json](kinds/security-alert.json) |
+| `system-test` | 8.1.4.8, 8.6.2.4, 8.6.2.7, 8.6.3.4, 8.6.4.1, 8.6.4.2, 8.6.4.4, 8.6.4.6, 8.7.8.6 | 8.0 | Document | it/system-tests/<id>.json | [system-test.json](kinds/system-test.json) |
+| `user-account` | 8.3.8.2, 8.3.8.4, 8.3.8.5, 8.7.8.5 | 8.0 | Register | it/user-accounts/<id>.json | [user-account.json](kinds/user-account.json) |
+
 ## 5. The level 1 boundary
 
 | Arrow | Record type | Owner | Producers today | Read by |

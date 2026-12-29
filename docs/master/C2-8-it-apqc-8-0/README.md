@@ -23,7 +23,7 @@ IT is function 8.0 of the 13. It is the business's own information technology, n
 This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 7 process groups and 44 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 11 record types is owned, the inputs, the inbound and outbound requests, the 2 needs and what replaced them, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 20 record types is owned, the inputs, the inbound and outbound requests, the 2 needs and what replaced them, the reads deleted, and one contract row per process.
 - [The build-method extension](build-method-extension.md): how a business that builds software develops and maintains it, moved from the earlier view and changed on 2026-12-22 (EE-520: git is an outside system).
 
 No element is added to APQC's tree. A connection is written at four points of its life, so the function owns it. A system-of-record setting, which is a line of the business's map of its sources, moves only by a person's signed act. IT writes its own policies and controls and asks Risk and compliance only for what Risk and compliance owns.
@@ -84,8 +84,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business's systems serve its goals, stay secure and recover. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 44 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each change and release, signs each connection and revocation, moves each system of record (a line of the map of sources, [EE-614](../../decisions/EE-614.json)) and widens each permission. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the nine kinds under Build contracts, in five shapes. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 11 record types owned at a process group or at 8.0, and four at the venture (the contract page, "Owners placed by T5 and T8"). A promised service level is a `service-level` record that names the IT service, and which system holds a kind of record is a line of `knowledge-sources` (EE-614). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
+| Behavior | Lifecycles of the 16 kinds under Build contracts, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | 20 record types owned at a process group or at 8.0, and four at the venture (the contract page, "Owners placed by T5 and T8"). A promised service level is a `service-level` record that names the IT service, and which system holds a kind of record is a line of `knowledge-sources` (EE-614). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
 | Derivation | Computed: IT compliance status, service performance, the deployment schedule's state. Compiled: the IT service catalog, the IT performance report, the transformation roadmap. | Budget and spend, both Finance's. |
 | Effects | A deploy and a connection leave the box; only a person starts either. | The outside boundary view's rule for effects. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -107,7 +107,7 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract, in [`kinds/`](kinds/), declares the rest a builder needs (D11, EE-348). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
+Each kind's machine is its record schema's transitions table. Its contract, in [`kinds/`](kinds/), declares the rest (D11, EE-348). Seven are [on the contract page](contract.md#the-nine-record-types-of-ee-690). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
 
 | Kind | Lifecycle model | Writer and owner | Contract |
 |---|---|---|---|
@@ -297,7 +297,7 @@ Three points the December draft left as choices are settled by rules already dec
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table), for this view and its nine kinds.
+The 12 questions of the [gap table](../README.md#gap-table), for this view and its 16 kinds.
 
 | # | State | Answer |
 |---|---|---|
