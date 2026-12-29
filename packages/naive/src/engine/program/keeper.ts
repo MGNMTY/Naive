@@ -19,7 +19,7 @@ import type { WorkflowRun } from "../due.ts";
 import type { Rec } from "./program.ts";
 
 /** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. */
-export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String) });
+export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String), value: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)) });
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
