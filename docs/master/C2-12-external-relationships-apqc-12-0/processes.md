@@ -46,7 +46,7 @@ flowchart TB
 
 ### 12.0 Manage External Relationships (APQC 10012)
 
-Definition: External relationships is the business's port to the stakeholders outside it who are not customers: investors and lenders, analysts, government and industry bodies, the board, the community and the press. It owns only boundary state: the relationships in its roles, their meetings and engagement programs, the obligations owed to investors and lenders, its agreements with those parties, and the log of what went out. Everything it sends is compiled from other functions' records and adds no facts; everything that comes in is routed to the function that owns the answer. (drafted, person confirms)
+Definition: External relationships is the business's port to the stakeholders outside it who are not customers: investors and lenders, analysts, government and industry bodies, the board, the community and the press. It owns only boundary state: the relationships in its roles, their meetings and engagement programs, the obligations owed to investors and lenders, every agreement with a party outside the business, customers and suppliers included (EE-598), and the log of what went out. Everything it sends is compiled from other functions' records and adds no facts; everything that comes in is routed to the function that owns the answer. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -96,7 +96,7 @@ APQC note (verbatim): "Maintaining relations with representatives of the stockho
 
 ### 12.4 Manage legal and ethical issues (APQC 11013)
 
-Definition: Carries legal and ethical work across the boundary. It writes only the agreements with 12's own counterparty roles; legal matters go to Risk and compliance, intellectual property to Products and other contracts to the function of the counterparty's role. Its other results are compiled documents and requests to those owners. (drafted, person confirms)
+Definition: Carries legal and ethical work across the boundary. It writes every agreement with a party outside the business as one type, `contract` (EE-598); legal matters go to Risk and compliance and intellectual property to Products. Its other results are compiled documents and requests to those owners. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -108,7 +108,7 @@ Definition: Carries legal and ethical work across the boundary. It writes only t
 | 12.4.6 Protect intellectual property | requests to Products and Risk and compliance to protect and license intellectual property |
 | 12.4.7 Resolve disputes and litigations | the decision to settle, defend or do nothing, with the matter requested from Risk and compliance |
 | 12.4.8 Provide legal advice/counseling | requests to Risk and compliance for each legal question |
-| 12.4.9 Negotiate and document agreements/contracts | the agreements with 12's counterparty roles, and requests to other functions for theirs |
+| 12.4.9 Negotiate and document agreements/contracts | the agreements with every party outside the business, each a `contract` (EE-598) |
 
 APQC note (verbatim): "Managing legal practices to abide by the law, as well as ethical practices."
 

@@ -105,7 +105,7 @@ after(() => { rmSync(temp, { recursive: true, force: true }); });
 
 test("replay: contact details kept in the database, with EE-412 not named, is refused by EE-412", async () => {
   // The request of 2026-12-25 21:03Z in its own words, as a design. It names the decisions the look back finds, except EE-412.
-  const file = join(temp, "contact-details.design.ts"), recording = join(temp, "r.json");
+  const file = join(temp, "contact-details.design.ts"), recording = join(temp, "r.recording.json");
   const store = "packages/naive/src/store/records.ts";
   const replay = (decidedBefore: Design["groundwork"]["decidedBefore"]): Design => ({
     ...DESIGN, id: "contact-details",
@@ -129,4 +129,13 @@ test("replay: contact details kept in the database, with EE-412 not named, is re
   writeFileSync(beforeOf(answered), readFileSync(beforeOf(file)));
   const refused = (await runPromise(checkDesign(answered))).filter((f) => f.rule !== "layers");
   assert.deepEqual(refused.map((f) => f.message), ["EE-412 is not answered: \"Contact details never enter a box.\" Say whether it still holds."]);
+});
+
+test("a recorded use that the roadmap would not read is refused: one kept away from its design, or not named .recording.json (EE-589)", async () => {
+  const design = (recording: string): string => `export const design = ${JSON.stringify(Schema.encodeSync(Design)({ ...DESIGN, groundwork: { ...DESIGN.groundwork, usedAs: [{ who: "a test founder", command: ["node", "run-use.ts"], recording }] } }))};\n`;
+  for (const [name, recording, refused] of [["beside", join(temp, "r.recording.json"), 0], ["away", join(temp, "elsewhere", "r.recording.json"), 1], ["named", join(temp, "r.json"), 1]] as const) {
+    const file = join(temp, `${name}.design.ts`);
+    writeFileSync(file, design(recording));
+    assert.equal((await runPromise(checkDesign(file))).filter((f) => f.message.includes("beside its design")).length, refused, name);
+  }
 });

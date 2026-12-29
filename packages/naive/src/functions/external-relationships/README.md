@@ -23,6 +23,8 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `partner` (`relationships/partners/[id]`), `advocacy-position` (`relationships/advocacy/[id]`), `press-release` (`relationships/press-releases/[id]`), `board-meeting` (`relationships/board-meetings/[id]`), `contract` (`relationships/contracts/[id]`), `ip-asset` (`relationships/ip/[id]`). The legal matter (`relationships/matters/[id]`) belongs to the business, because this function and Risk and Compliance both write it (EE-602), so [the shared list](../shared/record-types.json) holds it. `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
+| [document-contents.json](./document-contents.json) | The document control register: for each activity, and each process with no activity under it, the document it produces, the published template its contents come from, and which record holds each item. [`check-document-contents.ts`](../../checks/check-document-contents.ts) holds it to the schemas, and [`document-contents-test.ts`](./document-contents-test.ts) holds its notes to them too |
+| [document-sources.json](./document-sources.json) | What was read in the published template of each row of the register: its address, the day it was opened, and at least three headings or field labels found there, word for word (EE-746) |
 
 ## Its APQC elements as code
 

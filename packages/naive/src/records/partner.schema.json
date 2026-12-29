@@ -92,6 +92,11 @@
           "since": {
             "type": "string",
             "format": "date"
+          },
+          "checked_on": {
+            "type": "string",
+            "format": "date",
+            "description": "When this contact was last checked to be right"
           }
         }
       }
@@ -137,6 +142,73 @@
       "type": "string",
       "format": "date",
       "description": "The next renewal date, which is the cheap moment to leave"
+    },
+    "standing_wanted": {
+      "enum": [
+        "weak",
+        "sound",
+        "strong"
+      ],
+      "description": "How strong the business needs this relationship to be, so a reading of how it stands shows where the effort goes"
+    },
+    "owner_since": {
+      "type": "string",
+      "format": "date",
+      "description": "When this owner took the relationship on, which is not when the relationship began"
+    },
+    "owner_duties": {
+      "type": "array",
+      "description": "What the owner must do to hold the relationship, one duty per line",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "member": {
+      "type": "string",
+      "description": "In whose name a membership is held: the word business, or the person id of the one member"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When the relationship is next reviewed"
+    },
+    "reach": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "For an outlet or a publication, how far it reaches and whom",
+      "properties": {
+        "medium": {
+          "enum": [
+            "print",
+            "broadcast",
+            "online",
+            "podcast",
+            "newsletter",
+            "social",
+            "other"
+          ],
+          "description": "What kind of outlet it is"
+        },
+        "area": {
+          "type": "string",
+          "description": "The place or field it covers"
+        },
+        "audience": {
+          "type": "string",
+          "description": "Who reads, hears or watches it"
+        },
+        "size": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many people it reaches"
+        },
+        "read_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the size was read"
+        }
+      }
     },
     "updated": {
       "type": "string",

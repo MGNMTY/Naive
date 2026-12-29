@@ -38,6 +38,11 @@
       "view": "B7",
       "rule": "master records and folders",
       "why": "Structure: ownership view prose."
+    },
+    {
+      "view": "C2.12",
+      "rule": "supplier contract",
+      "why": "Structure: it keeps every contract with a party outside the business (EE-598)."
     }
   ],
   "requests": []
