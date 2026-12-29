@@ -1,0 +1,40 @@
+{
+  "id": "canary-changed-lists",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "no_design": "It rewords one seeded case so that it names the first line of a list and not the whole list, and moves the version number so that a release can be tagged. It designs nothing.",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts",
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a list the case edits gains a record: the case still applies",
+        "test": "packages/daedalus/src/testing/changed-lists-test.ts"
+      },
+      {
+        "source": "EE-359",
+        "case": "a list the case edits loses its first record: the case still applies",
+        "test": "packages/daedalus/src/testing/changed-lists-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/changed-lists-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/testing/changed-lists-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
