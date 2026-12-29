@@ -152,14 +152,14 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
         const by = /^run:([^/]+)\/(.+)$/.exec(r.task), place = places.find((p) => typeAt(p) === r.type);
         return by === null || place === undefined ? [] : [{ place, id: r.id, run: by[1]!, task: by[2]!, by: r.via ?? r.person, person: r.via === null, at: r.at.toISOString(), hash: versionOf(r.value) }];
       }))),
-    // The last draft counts with everything its version rests on, which also holds what the drafts it was built on became.
+    // The last draft counts with what its version rests on, which also holds what the drafts it was built on became. What only the person who said yes was shown is theirs, not the drafting task's.
     rests: (places, tasks) => asRun(Effect.gen(function* () {
       const placeOf = new Map(places.map((p) => [typeAt(p), p])), kinds = [...placeOf.keys()];
       const rows = yield* sql<{ type: string; id: string; task: string; reads: readonly Read[]; stands: boolean }>`select v.type, v.id, substring(w.task from '^run:[^/]+/(.+)$') as task, w.reads,
           w.stands and v.n = newest(v.type, v.id) as stands
         from version v cross join lateral (select coalesce(jsonb_agg(jsonb_build_object('type', r.on_type, 'id', r.on_id, 'n', r.on_n)), '[]') as reads from rests_on r where r.business = v.business and r.type = v.type and r.id = v.id and r.n = v.n) o
         cross join lateral (select v.task, v.at, o.reads, not exists (select 1 from draft d where d.draft = v.draft and d.task = v.task and d.value::jsonb <> v.value::jsonb) as stands
-          union all select d.task, d.at, case when d.draft = v.draft then o.reads else draft_reads(d.draft) end, false from draft d
+          union all select d.task, d.at, case when d.draft = v.draft then (select coalesce(jsonb_agg(x), '[]') from jsonb_array_elements(o.reads) x where (x ->> 'type', x ->> 'id') in (select f.type, f.id from drafted_from(d.draft) f)) else draft_reads(d.draft) end, false from draft d
             where d.business = v.business and d.type = v.type and d.id = v.id and (d.draft = v.draft or d.verdict = 'withdrawn' and d.at <= v.at and split_part(d.task, '/', 1) = split_part(v.task, '/', 1))) w
         where v.type in ${sql.in(kinds)} and v.task like 'run:%' and substring(w.task from '^run:[^/]+/(.+)$') in ${sql.in(tasks)} order by w.at, v.n`;
       const last = new Map<string, (typeof rows)[number]>();
