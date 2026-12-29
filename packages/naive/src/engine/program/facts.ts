@@ -92,7 +92,7 @@ const writesOf = (p: Program, names: Names): string[] => [...new Set([
 ])].toSorted();
 
 /** The places a task reads. Pure. */
-const readsOf = (t: Task): readonly string[] => "reads" in t ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : [];
+export const readsOf = (t: Task): readonly string[] => "reads" in t ? t.reads : t.kind === "judge" ? [t.judges] : t.kind === "sources" ? t.of : [];
 
 /** The places a task makes a first record of: those it writes and does not read, or creates by its act. Pure. */
 const madeBy = (t: Task): readonly string[] => { const reads = readsOf(t); return t.kind === "person" ? [] : writesOfTask(t).map((w) => w.replace(/\/\[id\]$/, "")).filter((w) => ("act" in t && t.act?.act === "create") || !reads.includes(w)); };

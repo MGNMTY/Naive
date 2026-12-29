@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models across 25 folders (135 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 26 folders (143 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
 | Evidence | [the models](run-lifecycle.md#814-the-models-of-this-view) and the kinds encoded below |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
 | Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), 363 program modules and `check-programs` (B4), with the checks on trigger cycles (8.3), loops over the three causes, fan-out and unordered writers ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
@@ -136,20 +136,21 @@ The 19 runtime scenarios, each with its sequence diagram:
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, starts a claimed run; refused bug paths `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg`, `LoopRetriesKilled.cfg`, `WorkflowWaitSkip.cfg`, `WorkflowWaitOldReply.cfg` |
 | 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | A run under way finishes on v1, new runs read v2; bug paths `WorkInstruction-nopin.cfg`, `WorkInstruction-agentapproves.cfg` |
-| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query writes nothing; bug paths `ae-separate.cfg`, `ae-reassemble.cfg`, `fo-direct.cfg`, `fo-noorder.cfg`, `ro-every.cfg`, `ro-race.cfg`, `ro-silent.cfg`, `ae-strict.cfg`, `ae-loose.cfg` |
-| 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run; bug paths `sr-end.cfg`, `sr-onerun.cfg`, `sr-memory.cfg`, `sr-all.cfg`, `sr-second.cfg`, `sq-each.cfg`, `sq-joins.cfg`, `sq-unkeyed.cfg` |
-| 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | The intake drafts, and each standard's own run asks; bug paths `si-whole.cfg`, `si-forgets.cfg`, `si-run.cfg`, `si-half.cfg`, `si-early.cfg` and `si-far.cfg` |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query writes nothing; bug paths ae-separate, ae-reassemble, fo-direct, fo-noorder, ro-every, ro-race, ro-silent, ae-strict, ae-loose |
+| 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run; bug paths sr-end, sr-onerun, sr-memory, sr-all, sr-second, sq-each, sq-joins, sq-unkeyed |
+| 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | The intake drafts, and each standard's own run asks; bug paths si-whole, si-forgets, si-run, si-half, si-early and si-far |
 | 9. A founder changes an answer | [answer-again](models/answer-again/README.md) | the old answer stands until the new one; bug paths `aa-withdraws.cfg` and `aa-secondrun.cfg` |
 | 10. A person writes what a run could not | [out-of-tries](models/out-of-tries/README.md) | only a person's write wakes it; bug paths `oot-deaf.cfg` and `oot-echo.cfg` |
-| 11. A run finds records missing | [missing-records](models/missing-records/README.md) | it waits, nothing failed; bug paths `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` |
-| 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths `hc-unseen.cfg`, `hc-early.cfg`, `hc-orphan.cfg`, `hc-anyone.cfg`, `hc-counted.cfg` and `hc-asis.cfg` |
-| 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths `otc-all.cfg`, `otc-noclaim.cfg`, `otc-norefuse.cfg`, `otc-silent.cfg` and `otc-cut.cfg` |
-| 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths `ws-harness.cfg`, `ws-switch.cfg`, `ws-silent.cfg`, `ws-spend.cfg` and `ws-word.cfg` |
+| 11. A run finds records missing | [missing-records](models/missing-records/README.md) | it waits, nothing failed; bug paths mr-failed, mr-deaf, mr-end and mr-echo |
+| 12. One order, one question | [held-chain](models/held-chain/README.md) | one yes for the whole; bug paths hc-unseen, hc-early, hc-orphan, hc-anyone, hc-counted and hc-asis |
+| 13. One task called alone | [work-that-runs-alone.md](work-that-runs-alone.md) | it writes only its record; bug paths otc-all, otc-noclaim, otc-norefuse, otc-silent and otc-cut |
+| 14. A harness searches by itself | [searching-the-web.md](searching-the-web.md#6-runtime-view-a-founder-asks-for-competitors-and-the-harness-searches-by-itself) | its links are refused; bug paths ws-harness, ws-switch, ws-silent, ws-spend and ws-word |
 | 15. An accept is killed | [recipe](models/recipe/README.md) | the next act finishes it; bug paths `LandingNoJournal.cfg` and `LandingAnyLock.cfg` |
-| 16. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths `af-gap.cfg`, `af-stale.cfg`, `af-over.cfg`, `af-afterno.cfg`, `af-forgets.cfg` and `af-twice.cfg` |
+| 16. A record that needs a person's words first | [asking-before-a-record-exists.md](asking-before-a-record-exists.md#runtime-view-a-project-needs-a-sponsor) | nothing is written until they answer; bug paths af-gap, af-stale, af-over, af-afterno, af-forgets and af-twice |
 | 17. A record appears while a run works | [last-look](models/last-look/README.md) | the run looks once more before it says done; bug paths `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` |
 | 18. Two processes ask about one field | [two-askers](models/two-askers/README.md) | the second question shows the first answer; bug paths `ta-unseen.cfg` and `ta-dropped.cfg` |
-| 19. Something changes after the hand-over | [change-after](models/change-after/README.md) | the later process closes the request; bug paths `ca-older-words.cfg`, `ca-asked-once.cfg` and `ca-nobody.cfg` |
+| 19. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | a new run takes over what still passes; bug paths rr-late, rr-trusts, rr-order, rr-chain, rr-noclaim, rr-agent and rr-reopens |
+| 20. Something changes after the hand-over | [change-after](models/change-after/README.md) | the later process closes the request; bug paths `ca-older-words.cfg`, `ca-asked-once.cfg` and `ca-nobody.cfg` |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -251,6 +252,7 @@ What each model checks: [the models of this view](run-lifecycle.md#814-the-model
 - web-search: `ws-design.cfg` holds.
 - held-chain: `hc-design.cfg` and `hc-keeps.cfg` hold.
 - ask-first: `af-design.cfg` holds.
+- rerun: `rr-design.cfg` holds.
 
 ## Quality
 
