@@ -263,19 +263,12 @@ They moved word for word out of [the README](README.md#folded-out-of-this-view) 
 3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
 4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
 
-## Built and not built
+## Rungs, copy elements, publications, and AI controls
 
-Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. The documents of a set and their cover, key document views, working copies, per-passage permissions and drift detection are not built.
-
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door asking a rung's two rules at a write, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
-
-Not built (owner F-master): the drafter as the one sender of a draft and a person as the one sender of a merge, because the code still lets anyone fire both; element events on the timeline, because the state is read back from the business folder on each call; and the door admitting a message record's write through the element.
-
-Not built (owner F-master): a rule for two publishes of one channel at once, because both write the manifest and nothing serializes them; and a deploy host hook for a hosted run.
-
-The publication policy has no node kind, so which version is in force and which is superseded is not built as a statechart; until it is, a policy version is the latest person's act on the record.
-
-The AI policy fields, the AI share, the request guard, the deploy recheck, the publish card's share line and the detector step are not built.
+- **Document rungs ([document](kinds/document.json)):** missing, drafted, approved, stale, published; a rung is drafted only once the one below is approved (LadderHolds). An approved version stays in force until a person takes the new one (EE-543).
+- **Copy elements ([copy-element](kinds/copy-element.json)):** marketing words move on Decisions view events (decide, withdraw, reopen); the copy gate advises only valid moves (AdviceWorks) and rechecks at build time so the manifest never records a retracted choice (RecordTrue).
+- **Publications ([publication](kinds/publication.json)):** move through unpublished, requested, deploying, live, stale, failed; a publication needs a decided public-commitment decision covering the exact sha256 (PublishedNeedsDecision, LiveWasDecided) and moves to live only after read-back confirms the host serves those bytes (LiveIsServed).
+- **AI publication controls (EE-400, EE-401):** every publication computes its AI share from timeline entry classes (EE-387); policy fields cap AI share (LiveWithinCap), require two distinct person approvers above the second-approver line (EnoughApprovers), and recheck policy before going live. Policy table and EU AI Act labelling rule: [runtime-and-controls.md](runtime-and-controls.md).
 
 ## Fold notes moved out of the README
 

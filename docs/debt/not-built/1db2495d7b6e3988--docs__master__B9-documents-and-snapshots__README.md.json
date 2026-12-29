@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B9-documents-and-snapshots/README.md",
+  "anchor": "1db2495d7b6e3988",
+  "owner": "F-master",
+  "text": "Not built (owner F-master): a rule for two publishes of one channel at once, because both write the manifest and nothing serializes them; and a deploy host hook for a hosted run."
+}

@@ -598,7 +598,7 @@ sequenceDiagram
 5. The passage's machine takes `approve-within-limit`, behind `within-its-limit`, `not-left-to-a-person` and `not-taken-back`. Node `component/1.1.1.1#competitors`: `waiting` to `held`, by `naive`, for version 1.
 6. The founder turns the limit off. Node `limit/passages-that-only-repeat`: `in-force` to `off`. What was approved stays approved, and a person may still take each yes back.
 
-`PassageLimit.tla` checks it over two records of two versions each, written by a founder, by somebody else and by an agent, with the limit turned off and on at any moment. `PassageLimit.cfg` (7,414 distinct states) and `PassageLimitOwnWords.cfg`, a passage with words of its own (7,214), hold. Each bug config takes one rule away:
+`PassageLimit.tla` checks it over two records of two versions each, written by a founder, by somebody else and by an agent, with the limit turned off and on at any moment. `PassageLimit.cfg` and `PassageLimitOwnWords.cfg`, a passage with words of its own, hold. Each bug config takes one rule away:
 
 - `PassageLimitSaysMore.cfg` breaks `NoWordsOfItsOwn`: Naive approves a passage that says more than its records.
 - `PassageLimitAnybodysYes.cfg` breaks `EveryRecordWasApproved`: a yes from a person who does not sign for the business counts.
