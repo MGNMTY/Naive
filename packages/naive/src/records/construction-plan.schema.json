@@ -1,0 +1,1060 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "construction-plan.schema.json",
+  "title": "Construction plan",
+  "description": "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the budget is on the project, the planned purchase is a line of the maintenance plan, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary. At <business>/assets/construction-plans/<id>.json (ISO 21502:2020 planning, schedule, resource and quality management; IEC 60300-3-3:2017 life cycle costing; International Building Code 2024; 28 CFR 36.401 and 36.402 access for people with disabilities).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "builds",
+    "site"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "on-hold",
+        "completed",
+        "cancelled"
+      ],
+      "description": "Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the build is called"
+    },
+    "builds": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is built or altered, in a sentence"
+    },
+    "kind": {
+      "enum": [
+        "new",
+        "extension",
+        "alteration",
+        "fit-out",
+        "replacement"
+      ],
+      "description": "What sort of work it is"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The register item that is extended or altered, by fixed asset id, where there is one"
+    },
+    "maintenance_plan": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The maintenance plan that lists the build as a planned purchase, by id"
+    },
+    "capital_line": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The line of that plan's capital_lines, by line id"
+    },
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The place it is built, by the short name the business uses for it"
+    },
+    "area": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which part of the place"
+    },
+    "lease": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The lease on the place, by lease id, where it is leased"
+    },
+    "left_out": {
+      "type": "array",
+      "description": "What the build does not include, so nobody takes it for granted",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "needs": {
+      "type": "array",
+      "description": "What the people who will use it need it to do",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "who",
+          "need"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the need, unique in the plan"
+          },
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which people have the need, such as the bakers"
+          },
+          "need": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it must do for them"
+          },
+          "figure": {
+            "type": "object",
+            "required": [
+              "at",
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The figure that shows the need is met",
+            "properties": {
+              "at": {
+                "enum": [
+                  "least",
+                  "most"
+                ],
+                "description": "Which side of the figure is good enough"
+              },
+              "value": {
+                "type": "number",
+                "description": "The figure"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What it is measured in"
+              }
+            }
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The decision record id that chose the design. It holds the designs compared and why this one won"
+    },
+    "way_of_building": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How the work is done and in what order, and why that way"
+    },
+    "builders": {
+      "type": "array",
+      "description": "Who builds each part, own people and contractors alike",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "part",
+          "own_people"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the builder, unique in the plan"
+          },
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part of the build they answer for"
+          },
+          "own_people": {
+            "type": "boolean",
+            "description": "True when the business's own people do it, false when a contractor does"
+          },
+          "supplier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The contractor, by supplier id"
+          },
+          "contract_form": {
+            "enum": [
+              "fixed-price",
+              "price-per-unit",
+              "time-and-materials",
+              "cost-plus-fee",
+              "other"
+            ],
+            "description": "How the contractor is paid under the kind of contract chosen"
+          },
+          "supplier_contract": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The contract with them, by supplier contract id, once there is one"
+          },
+          "led_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who answers for the part, by people record id, or by party id for someone outside"
+          },
+          "overseen_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who oversees their work for the business, by people record id"
+          }
+        }
+      }
+    },
+    "rules": {
+      "type": "array",
+      "description": "The rules the building work itself must keep to, such as noise, dust and waste",
+      "items": {
+        "type": "object",
+        "required": [
+          "obligation",
+          "kept_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "obligation": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The rule, by obligation id"
+          },
+          "kept_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is done to keep it"
+          }
+        }
+      }
+    },
+    "permissions": {
+      "type": "array",
+      "description": "Every permission the build needs",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the permission, unique in the plan"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be allowed"
+          },
+          "permit": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The permit that holds the application and the answer, by permit id"
+          },
+          "papers": {
+            "type": "array",
+            "description": "The drawings and forms that go with the application, by artifact id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          }
+        }
+      }
+    },
+    "watching": {
+      "type": "array",
+      "description": "How time, money, safety and quality are watched while the work goes on",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "how",
+          "by",
+          "every"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "enum": [
+              "time",
+              "money",
+              "safety",
+              "quality"
+            ],
+            "description": "What is watched"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it is looked at"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who looks, by people record id, or by party id for someone outside"
+          },
+          "every": {
+            "type": "string",
+            "pattern": "^(P([0-9]+[YMWD])+|PT([0-9]+[HM])+)$",
+            "description": "How often it is looked at, as an ISO 8601 duration such as P1D or P1W"
+          }
+        }
+      }
+    },
+    "resources": {
+      "type": "array",
+      "description": "What the work takes: people, machines, tools, material and services",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "kind",
+          "what",
+          "amount",
+          "source"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for it, unique in the plan"
+          },
+          "kind": {
+            "enum": [
+              "people",
+              "machine",
+              "tool",
+              "material",
+              "service"
+            ],
+            "description": "What it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What exactly is needed, with the skill where it is people"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much of it is needed",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "source": {
+            "enum": [
+              "own",
+              "buy",
+              "hire",
+              "builder"
+            ],
+            "description": "Where it comes from"
+          },
+          "builder": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The builder who brings it, by builder id in this plan, where one does"
+          },
+          "people": {
+            "type": "array",
+            "description": "The business's own people meant, by people record id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The machine or tool the business has, by fixed asset id"
+          },
+          "item": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The stock it comes from, by inventory item id"
+          },
+          "supplier": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who supplies it, by supplier id"
+          },
+          "quote": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The price it was offered at, by quote id"
+          },
+          "also_looked_at": {
+            "type": "array",
+            "description": "The other sources that were weighed",
+            "items": {
+              "type": "object",
+              "required": [
+                "supplier",
+                "why_not"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "supplier": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "The other source, by supplier id"
+                },
+                "quote": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "What they offered, by quote id"
+                },
+                "why_not": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Why they were not chosen"
+                }
+              }
+            }
+          },
+          "lead_time_days": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The days between asking for it and having it on the spot"
+          },
+          "cost": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "description": "What it is planned to cost. Money kept back for overruns is on the cost estimate",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "uses": {
+            "type": "array",
+            "description": "When, where and how it is used, one entry for each stretch",
+            "items": {
+              "type": "object",
+              "required": [
+                "task",
+                "from",
+                "to"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "The piece of work it is for, by task id"
+                },
+                "from": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The first day it is needed"
+                },
+                "to": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The last day it is needed"
+                },
+                "where": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Where on the site it is used or kept"
+                },
+                "how": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "How it is used"
+                }
+              }
+            }
+          },
+          "maker": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Who makes it, where the maker matters and is not the supplier"
+          }
+        }
+      }
+    },
+    "tasks": {
+      "type": "array",
+      "description": "The pieces of work, each with its dates",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the piece of work, unique in the plan"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is done"
+          },
+          "amount": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "How much work there is",
+            "properties": {
+              "value": {
+                "type": "number"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          },
+          "builder": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who does it, by builder id in this plan"
+          },
+          "waits_for": {
+            "type": "array",
+            "description": "The pieces that must end first",
+            "items": {
+              "type": "object",
+              "required": [
+                "task"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "task": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$",
+                  "description": "The piece it waits for, by task id"
+                },
+                "days": {
+                  "type": "integer",
+                  "minimum": 0,
+                  "description": "Days that must pass after that piece ends, such as for drying"
+                }
+              }
+            }
+          },
+          "permissions": {
+            "type": "array",
+            "description": "The permissions that must be given before it starts, by their ids in this plan",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "starts": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is planned to start"
+          },
+          "ends": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is planned to end"
+          },
+          "agreed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day those who do it agreed to the dates"
+          },
+          "weather_limits": {
+            "type": "array",
+            "description": "The weather that stops it",
+            "items": {
+              "type": "object",
+              "required": [
+                "kind",
+                "stops_when"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "wind",
+                    "rain",
+                    "snow",
+                    "frost",
+                    "heat",
+                    "lightning"
+                  ],
+                  "description": "What kind of weather"
+                },
+                "stops_when": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "What is seen or measured when it must stop"
+                },
+                "limit": {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "unit"
+                  ],
+                  "additionalProperties": false,
+                  "description": "The reading at which it stops, where one is set",
+                  "properties": {
+                    "value": {
+                      "type": "number"
+                    },
+                    "unit": {
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "work_orders": {
+            "type": "array",
+            "description": "The work orders it is carried out under, by work order id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          }
+        }
+      }
+    },
+    "disruptions": {
+      "type": "array",
+      "description": "What must be shut down or kept open while the work goes on",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "stays_open",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The room, line, road or supply"
+          },
+          "stays_open": {
+            "type": "boolean",
+            "description": "True when it must stay open while the work goes on, false when it must be shut down"
+          },
+          "task": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The piece of work that causes it, by task id"
+          },
+          "from": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it begins"
+          },
+          "to": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it ends"
+          },
+          "told": {
+            "type": "array",
+            "description": "Who is told of it beforehand",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "meanwhile": {
+      "type": "array",
+      "description": "Where people and their work go while a place cannot be used",
+      "items": {
+        "type": "object",
+        "required": [
+          "who",
+          "goes_to",
+          "from",
+          "to"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which people or which work"
+          },
+          "goes_to": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where they go"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day"
+          },
+          "to": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day"
+          }
+        }
+      }
+    },
+    "switch_over": {
+      "type": "object",
+      "required": [
+        "on",
+        "how"
+      ],
+      "additionalProperties": false,
+      "description": "How the work moves from the old asset to the new one, for a replacement",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the work moves over"
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How it moves over, and what is done if the new one fails"
+        },
+        "side_by_side_days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "How many days both run beside each other"
+        }
+      }
+    },
+    "date_changes": {
+      "type": "object",
+      "required": [
+        "by"
+      ],
+      "additionalProperties": false,
+      "description": "Who may move a date in this plan and who must hear of it",
+      "properties": {
+        "by": {
+          "type": "array",
+          "description": "Who may move a date, by people record id",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        },
+        "told": {
+          "type": "array",
+          "description": "Who is told, by people record id, or by party id for someone outside",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "The points at which the quality of the work is checked",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "after",
+          "asks",
+          "how",
+          "by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the check, unique in the plan"
+          },
+          "after": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The piece of work it follows, by task id"
+          },
+          "before": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The piece of work that may not start until it has passed, by task id, such as the one that covers it up"
+          },
+          "asks": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The quality asked for"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it is checked"
+          },
+          "by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who checks, by people record id, or by party id for someone outside. Never who did the work"
+          }
+        }
+      }
+    },
+    "milestones": {
+      "type": "array",
+      "description": "The few points at which the build is judged and signed off",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "name",
+          "accepted_when",
+          "signed_off_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the milestone, unique in the plan"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What has been reached"
+          },
+          "tasks": {
+            "type": "array",
+            "description": "The pieces of work that must be done to reach it, by task id",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is planned for"
+          },
+          "accepted_when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be true for it to be accepted"
+          },
+          "signed_off_by": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Who signs it off, by people record id"
+          },
+          "signed_off_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they signed it off"
+          },
+          "releases": {
+            "type": "array",
+            "description": "The money that is paid out once it is signed off",
+            "items": {
+              "type": "object",
+              "required": [
+                "what",
+                "amount"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "what": {
+                  "enum": [
+                    "loan-drawn",
+                    "builder-paid"
+                  ],
+                  "description": "Which money"
+                },
+                "amount": {
+                  "type": "object",
+                  "required": [
+                    "value",
+                    "currency"
+                  ],
+                  "additionalProperties": false,
+                  "description": "How much is paid out",
+                  "properties": {
+                    "value": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "currency": {
+                      "type": "string",
+                      "pattern": "^[A-Z]{3}$"
+                    }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "description": "The scope changes this plan now takes in, by decision record id. Each holds what was altered and who agreed",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Construction plan follows the program lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "on-hold": {
+          "stage": "open"
+        },
+        "completed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "pause": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person pauses {id}."
+        },
+        "resume": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person resumes {id}."
+        },
+        "complete": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} completed."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "on-hold"
+        },
+        {
+          "from": "on-hold",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "completed"
+        },
+        {
+          "from": "proposed",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "active",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "on-hold",
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}
