@@ -119,5 +119,16 @@ ok("one that has none twice, or none of the headings twice, fails, and more pati
 const lacks = await scripted([{ _tag: "Open", bytes: new TextEncoder().encode("<p>Goals</p>") }], [1, 1, 1]), gone = await scripted([{ _tag: "Missing", why: "is not there" }], [1, 1, 1]);
 ok("a page that lacks a heading, and one that is gone, fail at once", [lacks, gone].every((x) => x.asked === 1 && x.came !== undefined && /^FAIL /.test(sayRead(x.came))), [lacks, gone]);
 
+// A site that takes the question and never answers costs its whole time once, not once for each of its addresses.
+const mute = await site(() => { /* it never answers */ });
+const dumb = await runPromise(readEntries([1, 2, 3, 4].map((n) => entry(`1.${n}`, `${mute.at}/${n}`)), 1).pipe(Effect.provide(openerThatWaits({ first: 40, most: 5_000, answer: 150 }))));
+ok("the other addresses of a site that just gave no answer are not each waited for, and every one is said to be not opened", dumb.every((r) => /^NOT OPENED HERE /.test(sayRead(r))) && new Set(mute.asked.map((a) => a.path)).size === 1, [dumb.map(sayRead), mute.asked.length]);
+mute.close();
+const half = await site((path, _, res) => { if (path === "/down") res.writeHead(503).end(); else res.end(PAGE); });
+const mixed = await read([entry("1.1", `${half.at}/down`), entry("1.2", `${half.at}/up`)]);
+ok("a server error for one address is an answer, so the site's other addresses are asked for", mixed[0]?.silent === true && mixed[1]?.problem === null, mixed);
+half.close();
+ok("what is said of a source that was not opened holds for one the change does not touch too", dead.came !== undefined && !sayRead(dead.came).includes("same head"), dead.came && sayRead(dead.came));
+
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);

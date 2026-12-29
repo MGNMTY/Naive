@@ -8,7 +8,7 @@
   "EE-703",
   "EE-746"
  ],
- "no_design": "A correction of check-document-sources.ts. Status 429 means that a site is asked too often, and the check took it for a refusal and did not ask again, so a register with several addresses at one site could fail or pass by chance. Now the check waits as long as the site says and asks again, and it asks one site for one address at a time. The waiting has a limit of two minutes per site. When it runs out the source fails and says that it was asked too often, so no source passes that was not opened. 401, 403 and 451 stay refusals. A site that gives no answer, or answers with a server error, was asked for half a minute, which is shorter than the moments in which outside sites were silent for GitHub's machines. It is asked again over several minutes. A source that still was not opened fails the run with a line of its own, which says that nobody opened it here.",
+ "no_design": "A correction of check-document-sources.ts. Status 429 means that a site is asked too often, and the check took it for a refusal and did not ask again, so a register with several addresses at one site could fail or pass by chance. Now the check waits as long as the site says and asks again, and it asks one site for one address at a time. The waiting has a limit of two minutes per site. When it runs out the source fails and says that it was asked too often, so no source passes that was not opened. 401, 403 and 451 stay refusals. A site that gives no answer, or answers with a server error, was asked again once, 25 seconds later. Now it is asked again after three pauses, over four minutes in all. A source that still was not opened fails the run with a line of its own, which says that nobody opened it here.",
  "spec": {
   "version": 1,
   "kinds": [],
@@ -86,12 +86,22 @@
     "source": "C1",
     "case": "a page that lacks a heading, and one that is gone, fail at once",
     "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a site that takes the question and never answers costs its time once, and not once for each of its addresses",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a server error for one address does not stop the site's other addresses from being asked for",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
    }
   ],
   "acceptance": [
    "packages/naive/src/checks/check-document-sources-too-often-test.ts"
   ],
-  "skeleton": "9a5dd7b2c84418e73101b04298003237574f6f54",
+  "skeleton": "",
   "frozen": [
    "packages/naive/src/checks/check-document-sources-too-often-test.ts"
   ],
