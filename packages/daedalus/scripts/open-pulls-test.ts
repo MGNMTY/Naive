@@ -1,4 +1,4 @@
-// How the preflight's readers of the open pull requests read them (EE-485, CU-6): every head at the one commit the
+// How the readers of the open pull requests read them (EE-485, CU-6): every head at the one commit the
 // listing named, through git, so a pull request pushed to in the middle of a run is read whole at the commit it had.
 // GitHub is asked once for the listing and never once for each pull request, because its limit is on the repository
 // and every run shares it. The repository here is a real git remote; only `gh` is stood in for.
@@ -11,7 +11,7 @@ import { dirname, join } from "node:path";
 import { Cause, Effect, Exit, Layer } from "effect";
 import { NodeProcessLive, Process, type ProcessRun } from "../../effect-base/src/process.ts";
 import { NodeFs } from "../../effect-base/src/fs.ts";
-import { catchUpGate, EXCUSED } from "./catch-up.ts";
+import { overlapsOf } from "./catch-up.ts";
 import { openIds } from "./decisions-ids.ts";
 
 const root = mkdtempSync(join(tmpdir(), "open-pulls-"));
@@ -43,11 +43,11 @@ const Hub = Layer.effect(Process, Effect.gen(function* () {
     return Effect.succeed(/\/pulls\?/.test(path) ? { status: 0, stdout: pulls.map((p) => JSON.stringify(p)).join("\n"), stderr: "" } : { status: 1, stdout: "", stderr: "gh: Not Found (HTTP 404)" });
   } };
 })).pipe(Layer.provide(NodeProcessLive));
-const gate = (pr: number, at = here) => catchUpGate(at, "owner/name", pr).pipe(Effect.provide(Hub), Effect.provide(NodeFs));
+const list = (pr: number, at = here) => overlapsOf(at, "owner/name", pr).pipe(Effect.provide(Hub), Effect.provide(NodeFs));
 
 before(() => {
   mkdirSync(hub); git(hub, "init", "-qb", "main"); git(hub, "config", "uploadpack.allowAnySHA1InWant", "true");
-  const main = commit({ [B15]: "# Programs\n", [EXCUSED]: JSON.stringify({ says: "may only shrink", open: [] }), "docs/decisions/EE-001.json": "{}" });
+  const main = commit({ [B15]: "# Programs\n", "docs/decisions/EE-001.json": "{}" });
   git(root, "clone", "-q", hub, "here");
   pull(1, branch("one", main, { [B15]: "# Programs, one\n" }));
   // Listed at its first commit, then pushed to: its new commit adds a build record the listed one does not hold.
@@ -63,15 +63,13 @@ before(() => {
 });
 after(() => rmSync(root, { recursive: true, force: true }));
 
-test("a pull request pushed to in the middle of a run is read at the commit the listing named, and the gate answers", async () => {
-  const { verdict, list } = await Effect.runPromise(gate(1));
-  assert.deepEqual(list.overlaps.map((o) => o.other.ref), [{ pr: 2 }, { pr: 5 }]);
-  assert.equal(verdict.state, "unanswered");
+test("a pull request pushed to in the middle of a run is read at the commit the listing named", async () => {
+  assert.deepEqual((await Effect.runPromise(list(1))).overlaps.map((o) => o.other.ref), [{ pr: 2 }, { pr: 5 }]);
 });
 
 test("a run asks GitHub once however many pull requests are open", async () => {
   asked.length = 0;
-  await Effect.runPromise(gate(1));
+  await Effect.runPromise(list(1));
   assert.equal(asked.length, 1, asked.join("\n"));
   asked.length = 0;
   await Effect.runPromise(openIds("owner/name", here).pipe(Effect.provide(Hub)));
@@ -80,8 +78,7 @@ test("a run asks GitHub once however many pull requests are open", async () => {
 
 test("a stacked pull request holds only its own change, and so does one main moved on from", async () => {
   for (const pr of [3, 4]) {
-    const { list } = await Effect.runPromise(gate(pr));
-    assert.deepEqual([...list.topic], [], `#${pr}`);
+    assert.deepEqual([...(await Effect.runPromise(list(pr))).topic], [], `#${pr}`);
   }
 });
 
@@ -91,14 +88,14 @@ test("the decision ids of an open pull request are read at the commit the listin
 
 test("a shallow clone, as a cloud machine makes, answers the same as a full one", async () => {
   git(root, "clone", "-q", "--depth", "1", `file://${hub}`, "shallow");
-  assert.deepEqual(await Effect.runPromise(gate(1, join(root, "shallow"))), await Effect.runPromise(gate(1)));
+  assert.deepEqual(await Effect.runPromise(list(1, join(root, "shallow"))), await Effect.runPromise(list(1)));
 });
 
-test("CU-6: when git cannot read a listed commit the gate stops with CannotRun and does not pass", async () => {
+test("CU-6: when git cannot read a listed commit the list stops with CannotRun and is not empty", async () => {
   pull(6, "0123456789012345678901234567890123456789");
   try {
-    const exit = await Effect.runPromiseExit(gate(1));
-    assert.ok(Exit.isFailure(exit), "the gate passed without reading #6");
+    const exit = await Effect.runPromiseExit(list(1));
+    assert.ok(Exit.isFailure(exit), "the list came without reading #6");
     const error = Cause.findErrorOption(exit.cause);
     assert.ok(error._tag === "Some" && error.value._tag === "CannotRun");
   } finally { pulls.pop(); }

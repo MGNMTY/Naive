@@ -23,12 +23,14 @@ IT is function 8.0 of the 13. It is the business's own information technology, n
 This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 7 process groups and 44 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 11 record types is owned, the inputs, the inbound and outbound requests, the 2 needs and what replaced them, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 20 record types is owned, the inputs, the inbound and outbound requests, the 2 needs and what replaced them, the reads deleted, and one contract row per process.
 - [The build-method extension](build-method-extension.md): how a business that builds software develops and maintains it, moved from the earlier view and changed on 2026-12-22 (EE-520: git is an outside system).
 
 No element is added to APQC's tree. A connection is written at four points of its life, so the function owns it. A system-of-record setting, which is a line of the business's map of its sources, moves only by a person's signed act. IT writes its own policies and controls and asks Risk and compliance only for what Risk and compliance owns.
 
 Not built; owner F-master: the re-derived contract of IT. The code today holds the nine kinds listed under Build contracts, and no workflow writes or reads a change request or a software release.
+
+Seven more kinds are [on the contract page](contract.md#the-nine-record-types-of-ee-690).
 
 ## Stakeholders and concerns
 
@@ -84,8 +86,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business's systems serve its goals, stay secure and recover. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 44 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each change and release, signs each connection and revocation, moves each system of record (a line of the map of sources, [EE-614](../../decisions/EE-614.json)) and widens each permission. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the nine kinds under Build contracts, in five shapes. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 11 record types owned at a process group or at 8.0, and four at the venture (the contract page, "Owners placed by T5 and T8"). A promised service level is a `service-level` record that names the IT service, and which system holds a kind of record is a line of `knowledge-sources` (EE-614). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
+| Behavior | Lifecycles of the 16 kinds, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | 20 record types owned at a process group or at 8.0, and four at the venture (the contract page, "Owners placed by T5 and T8"). A promised service level is a `service-level` record that names the IT service, and which system holds a kind of record is a line of `knowledge-sources` (EE-614). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
 | Derivation | Computed: IT compliance status, service performance, the deployment schedule's state. Compiled: the IT service catalog, the IT performance report, the transformation roadmap. | Budget and spend, both Finance's. |
 | Effects | A deploy and a connection leave the box; only a person starts either. | The outside boundary view's rule for effects. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -107,7 +109,7 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract, in [`kinds/`](kinds/), declares the rest a builder needs (D11, EE-348). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
+Each kind's machine is its record schema's transitions table. Its contract, in [`kinds/`](kinds/), declares the rest (D11, EE-348). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
 
 | Kind | Lifecycle model | Writer and owner | Contract |
 |---|---|---|---|
@@ -125,7 +127,7 @@ Re-derive item 3 may drop `venture-data-model` and `instruction-file`. If it doe
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`create`, `submit`, `retire-proposed`, `cancel-draft`) after a model step whose output passed the schema check. The sender is code.
+- A program writes a draft (`create`, `submit`, `retire-proposed`, `cancel-draft`) once it passes the schema check. The sender is code.
 - Every other act (`approve`, `reject`, `start`, `resolve`, `reopen`, `close`, `withdraw`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a software release are code's (the runner), as the schema already says.
 
@@ -297,7 +299,7 @@ Three points the December draft left as choices are settled by rules already dec
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table), for this view and its nine kinds.
+The 12 questions of the [gap table](../README.md#gap-table), for this view and its 16 kinds.
 
 | # | State | Answer |
 |---|---|---|
@@ -308,11 +310,53 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 | 5 | open | not built (owner F-master): an incident or service request nobody starts waits with no reminder, and a running release the runner never reports stays running; decided: the person responsible is reminded, sooner for a serious incident, and nothing is closed automatically; after a set time a release with no report shows as unclear, a person checks it, and it is not run again automatically (EE-615) |
 | 6 | answered | the door writes an act id once (the `write` operation of each contract in [`kinds/`](kinds/)) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves every change and release ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865)) |
-| 8 | answered | one model step per draft, inside its workflow run's budget ([the programs view](../B15-programs/README.md)) |
+| 8 | answered | at most one model step per draft, inside its workflow run's budget ([the programs view](../B15-programs/README.md)) |
 | 9 | answered | a deploy leaves the box and cannot be undone, so only a person starts a release ([Scenario 1](#scenario-1-a-fault-is-fixed-and-released-878-863-865), step 4) |
 | 10 | answered | two acts on one record are ordered by timeline seq and the second is refused; two edits of one draft are a version conflict (item 10 of each contract in [`kinds/`](kinds/)) |
 | 11 | answered | only a person cancels, withdraws or retires, and closed, withdrawn, fulfilled, rejected, cancelled, completed, failed and retired are absorbing ([Models](#models), AbsorbingStays) |
 | 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act |
+
+### Gap table for the `crisis-arrangement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for two arrangements with the same signs. A new version names the one it replaces in `supersedes`, and that one stays in force until the new one is approved, which is rule 2 ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `it-calendar-entry` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same job on the same systems at the same hours ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `it-customer-need` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same group and the same need ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `penetration-test` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same systems in the same days ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `security-alert` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 3, for one event warned of more than once, by one guard or by two. The alerts point at one incident, which counts it once ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `system-test` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 3, for the same change tried again. The later test names the earlier one in `supersedes` ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+
+### Gap table for the `user-account` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | rule 1, for the same holder in the same directory ([seven rules](../README.md#rules-for-two-records-about-the-same-thing)) |
 
 ## Open work
 
