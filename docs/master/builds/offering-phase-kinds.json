@@ -9,6 +9,7 @@
     "EE-305",
     "EE-348",
     "EE-624",
+    "EE-689",
     "EE-698"
   ],
   "no_design": "the Products view names the offering as a record whose transitions table and contract are open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen. The code came first: the acceptance tests were committed as the failing first commit only after the code was finished. Without the code they fail. Torian agreed on 2026-12-28 that such work may still merge when its record says so (EE-698).",
@@ -58,6 +59,20 @@
       "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
       "packages/naive/src/interfaces/tests/offering-phase-door-test.ts"
     ],
-    "agreed_by": "EE-624"
+    "agreed_by": "EE-624",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
+        "at": "b92f089f7e58c49241bae595fb964dfb9611ceae",
+        "what": "Stricter. An agent's new offering in Discovery was written at once. It waits for a person now, as its other moves do, because no event of a record type with a lifecycle and a contract is open to anyone. Naive's own code and a person may still add one. Every other question stays.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
+        "at": "b92f089f7e58c49241bae595fb964dfb9611ceae",
+        "what": "Stricter. An agent's new offering in Discovery was written at once. It waits for a person now, as its other moves do, because no event of a record type with a lifecycle and a contract is open to anyone. Naive's own code and a person may still add one. Every other question stays.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
