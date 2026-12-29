@@ -11,7 +11,7 @@
     "EE-689",
     "EE-698"
   ],
-  "no_design": "The record types are data that existing generators turn into schemas, modules, node kinds and routes. They add no lifecycle shape: ten of them use a shared shape whose model stands under the element and record type modules view, and four have no lifecycle. The failing test was committed before the types. It was corrected once after they were built, and this record was written after them and then laid on the test's commit, which is the skeleton named here. So the order of the commits does not show that this record came first; EE-698 allows this.",
+  "no_design": "The record types are data that existing generators turn into schemas, modules, node kinds and routes. They add no lifecycle shape: ten of them use a shared shape whose model stands under the element and record type modules view, and four have no lifecycle. The failing test was committed before the types. It was corrected after they were built, as the corrections below say, and this record was written after them and then laid on the test's commit, which is the skeleton named here. So the order of the commits does not show that this record came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -38,6 +38,12 @@
         "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
         "what": "One field more. Rule 2 says a new version names the one it replaces, so a cost estimate has replaces, the estimate it takes the place of.",
         "agreed_by": "EE-633"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
+        "at": "2f215f5d788af397c073ca29617ce331c845760e",
+        "what": "Two descriptions named something their record does not hold: what a workplace layout costs, and the money kept back for a build. Each now names the cost estimate, which holds it. The fields and the cases stay as they were. This is a wrong example, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
       }
     ]
   }
