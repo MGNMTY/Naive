@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/store/postgres/README.md",
-  "anchor": "d3ca435acbfd9bd7",
-  "owner": "L4",
-  "text": "- A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. Nothing writes the first one when a business is founded: not built."
-}
