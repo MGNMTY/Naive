@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "service-request.schema.json",
   "title": "Service request",
-  "description": "One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled. At <business>/it/service-requests/<id>.json (ISO/IEC 20000-1:2018 8.6.2 service request management).",
+  "description": "One request from someone inside the business for something another part of it provides: access to a system, a device, a piece of software, an answer or a small standard change from IT, or a hazard put right, training, leave or cover. A person approves it, and it is fulfilled or cancelled. At <business>/it/service-requests/<id>.json (ISO/IEC 20000-1:2018 8.6.2 service request management).",
   "type": "object",
   "required": [
     "id",
@@ -42,6 +42,10 @@
         "software",
         "information",
         "standard-change",
+        "hazard",
+        "training",
+        "leave",
+        "cover",
         "other"
       ],
       "description": "What is being asked for"
@@ -49,7 +53,7 @@
     "description": {
       "type": "string",
       "minLength": 1,
-      "description": "What is wanted and why"
+      "description": "What is wanted and why. A request about leave or cover says what is needed and from which day to which, and never why a person is away"
     },
     "requested_by": {
       "type": "string",
@@ -70,6 +74,11 @@
     "role": {
       "type": "string",
       "description": "The role the access or equipment is for, when it is asked for a role rather than a person"
+    },
+    "entitled_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The obligation or policy that gives the person a right to it, when one does. A request about leave names neither the person's reason nor the rule: the leave of absence holds the right"
     },
     "needed_by": {
       "type": "string",
