@@ -33,6 +33,10 @@ jobs:
           node-version: "22.19"
           cache: npm
       - run: npm ci --ignore-scripts
+      # With --ignore-scripts no package makes its own program executable. The SARIF validator (EE-735) is a program that a
+      # locked test starts, so it is made executable here. Where it isn't installed the step does nothing.
+      - name: Let the SARIF validator start
+        run: if [ -f node_modules/@microsoft/sarif-multitool-linux/Sarif.Multitool ]; then chmod u+x node_modules/@microsoft/sarif-multitool-linux/Sarif.Multitool; fi
       - name: Derive the build's state
         env:
           BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}

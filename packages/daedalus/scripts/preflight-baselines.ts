@@ -53,6 +53,8 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
   b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
+  b("packages/daedalus/src/rules/sarif-validator-notes.json", "packages/daedalus/src/rules/sarif-validator-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }]),
+  b("packages/daedalus/src/rules/sarif-whole-run.json", "packages/daedalus/src/rules/sarif-findings-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }, { paths: "packages/daedalus/src/ports/kit.ts" }]),
   b("packages/daedalus/src/research/practices.json", "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
   b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
