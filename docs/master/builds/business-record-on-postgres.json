@@ -1,0 +1,49 @@
+{
+  "id": "business-record-on-postgres",
+  "realizes": [
+    "D13",
+    "B15"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-389",
+    "EE-623"
+  ],
+  "no_design": "The business's own record already has a type and a schema. This lets a hand-written rule read it on Postgres, and the store refuses one that names another business. No state or event changes, and no field is added.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a rule asks for the phase or the functions, before and after a person changes them",
+        "test": "packages/naive/src/engine/program/business-record-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the business has no record of its own yet",
+        "test": "packages/naive/src/engine/program/business-record-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant changes the phase and nobody has said yes",
+        "test": "packages/naive/src/engine/program/business-record-test.ts"
+      },
+      {
+        "source": "EE-389",
+        "case": "somebody writes another business's record into this one's database",
+        "test": "packages/naive/src/engine/program/business-record-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/business-record-test.ts"
+    ],
+    "skeleton": "b895626abe6bba8d2d5c0fd8ecd850e7b8f559ce",
+    "frozen": [
+      "packages/naive/src/engine/program/business-record-test.ts"
+    ],
+    "agreed_by": "EE-623"
+  }
+}

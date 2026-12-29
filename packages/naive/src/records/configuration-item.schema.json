@@ -103,6 +103,107 @@
       ],
       "description": "How much is lost while it is down, which decides how closely it is controlled"
     },
+    "data_class": {
+      "enum": [
+        "public",
+        "internal",
+        "confidential",
+        "restricted"
+      ],
+      "description": "The most sensitive data it holds, which decides how it is protected"
+    },
+    "encryption": {
+      "type": "string",
+      "description": "How what it holds is protected, at rest and on the way, or that it is not"
+    },
+    "sign_in_level": {
+      "enum": [
+        "aal1",
+        "aal2",
+        "aal3"
+      ],
+      "description": "The least authenticator assurance level a user must meet to get in (NIST SP 800-63B)"
+    },
+    "region": {
+      "type": "string",
+      "description": "The cloud region or the site it runs in"
+    },
+    "capacity_limit": {
+      "type": "object",
+      "required": [
+        "value",
+        "unit"
+      ],
+      "additionalProperties": false,
+      "description": "The most it can carry, such as seats, calls in an hour or storage",
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "unit": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What the figure counts, and over how long"
+        }
+      }
+    },
+    "support_ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the supplier stops fixing the version in use"
+    },
+    "planned_retirement": {
+      "type": "object",
+      "required": [
+        "on"
+      ],
+      "additionalProperties": false,
+      "description": "When it is to be switched off, set before that day comes",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it is switched off"
+        },
+        "replaced_by": {
+          "type": "string",
+          "description": "The configuration item id that takes over, when one does"
+        }
+      }
+    },
+    "defined_in": {
+      "type": "string",
+      "description": "The repository path or the place that holds its settings, so it can be built again"
+    },
+    "baseline": {
+      "type": "object",
+      "required": [
+        "agreed_on"
+      ],
+      "additionalProperties": false,
+      "description": "The version and settings that were agreed, which the item in use is compared with",
+      "properties": {
+        "version": {
+          "type": "string",
+          "description": "The version agreed"
+        },
+        "settings": {
+          "type": "string",
+          "description": "The settings agreed, or the path of the file that holds them"
+        },
+        "agreed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were agreed"
+        }
+      }
+    },
+    "verified_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day this record was last compared with the real thing"
+    },
     "updated": {
       "type": "string",
       "format": "date",

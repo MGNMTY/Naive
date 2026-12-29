@@ -4,6 +4,7 @@
 //   node packages/daedalus/scripts/quick-check.ts --list     # print what it would run, and run nothing
 //   node packages/daedalus/scripts/quick-check.ts --base <ref>   # compare with <ref> instead of origin/main
 //   node packages/daedalus/scripts/quick-check.ts --body <file>  # the draft pull request body, for the gates that read it
+//   node packages/daedalus/scripts/quick-check.ts --among <file>...  # last: these files in place of what changed, one that is gone or back as it was too (EE-779)
 //   node packages/daedalus/scripts/quick-check.ts --reads    # also run the steps that read a changed file, as CI does (EE-515)
 //   node packages/daedalus/scripts/quick-check.ts --reads --plan   # print CI's plan for the change as JSON, and run nothing
 //
@@ -31,6 +32,9 @@ const listOnly = args.includes("--list");
 const baseArg = args.indexOf("--base");
 const bodyArg = args.indexOf("--body");
 const planOnly = args.includes("--plan");
+const amongArg = args.indexOf("--among");
+const among = amongArg >= 0 ? new Set(args.slice(amongArg + 1)) : null;
+const asked = (f: string) => among === null || among.has(f);
 
 // The output of a command run at the root. The reads map is over 3 MB, past spawnSync's default buffer of 1 MB.
 const output = (cmd: string, a: string[]) => spawnSync(cmd, a, { cwd: root, encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
@@ -48,13 +52,13 @@ if (merging?.length) { console.error("quick check: a merge is in progress; commi
 const committed = git("diff", "--name-only", `${base}...HEAD`);
 if (!committed) { console.error(`quick check: cannot compare with ${base}; pass --base <ref>`); process.exit(2); }
 const untracked = git("ls-files", "--others", "--exclude-standard") ?? [];
-const changed = [...new Set([
+const changed = [...(among ?? new Set([
   ...committed,
   ...(git("diff", "--name-only", "HEAD") ?? []),
   ...untracked,
-])].filter((f) => !f.startsWith("tools/repos/")).sort();
+]))].filter((f) => !f.startsWith("tools/repos/")).sort();
 
-if (!changed.length && !planOnly) { console.log(`quick check: nothing differs from ${base}`); process.exit(0); }
+if (!changed.length && !planOnly) { console.log(`quick check: ${among === null ? `nothing differs from ${base}` : "no file is named to look at"}`); process.exit(0); }
 
 const isFile = (p: string) => { try { return statSync(join(root, p)).isFile(); } catch { return false; } };
 const isDir = (p: string) => { try { return statSync(join(root, p)).isDirectory(); } catch { return false; } };
@@ -161,7 +165,7 @@ const comeOrGone = [
   ...(git("diff", "--name-only", "--diff-filter=ADR", `${base}...HEAD`) ?? []),
   ...(git("diff", "--name-only", "--diff-filter=ADR", "HEAD") ?? []),
   ...untracked,
-];
+].filter(asked);
 const listsCheckers = (script: string) => /readdirSync\(|\.list\(|listEntries\(/.test(read(script)) && /startsWith\(["'`]check-|\/\^\(?check/.test(read(script));
 if (comeOrGone.some((f) => code(f) && under(f, "packages/naive/src") && /^(check|lint)-|gate/.test(basename(f)))) {
   for (const step of [...cheap, ...steps]) if (step[2].some((a) => code(a) && listsCheckers(a))) add(step);
@@ -229,7 +233,7 @@ const added = [
   ...(git("diff", "--name-only", "--diff-filter=AR", `${base}...HEAD`) ?? []),
   ...(git("diff", "--name-only", "--diff-filter=AR", "HEAD") ?? []),
   ...untracked,
-].filter((f) => !f.startsWith("tools/repos/"));
+].filter((f) => !f.startsWith("tools/repos/") && asked(f));
 if (added.length && isFile(registryCheck)) {
   add(["the registry check: every new file is in each registry that must cover it (check-registries.ts)", "node", [registryCheck, "--base", base]]);
   const owedCheckers = output("node", [registryCheck, "--base", base, "--owed"]).stdout?.split("\n").filter(Boolean) ?? [];

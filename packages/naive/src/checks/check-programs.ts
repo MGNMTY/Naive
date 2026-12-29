@@ -299,10 +299,10 @@ const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program
 export const asWritten = (programs: readonly Program[], typeOf: TypeOf = (place) => place, firstMaker = firstMakers(programs, typeOf)): AsWritten => new Map(programs.map((p) => {
   const { writes, carried } = placesOf(p), reads = worksFrom(p);
   const typed = (places: readonly string[]): string[] => places.flatMap((place) => typeOf(place) ?? []);
-  const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : [])), written = new Set([...typed(writes), ...carries]);
+  const carries = new Set(carried.flatMap((w) => isRecordRef(w) ? [w.id] : []));
   // A step that reads the pages a record cites writes the record back, though the lock on a route does not count it.
   const checked = Object.values(p.activities).flatMap((a) => Object.values(a.tasks).flatMap((t) => t.kind === "sources" ? t.of : []));
-  const tasked = new Set(typed([...writes, ...checked])), planned = new Set([...carries].filter((type) => !tasked.has(type)));
+  const tasked = new Set(typed([...writes, ...checked])), written = new Set([...tasked, ...carries]), planned = new Set([...carries].filter((type) => !tasked.has(type)));
   const waits = (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [t] : []);
   return [p.id, {
     writes: written,
