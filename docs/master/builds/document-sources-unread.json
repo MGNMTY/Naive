@@ -1,0 +1,49 @@
+{
+  "id": "document-sources-unread",
+  "realizes": [
+    "C1"
+  ],
+  "five_step": "2026-12-28-document-sources",
+  "decisions": [
+    "EE-746",
+    "EE-783"
+  ],
+  "no_design": "It changes what one check makes of a source its machine could not read, and which rows a pull request opens. It adds a nightly run of the same check. It touches no layer of a business.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-783",
+        "case": "a source whose site gives no answer or a server error, refuses programs, is asked too often or sends a page that asks a visitor to wait is named as not opened, and does not fail the run",
+        "test": "packages/naive/src/checks/check-document-sources-unread-test.ts"
+      },
+      {
+        "source": "EE-783",
+        "case": "a source that is gone, whose site does not exist, holds no text, or opens without a heading noted from it fails the run",
+        "test": "packages/naive/src/checks/check-document-sources-unread-test.ts"
+      },
+      {
+        "source": "EE-783",
+        "case": "a row whose record types, fields, states or notes alone changed opens nothing, and one whose document, items, address or headings changed opens its source",
+        "test": "packages/naive/src/checks/check-document-sources-unread-test.ts"
+      },
+      {
+        "source": "EE-783",
+        "case": "the nightly run keeps one issue with what fails and what was not opened, and closes it when nothing is left",
+        "test": "packages/naive/src/checks/check-document-sources-unread-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-document-sources-unread-test.ts"
+    ],
+    "skeleton": "ee7f150604098221ae6def6cabcc28a82d0897af",
+    "frozen": [
+      "packages/naive/src/checks/check-document-sources-unread-test.ts"
+    ],
+    "agreed_by": "EE-783"
+  }
+}
