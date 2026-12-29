@@ -15,13 +15,13 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { url: "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-sec7-41.pdf", ref: main }
-          - { url: "https://www.fsis.usda.gov/sites/default/files/FSIS-Form/8400-4.pdf", ref: main }
+          - { url: "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf", ref: main, machine: 1 }
+          - { url: "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf", ref: main, machine: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: "22.19", cache: npm }
       - run: npm ci --ignore-scripts
-      - run: for i in 1 2 3; do node packages/naive/src/checks/check-document-sources.ts --open "${{ matrix.url }}" > out.txt 2>&1; echo "try $i exit $?"; wc -c out.txt; head -c 1500 out.txt; done
+      - run: for i in $(seq 1 10); do node packages/naive/src/checks/check-document-sources.ts --open "${{ matrix.url }}" > out.txt 2>&1; echo "try $i exit $?"; wc -c out.txt; head -c 400 out.txt; sleep 5; done
         shell: bash {0}
