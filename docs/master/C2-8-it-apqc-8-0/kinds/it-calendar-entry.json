@@ -1,0 +1,137 @@
+{
+  "kind": "it-calendar-entry",
+  "machine": {
+    "from_schema": "it-calendar-entry"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "it-calendar-entry",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "it-calendar-entry",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "it-calendar-entry",
+      "sender": "person"
+    },
+    {
+      "kind": "retire-proposed",
+      "payload": "it-calendar-entry",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/it-calendar-entry.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    }
+  ],
+  "operations": [
+    {
+      "name": "write it-calendar-entry",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    }
+  ],
+  "records": [
+    {
+      "type": "it-calendar-entry",
+      "route": "<business>/it/calendar/<id>.json",
+      "writer": "8.0",
+      "owner": "8.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "an agent fires activate, a person's act, on a it-calendar-entry that is proposed: it is held",
+      "end_state": "proposed"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two records about the same thing are two records with two ids, and what then happens is row 10 of this kind's gap table"
+  },
+  "terms": [
+    "it-calendar-entry",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/it-calendar-entry.schema.json",
+      "packages/naive/src/engine/generators/it-calendar-entry.ts"
+    ],
+    "non_goals": [
+      "what happens to a second record about the same thing (row 10 of the gap table)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of it-calendar-entry is computed from its other fields; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: no program here drafts this record. The programs that write it are the build it-activities-write on the roadmap, which brings the step and its test"
+    }
+  ]
+}

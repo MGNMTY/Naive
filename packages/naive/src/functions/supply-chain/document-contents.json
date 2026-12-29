@@ -1364,9 +1364,9 @@
    "pcf": 10244,
    "name": "Identify critical materials and supplier capacity",
    "document": "Critical materials and supplier capacity sheet",
-   "alternative": "Capacity map, one row per production step",
+   "alternative": "Survey of one supplier's production, one per supplier",
    "basis": "sourced",
-   "source": "https://www.odette.org/uploads/resources/document/LG11_Production_Capacity_Assessment-Tool.pdf",
+   "source": "https://www.gsa.gov/system/files/2026-12/SF1405-14g.pdf",
    "writes": [
     "procurement-plan",
     "supplier-capacity"
@@ -1392,7 +1392,7 @@
      "item": "How much of each is needed in each period",
      "state": "held",
      "fix": null,
-     "note": "procurement-plan.demand[] holds the need item by item with its date",
+     "note": "procurement-plan.demand[] holds the need item by item with its date. Our own addition: the need for each period.",
      "fields": [
       "procurement-plan.demand[].item",
       "procurement-plan.demand[].quantity",
@@ -1403,7 +1403,7 @@
      "item": "What each supplier can make of it in a normal, a lean and a peak period",
      "state": "held",
      "fix": null,
-     "note": "supplier-capacity.average, supplier-capacity.lowest and supplier-capacity.highest hold it. From APQC's definition of the activity: the lean period.",
+     "note": "supplier-capacity.average, supplier-capacity.lowest and supplier-capacity.highest hold it. From APQC's definition of the activity: the lean period. Our own addition: the normal and the peak period.",
      "fields": [
       "supplier-capacity.average",
       "supplier-capacity.lowest",
@@ -1425,7 +1425,7 @@
      "item": "The step at the supplier that limits its output",
      "state": "held",
      "fix": null,
-     "note": "supplier-capacity.held_back_by.what holds it",
+     "note": "supplier-capacity.held_back_by.what holds it. Our own addition.",
      "fields": [
       "supplier-capacity.held_back_by.what"
      ],
@@ -6841,7 +6841,7 @@
    "document": "Sample collection form",
    "alternative": "Sample register, one line per sample held",
    "basis": "sourced",
-   "source": "https://www.gmp-navigator.com/files/guidemgr/trs929-annex4-guidelinessamplingpharmproducts.pdf",
+   "source": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs929-annex4-guidelinessamplingpharmproducts.pdf",
    "writes": [
     "inspection"
    ],

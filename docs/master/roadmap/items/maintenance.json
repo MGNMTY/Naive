@@ -146,6 +146,7 @@
     "daedalus-pin-0-3-8-legacy-alias",
     "what-a-run-lacks",
     "looked-at",
+    "there-but-lacks",
     "declared-tools",
     "web-search-design",
     "request-names",
@@ -180,6 +181,8 @@
     "no-held-call",
     "tools-on-postgres",
     "runs-on-postgres",
+    "business-record-on-postgres",
+    "rules-read-the-tables",
     "runs-side-by-side",
     "empty-fields-on-postgres",
     "column-names-on-postgres",
@@ -237,7 +240,8 @@
     "assurance-claims",
     "check-all",
     "rule-range",
-    "pins-left-alone"
+    "pins-left-alone",
+    "erased-words-leave-the-files"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

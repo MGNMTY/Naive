@@ -11,13 +11,17 @@ import { Budget } from "../../../../records/types/budget.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
+import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const ProjectClosed = owed("project-closed", "trigger", "an event with no module yet", "a project closes");
 
 // APQC PCF 8.0, element 20693, name: "Manage IT value portfolio"
 // APQC PCF 8.0, element 20693, definition: "Creating and establishing the value portfolio. Defining, analyzing, and examining the value of projects, investments, and activities of the IT function."
 // Ours, printed from the slots below, name: "Review the performance of the money put into IT"
-// Ours, printed from the slots below, definition: "Review the performance of the money put into IT, so that where the money put into IT falls short is seen while there is still time to act. What was expected is stated by the IT value criteria decision and the project record. What happened is stated by it spend, which activity 8.2.5.4 computes and the project record. How far apart the two are is it portfolio value, which activity 8.2.6.2 computes. Why they differ is stated by nothing, because no record says why a project brought less than it promised. What is done about it is stated by the portfolio adjustment decision. It starts when a period ends or a project closes. It reads the project, it spend, budget, goal and service records. The IT agent performs it. It records the portfolio adjustment decision. It computes it portfolio value."
+// Ours, printed from the slots below, definition: "Review the performance of the money put into IT, so that where the money put into IT falls short is seen while there is still time to act. What was expected is stated by the IT value criteria decision and the project record. What happened is stated by it spend, which activity 8.2.5.4 computes and the project record. How far apart the two are is it portfolio value, which activity 8.2.6.2 computes. Why they differ is stated by nothing, because no record says why a project brought less than it promised. What is done about it is stated by the portfolio adjustment decision. It starts when a period ends or a project closes. It reads the project, it spend, budget, goal, service and metric reading records. The IT agent performs it. It writes the artifact, decision record, project and request records. It records the portfolio adjustment decision. It computes it portfolio value."
 export const e8_2_6: Element = {
   id: "8.2.6", level: 3, parent: E8_2,
   pcf_id: 20693,
@@ -32,6 +36,10 @@ export const e8_2_6: Element = {
   outputs: proposed([
     { record: ItPortfolioValue, type: "computed", place: "inside", by: ItPortfolioValueComputation },
     { record: PortfolioAdjustmentDecision, type: "stored", place: "inside" },
+    { record: Artifact, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -40,6 +48,7 @@ export const e8_2_6: Element = {
     { record: Budget, place: "inside" },
     { record: Goal, place: "inside" },
     { record: Service, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),
