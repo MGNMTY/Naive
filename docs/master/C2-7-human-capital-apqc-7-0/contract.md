@@ -6,7 +6,7 @@ Re-derived on 2026-12-15 under the metamodel. Five points the draft left as choi
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. The checker script of 2026-12-15, which ran outside the repository, computed the first rows; the rows with a path follow the writers in [`new-record-types.json`](../../../packages/naive/src/functions/human-capital/new-record-types.json). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
 A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given. A row with a path names the file it is kept in now; for the others the new names are not decided.
 
@@ -14,21 +14,21 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 |---|---|---|---|---|
 | people | 7.2.4.3, 7.3.1.2, 7.6.1, 7.6.2.1, 7.6.2.2, 7.6.2.3, 7.6.3.1, 7.7.3 | 7.0 | 7.0 | people.json, section |
 | team-plan | 7.1.1.1, 7.1.1.2, 7.1.1.4, 7.1.1.10, 7.1.2.1, 7.1.2.3, 7.1.2.13, 7.1.3.4 | 7.1 | 7.1 | hr-planning.json, section |
-| org-unit | 7.1.1.3, 7.1.2.14 | 7.1 | 7.1 | hr-planning.json, section |
+| org-unit | 7.1.1.3, 7.1.2.14 | 7.1 | 7.1 | `people/org-units/<id>.json` |
 | team | 7.1.2.14 | 7.1.2.14 | 7.1 (lifted) | hr-planning.json, section |
 | role | 7.1.2.15, 7.1.2.16 | 7.1.2 | 7.1 (lifted) | hr-planning.json, section |
-| skill | 7.1.4 | 7.1.4 | 7.1 (lifted) | hr-planning.json, section |
+| skill | 7.1.4 | 7.1.4 | 7.1 (lifted) | `people/skills/<id>.json` |
 | job-requisition | 7.1.2, 7.2.1, 7.2.1.2, 7.2.1.3, 7.2.1.4, 7.2.1.5, 7.2.1.6, 7.2.1.7, 7.2.2, 7.2.2.1, 7.2.3, 7.2.3.1, 7.2.5, 7.2.5.3, 7.2.5.3.1 | 7.0 | 7.0 | `people/requisitions/<id>.json` |
-| training-plan | 7.3.1.1, 7.3.3.1, 7.3.3.2, 7.3.3.3, 7.3.3.4, 7.3.4.3, 7.3.4.4 | 7.3 | 7.3 | employee-development.json, one file per entry |
-| training-record | 7.3.1.2, 7.3.4.5, 7.3.4.6 | 7.3 | 7.3 | employee-development.json, one file per entry |
+| training-plan | 7.3.1.1, 7.3.3.1, 7.3.3.2, 7.3.3.3, 7.3.3.4, 7.3.4.3, 7.3.4.4 | 7.3 | 7.3 | `people/training-plans/<id>.json` |
+| training-record | 7.3.1.2, 7.3.4.5, 7.3.4.6 | 7.3 | 7.3 | `people/training-records/<id>.json` |
 | performance-review | 7.3.2, 7.3.2.1, 7.3.2.2, 7.3.2.3 | 7.3.2 | 7.3 (lifted) | `people/performance-reviews/<id>.json` |
 | meeting-obligation (one-on-one) (schema not built) | 7.3.2.4 | 7.3.2.4 | 7.3 (lifted) | employee-development.json, section |
 | employee-case (schema not built) | 7.4.4, 7.7.2 | 7.0 | 7.0 | people.json, one file per entry |
 | employment-contract | 7.2.4, 7.2.4.1, 7.2.4.2, 7.2.4.3, 7.4.2, 7.5.1, 7.5.1.5 | 7.0 | 7.0 | `people/employment-contracts/<id>.json` |
 | compensation-plan | 7.5.1, 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3, 7.5.3.2 | 7.5 | 7.5 | `people/compensation-plans/<id>.json` |
 | benefit-enrollment | 7.5.2, 7.5.2.2 | 7.5.2 | 7.5 (lifted) | `people/benefit-enrollments/<id>.json` |
-| shift-schedule | 7.7.6 | 7.7.6 | 7.7 (lifted) | employee-information.json, one file per entry |
-| timesheet | 7.7.6 | 7.7.6 | 7.7 (lifted) | employee-information.json, one file per entry |
+| shift-schedule | 7.7.6 | 7.7.6 | 7.7 (lifted) | `people/schedules/<id>.json` |
+| timesheet | 7.7.6 | 7.7.6 | 7.7 (lifted) | `people/timesheets/<id>.json` |
 | employee-suggestion | 7.7.9 | 7.7.9 | 7.7 (lifted) | `people/suggestions/<id>.json` |
 | employee-survey (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
@@ -52,7 +52,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 
 7.4's cases share employee-case with 7.7.2, so its owner is 7.0. A requisition is written in 7.1.2 as well as in 7.2, so its owner is 7.0 too. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
 
-Two records have no row yet: the help given to a leaver (7.6.2.4), which `departure` holds a part of, and each support program (7.5.3), which the writers above still show on the compensation plan ([Open work](README.md#open-work), EE-615).
+The help given to a leaver (7.6.2.4) is a field of `departure`. Each support program (7.5.3) gets a record of its own (EE-615), and until then the writers above show 7.5.3 on the compensation plan ([Open work](README.md#open-work)).
 
 Record types of other owners that Human capital writes:
 
@@ -236,7 +236,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 - F1. When this view was re-derived, no Human capital workflow wrote any of the six record types it owned then (org-unit, skill, training-plan, training-record, shift-schedule, timesheet), and team-plan has no producer while 21 processes read it. In this draft each has a writer (section 4).
 - F2. org-unit's posts[].person and posts[].worker repeat people's role and reports_to and worker's role and team. Under R7 the holder is written once (people for persons, worker for agents) and the org chart compiles the seat; the schema change is not built.
 - F3. skill's held_by is a summary of training records and reviews; under R6 it is derived. The schema field is not built as derived.
-- F4. people's schema says names only, yet 7.3.2.3 and 7.5.4 write performance and pay into people today. Performance moves to performance-review (N4) and pay terms to employment-contract. Names move to the table of contact details (EE-612).
+- F4. people's schema says names only, so performance is in performance-review (N4) and pay terms are in employment-contract. Names move to the table of contact details (EE-612).
 - F5. The light fold sent 7.7.2 to IT's service-request. APQC 7.7.2 is an employee's inquiry about treatment or a request for clarification, so it is an employee case (N6), not an IT ticket.
 - F6. A3-C5 (draft) says roles and teams are owned by their function, Human capital; the data model gives role and team no function (venture or method level). B7's layout should move the business's own roles and teams to Human capital's folders.
 - F7. B12 needs a check that suspending or removing a person pointer revokes that person's workers' outside credentials in the same act (7.6.2.3, RO16, RO17). It is not built.

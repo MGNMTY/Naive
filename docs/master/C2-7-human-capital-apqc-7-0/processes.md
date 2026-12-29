@@ -81,7 +81,7 @@ APQC note (verbatim): "Delivering processes traditionally defined as "human reso
 
 ### 7.1 Develop and manage human resources (HR) planning, policies, and strategies (APQC 17043)
 
-Definition: Decides what people and agents the business needs, in which units, teams and roles, with which skills, and keeps that plan current. Owns the team plan, the org units, teams, roles and the skill register. (drafted, person confirms)
+Definition: Decides what people and agents the business needs, in which units, teams and roles, with which skills, and keeps that plan current. Owns the team plan, the org units, teams, roles, job families, the skill register, the inclusion plan, the employee journey and the employer promise. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -94,7 +94,7 @@ APQC note (verbatim): "Creating strategies for the HR function. Create and imple
 
 ### 7.2 Recruit, source, and select employees (APQC 10410)
 
-Definition: Fills the seats the team plan opens: opens and approves requisitions, finds and judges candidates, makes and closes offers, and keeps applicant information within the law. Owns requisitions. (drafted, person confirms)
+Definition: Fills the seats the team plan opens: opens and approves requisitions, finds and judges candidates, makes and closes offers, and keeps applicant information within the law. Owns the assessment tools, candidate assessments, background checks and recruiting events; a requisition is the function's (7.0). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -102,19 +102,19 @@ Definition: Fills the seats the team plan opens: opens and approves requisitions
 | 7.2.2 Recruit/Source candidates | candidate relationships in the pool, cofounders included (7.2.2.3) |
 | 7.2.3 Screen and select candidates | evidence on each candidate and the select or reject decision |
 | 7.2.4 Manage new hire/re-hire | the offer as an employment contract and, once a person accepts, the new person in the people record with an account pointer invited |
-| 7.2.5 Manage applicant information | applicant information kept on the candidate relationship, and non-hires archived by retention rule |
+| 7.2.5 Manage applicant information | applicant information kept on the candidate relationship, each background check in a record of its own, and non-hires archived by retention rule |
 
 APQC note (verbatim): "Determining and handling employee requirements. Recruit or source the candidates as per the requirements. Screen and select the most appropriate candidates. Take care of the newly hired and re-hired employees. Maintain records of information for all applicants."
 
 ### 7.3 Manage employee onboarding, training, and development (APQC 20599)
 
-Definition: Brings people in, sets and reviews what each is to achieve, and develops their skills. Owns performance reviews, one-on-one obligations, training plans and training records. (drafted, person confirms)
+Definition: Brings people in, sets and reviews what each is to achieve, and develops their skills. Owns performance reviews, one-on-one obligations, training plans, training records, career plans, succession plans and certificates. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 7.3.1 Manage employee onboarding | the onboarding plan and the person joined (account pointer joined, first training records) |
 | 7.3.2 Manage employee performance | performance reviews and the one-on-one obligation per pair |
-| 7.3.3 Manage employee career development | career and succession development as training plans |
+| 7.3.3 Manage employee career development | career plans and succession plans, with the development they need as training plans |
 | 7.3.4 Develop and train employees | training needs, programs and the training records of what was learned |
 
 APQC note (verbatim): "Assisting employees in developing their capabilities, and providing them counseling services. Handle the orientation and deployment of the employees. Administer the performance of employees. Administer the development and enhancement of the employees. Provide training and development programs for employees."
@@ -135,7 +135,7 @@ APQC note (verbatim): "Assisting general management in developing, maintaining, 
 
 ### 7.5 Reward and retain employees (APQC 10412)
 
-Definition: Decides how people are paid, rewarded and supported, and works out what each is owed. Owns the compensation plan and benefit enrollments; Finance owns the pay run (9.5.2). (drafted, person confirms)
+Definition: Decides how people are paid, rewarded and supported, and works out what each is owed. Owns the compensation plan, benefit enrollments and benefit claims; Finance owns the pay run (9.5.2). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

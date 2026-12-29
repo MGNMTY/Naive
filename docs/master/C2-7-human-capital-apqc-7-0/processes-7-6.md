@@ -32,10 +32,10 @@ Definition: Records leave, retirement and separation, closes access and settles 
 
 | Activity | What it adds |
 |---|---|
-| 7.6.2.1 Manage retirement | a planned retirement in the people record |
-| 7.6.2.2 Manage leave of absence | leave in the people record (account pointer suspended while away when a person decides) |
-| 7.6.2.3 Manage offboarding | offboarding: the person ended in the people record, account pointer removed, with requests to revoke access and end the workers they sponsor |
-| 7.6.2.4 Develop and implement employee outplacement | outplacement help, said by a person and recorded (EE-615; not built) |
+| 7.6.2.1 Manage retirement | a planned retirement (`departure`), and the people record |
+| 7.6.2.2 Manage leave of absence | each leave (`leave-of-absence`) (account pointer suspended while away when a person decides) |
+| 7.6.2.3 Manage offboarding | offboarding (`departure`): the person ended in the people record, account pointer removed, with requests to revoke access and end the workers they sponsor |
+| 7.6.2.4 Develop and implement employee outplacement | outplacement help, said by a person and recorded on the `departure` |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -62,7 +62,7 @@ Definition: Moves people to new places or assignments, inside the country or abr
 
 | Activity | What it adds |
 |---|---|
-| 7.6.3.1 Manage expatriates | expatriate assignments in the people record |
+| 7.6.3.1 Manage expatriates | expatriate assignments (`work-assignment`), and the people record |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|

@@ -99,7 +99,7 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that writes the record, and the owner is that element or its level 2 parent, never below level 2 (T8).
+Each kind below is generated from its record schema's transitions block, so its machine is the schema's table. Its contract declares the rest a builder needs (D11, EE-348). The writer is the lowest element that holds every writer of the record, and the owner is that element or its level 2 parent (T8).
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
@@ -132,8 +132,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`cancel-draft`, `create`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`fulfil`) is a person's.
+- Code sends `create`, `submit`, `revise`, `cancel-draft`, `retire-proposed` and `void-draft`, which write or take back a draft, and `settle`. Only on a requisition is `revise` a person's.
+- Every other act is a person's, except on the two benefit records.
 - An event the schema gives to a person stays a person's.
 
 The 21 newest kinds, from `assessment-tool` to `work-assignment`, already name code or a person for each event.
@@ -146,7 +146,7 @@ Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg`
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-Record types the re-derivation binds and no contract holds yet: `people`, `team-plan`, `team`, `role`, `training-record`, `employee-case`, `employee-survey`, `employee-survey-response` and `employee-communication` (Open work).
+Record types above with no build contract: `candidate-assessment`, which has no lifecycle, and `meeting-obligation`, `people`, `team-plan`, `team`, `role`, `training-record`, `employee-case`, `employee-survey`, `employee-survey-response` and `employee-communication` (Open work).
 
 ## Runtime view
 
@@ -174,7 +174,7 @@ sequenceDiagram
 1. 7.7.6 runs as a workflow run. Its model step answers the timesheet generator's questions, and code validates the answer against the timesheet schema. Node `timesheet`: absent to draft (`create`, code).
 2. Code checks the draft and moves it on. Node `timesheet`: draft to submitted (`submit`, code).
 3. A person reads it and acts in the web app. Node `timesheet`: submitted to approved (`approve`, person).
-4. Failure, the bug path of Request-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (Request-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Document-anyone.cfg and Register-anyone.cfg for the other kinds of this view, and their design configs hold (Document-design.cfg and Register-design.cfg).
+4. Failure, the bug path of Request-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (Request-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks the `anyone` config of the models of the other kinds of this view, and their design configs hold ([Models](#models)).
    Opening-anyone.cfg breaks the same way for a `job-requisition`: an agent fires `create`, and an opening nobody asked for stands as opened. Under Opening-design.cfg code or a person creates it, and only a person approves, posts, fills or closes it.
    Mirror-anyone.cfg breaks it for a `benefit-claim`: an agent fires `create` and then `accept`, and the record says a claim was accepted that the provider never decided. Under Mirror-design.cfg only the connection moves it, so the agent's attempt is refused and the node stays absent.
 5. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
@@ -243,7 +243,8 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves a timesheet; code drafts and submits | holds |
 | Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for org units and skills | holds |
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for training plans and shift schedules | holds |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for the kinds with that lifecycle | holds |
+| Case, Commitment, Program, Opening and Mirror, each with its `-design.cfg` | the same rule for the kinds with those lifecycles | holds |
 
 The employee case and the person's account pointer have no model (Open work).
 
@@ -253,7 +254,7 @@ The employee case and the person's account pointer have no model (Open work).
 |---|---|---|
 | One owner per record type | every record type of Human capital has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository |
 | No orphan read | every input has a writer, a computing element or a request | the same script |
-| A person commits | no agent hires, rewards, decides a case or approves time | the design configs of the three shapes |
+| A person commits | no agent hires, rewards, decides a case or approves time | the design configs of the eight models |
 | One fact, one place | a person's seat, skills held and team are written once and compiled elsewhere | not measured yet (findings F2 and F3 on the contract page) |
 
 ### Conditions
@@ -309,7 +310,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 7 | open | not built (owner F-master): a wrong entry in a person's record or a review, and who may correct it; decided: a person records a correction with the reason, and the old entry stays visible to those allowed to see it (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | not applicable | Human capital sends nothing out of the box itself; postings and messages leave through External relationships' deliveries |
-| 10 | open | not built (owner F-master): two requisitions opened for one seat, or two offers out on one requisition; decided: the second is refused until a person closes the first (EE-615) |
+| 10 | open | not built (owner F-master): two requisitions opened for one seat, or two offers out on one requisition; decided: both are kept, the first counts, and a person is asked which stands (EE-633) |
 | 11 | open | not built (owner F-master): a person who leaves while a review, a case or a training plan is part way; decided: the training plan ends, and the review and the case stay open until a person closes each (EE-615) |
 | 12 | answered | a person approves, signs and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
@@ -451,7 +452,7 @@ A new version follows rule 2.
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the employee case, the answers of staff to a survey, employee communication, the help given to a leaver and each support program (EE-615), account pointer and status fields on a person entry, the move of staff names to the table of contact details (EE-612), and the role labor representative on the relationship kind.
+- The types marked under [Owners](contract.md#4-owners-placed-by-t5-and-t8), the needs N1, N3, N5, N6 and N10 under [Needs](contract.md#7-needs-b5), and a record for each support program (7.5.3).
 - One build contract per record type listed at the end of Build contracts, and lifecycle models for the employee case and the account pointer.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions HC-2 to HC-8.

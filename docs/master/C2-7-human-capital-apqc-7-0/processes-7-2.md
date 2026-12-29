@@ -19,7 +19,7 @@ Definition: Opens, approves, posts and tracks requisitions, each for a seat in t
 | 7.2.1.3 Approve job requisition | approval (a person's act on the requisition) |
 | 7.2.1.4 Post job requisitions | posted, with a request to the port to publish |
 | 7.2.1.5 Modify job requisitions | changes to the requisition |
-| 7.2.1.6 Notify hiring manager | a notice to the hiring person (an event on the requisition's state change, no record) |
+| 7.2.1.6 Notify hiring manager | a notice to the hiring person (an event on the requisition's state change, noted on the requisition) |
 | 7.2.1.7 Manage requisition dates | the requisition's dates |
 
 | Contract (drafted, person confirms) | Value |
@@ -43,7 +43,7 @@ Definition: Finds people who could fill an open seat, a cofounder included, and 
 | Activity | What it adds |
 |---|---|
 | 7.2.2.1 Determine recruitment methods and channels | methods and channels on the requisition |
-| 7.2.2.2 Perform recruiting activities/events | recruiting activities, as proposed candidate relationships |
+| 7.2.2.2 Perform recruiting activities/events | each recruiting event (`recruiting-event`) |
 | 7.2.2.3 Develop and maintain candidate pool | the candidate pool: relationships with role candidate, employee, cofounder or advisor (cofounder sourcing; its commit is a person's governance act) |
 | 7.2.2.4 Manage recruitment vendors | a request to the owner of supplier records for a recruitment vendor |
 | 7.2.2.5 Manage employee referral programs | referrals, as the introduced_by edge on each relationship |
@@ -69,9 +69,9 @@ Definition: Judges candidates with tools chosen in advance, interviews and tests
 
 | Activity | What it adds |
 |---|---|
-| 7.2.3.1 Identify and deploy candidate selection tools | the selection tools, written on the requisition before the first interview |
-| 7.2.3.2 Interview candidates | interviews as meetings, evidence on the relationship |
-| 7.2.3.3 Test candidates | test results as evidence on the relationship |
+| 7.2.3.1 Identify and deploy candidate selection tools | the selection tools (`assessment-tool`), named on the requisition before the first interview |
+| 7.2.3.2 Interview candidates | interviews as meetings, and what each judge found (`candidate-assessment`) |
+| 7.2.3.3 Test candidates | test results (`candidate-assessment`) |
 | 7.2.3.4 Select and reject candidates | selected or rejected on the relationship, by a person's decision |
 
 | Contract (drafted, person confirms) | Value |
@@ -118,7 +118,7 @@ Definition: Keeps what the business knows about applicants lawful and current, a
 
 | Activity | What it adds |
 |---|---|
-| 7.2.5.1 Obtain candidate background information | background information as consented evidence on the relationship |
+| 7.2.5.1 Obtain candidate background information | background information with the candidate's consent (`background-check`) |
 | 7.2.5.2 Create applicant record | the applicant record is the candidate relationship |
 | 7.2.5.3 Manage/track applicant data | tracked state on the relationship |
 | 7.2.5.4 Archive and retain records of non-hires | non-hires ended and kept only until the obligation's date; each removal a person's decision |

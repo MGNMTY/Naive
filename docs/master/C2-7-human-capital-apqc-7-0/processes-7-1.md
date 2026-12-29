@@ -22,8 +22,8 @@ Definition: Says what people and agents the business needs to reach its goals, w
 | 7.1.1.6 Establish HR measures | a request to Capabilities for the HR measures |
 | 7.1.1.7 Communicate HR strategies | a request to the port to communicate the strategy (through 7.8) |
 | 7.1.1.8 Develop strategy for HR systems/technologies/tools | a request to IT for the HR systems strategy |
-| 7.1.1.9 Manage employer branding | a request to Marketing and Sales for the employer brand |
-| 7.1.1.10 Design the employee experience | the employee experience, as a section of the team plan |
+| 7.1.1.9 Manage employer branding | what the business promises those who work here (`employer-promise`), and a request to Marketing and Sales for the employer brand |
+| 7.1.1.10 Design the employee experience | the employee experience (`employee-journey`) |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -49,8 +49,8 @@ Definition: Turns the team plan into the workforce plan, its programs and its st
 | 7.1.2.2 Develop total compensation and rewards strategy | a decision on total compensation and rewards (drives 7.5.1) |
 | 7.1.2.3 Develop succession plan | successors per single point of failure in the team plan |
 | 7.1.2.4 Develop high performers/leadership programs | the leadership program as a decision |
-| 7.1.2.5 Develop diversity, equity, and inclusion plan | the diversity, equity and inclusion plan as a decision |
-| 7.1.2.6 Implement diversity, equity, and inclusion plan | counts per channel on each requisition (no personal data) |
+| 7.1.2.5 Develop diversity, equity, and inclusion plan | the diversity, equity and inclusion plan (`inclusion-plan`), and the decision on it |
+| 7.1.2.6 Implement diversity, equity, and inclusion plan | what was done about each barrier, in the inclusion plan (no personal data) |
 | 7.1.2.7 Design talent acquisition program | the talent acquisition program as a decision, read by 7.2 |
 | 7.1.2.8 Design talent development program | the talent development program as a decision, read by 7.3 |
 | 7.1.2.9 Develop other HR programs | other programs as decisions |
@@ -59,7 +59,7 @@ Definition: Turns the team plan into the workforce plan, its programs and its st
 | 7.1.2.12 Plan employee benefits | a decision on which benefits to offer (drives 7.5.1.2) |
 | 7.1.2.13 Develop workforce strategy models | workforce shapes (agents only, with contractors, with employees) in the team plan |
 | 7.1.2.14 Implement workforce strategy models | the chosen shape as org units and teams |
-| 7.1.2.15 Manage job families | job families as roles with levels |
+| 7.1.2.15 Manage job families | job families (`job-family`), and roles with their levels |
 | 7.1.2.16 Develop and maintain job descriptions | job descriptions as the business's own roles |
 
 | Contract (drafted, person confirms) | Value |
