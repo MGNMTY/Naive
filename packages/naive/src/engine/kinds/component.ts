@@ -17,7 +17,7 @@
 // starts `derived` and reaches `held` with no approval at all, because nobody approves arithmetic. Its definition says
 // whether its figures are live, recomputed whenever a record it reads is written, or STORED as of the moment they were
 // computed, which is what a quarterly report is: the quarter's numbers do not move when a later record is written. A
-// component whose contents no record of ours can hold is `void`: nothing fills it, which is what 325 of Strategy's 420
+// component whose contents no record of ours can hold is `void`: nothing fills it, which is what most of Strategy's
 // content items are today (packages/naive/src/checks/check-document-contents.ts).
 //
 // Who may do what (EE-622). Naive's own code makes a passage from the records and computes a figure, and nobody types
@@ -27,8 +27,8 @@
 // no person took that same version back. An agent's yes is held as a draft for a person. No event carries a name or
 // says that a limit covers it: the door knows who acts, and the timeline's line holds them.
 //
-// Not built. The door admits no component write through this kind. No node kind stores a limit, so nothing draws the
-// `naive:cites` edge `within-its-limit` reads, and until something does Naive approves nothing alone. Nothing sets a
+// Not built. The door admits no component write through this kind, so no approval is stored. Whether the one limit there
+// is covers a passage is ../passage-limit.ts, which gives `within-its-limit` its `naive:cites` edge. Nothing sets a
 // passage's definition, `made` and `only_a_person`, from its document. `void` has no event out of it: a component whose
 // binding changes is a change of its definition, which is a pull request and not a move of this machine.
 

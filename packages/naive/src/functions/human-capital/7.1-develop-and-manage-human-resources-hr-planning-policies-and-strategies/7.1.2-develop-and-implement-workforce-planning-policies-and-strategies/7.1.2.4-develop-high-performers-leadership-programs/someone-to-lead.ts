@@ -13,5 +13,5 @@ export const someoneToLead = Effect.fn("someoneToLead")(function* (ctx: StepCont
   return { holds: false, why: `${others.length} person${others.length === 1 ? "" : "s"} besides the founders and no lead role in the team plan` };
 });
 
-/** The rule element 7.1.2.4 runs. */
+/** Whether element 7.1.2.4 has somebody to lead. Its process keeps the rule as `unplaced` and does not run it: the specification asks the question with one person here too. */
 export const developLeadershipProgramsRule: CodeStep = { element: "7.1.2.4", from: "human-capital/7-1-2-develop-and-implement-workforce-planning-policies", step: "develop-leadership-programs", kind: "test", run: someoneToLead };

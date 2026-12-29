@@ -22,8 +22,7 @@ so that a question an element asks can be filtered, joined, counted and indexed 
   record are not edited this way either. So a master type's table keeps one row per version, each holding
   its own period, and every other table keeps one row per record.
 - `makeRecordTables` in [`../tables.ts`](../tables.ts) loads the tables of a business, a master
-  record type's dated and every other undated. It is a step of its own and not inside `makeTables`, because
-  erasing a person has to vacuum these tables and the erase test's vacuum loop is frozen.
+  record type's dated and every other undated. It is a step of its own and not inside `makeTables`.
 - A later version of a master record does not overwrite the row. `datedCopyStatements` closes the period
   the version before it held on the day of the write and opens the new one from that day, so no date is
   left uncovered and none is covered twice. Two writes on one day leave one row, the later one, because a
@@ -42,6 +41,7 @@ Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-te
 text and starts no database.
 The tests that start a real Postgres are named below.
 The periods of a master record on a real Postgres: `node packages/naive/src/store/postgres/shape/dated-test.ts`.
+`node packages/naive/src/store/postgres/shape/column-names-test.ts` tries every word Postgres knows as a field, on a real Postgres.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
@@ -67,9 +67,8 @@ nor a row, because both are written in one transaction.
 ## Every record type, not one
 
 `all-tables.ts` works the whole set out from the data model. `node packages/naive/src/store/postgres/shape/all-tables.ts`
-prints what it would make and, for each type it cannot make yet, the reason: 287 record types become a table with 2,421
-columns of their own and 752 fields kept whole beside them, and 24 are owed, because the record type has no schema yet,
-because nothing in it would be a column of its own, or because it is computed from other records and a table of its own
+prints how many record types become a table, how many columns and fields kept whole beside them that makes, and, for each
+type it cannot make yet, the reason: the record type has no schema yet, nothing in it would be a column of its own, or it is computed from other records and a table of its own
 would keep the same fact twice. Nothing is skipped quietly.
 
 `node packages/naive/src/store/postgres/shape/all-tables-test.ts` makes all of them on a real Postgres beside the
@@ -82,10 +81,11 @@ would ask for one column name. Each moves aside or is kept whole instead of bein
 A person who asks to be forgotten is forgotten here too. Erasing rewrites the versions in place, and the copy fires on
 an update as well as an insert, so the row loses the person's details with the version it came from
 (`fills-test.ts`, "a person erased from the history is erased from the table too").
+A dated table keeps a row for each earlier period, and erasing rewrites those rows too, each from its own version, while
+the periods stay as they were ([`erased-files-test.ts`](../erased-files-test.ts)).
 
-What the row loses, the file still holds until the table is vacuumed, as it does for the history. So the operator step
-that vacuums the history after an erasure has to name every record table the words were found in as well. That list
-belongs where a business's database is set up, which is why `makeRecordTables` is a step of its own.
+What the row loses, the file still holds until the table is written anew, as it does for the history.
+[`emptyFiles`](../erased-files.ts) writes every table of the records anew, these included, so nobody keeps a list of them.
 
 ## A table that already holds records, and getting one back
 

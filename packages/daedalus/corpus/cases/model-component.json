@@ -311,5 +311,147 @@
     "about": "component/ComponentWhoToldNotCompared.cfg breaks AMoveIsNoticed, as its README says.",
     "expect": "fail",
     "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-passage-limit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimit.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimit.cfg"
+    ],
+    "about": "component/PassageLimit.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-passage-limit-amovedrecord",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitAMovedRecord.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitAMovedRecord.cfg"
+    ],
+    "about": "component/PassageLimitAMovedRecord.cfg breaks AsTheRecordsStand, as its README says.",
+    "expect": "fail",
+    "says": "breaks AsTheRecordsStand"
+  },
+  {
+    "id": "model-passage-limit-anolderyes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitAnOlderYes.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitAnOlderYes.cfg"
+    ],
+    "about": "component/PassageLimitAnOlderYes.cfg breaks EveryRecordWasApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryRecordWasApproved"
+  },
+  {
+    "id": "model-passage-limit-anybodysyes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitAnybodysYes.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitAnybodysYes.cfg"
+    ],
+    "about": "component/PassageLimitAnybodysYes.cfg breaks EveryRecordWasApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryRecordWasApproved"
+  },
+  {
+    "id": "model-passage-limit-cannotbeturnedoff",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitCannotBeTurnedOff.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitCannotBeTurnedOff.cfg"
+    ],
+    "about": "component/PassageLimitCannotBeTurnedOff.cfg breaks OnlyWhileItIsOn, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhileItIsOn"
+  },
+  {
+    "id": "model-passage-limit-limitreadbefore",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitLimitReadBefore.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitLimitReadBefore.cfg"
+    ],
+    "about": "component/PassageLimitLimitReadBefore.cfg breaks OnlyWhileItIsOn, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhileItIsOn"
+  },
+  {
+    "id": "model-passage-limit-onerecordisenough",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitOneRecordIsEnough.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitOneRecordIsEnough.cfg"
+    ],
+    "about": "component/PassageLimitOneRecordIsEnough.cfg breaks EveryRecordWasApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryRecordWasApproved"
+  },
+  {
+    "id": "model-passage-limit-ownwords",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitOwnWords.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitOwnWords.cfg"
+    ],
+    "about": "component/PassageLimitOwnWords.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-passage-limit-saysmore",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitSaysMore.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitSaysMore.cfg"
+    ],
+    "about": "component/PassageLimitSaysMore.cfg breaks NoWordsOfItsOwn, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoWordsOfItsOwn"
   }
 ]

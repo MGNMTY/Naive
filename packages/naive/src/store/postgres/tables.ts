@@ -1,4 +1,4 @@
-// Makes the tables on an empty database (./tables.sql, with ./registered.sql, ./whose-work.sql and ./as-given.sql), and the people and rights of a business in it.
+// Makes the tables on an empty database (./tables.sql, with ./registered.sql, ./whose-work.sql, ./as-given.sql and ./live-after.sql), and the people and rights of a business in it.
 // It runs as the database's owner. The app itself signs in as naive_app, which can do neither.
 import { Effect } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -20,7 +20,7 @@ export type Founding = {
 export const makeTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
-  const texts = yield* Effect.forEach(["./registered.sql", "./whose-work.sql", "./as-given.sql", "./tables.sql"], (file) => fs.readText(new URL(file, import.meta.url).pathname));
+  const texts = yield* Effect.forEach(["./registered.sql", "./whose-work.sql", "./as-given.sql", "./tables.sql", "./live-after.sql"], (file) => fs.readText(new URL(file, import.meta.url).pathname));
   yield* sql.unsafe(`do $tables$ begin\n${texts.join("\n")}\nend $tables$`);
   const known = yield* fs.readText(new URL("./person-moves.json", import.meta.url).pathname);
   yield* sql`insert into record_type select t.* from jsonb_populate_recordset(null::record_type, ${known}::text::jsonb -> 'types') t`;
@@ -31,8 +31,7 @@ export const makeTables = Effect.gen(function* () {
  * Beside the history, every record type's own table and the copy that fills it, worked out from the data model
  * (./shape/all-tables.ts). A reader reads these; `version` stays the one place a record is written.
  *
- * It is a step of its own, not part of makeTables, because erasing a person's details has to clear these tables' files
- * as well, and that list of tables is settled where a database is set up, not here. See ./shape/README.md.
+ * It is a step of its own, not part of makeTables. Erasing clears these tables' files as well (./erased-files.ts).
  */
 export const makeRecordTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;

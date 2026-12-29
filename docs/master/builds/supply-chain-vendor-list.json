@@ -6,7 +6,8 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-282",
-    "EE-698"
+    "EE-698",
+    "EE-738"
   ],
   "no_design": "It adds no part of its own: one document that exists, the vendor list, shows fields that Supply Chain's register added. This record was written after the work: the code came first, and the first commit of this build was cut afterwards from the finished work, so it is not the original order. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698).",
   "spec": {

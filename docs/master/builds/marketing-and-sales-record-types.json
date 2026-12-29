@@ -1,0 +1,37 @@
+{
+  "id": "marketing-and-sales-record-types",
+  "realizes": [
+    "C2.3"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-598",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "The record types are data that already existing generators turn into schemas, modules, node kinds and routes, and they use lifecycles that are on main. Two of them have a build contract in the Marketing and Sales view. The types were built on 2026-12-26 and moved onto main on 2026-12-29, and the commit named here as the skeleton was made then, after the types. So the order of the commits does not show that the failing tests came first; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts"
+    ],
+    "skeleton": "c30d61c6e84e42c1890b3883acf49f553084956c",
+    "frozen": [
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/shape.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/index.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/customer-account.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/customer-merge.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/loyalty-entry.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/partner-course.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/on-the-contract.ts",
+      "packages/naive/src/functions/marketing-and-sales/record-types-to-come/faults-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}

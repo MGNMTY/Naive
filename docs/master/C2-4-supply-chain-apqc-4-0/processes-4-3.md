@@ -44,9 +44,9 @@ Definition: Makes the product to the schedule: issues materials, runs the order,
 |---|---|
 | 4.3.2.1 Manage raw material inventory | materials issued to the order, as consumed lots on the lot produced |
 | 4.3.2.2 Execute detailed line schedule | the run: started, finished and units produced on the production order |
-| 4.3.2.3 Report maintenance issues | a request to Assets for each equipment fault (a work order) |
+| 4.3.2.3 Report maintenance issues | a plant-event for each equipment fault, and a request to Assets for it (a work order) |
 | 4.3.2.4 Rerun defective items | reruns of defective units, with scrap counted on the production order |
-| 4.3.2.5 Monitor and optimize production process | computed yield and cycle time per order (no record) |
+| 4.3.2.5 Monitor and optimize production process | each plant-alarm, and computed yield and cycle time per order |
 | 4.3.2.6 Assess production performance | computed production performance per period |
 
 | Contract (drafted, person confirms) | Value |

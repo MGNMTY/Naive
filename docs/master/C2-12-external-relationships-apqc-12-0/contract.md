@@ -13,25 +13,25 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
 | meeting | 12.1.1, 12.1.2, 12.1.3, 12.2.1.6, 12.2.2.4, 12.5.1, 12.5.2 | 12.0 | 12.0 | one file per meeting |
-| engagement-program (schema not built) | 12.1.1, 12.1.3, 12.2.2.4, 12.5.1 | 12.0 | 12.0 | one run per relationship (workflow-run kind, C3 part 10) |
+| engagement-program | 12.1.1, 12.1.3, 12.2.2.4, 12.5.1 | 12.0 | 12.0 | one file per plan; the engagement that reads it is a run per relationship (workflow-run kind, C3 part 10) |
 | meeting-obligation (schema not built) | 12.1.1, 12.1.3 | 12.1 | 12.1 | investor-relationships.json, section per obligation |
 | disclosure | 12.1.1, 12.1.2, 12.1.3, 12.2.2.2, 12.3.1, 12.3.2, 12.5.2, 12.5.5 | 12.0 | 12.0 | one file per sent copy |
 | advocacy-position | 12.2.4, 12.5.3 | 12.0 | 12.0 | one file per position |
-| stakeholder-agreement | 12.4.9 | 12.4.9 | 12.4 (lifted) | one file per agreement |
+| stakeholder-agreement (read `contract`, EE-598) | 12.4.9 | 12.4.9 | 12.4 (lifted) | one file per agreement |
 | relationship (written here, not owned here) | 12.1.1, 12.1.2, 12.1.3, 12.2.1, 12.2.2, 12.2.3, 12.3.1, 12.3.2, 12.5.1, 12.5.2, and other functions for their roles | the venture | the venture (decided: one kind with a role field) | the venture's relationships |
 
 Notes on each owned type:
 
 - meeting: the meetings keyed by a 12 relationship; internal meetings and other functions' meetings are theirs; board-meeting is the venture's (E4).
-- engagement-program: a run of the workflow-run kind keyed by the relationship; rounds are meetings, round goals are goal records.
+- engagement-program: the plan for one relationship, kept as a record. The engagement reads it and is a run of the workflow-run kind keyed by the relationship; rounds are meetings, round goals are goal records.
 - meeting-obligation: investor and lender obligations (C4, confirmed 04:32Z), citing the agreement; occurrences are generated from it by code.
 - disclosure: the out log: one snapshot per copy sent to a 12 counterparty (B4 rule 2). The split rule of record placement says a type whose instances separate by role is split, so the rule gives a log split by audience role: 12.0 owns the copies sent to 12's roles, and each other function logs what it sends to its own roles. The in log is the venture's inbound activities plus the requests 12 routes (C5).
 - advocacy-position: kept (R5); its spend and registration fields become references to Finance and Risk and compliance records.
 - relationship: one kind with a role field, owned by the venture (decided). 12 writes the instances in its roles only: lender, analyst, shareholder, investor, board member, government, agency, trade group, community and press.
 - No update is stored. No fact is stored twice and 12 is a compiler that cites other functions' records, so the rule gives: both stored update types, `stakeholder-update` and `press-release`, are retired, and the updates are compiled documents (board-update, press-release), each sent copy a disclosure.
-- stakeholder-agreement: only agreements whose counterparty holds a 12 role (decided: contracts split by counterparty role).
+- stakeholder-agreement: replaced by `contract`, one type for every party outside (EE-598). Where this view still says stakeholder-agreement, read contract. Where it says "request: contract for another role", read a request to Human capital for an employee's terms.
 
-The checker test confirms the placement of contracts: if 12.1.1 also wrote a loan contract, T8 would move contract to 12.0. In this draft only 12.4.9 writes it.
+The owner of `contract` is set by decision (EE-598) and not by T8: it is 12.4, whichever function's activity asks for the agreement.
 
 ## 4a. Widenings in place of added elements
 
@@ -142,10 +142,10 @@ Outbound: what a process asks of another owner when its work produces that owner
 | RO11 | 12.4.3 | run a preventive program; train for it | Risk and compliance (11.0); Human capital (7.0) |
 | RO12 | 12.4.4 | plan the compliance program; close each gap | Risk and compliance (11.0) |
 | RO13 | 12.4.5 | open the legal matter; budget and pay counsel | Risk and compliance (11.0); Finance (9.0) |
-| RO14 | 12.4.6 | file, renew or defend a right; rules on its use; licence contracts | Products (2.0); Risk and compliance (11.0); the function of the licensee's role |
+| RO14 | 12.4.6 | file, renew or defend a right; rules on its use | Products (2.0); Risk and compliance (11.0) |
 | RO15 | 12.4.7 | open the dispute matter | Risk and compliance (11.0) |
 | RO16 | 12.4.8 | answer a legal question | Risk and compliance (11.0) |
-| RO17 | 12.4.9 | document the contract for another counterparty role | the function of that role (3 customers, 4 suppliers, 7 employees and contractors) |
+| RO17 | 12.4.9 | document an employee's terms, which are no `contract` (EE-598) | Human capital (7.0) |
 | RO18 | 12.5.3 | civic spend | Finance (9.0) |
 | RO19 | 12.5.5 | log the publication and put it on the business's pages | Marketing and sales (3.0), writer of publications and site-presence |
 | RO20 | 12.0 port intake (code rule, not an element) | route an unmatched inbound item to its owner | the owner of the record it asks for, by T5 (C5 inbound routing) |
@@ -156,7 +156,7 @@ Outbound: what a process asks of another owner when its work produces that owner
 |---|---|---|---|---|---|
 | N1 | relationship | 12.1.1, 12.1.2, 12.1.3, 12.2.1, 12.2.2, 12.2.3, 12.3.1, 12.3.2, 12.5.1, 12.5.2 outputs; read by 12.2.4, 12.4.9 and the venture's stakeholder list | the venture (decided: one kind with a role field) | record type for the relationship kind of C3, 12's roles; migrates partner and investor | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N2 | meeting-obligation | 12.1.1 and 12.1.3 outputs; read by 12.4.4 | 12.1 (writers 12.1.1, 12.1.3) | record type of C4 with an recurrence rule cadence and a window, citing the agreement | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | engagement-program | 12.1.1, 12.1.3, 12.2.2.4, 12.5.1 outputs | 12.0 | a workflow-run keyed by the relationship (C3 part 10); may need no record type of its own if the workflow-run kind carries the key | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | engagement-program | 12.1.1, 12.1.3, 12.2.2.4, 12.5.1 outputs | 12.0 | a workflow-run keyed by the relationship (C3 part 10); the plan has a record type of its own, `engagement-program`, and the run that reads it is not built | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); the record type is built and no program writes it (drafted, person confirms) |
 | N4 | shareholder register (ownership writer after intake) | 12.1.3 reads the shareholder list derived from it; 12.3.1 and 12.4.2 read ownership (C6 gap 1) | Finance (9.0) | restated: the shareholder list is derived from ownership; Finance declares a writer that runs on every signed instrument (B5 step 5 quick path); request RQ ownership | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | relationship, role investor, state proposed (prospective investors) | nothing writes a prospective investor; read by 12.1.3 (pipeline) and Finance's raise | 12.1 | 12.1.3 widened to equity investors, current and prospective; it writes the relationship at state proposed (section 4a) | the rule gives a widening, not a process (2026-12-21) (drafted, person confirms) |
 | N6 | relationship, role board member | nothing writes a board member relationship; C3 names 12.3 | 12.3 | 12.3.1 and 12.3.2 widened to the relationship with each director they report to; 12.4.2 widened to board composition (section 4a) | the rule gives widenings, not a process (2026-12-21) (drafted, person confirms) |
@@ -210,7 +210,7 @@ Membership tests (B5 part 4), run on this table by hand before the widening rule
 | 2. Every boundary row was a handoff | Each is now a B8 request to the record type's owner by T5 and T8: filing, audit and audit-finding to Risk and compliance (RQ), statements and raise to Finance (RQ), and twenty outbound requests (RO1 to RO20). No process writes another function's record. |
 | 3. Relationship roles and their owners | One relationship kind with a role field is decided, owned by the venture, which agrees with C6. 12 writes its roles (section 4); customer is written by Marketing and sales, employee, cofounder and advisor by Human capital, supplier by Supply chain. The stakeholder list stays a venture-level derived record. |
 | 4. 12.1.3 shareholder register | Restated as need N4: the shareholder list is derived from ownership (Finance), whose only writer is the intake step. 12.1.3 imports it with a request to Finance (RQ ownership). |
-| 5. Investor obligations, legal matters, contracts, raise | meeting-obligation is owned by 12.1 (writers 12.1.1, 12.1.3). legal-matter goes to Risk and compliance, ip-asset to Products, board-meeting to the venture; contract keeps only 12's counterparty roles (owner 12.4). raise moves to Finance: 12.1.1 no longer writes it and requests it (RO1). |
+| 5. Investor obligations, legal matters, contracts, raise | meeting-obligation is owned by 12.1 (writers 12.1.1, 12.1.3). legal-matter goes to Risk and compliance, ip-asset to Products, board-meeting to the venture; contract holds every agreement with a party outside (EE-598, owner 12.4). raise moves to Finance: 12.1.1 no longer writes it and requests it (RO1). |
 | 6. Prospecting investors and lenders | Lenders: resolved inside 12.1.1 (MT1). Investors: 12.1.3 is widened to equity investors, current and prospective (section 4a), and need N5 is met by it. |
 | added. The two added processes | The processes added on 2026-12-15 for investors and directors are replaced by widenings of 12.1.3, 12.3.1, 12.3.2 and 12.4.2 (section 4a), under the rule of 2026-12-21. |
 

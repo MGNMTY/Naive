@@ -103,7 +103,9 @@ export const checkDesign = Effect.fn("checkDesign")(function* (file: string) {
     words: hashOf(statementsIn(d)), files: new Set(all), neighbours: yield* neighbours(d, all), recordings: new Map(recordings),
     decisions: new Map(known.map((x) => [x.id, { inForce: x.status === "in-force", supersedes: x.supersedes ?? [] }])),
   };
-  return lacks(d, world);
+  // The roadmap reads the recordings beside a design by their name, and nothing else of the design (usesAt in roadmap-state.ts).
+  const unread = d.groundwork.usedAs.map((u) => u.recording).filter((r) => dirname(resolve(root, r)) !== dirname(resolve(file)) || !r.endsWith(".recording.json"));
+  return [...lacks(d, world), ...unread.map((r): Finding => ({ rule: "used as a person", message: `${r} has to be beside its design and end in .recording.json, or the roadmap does not read it` }))];
 });
 
 /** Looks back once: the finish line as it stands now, and the decisions the design's words are near, of those in force or those given. */

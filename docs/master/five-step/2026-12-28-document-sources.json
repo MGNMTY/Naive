@@ -19,6 +19,11 @@
       "why": "Runs the whole check over a small repository."
     },
     {
+      "paths": "packages/naive/src/checks/check-document-sources-too-often-test.ts",
+      "verdict": "add",
+      "why": "The test of a later correction: a site that answers with status 429 is asked too often, which is no refusal, so the check has to wait for it and ask again."
+    },
+    {
       "paths": "packages/naive/src/checks/source-text.ts",
       "verdict": "add",
       "why": "Takes the text out of a PDF, an Office file, an old Word file or a web page."

@@ -108,11 +108,11 @@ test("fo-after: one that requires the other runs after it, so they are ordered, 
   assert.deepEqual(problems([...fork({}, { requires: [D] }), prog(D, { requires: [B] })]), []);
 });
 test("fo-listens: a program that listens for a record the other writes runs after it, down the chain", () => {
-  assert.deepEqual(problems([prog(A, { writes: [Budget, Goal] }), prog(B, { on: [listens(Budget)], writes: [Forecast] }), prog(C, { on: [listens(Forecast)], writes: [Goal] })]), []);
+  assert.deepEqual(problems([prog(A, { writes: [Budget], goal: [] }), prog(B, { on: [listens(Budget)], writes: [Forecast] }), prog(C, { on: [listens(Forecast)], goal: [] })]), []);
 });
 test("fo-stands: one that has to have a record runs after the only program that can write the first of it (EE-604)", () => {
-  const needs = (id: string, ...records: readonly RecordHandle[]): Program => ({ ...prog(id, { on: [listens(Budget)], writes: [Goal] }), requires: { records } });
-  const b = prog(B, { on: [listens(Budget)], writes: [Forecast, Goal] }), a = prog(A, { writes: [Budget] });
+  const needs = (id: string, ...records: readonly RecordHandle[]): Program => ({ ...prog(id, { on: [listens(Budget)], goal: [] }), requires: { records } });
+  const b = prog(B, { on: [listens(Budget)], writes: [Forecast], goal: [] }), a = prog(A, { writes: [Budget] });
   assert.deepEqual(races([a, b, needs(C)], start(A)), [`${B} ${C} goal`], "with nothing it has to have, the two race");
   assert.deepEqual(races([a, b, needs(C, Forecast)], start(A)), []);
   assert.deepEqual(races([a, b, needs(C, Forecast), prog(D, { writes: [Forecast] })], start(A)), [`${B} ${C} goal`], "a second program can write the first one, so it may start after that one and race with the other");
@@ -120,7 +120,7 @@ test("fo-stands: one that has to have a record runs after the only program that 
   assert.deepEqual(races([a, b, needs(C, Bet)], start(A)), [`${B} ${C} goal`], "a record neither writes orders nothing");
 });
 test("a read is no declared order: a program re-run because a record it read changed races with the writer", () => {
-  assert.deepEqual(races([prog(A, { writes: [Budget, Goal] }), prog(B, { reads: [Budget], writes: [Goal] })], start(A)), [`${A} ${B} goal`]);
+  assert.deepEqual(races([prog(A, { writes: [Budget], goal: [] }), prog(B, { reads: [Budget], goal: [] })], start(A)), [`${A} ${B} goal`]);
 });
 test("fo-keys: writers of different keys of one record pass; the same key, a key inside the other's, or a whole record fails", () => {
   assert.deepEqual(problems(fork({ goal: ["cells.rivalry"] }, { goal: ["cells.entry", "title"] })), []);
@@ -137,10 +137,10 @@ test("fo-creates: two programs that only make new records pass; one that also ch
     return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`);
   };
   assert.deepEqual(made({}, {}), []);
-  assert.deepEqual(made({}, { makes: false, goal: ["title"] }), [`${B} ${C} goal`], "a create and a change of one type have no order");
+  assert.deepEqual(made({}, { makes: false, goal: ["title"] }), [`${B} ${C} goal`], "a create and a change that carries no act have no order");
   assert.deepEqual(made({}, { writes: [Goal] }), [`${B} ${C} goal`], "a carried write is the whole record");
 });
-test("fo-own: a program that only makes records and one that changes only its own subject's pass; two that both change, or a change with no subject, fail", () => {
+test("fo-own: a program that only makes records and one that changes a named field pass, with a subject or without one (EE-608); two that both change that field fail", () => {
   const typeOf = (place: string): string => place === placeOf(Goal) ? Goal.id : place;
   const changes = (id: string, subject: boolean): Program => process({ id: elementId(id), level: 3 }, {
     ...(subject ? { subject: Budget } : {}), triggers: [listens(Budget)],
@@ -149,7 +149,7 @@ test("fo-own: a program that only makes records and one that changes only its ow
   const made = (b: Program, c: Program): string[] => { const programs = asWritten([prog(A, { writes: [Budget] }), b, c], typeOf); return unorderedWriters(programs, fanOut(programs)(start(A))).map((r) => `${r.writers.join(" ")} ${r.record}`); };
   const makes = prog(B, { on: [listens(Budget)], makes: true });
   assert.deepEqual(made(makes, changes(C, true)), []);
-  assert.deepEqual(made(makes, changes(C, false)), [`${B} ${C} goal`]);
+  assert.deepEqual(made(makes, changes(C, false)), []);
   assert.deepEqual(made(changes(B, true), changes(C, true)), [`${B} ${C} goal`], "one record may name the subjects of both");
 });
 test("fo-raised: two programs that each correct only what they raised pass, and one that changes that field of any record fails", () => {
@@ -216,9 +216,15 @@ test("a guard or a check held to what its own process wrote is not made stale by
   assert.deepEqual(started(looks(ofOwn(A, any, mine))), [A, B]);
   assert.deepEqual(started(looks(both(ofOwn(B, any, mine)))), [A, B]);
 });
+test("a program that waits for a record type another writes runs after it, also when a person acts between, and one that only reads it does not", () => {
+  const both = (on: readonly ProgramTrigger[], reads: readonly RecordHandle[] = []) => problems([prog(A, { writes: [Budget] }), prog(B, { on: [listens(Budget)], goal: [], person: true }), prog(C, { on: [listens(Budget), ...on], reads, goal: [] })]).length;
+  assert.equal(both([listens(Goal)]), 0);
+  assert.equal(both([], [Goal]), 1, "a read declares no order");
+  assert.equal(both([]), 1);
+});
 test("two writers of one record type that no one action starts together pass, and so does one started only after a person acts", () => {
-  assert.deepEqual(problems([prog(A, { writes: [Goal] }), prog(B, { writes: [Goal] })]), []);
-  assert.deepEqual(problems([prog(A, { writes: [Budget, Goal] }), prog(B, { on: [listens(Budget)], writes: [Forecast], person: true }), prog(C, { on: [listens(Forecast)], writes: [Goal] })]), []);
+  assert.deepEqual(problems([prog(A, { goal: [] }), prog(B, { goal: [] })]), []);
+  assert.deepEqual(problems([prog(A, { writes: [Budget], goal: [] }), prog(B, { on: [listens(Budget)], writes: [Forecast], person: true }), prog(C, { on: [listens(Forecast)], goal: [] })]), []);
 });
 test("the programs in another order give the same answer", () => {
   assert.deepEqual(problems([...fork()].reverse()), problems(fork()));

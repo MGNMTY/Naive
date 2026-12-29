@@ -5,12 +5,15 @@
 // `causeEdges` of ./action-effects.ts, and rule 1, the loop check, walks the same ones (`startEdges`, `follows`).
 //
 //   fanOut(programs)(action)            the programs the action may start with no person in between, in any store
+//   newRuns(programs)(action)           the ones of them it starts a new run of, which is what the cap counts (EE-607)
 //   unorderedWriters(programs, started) the pairs of started programs that write one record type with no order between
 //   controlProblems(programs, setting)  every action over the cap and every unordered pair, as the lines the check fails with
 //   controlsOf(programs, setting, a)    both answers for one action, and `controlLines` as lines a person reads
 //
-// Whether a record exists and which programs have run is the store's, so a read counts as an edge both ways and the
-// number is the most any store gives; `setsOff` says what one store gives. A program counts once: one run per process
+// Whether a record exists and which programs have run is the store's, so for `fanOut` a read counts as an edge both ways.
+// A program that only reads what was written gets no new run from it: a run of it that waits for the record goes on
+// (./due.ts). So the cap does not count it, while the unordered writers check does, because two waiting runs that go on
+// may write one record. `setsOff` says what one store gives. A program counts once: one run per process
 // and subject (B15 8.4). How many subjects a write is about is not in the programs, so it is not counted.
 
 import { fileURLToPath } from "node:url";
@@ -18,7 +21,7 @@ import { Effect, Graph, Schema } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
-import { causeEdges, overlap, startedBy, titleOf, type Action, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
+import { causeEdges, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
@@ -36,10 +39,8 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly planned?: ReadonlySet<string>,
   /** The record types it only ever makes new records of (a create act), so no write of its lands on a record another holds. */
   readonly creates: ReadonlySet<string>,
-  /** The record types it makes new records of and otherwise only changes for the one record its run is for (a modify act in a program with a subject). */
-  readonly ownOnly?: ReadonlySet<string>,
-  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself, and whether it also makes new ones. */
-  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly makes: boolean }>,
+  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. `asked` are the ones of them that only a person's answer changes. */
+  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly asked?: readonly string[] }>,
 }
 export type AsWritten = ReadonlyMap<string, ProgramAsWritten>;
 
@@ -98,38 +99,42 @@ export const everyAction = (programs: AsWritten): Action[] => [
   ...[...new Set([...programs.values()].flatMap((p) => [...p.writes, ...p.reads, ...p.listens]))].sort(byString).map((record): Action => ({ kind: "write", record })),
 ];
 
-/** The programs an action may start with no person in between, its own included, sorted. Pure. */
-export const fanOut = (programs: AsWritten): ((_action: Action) => readonly string[]) => {
+/** The programs reached from an action down every chain of edges of these causes, its own included, sorted. Pure. */
+const reachedBy = (causes: ReadonlySet<Cause>) => (programs: AsWritten): ((_action: Action) => readonly string[]) => {
   // A chain is a walk over the edges, because what may follow an edge depends on the edge (`follows`), not only on where it arrives.
-  const edges = startEdges(programs);
+  const edges = startEdges(programs).filter((e) => causes.has(e.cause));
   const leaving = new Map<string, number[]>();
   for (const [i, e] of edges.entries()) leaving.set(e.from, [...(leaving.get(e.from) ?? []), i]);
   const reached = reacher(new Map(edges.map((e, i) => [String(i), (leaving.get(e.to) ?? []).filter((j) => follows(e, edges[j]!)).map(String)])));
   return (action) => {
     const first = action.kind === "start" ? [action.program].filter((p) => programs.has(p))
-      : startedBy(programs, action.record).flatMap((s) => (programs.get(s.program)!.clocked ? [] : [s.program]));
+      : startedBy(programs, action.record).flatMap((s) => (!causes.has(s.cause) || programs.get(s.program)!.clocked ? [] : [s.program]));
     const from = first.flatMap((p) => leaving.get(p) ?? []).map(String);
     return [...new Set([...first, ...reached(from).map((i) => edges[Number(i)]!.to)])].sort(byString);
   };
 };
 
+/** The programs an action may start with no person in between, its own included, sorted: a new run, or a waiting one that goes on because a record it reads was written. Pure. */
+export const fanOut = reachedBy(new Set<Cause>(["record-state", "request", "stale"]));
+/** The ones it starts a new run of: each that listens for what was written, and the one writer a missing record is asked of. The cap counts these (EE-607). Pure. */
+export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
+
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
- * its tasks own and none is shared, or each says how its records are named and no name fits both, or one only makes new records and the other changes only its own subject's, or
- * their acts change no field both do except on the records each raised itself, or one names its records and the other only
- * lists the type, which is held to those names once a task writes it. A create never lands on a record that is there, so the second of two asks for one id
+ * its tasks own and none is shared, or each says how its records are named and no name fits both, or
+ * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or one only lists the type
+ * and no task of it writes one (EE-617). A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
 const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): boolean => {
+  if (a.planned?.has(record) || b.planned?.has(record)) return true;
   if (a.creates.has(record) && b.creates.has(record)) return true;
-  if ((a.creates.has(record) && b.ownOnly?.has(record)) || (b.creates.has(record) && a.ownOnly?.has(record))) return true;
   const m = a.ids?.get(record), n = b.ids?.get(record);
   if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
-  if ((m && b.planned?.has(record)) || (n && a.planned?.has(record))) return true;
-  const p = a.changes?.get(record), q = b.changes?.get(record), meet = (xs: readonly string[], ys: readonly string[]) => xs.some((k) => ys.some((l) => overlap(k, l)));
-  // Changing any record of a type another makes depends on which ran first, unless it is only one's own subject's.
-  const early = (x: ProgramAsWritten, made: boolean) => made && Boolean(x.changes?.get(record)?.any.length) && !x.ownOnly?.has(record);
-  if (p && q && !meet(p.any, [...q.any, ...q.raised]) && !meet(q.any, p.raised) && !early(a, q.makes) && !early(b, p.makes)) return true;
+  const p = a.changes?.get(record), q = b.changes?.get(record), bothAsk = (k: string, l: string) => Boolean(p?.asked?.includes(k) && q?.asked?.includes(l));
+  // A record one makes while the other changes the type is not lost: before a run says done it looks once more for new ones (EE-606).
+  const clash = (k: string, l: string) => overlap(k, l) && !bothAsk(k, l);
+  if (p && q && !p.any.some((k) => [...q.any, ...q.raised].some((l) => clash(k, l))) && !p.raised.some((k) => q.any.some((l) => clash(k, l)))) return true;
   const x = a.keys.get(record), y = b.keys.get(record);
   return Boolean(x && y && !x.some((k) => y.some((l) => overlap(k, l))));
 };
@@ -137,7 +142,8 @@ const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): bo
 /**
  * The unordered writers among the programs one action starts. A program is declared to run after another in two ways: its
  * record-state trigger names a record type the other writes, or its `requires` names the other, directly or through
- * programs between. A read declares no order. Pure.
+ * programs between. A trigger declares it whether or not a person acts between, because the write wakes it either way. A
+ * read declares no order. Pure.
  */
 export const unorderedWriters = (programs: AsWritten, started: readonly string[]): Race[] => {
   const writers = new Map<string, string[]>();
@@ -147,7 +153,7 @@ export const unorderedWriters = (programs: AsWritten, started: readonly string[]
   const required = reacher(new Map([...programs].map(([id, p]) => [id, p.after])));
   const then = new Map(started.map((id) => [id, new Set<string>()]));
   for (const id of started) for (const before of required([id])) if (before !== id) then.get(before)?.add(id);
-  for (const e of startEdges(programs)) if (e.cause === "record-state") then.get(e.from)?.add(e.to);
+  for (const e of causeEdges(programs)) if (e.cause === "record-state") then.get(e.from)?.add(e.to);
   const later = reacher(then);
   const after = new Map(started.map((id) => [id, new Set(later([id]))]));
   return shared.flatMap(([record, ids]) => ids.flatMap((a, i) => ids.slice(i + 1).flatMap((b): Race[] =>
@@ -159,18 +165,18 @@ const isExcepted = (setting: FanOutSetting, action: Action): boolean => setting.
 
 /** Every rule, as the lines the check fails with. An unordered pair is named once, with the first action that starts both. Pure. */
 export const controlProblems = (programs: AsWritten, setting: FanOutSetting): string[] => {
-  const startedByAction = fanOut(programs), actions = everyAction(programs);
+  const reached = fanOut(programs), counted = newRuns(programs), actions = everyAction(programs);
   const seen = new Set<string>();
   const problems = actions.flatMap((action) => {
-    const started = startedByAction(action), over = started.length > setting.cap, excepted = isExcepted(setting, action);
+    const started = counted(action), over = started.length > setting.cap, excepted = isExcepted(setting, action);
     return [
       ...(over && !excepted ? [`${titleOf(action)} starts ${started.length} runs with no person in between, more than the cap of ${setting.cap} in ${FAN_OUT}: ${started.join(", ")} (B15 AE-2)`] : []),
       ...(!over && excepted ? [`${titleOf(action)} is no longer over the cap of ${setting.cap}, so take it off the exceptions in ${FAN_OUT} (B15 AE-2)`] : []),
-      ...unorderedWriters(programs, started).flatMap(({ record, writers: [a, b] }) => {
+      ...unorderedWriters(programs, reached(action)).flatMap(({ record, writers: [a, b] }) => {
         const key = `${record} ${a} ${b}`;
         if (seen.has(key)) return [];
         seen.add(key);
-        return [`unordered writers: ${titleOf(action)} starts ${a} and ${b}, which both write ${record}; make one require the other or listen for a record it writes, have each own different keys, have both only create records, or have each act say how its records are named (B15 AE-3)`];
+        return [`unordered writers: ${titleOf(action)} starts ${a} and ${b}, which both write ${record}; make one require the other or listen for a record it writes, have each own different keys, have every write of both carry an act and change different fields, let only a person's answer change the field both do, or have each act say how its records are named (B15 AE-3)`];
       }),
     ];
   });
@@ -179,8 +185,8 @@ export const controlProblems = (programs: AsWritten, setting: FanOutSetting): st
 
 /** Both controls for one action. Pure. */
 export const controlsOf = (programs: AsWritten, setting: FanOutSetting, action: Action): Controls => {
-  const started = fanOut(programs)(action);
-  return { action, fan_out: { runs: started.length, programs: started, cap: setting.cap, excepted: isExcepted(setting, action) }, unordered: unorderedWriters(programs, started) };
+  const started = newRuns(programs)(action);
+  return { action, fan_out: { runs: started.length, programs: started, cap: setting.cap, excepted: isExcepted(setting, action) }, unordered: unorderedWriters(programs, fanOut(programs)(action)) };
 };
 
 /** The two controls as lines a person reads. Pure. */

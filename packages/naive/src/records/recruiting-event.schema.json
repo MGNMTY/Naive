@@ -1,0 +1,398 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "recruiting-event.schema.json",
+  "title": "Recruiting event",
+  "description": "One event held to meet people who might work here, such as a career fair, a day on campus, an information session or a refresher course: which openings it is for, whom it should reach that other ways miss, the day, place and cost, who is there for the business, what visitors are told and never asked, how many came, who calls them by when, and what the business learned from it. The people who left a name are held as relationships and never here. At <business>/people/recruiting-events/<id>.json (schema.org Event (name, startDate, endDate, location); ISO 30405:2023 4.3, 4.4 and 5 (attracting, sourcing and learning from the result); APQC PCF 8.0, Perform recruiting activities/events).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "reach"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "on-hold",
+        "completed",
+        "cancelled"
+      ],
+      "description": "Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "The event's name, schema.org name",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "campus-hiring",
+        "career-fair",
+        "information-session",
+        "refresher-course",
+        "open-house",
+        "other"
+      ],
+      "description": "Which kind of event it is"
+    },
+    "requisitions": {
+      "type": "array",
+      "description": "The job requisitions it is for; left out when it is for no opening yet",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "reach": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "who"
+      ],
+      "description": "Whom it should reach",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "The people it is for",
+          "minLength": 1
+        },
+        "profile": {
+          "type": "string",
+          "description": "The stakeholder profile that describes them"
+        },
+        "missed_by": {
+          "type": "string",
+          "description": "Why the other ways of looking do not reach them"
+        }
+      }
+    },
+    "starts_at": {
+      "type": "string",
+      "description": "When it starts, schema.org startDate",
+      "format": "date-time"
+    },
+    "ends_at": {
+      "type": "string",
+      "description": "When it ends, schema.org endDate",
+      "format": "date-time"
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "Where it is held, schema.org location",
+      "properties": {
+        "kind": {
+          "enum": [
+            "on-site",
+            "online",
+            "both"
+          ],
+          "description": "At a place, online, or both"
+        },
+        "location": {
+          "type": "string",
+          "description": "The site or the web address"
+        },
+        "host": {
+          "type": "string",
+          "description": "Whose event or place it is, when it is not the business's own"
+        }
+      }
+    },
+    "cost": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What it costs",
+      "properties": {
+        "planned": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "currency"
+          ],
+          "description": "What it may cost, set before it is approved",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "spent": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "value",
+            "currency"
+          ],
+          "description": "What it cost in the end",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        },
+        "budget": {
+          "type": "string",
+          "description": "The budget it is paid from"
+        }
+      }
+    },
+    "there_for_us": {
+      "type": "array",
+      "description": "Who is there for the business",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "person"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "The person"
+          },
+          "does": {
+            "type": "string",
+            "description": "What they do there"
+          }
+        }
+      }
+    },
+    "told": {
+      "type": "array",
+      "description": "What visitors are told of the work and the business",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "never_asked": {
+      "type": "array",
+      "description": "What visitors are never asked there, such as health, age, faith and family",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "wording_checked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "on"
+      ],
+      "description": "That nothing printed or said for it shows a wish for one race, color, religion, sex, origin or age",
+      "properties": {
+        "by": {
+          "type": "string",
+          "description": "The person who read it"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they read it"
+        },
+        "changed": {
+          "type": "string",
+          "description": "What was changed after reading it"
+        }
+      }
+    },
+    "came": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many people came"
+    },
+    "calls": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "by_when"
+      ],
+      "description": "Who calls those who left a name and may be written to",
+      "properties": {
+        "by": {
+          "type": "string",
+          "description": "The person who calls them"
+        },
+        "by_when": {
+          "type": "string",
+          "format": "date",
+          "description": "The day by which everyone has had a call"
+        },
+        "all_called_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the last of them had a call"
+        }
+      }
+    },
+    "made_known": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "how"
+      ],
+      "description": "How it is made known and how people sign up",
+      "properties": {
+        "how": {
+          "type": "string",
+          "description": "How it is made known",
+          "minLength": 1
+        },
+        "sign_up": {
+          "type": "string",
+          "description": "How people sign up",
+          "minLength": 1
+        },
+        "sign_up_until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day to sign up"
+        }
+      }
+    },
+    "learned": {
+      "type": "string",
+      "description": "What the business would do again or do otherwise",
+      "minLength": 1
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Recruiting event follows the program lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "on-hold": {
+          "stage": "open"
+        },
+        "completed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "pause": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person pauses {id}."
+        },
+        "resume": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person resumes {id}."
+        },
+        "complete": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} completed."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "on-hold"
+        },
+        {
+          "from": "on-hold",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "completed"
+        },
+        {
+          "from": "proposed",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "active",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "on-hold",
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

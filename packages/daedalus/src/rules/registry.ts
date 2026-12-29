@@ -4,6 +4,9 @@ import type { Lands, Rule, Severity, Subject } from "./schema.ts";
 
 const cmd = (...argv: string[]) => ({ _tag: "command" as const, argv });
 
+/** The command of a candidate rule whose own check is not written yet (EE-431): there is nothing to start. */
+const NOT_WRITTEN = cmd();
+
 /** Canonical sorted list of Daedalus rules. */
 export const RULES: readonly Rule[] = [
   {
@@ -213,7 +216,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:document-contents",
-    about: "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, and no register's unheld count rises above its own baseline.",
+    about: "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, every function has a register or is on the list of those without one, and no register's unheld count rises above its baseline.",
     subject: "product",
     move: "stays",
     file: "packages/naive/src/checks/check-document-contents.ts",
@@ -232,6 +235,19 @@ export const RULES: readonly Rule[] = [
     file: "packages/naive/src/checks/check-document-fetching.ts",
     run: cmd("node", "packages/naive/src/checks/check-document-fetching.ts"),
     says: "a document section fetches from nowhere",
+    lands: "required",
+    severity: "error",
+    before_required: [],
+    decisions: [],
+  },
+  {
+    id: "daedalus:document-sources",
+    about: "Every row of a function's register that cites a published document names headings from it, and each source a change touches is opened and holds them.",
+    subject: "product",
+    move: "stays",
+    file: "packages/naive/src/checks/check-document-sources.ts",
+    run: cmd("node", "packages/naive/src/checks/check-document-sources.ts"),
+    says: "a register cites a document that does not hold what was noted from it",
     lands: "required",
     severity: "error",
     before_required: [],
@@ -311,7 +327,7 @@ export const RULES: readonly Rule[] = [
     subject: "kit",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "kit capability lacks a consumer uses edge",
     lands: "advisory",
     severity: "advisory",
@@ -416,6 +432,19 @@ export const RULES: readonly Rule[] = [
     decisions: ["EE-392"],
   },
   {
+    id: "daedalus:only-shrinks",
+    about: "A pull request brings no new open question in a gap table and no new line that says a thing is not built.",
+    subject: "binding",
+    move: "in-kit",
+    file: "packages/daedalus/src/checks/check-only-shrinks.ts",
+    run: cmd("node", "packages/daedalus/src/checks/check-only-shrinks.ts", "--base", "{base}", "--head", "{head}"),
+    says: "that say a thing is not built",
+    lands: "required",
+    severity: "error",
+    before_required: [],
+    decisions: ["EE-699"],
+  },
+  {
     id: "daedalus:owed-names",
     about: "Every name an element or a program uses for a thing with no module yet is counted by kind and function; one whose module exists, one owed as two kinds, or a report that is not today's counts fails.",
     subject: "product",
@@ -489,7 +518,7 @@ export const RULES: readonly Rule[] = [
     subject: "kit",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "capability lacks a record of real operation",
     lands: "advisory",
     severity: "advisory",
@@ -501,12 +530,13 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:record-obligations",
-    about: "What each record type's class obliges is kept: no transactional record type has a dated table, and no count of unkept obligations rises above a baseline that only shrinks.",
+    about: "What each record type's class obliges is kept: no transactional record type has a dated table, and each count its shrink-only baseline names equals it.",
     subject: "product",
     move: "stays",
     file: "packages/naive/src/checks/check-record-obligations.ts",
     run: cmd("node", "packages/naive/src/checks/check-record-obligations.ts"),
     says: "a record type breaks what its class obliges",
+    list: "packages/naive/src/checks/record-obligations.json",
     lands: "required",
     severity: "error",
     before_required: [],
@@ -709,7 +739,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "import reaches past subsystem black-box contract",
     lands: "advisory",
     severity: "advisory",
@@ -725,7 +755,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "subsystem matches split trigger criteria",
     lands: "advisory",
     severity: "advisory",
@@ -738,7 +768,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "cohesive module group lacks an architecture view",
     lands: "advisory",
     severity: "advisory",

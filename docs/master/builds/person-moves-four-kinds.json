@@ -1,0 +1,52 @@
+{
+  "id": "person-moves-four-kinds",
+  "realizes": [
+    "B12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-628",
+    "EE-701",
+    "EE-698"
+  ],
+  "no_design": "The contracts and models of the four kinds already state who fires each event. This makes the record schemas say the same. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
+  "code_came_first": "The commit named as `skeleton` was made after the code. The code was first committed on 2026-12-26 at 16:19 UTC. On 2026-12-27 at 01:29 UTC, when the decision got a new number, a commit took the finished code out so that the tests would fail, and the commit 1 second later put it back. It shows that the acceptance tests fail without the code, not that they were written first. A test that a model never moves these kinds was committed at 09:38 UTC on 2026-12-26, before any of the code. The router's test was rewritten after the code. EE-698 lets finished work like this merge when its record says so.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-628",
+        "case": "PersonOnly: if anyone but a person makes a move the contract of a goal, risk, bug or support case gives a person, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/bug-test.ts"
+      },
+      {
+        "source": "EE-628",
+        "case": "AgentNeverMoves: if a model writes any move of one of the four, under its own name or a person's, then the record does not move",
+        "test": "packages/naive/src/engine/kinds/support-case-test.ts"
+      },
+      {
+        "source": "EE-628",
+        "case": "If an agent files, starts or fixes a bug through the router, then its write is held as a draft and the bug stays as it was",
+        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+      },
+      {
+        "source": "EE-628",
+        "case": "If Naive's own triage labels a support case nobody has taken on, then the labels are written, and nothing else on it changes",
+        "test": "packages/naive/src/interfaces/tests/record-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/bug-test.ts",
+      "packages/naive/src/engine/kinds/goal-test.ts",
+      "packages/naive/src/engine/kinds/risk-test.ts",
+      "packages/naive/src/engine/kinds/support-case-test.ts",
+      "packages/naive/src/interfaces/tests/record-door-test.ts"
+    ],
+    "skeleton": "52f5eee2619a1f218c30cbce2fd16550745d088f",
+    "frozen": [],
+    "agreed_by": "EE-769"
+  }
+}

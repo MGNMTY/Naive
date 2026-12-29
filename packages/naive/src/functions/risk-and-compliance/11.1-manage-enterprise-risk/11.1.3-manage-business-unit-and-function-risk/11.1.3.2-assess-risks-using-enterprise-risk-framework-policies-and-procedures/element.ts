@@ -11,7 +11,7 @@ import { Risk } from "../../../../../records/types/risk.record.ts";
 // APQC PCF 8.0, element 16457, name: "Assess risks using enterprise risk framework policies and procedures"
 // APQC PCF 8.0, element 16457, definition: "Determining the possibility that a specified undesirable event will occur using established tools, implements, and frameworks. Use risk assessments to determine, for example, whether to undertake a particular venture, what rate of return a particular investment requires, and how to mitigate an activity's potential losses."
 // Ours, printed from the slots below, name: "Make the assessment of each function's hold on its risks"
-// Ours, printed from the slots below, definition: "Make the assessment of each function's hold on its risks, so that whether each function's hold on its risks is good enough is known from evidence, and something is done about it. What is looked at is stated by the risk record. It is held against the policy record and the risk tolerance decision. The evidence is stated by the risk record and the money summary record. What was found is stated by the risk record. Who judges is stated by nothing, because the risk record names who treats a risk and not who judged it. What is done about it is stated by the risk record. It starts when a function's processes change, a function's records change, a function's owner asks for its risks to be looked at or a risk's review date falls due. It reads the risk, policy and money summary records. It is held to the risk tolerance record. The risk and compliance agent performs it. It writes the risk record."
+// Ours, printed from the slots below, definition: "Make the assessment of each function's hold on its risks, so that whether each function's hold on its risks is good enough is known from evidence, and something is done about it. What is looked at is stated by the risk record. It is held against the policy record and the risk tolerance decision. The evidence is stated by the risk record and the money summary record. What was found is stated by the risk record. Who judges is stated by the risk record. What is done about it is stated by the risk record. It starts when a function's processes change, a function's records change, a function's owner asks for its risks to be looked at or a risk's review date falls due. It reads the risk, policy and money summary records. It is held to the risk tolerance record. The risk and compliance agent performs it. It writes the risk record."
 export const e11_1_3_2: Element = {
   id: "11.1.3.2", level: 4, parent: E11_1_3,
   pcf_id: 16457,
@@ -21,7 +21,7 @@ export const e11_1_3_2: Element = {
     against: proposed([{ record: Policy }, { decision: RiskToleranceDecision }], TEMPLATE_DRAFT),
     evidence: proposed([{ record: Risk }, { record: MoneySummary }], TEMPLATE_DRAFT),
     found: proposed({ record: Risk }, TEMPLATE_DRAFT),
-    by: proposed({ none: "the risk record names who treats a risk and not who judged it" }, TEMPLATE_DRAFT),
+    by: proposed({ record: Risk }, TEMPLATE_DRAFT),
     next: proposed({ record: Risk }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: Risk, type: "stored", place: "inside" }], CONTRACT_CHOICE),

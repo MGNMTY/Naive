@@ -1,0 +1,79 @@
+{
+  "id": "passage-limit",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-542",
+    "EE-622",
+    "EE-698",
+    "EE-643"
+  ],
+  "no_design": "Its design is the limit's part of the Documents and snapshots view and its TLC model: when Naive approves a passage by itself. It adds one setting a person changes, its small kind, and one rule beside a kind that is there. The code came first: the acceptance test was committed as the failing first commit only after the code was finished, by splitting finished work into two commits, and both were later brought onto main. Without the code the test fails. Torian agreed on 2026-12-28 that such work may still merge if its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "limit",
+        "model": "docs/master/B9-documents-and-snapshots/models/component",
+        "design_cfg": "PassageLimit.cfg",
+        "bug_cfgs": [
+          "PassageLimitSaysMore.cfg",
+          "PassageLimitAnybodysYes.cfg",
+          "PassageLimitAnOlderYes.cfg",
+          "PassageLimitOneRecordIsEnough.cfg",
+          "PassageLimitAMovedRecord.cfg",
+          "PassageLimitCannotBeTurnedOff.cfg",
+          "PassageLimitLimitReadBefore.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "PassageLimitSaysMore.cfg",
+        "case": "a passage says one thing more than its records",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitAnybodysYes.cfg",
+        "case": "a record was written by a person who does not sign for the business",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitAnOlderYes.cfg",
+        "case": "the founder approved an older version of the record",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitOneRecordIsEnough.cfg",
+        "case": "one of two records is approved",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitAMovedRecord.cfg",
+        "case": "a record moved after the passage was made",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "PassageLimitCannotBeTurnedOff.cfg",
+        "case": "the founder turns the limit off, an agent tries to turn it on, and the settings cannot be read",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      },
+      {
+        "source": "EE-622",
+        "case": "the law leaves the passage to a person, or a person took the yes back",
+        "test": "packages/naive/src/engine/passage-limit-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/passage-limit-test.ts"
+    ],
+    "skeleton": "ed37567a4fe2d17dc6986c11fc8f910a0d0f2da0",
+    "frozen": [
+      "packages/naive/src/engine/passage-limit-test.ts"
+    ],
+    "agreed_by": "EE-643"
+  }
+}

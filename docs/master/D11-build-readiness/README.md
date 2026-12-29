@@ -19,18 +19,18 @@ Up: [the master design](../README.md)
 
 ## Stakeholders and concerns
 
-- **Torian (founder and owner):** No code merges unless its realized views are verified on main, every touched path has a five-step verdict, every cited decision is in force, and frozen build-spec tests cannot be weakened by a builder.
+- **Torian (founder and owner):** No code merges unless its realized views are verified, every touched path has a five-step verdict, every cited decision is in force, and frozen build-spec tests cannot be weakened by a builder.
 - **Outside builders (Cursor, Hermes, local models):** Need one atomic claim mechanism (`claims.ts take`) so two agents never build the same item, one frozen build package with clear gates, and bounded context packs.
 - **Verifiers and GitHub merge queue:** Need deterministic, pure readiness evaluation at the exact merge-group commit with no cached status that can go stale.
 
 ## Context
 
-Build readiness is the repository-specific binding of the build method's pre-merge gates. Every code pull request passes through `preflight.ts` against `origin/main` (and through GitHub's merge queue on merge groups). The preflight reads only base-branch truth (views, five-step entries, decisions, shrink-only baselines) plus the pull request's build record and diff, and derives the `build` node's readiness state on every run.
+Build readiness is the repository-specific binding of the build method's pre-merge gates. Every code pull request passes through `preflight.ts` against `origin/main` (and through GitHub's merge queue on merge groups). The preflight reads the plan (views, five-step entries, decisions) and the shrink-only baselines from the base branch, and from the pull request its build record, its diff and what it changes of the plan. It derives the `build` node's readiness state on every run.
 
 ```mermaid
 flowchart LR
   Base["origin/main (views, five-step, decisions, baselines)"] --> Preflight["preflight.ts (gates 1-6, --claims)"]
-  PR["Pull request (build record, diff, trailers)"] --> Preflight
+  PR["Pull request (build record, diff, trailers, its plan)"] --> Preflight
   Refs["Git refs (refs/claims/*)"] --> Claims["claims.ts (queue, take, release, expire)"]
   Claims --> Preflight
   Preflight --> Queue["GitHub merge queue (.github/workflows/preflight.yml)"]
@@ -41,11 +41,11 @@ flowchart LR
 
 ### Purpose
 
-Prevent unverified, undesigned, undecided, or conflicting code changes from merging into `main` by deriving build readiness purely from base-branch records, enforcing frozen acceptance specs for outside builders, coordinating single-owner build claims, and keeping context packs within token budgets.
+Prevent unverified, undesigned, undecided, or conflicting code changes from merging into `main` by deriving build readiness from records and never from a stored status, enforcing frozen acceptance specs for outside builders, coordinating single-owner build claims, and keeping context packs within token budgets.
 
 ### Function
 
-- **Gate 1 to 3 readiness evaluation (the `build` kind):** Check that every realized view is on `main` and verified (gate 1: `unplanned`), every changed code path is covered by a five-step entry whose `delete` verdicts are satisfied (gate 2: `designed`), and every cited decision is `in-force` (gate 3: `passed`); otherwise the build is `ready`.
+- **Gate 1 to 3 readiness evaluation (the `build` kind):** Check that every realized view is there and verified (gate 1: `unplanned`), every changed code path is covered by a five-step entry whose `delete` verdicts are satisfied (gate 2: `designed`), and every cited decision is `in-force` (gate 3: `passed`); otherwise the build is `ready`.
 - **Exemptions:** Docs-only changes (`isDocsPath`, including `isDocsData`: `doc-claims.lock.json`, standards catalog records and docs-check shrink-only lists per EE-461) and dependency-pin-only changes (`package.json`, `package-lock.json`, `tools/repos/`) are exempt from build records. Plan data (JSON under `docs/master/` or `docs/decisions/`, plus `isDocsData`) is docs for preflight but runs tests in CI (`isPlanData`). Docs pull requests that edit a view's status lines are not exempt once EE-342's citation resolver is built.
 - **Build specs (gates 4 to 6):** For open builds handed to outside builders, require a pinned TLA+ model checked by TLC (gate 4), a person-agreed build spec with skeleton commit and frozen test paths (gate 5), and zero builder edits to frozen test files (gate 6).
 - **Build contracts (EE-348):** Every node kind declares its machine table, events, guards, invariants, and error tags in a JSON contract checked by `check-design-docs-contracts.ts`.
@@ -57,8 +57,9 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 
 ### Authority
 
-- Only a person moves a build toward `ready` by merging verified views, five-step entries, and `in-force` decisions onto `main`, or by signing `agreed_by` on a build spec.
-- A pull request cannot verify its own view, add its own five-step line, or enact its own decision because preflight reads those exclusively from the base commit.
+- Only a person agrees a view, a decision or a build spec. A view, a five-step line or a decision may arrive in the pull request that carries its code (EE-777): a part the change touches is read as the change leaves it, and every other from the base commit.
+- The preflight does not judge whether a person agreed. The verifier reads the decision, and the quotes check its words.
+- A build still needs its record, and correcting a locked test needs a decision already on main.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 
@@ -72,7 +73,7 @@ The preflight checks `agreed_by` for its form only, an EE id or a message id: re
 
 | Order | Gate | Edge the kind reads | Fails as |
 |---|---|---|---|
-| 1 | every realized view is on main and verified | `requires` (each view) | unplanned |
+| 1 | every realized view is there and verified | `requires` (each view) | unplanned |
 | 2 | every changed code path is covered by a five-step line | `contains` (each path) | designed |
 | 3 | every cited decision is in force | `cites` (each decision) | passed |
 | 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | spec-unverified |
@@ -98,7 +99,7 @@ Not built (owner F-master): the two build record fields, the rubric data and the
 
 ### Derivation
 
-- Build state (`unplanned | designed | passed | ready`) is a pure function of base-commit records and the pull request diff, never cached on the build record (`Build.tla`: `derived.cfg` holds in 156 states; `cached.cfg` breaks when a decision is withdrawn or a view changes after a cached pass).
+- Build state (`unplanned | designed | passed | ready`) is a pure function of the records and the pull request diff, never cached on the build record (`Build.tla`: `derived.cfg` holds in 156 states; `cached.cfg` breaks when a decision is withdrawn or a view changes after a cached pass).
 - Queue eligibility and context-pack token counts in `claims.ts queue` are derived live from open draft PRs, `refs/claims/*`, and the referenced files.
 
 ### Effects
@@ -128,14 +129,14 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 
 ### Authority
 
-- Base-commit reads in `packages/daedalus/scripts/preflight.ts` use `git show <base>:<path>` so head-branch edits to views, five-step files, or decisions cannot bypass gates 1 to 3.
+- `packages/daedalus/scripts/preflight.ts` reads a view, a five-step file or a decision with `git show`: at the head when the change touches it, and at the base otherwise (`packages/daedalus/scripts/preflight-plan-with-code-test.ts`).
 - Gate 6 diffs frozen paths against the skeleton commit recorded in the build spec, allowing merges from `main` while rejecting builder edits to frozen tests.
   When `main` changed a frozen file, the head must hold exactly what git makes by merging the skeleton and `main`: a conflict, a dropped test or any other difference is the builder's edit.
 - Every acceptance test is frozen, whether or not the spec's `frozen` list names it (`packages/daedalus/scripts/preflight-agreed-test.ts`).
-  A build that only writes tests for rules the code already keeps lists as its acceptance test one that fails until each of those rules has a test, because the written tests pass from the start and gate 6 needs one that failed.
+  Where the spec's `bug` says what was wrong, it has to have failed at the skeleton (EE-778).
 - Gate 5 compares the spec with the first text that named a skeleton under the same `agreed_by`: a spec amended after that needs a new agreement, and one put back does not.
 - A build corrects its own locked test only through a line in its spec's `corrections`, naming a decision in force on main that agrees the change.
-  The corrected test must still fail without the build, and the reviewer judges whether the decision does agree it (`packages/daedalus/scripts/preflight-correction-test.ts`).
+  A test that failed at the skeleton must still fail there with the correction, and the reviewer judges whether the decision does agree it (`packages/daedalus/scripts/preflight-correction-test.ts`).
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
@@ -159,7 +160,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Derivation
 
 - `packages/naive/src/engine/kinds/build.ts` computes readiness purely from `(buildRecord, views, fiveStep, decisions, diff, frozenCheck)` with zero stored status field.
-- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no modified shrink-only baseline grew relative to `origin/main`, and that no entry joined or moved back in a baseline held entry by entry (`moves`), except on a Daedalus upgrade pull request that raises the version pin or a pull request that adds a person-signed baseline-reset decision (EE-371).
+- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no shrink-only baseline of the head, joined with `origin/main`, is longer than main's, and that no entry joined or moved back in a baseline held entry by entry (`moves`), except on a Daedalus upgrade pull request that raises the version pin or one that adds a person-signed baseline-reset decision (EE-371).
 - `packages/daedalus/src/checks/check-context-budgets.ts` derives byte sizes of living docs and enforces `context-budgets.json` shrinking. Binding: `packages/naive/src/engine/kinds/build.ts`, `packages/daedalus/scripts/preflight-baselines.ts`, `packages/daedalus/src/checks/check-context-budgets.ts`.
 
 ### Effects
@@ -185,7 +186,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Flow 1: an author opens a build
 
 1. The author opens a pull request touching code with a build record in `docs/master/builds/<id>.json` (or `docs/master/daedalus/builds/<id>.json`).
-2. GitHub Actions runs `preflight.ts --base origin/main`. Preflight reads views, five-step entries, and decisions from `origin/main`, verifies gates 1 to 3 (and gates 4 to 6 if a build spec is present), and verifies any shrink-only baselines only shrank.
+2. GitHub Actions runs `preflight.ts --base origin/main`. Preflight reads views, five-step entries, and decisions from `origin/main`, or from the pull request where it changes them, verifies gates 1 to 3 (and gates 4 to 6 if a build spec is present), and verifies any shrink-only baselines only shrank.
 3. On merge queue entry, GitHub runs preflight again against the merge-group commit so a base-branch change (such as a withdrawn decision) cannot slip through on a stale cached pass (`Build.tla`: `cached.cfg` bug path refused).
 
 ### Flow 2: two agents want the same build
@@ -232,7 +233,9 @@ sequenceDiagram
 
 ### Flow 4: two pull requests reach one view
 
-Built in [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts), which the preflight runs: [two gates before work starts](gates-before-work.md#16-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run. Failure path (`cu-open-only.cfg`, `cu-newer-only.cfg`): an older pull request on another topic pushes a change that reaches a view a newer one already holds. With the gate run only at opening, or owed only by the newer one, both merge and neither read the other. The catch-up gate runs on every push of either, so the older one's push fails until one of the two bodies answers the other (EE-629).
+1. Before work an author asks for the open pull requests on the same views: [the run](gates-before-work.md#15-runtime-view-an-agent-starts-a-build-on-the-programs-view).
+2. Neither owes the other a line, and neither waits for the other (EE-777). The old rule's [model](../daedalus/models/catch-up/README.md): `cu-design.cfg` holds, `cu-open-only.cfg` and `cu-newer-only.cfg` break.
+3. Failure path: the two do not fit together. The merge queue tests the second joined with the first, and a failing test puts it out.
 
 ### Flow 5: the healer repairs a red check on a build's pull request
 
@@ -249,6 +252,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 3. `verifier.yml` turns the comment into the `quotes` status of that head, and only then reads the `verifier` status. If that one waits for the quotes, it becomes a success or a failure.
 4. Failure, in the order `quotes/readfirst.cfg` finds: the agent looks for the quotes and sees none, the comment lands and sees no verdict that waits, and then the agent says it waits. Nobody looks again, so the pull request never merges. Writing first and reading second refuses that order.
 5. Failure, in the order `quotes/norecheck.cfg` finds: one side reads the first comparison, a second comparison lands and is settled, and then the first side writes what it read. Reading again after the write refuses it.
+   A status shows late (`quotes/lateread.cfg`), so both sides look for 25 seconds.
 6. End state: the verdict says what the last comparison said. A pull request without that comparison stays pending and cannot merge.
 
 ## Models
@@ -258,14 +262,13 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 | [`models/build/Build.tla`](../daedalus/models/build/Build.tla) | `derived.cfg` holds (156 states); `cached.cfg` breaks when a decision or view changes after a cached pass |
 | [`models/claim/Claim.tla`](../daedalus/models/claim/Claim.tla) | `design.cfg` holds (108 states); `noatomic.cfg` breaks mutual exclusion; `noguard.cfg` breaks branch-to-claim match |
 | [`models/build-spec/BuildSpec.tla`](../daedalus/models/build-spec/BuildSpec.tla) | `BuildSpec.cfg` holds (14 states: `MergedMeetsSpec`); `BuildSpecNoFreeze.cfg` breaks in 5 steps; `BuildSpecNoVersion.cfg` breaks in 6 steps |
-| [`models/catch-up/CatchUp.tla`](../daedalus/models/catch-up/CatchUp.tla) | `cu-design.cfg` holds (154 states: `NoBlindPair`); `cu-open-only.cfg` and `cu-newer-only.cfg` break in 5 steps. The gate it models is designed on [two gates before work starts](gates-before-work.md) |
 | [`models/quotes/Quotes.tla`](../daedalus/models/quotes/Quotes.tla) | `quotes/design.cfg` holds: a verdict that waits for the quotes never passes unread and ends as the last comparison says (EE-661); `quotes/readfirst.cfg` breaks, because the verdict waits for ever; `quotes/norecheck.cfg` breaks, because it keeps an older comparison's answer. In words: [the ship scripts](../../../packages/daedalus/scripts/ship/README.md) |
 | [`models/heal/Heal.tla`](../daedalus/models/heal/Heal.tla) | `heal/design.cfg` holds (3,603 states); `heal/unverified.cfg`, `heal/frozen.cfg`, `heal/rerunloop.cfg`, `heal/modelfirst.cfg`, `heal/stale.cfg` and `heal/agentpromotes.cfg` each break one rule. Designed in [Healing and learning](../daedalus/healing-and-learning/README.md) |
 | [`models/qms/QMS.tla`](../daedalus/models/qms/QMS.tla) | `qms/design.cfg` holds (57 states); `qms/noparity.cfg` and `qms/stalemain.cfg` break `RightFirstTime`; `qms/noandon.cfg` breaks `NoMergeWhileRed`. Designed in [Quality management](../daedalus/quality-management/README.md) |
 
 ## Quality
 
-- **Zero stale readiness:** Derived on every read from base-commit truth (`Build.tla`).
+- **Zero stale readiness:** Derived on every read from the records (`Build.tla`).
 - **Deterministic pinned verification:** TLC runs against a pinned TLA+ jar (`tla.ts`) with reproducible exit codes.
 - **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease, except on a Daedalus upgrade pull request or under a person-signed baseline-reset decision (EE-371).
 - **Bounded context:** Living docs and builder context packs stay within EE-416 byte and token limits.
@@ -277,7 +280,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 
 ## Decisions
 
-- **EE-339** (Torian, 2026-12-15): build readiness derived from base-commit records, exempting docs-only and dependency-pin PRs, enforced on the merge queue.
+- **EE-339** (Torian, 2026-12-15): build readiness derived from records, exempting docs-only and dependency-pin PRs, enforced on the merge queue.
 - **EE-342:** `verified by` requires a resolvable EE or message id; docs PRs changing status lines are not exempt.
 - **EE-346:** mechanical skill rules encoded as checks with shrink-only baselines.
 - **EE-348:** build contracts declaring every node kind.
@@ -285,14 +288,16 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 - **EE-415 to EE-417:** context budgets for living docs and open-build context packs.
 - **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
-- **EE-485** (Torian, 2026-12-21): the catch-up gate and the gap table on every page, designed on [two gates before work starts](gates-before-work.md).
+- **EE-485** (Torian, 2026-12-21): every page's gap table, and the overlap list, on [their page](gates-before-work.md).
+- **EE-777** (Torian, 2026-12-29): no lines on other pull requests, the plan may arrive with its code, the verifier stops only for a named fault.
+- **EE-778** (Torian, 2026-12-29): a failing test comes first only for a bug with a cheap test.
 
 ## Gap table
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | [Black box: Structure](#structure): a build is created when a code PR adds a build record; a claim is created by atomic `claims.ts take` |
-| 2 | answered | [Black box: Behavior](#behavior): preflight reads views, five-step entries, and decisions only from `origin/main` |
+| 2 | answered | [Black box: Behavior](#behavior): preflight reads views, five-step entries, and decisions from `origin/main`, or from the change where it touches them |
 | 3 | answered | [Black box: Derivation](#derivation): state is derived on every read; base-branch changes take effect immediately |
 | 4 | answered | [Black box: Behavior](#behavior): no build record is `unplanned`; a missing view, five-step line, or decision fails its gate in order |
 | 5 | answered | a build waiting on a decision stays `passed`; the decision it waits on is a person step with a deadline, a reminder, the delegate holder, and then level 0, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../B15-programs/models/person-wait/PersonWait.tla)). Nothing merges on its own |
@@ -306,7 +311,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 
 ## Open work
 
-- **The two gates before work starts (EE-485):** the catch-up gate and the page gap table, with their conditions and builds in order, on [their page](gates-before-work.md).
+- **The overlap list and the page gap table (EE-485):** conditions and builds, on [their page](gates-before-work.md).
 - **Require `preflight.yml` and enable `--claims` in CI:** Make `.github/workflows/preflight.yml` required on `main`, enable `--claims` with `--hold` and merge-group handling, add `refs/claims/*` ruleset, auto-delete merged claim refs, and schedule hourly `claims.ts expire`.
 - **Resolve `verified by` and `agreed_by` citations (EE-342):** Verify EE ids against `docs/decisions/` and message ids against the conversation store, and end the docs-only exemption for status-line edits.
 - **Per-harness GitHub App identity and view claims (EE-462):** Separate agent tokens for real claim authorship, and add `refs/claims/view-<id>` for concurrent spec writers.

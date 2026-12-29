@@ -44,9 +44,10 @@ type Schema = {
  * Postgres folds an unquoted name to lower case, and refuses its own reserved words as a column name. A field named
  * `for`, `case` or `primary` is real (survey-response has `case`, icp has `primary`), so such a name gets a trailing
  * underscore rather than a quoted column, which would make every query that reads it quote it too. A field that
- * collides with a column of ours, such as `business`, moves aside the same way: ours decides.
+ * collides with a column of ours, such as `business`, moves aside the same way: ours decides. ./column-names-test.ts
+ * tries every word Postgres knows.
  */
-const RESERVED = new Set("all analyse analyze and any array as asc asymmetric both case cast check collate column constraint create current_catalog current_date current_role current_time current_timestamp current_user default deferrable desc distinct do else end except false fetch for foreign from grant group having in initially intersect into lateral leading limit localtime localtimestamp not null offset on only or order placing primary references returning select session_user some symmetric system_user table then to trailing true union unique user using variadic when where window with".split(" "));
+const RESERVED = new Set("all analyse analyze and any array as asc asymmetric both case cast check collate column constraint create current_catalog current_date current_role current_time current_timestamp current_user default deferrable desc distinct do else end except false fetch for foreign from grant group having in initially intersect into lateral leading limit localtime localtimestamp not null offset on only or order placing primary references returning select session_user some symmetric system_user table then to trailing true union unique user using variadic when where window with authorization binary collation concurrently cross current_schema freeze full ilike inner is isnull join left like natural notnull outer overlaps right similar tablesample verbose".split(" "));
 const OURS = new Set("business id n known during rest".split(" "));
 
 const columnName = (field: string): string => {
@@ -169,7 +170,7 @@ export const copyStatements = (t: Table): readonly string[] => {
  * The copy that fills a dated table, where the record's own history is the table. A master record is edited, so every
  * version keeps the period it held: the open period closes on the day the next version is written, and the new one opens
  * from that day. A second write on the same day replaces that day's row, because a period is a day and the day's last
- * value is the day's value. Nothing earlier is ever touched, which is the one thing an `update` cannot promise
+ * value is the day's value. A later version touches nothing earlier, which is the one thing an `update` cannot promise
  * (`docs/master/B7-ownership-and-master-records/models/dated-master-record/README.md`).
  *
  * The day comes from the version's own clock, so a record holds from the day it was written. Backdating a fact to the
@@ -186,6 +187,11 @@ export const datedCopyStatements = (t: Table): readonly string[] => {
       "begin",
       "  perform set_config('naive.engine', 'yes', true);",
       ...leftOut(t),
+      "  -- A version that is there already keeps its period. Erasing rewrote its words, so its own row takes them over, in an earlier period too.",
+      "  if tg_op = 'UPDATE' then",
+      `    update ${t.name} set known = now(), rest = ${rest}${names.map((n, i) => `, ${n} = ${values[i]}`).join("")} where business = new.business and id = new.id and n = new.n;`,
+      "    return new;",
+      "  end if;",
       "  -- A version that is not the newest changes nothing: the newest version is the record.",
       `  if exists (select 1 from ${t.name} where business = new.business and id = new.id and n > new.n) then return new; end if;`,
       "  -- The day's last value is the day's value.",

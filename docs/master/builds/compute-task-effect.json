@@ -1,0 +1,41 @@
+{
+  "id": "compute-task-effect",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-542",
+    "EE-698",
+    "EE-689"
+  ],
+  "no_design": "One line of the runner runs a rule that is an Effect where it called a plain function. No shape, layer or flow changes. The code was written on 2026-12-26 before this commit was made. This first commit was cut afterwards, on main, so the order of the commits does not show that the failing test came first. It shows that the test fails without the code, and EE-698 allows this. One test that another build locks, check-request-names-test.ts, now also runs a rule that is an Effect; it asks for the same names, word for word (EE-542, EE-689).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-542",
+        "case": "a rule that fails writes nothing, and the run gives its reason",
+        "test": "packages/naive/src/engine/program/compute-effect-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/compute-effect-test.ts"
+    ],
+    "skeleton": "2a2c8824869795c078ee25128e5bf63e1128d265",
+    "frozen": [
+      "packages/naive/src/engine/program/compute-effect-test.ts"
+    ],
+    "agreed_by": "EE-542",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/program/compute-effect-test.ts",
+        "at": "496fbf8fc07c4471eb611f42e44e0fdbf4c7beb1",
+        "what": "A wrong example. The test looks for the order among the drafts a person has to read. Purchase orders move on the graph now, so a program's own order that is only a draft is kept live (EE-531). The business in the test therefore has a rule of its own that holds every order for a person. Every assertion is as it was.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

@@ -62,7 +62,7 @@ APQC note (verbatim): "Defining sourcing strategies and plans for categories of 
 
 ### 4.2.3 Select suppliers and develop/maintain contracts (APQC 10278)
 
-Definition: Chooses suppliers, validates and approves them, and negotiates, signs and keeps their contracts. Supplier contracts are this function's part of the split of contracts by counterparty role (E4). (drafted, person confirms)
+Definition: Chooses suppliers, validates and approves them, and negotiates, signs and keeps their contracts. A supplier contract is a `contract`, the one type for every party outside (EE-598); where these tables say supplier-contract, read contract. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -93,7 +93,7 @@ Definition: Turns needs into orders: reviews and approves requisitions, gets quo
 |---|---|
 | 4.2.4.1 Process/Review requisitions | requisitions from the materials plan's demand and from people's asks |
 | 4.2.4.2 Approve requisitions | approval of each requisition by a person (decision class spend-money) |
-| 4.2.4.3 Solicit supplier quotes | supplier quotes kept as evidence on the requisition |
+| 4.2.4.3 Solicit supplier quotes | a request-for-quotation to the suppliers asked, and their quotes kept as evidence on the requisition |
 | 4.2.4.4 Create/Distribute purchase orders | the purchase order, approved by a person, and a request to External relationships to send it |
 | 4.2.4.5 Expedite orders and satisfy inquiries | expedited orders: status and dates on the purchase order |
 | 4.2.4.6 Reconcile purchase orders | reconciliation: the order matched to its receipt (shipment) and the supplier's invoice, closed, and a request to Finance to pay |

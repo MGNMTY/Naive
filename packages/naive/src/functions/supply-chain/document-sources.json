@@ -128,12 +128,12 @@
   },
   {
    "activity": "4.1.3.3",
-   "url": "https://www.odette.org/uploads/resources/document/LG11_Production_Capacity_Assessment-Tool.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.gsa.gov/system/files/2026-12/SF1405-14g.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Capacity Mapping spreadsheet",
-    "Planned Load Rate",
-    "Customer Capacity Demand"
+    "SECTION III - PRODUCTION EQUIPMENT",
+    "PARTS/ MATERIAL/SUBCONTRACTS WITH LONGEST LEAD TIME OR CRUCIAL ITEM",
+    "SECTION VIII - CURRENT PRODUCTION"
    ]
   },
   {
@@ -392,13 +392,15 @@
   },
   {
    "activity": "4.1.8.1",
-   "url": "https://www.icrc.org/en/download/file/252616/annex_1_-_icrc_-_glo-_ins-_aql-_tarpaulin.pdf",
-   "opened": "2026-12-28",
+   "url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/trs1025/trs1025-annex10.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "AQL- Tarpaulin",
-    "Nonconformities classification",
-    "Critical nonconformity",
-    "Determination of lot acceptability"
+    "General requirements",
+    "Performance requirements",
+    "Types of visible defects",
+    "Critical visible defects",
+    "Imperfections that are not regarded as defects",
+    "Design requirements"
    ]
   },
   {
@@ -793,8 +795,8 @@
   },
   {
    "activity": "4.3.3.3",
-   "url": "https://www.gmp-navigator.com/files/guidemgr/trs929-annex4-guidelinessamplingpharmproducts.pdf",
-   "opened": "2026-12-28",
+   "url": "https://cdn.who.int/media/docs/default-source/medicines/norms-and-standards/guidelines/inspections/trs929-annex4-guidelinessamplingpharmproducts.pdf",
+   "opened": "2026-12-29",
    "headings": [
     "Sample collection form",
     "Names of people who took samples",
