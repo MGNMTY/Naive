@@ -1,6 +1,6 @@
 // What a listed write and a trigger's fields mean to the controls over the programs (B15 what one action sets off,
 // conditions AE-1 and AE-3). A type a program only lists in `writes`, with no task that writes it yet, names no record
-// and no field. So it does not clash with a program that names its records, and it sets off no trigger that waits for a
+// and no field. So it clashes with nothing (EE-617), and it sets off no trigger that waits for a
 // field, until a task writes it. Everything the controls refused where a task writes is refused still.
 import { test } from "node:test";
 import assert from "node:assert/strict";
@@ -58,10 +58,10 @@ test("two programs whose tasks write one record type still clash", () => {
   assert.deepEqual(races({ whole: Goal }, { whole: Goal }), pair);
   assert.deepEqual(races({ acts: [modify(Goal, ["status"])] }, { acts: [modify(Goal, ["status"])] }), pair);
 });
-test("a listed write still clashes with a program that does not name its records, and with another listed one", () => {
-  assert.deepEqual(races({ lists: [Goal] }, { whole: Goal }), pair);
-  assert.deepEqual(races({ lists: [Goal] }, { acts: [create(Goal)] }), pair);
-  assert.deepEqual(races({ lists: [Goal] }, { lists: [Goal] }), pair);
+test("a listed write clashes with nothing, because no step writes it (EE-617)", () => {
+  assert.deepEqual(races({ lists: [Goal] }, { whole: Goal }), []);
+  assert.deepEqual(races({ lists: [Goal] }, { acts: [create(Goal)] }), []);
+  assert.deepEqual(races({ lists: [Goal] }, { lists: [Goal] }), []);
 });
 
 /** Whether a and b start each other: b listens for any new budget and writes a goal by `write`, and a listens as `on` says and lists a budget. */
