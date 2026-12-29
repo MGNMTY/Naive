@@ -8,7 +8,7 @@
   "EE-703",
   "EE-746"
  ],
- "no_design": "A correction of check-document-sources.ts. The reviewer's evidence job runs the quick check, so it opened every source of a pull request a second time beside the required test. A site that refused one of the two runs failed the change, although test had opened every source on the same head. Now the evidence job opens none. The check prints a line that test opens them, but the quick check there prints a passing step by its name alone, so that line is seen only when the check runs by itself. The rows, the notes, the number of headings and the list that may only shrink are still held there. In test, on a person's machine and in the command before a push nothing changes.",
+ "no_design": "A correction of check-document-sources.ts. The reviewer's evidence job runs the quick check, so it opened every source of a pull request a second time beside the required test. A site that refused one of the two runs failed the change, although test had opened every source on the same head. Now the evidence job opens none. The check prints a line that test opens them; the quick check shows a passing step's name alone. The rows, the notes, the number of headings and the list that may only shrink are still held there. In test, on a person's machine and in the command before a push nothing changes.",
  "spec": {
   "version": 1,
   "kinds": [],

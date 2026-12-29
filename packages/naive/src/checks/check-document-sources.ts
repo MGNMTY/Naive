@@ -28,8 +28,7 @@
 // A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
 // merge queue and main open nothing, so a site that goes down turns no other change red.
 // The reviewer's evidence job opens nothing either: the required `test` opens the same sources on the same head. The check
-// prints a line that says so, but the quick check there prints a passing step by its name alone,
-// so that line is seen only when the check runs by itself.
+// prints a line that says so; the quick check shows a passing step's name alone.
 //
 // What it does not check: that a source is the best one to follow, that all of it was read, or that the contents of a row
 // follow from it. It shows that the document is there and holds the headings the contents were taken from.
