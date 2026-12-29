@@ -1,0 +1,43 @@
+{
+  "id": "preflight-lets-the-validator-start",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339",
+    "EE-735",
+    "EE-703"
+  ],
+  "no_design": "It adds one step to the preflight workflow, which makes one installed program executable. No record, state or event of a business changes, and nothing the preflight checks does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-735",
+        "case": "a validator that may not be started before the step starts after it",
+        "test": "packages/daedalus/scripts/preflight-install-test.ts"
+      },
+      {
+        "source": "EE-339",
+        "case": "where the validator isn't installed the step passes and does nothing",
+        "test": "packages/daedalus/scripts/preflight-install-test.ts"
+      },
+      {
+        "source": "EE-339",
+        "case": "the install still runs no package's own scripts, on a pull request and in the merge queue alike",
+        "test": "packages/daedalus/scripts/preflight-install-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-install-test.ts"
+    ],
+    "skeleton": "80d7f6c27672f871ceb37a3cebb6976028047935",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-install-test.ts"
+    ],
+    "agreed_by": "EE-339"
+  }
+}
