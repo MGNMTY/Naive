@@ -8,7 +8,7 @@ import { createServer, type Server } from "node:http";
 import { connect } from "node:net";
 import { Effect, Layer } from "effect";
 import { runPromise } from "../core/effect/run.ts";
-import { checkDocumentSources, type Entry, type Mode, type Opened, Opener, OpenerLive, readEntries, wayOut } from "./check-document-sources.ts";
+import { checkDocumentSources, type Entry, type Mode, type Opened, openWhere, Opener, OpenerLive, readEntries, wayOut } from "./check-document-sources.ts";
 import { plain, sourceText } from "./source-text.ts";
 
 let pass = 0, fail = 0;
@@ -160,6 +160,15 @@ const filled = await words(form(HEADINGS));
 ok("the labels a PDF keeps in its form fields are found", HEADINGS.every((h) => plain(filled).includes(plain(h))), filled);
 const deep = await words(zip({ "inner.zip": zip({ "form.docx": docx }) }));
 ok("a zip inside a zip is left closed", !plain(deep).includes("signature"), deep);
+
+// The reviewer's evidence job runs the same steps as the required `test`. The sources are opened in one of the two.
+const pull = { GITHUB_EVENT_NAME: "pull_request" };
+const evidence = openWhere({ ...pull, GITHUB_JOB: "evidence" }, []);
+ok("the reviewer's evidence job opens nothing, and says that the required `test` opens them", evidence.mode === "none" && evidence.says?.includes("`test`") === true, evidence);
+const elsewhere = [{ ...pull, GITHUB_JOB: "test" }, pull, {}, { GITHUB_JOB: "evidence" }].map((env) => openWhere(env, []));
+ok("`test`, a person's machine and the command before a push still open what the change touches, and say nothing", elsewhere.every((w) => w.mode === "changed" && w.says === null), elsewhere);
+ok("the merge queue and main open nothing, as before", [{ GITHUB_EVENT_NAME: "merge_group" }, { GITHUB_EVENT_NAME: "push" }].every((env) => openWhere(env, []).mode === "none"));
+ok("a person who asks for all or for none is given that anywhere", openWhere({ ...pull, GITHUB_JOB: "evidence" }, ["--all"]).mode === "all" && openWhere({}, ["--none"]).mode === "none");
 
 // Where the machine has a proxy, the check goes through it. The site's name is known to the proxy alone.
 const kept = createServer((_, r) => { r.end("<p>Goals</p>"); });

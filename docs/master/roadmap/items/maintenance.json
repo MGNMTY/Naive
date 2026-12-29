@@ -203,6 +203,7 @@
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
+    "document-sources-opened-once",
     "records-and-documents",
     "pins-left-alone"
   ],

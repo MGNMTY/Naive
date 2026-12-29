@@ -1,0 +1,48 @@
+{
+ "id": "document-sources-opened-once",
+ "realizes": [
+  "C1"
+ ],
+ "five_step": "2026-12-28-document-sources",
+ "decisions": [
+  "EE-703",
+  "EE-746"
+ ],
+ "no_design": "A correction of check-document-sources.ts. The reviewer's evidence job runs the quick check, so it opened every source of a pull request a second time beside the required test. A site that refused one of the two runs failed the change, although test had opened every source on the same head. Now the evidence job opens none and prints that test opens them. The rows, the notes, the number of headings and the list that may only shrink are still held there. In test, on a person's machine and in the command before a push nothing changes.",
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [
+   "tools/repos/effect/packages/effect/src/Effect.ts"
+  ],
+  "edge_cases": [
+   {
+    "source": "C1",
+    "case": "the reviewer's evidence job opens no source and says that the required test opens them",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "test, a person's machine and the command before a push open what the change touches",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "the merge queue and main open nothing",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a person who asks for all or for none is given that anywhere",
+    "test": "packages/naive/src/checks/check-document-sources-run-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/naive/src/checks/check-document-sources-run-test.ts"
+  ],
+  "frozen": [
+   "packages/naive/src/checks/check-document-sources-run-test.ts"
+  ],
+  "agreed_by": "EE-746"
+ }
+}
