@@ -1465,13 +1465,18 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     });
   });
 
-  /** The fields the activities that are still to come set on a record of this place, so nobody is asked for them. */
-  const setsLater = (place: string, but: string): ReadonlySet<string> => new Set(ids.flatMap((id) => (c.met.has(id) || id === but ? [] : Object.values(p.activities[id]!.tasks).flatMap((t) => !("writes" in t) || !t.writes || t.writes.replace(/\/\[id\]$/, "") !== place ? []
-    : "act" in t && t.act?.act === "modify" ? t.act.owns : t.kind === "person" ? [...(t.fill ?? []), ...(t.mayFill ?? []), ...(typeof t.confirm === "function" ? [] : Object.keys(t.confirm))] : []))));
+  /** The fields the activities that are still to come say they set on a record of this place, so nobody is asked for them. A task that names none says nothing. */
+  const setsLater = (place: string, but: string): ReadonlySet<string> => {
+    const here = (at: string | undefined): boolean => at !== undefined && at.replace(/\/\[id\]$/, "") === place, tasks = ids.flatMap((id) => (c.met.has(id) || id === but ? [] : Object.values(p.activities[id]!.tasks)));
+    const itself = (t: Task): readonly string[] => ("act" in t && t.act?.act === "modify" ? t.act.owns : "owns" in t && t.owns ? t.owns.map((path) => path.split(".")[0]!) : t.kind === "person" ? [...(t.fill ?? []), ...(t.mayFill ?? []), ...(typeof t.confirm === "function" ? [] : Object.keys(t.confirm))] : []);
+    // What a person's yes puts in other records is said beside the question, with an act of its own.
+    const beside = (t: Task): readonly string[] => (t.kind === "person" ? (t.puts ?? []).flatMap(({ act }) => (act.act === "modify" && here(act.place) ? act.owns : [])) : []);
+    return new Set(tasks.flatMap((t) => [...("writes" in t && here(t.writes) ? itself(t) : []), ...beside(t)]));
+  };
   /**
    * What the closed activities want of the records a person may say something about (./wants.ts): fields of one that is
    * there, or one more beside those. One a draft waits to change is that draft's to settle, and one more is not asked for
-   * while another process can make it.
+   * while another process can make it, or while a draft of a new one waits for its yes.
    */
   const wanted = Effect.fnUntraced(function* (closed: readonly (readonly [string, Guard])[], facts: Facts, missing: readonly Missing[]) {
     const first = new Set(missing.map((m) => m.place)), own = new Set([...(p.subject ? [placeOf(p.subject)] : []), ...suppliesOf(p).makes ?? []]);
@@ -1498,7 +1503,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const out = new Map<string, Missing>(missing.map((m) => [m.place, m]));
     for (const { id, want } of all) {
       const { place } = want, isFirst = first.has(place), later = setsLater(place, id), checks = want.checks.filter((x) => !later.has(x.field));
-      if (!isFirst && (want.id === null ? own.has(place) || now.made.includes(place) : now.drafts.includes(`${place}/${want.id}`) || (want.checks.length > 0 && !checks.length))) continue;
+      if (!isFirst && (want.id === null ? own.has(place) || now.made.includes(place) || now.drafts.some((d) => d.startsWith(`${place}/`) && !(facts.records.get(place) ?? []).some((r) => d === `${place}/${r.id}`)) : now.drafts.includes(`${place}/${want.id}`) || (want.checks.length > 0 && !checks.length))) continue;
       const had = out.get(place);
       // One question is about one record of a type. What another activity wants of a second one is asked once this one is there.
       if (had && !isFirst && had.there !== want.id) { if (had.waits.includes(id)) out.set(place, { ...had, more: true }); continue; }
@@ -1552,7 +1557,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const may = fieldsOf(ask.schema), fill = Object.fromEntries(Object.entries({ ...c.given.get(key)?.fill, ...one.fill }).filter(([k, v]) => v !== null && (ask.fill.includes(k) || (k !== "id" && (Object.hasOwn(may, k) || k in ask.value)))));
       c.given.set(key, { was: ask.value, fill, from: Object.fromEntries(Object.keys(fill).map((k) => [k, said.by])) });
       // Read again, so an answer changes the record as it is now and not as it was when it was asked about.
-      const live = yield* readLive(ask.place), was = ask.there ? live.find((r) => r.id === ask.there) : undefined;
+      const was = ask.there ? (yield* readLive(ask.place)).find((r) => r.id === ask.there) : undefined;
       if (ask.there && !was) { c.given.delete(key); c.lines.push({ activity: p.id, note: `${ask.place}/${ask.there} is not there any more, so the answer about it is not written` }); continue; }
       const same = (a: unknown, b: unknown): boolean => JSON.stringify(a ?? null) === JSON.stringify(b ?? null), shown = facts.records.get(ask.place)?.find((r) => r.id === ask.there)?.value;
       const moved = was ? Object.keys(fill).filter((k) => !same(was.value[k], shown?.[k]) && !same(was.value[k], fill[k])) : [];
@@ -1562,7 +1567,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const why = less.length ? `it still has no ${less.join(" and no ")}` : bad && bad.status !== 0 ? (bad.stdout || bad.stderr).trim().split("\n")[0]! : null;
       if (why !== null) { c.back.set(key, why); continue; }
       // Another process put one there since this was asked, so the first statement stands and nothing is written over it.
-      if (!was && live.some((r) => r.id === rec.id)) {
+      if (!was && (yield* readLive(ask.place)).some((r) => r.id === rec.id)) {
         c.given.delete(key);
         c.lines.push({ activity: p.id, step: "state", op: "write", by: said.by, node: routeOf(ask.place, rec.id), before: "live", after: "live", note: `${rec.id} was written since ${said.by} was asked, so the answer is not written over it` });
         continue;

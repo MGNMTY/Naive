@@ -1,0 +1,97 @@
+{
+ "id": "sarif-schema-check",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-sarif-schema-check",
+ "no_design": "It adds one pure function that checks a SARIF log against OASIS's published schema with Ajv, the schema file itself, and one test. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name. What the first case of the spec compares is the file's sha256 with the one written down when the file was fetched from the address in the notice. No check of this repository fetches it again, so nothing here proves what OASIS serves.",
+ "decisions": [
+  "EE-747",
+  "EE-734",
+  "EE-730",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-747",
+    "case": "the schema kept in the repository is OASIS's own file for SARIF 2.1.0, byte for byte, held by its sha256",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "the schema is kept with OASIS's copyright notice and the address it was fetched from",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "the log of the real registry, with rules that passed and rules that failed, has the schema's shape",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "a log that says a rule could not run has the schema's shape",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "a log with a result for each finding, with its file, line and snippet, has the schema's shape",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "an empty run has the schema's shape",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "a kind the standard does not name is refused and the problem names the place in the log",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "a property the standard does not know is refused",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "a log with no version is refused",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "the schema's formats are checked: an address that is no address is refused",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "a value that is no log at all gives problems and never throws",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   },
+   {
+    "source": "EE-747",
+    "case": "the same log gives the same problems in the same order",
+    "test": "packages/daedalus/src/rules/sarif-schema-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/rules/sarif-schema-test.ts"
+  ],
+  "skeleton": "38bee84931308066f4544a46d73bd2203b1dcfd9",
+  "frozen": [
+   "packages/daedalus/src/rules/sarif-schema-test.ts"
+  ],
+  "agreed_by": "EE-747",
+  "corrections": [
+   {
+    "file": "packages/daedalus/src/rules/sarif-schema-test.ts",
+    "at": "ef5d32027da553c4a44481ec5ac9c9bec391561c",
+    "what": "A renamed question. The first case was called \"the schema beside this test is OASIS's own file, byte for byte\", which says more than it compares. It is now named for the sha256 it compares, and the comment at the top says the same. No assertion changed, so the test asks for exactly as much as before.",
+    "agreed_by": "EE-689"
+   }
+  ]
+ }
+}
