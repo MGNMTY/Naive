@@ -67,7 +67,7 @@ test("the lines say the state of each thing in the standard's words and every ch
 
 test("only the first gate that fails is named as failing, and a later gate is said not to be judged yet", () => {
   const way = thingsOf(factsOf({ ...seen, readiness: "unplanned", github: null })).inTheWay;
-  assert.ok(way.includes("Requirement Item::Described: it is described clearly and consistently: a view it realizes is not on main and verified"));
+  assert.ok(way.includes("Requirement Item::Described: it is described clearly and consistently: a view it realizes is missing or not verified"));
   assert.ok(way.includes("Requirement Item::Described: it is justified as necessary: not judged yet, because an earlier gate fails"));
   assert.ok(way.includes("Software System Element::Interfaces Agreed: its interfaces are defined and agreed: not judged yet, because an earlier gate fails"));
   assert.ok(!way.some((w) => w.includes("no person agreed its specification")));
