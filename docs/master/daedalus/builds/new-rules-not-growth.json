@@ -48,7 +48,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "ae53f0aa5037fe308b9a0d76df706900e1c18315",
     "frozen": [
       "packages/daedalus/scripts/preflight-baselines-new-rules-test.ts"
     ],
