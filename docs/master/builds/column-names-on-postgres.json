@@ -22,7 +22,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/shape/column-names-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "a94a1285d9b75a78123666a50cd8f304603d8976",
     "frozen": [
       "packages/naive/src/store/postgres/shape/column-names-test.ts"
     ],
