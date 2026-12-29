@@ -47,8 +47,8 @@ export const refOf = (type: string, v: Value | undefined): string => `${type}/${
 
 const words = (...parts: readonly (string | false | undefined)[]): string => parts.filter(Boolean).join(" ");
 const asked = (activity: string, wants: string, about: string, h: Held, id: string, basis: readonly string[]): Left => ({
-  record: Request, id: `${wants}-for-${id}`,
-  value: { id: `${wants}-for-${id}`, wants, about, from: activity, basis: basis.filter((t) => h[t]).map((t) => refOf(t, h[t])), raised: TODAY, status: "requested" },
+  record: Request, id: `wants-${wants}--${id}`,
+  value: { id: `wants-${wants}--${id}`, wants, about, from: activity, basis: basis.filter((t) => h[t]).map((t) => refOf(t, h[t])), raised: TODAY, status: "requested" },
 });
 const reason = (claim: string, ...refs: readonly string[]): Json => ({ claim, kind: "context", ...(refs.length ? { citations: refs.map((ref) => ({ ref })) } : {}), given_by: { kind: "agent", id: "assets-agent" } });
 const way = (id: string, label: string, why: string): Json => ({ id, label, why, proposed_by: { kind: "agent", id: "assets-agent" } });
@@ -70,7 +70,7 @@ export const RUNS: readonly Run[] = [
         `A place that serves "${say(goal, "statement")}" by ${say(goal, "due")}.`,
         work ? say(work, "starts") ? `It has room for ${say(work, "name")} from ${say(work, "starts")}.` : `It has room for ${say(work, "name")}, which has no dates yet.` : "No planned work needs room.",
         seats ? `It seats ${seats}.` : h["team-plan"] ? "It is for the founder alone." : "How many people it seats is not on record.",
-      ), h, say(goal, "id"), ["goal", "strategic-initiative", "team-plan"])];
+      ), h, `goal--${say(goal, "id")}`, ["goal", "strategic-initiative", "team-plan"])];
     },
     changed: {
       goal: { statement: "TEST teach thirty people a week" }, "strategic-initiative": { starts: "2027-02-01" },
@@ -84,7 +84,7 @@ export const RUNS: readonly Run[] = [
       return [asked("10.1.1.2", "market-study", words(
         `What do rents, supply and planning rules look like for "${say(need, "statement")}"?`,
         !lease ? "There is no present rent to compare with." : at(lease, "premises") ? `Today the business pays ${pays} for ${say(lease, "premises.0.area")} ${say(lease, "premises.0.unit")}.` : `Today the business pays ${pays}, and the space is not described.`,
-      ), h, say(need, "id"), ["requirement", "lease"])];
+      ), h, `requirement--${say(need, "id")}`, ["requirement", "lease"])];
     },
     changed: { requirement: { statement: "TEST a room for ten people with a step-free door" }, lease: { rent: { amount: 950, currency: "USD", cadence: "monthly" } } },
   },
@@ -115,7 +115,7 @@ export const RUNS: readonly Run[] = [
     },
     changed: { "maintenance-plan": { capital_lines: [line("laptop", "TEST laptop", 1500)] }, budget: { opening_cash: { amount: 700, as_of: TODAY, source: "money/_summary" } } },
     answered: { answer: "loan", otherwise: "defer", worker: REQUEST, leaves: (h) => {
-      const l = lineOf(h), r = asked("10.2.1.3", "financial-instrument", `A loan of ${money(l, "cost")} for ${say(l, "item")}, needed by ${say(l, "need_by")}.`, h, say(l, "id"), ["maintenance-plan"]);
+      const l = lineOf(h), r = asked("10.2.1.3", "financial-instrument", `A loan of ${money(l, "cost")} for ${say(l, "item")}, needed by ${say(l, "need_by")}.`, h, `decision-record--pay-for-${say(l, "id")}`, ["maintenance-plan"]);
       return [{ ...r, value: { ...r.value, basis: [...list(r.value, "basis"), `decision-record/pay-for-${say(l, "id")}`] } }];
     } },
   },
@@ -159,7 +159,7 @@ export const RUNS: readonly Run[] = [
         `${say(h["maintenance-plan"], "targets.0.measure")}: ${value} against a target of ${target}, ${value - target} too many.`,
         !repair ? "No repair on record explains it." : at(repair, "failure") ? `The repairs show ${say(repair, "failure.cause")}.` : "A repair on record does not say what failed.",
         !deal ? "The miss is the business's own." : at(deal, "terms") ? `The supplier promised ${say(deal, "terms.0.text")}.` : "The service contract holds no promise.",
-      ), h, say(h["metric-reading"], "id"), ["maintenance-plan", "metric-reading", "work-order", "contract"])];
+      ), h, `metric-reading--${say(h["metric-reading"], "id")}`, ["maintenance-plan", "metric-reading", "work-order", "contract"])];
     },
     changed: {
       "maintenance-plan": { targets: [{ id: "days-out", measure: "TEST days out of use", metric: "test-metric", target: 3, unit: "days" }] }, metric: { target: { value: 1, direction: "down" } }, "metric-reading": { value: 7 },
@@ -181,7 +181,7 @@ export const RUNS: readonly Run[] = [
     },
     changed: { "fixed-asset": { useful_life_months: 24 }, "work-order": { cost: { value: 400, currency: "USD" } }, "maintenance-plan": { capital_lines: [{ id: "laptop", item: "TEST laptop", need_by: "2027-06-01", cost: { value: 1500, currency: "USD" }, goal: "test-goal", replaces: "test-laptop" }] } },
     answered: { answer: "replace", otherwise: "keep", worker: REQUEST, leaves: (h) => {
-      const item = h["fixed-asset"], end = lifeEnd(item), r = asked("10.4.1.2", "maintenance-plan", `A new ${say(item, "name")}${end ? ` by ${end}` : ""}.`, h, say(item, "id"), ["fixed-asset"]);
+      const item = h["fixed-asset"], end = lifeEnd(item), r = asked("10.4.1.2", "maintenance-plan", `A new ${say(item, "name")}${end ? ` by ${end}` : ""}.`, h, `fixed-asset--${say(item, "id")}`, ["fixed-asset"]);
       return [{ ...r, value: { ...r.value, basis: [...list(r.value, "basis"), `decision-record/future-of-${say(item, "id")}`] } }];
     } },
   },
@@ -194,7 +194,7 @@ export const RUNS: readonly Run[] = [
         item ? `It names ${say(item, "name")}, ${say(item, "cost")} ${say(item, "currency")}${at(item, "location") ? "" : ", with no place on record"}.` : "No asset is on the register.",
         load ? `${say(load, "wastes.0.quantity.amount")} ${say(load, "wastes.0.quantity.unit")} of waste was sent${at(load, "received") ? "" : ", and nobody has signed for it"}.` : "No waste was sent.",
         lease ? `A place of ${say(lease, "counterparty")} is leased${at(lease, "premises") ? "" : ", and the space is not described"}.` : "Nothing is leased.",
-      ), h, `${say(duty, "id")}-${year}`, ["obligation", "fixed-asset", "waste-manifest", "lease"])];
+      ), h, `${Number(year) - 1}-12-31--obligation--${say(duty, "id")}`, ["obligation", "fixed-asset", "waste-manifest", "lease"])];
     },
     // A lease that is only drafted has not begun, and one that ended is gone from the return.
     changed: { obligation: { due_date: "2027-05-01" }, "fixed-asset": { cost: 1250 }, "waste-manifest": { received: "2026-12-06", wastes: [{ id: "one", shipping_name: "TEST waste flammable liquid", quantity: { amount: 30, unit: "kg" } }] }, lease: { status: "ended" } },
@@ -207,7 +207,7 @@ export const RUNS: readonly Run[] = [
         `${say(permit, "authority")} asks for this to be watched: ${say(permit, "conditions")}.`,
         lease ? `The watch begins when the business leaves, on ${say(lease, "end")}${at(lease, "handback") ? "" : ", and nothing says how the place was handed back"}.` : `The watch begins on ${say(permit, "issued")}, the day of the permit.`,
         known ? `The duty on record cites ${say(known, "basis")}, which is another one.` : "No duty is on record.",
-      ), h, say(permit, "id"), ["permit", "lease"])];
+      ), h, `permit--${say(permit, "id")}`, ["permit", "lease"])];
     },
     changed: { permit: { conditions: "TEST measure the ground each month" }, lease: { end: "2027-11-30" }, obligation: { status: "not-applicable" } },
   },
@@ -218,7 +218,7 @@ export const RUNS: readonly Run[] = [
       return [asked("10.4.11.2", "obligation", words(
         `The rule for keeping ${say(what, "quantity.amount")} ${say(what, "quantity.unit")} of ${say(what, "name")}, class ${say(what, "hazard_classes.0")}.`,
         known ? `The duty on record cites ${say(known, "basis")}, which is another one.` : "No rule is on record.",
-      ), h, say(what, "id"), ["hazardous-substance"])];
+      ), h, `hazardous-substance--${say(what, "id")}`, ["hazardous-substance"])];
     },
     changed: { "hazardous-substance": { quantity: { amount: 40, unit: "l" } }, obligation: { basis: "TEST rule 2" } },
   },
@@ -229,7 +229,7 @@ export const RUNS: readonly Run[] = [
       return [asked("10.4.11.4", "audit", words(
         `How ${say(what, "name")} is kept${at(what, "location") ? ` in ${say(what, "location")}` : ", at a place that is not on record"}, against ${say(h["obligation"], "basis")}.`,
         load ? at(load, "received") ? `One load was received on ${say(load, "received")}.` : "One load was sent and nobody has signed for it." : "No load was sent.",
-      ), h, `hazardous-materials-${TODAY.slice(0, 4)}`, ["obligation", "hazardous-substance", "waste-manifest"])];
+      ), h, `${TODAY.slice(0, 4)}-12-31--obligation--${say(h["obligation"], "id")}`, ["obligation", "hazardous-substance", "waste-manifest"])];
     },
     changed: { obligation: { basis: "TEST rule 2" }, "hazardous-substance": { location: "TEST shed" }, "waste-manifest": { received: "2026-12-06" } },
   },

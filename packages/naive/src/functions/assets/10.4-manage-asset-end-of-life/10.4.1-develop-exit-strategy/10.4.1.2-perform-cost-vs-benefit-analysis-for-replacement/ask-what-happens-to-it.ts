@@ -2,12 +2,16 @@
 // Where the answer is to replace it, it asks 10.2.1.1 for the planned purchase. An item with several repairs is judged on
 // what all of them cost together, and an item with several planned purchases shows the price of each.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
+import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 import { answerTo, asking, deciding, entryOf, exitOf, live, refOf, settledDecision, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
 import { type Amount, totals } from "../../what-records-say.ts";
+
+/** The name of the request about one item, as every process names it (EE-609). */
+const named = (id: string): string => requestIdFor(MaintenancePlan, { type: FixedAsset, id });
 
 type Money = { readonly value: number; readonly currency: string };
 type Performed = { readonly finished?: string; readonly downtime_days?: number };
@@ -62,14 +66,14 @@ const decide = deciding({
 const purchases: Wants = (f) => items(f).filter((item) => answerTo(f, idOf(item)) === "replace").map((item) => {
   const end = lifeEnd(item), name = String(item["name"]);
   return {
-    id: `maintenance-plan-for-${String(item["id"])}`,
+    id: named(String(item["id"])),
     settled: settledRequest("10.4.1.2", "maintenance-plan", f.today, [refOf(FixedAsset, item), `${DecisionRecord.id}/${idOf(item)}`]),
     shows: { item_to_replace: name, needed_by: end ?? "no day is on record, because its expected life is not" },
     mustSay: [name, ...(end ? [end] : [])],
   };
 });
 const ask = asking({
-  title: "Ask for the planned purchase of a new one", reads: [FixedAsset], mayRead: [DecisionRecord], wants: purchases, ids: "maintenance-plan-for-",
+  title: "Ask for the planned purchase of a new one", reads: [FixedAsset], mayRead: [DecisionRecord], wants: purchases, ids: named(""),
   words: "Say in `about`, in one plain sentence, that a new one of this item is to be planned for, and the day it is needed by. Where no day is on record, say so. Add nothing that is not shown.",
 });
 

@@ -2,6 +2,8 @@
 // report, file or pay tax that is still to be met gets one request for each period it falls due. The request names what the
 // business held and the waste it sent away in that period, and adds up what those come to.
 import { activity, type Facts } from "../../../../engine/program/program.ts";
+import { requestIdFor } from "../../../../engine/program/request-id.ts";
+import { Filing } from "../../../../records/types/filing.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -9,20 +11,26 @@ import { WasteManifest } from "../../../../records/types/waste-manifest.record.t
 import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../ask-and-decide.ts";
 import { type Amount, totals } from "../what-records-say.ts";
 
+/**
+ * The name of the request about one duty, as every process names it (EE-609). One that comes back is named by the last day
+ * of the period it is for, so a due day that moves changes what the request says and asks for no second one.
+ */
+const named = (duty: Value, p: Period): string => requestIdFor(Filing, { type: Obligation, id: String(duty["id"]) }, p.to);
+
 const RETURNS: readonly unknown[] = ["report", "filing", "tax"];
 /** One that was met is not asked for again. Its next one has a new due date. */
 const duties = (f: Facts): readonly Value[] => live(f, Obligation, "not-applicable").filter((o) => RETURNS.includes(o["kind"]) && o["status"] !== "met");
 const lacks = (f: Facts): string | null => duties(f).length ? null : "an obligation to report, file or pay tax is still to be met";
 
-type Period = { readonly key: string; readonly says: string; readonly from?: string; readonly to?: string };
+type Period = { readonly says: string; readonly from?: string; readonly to?: string };
 const day = (y: number, month: number, d: number): string => new Date(Date.UTC(y, month, d)).toISOString().slice(0, 10);
 /** The last whole year, quarter or month before the day a return is due. A duty that comes once does not say its period. */
 const periodOf = (duty: Value): Period => {
   const due = String(duty["due_date"]), y = Number(due.slice(0, 4)), m = Number(due.slice(5, 7)) - 1, every = duty["recurrence"];
-  if (every === "annual") return { key: String(y), says: `the year before ${y}`, from: day(y - 1, 0, 1), to: day(y, 0, 0) };
-  if (every !== "quarterly" && every !== "monthly") return { key: String(y), says: "the period is not on record" };
+  if (every === "annual") return { says: `the year before ${y}`, from: day(y - 1, 0, 1), to: day(y, 0, 0) };
+  if (every !== "quarterly" && every !== "monthly") return { says: "the period is not on record" };
   const months = every === "quarterly" ? 3 : 1, end = m - m % months, from = day(y, end - months, 1), to = day(y, end, 0);
-  return { key: due.slice(0, 7), says: `from ${from} to ${to}`, from, to };
+  return { says: `from ${from} to ${to}`, from, to };
 };
 /** Whether something had begun by the end of the period. */
 const begun = (on: unknown, p: Period): boolean => typeof on !== "string" || p.to === undefined || on <= p.to;
@@ -46,7 +54,7 @@ const wants: Wants = (f) => duties(f).map((duty) => {
     ...gap(bare, leases.length, "the space is not described", `${bare} of ${leases.length} leases do not describe the space`),
   ];
   return {
-    id: `filing-for-${String(duty["id"])}-${p.key}`,
+    id: named(duty, p),
     settled: settledRequest("10.4.9", "filing", f.today, [refOf(Obligation, duty), ...items.map((v) => refOf(FixedAsset, v)), ...loads.map((v) => refOf(WasteManifest, v)), ...leases.map((v) => refOf(Lease, v))]),
     shows: {
       return: { title, authority, period: p.says, due },
@@ -60,7 +68,7 @@ const wants: Wants = (f) => duties(f).map((duty) => {
   };
 });
 const ask = asking({
-  title: "Ask for each return an authority wants", reads: [Obligation], mayRead: [FixedAsset, WasteManifest, Lease], wants, ids: "filing-for-",
+  title: "Ask for each return an authority wants", reads: [Obligation], mayRead: [FixedAsset, WasteManifest, Lease], wants, ids: `${requestIdFor(Filing)}--`,
   words: "Say in `about`, in plain sentences, which return is to be filed, for which authority, for what period and by what day. Then name each item the business holds and what they cost together, the waste that was sent and how much it came to, and each party it leases from. Say what is not on record. Use every phrase of must_say word for word. Add nothing that is not shown, and never say what the law requires beyond it.",
 });
 

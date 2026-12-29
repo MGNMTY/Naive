@@ -2,11 +2,15 @@
 // after the business has left it. Each permit that was granted and carries a condition gets one request, unless a duty on
 // record cites that permit already. The watch begins when the lease the permit names ends, or else on the permit's own day.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
+import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permit } from "../../../../../records/types/permit.record.ts";
 import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
 import { dutiesOnRecord, holds, rulesCited } from "../../what-records-say.ts";
+
+/** The name of the request about one permit, as every process names it (EE-609). */
+const named = (id: string): string => requestIdFor(Obligation, { type: Permit, id });
 
 /** What an authority has only been asked for, or refused, binds nobody. */
 const GRANTED: readonly unknown[] = ["approved", "fulfilled"];
@@ -21,7 +25,7 @@ const wants: Wants = (f) => {
   return permits(f).filter((p) => !isCited(p, duties)).map((p) => {
     const lease = leaseOf(f, p), begins = String((lease ? lease["end"] : p["issued"]) ?? "no day is on record"), handedBack = "nothing says how the place was handed back";
     return {
-      id: `obligation-for-${String(p["id"])}`,
+      id: named(String(p["id"])),
       settled: settledRequest("10.4.10.3", "obligation", f.today, [refOf(Permit, p), ...(lease ? [refOf(Lease, lease)] : [])]),
       shows: {
         asked_by: p["authority"], to_be_watched: p["conditions"], place: p["site"] ?? "not on record",
@@ -35,7 +39,7 @@ const wants: Wants = (f) => {
   });
 };
 const ask = asking({
-  title: "Ask for the duty to keep watching the place", reads: [Permit], mayRead: [Lease, Obligation], wants, ids: "obligation-for-",
+  title: "Ask for the duty to keep watching the place", reads: [Permit], mayRead: [Lease, Obligation], wants, ids: named(""),
   words: "Say in `about`, in plain sentences, who asks for the place to be watched, what must be watched, in the authority's own words, and the day the watch begins and why. Say how often and for how long only where the condition says it. Then name the rules the duties on record cite, and say that this duty is another one, or say that none is on record. Use every phrase of must_say word for word. Add nothing that is not shown.",
 });
 

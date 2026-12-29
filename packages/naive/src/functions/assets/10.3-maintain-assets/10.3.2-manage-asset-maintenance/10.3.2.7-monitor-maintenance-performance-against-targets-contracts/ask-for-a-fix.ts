@@ -5,12 +5,17 @@
 // A target is judged only where the records settle it: the target has a figure, the metric says which way is better, both
 // are in one unit, and the reading is of what happened, was made under the metric's definition and rests on something.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
+import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
+import { CorrectiveAction } from "../../../../../records/types/corrective-action.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+
+/** The name of the request about one reading, as every process names it (EE-609). */
+const named = (id: string): string => requestIdFor(CorrectiveAction, { type: MetricReading, id });
 
 type Target = { readonly id: string; readonly measure: string; readonly metric?: string; readonly target?: number; readonly unit?: string };
 type Term = { readonly kind: string; readonly text: string; readonly on?: string };
@@ -94,7 +99,7 @@ const wants: Wants = (f) => {
       ...(contracts.length ? contracts.flatMap((c) => promises(c).length ? promises(c).map((t) => t.text) : [`${contracts.length === 1 ? "The service contract" : text(c["title"])} holds no promise`]) : ["The miss is the business's own"]),
     ];
     return {
-      id: `corrective-action-for-${text(reading["id"])}`,
+      id: named(text(reading["id"])),
       settled: settledRequest("10.3.2.7", "corrective-action", f.today, [...plans.map((p) => refOf(MaintenancePlan, p)), refOf(MetricReading, reading), ...repairs.map((w) => refOf(WorkOrder, w)), ...contracts.map((c) => refOf(Contract, c))]),
       shows: {
         missed: mine.map((j) => ({ target: j.line, better: directionOf(j.metric), unit: j.line.unit ?? j.metric["unit"], says: gap(j) })),
@@ -108,7 +113,7 @@ const wants: Wants = (f) => {
   });
 };
 const ask = asking({
-  title: "Ask for a corrective action where a target is missed", reads: [MaintenancePlan, Metric, MetricReading], mayRead: [WorkOrder, Contract], wants, ids: "corrective-action-for-",
+  title: "Ask for a corrective action where a target is missed", reads: [MaintenancePlan, Metric, MetricReading], mayRead: [WorkOrder, Contract], wants, ids: named(""),
   words: "Say in `about` what has to be put right, in plain sentences: each target that was missed, with the figure and how far apart they are, then what the repairs show, then what the service supplier promised. Use each entry of `must_say` word for word. Do not say that a repair caused the miss, only what the repairs show. Do not say what the corrective action should be. Add nothing that is not shown.",
 });
 

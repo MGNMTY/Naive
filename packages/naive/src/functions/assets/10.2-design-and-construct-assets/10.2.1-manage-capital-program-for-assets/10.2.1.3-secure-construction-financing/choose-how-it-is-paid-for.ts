@@ -1,13 +1,18 @@
 // What 10.2.1.3 does: it puts to a person how each planned purchase that cash does not cover is paid for. When they answer
 // that the business borrows, it asks Finance, who own loans, for one. A line that says already how it is paid for is left alone.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
+import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { answerTo, asking, deciding, entryOf, exitOf, refOf, settledDecision, settledRequest, tasksOf, type Wants } from "../../../ask-and-decide.ts";
 import { cashFor, costOf, heldTo, linesOf, money, nameOf, type Planned, plansOf, sayingWhatWaits, standing, text } from "../../planned-purchases.ts";
 
-const PAY = "pay-for-", LOAN = "financial-instrument-for-";
+/** The name of the request for the loan a decision chose, as every process names it (EE-609). */
+const named = (decision: string): string => requestIdFor(FinancialInstrument, { type: DecisionRecord, id: decision });
+
+const PAY = "pay-for-";
 /** The ways to pay, by the id an answer names. */
 const WAYS = { "cash-later": "wait until cash covers it", loan: "borrow for it", lease: "lease it", used: "buy a used one", rent: "rent it", defer: "do without for now" };
 
@@ -56,14 +61,14 @@ const wantsLoan: Wants = (f) => {
     const name = nameOf(f, PAY, lines, p), cost = costOf(p.line), by = text(p.line, "need_by");
     if (!cost || answerTo(f, `${PAY}${name}`) !== "loan") return [];
     return [{
-      id: `${LOAN}${name}`, settled: settledRequest("10.2.1.3", "financial-instrument", f.today, [refOf(MaintenancePlan, p.plan), `${DecisionRecord.id}/${PAY}${name}`]),
+      id: named(`${PAY}${name}`), settled: settledRequest("10.2.1.3", "financial-instrument", f.today, [refOf(MaintenancePlan, p.plan), `${DecisionRecord.id}/${PAY}${name}`]),
       shows: { amount: money(cost), buys: p.line["item"], needed_by: by ?? "no day is on record" },
       mustSay: [money(cost), String(p.line["item"]), ...(by ? [by] : [])],
     }];
   });
 };
 const borrow = asking({
-  title: "Ask Finance for the loan", reads: [MaintenancePlan, DecisionRecord], mayRead: [], wants: wantsLoan, ids: LOAN,
+  title: "Ask Finance for the loan", reads: [MaintenancePlan, DecisionRecord], mayRead: [], wants: wantsLoan, ids: named(PAY),
   words: "Say in `about` that a loan is asked for: the amount, what it buys and the day it is needed, each as it is shown. Name no lender, rate or term. Add nothing that is not shown.",
 });
 

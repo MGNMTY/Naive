@@ -2,10 +2,15 @@
 // gets one request of its own, so what is asked for is traced to that goal. The planned work in it is the work that
 // serves that goal. The seats are for the whole business, because the team plan ties no role to a goal.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
+import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { StrategicInitiative } from "../../../../../records/types/strategic-initiative.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+
+/** The name of the request about one goal, as every process names it (EE-609). */
+const named = (id: string): string => requestIdFor(Requirement, { type: Goal, id });
 
 type Role = { readonly id: string; readonly name?: string; readonly occupant: string; readonly needed_by: string; readonly status: string };
 
@@ -27,7 +32,7 @@ const wants: Wants = (f) => goals(f).map((goal) => {
   const roles = plans.flatMap((p) => p["roles"] as unknown as readonly Role[]), seats = roles.filter((r) => r.occupant === "person").length;
   const none = all.length ? "No planned work for this goal needs room." : "No planned work needs room.";
   return {
-    id: `requirement-for-${String(goal["id"])}`,
+    id: named(String(goal["id"])),
     settled: settledRequest("10.1.1.1", "requirement", f.today, [refOf(Goal, goal), ...work.map((w) => refOf(StrategicInitiative, w)), ...plans.map((p) => refOf(TeamPlan, p))]),
     shows: {
       goal: { statement: goal["statement"], due: goal["due"] ?? "no due date is on record" },
@@ -44,7 +49,7 @@ const wants: Wants = (f) => goals(f).map((goal) => {
   };
 });
 const ask = asking({
-  title: "Ask for what a place must do to be recorded", reads: [Goal], mayRead: [StrategicInitiative, TeamPlan], wants, ids: "requirement-for-",
+  title: "Ask for what a place must do to be recorded", reads: [Goal], mayRead: [StrategicInitiative, TeamPlan], wants, ids: named(""),
   words: "Say in `about` what a place to work must do for this goal, in plain sentences: the goal it serves and by when, the planned work it must have room for and from when, and how many people it seats. Use each line of `must_say` word for word. Add nothing that is not shown.",
 });
 
