@@ -23,20 +23,39 @@ export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
-export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string };
+export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null; readonly corrects?: true };
 
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
+
+/** The last thing one task wrote in one record that went live, and the version of each record it was worked out from. */
+export type Rested = { readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
+
+/** What one answer of a model used, in the run and the step that asked for it. It holds no price and nothing that was said. */
+export type Spent = {
+  readonly run: string; readonly process: string; readonly step: string; readonly engine: "model"; readonly model: string;
+} & ({
+  readonly tokens_in: number; readonly tokens_out: number; readonly unanswered?: never;
+  /** The provider counted no tokens, so Naive counted them itself. */ readonly estimate?: true;
+  /** The provider's own name for the answer. */ readonly request?: string;
+} | {
+  /** The model may have worked on the request, but no answer came that can be read. What it used is unknown. */ readonly unanswered: true;
+  readonly tokens_in?: never; readonly tokens_out?: never; readonly estimate?: never; readonly request?: never;
+});
+/** What was spent as it is kept: once for each answer, numbered from 1 within its step. */
+export type CostEntry = Spent & { readonly attempt: number; readonly at: string };
 
 type Does<A, R = never> = Effect.Effect<A, NaiveError, VentureServices | R>;
 
 export type KeeperShape = {
   /** Every live record of a type. */
-  readonly read: (_type: string) => Does<readonly Rec[]>;
+  readonly read: (_type: string) => Effect.Effect<readonly Rec[], NaiveError, "kernel/Files">;
   /** The records of a type that wait for a person, or with a run only those that run was the last to write. */
   readonly held: (_type: string, _run?: string) => Does<readonly Rec[]>;
   /** Whether the live record changed after its waiting draft was written. */
   readonly moved: (_type: string, _id: string) => Does<boolean>;
+  /** The version a write of one record names as its base, or nothing where the store compares by what the write rests on. */
+  readonly version: (_type: string, _id: string) => Does<string | null | undefined>;
   /** The names of the drafts of one record that a person's yes answers. */
   readonly answers: (_type: string, _id: string) => Does<readonly string[]>;
   /** Whether another writer keeps a rival beside this draft, for a person to pick from. */
@@ -53,6 +72,8 @@ export type KeeperShape = {
   readonly text: (_source: string) => Does<string>;
   /** What runs wrote at these places, the oldest first, or only what one run wrote. */
   readonly wrote: (_places: readonly string[], _run?: string) => Does<readonly Written[]>;
+  /** What the records at these places rest on, for each of the named tasks that wrote in one, the oldest first. A draft that became the record counts for the task that drafted it. */
+  readonly rests: (_places: readonly string[], _tasks: readonly string[]) => Does<readonly Rested[]>;
   /** The person of the business a typed name means, or why it means nobody who may answer. */
   readonly meant: (_said: string) => Does<{ readonly by: string } | { readonly why: string }>;
   /** Why this name is nobody in the business, or null. */
@@ -73,10 +94,14 @@ export type KeeperShape = {
     readonly may: (_key: string, _fn: string, _process: string) => Does<void>;
     /** Keeps the line a finished run leaves in the run log. */
     readonly ended: (_line: WorkflowRun) => Does<WorkflowRun>;
+    /** Writes down what a model's answer used, before the run uses the answer. */
+    readonly spent: (_what: Spent) => Does<void>;
+    /** What the answers of a model used, the oldest first, in one run or in all of them. */
+    readonly costs: (_run?: string) => Does<readonly CostEntry[]>;
     /** Whether the loop's schedule is kept here, which says for which records a process is due. */
     readonly scheduled: boolean;
-    /** The engine that remembers a run's finished steps, or null for the one the business's folder names. */
-    readonly engine: Layer.Layer<WorkflowEngine> | null;
+    /** The engine that remembers one run's finished steps, by the run's id, or null for the one the business's folder names. It works on that run only, so the run's workflow is in a group of that name. */
+    readonly engine: ((_run: string) => Layer.Layer<WorkflowEngine>) | null;
     readonly claim: (_name: string) => Does<void, Scope>;
     readonly standing: (_name: string) => Does<(RunStanding & { readonly version: string | null }) | null>;
     /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. */

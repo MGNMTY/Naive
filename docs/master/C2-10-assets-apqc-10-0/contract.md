@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Two points the draft left as choic
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a keyed section of its owner's master record; a transactional type is one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under the owner's name.
+
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
@@ -25,18 +27,14 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | take-back-route (schema not built) | 10.4.4 | 10.4.4 | 10.4 (lifted) | assets/asset-end-of-life.json, section |
 | part-disposition (schema not built) | 10.4.5, 10.4.6, 10.4.7 | 10.4 | 10.4 | assets/asset-end-of-life/part-dispositions/, one file per entry |
 
-The layout this gives (B7), named, never numbered:
+The folders this gives (B7), named, never numbered. The register, the leases, the access grants, the property strategy, the capital plan, the hazardous substances and the take-back routes are each a record of their own as well (EE-641, EE-675), and their files' names are not decided.
 
 ```
 assets/
-  assets.json                 # function-owned sections: register (fixed-asset), leases, access grants
   work-orders/                # one file per work order (function-owned, transactional)
-  asset-acquisition.json      # property strategy
   asset-acquisition/property-options/
-  asset-construction.json     # capital plan
   asset-construction/construction-plans/  asset-construction/permits/
   asset-maintenance/maintenance-plans/
-  asset-end-of-life.json      # hazardous substances, take-back routes
   asset-end-of-life/part-dispositions/  asset-end-of-life/waste-manifests/
 ```
 
@@ -54,7 +52,7 @@ Four types sit at 10.0 because every stage of an asset's life writes them: acqui
 | Input | spend-register | Finance (9.0) | 3 | 10.2.1 |
 | Input | supplier | Supply Chain (4.0) | 4 | 10.2.2, 10.2.3, 10.3.1, 10.3.2, 10.4.8, 10.4.11 |
 | Input | purchase-order | Supply Chain (4.0) | 4 | 10.2.3 |
-| Input | supplier-contract | Supply Chain (4.0) after the split of contracts by counterparty role (supplier contracts) | 2 | 10.3.2 |
+| Input | supplier-contract | External Relationships (12.0), as `contract`, the one type for every party outside (EE-598) | 2 | 10.3.2 |
 | Input | risk | Risk and Compliance (11.0) | 8 | 10.1.2, 10.2.2, 10.2.4, 10.3.2, 10.4.5, 10.4.8, 10.4.10, 10.4.11 |
 | Input | obligation | Risk and Compliance (11.0) | 2 | 10.4.7, 10.4.9, 10.4.10, 10.4.11 |
 | Input | product | Products (2.0) | 11 | 10.2.2, 10.4.4 |
@@ -79,7 +77,7 @@ Inbound: a process imports a record that does not exist yet.
 | RQ2 | team-plan | 10.1.2 | Human Capital (7.0) | joins RQ1 |
 | RQ3 | team-plan | 10.2.1 | Human Capital (7.0) | joins RQ1 |
 | RQ4 | strategic-initiative | 10.1.1 | Strategy (1.0), owner 1.3 | 0 producers in today's code; answered by the C2.1 re-derivation, whose 1.3 processes declare the writes |
-| RQ5 | supplier-contract | 10.3.2 | Supply Chain (4.0), owner of supplier contracts after the split | 0 producers today (contract sits in External Relationships with no writer); 10.3.2.7 needs the service levels a supplier promised |
+| RQ5 | supplier-contract | 10.3.2 | External Relationships (12.0), owner of `contract` (EE-598) | 0 producers today (contract sits in External Relationships with no writer); 10.3.2.7 needs the service levels a supplier promised |
 
 Outbound: what a process asks of another owner when its result needs work there.
 
@@ -107,10 +105,10 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a section of the asset acquisition master record: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a section of the asset construction master record; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a record of its own: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a record of its own; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N3 | construction-plan | 10.2.2 output; today 10.2.2 writes nothing | 10.2 (writers 10.2.2.1, .2, .4, .5 and 10.2.3.1) | new transactional record type, one file per build: strategy, milestones, design, resources, schedule | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | take-back-route | 10.4.4 output; today the routes are written nowhere | 10.4 (writer 10.4.4) | new reference type, a keyed section of the asset end-of-life master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N4 | take-back-route | 10.4.4 output; today the routes are written nowhere | 10.4 (writer 10.4.4) | new reference type, a record of its own | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | part-disposition | 10.4.5 to 10.4.7 output; APQC 10.4.6 asks for an audit trail of every part | 10.4 (writers 10.4.5, 10.4.6, 10.4.7) | new transactional type, one file per part: source asset, reason, destination, evidence | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 Each need is a new record type written by APQC elements, so no element is amended and no membership test runs. Each still goes to a person as a need (B5).
@@ -149,7 +147,7 @@ Each need is a new record type written by APQC elements, so no element is amende
 |---|---|
 | 1. ICOM is not authored | Each of the 22 processes now has a trigger, an end state, a primary output among typed outputs, inputs with a source, controls, mechanisms, measures and done conditions ([the processes page](processes.md#3-level-3-the-processes)). Levels 1 and 2 are computed from them ([the processes page](processes.md) and section 5). |
 | 2. Every boundary row was a handoff | Each is now a B8 request to the owner of the record type (section 6): Finance for financing, proceeds and spend (RO3, RO11, RO12), Supply Chain for shipments, orders and returns (RO2, RO4, RO13, RO14), Risk and Compliance for filings, obligations and hazards (RO6, RO8, RO15 to RO17), IT for connections (RO10). Supply Chain's inventory-item is not read: track parts is Assets' own audit trail (N5). |
-| 3. Owner of fixed-asset | T8 over its writers (10.1.3.1, 10.1.4.1, 10.1.4.2, 10.2.4.3, 10.3.2.4, 10.4.2 to 10.4.5, 10.4.7, 10.4.10.4) gives 10.0. Sale does not write it outside Assets: 10.4.3 closes the record and asks Finance to record the proceeds (RO12). The register is a section of assets/assets.json. |
+| 3. Owner of fixed-asset | T8 over its writers (10.1.3.1, 10.1.4.1, 10.1.4.2, 10.2.4.3, 10.3.2.4, 10.4.2 to 10.4.5, 10.4.7, 10.4.10.4) gives 10.0. Sale does not write it outside Assets: 10.4.3 closes the record and asks Finance to record the proceeds (RO12). The register is a record of its own (EE-675). |
 
 ## 13. Generated contract table
 

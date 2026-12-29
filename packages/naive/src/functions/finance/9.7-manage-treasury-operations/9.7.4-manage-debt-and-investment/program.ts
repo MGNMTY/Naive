@@ -4,7 +4,6 @@
 import { e9_7_4 } from "./element.ts";
 import { foreignCurrencyRule } from "./9.7.4.6-process-and-oversee-foreign-currency-transactions/foreign-currency.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
@@ -63,7 +62,6 @@ export const program = process(e9_7_4, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   // external-relationships/weekly-raise-review moved here (MAPPING_37), but its raises are external-relationships'
   // records, outside finance's write reach, so they stay with that function's programs and are not carried.
   writes: [DecisionRecord, MoneyAccount, MoneySummary],

@@ -1,0 +1,23 @@
+{
+  "id": "EE-666",
+  "date": "2026-12-27",
+  "decision": "When only a person can say part of a new line in a list of a record, Naive asks them first and leaves the record as it is until they answer. The yes puts the finished line into the list. The agents added how it is held, and the question put to Torian did not name these: the line goes into the list as it stands at that moment; what somebody else added meanwhile stays; if somebody else wrote the same line meanwhile, theirs stands; when what the line was worked out from changes, it is worked out again and what the person said is kept; and a no adds nothing.",
+  "why": "Torian was asked on 2026-12-27 as question 8: \"**Lists in records:** when only you can say part of a new line, may Naive ask you first and leave the record alone until you answer?\" (cmsg_01TRojivaFzywKqAKrsycdv8DbVWLoa7XMNg7iX2gciVQm). The same message says: \"I recommend yes to all ten\". At 17:20Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84NY5t1GtdWujDuig6gdfYu). EE-582 holds the same for a new record, and says nothing of a new line in a record that is there. A register of who decides what is such a record: Naive can work out what is decided, and only a person can say by whom.",
+  "status": "in-force",
+  "related": [
+    "EE-582"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Not built. A run that writes a new line into a list before the person has said their part of it, or a yes that takes out or changes a line somebody else wrote.",
+    "owner": "F-master"
+  }
+}

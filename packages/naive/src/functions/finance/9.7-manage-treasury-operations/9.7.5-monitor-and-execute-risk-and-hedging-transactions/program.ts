@@ -4,7 +4,6 @@
 import { e9_7_5 } from "./element.ts";
 import { foreignExchangeRiskRule } from "./9.7.5.3-manage-foreign-exchange-risk/foreign-exchange-risk.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_7_5, {
@@ -71,6 +70,5 @@ export const program = process(e9_7_5, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord],
 });

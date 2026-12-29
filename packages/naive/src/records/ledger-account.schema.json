@@ -83,6 +83,28 @@
       "type": "string",
       "description": "What belongs on it and what does not"
     },
+    "cost_behaviour": {
+      "enum": [
+        "variable",
+        "fixed",
+        "step",
+        "mixed"
+      ],
+      "description": "How the cost on this account moves as activity rises"
+    },
+    "tax_registration": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The tax registration id this account gathers tax for, on a tax account"
+    },
+    "tax_treatment": {
+      "enum": [
+        "same-as-books",
+        "timing-difference",
+        "permanent-difference"
+      ],
+      "description": "How tax treats what is posted here: as the books do, in a different year, or never"
+    },
     "updated": {
       "type": "string",
       "format": "date",

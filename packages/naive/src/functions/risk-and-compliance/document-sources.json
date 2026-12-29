@@ -1,0 +1,651 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and the headings or field labels noted from it, word for word. No passage of a source is copied here. An entry marked by_hand names a site that refuses some programs: where it does, a person has to open it, and the check then shows nothing about its headings. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "risk-and-compliance",
+ "entries": [
+  {
+   "activity": "11.1.1.1",
+   "url": "https://www.calpers.ca.gov/documents/erm-risk-appetite-statements/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "RISK APPETITE SUMMARY",
+    "2022-23 RISK APPETITE STATEMENTS",
+    "GOVERNANCE AND CONTROL ENVIRONMENT",
+    "INFORMATION SECURITY",
+    "PENSION FUNDING",
+    "STAKEHOLDER CONFIDENCE"
+   ]
+  },
+  {
+   "activity": "11.1.1.2",
+   "url": "https://www.opm.gov/enterprise-risk-management/erm-tabs/erm-policy/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Scope",
+    "Authorities",
+    "Policy",
+    "Roles and Responsibilities",
+    "Definitions",
+    "Risk Management Council (RMC)"
+   ]
+  },
+  {
+   "activity": "11.1.1.3",
+   "url": "https://www.icann.org/en/system/files/files/governance-risk-compliance-solution-rfp-05aug26-en.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2.1 Project Objective",
+    "2.2 Background",
+    "2.3 Scope of Work",
+    "5 High Level Functional Requirements",
+    "4 High Level Business Requirements",
+    "3 High Level Selection Criteria",
+    "6 Project Timeline",
+    "User & Role Management"
+   ]
+  },
+  {
+   "activity": "11.1.1.4",
+   "url": "https://www.health.mn.gov/communities/environment/water/docs/toolkit/commplan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Communication Objectives",
+    "Target Audience",
+    "Key Messages",
+    "Communication Methods",
+    "Communication Task Planning",
+    "Date Due",
+    "Partners & Interested Parties",
+    "Evaluation"
+   ]
+  },
+  {
+   "activity": "11.1.1.5",
+   "url": "https://www.calpers.ca.gov/documents/202211-risk-item4e-00-a/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "2022-23 Enterprise Risk Dashboard",
+    "2022-23 Enterprise Risk Management Profiles",
+    "Risk Profiles",
+    "2022-23 Developing Risks Report",
+    "2022-23 Risk Appetite Statements",
+    "Analysis"
+   ]
+  },
+  {
+   "activity": "11.1.2.1",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Risk Scenario Description",
+    "Threat Event(s)",
+    "Primary Adverse Impact",
+    "Risk Category",
+    "System Affected",
+    "Organization or business unit",
+    "Date of risk identification",
+    "Source of risk information",
+    "Risk owner / point of contact",
+    "Current status date",
+    "Follow-up date"
+   ]
+  },
+  {
+   "activity": "11.1.2.2",
+   "url": "https://www.trustees.uillinois.edu/trustees/agenda/May-31-2012/r-Enterprise-Wide-Risk-Assessment-Report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Risk Assessment Process",
+    "Table 1: Enterprise-Wide Risk Assessment",
+    "FIGURE 1: Risk Scale",
+    "FIGURE 2: Response Scale",
+    "Risk Results by Risk Score",
+    "Risks Ranked By Impact"
+   ]
+  },
+  {
+   "activity": "11.1.2.3",
+   "url": "https://www.whitehouse.gov/wp-content/uploads/legacy_drupal_files/omb/memoranda/2016/m-16-17.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identification of Objectives",
+    "Inherent Risk Assessment",
+    "Current Risk Response",
+    "Residual Risk Assessment",
+    "Proposed Risk Response",
+    "Proposed Action Category",
+    "Illustrative Example of a Risk Profile",
+    "Corrective Action Plan Requirements"
+   ]
+  },
+  {
+   "activity": "11.1.2.4",
+   "url": "https://vita.am.virginia.gov/media/vitavirginiagov/commonwealth-security/docs/CorrectiveActionPlanTemplate.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Audit Finding No.",
+    "Planned Corrective Action",
+    "Responsible Person(s)",
+    "Status",
+    "Due Date",
+    "Mitigating Controls",
+    "Agency Concurs",
+    "Exception on File"
+   ]
+  },
+  {
+   "activity": "11.1.2.5",
+   "url": "https://www.calpers.ca.gov/documents/202309-risk-item-4d-01-a/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "STRATEGIC RISK INDICATORS DASHBOARD",
+    "Description",
+    "Intent",
+    "Tolerances",
+    "Numeric Status",
+    "Executive Owner",
+    "Refresh Frequency",
+    "Strategic Goal",
+    "Root Cause",
+    "Action Items"
+   ]
+  },
+  {
+   "activity": "11.1.2.6",
+   "url": "https://www.calpers.ca.gov/docs/board-agendas/201809/risk/item5e-02_a.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ENTERPRISE RISK MANAGEMENT ACCOMPLISHMENTS REPORT",
+    "INITIATIVE 1",
+    "OBJECTIVE",
+    "Key Activities Accomplished",
+    "Risk Awareness Training",
+    "FY 2018–19 Activities",
+    "3 Lines of Defense"
+   ]
+  },
+  {
+   "activity": "11.1.2.7",
+   "url": "https://www.calpers.ca.gov/docs/board-agendas/201606/risk/item-6a-01.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Criteria and Approach",
+    "2016-17 Objectives",
+    "Expected completion",
+    "Risk Assessments",
+    "Strategic Planning",
+    "Integrated Assurance",
+    "Leadership and Governance"
+   ]
+  },
+  {
+   "activity": "11.1.2.8",
+   "url": "https://democracy.cityoflondon.gov.uk/documents/s210600/Risk%20appendix%203.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Background, Scope and Approach",
+    "Area of Focus",
+    "Effectiveness of Administrative Arrangements",
+    "Conformance with Quality Standards",
+    "Governance and Oversight",
+    "Recommendation",
+    "Assurance Rating",
+    "Management Response",
+    "Responsible Officer",
+    "Implementation Date"
+   ]
+  },
+  {
+   "activity": "11.1.2.9",
+   "url": "https://rga.lis.virginia.gov/Published/2024/RD656/PDF",
+   "opened": "2026-12-28",
+   "headings": [
+    "Information Security Program Metrics",
+    "Agency Information Security Data Points",
+    "2023 IT Audit and Risk Compliance and Grades",
+    "2020 - 2023 Risk Compliance Grades",
+    "2023 IT Audit & Risk Compliance Analysis",
+    "IT Audit and IT Risk Findings",
+    "Percentage of audit findings updates received"
+   ]
+  },
+  {
+   "activity": "11.1.3.1",
+   "url": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Template.xlsx",
+   "opened": "2026-12-28",
+   "by_hand": "refuses programs",
+   "headings": [
+    "CONSOLIDATED ACTIVITIES",
+    "Risk Assessment Pre-Controls",
+    "RISKS",
+    "Risk Management Table",
+    "Audit History",
+    "Activities from Brainstorming"
+   ]
+  },
+  {
+   "activity": "11.1.3.2",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Executive Summary",
+    "Body of the Report",
+    "IDENTIFY RISK MODEL AND ANALYTIC APPROACH",
+    "DETERMINE LIKELIHOOD",
+    "DETERMINE IMPACT",
+    "DETERMINE RISK",
+    "IDENTIFY INFORMATION SOURCES",
+    "IDENTIFY VULNERABILITIES AND PREDISPOSING CONDITIONS",
+    "MAINTAINING THE RISK ASSESSMENT"
+   ]
+  },
+  {
+   "activity": "11.1.3.3",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286B-upd1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Selection of Risk Response Types",
+    "Risk Response Description",
+    "Risk Acceptance",
+    "Risk Response Cost",
+    "Risk Owner",
+    "Risk Transfer",
+    "Risk Mitigation",
+    "Resource Requirements for Planned Risk Response"
+   ]
+  },
+  {
+   "activity": "11.1.3.4",
+   "url": "https://www.dhs.gov/sites/default/files/publications/POA%26M%20Report%20Extensible.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Weakness",
+    "POC",
+    "Resources Required",
+    "Scheduled Completion Date",
+    "Milestones with Completion Dates",
+    "Source Identifying Weakness",
+    "Status"
+   ]
+  },
+  {
+   "activity": "11.1.3.5",
+   "url": "https://erm.ncsu.edu/wp-content/uploads/sites/436/2026/03/10-Creating-a-Risk-Profile-Summary.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "RISK STATEMENT",
+    "RISK OWNER",
+    "WHAT IS OUR OVERALL TOLERANCE FOR THIS RISK?",
+    "What are We Doing Now to Prevent Risk from Occurring",
+    "What are We Doing to Minimize Consequences of Risks If It Occurs",
+    "WHAT INFORMATION MIGHT BE HELPFUL TO MONITOR THIS RISK?",
+    "WHEN WOULD WE KNOW A DIFFERENT ACTION SHOULD BE TAKEN?",
+    "HOW IS THIS RISK TRENDING?",
+    "HOW FAST IS THIS RISK CHANGING OVER TIME?"
+   ]
+  },
+  {
+   "activity": "11.1.3.6",
+   "url": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Example.xlsx",
+   "opened": "2026-12-28",
+   "by_hand": "refuses programs",
+   "headings": [
+    "REVISIONS or DELETIONS in Activities, Risks, and/or Controls",
+    "Significant Changes in Risk Assessment",
+    "Audit History",
+    "Fiscal Year Conducted",
+    "Risk Assessment Table - Post-Controls",
+    "CONTROL STEPS"
+   ]
+  },
+  {
+   "activity": "11.1.3.7",
+   "url": "https://vmia.vic.gov.au/sites/default/files/2025-04/Risk-Management-Report-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Approved by",
+    "Primary Authors",
+    "Background",
+    "Risk Profile",
+    "Risk Management Strategy",
+    "Control Effectiveness Testing",
+    "Insurance Portfolio",
+    "Draft resolution"
+   ]
+  },
+  {
+   "activity": "11.2.1.1",
+   "url": "https://np.edu/about/board-policy/documents/policy-template-npc.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "POLICY STATEMENT",
+    "SCOPE",
+    "AUTHORITY",
+    "BACKGROUND/HISTORY",
+    "Responsible Cabinet Member",
+    "Next Scheduled Review",
+    "DEFINITIONS",
+    "RESPONSIBILITIES",
+    "PROCEDURES/RELATED DOCUMENTS AND FORMS"
+   ]
+  },
+  {
+   "activity": "11.2.1.2",
+   "url": "https://compliance.ucf.edu/document/compliance-and-ethics-annual-work-plan/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Provide Oversight of Compliance and Ethics and Related Activities",
+    "Conduct Effective Training and Education",
+    "Revise and Develop Policies and Procedures",
+    "Conduct Internal Monitoring and Compliance Reviews",
+    "Measure Compliance Program Effectiveness",
+    "New Regulations and Special Projects"
+   ]
+  },
+  {
+   "activity": "11.2.1.3",
+   "url": "https://theiia.org/globalassets/site/content/tools/executive/2017/audit-report-template-internal-audit-report-07---iia-executive-tool.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "OBJECTIVES AND SCOPE",
+    "GENERAL OPINION",
+    "DETAILED AUDIT ISSUES",
+    "Observation",
+    "Risk (Rating)",
+    "Definition of Risk Rating of Audit Findings",
+    "Recommendation",
+    "Management Response",
+    "Responsibility/Due Date"
+   ]
+  },
+  {
+   "activity": "11.2.2.1",
+   "url": "https://www.epa.gov/sites/default/files/2015-06/documents/g6-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purpose",
+    "Applicability/Scope",
+    "Procedure",
+    "Personnel Qualifications/Responsibilities",
+    "References",
+    "Data and Records Management",
+    "Quality Control and Quality Assurance Section",
+    "SOP Review and Approval",
+    "Frequency of Revisions and Reviews"
+   ]
+  },
+  {
+   "activity": "11.2.2.2",
+   "url": "https://msutexas.edu/general-counsel/_assets/files/compliance-calendars/msu-business-office-calendar.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Representative Issues",
+    "Applicable Laws, OPs, Regents’ Rules, System Regulations with Brief Description",
+    "Compliance Area",
+    "Due Date(s)",
+    "Cognizant Policy Officer",
+    "Compliance Partner(s)"
+   ]
+  },
+  {
+   "activity": "11.2.2.3",
+   "url": "https://www.minneapolisfed.org/article/2016/managing-change-effectively",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify changes",
+    "Create action items",
+    "Establish responsible parties",
+    "Track due dates",
+    "Evaluate effectiveness of changes post-implementation",
+    "Establish a repeatable process"
+   ]
+  },
+  {
+   "activity": "11.2.2.4",
+   "url": "https://www.nist.gov/document/csf-20-organizational-profile-template",
+   "opened": "2026-12-28",
+   "headings": [
+    "CSF Outcome Description",
+    "Included in Profile?",
+    "Rationale",
+    "Current Status",
+    "Current Artifacts and Evidence",
+    "Target CSF Tier",
+    "Target Priority",
+    "Target Internal Practices",
+    "Target Roles and Responsibilities"
+   ]
+  },
+  {
+   "activity": "11.2.2.5",
+   "url": "https://www.doa.virginia.gov/reference/ARMICS/ARMICS-Corrective-Action-Plan-Template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Description of Deficiency",
+    "Date Deficiency Identified",
+    "Corrective Action Required",
+    "Initial Target Date of Completion",
+    "Measurable Outcome",
+    "Responsible Party (Name, Title)",
+    "has the Agency Head signed off on the Action?"
+   ]
+  },
+  {
+   "activity": "11.2.2.6",
+   "url": "https://www.doa.virginia.gov/reference/ARMICS/ARMICS_Process_Template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Control Activities",
+    "Potential Risk Event",
+    "Test of Control",
+    "Testing performed by",
+    "Control Test Results",
+    "Risk Event Likelihood after controls"
+   ]
+  },
+  {
+   "activity": "11.2.2.7",
+   "url": "https://bov.vcu.edu/media/bov/assets/pdfs/agendas/audit-integrity-and-compliance-committee/MeetingBook-Audit,IntegrityandComplianceCommittee-OpenSession-1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "DASHBOARD MEASURES",
+    "DATA SECURITY",
+    "PLANNED AUDIT STATUS",
+    "INSTITUTIONAL COMPLIANCE PROGRAM",
+    "Compliance requirements compared to known material violations",
+    "Internal Controls Compliance Assessment Dashboard"
+   ]
+  },
+  {
+   "activity": "11.2.2.8",
+   "url": "https://www.env.nm.gov/wp-content/uploads/sites/2/2017/06/TV-ACC-Form-Instructions-and-Sample-0418.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Permit No.",
+    "Facility Name",
+    "Report Type",
+    "Time period covered by this Report",
+    "Compliance status with requirement",
+    "Frequency of data collection used to determine compliance",
+    "Deviation Summary Table",
+    "Certification of Truth, Accuracy, and Completeness",
+    "Report Due Date"
+   ]
+  },
+  {
+   "activity": "11.2.2.9",
+   "url": "https://www.utoledo.edu/depts/safety/docs/S-08-045.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "REGULATORY AGENCIES",
+    "RESPONSIBILITIES",
+    "INSPECTION PROCEDURES",
+    "GUIDELINES",
+    "EVALUATION AND CRITIQUE OF INSPECTION",
+    "PURPOSE OF PROCEDURE"
+   ]
+  },
+  {
+   "activity": "11.3.1",
+   "url": "https://www.mdeq.ms.gov/wp-content/uploads/2017/06/Cap.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Conceptual Design",
+    "System Components",
+    "Schedule",
+    "Remedial Goals (RGs)",
+    "Performance Monitoring Plan",
+    "Compliance Monitoring Plan",
+    "Contingency Plan",
+    "Health and Safety Plan"
+   ]
+  },
+  {
+   "activity": "11.3.2",
+   "url": "https://www.epa.gov/sites/default/files/2020-08/documents/epa_peer_review_handbook_4th_edition.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "What Is a Charge?",
+    "What Are the Essential Elements of a Charge?",
+    "What Are the Important Qualifications for Peer Reviewers?",
+    "Ensuring a Credible Peer Review Process – Ethics Considerations",
+    "Conflict of Interest",
+    "What Should Be in the Peer Review Record?",
+    "How Does the Agency Address Comments from Peer Review Reports?",
+    "How Might Peer Review Comments Impact the Work Product?",
+    "Examples of Peer Review Statements of Work"
+   ]
+  },
+  {
+   "activity": "11.3.3",
+   "url": "https://semspub.epa.gov/work/05/918808.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify Cost Element Structure",
+    "Estimate Construction/O&M Activities Costs",
+    "Calculate Annual Cash Outflows",
+    "Apply Contingency",
+    "Sensitivity Analysis",
+    "Detailed Cost Backup"
+   ]
+  },
+  {
+   "activity": "11.3.4",
+   "url": "https://19january2021snapshot.epa.gov/sites/static/files/2013-10/documents/litrep-se7003-mem.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Site description",
+    "Cross-media coordination",
+    "Potential Criminal Liability",
+    "Past cost summary",
+    "FOIA requests",
+    "Settlement Negotiations"
+   ]
+  },
+  {
+   "activity": "11.3.5",
+   "url": "https://www.hse.gov.uk/pubns/hsg245.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Adverse event report and investigation form",
+    "Part 3 Investigation information gathering",
+    "Where and when did the adverse event happen?",
+    "What injuries or ill health effects, if any, were caused?",
+    "What were the immediate, underlying and root causes?",
+    "What risk control measures are needed/recommended?",
+    "Part 4 The risk control action plan",
+    "Members of the investigation team"
+   ]
+  },
+  {
+   "activity": "11.3.6",
+   "url": "https://www.wiu.edu/policies/docs/WIU%20Policy%20Request%20Form.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "SUMMARY OF PROPOSAL",
+    "IMPACT STATEMENT",
+    "RESOURCES AND CONSULTATION",
+    "Proposed Effective Date",
+    "COMMUNICATION PLAN",
+    "APPROVALS (Signature and Date)"
+   ]
+  },
+  {
+   "activity": "11.4.1",
+   "url": "https://www.nmsbdc.org/wp-content/uploads/2025/10/Business-Resilience-Guide.2025.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Functions",
+    "Timeframe for when this function begins to impact operations",
+    "Potential loss associated with absence of this function",
+    "Vulnerability Assessment",
+    "Supply Chain",
+    "Alternate supplier",
+    "Document any alternative processes which can be used to temporarily execute this function",
+    "Fortifying Buildings",
+    "Reviewing Insurance Plans"
+   ]
+  },
+  {
+   "activity": "11.4.2",
+   "url": "https://www.ready.gov/sites/default/files/2020-03/business-continuity-plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Program Administration",
+    "Business Impact Analysis",
+    "Incident Management",
+    "Business Continuity Organization",
+    "Business Continuity Strategies & Requirements",
+    "Manual Workarounds",
+    "Vendors & Contractors",
+    "Plan Distribution & Access"
+   ]
+  },
+  {
+   "activity": "11.4.3",
+   "url": "https://health.maryland.gov/mdr/Documents/Appendix%20EE_After%20Action%20Report%20-%20Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "EXERCISE OVERVIEW",
+    "Exercise Name",
+    "Scenario",
+    "Objectives",
+    "Participating Organizations",
+    "ANALYSIS OF CORE CAPABILITIES",
+    "Areas for Improvement",
+    "Analysis: [Provide a root cause analysis",
+    "IMPROVEMENT PLAN",
+    "Primary Responsible Organization"
+   ]
+  },
+  {
+   "activity": "11.4.4",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify Outage Impacts and Estimated Downtime",
+    "Maximum Tolerable Downtime (MTD)",
+    "Identify Resource Requirements",
+    "Plan Testing, Training, and Exercises (TT&E)",
+    "Sample Record of Changes",
+    "Plan Maintenance"
+   ]
+  },
+  {
+   "activity": "11.4.5",
+   "url": "https://www.energy.gov/sites/default/files/2026-10/DOE-STD-7501-99_508_DOE%20Corporate%20Lessons%20Learned.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Lessons Learned Statement",
+    "Discussion of Activities",
+    "Priority Descriptor",
+    "Identify Document Recipients",
+    "Recommended Actions",
+    "Contact",
+    "References",
+    "Feed Back"
+   ]
+  }
+ ]
+}

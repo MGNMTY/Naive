@@ -6,7 +6,6 @@ import { coordinateFunctionRiskRule } from "./11.1.2.7-coordinate-business-unit-
 import { followTheRiskProcessTestRule } from "./11.1.2.8-ensure-that-each-business-unit-function-follows-the-enterprise-risk-management-process/risk-outside-the-register.ts";
 import { followTheRiskProcessRule } from "./11.1.2.8-ensure-that-each-business-unit-function-follows-the-enterprise-risk-management-process/risk-process-followed.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E11_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
@@ -74,6 +73,5 @@ export const program = process(e11_1_2, {
     }),
   },
   triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
-  requires: { meetings: [E11_1_1] },
   writes: [DecisionRecord, Risk, Handoff],
 });

@@ -1,0 +1,59 @@
+{
+  "id": "document-registers",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-567",
+    "EE-698",
+    "EE-706"
+  ],
+<<<<<<< HEAD
+  "no_design": "It adds no part of its own: each register writes down what a function's documents must hold and which record field holds it, and the check that is on main since EE-616 compares that with the record schemas. This record was written after the work: the registers came first, and the skeleton commit was made after them. Torian agreed to that on 2026-12-26, in the message EE-706 quotes. It covers the register file of each function (packages/naive/src/functions/<function>/document-contents.json), in whichever pull request that file lands, and nothing else those pull requests carry. The fields a register's pull request adds to record types were agreed apart, in the same message, and were written before it. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698). Registers that landed under this record: Human Capital, Finance, Risk and Compliance.",
+=======
+  "no_design": "It adds no part of its own: each register writes down what a function's documents must hold and which record field holds it, and the check that is on main since EE-616 compares that with the record schemas. This record was written after the work: the registers came first, and the skeleton commit was made after them. Torian agreed to that on 2026-12-26, in the message EE-706 quotes. It covers the register file of each function (packages/naive/src/functions/<function>/document-contents.json), in whichever pull request that file lands, and nothing else those pull requests carry. The fields a register's pull request adds to record types were agreed apart, in the same message, and were written before it. Torian agreed on 2026-12-28 that work whose code came first may merge when its record says so (EE-698). Registers that landed under this record: Human Capital, Finance, Marketing and Sales.",
+>>>>>>> origin/main
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-567",
+        "case": "a register leaves out an activity, or a process that has no activity, or allows itself to",
+        "test": "packages/naive/src/checks/document-registers-test.ts"
+      },
+      {
+        "source": "EE-567",
+        "case": "an activity has two rows, or a register says it is another function's",
+        "test": "packages/naive/src/checks/document-registers-test.ts"
+      },
+      {
+        "source": "EE-567",
+        "case": "a row does not say whether it is sourced or our own proposal, or says sourced and names no source",
+        "test": "packages/naive/src/checks/document-registers-test.ts"
+      },
+      {
+        "source": "EE-282",
+        "case": "a content item called held names a field no record schema defines, or a record the activity does not write",
+        "test": "packages/naive/src/checks/document-registers-test.ts"
+      },
+      {
+        "source": "EE-409",
+        "case": "a register has more unheld items than its own counts allow",
+        "test": "packages/naive/src/checks/document-registers-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/document-registers-test.ts"
+    ],
+    "skeleton": "91e5213a149df6e9e33b3c600ef4995542397460",
+    "frozen": [
+      "packages/naive/src/checks/document-registers-test.ts"
+    ],
+    "agreed_by": "EE-706"
+  }
+}

@@ -1,0 +1,20 @@
+{
+  "id": "dmn",
+  "name": "Decision Model and Notation",
+  "issuer": "Object Management Group",
+  "identifier": "DMN 1.6, OMG document formal/25-12-02",
+  "version": "1.6",
+  "url": "https://www.omg.org/spec/DMN",
+  "status": "adopted",
+  "checked": "2026-12-28",
+  "copyright": "restricted",
+  "uses": "Decisions held as tables a person can read, run by an existing engine (EE-550).",
+  "used_by": {
+    "nouns": [],
+    "record_types": []
+  },
+  "gaps": [
+    "It proposes no formal mapping of its item definitions or input data to a BPMN data object (5.2.2), so how a decision is tied to what a process holds is ours to define."
+  ],
+  "note": "Read on 2026-12-28 from the document itself, which a person downloaded from the issuer, because the issuer refuses an automated read: sha256 995743c39d3efee13375d837f3ddff815b72bba0534343a7c9186fb0298c00d0. Sections read and relied on: clause 5 (how a decision model complements a business process model) and 6.2.2.1 (information requirements: a decision depends on input data and on other decisions, and the information requirements of a valid graph form a directed acyclic graph). The rest of the document was not read, the decision table and FEEL chapters among them. A second reader compared this record with the document on 2026-12-28. Its front pages grant a licence to use, copy and distribute the specification, and to create software based on it, on three conditions: the copyright and permission notices stay on every copy; the use is for informational purposes and it is not copied or posted on any network computer, broadcast in any media, or resold or transferred for commercial purposes; and it is not modified. The permission ends on any breach, and copies must then be destroyed. So the document is never committed to this repository, which is public, and by our own rule it is quoted only in short passages. The version an engine runs is settled with the engine. No code on main runs it yet."
+}

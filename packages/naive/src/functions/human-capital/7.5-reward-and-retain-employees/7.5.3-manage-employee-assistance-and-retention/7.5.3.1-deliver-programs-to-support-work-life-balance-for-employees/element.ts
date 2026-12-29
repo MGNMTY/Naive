@@ -3,10 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent, WorkforceProgramsDecision } from "../../../../shared/owed.ts";
+import { EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent, WorkforceProgramsDecision } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10508, name: "Deliver programs to support work/life balance for employees"
 // APQC PCF 8.0, element 10508, definition: "Designing programs that prompt proper balance between work (i.e., career and ambition) and lifestyle (i.e., health, pleasure, leisure, family, and spiritual development/meditation). Account for dependent care, flexible working arrangements, leaves of absence, on-the-job training, etc."

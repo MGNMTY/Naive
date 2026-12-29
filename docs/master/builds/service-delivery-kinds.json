@@ -1,0 +1,94 @@
+{
+  "id": "service-delivery-kinds",
+  "realizes": [
+    "C2.5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-348",
+    "EE-593",
+    "EE-686",
+    "EE-698"
+  ],
+  "no_design": "the Service delivery view names the service offer and the service engagement as records whose lifecycle model is open work; this adds them on the one way every other record type is put on the graph, and adds no port, table or screen. The code came first: the acceptance tests were committed as the failing first commit only after the code was finished, by splitting finished work into two commits. Without the code they fail. Torian agreed on 2026-12-28 that such work may still merge when its record says so (EE-698). It corrects person-moves-test.ts, which the build person-moves-on-postgres locks, under EE-689, as extra cases: the test wrote the state of a record that holds a list as open, which a service engagement does not have, and now asks about each list in every state its record can be in. The open questions and not-built lines it brings to the view were on this branch before 2026-12-28 08:19Z, so EE-699 lets it keep them: check-only-shrinks.ts compares it with main and finds none new.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "service-offer",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "ServiceOffer-design.cfg",
+        "bug_cfgs": [
+          "ServiceOffer-anyone.cfg",
+          "ServiceOffer-norecheck.cfg",
+          "ServiceOffer-logfirst.cfg"
+        ]
+      },
+      {
+        "kind": "service-engagement",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "ServiceEngagement-design.cfg",
+        "bug_cfgs": [
+          "ServiceEngagement-anyone.cfg",
+          "ServiceEngagement-norecheck.cfg",
+          "ServiceEngagement-logfirst.cfg"
+        ]
+      },
+      {
+        "kind": "service-engagement-changes",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "ServiceEngagementChanges-design.cfg",
+        "bug_cfgs": [
+          "ServiceEngagementChanges-anyone.cfg",
+          "ServiceEngagementChanges-norecheck.cfg",
+          "ServiceEngagementChanges-logfirst.cfg"
+        ]
+      },
+      {
+        "kind": "service-engagement-deliverables",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "ServiceEngagementDeliverables-design.cfg",
+        "bug_cfgs": [
+          "ServiceEngagementDeliverables-anyone.cfg",
+          "ServiceEngagementDeliverables-norecheck.cfg",
+          "ServiceEngagementDeliverables-logfirst.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "ServiceOffer-anyone.cfg, ServiceEngagement-anyone.cfg, ServiceEngagementChanges-anyone.cfg, ServiceEngagementDeliverables-anyone.cfg",
+        "case": "an agent makes none of a person's moves: its write waits for a person",
+        "test": "packages/naive/src/engine/kinds/service-delivery-kinds-test.ts"
+      },
+      {
+        "source": "the tables of Build contracts",
+        "case": "every pair of states the table does not allow is refused for a person too",
+        "test": "packages/naive/src/engine/kinds/service-delivery-kinds-test.ts"
+      },
+      {
+        "source": "ServiceEngagement-norecheck.cfg",
+        "case": "a cancelled engagement is not started, and an accepted deliverable is not lost under another person's edit, by a write judged before",
+        "test": "packages/naive/src/interfaces/tests/service-delivery-door-test.ts"
+      },
+      {
+        "source": "ServiceEngagement-logfirst.cfg",
+        "case": "a process killed between the record and its timeline line leaves a state the table has, and the next move goes on from it",
+        "test": "packages/naive/src/interfaces/tests/service-delivery-door-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/service-delivery-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/service-delivery-door-test.ts"
+    ],
+    "skeleton": "faddeb9bf564b0f3913d1dd32b7aae53790ce913",
+    "frozen": [
+      "packages/naive/src/engine/kinds/service-delivery-kinds-test.ts",
+      "packages/naive/src/interfaces/tests/service-delivery-door-test.ts"
+    ],
+    "agreed_by": "EE-686"
+  }
+}

@@ -1,0 +1,37 @@
+{
+  "id": "before-push-made-by",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-763",
+    "EE-703"
+  ],
+  "no_design": "It corrects how the push command compares two texts of one pull request. Texts that differ only in the closing lines that say Claude Code made them are one text. What has to pass before a push does not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-763",
+        "case": "the lines that say Claude Code made it can come, go or change their kind",
+        "test": "packages/daedalus/scripts/ship/before-push-made-by-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "any other difference is another text",
+        "test": "packages/daedalus/scripts/ship/before-push-made-by-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/before-push-made-by-test.ts"
+    ],
+    "skeleton": "ca0b9bf067121c790c35eab812f71ada221365e8",
+    "frozen": [
+      "packages/daedalus/scripts/ship/before-push-made-by-test.ts"
+    ],
+    "agreed_by": "EE-763"
+  }
+}

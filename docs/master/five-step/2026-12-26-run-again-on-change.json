@@ -1,0 +1,132 @@
+{
+  "id": "2026-12-26-run-again-on-change",
+  "date": "2026-12-26",
+  "about": "Builds what an element does when a record it read gets a new version. Question: does each input need an answer of its own, or would one rule for the whole business do? Each input needs its own, because the cost of acting on a stale fact differs by input, and EE-543 already asks every input to answer for itself. Delete: the second input shape that carried the answer beside the real one, the values overwrite and refuse that no run may use, and the two lines of unread-fields.json that code reads now. Simplify: three answers and one default (EE-620), on the input itself, read by one pure function; starting a run again stays with the run mechanism and the look by a person stays with the phase gate. Accelerate: the model, the shape and the failing tests landed before the owner chose, so each choice was weighed against a path that breaks. Automate: a check counts the inputs that state nothing, and the count may only shrink.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/functions/metamodel/element.ts",
+      "verdict": "keep",
+      "why": "Input gains `changed`, the three answers, and the second input shape is gone."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/record-changed*",
+      "verdict": "add",
+      "why": "The types, the two pure functions, the frozen acceptance tests, and a walk of the model with the real functions."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/owed-by-build*",
+      "verdict": "add",
+      "why": "The rule that holds an open build's failing acceptance tests in the green list only while each fails by the skeleton's thrown error, and its test."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/README.md",
+      "verdict": "keep",
+      "why": "Names the rule and its test."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-inputs-on-change*",
+      "verdict": "add",
+      "why": "Counts the inputs that state nothing against a baseline that may only shrink."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Names the new check and its test."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Registers the new check and its test, which settle nothing symbolic."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Lists the new check among the checkers of Naive's own files."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Names the new tests."
+    },
+    {
+      "paths": "docs/master/B2-the-element-contract-icom/**",
+      "verdict": "keep",
+      "why": "The rule as a section of the view that owns an element's inputs, and its model."
+    },
+    {
+      "paths": "docs/debt/not-built/**",
+      "verdict": "keep",
+      "why": "Owns the lines that say what is still not built: asking on a write, the gate and the run."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/README.md",
+      "verdict": "keep",
+      "why": "Names the function and its tests."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/changed-inputs.ts",
+      "verdict": "add",
+      "why": "The first running reader of `changed`: what the elements that read a record type say about a new version of it."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/changed-inputs-test.ts",
+      "verdict": "add",
+      "why": "Tests it on made-up elements and through the command."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/sets-off.ts",
+      "verdict": "keep",
+      "why": "Prints those answers for a write; it already says what a write sets off."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/cli/naive.ts",
+      "verdict": "keep",
+      "why": "The help says so."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/README.md",
+      "verdict": "keep",
+      "why": "The command's row says so."
+    },
+    {
+      "paths": "packages/naive/src/checks/unread-fields.json",
+      "verdict": "keep",
+      "why": "Loses the two fields code reads now."
+    },
+    {
+      "paths": "packages/daedalus/corpus/**",
+      "verdict": "add",
+      "why": "Canary cases for the counting check and for the model's six configs."
+    },
+    {
+      "paths": "docs/decisions/EE-620.json",
+      "verdict": "add",
+      "why": "Torian's yes to the six choices, a seventh answer beside EE-543's six among them."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Registers the counting check beside the others the canary runs."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Names the view the record-changed model sits in, the Element contract view."
+    },
+    {
+      "paths": "packages/naive/src/checks/inputs-on-change.json",
+      "verdict": "add",
+      "why": "The baseline of inputs that state nothing about a changed record, as a file that says it may only shrink, read by check-inputs-on-change.ts."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers that baseline with its check, so a change that raises it fails (EE-409)."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names the baseline file packages/naive/src/checks/inputs-on-change.json as repository tooling, not a record, so the data model check covers it."
+    }
+  ]
+}

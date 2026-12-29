@@ -1,0 +1,69 @@
+{
+  "id": "locked-test-corrections",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-gaps-first",
+  "decisions": [
+    "EE-339",
+    "EE-698"
+  ],
+  "no_design": "It adds one rule to preflight, a gate of the build kit, and touches no layer of the product. The tests of both rounds were committed before their code, the second round's at 17:24 UTC and its code at 17:29 UTC on 2026-12-27, but the commit named as `skeleton` was made again together with the code. So the order of the commits does not show that the failing tests came first; EE-698 allows this.",
+  "spec": {
+    "version": 2,
+    "kinds": [
+      {
+        "kind": "build",
+        "model": "docs/master/daedalus/models/build-spec",
+        "design_cfg": "BuildSpec.cfg",
+        "bug_cfgs": [
+          "BuildSpecNoFreeze.cfg",
+          "BuildSpecNoVersion.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "D11 gate 6",
+        "case": "the spec records a correction to its own locked test, citing a decision in force on main: ready, also when the code was right first and another locked test already passes, and the reviewer sees the difference",
+        "test": "packages/daedalus/scripts/preflight-correction-test.ts"
+      },
+      {
+        "source": "BuildSpecNoFreeze.cfg",
+        "case": "a locked file is changed with no correction, or beside one that names another file, or after the commit the correction names: the builder's edit, so gate 6 fails",
+        "test": "packages/daedalus/scripts/preflight-correction-test.ts"
+      },
+      {
+        "source": "D11 gate 6",
+        "case": "a corrected test that passes without the build checks nothing, so gate 6 fails",
+        "test": "packages/daedalus/scripts/preflight-correction-test.ts"
+      },
+      {
+        "source": "D11 gate 5",
+        "case": "a correction that cites the spec's own agreement or none, says nothing, or names a commit this change does not hold is not agreed, so gate 5 fails",
+        "test": "packages/daedalus/scripts/preflight-correction-test.ts"
+      },
+      {
+        "source": "D11 gate 5",
+        "case": "a correction cites a message, a superseded decision, one main does not hold, or one this change adds: not agreed, so gate 5 fails",
+        "test": "packages/daedalus/scripts/preflight-correction-test.ts"
+      },
+      {
+        "source": "D11 gate 6",
+        "case": "main changes another part of the corrected file and is merged in: the correction still holds",
+        "test": "packages/daedalus/scripts/preflight-correction-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-correction-test.ts"
+    ],
+    "skeleton": "5688c996ca0c4382823827bfbb2c0d4c07ffdee3",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-correction-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8WPbFGhs5ejr43fYU2RAnRS"
+  }
+}

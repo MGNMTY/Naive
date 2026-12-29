@@ -60,6 +60,100 @@
       "type": "string",
       "description": "How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources"
     },
+    "computation": {
+      "type": "object",
+      "required": [
+        "function"
+      ],
+      "additionalProperties": false,
+      "description": "How code works the figure out from the source records. A metric that names none has no figure code can compute",
+      "properties": {
+        "function": {
+          "enum": [
+            "count",
+            "sum",
+            "average",
+            "share"
+          ],
+          "description": "count: how many records. sum: their field added up. average: that sum over how many records. share: how many of every 100 records are the ones which names"
+        },
+        "field": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "description": "The number a sum or an average reads from each record, with a dot into an object, such as payable_amount.value"
+        },
+        "dated_by": {
+          "type": "string",
+          "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$",
+          "description": "The date that puts a record in the period the figure covers, such as issue_date. The period is the calendar day, week, month, quarter or year of the metric's frequency. A metric that names none covers every record"
+        },
+        "which": {
+          "type": "object",
+          "required": [
+            "field",
+            "is"
+          ],
+          "additionalProperties": false,
+          "description": "Only the records whose field holds one of these values. A share is of every source record; a count, a sum and an average use these records alone",
+          "properties": {
+            "field": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$"
+            },
+            "is": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": [
+                  "string",
+                  "number",
+                  "boolean"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "required": [
+              "function"
+            ],
+            "properties": {
+              "function": {
+                "enum": [
+                  "sum",
+                  "average"
+                ]
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "field"
+            ]
+          }
+        },
+        {
+          "if": {
+            "required": [
+              "function"
+            ],
+            "properties": {
+              "function": {
+                "const": "share"
+              }
+            }
+          },
+          "then": {
+            "required": [
+              "which"
+            ]
+          }
+        }
+      ]
+    },
     "unit": {
       "type": "string",
       "minLength": 1,
@@ -107,6 +201,14 @@
     "decision_criteria": {
       "type": "string",
       "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped"
+    },
+    "drivers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What moves the number, in plain words"
     },
     "goal": {
       "type": "string",

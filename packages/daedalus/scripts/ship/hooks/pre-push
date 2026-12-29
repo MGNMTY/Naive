@@ -1,0 +1,5 @@
+#!/bin/sh
+# Git runs this before every push and refuses the push when it fails: a ready pull request takes only what passed
+# packages/daedalus/scripts/ship/before-push.ts. npm install points git here (`before-push.ts install`).
+# $1 is the remote's name. Git gives one line for each ref: <local ref> <local commit> <remote ref> <remote commit>.
+exec node "$(dirname "$0")/../before-push.ts" guard "$1" "$(cat)"

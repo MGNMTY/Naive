@@ -44,6 +44,16 @@
       "why": "The checks' lists: view-links.json seeds the README links between views with no uses edge yet (shrink-only), and view-sections.json and gap-table.json shrink as views are completed."
     },
     {
+      "paths": "packages/daedalus/corpus/cases/*.json",
+      "verdict": "keep",
+      "why": "A build's model adds one canary case for each of its configs, so a config that stops breaking is found."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Lists the folder each model sits in. The check on quoted messages (EE-661) brings the model quotes, which sits with the build method's models."
+    },
+    {
       "paths": "packages/daedalus/src/checks/placed-test.ts",
       "verdict": "keep",
       "why": "Places each new check file in the build kit's module."

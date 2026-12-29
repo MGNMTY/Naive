@@ -15,7 +15,8 @@
 // capability or a requirement of the venture, nothing is both included and excluded, one version of a product has at
 // most one committed or shipped scope, a shipped scope ships only live capabilities, and a scope past proposed names
 // the person who committed it. Party ids are unique within a venture, every party an account, customer, investor or
-// supplier names is one of the venture's parties, a person's member_of names only organizations among them, and an artifact's readers name parties of the venture. A
+// supplier names is one of the venture's parties, a person's member_of names only organizations among them, and an artifact's readers name parties of the venture. The
+// markets an org unit serves are segments of the venture, and the initiative a project carries out is one of its strategic initiatives. A
 // saved view views a record type whose records form a list collection, fits that type's columns (viewProblems), and a
 // function's view names a function of departments.json. Layer locations exist, relative to the venture
 // folder; several markets mark one primary. Warns on a business model outside the vocabulary (its extras and the
@@ -31,7 +32,7 @@ import { knownRoutes, measuresOf, namingProblems } from "../engine/time-box-exit
 import { readDataModel, readSchema, schemaNameOf } from "../records/index.ts";
 import { routes } from "../records/routes/routes.ts";
 import { listRouteOf, viewProblems } from "../records/views.ts";
-import type { Account, Bug, DepartmentCatalog, Goal, Party, PatternCatalog, Product, ProductCapability, Requirement, SavedView, Supplier, TimeBox, Venture, VersionScope } from "../records/types/records.d.ts";
+import type { Account, Bug, DepartmentCatalog, Goal, OrgUnit, Party, PatternCatalog, Product, ProductCapability, Project, Requirement, SavedView, Segment, StrategicInitiative, Supplier, TimeBox, Venture, VersionScope } from "../records/types/records.d.ts";
 
 // The St. Gallen 55 are the block ids of the pattern catalog the vocabulary names (EE-268); the extras stay in the vocabulary.
 const models = (() => {
@@ -209,6 +210,16 @@ for (const v of ventures.values()) {
       const id = /^parties\/([a-z0-9][a-z0-9-]*)\.json$/.exec(reader)?.[1];
       if (!id || !parties.has(id)) errors.push(`${v.id}/artifacts/${a.id ?? "artifact"}: readers ${reader} names ${id ?? reader}, which is no party of this venture`);
     }
+  }
+  // The markets a unit serves are segments the venture holds.
+  const segments = new Set(jsonIn(ventureFile(v.root, "marketing/segments")).map((f) => load<Segment>(f).id));
+  for (const u of jsonIn(ventureFile(v.root, "people/org-units")).map((f) => load<OrgUnit>(f))) {
+    for (const m of u.markets ?? []) if (!segments.has(m)) errors.push(`${v.id}/people/org-units/${u.id}: serves ${m}, which is no segment of this venture`);
+  }
+  // The initiative a project carries out is one the venture holds.
+  const initiatives = new Set(jsonIn(ventureFile(v.root, "strategy/initiatives")).map((f) => load<StrategicInitiative>(f).id));
+  for (const p of jsonIn(ventureFile(v.root, "capabilities/projects")).map((f) => load<Project>(f))) {
+    if (p.initiative !== undefined && !initiatives.has(p.initiative)) errors.push(`${v.id}/capabilities/projects/${p.id}: carries out ${p.initiative}, which is no strategic initiative of this venture`);
   }
   // Saved views: a definition over one record type's columns, never code.
   for (const s of v.views) {

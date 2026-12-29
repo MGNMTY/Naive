@@ -124,7 +124,7 @@ Strategy is the pilot. After it, the other 12 run in parallel; the dependency or
 
 ### 3. Level 3 processes in code
 
-A process group owns its master record ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
+A process group owns its records ([B7](../B7-ownership-and-master-records/README.md)), and its children are wired by their `arrows` slots. A level 3 process gets one Effect program, in a module beside its declaration that names the declaration by id. The program imports only what its parent hands it. Shape only, not built:
 
 ```ts
 // functions/strategy/programs/1.2.1.ts (shape only, not built; declaration e1_2_1 in the element.ts beside it)
@@ -189,7 +189,7 @@ The rules are in [B1](../B1-levels-0-to-6/README.md#versions-everything-versione
 - `importRecord` returns the value with its record version; `store` takes the versions the step read; `basedOn` is written by code ([B15 8.2](../B15-programs/README.md#82-an-output-records-the-input-versions-it-was-computed-from)).
 - A run decodes with the schema of the program version it is pinned to. The door migrates its writes to the current version before the gate ([D1](../D1-the-levels-in-effect/README.md#versions-and-owner-changes-in-effect-r4-r5)).
 - A derived record's cache key holds the hash of its module's code and its sources' versions; a code change recomputes it.
-- When T8 moves a record type's owner, the generator moves the type's line in the owner's master record module; the same pull request carries the placement migration.
+- When T8 moves a record type's owner, the generator moves the type's line to the new owner's module; the same pull request carries the placement migration.
 
 ```ts
 // sketch, not built
@@ -279,7 +279,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | Theorems | Checks sealing a function. |
 | Programs | Program module and workflow run. |
 | Levels in Effect | Cycle check and budget service. |
-| Ownership | Process group master record and write route. |
+| Ownership | Process group records and write route. |
 
 ## 8. Models
 
@@ -290,6 +290,7 @@ The 12 questions for `element-slot/<element id>/<slot>`, built by #606 (B3), wit
 | [element-slot](../B1-levels-0-to-6/models/element-slot/ElementSlot.tla) | A slot's lifecycle | as its README says |
 | [placement](../../../packages/naive/lean/Naive/Placement.lean) | T8: a record type's owner is the lowest common ancestor of its writers | proved |
 | [record-types](models/record-types/Case.tla) | Eight record-type lifecycles (Case, Commitment, Document, Program, Register, Request, Risk, Run) and InvoicePayment guard | design configs hold; anyone/naive bug configs break |
+| [record-types, two writers](models/record-types/Write.tla) | Supplier, PurchaseOrder, Lease, FixedAsset, Obligation, Process, Postmortem, ServiceOffer, ServiceEngagement, ServiceEngagementChanges, ServiceEngagementDeliverables, each with two people moving one record at once and a writer that dies halfway | design configs hold; anyone, norecheck and logfirst configs break |
 
 ## 9. Quality
 
@@ -335,7 +336,7 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 | 7 | answered | the check for each of T1 to T8 is named ([part 2](#2-method-top-down)); a declaration is held by `check-pcf-elements` ([part 1](#1-the-element-declaration)) |
 | 8 | answered | the spending step builders call the budget service first ([part 3](#3-level-3-processes-in-code), [D1](../D1-the-levels-in-effect/README.md) Bounds) |
 | 9 | answered | there is no send builder; a send is an `Activity` leaving only as a `Send` on the `Business` entity and holds for a person ([D4](../D4-durability-cluster-and-workers/README.md) section 1) |
-| 10 | answered | a process group provides the only write handle to its master record ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
+| 10 | answered | a process group provides the only write handle to its records ([part 3](#3-level-3-processes-in-code), [B7](../B7-ownership-and-master-records/README.md)); one run per process and subject ([B15](../B15-programs/README.md) 8.4) |
 | 11 | answered | retiring an element or record-type module is the one retire act, refused while records, requests or pinned runs reference it ([B15 8.7](../B15-programs/README.md#87-one-retire-act-for-everything-that-ends), [Retire.tla](../B15-programs/models/retire/Retire.tla)) |
 | 12 | answered | level 1 slots are verified only by a person ([part 1](#1-the-element-declaration)); person-only records are written only by person steps ([part 3](#3-level-3-processes-in-code)); no runtime agent-written modules (rule above) |
 
@@ -346,13 +347,5 @@ The 12 questions of the [gap table](../README.md#gap-table) for this view (the e
 - The input's answers for each state (EE-543) and the typed `trigger` slot in the Element schema (part 1). Not built; owner F-master.
 
 ## Folded out of this view
-- 2026-12-15 gap rules (R6, R7, R8) and local fixes: `importRecord` returns `Versioned<T>` and `store` takes `basedOn`; the input's answers for each state (EE-543) and the typed `trigger` slot; the T1 to T8 check table; request dedupe by record type and owning element; the budget check in the step builders; derived imports in the one cycle check.
-- 2026-12-15 review (EE-338): `importRecord` is typed by the declared `inputs`; the declaration is the one owner of what an element reads. `RecordMissing.ready` is removed: it repeated `missing` being empty.
-- 2026-12-15 review: part 2 "The element module" (one module per element, `element({... children })`, path `functions/finance/9.2/9.2.1.ts`) replaced by main's element declaration (EE-336, EE-337): data, one file per process, `parent` edges, slots with holes and proposals. The 1.2 `element({...})` sketch with `children`, `owns` and `wiring` was removed for the same reason.
-- 2026-12-15 review: part 6 "What this binding changes in the code" (counts measured at c45ceaf) was dropped because a view holds no measurements; its code changes not already here are its not-built line in the record-type modules part. Parts renumbered 1 to 3.
-- Added the "Binds" line and the 06:32Z rule (no runtime agent-written modules).
-- "owns its folder" and the comment "folder strategy/business-strategy/" replaced by the process group's master record (section 20, [B7](../B7-ownership-and-master-records/README.md)).
-- The stakeholder-profile writer in the pilot conflicts with C3's owner (confirmed 04:32Z); confirmed by Torian 04:43Z, settled in the C2.1 re-derivation.
-- Section 13's "What changes in the code (for the build plan, not now)" kept as this binding's code changes, marked not built with the measurement commit.
-- Added from B4 (confirmed 04:18Z): Effect Schema canonical with JSON Schema generated; the `store`/`compute`/`compile` signatures. Added from B8: `importRecord` and `RecordMissing`.
-- Section numbers replaced by view links.
+
+What earlier folds and reviews changed is on [a page of its own](folded-out.md).

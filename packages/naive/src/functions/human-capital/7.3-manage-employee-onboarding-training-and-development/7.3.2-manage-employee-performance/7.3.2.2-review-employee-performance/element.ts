@@ -3,13 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, PerformanceReview } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { ActivitySummary } from "../../../../../records/types/activity-summary.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { TrainingPlan } from "../../../../../records/types/training-plan.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 21434, name: "Review employee performance"
 // APQC PCF 8.0, element 21434, definition: "Execution of employee reviews/performance on a frequent basis. May include ongoing feedback and coaching activities."
@@ -27,7 +28,7 @@ export const e7_3_2_2: Element = {
     by: proposed({ record: Delegation }, TEMPLATE_DRAFT),
     next: proposed({ record: TrainingPlan }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PerformanceReview, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: PerformanceReview, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PerformanceReview, place: "inside" },

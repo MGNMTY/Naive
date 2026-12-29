@@ -1,0 +1,28 @@
+[
+  {
+    "id": "document-sources-hold",
+    "check": "daedalus:document-sources",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Every register names the headings its rows rest on, or is on the list of those that don't yet.",
+    "expect": "pass"
+  },
+  {
+    "id": "document-sources-other-address",
+    "check": "daedalus:document-sources",
+    "source": {
+      "_tag": "seed"
+    },
+    "about": "Strategy's register cites one document for a row, and the headings noted for that row are from another one, so nobody can see that the cited document was read.",
+    "edits": [
+      {
+        "replace": "packages/naive/src/functions/strategy/document-sources.json",
+        "from": "\"url\": \"https://marketintelligencetools.com/templates/downloads/competitor-analysis-report-template-blank.docx\"",
+        "to": "\"url\": \"https://example.org/another-document\""
+      }
+    ],
+    "expect": "fail",
+    "says": "has headings from https://example.org/another-document"
+  }
+]

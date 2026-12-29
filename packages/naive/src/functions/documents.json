@@ -1468,7 +1468,7 @@
         {
           "id": "release",
           "title": "The release",
-          "hole": "The release's version and date. No record type holds a release yet: the release card under .release/ has no schema."
+          "hole": "The release's version and date. The release record under .release/ is the business's static shell, not a product's release."
         },
         {
           "id": "capabilities",
@@ -1510,7 +1510,7 @@
         {
           "id": "version",
           "title": "Version",
-          "hole": "The release's version and date. No record type holds a release yet: the release card under .release/ has no schema."
+          "hole": "The release's version and date. The release record under .release/ is the business's static shell, not a product's release."
         },
         {
           "id": "grouped",
@@ -5924,6 +5924,18 @@
             {
               "title": "Basis",
               "field": "source"
+            },
+            {
+              "title": "Who may spend it",
+              "field": "owner"
+            },
+            {
+              "title": "Ledger account",
+              "field": "account"
+            },
+            {
+              "title": "Project",
+              "field": "project"
             }
           ]
         },
@@ -6407,6 +6419,18 @@
               "field": "purpose"
             },
             {
+              "title": "Quantity",
+              "field": "quantity.value"
+            },
+            {
+              "title": "Unit",
+              "field": "quantity.unit"
+            },
+            {
+              "title": "Campaign",
+              "field": "campaign"
+            },
+            {
               "title": "Amount",
               "field": "amount"
             },
@@ -6486,6 +6510,14 @@
             {
               "title": "Basis",
               "field": "source"
+            },
+            {
+              "title": "Who may spend it",
+              "field": "owner"
+            },
+            {
+              "title": "Ledger account",
+              "field": "account"
             }
           ]
         },

@@ -47,9 +47,9 @@ flowchart TB
 
 ### 4.0 Manage Supply Chain for Physical Products (APQC 20022)
 
-Definition: Supply chain gets physical products to customers. It plans what to make, buy, hold and move, buys materials and services from approved suppliers under contract, makes and tests the product, and receives, holds and ships the goods. It owns the supply plans, the supplier list and supplier contracts, the orders, the production and quality records, and the stock and shipment records. It runs only once a person has switched it on, on a proposal code computes from the records (the switch, below); 4.2 also runs for a business that only buys services. (drafted, person confirms)
+Definition: Supply chain gets physical products to customers. It plans what to make, buy, hold and move, buys materials and services from approved suppliers under contract, makes and tests the product, and receives, holds and ships the goods. It owns the supply plans, the supplier list, the orders, the production and quality records, and the stock and shipment records. It runs only once a person has switched it on, on a proposal code computes from the records (the switch, below); 4.2 also runs for a business that only buys services. (drafted, person confirms)
 
-Master record (B7): supply-chain/ (function-owned: folders procurement-plans/ and production-orders/)
+Records the function owns, each a record of its own ([EE-675](../../decisions/EE-675.json)): procurement plans and production orders.
 
 | Child | What it adds |
 |---|---|
@@ -62,9 +62,9 @@ APQC note (verbatim): "Performing supply chain activities include planning suppl
 
 ### 4.1 Plan for and align supply chain resources (APQC 10215)
 
-Definition: Decides how supply will meet demand: the production and materials strategy, the demand lines Finance records as the one forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards. Owns the supply chain plan master record: production strategy, quality standards and items. It reads the bills of materials, which Products writes and owns (decision PD-3 in the Products view). (drafted, person confirms)
+Definition: Decides how supply will meet demand: the production and materials strategy, the demand lines Finance records as the one forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards. Owns the supply chain plan records: production strategy, quality standards and items. It reads the bills of materials, which Products writes and owns (decision PD-3 in the Products view). (drafted, person confirms)
 
-Master record (B7): supply-chain-plan.json (sections production-strategy, quality-standards, items)
+Records the group owns, each a record of its own ([EE-641](../../decisions/EE-641.json)): the production strategy, the quality standards and the items.
 
 | Child | What it adds |
 |---|---|
@@ -81,9 +81,9 @@ APQC note (verbatim): "Creating strategies for production and materials. Handle 
 
 ### 4.2 Procure materials and services (APQC 10216)
 
-Definition: Buys what the plans call for: governs sourcing, plans categories of spend, selects, approves and contracts suppliers, orders, reconciles, and manages supplier performance. Owns the procurement master record (the supplier list) and the supplier contracts, requisitions and purchase orders. (drafted, person confirms)
+Definition: Buys what the plans call for: governs sourcing, plans categories of spend, selects, approves and contracts suppliers, orders, reconciles, and manages supplier performance. Owns the procurement records (the supplier list) and the requisitions and purchase orders. A supplier's contract is a `contract`, kept by External relationships (EE-598). (drafted, person confirms)
 
-Master record (B7): procurement.json (section suppliers; folders supplier-contracts/, requisitions/, purchase-orders/)
+Records the group owns, each a record of its own (EE-641): suppliers, requisitions and purchase orders.
 
 | Child | What it adds |
 |---|---|
@@ -99,7 +99,7 @@ APQC note (verbatim): "Creating a plan for procuring materials and services. Dev
 
 Definition: Makes and tests the product: schedules, releases and runs production orders, tests to the quality standards, and keeps every lot traceable. Owns the production record: lots and inspections. (drafted, person confirms)
 
-Master record (B7): production.json (no master sections: folders lots/ and inspections/)
+Records the group owns, each a record of its own (EE-641): lots and inspections.
 
 | Child | What it adds |
 |---|---|
@@ -114,7 +114,7 @@ APQC note (verbatim): "Processing and delivering the finished goods manufactured
 
 Definition: Moves and holds the goods: sets the logistics network, receives inbound material and returns, runs the warehouse, ships outbound and delivers the last mile. Owns the shipments and stock counts. (drafted, person confirms)
 
-Master record (B7): logistics-and-warehousing.json (no master sections: folders shipments/ and stock-counts/)
+Records the group owns, each a record of its own (EE-641): shipments and stock counts.
 
 | Child | What it adds |
 |---|---|
