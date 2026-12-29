@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequirementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BudgetVarianceComputation, CompensationPlan, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { BudgetVarianceComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10501, name: "Identify compensation requirements based on financial, benefits, and HR policies"
 // APQC PCF 8.0, element 10501, definition: "Recognizing the employee requirements for compensation on the basis of the financial, benefits, and HR policies of the organization. Recognize individual compensation requirements regarding the financial policies of the organization. Consider the benefits plan and overall HR policies while selecting compensation requirements."
@@ -24,7 +25,7 @@ export const e7_5_1_4: Element = {
     check: proposed({ computed: BudgetVarianceComputation }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CompensationPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: CompensationPlan, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CompensationPlan, place: "inside" },

@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-family.schema.json",
+  "title": "Job family",
+  "description": "One group of jobs that call for like skills, kept so they are compared, paid and planned together: what its jobs share, which jobs and teams are in it, the steps from its first job to its last, what it is used for and whether its equal jobs were found to be paid alike. Every job sits in one family at one step. What each step pays is in the compensation plan, not here. At <business>/people/job-families/<id>.json (APQC PCF 8.0, 21432 Manage job families).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "shares"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "The family's name",
+      "minLength": 1
+    },
+    "shares": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "description": "What the jobs in it have in common, which is what decides whether a job belongs",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The likeness in a sentence",
+          "minLength": 1
+        },
+        "skills": {
+          "type": "array",
+          "description": "The skill ids its jobs all call for",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "education": {
+          "type": "string",
+          "description": "The schooling they share, when they share any"
+        },
+        "training": {
+          "type": "string",
+          "description": "The training they share, when they share any"
+        },
+        "experience": {
+          "type": "string",
+          "description": "The kind of experience they share, when they share any"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "The steps from its first job to its last, lowest first",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "description": "What the step is called",
+            "minLength": 1
+          },
+          "track": {
+            "enum": [
+              "expert",
+              "leads-people"
+            ],
+            "description": "Whether the step leads people, or is expert work that needs nobody to manage"
+          },
+          "takes": {
+            "type": "string",
+            "description": "What a person at this step does that one at the step before does not"
+          },
+          "leads_to": {
+            "type": "array",
+            "description": "The ids of the steps a person can move to from here",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "jobs": {
+      "type": "array",
+      "description": "The jobs in it, each at one step",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "role"
+        ],
+        "properties": {
+          "role": {
+            "type": "string",
+            "description": "The role id of the job",
+            "minLength": 1
+          },
+          "step": {
+            "type": "string",
+            "description": "The id of the step it sits at"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it belongs here at that step, when that is not plain"
+          }
+        }
+      }
+    },
+    "units": {
+      "type": "array",
+      "description": "The org units that belong to it as a whole; a unit with jobs from several families is left out",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "used_for": {
+      "type": "array",
+      "description": "What the family is used for",
+      "items": {
+        "enum": [
+          "pay",
+          "hiring",
+          "training",
+          "moving-up",
+          "workforce-planning"
+        ]
+      }
+    },
+    "equal_pay": {
+      "type": "array",
+      "description": "Each time jobs in it that take equal skill, effort and responsibility under like conditions were compared for pay",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on",
+          "roles",
+          "found"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were compared"
+          },
+          "roles": {
+            "type": "array",
+            "description": "The role ids found to be equal work",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "why_equal": {
+            "type": "string",
+            "description": "What was weighed: skill, effort, responsibility and conditions"
+          },
+          "found": {
+            "enum": [
+              "alike",
+              "difference-explained",
+              "difference-not-explained",
+              "too-few-to-tell"
+            ],
+            "description": "Whether they were found to be paid alike"
+          },
+          "explained_by": {
+            "type": "string",
+            "description": "What explains a difference, such as length of service, results or the place"
+          },
+          "done": {
+            "type": "string",
+            "description": "What was done about a difference nothing explains"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who compared them"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision a person took on it"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation it answers"
+          }
+        }
+      }
+    },
+    "who_may": {
+      "type": "array",
+      "description": "Who may change which jobs are in it",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "act",
+          "role"
+        ],
+        "properties": {
+          "act": {
+            "enum": [
+              "add",
+              "move",
+              "drop"
+            ],
+            "description": "What they may do"
+          },
+          "role": {
+            "type": "string",
+            "description": "The role id that may do it",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "look_again": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "When it is looked at again",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it is looked at again at the latest"
+        },
+        "sooner_if": {
+          "type": "array",
+          "description": "What brings that day forward, such as a new role or a role whose work changed",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Job family follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

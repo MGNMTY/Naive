@@ -4,6 +4,8 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
+import { Effect } from "effect";
+import { runSync } from "../core/effect/run.ts";
 import { requestIdFor } from "../engine/program/request-id.ts";
 import { program as restructure } from "../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.5-conduct-organization-restructuring-opportunities/program.ts";
 import { CorporateTransaction } from "../records/types/corporate-transaction.record.ts";
@@ -60,7 +62,11 @@ test("the shipped list says it only shrinks, and Strategy 1.1.5 is not on it", (
 test("Strategy 1.1.5 asks for the ownership record in the name of the deal it is about", () => {
   const deal = { id: "sell-studio", value: { id: "sell-studio", name: "TEST ONLY", kind: "divestiture", status: "active", target: "TEST ONLY" } };
   const facts = { today: "2026-12-26", met: new Set<string>(), verdicts: new Map(), records: new Map([["strategy/corporate-transactions", [deal]]]) };
-  const asked = Object.values(restructure.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t) => (t.kind === "compute" && t.writes === "operations/requests" ? t.compute(facts) : []));
+  const asked = Object.values(restructure.activities).flatMap((a) => Object.values(a.tasks)).flatMap((t) => {
+    if (t.kind !== "compute" || t.writes !== "operations/requests") return [];
+    const made = t.compute(facts);
+    return Effect.isEffect(made) ? runSync(made) : made;
+  });
   const id = requestIdFor(Ownership, { type: CorporateTransaction, id: deal.id });
   assert.deepEqual(asked.map((r) => [r.id, r.value["id"], r.value["wants"]]), [[id, id, "ownership"]]);
 });
