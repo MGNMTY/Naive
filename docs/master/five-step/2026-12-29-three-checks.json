@@ -1,0 +1,87 @@
+{
+  "id": "2026-12-29-three-checks",
+  "date": "2026-12-29",
+  "about": "Three checks on a pull request that ask for less (EE-777). Question: each of the three stopped pull requests over their paperwork. Delete: the lines about other open pull requests go, with the list of those excused from them and the two tests of their gate. Simplify: the preflight reads a view, a five-step line and a decision as the change leaves them, with the reader it has. The reviewer's instructions lose more sentences than they gain.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight*.ts",
+      "verdict": "keep",
+      "why": "The one reader of a build's plan, which now also finds the plan in the change itself."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/**",
+      "verdict": "keep",
+      "why": "The command before a push and the reviewer's instructions ask what GitHub asks."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up-test.ts",
+      "verdict": "keep",
+      "why": "It tests the list."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up-partitions-test.ts",
+      "verdict": "keep",
+      "why": "It tests that the list reads every partition."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up.ts",
+      "verdict": "keep",
+      "why": "The list of open work on the same views stays for an author to read before work starts. What judged the answers goes."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up-gate-test.ts",
+      "verdict": "delete",
+      "why": "It tests lines nobody writes any more."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up-either-test.ts",
+      "verdict": "delete",
+      "why": "It tests lines nobody writes any more."
+    },
+    {
+      "paths": "packages/daedalus/scripts/catch-up-excused.json",
+      "verdict": "delete",
+      "why": "Nobody is asked for a line, so nobody is excused."
+    },
+    {
+      "paths": "docs/master/daedalus/models/catch-up/**",
+      "verdict": "keep",
+      "why": "The model of a gate that is gone. The pinned release of the kit still runs it here, so it goes after the pin has moved to a release without it."
+    },
+    {
+      "paths": "packages/daedalus/scripts/open-pulls*.ts",
+      "verdict": "keep",
+      "why": "What each open pull request changes, for the list and for the decision ids."
+    },
+    {
+      "paths": "packages/daedalus/src/**",
+      "verdict": "keep",
+      "why": "The places that name the model, the excused list and the steps' times."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/build*.ts",
+      "verdict": "keep",
+      "why": "The words of the first three gates, and the test that runs them."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "It names the excused list, which goes."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-record-paths.ts",
+      "verdict": "keep",
+      "why": "It names a test of the list, which stays."
+    },
+    {
+      "paths": ".github/workflows/preflight.yml",
+      "verdict": "keep",
+      "why": "Its step for the lines goes."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The steps of the tests that go and of the two that come."
+    }
+  ]
+}

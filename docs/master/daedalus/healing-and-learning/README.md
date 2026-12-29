@@ -206,4 +206,4 @@ NeverOnMain holds in every config: the classifier routes every main failure to e
 ## Open work
 
 1. The kernel contract, roadmap item [`shared-kernel`](../../roadmap/items/shared-kernel.json): the two kinds, the `healer` and `learner` actors, forge observations admitted through the door, a Daedalus journal on the timeline.
-2. First fixers to write, from tonight's own failures: the roadmap index, generated blocks, docs-claims pins, the not-built ledger key, the Caught up line for a non-overlapping PR, and a view README over its byte budget (escalate, not fix).
+2. First fixers to write, from tonight's own failures: the roadmap index, generated blocks, docs-claims pins, the not-built ledger key, and a view README over its byte budget (escalate, not fix).

@@ -10,11 +10,13 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { IndustryAnatomy } from "../../../../../records/types/industry-anatomy.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 
 // APQC PCF 8.0, element 20709, name: "Establish IT risk tolerance"
 // APQC PCF 8.0, element 20709, definition: "Determine the specific maximum risk to take in quantitative terms for each relevant risk sub-category, including strategic, operational, financial, and compliance risks."
 // Ours, printed from the slots below, name: "Make the decision about the most risk to accept in company systems"
-// Ours, printed from the slots below, definition: "Make the decision about the most risk to accept in company systems, so that the choice about the most risk to accept in company systems is made once, by the one who may make it, for reasons that can be read later. The question is stated by the IT risk tolerance decision. What could be chosen is stated by the IT risk tolerance decision. The options are judged by the constraints record and the industry anatomy record. What is known about each option is stated by the risk record. Who may decide is stated by the decision rights record and the delegation record. What follows from it is stated by the control record and a risk entry request that activity 8.3.1.4 raises. It starts when the intake of a new business is finished, an obligation is added or a connection is added. It reads the risk, constraints and industry anatomy records. It is held to the decision rights and delegation records. The founder performs it. It records the IT risk tolerance decision."
+// Ours, printed from the slots below, definition: "Make the decision about the most risk to accept in company systems, so that the choice about the most risk to accept in company systems is made once, by the one who may make it, for reasons that can be read later. The question is stated by the IT risk tolerance decision. What could be chosen is stated by the IT risk tolerance decision. The options are judged by the constraints record and the industry anatomy record. What is known about each option is stated by the risk record. Who may decide is stated by the decision rights record and the delegation record. What follows from it is stated by the control record and a risk entry request that activity 8.3.1.4 raises. It starts when the intake of a new business is finished, an obligation is added or a connection is added. It reads the risk, constraints, industry anatomy and money summary records. It is held to the decision rights and delegation records. The founder performs it. It writes the request record. It records the IT risk tolerance decision."
 export const e8_3_1_3: Element = {
   id: "8.3.1.3", level: 4, parent: E8_3_1,
   pcf_id: 20709,
@@ -27,12 +29,16 @@ export const e8_3_1_3: Element = {
     decider: proposed([{ record: DecisionRights }, { record: Delegation }], TEMPLATE_DRAFT),
     consequences: proposed([{ record: Control }, { request: RiskEntryRequest, raised_by: E8_3_1_4 }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItRiskToleranceDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItRiskToleranceDecision, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Risk, place: "inside" },
     { record: Constraints, place: "inside" },
     { record: IndustryAnatomy, place: "inside" },
+    { record: MoneySummary, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: DecisionRights, source: E8_3_1 },
