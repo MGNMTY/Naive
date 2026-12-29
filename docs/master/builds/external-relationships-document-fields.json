@@ -1,0 +1,45 @@
+{
+  "id": "external-relationships-document-fields",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-706",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own: optional fields on eight record types that exist, so External Relationships' documents can draw on them. This record came after the code. Most fields were written on 2026-12-26 at 08:12Z, after their failing test of 07:48Z. The fields for one contract type and for a legal problem were written at 16:02Z in one commit with the lines of the register that expect them, so no test failed first for those. All the fields were taken out in the skeleton commit and put back after this record, so the order of the commits does not show that the failing test came first; EE-698 allows this. The code stood in pull request #1770 before. Torian agreed the fields the registers add at 15:52Z that day (EE-706).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "every item another record holds names a field that record's schema defines, and a note that names a field no schema defines is found",
+        "test": "packages/naive/src/functions/external-relationships/document-contents-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a note that names no field of the record it points at is found",
+        "test": "packages/naive/src/functions/external-relationships/document-contents-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "no item waits on a field of a record this function owns, the one contract type among them",
+        "test": "packages/naive/src/functions/external-relationships/document-contents-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/external-relationships/document-contents-test.ts"
+    ],
+    "skeleton": "5b145b133c18678a811e6ea9d222472171f0761e",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/document-contents-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
