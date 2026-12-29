@@ -21,7 +21,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `Sees` and `Own`: [`heldOf` in folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L39-L58) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L289-L292) puts them before a task that names their type.
+- `Sees` and `Own`: [`heldOf` in folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L39-L58) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L287-L290) puts them before a task that names their type.
 - `Build`, which `Waits` decides: [`builtFrom` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L741-L744) names each draft a write was worked out from, and [the door](../../../../../packages/naive/src/router/router.ts#L1062-L1066) holds an agent's write that names one still waiting.
 - `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L984-L1002) leaves out a draft whose base is not accepted.
 - `No`, which `Follows` decides: [`takeBack` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L542-L556) ends the draft and all that rests on it. With `Keeps`, a person task that says `turnedDown: "keep"` has the run write the no into its draft instead, and its `only` is what `Rewrites` stands for.
