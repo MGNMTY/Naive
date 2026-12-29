@@ -4,7 +4,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ChangeTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CompensationPlan, HumanCapitalAgent, PerformanceReview, PromotionOrDemotionDecision } from "../../../shared/owed.ts";
+import { HumanCapitalAgent, PromotionOrDemotionDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -12,6 +12,8 @@ import { Delegation } from "../../../../records/types/delegation.record.ts";
 import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { CompensationPlan } from "../../../../records/types/compensation-plan.record.ts";
+import { PerformanceReview } from "../../../../records/types/performance-review.record.ts";
 
 const PerformanceReviewProposedMove = owed("performance-review-proposed-move", "trigger", "an event with no module yet", "a performance review proposes a move");
 const TeamPlanProposedMove = owed("team-plan-proposed-move", "trigger", "an event with no module yet", "the team plan proposes a move");

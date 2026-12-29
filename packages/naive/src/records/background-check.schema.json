@@ -1,0 +1,562 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "background-check.schema.json",
+  "title": "Background check",
+  "description": "One check into one candidate's background: the facts the job calls for and why, the notice given and the written yes, who did it and what they were assured, what was found and how it bears on the job, the copy sent before a no and what the person answered, and the day it must be destroyed. A person approves it before it is ordered. Reports and health facts are kept outside, and the record says where and who may read them. It is fulfilled last, once any no has been told and the report destroyed. At <business>/people/background-checks/<id>.json (US Fair Credit Reporting Act: 15 U.S.C. 1681b (notice, written yes, assurance to the firm, copy and rights before a no), 15 U.S.C. 1681m (notice after a no); 16 CFR 682.3 (destroying a report); 42 U.S.C. 12112 (medical questions only after an offer)).",
+  "type": "object",
+  "required": [
+    "id",
+    "candidate",
+    "requisition",
+    "facts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "fulfilled",
+        "cancelled"
+      ],
+      "description": "Where it stands in the request lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "candidate": {
+      "type": "string",
+      "description": "The candidate, by the id of their relationship with the business; no name or contact details are held here",
+      "minLength": 1
+    },
+    "requisition": {
+      "type": "string",
+      "description": "The job requisition it is for"
+    },
+    "facts": {
+      "type": "array",
+      "description": "The facts the job calls for, and nothing it does not",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "why"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "court-records",
+              "work-history",
+              "business-history",
+              "schooling-and-licences",
+              "money-matters",
+              "driving-record",
+              "health"
+            ],
+            "description": "Where the fact is looked for"
+          },
+          "text": {
+            "type": "string",
+            "description": "What the business needs to know; for health only that an exam is due",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "The task of the job that calls for it",
+            "minLength": 1
+          },
+          "need": {
+            "type": "string",
+            "description": "The id of the need on the job requisition it answers, when it answers one"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "notice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "given_on",
+        "own_paper"
+      ],
+      "description": "That the person was told in writing that a report may be bought",
+      "properties": {
+        "given_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were given it"
+        },
+        "own_paper": {
+          "type": "boolean",
+          "description": "Whether it stood in a paper of its own, with nothing else in it but the place to say yes"
+        },
+        "sent_as": {
+          "type": "string",
+          "description": "The disclosure that holds the exact paper they were given"
+        }
+      }
+    },
+    "consent": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "on",
+        "in_writing"
+      ],
+      "description": "What the person answered to the notice",
+      "properties": {
+        "answer": {
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "description": "Whether they said yes"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they answered"
+        },
+        "in_writing": {
+          "type": "boolean",
+          "description": "Whether the answer is in writing"
+        },
+        "kept_at": {
+          "type": "string",
+          "description": "Where the signed paper is kept"
+        }
+      }
+    },
+    "done_by": {
+      "type": "string",
+      "description": "The person who looks, or who orders the report and reads it"
+    },
+    "firm": {
+      "type": "string",
+      "description": "The supplier that makes the report, when it is bought; the notice, the written yes, the assurance and the copy before a no are owed whenever this is filled"
+    },
+    "assured": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "by",
+        "of"
+      ],
+      "description": "What the firm was assured of before it gave the report",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was assured"
+        },
+        "by": {
+          "type": "string",
+          "description": "The person who gave the assurance"
+        },
+        "of": {
+          "type": "array",
+          "description": "What it was assured of",
+          "items": {
+            "enum": [
+              "notice-was-given",
+              "written-yes-was-given",
+              "copy-and-rights-before-a-no",
+              "not-used-to-discriminate"
+            ],
+            "description": "One assurance"
+          }
+        },
+        "kept_at": {
+          "type": "string",
+          "description": "Where the signed assurance is kept"
+        }
+      }
+    },
+    "ordered_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the check was ordered or begun"
+    },
+    "report": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "received_on",
+        "kept_at"
+      ],
+      "description": "The report, which stays outside this record",
+      "properties": {
+        "received_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it came"
+        },
+        "number": {
+          "type": "string",
+          "description": "The firm's own number for it"
+        },
+        "kept_at": {
+          "type": "string",
+          "description": "Where it is kept",
+          "minLength": 1
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "What was found on each fact, health left out",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "fact",
+          "result"
+        ],
+        "properties": {
+          "fact": {
+            "type": "string",
+            "description": "The id of the fact it is about",
+            "minLength": 1
+          },
+          "result": {
+            "enum": [
+              "as-the-person-told",
+              "differs",
+              "nothing-found",
+              "something-found",
+              "could-not-be-known"
+            ],
+            "description": "What came of looking"
+          },
+          "found": {
+            "type": "string",
+            "description": "What was found, only as far as it bears on the job"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it was found"
+          },
+          "bears_on_job": {
+            "type": "string",
+            "description": "How it bears on the job, or why it does not: what it was, how long ago, and the task it touches"
+          }
+        }
+      }
+    },
+    "before_a_no": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "copy_given_on",
+        "rights_given_on",
+        "answer_by"
+      ],
+      "description": "What the person was given before a no that rests on the report",
+      "properties": {
+        "copy_given_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were given a copy of the report"
+        },
+        "rights_given_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were given the paper on their rights"
+        },
+        "answer_by": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day the business waits for their answer"
+        },
+        "sent_as": {
+          "type": "string",
+          "description": "The disclosure that holds what was sent"
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "text"
+      ],
+      "description": "What the person answered to what was found",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they answered"
+        },
+        "text": {
+          "type": "string",
+          "description": "What they said, in their own words and with health facts left out",
+          "minLength": 1
+        },
+        "changed": {
+          "type": "string",
+          "description": "What it changed in what was found or how it bears on the job"
+        }
+      }
+    },
+    "outcome": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what",
+        "on"
+      ],
+      "description": "What the check led to",
+      "properties": {
+        "what": {
+          "enum": [
+            "nothing-stands-in-the-way",
+            "a-no-that-rests-on-it",
+            "person-withdrew"
+          ],
+          "description": "What came of it"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was settled"
+        },
+        "why": {
+          "type": "string",
+          "description": "The reason in a sentence"
+        },
+        "decision": {
+          "type": "string",
+          "description": "The decision a person took"
+        },
+        "told_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person was told of a no, with the firm's name and their right to dispute the report"
+        },
+        "told_as": {
+          "type": "string",
+          "description": "The disclosure that holds what they were told"
+        }
+      }
+    },
+    "health": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offer",
+        "asked_of_everyone",
+        "kept_at",
+        "may_see"
+      ],
+      "description": "A medical exam, held only as far as that it was asked for lawfully and where its answers are",
+      "properties": {
+        "offer": {
+          "type": "string",
+          "description": "The employment contract offered before anything on health was asked"
+        },
+        "asked_of_everyone": {
+          "type": "boolean",
+          "description": "Whether everyone who starts in this job is asked the same"
+        },
+        "done_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was done"
+        },
+        "kept_at": {
+          "type": "string",
+          "description": "Where the answers are kept, outside the business's records and apart from the person's file",
+          "minLength": 1
+        },
+        "may_see": {
+          "type": "array",
+          "description": "The people who may read the answers",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "may_see": {
+      "type": "array",
+      "description": "The people who may read this check and the report",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "keep_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the report and what was taken from it must be destroyed"
+    },
+    "keep_rule": {
+      "type": "string",
+      "description": "The obligation that sets that day"
+    },
+    "destroyed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "how"
+      ],
+      "description": "That it was destroyed so that nobody can read it",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was done"
+        },
+        "how": {
+          "type": "string",
+          "description": "How it was done",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "description": "The person who did it or saw it done"
+        },
+        "firm": {
+          "type": "string",
+          "description": "The supplier that did it, when one did"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Background check follows the request lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "submitted": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "open"
+        },
+        "rejected": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "fulfilled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "reject": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person turns {id} down."
+        },
+        "fulfil": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that an approved {id} was carried out."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        },
+        "cancel-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "on": "reject",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "on": "fulfil",
+          "to": "fulfilled"
+        },
+        {
+          "from": "approved",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "draft",
+          "on": "cancel-draft",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

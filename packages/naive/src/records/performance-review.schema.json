@@ -1,0 +1,488 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "performance-review.schema.json",
+  "title": "Performance review",
+  "description": "One person's work over one period: the objectives they and their manager agreed on, what they did against each with examples, how both see it, what follows from it and what the person answered. A person signs it; a correction is a new review that replaces it, so what was said first stays readable. At <business>/people/performance-reviews/<id>.json (APQC PCF 8.0, 10470 Manage employee performance; ISO 9001:2015 7.3 awareness and 7.5.3 control of documented information; ISO 10018:2020 people engagement).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "reviewer",
+    "period_start",
+    "period_end"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person of the business whose work it is"
+    },
+    "reviewer": {
+      "type": "string",
+      "description": "The person who reviews it, the one they report to unless the delegation names another"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day of the period"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day of the period"
+    },
+    "role": {
+      "type": "string",
+      "description": "The role the person held over the period, so people in one job are held to one standard"
+    },
+    "objectives": {
+      "type": "array",
+      "description": "What the person agreed to reach over the period",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "measure"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What they should reach",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "customer",
+              "financial",
+              "process",
+              "growth"
+            ],
+            "description": "Whom it is for: customers, the money, how the work is done, or the person's own growth"
+          },
+          "goal": {
+            "type": "string",
+            "description": "The goal of the business it serves"
+          },
+          "skill": {
+            "type": "string",
+            "description": "The skill it grows, when it is one of growth"
+          },
+          "measure": {
+            "type": "string",
+            "description": "How it is seen"
+          },
+          "good_when": {
+            "type": "string",
+            "description": "What counts as good"
+          },
+          "needs": {
+            "type": "array",
+            "description": "What the person needs from the business to reach it",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "By when"
+          },
+          "effort_share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The part of the person's effort it should take, from 0 to 1"
+          },
+          "changed_because": {
+            "type": "string",
+            "description": "Why it was added, changed or dropped during the period",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "agreed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "That both agreed on the objectives",
+      "properties": {
+        "person_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person agreed"
+        },
+        "reviewer_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the reviewer agreed"
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "What the person did against each objective",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "result"
+        ],
+        "properties": {
+          "objective": {
+            "type": "string",
+            "description": "The objective id it is about; left out for work no objective named"
+          },
+          "result": {
+            "enum": [
+              "exceeded",
+              "met",
+              "partly-met",
+              "not-met",
+              "not-assessed"
+            ],
+            "description": "How far it was reached"
+          },
+          "did_well": {
+            "type": "array",
+            "description": "What they did well, with an example each",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "to_improve": {
+            "type": "array",
+            "description": "What they should do better, with an example each",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "evidence": {
+            "type": "array",
+            "description": "The routes of the records it was read from",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "skills_shown": {
+      "type": "array",
+      "description": "The skills the work showed, at the level it showed them",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "skill"
+        ],
+        "properties": {
+          "skill": {
+            "type": "string",
+            "description": "The skill id"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The level shown"
+          },
+          "evidence": {
+            "type": "string",
+            "description": "The work that showed it"
+          }
+        }
+      }
+    },
+    "summary": {
+      "type": "string",
+      "description": "What the review says as a whole, in a few sentences"
+    },
+    "meeting": {
+      "type": "string",
+      "description": "The one-on-one meeting it was talked through in"
+    },
+    "response": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the person answered once they had read it",
+      "properties": {
+        "read_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they read it"
+        },
+        "answer": {
+          "enum": [
+            "agrees",
+            "disagrees-in-part",
+            "disagrees"
+          ],
+          "description": "Whether they agree"
+        },
+        "text": {
+          "type": "string",
+          "description": "What they said, in their own words"
+        },
+        "disputed": {
+          "type": "array",
+          "description": "The objective ids whose finding they dispute",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "follows": {
+      "type": "array",
+      "description": "What follows from it for the person",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what"
+        ],
+        "properties": {
+          "what": {
+            "enum": [
+              "development",
+              "training",
+              "reward",
+              "change-of-seat",
+              "support-plan",
+              "none"
+            ],
+            "description": "The kind of step"
+          },
+          "note": {
+            "type": "string",
+            "description": "The step in a sentence"
+          },
+          "training_plan": {
+            "type": "string",
+            "description": "The training plan it became"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision a person took on it"
+          }
+        }
+      }
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The review this one corrects"
+    },
+    "keep_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it may be destroyed, by the retention rule that applies"
+    },
+    "others_asked": {
+      "type": "array",
+      "description": "Who else is asked about the person's work, by people record id",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "own_view": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "description": "How the person sees their own work since the last talk",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "In their own words",
+          "minLength": 1
+        },
+        "proudest_of": {
+          "type": "string",
+          "description": "What they are proudest of",
+          "minLength": 1
+        }
+      }
+    },
+    "values_shown": {
+      "type": "array",
+      "description": "How the person lived up to what the business stands for",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "value",
+          "shown"
+        ],
+        "properties": {
+          "value": {
+            "type": "string",
+            "description": "The value",
+            "minLength": 1
+          },
+          "shown": {
+            "type": "string",
+            "description": "What they did that shows it",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "overall": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mark",
+        "why"
+      ],
+      "description": "The mark for the whole period",
+      "properties": {
+        "mark": {
+          "type": "string",
+          "description": "The mark, in the words the business uses",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string",
+          "description": "Why this mark",
+          "minLength": 1
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Performance review follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

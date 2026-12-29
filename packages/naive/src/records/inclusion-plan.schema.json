@@ -1,0 +1,469 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "inclusion-plan.schema.json",
+  "title": "Inclusion plan",
+  "description": "One plan for people of every background to get in, get on and want to stay: which differences it looks at, what should be different by when, what keeps people out or back, and what is done about each thing, by whom and how that step stays open to all. It never holds a named person's trait, and how things stand in figures is read from metric readings. An aim is never a quota: nobody is chosen or refused for the group they are in. At <business>/people/inclusion-plans/<id>.json (ISO 30415:2021 (who answers for inclusion, actions and measures for each stage of a person's time at work); APQC PCF 8.0, 10427 and 21433 Develop and implement diversity, equity, and inclusion plan).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "differences"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the plan is called",
+      "minLength": 1
+    },
+    "starts": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day it covers"
+    },
+    "ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day it covers"
+    },
+    "owner": {
+      "type": "string",
+      "description": "The person who answers for the plan"
+    },
+    "units": {
+      "type": "array",
+      "description": "The org units it covers; left out when it covers the whole business",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "differences": {
+      "type": "array",
+      "description": "The differences among people it looks at, such as age, disability, schooling, background or where people live",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1
+    },
+    "aims": {
+      "type": "array",
+      "description": "What should be different, and by when; an aim about how things go, never a number of people to hire from a group",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What should be different",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "format": "date",
+            "description": "By when"
+          },
+          "goal": {
+            "type": "string",
+            "description": "The goal of the business it serves"
+          },
+          "measure": {
+            "type": "string",
+            "description": "How it is seen"
+          },
+          "metric": {
+            "type": "string",
+            "description": "The metric id it is read from, when there is one"
+          },
+          "good_when": {
+            "type": "string",
+            "description": "What counts as reached"
+          }
+        }
+      }
+    },
+    "barriers": {
+      "type": "array",
+      "description": "What keeps people out or back",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What it is",
+            "minLength": 1
+          },
+          "part_of_work": {
+            "enum": [
+              "finding-the-job",
+              "applying",
+              "being-chosen",
+              "joining",
+              "learning",
+              "daily-work",
+              "pay",
+              "moving-up",
+              "staying",
+              "leaving"
+            ],
+            "description": "Where people meet it"
+          },
+          "shown_by": {
+            "type": "array",
+            "description": "The routes of the records that show it, such as a metric reading of a group",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "aims": {
+            "type": "array",
+            "description": "The ids of the aims it stands in the way of",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "What is done about each barrier",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "barriers",
+          "text",
+          "open_to_all"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "barriers": {
+            "type": "array",
+            "description": "The ids of the barriers it is meant to remove",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1
+          },
+          "text": {
+            "type": "string",
+            "description": "What changes in how people are found, judged, welcomed, paid or developed",
+            "minLength": 1
+          },
+          "owner": {
+            "type": "string",
+            "description": "The person who answers for it"
+          },
+          "managers_do": {
+            "type": "string",
+            "description": "What managers must do for it"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "By when"
+          },
+          "open_to_all": {
+            "type": "string",
+            "description": "How the step stays open to everyone, and what makes sure nobody is chosen or refused by it for their group",
+            "minLength": 1
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was carried out"
+          },
+          "done": {
+            "type": "string",
+            "description": "What has been done so far"
+          },
+          "record": {
+            "type": "string",
+            "description": "The route of the record it was carried out in"
+          },
+          "delivers": {
+            "type": "string",
+            "description": "What the step is meant to deliver",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "facts_asked": {
+      "type": "string",
+      "description": "How facts about people are asked for freely and kept apart from decisions about them"
+    },
+    "raised_by": {
+      "type": "string",
+      "description": "How anyone can say they were treated unfairly, and who deals with it"
+    },
+    "heard": {
+      "type": "array",
+      "description": "How staff were heard on the plan",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "how"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were heard"
+          },
+          "how": {
+            "type": "string",
+            "description": "How they were asked",
+            "minLength": 1
+          },
+          "said": {
+            "type": "string",
+            "description": "What they said as a group, with nobody named"
+          },
+          "source": {
+            "type": "string",
+            "description": "The route of the survey, meeting or suggestion"
+          }
+        }
+      }
+    },
+    "counsel": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "read_on",
+        "said"
+      ],
+      "description": "What a lawyer said once they had read the whole",
+      "properties": {
+        "read_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they had read it"
+        },
+        "by": {
+          "type": "string",
+          "description": "The lawyer or their firm"
+        },
+        "said": {
+          "type": "string",
+          "description": "What they said"
+        },
+        "decision": {
+          "type": "string",
+          "description": "The decision a person took on it"
+        }
+      }
+    },
+    "results": {
+      "type": "array",
+      "description": "Whether it is different now, looked at aim by aim",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "aim",
+          "on",
+          "different"
+        ],
+        "properties": {
+          "aim": {
+            "type": "string",
+            "description": "The aim id it is about",
+            "minLength": 1
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was looked at"
+          },
+          "different": {
+            "enum": [
+              "yes",
+              "in-part",
+              "no",
+              "too-early"
+            ],
+            "description": "Whether things are different"
+          },
+          "people_say": {
+            "type": "string",
+            "description": "What people say about it as a group, with nobody named"
+          },
+          "source": {
+            "type": "string",
+            "description": "The route of the record it was read from"
+          },
+          "next": {
+            "type": "string",
+            "description": "What follows from it"
+          }
+        }
+      }
+    },
+    "look_again_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the plan is looked at again"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision a person took to carry the plan out"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The plan this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Inclusion plan follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

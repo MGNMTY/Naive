@@ -5,9 +5,10 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { IdeaTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_2_2, E2_2_3 } from "../../../products/handles.ts";
-import { EmployeeSuggestion, EmployeeSuggestionArrived, HumanCapitalAgent } from "../../../shared/owed.ts";
+import { EmployeeSuggestionArrived, HumanCapitalAgent } from "../../../shared/owed.ts";
 import { E1_3_1 } from "../../../strategy/handles.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { EmployeeSuggestion } from "../../../../records/types/employee-suggestion.record.ts";
 
 // APQC PCF 8.0, element 10530, name: "Manage/Collect employee suggestions and perform employee research"
 // APQC PCF 8.0, element 10530, definition: "Procuring and handling suggestions from employees, and performing research on employees. Manage and analyze the programs that help the organization to tap into employee ideas for improving the organization's processes and/or products. Use surveys, focus groups, and other data-gathering methods to find out the attitudes, opinions, and feelings of members of an organization."
@@ -25,7 +26,7 @@ export const e7_7_9: Element = {
     test: proposed({ none: "no record says how a suggestion is tried out cheaply" }, TEMPLATE_DRAFT),
     fate: proposed({ record: EmployeeSuggestion }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EmployeeSuggestion, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: [{ record: EmployeeSuggestion, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([{ record: People, place: "inside" }], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
