@@ -131,6 +131,19 @@ describe("two processes at once, on Postgres", { concurrency: 2 }, () => {
     assert.equal((await other.said).outcome, "done");
   });
 
+  test("a run that was opened before every run had an engine of its own goes on, and ends", async () => {
+    const b = await business(), dies = await b.stuck("13.2.2");
+    dies.kill();
+    await dies.said;
+    // Then one engine worked on all runs, in the group `default` with its 300 places.
+    assert.ok(await b.one("with moved as (update jobs.cluster_messages set shard_id = 'default:7' returning 1) select count(*) as n from moved") > 0);
+    b.ai.held.clear();
+    const again = await Promise.race([b.start("13.2.2").said, soon(15_000)]);
+    assert.notEqual(again, "late", "nobody finds the steps the run had done");
+    assert.equal((again as Said).outcome, "done", JSON.stringify(again));
+    assert.equal(await b.one("select count(*) as n from jobs.cluster_messages where shard_id like 'default:%'"), 0);
+  });
+
   test("the same process started twice at once is one run: the second is told it is under way", async () => {
     const b = await business(), first = await b.stuck("13.2.2"), second = await b.start("13.2.2").said;
     assert.match(String(second.refused), /another process is running 13\.2\.2/, JSON.stringify(second));

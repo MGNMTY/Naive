@@ -6,11 +6,17 @@
 //
 //   node packages/naive/src/engine/kinds/phase-test.ts
 
-import { readFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { Deferred, Effect, Exit } from "effect";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
-import { runSync } from "../../core/effect/run.ts";
+import { nodeFs, VentureFs, type VentureFsShape } from "../../core/effect/fs.ts";
+import { runPromise, runSync } from "../../core/effect/run.ts";
+import { changePhase, PHASE_LOCK } from "../freshness.ts";
 import { loadPhases } from "../../phases/phases.ts";
-import { PHASE_IDS, REGISTERED, phase, transition, type PhaseId } from "./phase.ts";
+import { PHASE_IDS, REGISTERED, phase, transition, type PhaseId, type PhasePayload } from "./phase.ts";
 
 let failed = 0;
 const expect = (name: string, ok: boolean, detail: unknown = ""): void => { console.log(`${ok ? "pass" : "FAIL"}  ${name}${ok ? "" : `  ${JSON.stringify(detail)}`}`); if (!ok) failed++; };
@@ -70,6 +76,89 @@ expect("an advance read two phases back cannot move the business back", transiti
 // The record.
 expect("venture.json's phase is the machine's state", phase.stored?.read({ phase: "scale" })?.s === "scale" && phase.stored?.read({ phase: "launch" }) === null);
 expect("an event the kind does not have is refused", transition("discovery", "skip" as "advance", "person", ahead("discovery", "validation")).refused?.rule === "no-event");
+
+// The rule at the write (OneStepMoves in the contract docs/master/C1-the-venture-and-the-13-functions/kinds/phase.json):
+// a phase change moves from the phase the person read. The five phases are written out here, not read from the table.
+const FIVE = ["discovery", "validation", "beachhead", "scale", "platform"] as const;
+/** A change nothing but a stale read can refuse: the gate passed, an override, and a recycle's reason, person and decision. */
+const allowed = (to: PhaseId, read: PhaseId): PhasePayload => ({ to, read, gate: true, override: "a signed pilot", why: "retention fell", by: "Ada", by_refused: null, decision: "recycle-1" });
+const wrong: string[] = [];
+for (const now of FIVE) for (const read of FIVE) for (const to of FIVE) for (const event of ["advance", "recycle"] as const) {
+  const r = transition(now, event, "person", allowed(to, read));
+  const ahead = FIVE.indexOf(to) - FIVE.indexOf(now);
+  const moves = read === now && (event === "advance" ? ahead > 0 : ahead < 0);
+  if (r.to !== (moves ? to : now) || (r.refused === null) !== moves) wrong.push(`${event} read ${read}, now ${now}, to ${to}: ${r.to}`);
+}
+expect("OneStepMoves: from every phase, a change lands only when the phase the person read is the one the business is in", wrong.length === 0, wrong);
+
+for (const v of ["MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL"]) Reflect.deleteProperty(process.env, v);
+const tmp = mkdtempSync(join(tmpdir(), "phase-"));
+const ada = { kind: "person", via: "cli", id: "ada" };
+const business = (name: string, at: PhaseId) => {
+  const dir = join(tmp, name);
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: name, name, parent: null, phase: at, owner: "self", status: "active", layers: Object.fromEntries(["purpose", "knowledge", "operations", "evidence"].map((l) => [l, { location: `${l}/` }])) }));
+  const log = join(dir, "knowledge/freshness.jsonl");
+  return {
+    dir,
+    phase: (): string => (JSON.parse(readFileSync(join(dir, "venture.json"), "utf8")) as { phase: string }).phase,
+    logged: (): string[] => (existsSync(log) ? readFileSync(log, "utf8").trim().split("\n").map((l) => JSON.parse(l) as { event: string; from: string; to: string }).filter((e) => e.event === "phase").map((e) => `${e.from} to ${e.to}`) : []),
+    change: (payload: PhasePayload) => Effect.exit(changePhase(dir, "advance", payload, { by: ada })),
+  };
+};
+const ruleOf = (e: Exit.Exit<unknown, { readonly _tag: string }>): string => {
+  const f = Exit.isFailure(e) ? Exit.findErrorOption(e) : null;
+  return f === null ? "landed" : f._tag === "Some" ? `${f.value._tag} ${"rule" in f.value ? String(f.value.rule) : ""}` : "died";
+};
+
+const again = business("again", "discovery");
+const go: PhasePayload = { to: "validation", read: "discovery", gate: true };
+const one = ruleOf(await runPromise(again.change(go))), two = ruleOf(await runPromise(again.change(go)));
+expect("OneStepMoves: the same advance sent twice moves the business once, and the second is refused by fresh", one === "landed" && two === "Refused phase-fresh" && again.phase() === "validation" && again.logged().join() === "discovery to validation", { one, two, phase: again.phase(), logged: again.logged() });
+const behind = ruleOf(await runPromise(again.change({ to: "scale", read: "discovery", override: "go" })));
+expect("OneStepMoves: a skip decided on a phase already left writes nothing, and the same skip read again lands", behind === "Refused phase-fresh" && again.phase() === "validation"
+  && ruleOf(await runPromise(again.change({ to: "scale", read: "validation", override: "go" }))) === "landed" && again.phase() === "scale", { behind, phase: again.phase() });
+
+// Two people at once, the bug path of Phase.cfg: both read discovery, and the first is held at its first write until
+// the second has reached the file system. With the lock the second waits, then reads the moved phase.
+type Op = (...args: unknown[]) => Effect.Effect<unknown, unknown>;
+const around = (wrap: (op: string, args: unknown[], run: Effect.Effect<unknown, unknown>) => Effect.Effect<unknown, unknown>): VentureFsShape =>
+  Object.fromEntries(Object.entries(nodeFs).map(([op, f]) => [op, (...args: unknown[]) => wrap(op, args, (f as Op)(...args))])) as unknown as VentureFsShape;
+const WRITES = ["writeText", "append", "createExclusive", "rename", "remove", "link"];
+const race = business("race", "discovery");
+const both = await runPromise(Effect.gen(function* () {
+  const firstRead = yield* Deferred.make<void>(), secondStarted = yield* Deferred.make<void>();
+  let read = false;
+  const first = around((op, args, run) => (op === "readText" && args[0] === join(race.dir, "venture.json")
+    ? Effect.tap(run, () => { read = true; return Deferred.succeed(firstRead, undefined); })
+    : read && WRITES.includes(op) ? Effect.andThen(Deferred.await(secondStarted), run) : run));
+  const second = around((_op, _args, run) => Effect.tap(run, () => Deferred.succeed(secondStarted, undefined)));
+  return yield* Effect.all([
+    race.change(go).pipe(Effect.provideService(VentureFs, first)),
+    Deferred.await(firstRead).pipe(Effect.andThen(race.change({ to: "scale", read: "discovery", override: "go" }).pipe(Effect.provideService(VentureFs, second)))),
+  ], { concurrency: "unbounded" });
+}));
+expect("OneStepMoves: of two people who read the same phase at once, one moves the business and the other is refused by fresh", both.map(ruleOf).sort().join() === "Refused phase-fresh,landed" && race.logged().length === 1 && race.logged()[0] === `discovery to ${race.phase()}`, { both: both.map(ruleOf), logged: race.logged(), phase: race.phase() });
+
+// A process killed with the lock in its hand, as it is about to write the new phase.
+const killed = business("killed", "discovery");
+const at = (rel: string): string => JSON.stringify(new URL(rel, import.meta.url).href);
+const child = spawnSync(process.execPath, ["--input-type=module", "-e", `
+  import { Effect } from "effect";
+  const { nodeFs, VentureFs } = await import(${at("../../core/effect/fs.ts")});
+  const { runPromise } = await import(${at("../../core/effect/run.ts")});
+  const { changePhase } = await import(${at("../freshness.ts")});
+  const dies = Object.fromEntries(Object.entries(nodeFs).map(([op, f]) => [op, (...args) => {
+    if (${JSON.stringify(WRITES)}.includes(op) && args.some((a) => typeof a === "string" && a.startsWith(${JSON.stringify(join(killed.dir, "venture.json"))}))) process.kill(process.pid, "SIGKILL");
+    return f(...args);
+  }]));
+  await runPromise(changePhase(${JSON.stringify(killed.dir)}, "advance", ${JSON.stringify(go)}, { by: ${JSON.stringify(ada)} }).pipe(Effect.provideService(VentureFs, dies)));
+`], { encoding: "utf8", cwd: repo });
+const left = { signal: child.signal, lock: existsSync(join(killed.dir, PHASE_LOCK)), phase: killed.phase() };
+const retried = ruleOf(await runPromise(killed.change(go)));
+expect("OneStepMoves: a change killed before its write leaves the phase the person read, and sending it again moves the business once", left.signal === "SIGKILL" && left.lock && left.phase === "discovery" && retried === "landed" && killed.phase() === "validation"
+  && ruleOf(await runPromise(killed.change(go))) === "Refused phase-fresh", { left, retried, stderr: child.stderr });
+rmSync(tmp, { recursive: true, force: true });
 
 console.log(failed ? `\n${failed} failing` : "\nall passing");
 process.exit(failed ? 1 : 0);

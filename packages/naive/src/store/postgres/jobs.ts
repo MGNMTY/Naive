@@ -37,14 +37,19 @@ export const makeJobTables = (owner: Redacted.Redacted) => Effect.gen(function* 
 /** Two connections: one the engine keeps for its locks, one for everything else. */
 export const JobsDatabase = PgClient.layerConfig(Config.all({ url: Config.Redacted("NAIVE_JOBS_URL"), startupOptions: Config.succeed(inJobs.startupOptions), maxConnections: Config.succeed(3) }));
 
+/** Before every run had a group, all of them were in the group `default`. A run that was opened then takes its saved steps along. */
+const bringAlong = (run: string) => Layer.effectDiscard(Effect.flatMap(SqlClient.SqlClient, (sql) => sql`update cluster_messages set shard_id = ${`${run}:1`} where shard_id like 'default:%'
+  and entity_id in (select entity_id from cluster_messages where shard_id like 'default:%' and tag = 'run' and payload::jsonb ->> 'run' = ${run})`));
+
 /**
  * The engine for one run. It takes that run's lock and no other (./run-lock.ts), so commands on different runs work side
- * by side. The run has a group of its own, named by its id, which its workflow must name too (`runGroup`).
+ * by side. The run has a group of its own, named by its id, and its workflow names the same group (`workflowOf` in run.ts).
  */
 export const engine = (run: string, o: { readonly lockExpires?: Duration.Input } = {}) => ClusterWorkflowEngine.layer.pipe(
   // Until a copy has its own number it numbers messages at random, so it sends none before.
   Layer.provideMerge(Layer.effectDiscard(Effect.flatMap(Numbered, Deferred.await))),
   Layer.provideMerge(Sharding.layer),
+  Layer.provide(bringAlong(run)),
   Layer.provideMerge(Runners.layerNoop),
   Layer.provideMerge(SqlMessageStorage.layerStorage({})),
   Layer.provide([runLocks, RunnerHealth.layerNoop]),

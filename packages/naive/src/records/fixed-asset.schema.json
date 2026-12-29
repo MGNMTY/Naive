@@ -40,5 +40,109 @@
     "note": { "type": "string" }
   },
   "if": { "properties": { "status": { "const": "disposed" } }, "required": ["status"] },
-  "then": { "required": ["disposal"] }
+  "then": { "required": ["disposal"] },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Where one piece of equipment is, and whether the business still holds it. Disposing of it is a person's.",
+      "states": {
+        "in-use": {
+          "stage": "open"
+        },
+        "in-storage": {
+          "stage": "open"
+        },
+        "in-repair": {
+          "stage": "open"
+        },
+        "disposed": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "register": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} on the asset register."
+        },
+        "register-stored": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} on the asset register while nobody holds it."
+        },
+        "store": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that {id} went into storage."
+        },
+        "send-for-repair": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that {id} went for repair."
+        },
+        "put-to-use": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that {id} is in use again."
+        },
+        "dispose": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person disposes of {id}, because what it holds must be wiped and its cost taken off the books."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "register",
+          "to": "in-use"
+        },
+        {
+          "from": "absent",
+          "on": "register-stored",
+          "to": "in-storage"
+        },
+        {
+          "from": [
+            "in-use",
+            "in-repair"
+          ],
+          "on": "store",
+          "to": "in-storage"
+        },
+        {
+          "from": [
+            "in-use",
+            "in-storage"
+          ],
+          "on": "send-for-repair",
+          "to": "in-repair"
+        },
+        {
+          "from": [
+            "in-storage",
+            "in-repair"
+          ],
+          "on": "put-to-use",
+          "to": "in-use"
+        },
+        {
+          "from": [
+            "in-use",
+            "in-storage",
+            "in-repair"
+          ],
+          "on": "dispose",
+          "to": "disposed"
+        }
+      ]
+    }
+  ]
 }

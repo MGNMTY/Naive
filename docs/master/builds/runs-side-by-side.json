@@ -53,6 +53,14 @@
       "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
     ],
     "skeleton": "7f450b20c9228960b5f890045fe2ec117ff4e424",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts",
+        "at": "373219274220b4b3cee01dd18a397753fbb0c186",
+        "what": "One case more: a run that was opened before every run had an engine of its own goes on, and ends. The other cases are unchanged.",
+        "agreed_by": "EE-689"
+      }
+    ],
     "frozen": [
       "packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts"
     ],
