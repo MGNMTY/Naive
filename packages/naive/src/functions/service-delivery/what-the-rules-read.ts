@@ -1,7 +1,7 @@
 import { Effect } from "effect";
 import { VentureFs, readJson } from "../../core/effect/fs.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
-import { localDate, now, zoneOf } from "../../platform/clock.ts";
+import { localDate, now, validZone, zoneOf } from "../../platform/clock.ts";
 import type { ServiceEngagement, Venture } from "../../records/types/records.d.ts";
 
 /** Every JSON record in one logical folder of the business, each with its file name. Unreadable files are left out. */
@@ -35,7 +35,11 @@ export const phaseOf = Effect.fnUntraced(function* (dir: string) {
 export const PHASE_UNKNOWN = "no phase (the venture record names none)";
 
 /** Today as a local date in the business's own zone, the way a person reads a date (packages/naive/src/platform/clock.ts). */
-export const today = (dir: string): string => localDate(now(), zoneOf(dir));
+export const today = Effect.fnUntraced(function* (dir: string) {
+  const v = yield* readJson(ventureFile(dir, "venture.json")).pipe(Effect.orElseSucceed((): unknown => null));
+  const zone = v !== null && typeof v === "object" && "timeZone" in v ? v.timeZone : null;
+  return localDate(now(), validZone(zone) ? zone : zoneOf(dir));
+});
 
 /** The business's engagements. */
 export const engagements = Effect.fnUntraced(function* (dir: string) {
