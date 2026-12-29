@@ -27,24 +27,23 @@ export function standIn() {
   const dir = join(ws, "ventures/lab"), bin = join(ws, "bin"), host = join(ws, "host");
   mkdirSync(bin);
   mkdirSync(host);
-  // `meet`: a create waits up to 3 seconds for a second create, so two syncs overlap. `die`: the sync that called it is
-  // killed after the sandbox was made and before the bridge has logged it.
+  // openshell-for-tests.ts answers, and refuses what NVIDIA's documentation does not have. `meet`: a create waits up to 3
+  // seconds for a second create, so two syncs overlap. `die`: the sync that called it is killed once the sandbox is made
+  // and before it is told so. `die-asking`: that sync is killed before OpenShell has asked for the sandbox, and OpenShell,
+  // which nobody killed, asks for it 2 seconds later.
   writeFileSync(join(bin, "openshell"), `#!/bin/sh
 H="${host}"
+if [ "$1 $2" = "sandbox create" ] && [ -f "$H/meet" ]; then
+  : > "$H/at-$$"; n=0
+  while [ $(ls "$H" | grep -c '^at-') -lt 2 ] && [ $n -lt 30 ]; do sleep 0.1; n=$((n+1)); done
+fi
+if [ "$1 $2" = "sandbox create" ] && [ -f "$H/die-asking" ]; then rm "$H/die-asking"; kill -9 $PPID; sleep 2; fi
+"${process.execPath}" "${join(src, "engine/agents/openshell-for-tests.ts")}" "$H" "$@"; code=$?
 case "$1 $2" in
-"config get") if [ -f "$H/automatic" ]; then echo on; else echo off; fi;;
-"sandbox create")
-  if [ -f "$H/meet" ]; then
-    : > "$H/at-$$"; n=0
-    while [ $(ls "$H" | grep -c '^at-') -lt 2 ] && [ $n -lt 30 ]; do sleep 0.1; n=$((n+1)); done
-  fi
-  echo running > "$H/box-$$"; echo "box-$$";;
-"policy apply") if [ -f "$H/die" ]; then rm "$H/die"; kill -9 $PPID; fi;;
-"sandbox stop") echo stopped > "$H/$3";;
-"sandbox delete")
-  if [ ! -f "$H/$3" ]; then echo "sandbox $3 not found" >&2; exit 1; fi
-  rm -f "$H/$3"; if [ -f "$H/die-deleting" ]; then rm "$H/die-deleting"; kill -9 $PPID; fi;;
+"sandbox create") if [ -f "$H/die" ]; then rm "$H/die"; kill -9 $PPID; fi;;
+"sandbox delete") if [ -f "$H/die-deleting" ]; then rm "$H/die-deleting"; kill -9 $PPID; fi;;
 esac
+exit $code
 `);
   chmodSync(join(bin, "openshell"), 0o755);
   const env: NodeJS.ProcessEnv = { ...process.env, MENTURA_WORKSPACE: ws, PATH: `${bin}:${process.env.PATH}` };
@@ -62,8 +61,9 @@ esac
   const sync = (): Promise<number | null> => new Promise((ok) => {
     spawn(process.execPath, [join(src, "interfaces/cli/naive.ts"), "workers", "sandbox", "sync", "--api", "api.naive.test:443", "--venture", dir], { env, stdio: "ignore" }).on("close", ok);
   });
-  /** What the host holds now: each sandbox and whether it runs. */
-  const boxes = (): Record<string, string> => Object.fromEntries(readdirSync(host).filter((f) => f.startsWith("box-")).map((f) => [f, readFileSync(join(host, f), "utf8").trim()]));
+  /** What the host holds now: each sandbox and whether it runs. openshell-for-tests.ts keeps each as a file. */
+  const boxes = (): Record<string, string> => Object.fromEntries(readdirSync(host).filter((f) => f.endsWith(".sandbox.json"))
+    .map((f) => [f.replace(".sandbox.json", ""), (JSON.parse(readFileSync(join(host, f), "utf8")) as { phase: string }).phase === "Ready" ? "running" : "stopped"]));
   const logged = (): string[] => {
     const file = join(dir, ".naive/sandboxes.jsonl");
     return existsSync(file) ? readFileSync(file, "utf8").trim().split("\n").map((l) => (JSON.parse(l) as { sandbox_id: string }).sandbox_id) : [];
@@ -71,8 +71,10 @@ esac
   /** The next sync is killed after the host deleted a sandbox and before the bridge logged it. */
   const nextDeleteDies = (): void => writeFileSync(join(host, "die-deleting"), "");
   /** While on, this host approves network rules by itself, so the bridge starts nothing on it. */
-  const approvesByItself = (on: boolean): void => { if (on) writeFileSync(join(host, "automatic"), ""); else rmSync(join(host, "automatic")); };
+  const approvesByItself = (on: boolean): void => { if (on) writeFileSync(join(host, "auto"), ""); else rmSync(join(host, "auto")); };
   const nextSyncDies = (): void => writeFileSync(join(host, "die"), "");
+  /** The next sync is killed while OpenShell has not yet asked for the sandbox, and OpenShell goes on. */
+  const nextSyncDiesAsking = (): void => writeFileSync(join(host, "die-asking"), "");
   const twoSyncs = async (): Promise<(number | null)[]> => {
     writeFileSync(join(host, "meet"), "");
     const codes = await Promise.all([sync(), sync()]);
@@ -80,5 +82,5 @@ esac
     for (const f of readdirSync(host).filter((x) => x.startsWith("at-"))) rmSync(join(host, f));
     return codes;
   };
-  return { started, step, sync, boxes, logged, nextDeleteDies, approvesByItself, nextSyncDies, twoSyncs };
+  return { started, step, sync, boxes, logged, nextDeleteDies, approvesByItself, nextSyncDies, nextSyncDiesAsking, twoSyncs };
 }
