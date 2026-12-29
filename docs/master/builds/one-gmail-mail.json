@@ -9,7 +9,7 @@
     "EE-555",
     "EE-698"
   ],
-  "no_design": "Written before designs were code. What it must do is the pages on reaching an outside tool and on email for a founder (EE-553, EE-555). The list of cases below is the agents' own. The code came first: it stood in #1708 and #1712 before this record, so the order of the commits does not show that failing tests came first; EE-698 allows this. The skeleton is a commit that takes the code out and leaves the tests, and the commit after it puts the code back. Every test here runs on a real Postgres against a stand-in for Nango and Gmail, and none of them reaches the real Gmail. No run on a real account has left a receipt. The stand-in and the business each test starts with are not locked, because the builds that follow add to them.",
+  "no_design": "Written before designs were code. What it must do is the pages on reaching an outside tool and on email for a founder (EE-553, EE-555). The list of cases below is the agents' own. The code came first: it stood in #1708 and #1712 before this record, so the order of the commits does not show that failing tests came first; EE-698 allows this. The skeleton has the tests and not the code: one commit takes the code out, the commit named here corrects one case on top of it, and the pull request's other commits hold the code. Every test here runs on a real Postgres against a stand-in for Nango and Gmail, and none of them reaches the real Gmail. No run on a real account has left a receipt. The stand-in and the business each test starts with are not locked, because the builds that follow add to them.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -71,8 +71,8 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/connections/connections-test.ts",
-        "at": "f4178e62e21dda56a019152c44ee9acdb9f6fd07",
-        "what": "Housekeeping. The test reads three tables by name, and they are now outside_account, outside_permit and outside_call, because the record type for permits has a table named permit. Every case and every assertion stays, and none asks for less.",
+        "at": "61ad604f00e29b66670d05bee8670d51be8afee6",
+        "what": "Housekeeping. The test reads three tables by name, and they are now outside_account, outside_permit and outside_call, because the record type for permits has a table named permit. Every case and every assertion stays. One case is added: a sign-in refused while the connection's record is taken back. Nothing asks for less.",
         "agreed_by": "EE-689"
       }
     ],
