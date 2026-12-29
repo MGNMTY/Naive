@@ -11,7 +11,7 @@ const ALL = [W, E, G, T, D] as const;
 /** One case of a test, by the beginning of its name. */
 const one = (file: string) => (name: string) => ({ run: ["node", `--test-name-pattern=${name}`, file] });
 const folder = one(IN_FOLDER), postgres = one(ON_POSTGRES), typed = one(TYPED);
-const played = { run: ["node", "packages/daedalus/src/groundwork/run-use.ts", ".claude/skills/verify-naive/features/run-again.use.ts"] };
+const played = { run: ["node", "packages/daedalus/src/groundwork/run-use.ts", `${HERE}/rerun.use.ts`] };
 const missing = (why: string) => ({ missing: why });
 type Kind = "function" | "type" | "column" | "guard";
 const part = (layer: string, kind: Kind, file: string, ...names: readonly string[]) => Object.fromEntries(names.map((name) => [name, { layer, kind, file, name }]));
@@ -209,7 +209,7 @@ export const design = {
       { decision: "EE-193", holds: true, because: "The person who asked is kept by name with the run, and the function's agent stays the one who writes." },
       { decision: "EE-557", holds: true, because: "The code ran before this was written down." },
     ],
-    usedAs: [{ who: "a founder on the first day", command: ["node", "packages/daedalus/src/groundwork/run-use.ts", ".claude/skills/verify-naive/features/run-again.use.ts"], recording: ".claude/skills/verify-naive/features/run-again.recording.json" }],
+    usedAs: [{ who: "a founder on the first day", command: ["node", "packages/daedalus/src/groundwork/run-use.ts", `${HERE}/rerun.use.ts`], recording: `${HERE}/rerun.recording.json` }],
   },
   aspectTests: {
     purpose: postgres(NEW_RUN), function: postgres("a step before it whose records"), authority: postgres(PERSON), behavior: postgres(KILLED), structure: folder("the workflow-run kind"),

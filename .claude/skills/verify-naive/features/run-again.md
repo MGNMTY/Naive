@@ -18,7 +18,7 @@ A founder ends a process at a question, and runs it again from a step they name.
 
 Preconditions: Postgres is installed on this machine. The play starts one of its own and removes it.
 
-- **Play it.** `node packages/daedalus/src/groundwork/run-use.ts .claude/skills/verify-naive/features/run-again.use.ts`. Exit 0.
+- **Play it.** `node packages/daedalus/src/groundwork/run-use.ts packages/naive/src/engine/program/rerun.use.ts`. Exit 0.
 - **End state.** Two rows in `run`: the first is over, and the second is open and names the first.
 
 ## Gotchas
