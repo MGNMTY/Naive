@@ -152,7 +152,7 @@
     },
     {
       "kind": "confirm",
-      "payload": "idea slot confirmation: who confirmed the reading and when",
+      "payload": "idea slot confirmation: who confirmed the reading and when, and the reading they were shown, named by its value and the words it was read from",
       "sender": "person"
     },
     {
@@ -224,6 +224,11 @@
         },
         {
           "failure": "the idea-slot table refuses the act (person-originates, a guard, or no row)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a confirm names a reading the slot no longer holds, or names none while one waits (idea-words-shown)",
           "error": "Refused",
           "recovery": "fail"
         },
@@ -371,6 +376,11 @@
       "path": "packages/naive/src/engine/idea-race-test.ts",
       "scenario": "IdeaSlot.tla PersonSayStands with two acts at once: a reading is under way when the person sets or confirms the slot",
       "end_state": "confirmed, with the person's value (the reading is refused, no read row from confirmed)"
+    },
+    {
+      "path": "packages/naive/src/engine/idea-words-test.ts",
+      "scenario": "another reading lands between the showing and the person's confirm",
+      "end_state": "unconfirmed, with the new reading (the confirm is refused and shows the new words)"
     }
   ],
   "model_steps": [
