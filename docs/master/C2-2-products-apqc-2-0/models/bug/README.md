@@ -12,6 +12,6 @@ A TLA+ model of the `bug` node kind's lifecycle, written from its registered tab
 |---|---|
 | [`Bug.tla`](./Bug.tla) | The model: the status, who moved it last, and the drafts held for a person |
 | [`Bug-design.cfg`](./Bug-design.cfg) | The design, with `by: anyone` narrowed: `TypeOK`, `PersonOnly`, `SystemOnly` and `AgentNeverMoves` hold, and nothing leaves an absorbing state. 18 distinct states |
-| [`Bug-anyone.cfg`](./Bug-anyone.cfg) | The code today, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `file` itself |
+| [`Bug-anyone.cfg`](./Bug-anyone.cfg) | The code before, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `file` itself |
 
 Run pstack's statechart command (its `pstack/scripts/statechart`, TLC) on `Bug.tla` once per config with `--config <file>`.
