@@ -9978,6 +9978,18 @@
       "reason": "The files that sit away from everything that uses them (EE-523), a list that may only shrink, read by packages/daedalus/scripts/code-placement.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "reason": "The rules that still give one SARIF result for a whole run (EE-730), a list that may only shrink, read by packages/daedalus/src/rules/sarif-findings-test.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-schema-2.1.0.json",
+      "reason": "The JSON schema for SARIF 2.1.0 as fetched from OASIS's address, kept with OASIS's notice (EE-747) and read by packages/daedalus/src/rules/sarif-schema.ts; a standard's schema, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-validator-notes.json",
+      "reason": "The notes Microsoft's SARIF validator gives that Daedalus accepts, each with its reason (EE-735), a list that may only shrink, read by packages/daedalus/src/rules/sarif-validator-test.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/scripts/layers.json",
       "reason": "The layer of every source file (A record store, B framework, C harnesses, D agents), read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },

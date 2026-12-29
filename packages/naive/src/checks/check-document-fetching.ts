@@ -31,7 +31,7 @@ import { recordPaths, recordTypesOf, sourceOf, type RecordPaths, type Section } 
 import { readDataModel, readSchema } from "../records/index.ts";
 
 /** Today's handwritten sections, which may only shrink (EE-409). Lower it when one is bound to a record. */
-export const BASELINE = { sections: 453, bound: 367, handwritten: 86, holes: 38, written: 48 };
+export const BASELINE = { sections: 459, bound: 373, handwritten: 86, holes: 38, written: 48 };
 
 /** What one section of a document fetches. */
 export type Fetch = {
