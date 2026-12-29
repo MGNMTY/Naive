@@ -1136,7 +1136,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           tell(`${said.by} rejected ${was.id}, so nothing is written`);
           if (was.held !== undefined && c.drafts.has(was.held)) yield* takeBack(was.held, `${said.by} said no${one.why ? `: ${one.why}` : ""}`);
           // Another run's version was answered here, so nobody is asked about it again.
-          else if (stays) yield* Activity.make({ name: `settle/${settled++}`, success: Schema.Void, error: Schema.String, execute: keeper.settle(t.writes, was.id, said.by).pipe(Effect.mapError((e) => e.message)) });
+          else if (left && stands !== undefined) yield* Activity.make({ name: `settle/${settled++}`, success: Schema.Void, error: Schema.String, execute: keeper.settle(t.writes, was.id, said.by).pipe(Effect.mapError((e) => e.message)) });
           continue;
         }
         if (one.answer === "reject" && t.whyNo && !one.why?.trim()) { again("a no needs its reason, so what comes next can answer it"); continue; }

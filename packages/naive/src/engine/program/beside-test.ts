@@ -16,6 +16,7 @@ import { Project } from "../../records/types/project.record.ts";
 import { Supplier } from "../../records/types/supplier.record.ts";
 import { create } from "./acts.ts";
 import { leaving } from "./ask-first.ts";
+import { Keeper } from "./keeper.ts";
 import { boxes, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
 import { activity, every, has, process as program, task, type Program } from "./program.ts";
 import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
@@ -72,6 +73,11 @@ test("a record nobody approved is replaced at once, and the old version stays in
   assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Other boxes", notes(next));
   assert.equal(next.outcome, "waiting", "and it is put to the person as before");
   assert.deepEqual(b.drafts(), []);
+  const rt = ManagedRuntime.make(programLayer(settingUp, b.dir, {}));
+  try {
+    const was = await rt.runPromise(Effect.flatMap(Keeper, (k) => k(b.dir).versions(PROJECTS, "boxes")));
+    assert.ok(was.some((v) => v.value["purpose"] === "TEST ONLY for TEST Boxes"), JSON.stringify(was));
+  } finally { await rt.dispose(); }
 });
 
 test("an approved record stays in force while its new version waits, and a yes puts the new one in its place (InForceUntilYes)", async () => {
@@ -332,6 +338,21 @@ test("a no to a version that an earlier rerun left waiting leaves the approved r
   const done = await b.says(next, "reject");
   assert.deepEqual(b.get(PLAN), was, notes(done));
   assert.deepEqual(b.drafts(), [], notes(done));
+});
+
+test("a no ends a version that an earlier rerun left waiting also where the record is not approved yet, and an ordinary run asks", async () => {
+  const quiet = program({ id: settingUp.id, level: 3 }, { maxTries: 1, activities: { [SET_UP]: settingUp.activities[SET_UP]! } });
+  const b = business(), old = await b.end(await b.run());
+  await b.writes(PLAN, { ...b.get(PLAN), manager: "cleo" });
+  const was = b.get(PLAN);
+  await later(b, "TEST Other boxes");
+  const rt = ManagedRuntime.make(programLayer(quiet, b.dir, {}));
+  try { await rt.runPromise(runProgram(quiet, b.dir, { rerun: { from: old.run!, step: SET_UP, by: "ana", met: [] } })); } finally { await rt.dispose(); }
+  assert.equal(b.draft()["purpose"], "TEST ONLY for TEST Other boxes");
+  const asked = await b.run();
+  assert.equal(asked.outcome, "waiting", notes(asked));
+  const done = await b.says(asked, "reject");
+  assert.deepEqual([b.get(PLAN), b.drafts()], [was, []], notes(done));
 });
 
 test("somebody else's draft still counts as waiting after the record itself was changed again", async () => {
