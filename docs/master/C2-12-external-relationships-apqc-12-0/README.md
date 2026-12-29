@@ -110,6 +110,14 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `press-release` | Commitment | 12.5 | 12.5 | [press-release.json](kinds/press-release.json) |
 | `partner` | Register | 12.0 | 12.0 | [partner.json](kinds/partner.json) |
 | `advocacy-position` | Document | 12.0 | 12.0 | [advocacy-position.json](kinds/advocacy-position.json) |
+| `advice-given` | Case | 0 | 0 | [advice-given.json](kinds/advice-given.json) |
+| `counsel-work` | Case | 12.4 | 12.4 | [counsel-work.json](kinds/counsel-work.json) |
+| `engagement-program` | Document | 12.0 | 12.0 | [engagement-program.json](kinds/engagement-program.json) |
+| `interest-declaration` | Case | 12.4 | 12.4 | [interest-declaration.json](kinds/interest-declaration.json) |
+| `ip-use` | Case | 12.4 | 12.4 | [ip-use.json](kinds/ip-use.json) |
+| `matter-budget` | Document | 12.4 | 12.4 | [matter-budget.json](kinds/matter-budget.json) |
+
+No program writes the last six yet, nor `relationship-assessment`: this view and its elements name them as what an activity is to make.
 
 Every contract gives each event one sender by the same rule:
 
@@ -125,6 +133,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | Model | Design config | Bug config |
 |---|---|---|
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla) | Commitment-design.cfg holds | Commitment-anyone.cfg breaks AgentNeverMoves |
+| [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) | Case-design.cfg holds | Case-anyone.cfg breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 
@@ -132,7 +141,7 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 This view also wrote two contracts for kinds C1 places elsewhere (E4): [`legal-matter`](../C2-11-risk-and-compliance-apqc-11-0/kinds/legal-matter.json) belongs to Risk and compliance and [`board-meeting`](../C1-the-venture-and-the-13-functions/kinds/board-meeting.json) to the venture. They use the [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla) and [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla) models.
 
-The re-derivation changes two rows above and renames a third, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` stays one type for every party outside, owner 12.4 as above; the draft's `stakeholder-agreement` is not made (EE-598). Record types the re-derivation binds and no contract here holds yet: `meeting-obligation`, `engagement-program` and 12's part of the out log (Open work).
+The re-derivation changes two rows above and renames a third, none of it in code yet. `partner` folds into the venture's relationship kind with a role (decided). `press-release` is retired as a stored type by the rule under Decisions: the release becomes a compiled document, and each sent copy is a disclosure. `contract` stays one type for every party outside, owner 12.4 as above; the draft's `stakeholder-agreement` is not made (EE-598). Record types the re-derivation binds and no contract here holds yet: `meeting-obligation` and 12's part of the out log (Open work).
 
 ## Runtime view
 
@@ -340,6 +349,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
+- `engagement-program` has its schema and its contract now; no program writes it yet.
 - One build contract each for those types, with lifecycle models, and the `partner` contract folded into the relationship.
 - The writers of all 6 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.

@@ -7,7 +7,7 @@
   "held": 40,
   "partly": 26,
   "absent": 236,
-  "noHolder": 6,
+  "noHolder": 5,
   "uncovered": 0
  },
  "rows": [
@@ -1772,9 +1772,9 @@
      "item": "When the program will next be reviewed, and by somebody who did not build it",
      "state": "absent",
      "fix": "other-record",
-     "note": "every date on an audit looks back; compliance-program, drafted and not yet on main, holds it in review_on, and its draft does not say who reviews",
+     "note": "policy.review_date holds the day for its rules and audit.auditor who reviews them; the program is read from those records and is none of its own",
      "fields": [],
-     "holder": null
+     "holder": "policy"
     }
    ]
   },

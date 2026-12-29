@@ -204,6 +204,13 @@ await holds("an option and a reason a person adds to an open question stay when 
   { put: matter("m", { status: "withdrawn" }), after: wider(`The ground for this question is gone: ${MATTERS}/m no longer raises it. Withdraw it`) },
 ]);
 
+const ofAPerson = { claim: "Test reason a person adds about the dispute itself", kind: "for", citations: [{ ref: `${MATTERS}/m` }], given_by: { kind: "person", id: "test-person" } };
+const withOne = (): Files => ({ [decisionAt("resolve-m")]: { ...added, reasons: [...added["reasons"] as object[], ofAPerson] } });
+await holds("a reason a person adds stays, though it cites the same dispute as the activity's own", resolve, [
+  { put: { ...matter("m"), ...withOne() }, after: withOne() },
+  { after: withOne() },
+]);
+
 // ---- What a record leaves out, and a record that is not there.
 const { status: _open, ...unsaid } = matter("m")[`${MATTERS}/m.json`]!;
 await holds("a dispute that does not say where it stands is open, as its lifecycle starts", resolve, [{ put: { [`${MATTERS}/m.json`]: unsaid }, after: question("m") }]);
