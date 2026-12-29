@@ -27,11 +27,11 @@
 // idea-profile.schema.json before anything is written. Only the person whose idea it is (the folder it sits in)
 // acts as the person, and an acting agent is refused by the table (person-originates), not by a rule here.
 //
-// A person confirms exactly the words they were shown. `show` and `next` print the confirm command of each waiting
-// reading, whose --reading names its value and the words it was read from (readingId). A confirm that names another
-// reading than the slot holds is refused with the words it holds now, and writes nothing. While a reading
-// waits, a confirm that names none is refused the same way, at a terminal or away from one. A slot already confirmed has
-// nothing waiting, so a confirm of it writes nothing and says so.
+// A person confirms exactly the words they were shown. `show` prints the confirm command of each waiting reading, and
+// `next` that of the one it asks about. The command's --reading names the reading's value and the words it was read from
+// (readingId). A confirm that names another reading than the slot holds is refused with the words it holds now, and
+// writes nothing. While a reading waits, a confirm that names none is refused the same way, at a terminal or away from
+// one. A slot already confirmed has nothing waiting, so a confirm of it writes nothing and says so.
 //
 // Code decides and the model only answers. `listen` asks the judge seam (judge in caching.ts) one request with a
 // Choice over the industry sectors, a Choice of customer type, a Choice of ambition tier and a Noul that the business
