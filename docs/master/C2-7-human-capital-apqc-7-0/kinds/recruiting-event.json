@@ -1,0 +1,182 @@
+{
+  "kind": "recruiting-event",
+  "machine": {
+    "from_schema": "recruiting-event"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "recruiting-event",
+      "sender": "code"
+    },
+    {
+      "kind": "activate",
+      "payload": "recruiting-event",
+      "sender": "person"
+    },
+    {
+      "kind": "pause",
+      "payload": "recruiting-event",
+      "sender": "person"
+    },
+    {
+      "kind": "resume",
+      "payload": "recruiting-event",
+      "sender": "person"
+    },
+    {
+      "kind": "complete",
+      "payload": "recruiting-event",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "recruiting-event",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/recruiting-event.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft recruiting-event",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write recruiting-event",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "recruiting-event",
+      "route": "<business>/people/recruiting-events/<id>.json",
+      "writer": "7.2.2",
+      "owner": "7.2",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Program-anyone.cfg: an agent fires create on a record of the type recruiting-event itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft recruiting-event",
+      "prompt": "the questions of packages/naive/src/engine/generators/recruiting-event.ts (describe), answered from what the person said",
+      "output": "recruiting-event",
+      "check": "catalogGenerator(\"recruiting-event\").draft validates the answer against packages/naive/src/records/recruiting-event.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for recruiting-event"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "recruiting-event",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/recruiting-event.schema.json",
+      "packages/naive/src/engine/generators/recruiting-event.ts"
+    ],
+    "non_goals": [
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of recruiting-event is computed from its other fields; every field is written"
+    }
+  ]
+}

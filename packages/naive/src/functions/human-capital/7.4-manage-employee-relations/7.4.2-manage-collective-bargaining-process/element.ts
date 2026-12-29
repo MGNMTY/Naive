@@ -4,13 +4,16 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CompensationPlan, EmploymentContract, HumanCapitalAgent } from "../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FounderAgreement } from "../../../../records/types/founder-agreement.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
+import { BargainingRound } from "../../../../records/types/bargaining-round.record.ts";
+import { CompensationPlan } from "../../../../records/types/compensation-plan.record.ts";
+import { EmploymentContract } from "../../../../records/types/employment-contract.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const LaborAgreementDecision = owed("labor-agreement", "decision", "a decision kind with no module yet", "labor agreement");
@@ -20,7 +23,7 @@ const LaborAgreementNearEnd = owed("labor-agreement-near-end", "trigger", "a sch
 // APQC PCF 8.0, element 10484, name: "Manage collective bargaining process"
 // APQC PCF 8.0, element 10484, definition: "Managing any negotiations between an employer and a group of employees that determine the conditions of employment. Engage employees to reach agreements in regulating working conditions."
 // Ours, printed from the slots below, name: "Negotiate the agreement on pay and working conditions for a group of employees"
-// Ours, printed from the slots below, definition: "Negotiate the agreement on pay and working conditions for a group of employees, so that each side knows what it promised about pay and working conditions for a group of employees, and can hold the other to it. Who is bound is stated by the employment contract record and the relationship record. What each side must do is stated by the employment contract record and the labor agreement decision. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the employment contract record. Whether it is kept is seen from nothing, because no record says whether both sides keep to the agreement for the group. What follows when it is not kept is stated by the employment contract record and the obligation record. It starts when an employee representative asks to bargain or a labor agreement nears its end. It reads the relationship, compensation plan, budget, money summary and obligation records. It is held to the decision rights and founder agreement records. The human capital agent performs it. It writes the employment contract record. It records the labor agreement decision."
+// Ours, printed from the slots below, definition: "Negotiate the agreement on pay and working conditions for a group of employees, so that each side knows what it promised about pay and working conditions for a group of employees, and can hold the other to it. Who is bound is stated by the employment contract record and the relationship record. What each side must do is stated by the employment contract record and the labor agreement decision. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the employment contract record. Whether it is kept is seen from nothing, because no record says whether both sides keep to the agreement for the group. What follows when it is not kept is stated by the employment contract record and the obligation record. It starts when an employee representative asks to bargain or a labor agreement nears its end. It reads the relationship, compensation plan, budget, money summary and obligation records. It is held to the decision rights and founder agreement records. The human capital agent performs it. It writes the employment contract and bargaining round records. It records the labor agreement decision."
 export const e7_4_2: Element = {
   id: "7.4.2", level: 3, parent: E7_4,
   pcf_id: 10484,
@@ -33,10 +36,11 @@ export const e7_4_2: Element = {
     kept: proposed({ none: "no record says whether both sides keep to the agreement for the group" }, TEMPLATE_DRAFT),
     broken: proposed([{ record: EmploymentContract }, { record: Obligation }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: EmploymentContract, type: "stored", place: "inside" },
     { record: LaborAgreementDecision, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
+    { record: BargainingRound, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Relationship, place: "inside" },

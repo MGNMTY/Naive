@@ -384,19 +384,20 @@
   },
   {
    "activity": "10.2.3.4",
-   "url": "https://hilo.hawaii.edu/documents/auxsvc/FacilitiesModificationRequest_fillable.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.nifc.gov/sites/default/files/document-media/9100-2.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Description",
-    "Justification",
-    "Required Completion Time",
-    "Utility Required",
-    "Available Funding",
-    "Is Hazardous Material involved?",
-    "Security Concerns",
-    "Operation & Maintenance Concerns",
-    "Actual Completion Date",
-    "Actual Cost"
+    "REPAIR of EXISTING",
+    "NEW WORK",
+    "Date Required",
+    "Building #/Name",
+    "Power/Electrical",
+    "IT/Phone",
+    "Approving Official",
+    "Budget",
+    "Security",
+    "Date Completed",
+    "Contractor Cost"
    ]
   },
   {
@@ -743,21 +744,24 @@
   },
   {
    "activity": "10.3.3.4",
-   "url": "https://webarchive.library.unt.edu/web/20130216053912id_/http:/www.schweinfurt.army.mil/directorates/dpw/documents/submitting_work_4283.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.nifc.gov/sites/default/files/document-media/9100-2.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "SHORT JOB DESCRIPTION",
-    "INSTALLATION NAME",
-    "CUSTOMER NAME",
-    "POC PHONE NUMBER",
-    "WORK DESCRIPTION",
-    "Authorized Requestor"
+    "Requestor Information",
+    "Phone/Email",
+    "Date Submitted",
+    "Date Required",
+    "Building #/Name",
+    "Room #/Location",
+    "Summary of request",
+    "Approving Official",
+    "Priority"
    ]
   },
   {
    "activity": "10.3.3.5",
-   "url": "https://webarchive.library.unt.edu/web/20121017092118id_/http:/www.usbr.gov/power/data/fist/fist6_3/FIST6-3.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.usbr.gov/power/data/fist/fist6_3/FIST6-3.pdf",
+   "opened": "2026-12-29",
    "headings": [
     "Unexpected Event Report",
     "Name of Facility",

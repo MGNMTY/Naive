@@ -39,12 +39,12 @@
 // entity first (D4).
 
 import { createHash } from "node:crypto";
-import { Context, Data, Effect, type Exit, Layer, Option, Schema } from "effect";
+import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema } from "effect";
 import { ShardGroup } from "effect/cluster/ClusterSchema";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { durableEngine, runEngine } from "../../core/effect/durable.ts";
-import { Keeper, type KeeperShape, Wrote } from "./keeper.ts";
+import { Keeper, type KeeperShape, type Rested, Wrote } from "./keeper.ts";
 import { PROGRAMS, nameOf, type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import { activitiesOf, partsOf, type Part } from "./intake.ts";
 import { ownersOf } from "./subject.ts";
@@ -61,6 +61,7 @@ import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
 import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct } from "./acts.ts";
 import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Proposal } from "./ask-first.ts";
+import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
 import { checkedIn, stillWaits } from "./looked-at.ts";
 import { fieldsOf, recordFrom, stateOf, suppliers, theirs, toolId, toolsOf, type StateAsk, type ToolAsk } from "./lacks.ts";
@@ -71,6 +72,7 @@ import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import type { DecisionRecord as Decision, Request as Asked } from "../../records/types/records.d.ts";
 import { shownSchema, validateValue } from "../../records/validate.ts";
 import {
+  type Behind,
   DEFAULT_TRIES, activityState, allOf, handedTo, mergeOwned, placesOf, stepsOf, typesOf, unwritten,
   type Activity as ProgramActivity, type ComputeTask, type Facts, type GenerateTask, type JudgeTask, type LabelTask, type PersonTask, type Program, type Rec, type RepositoryTask, type SourcesTask, type Step, type Task,
   type Brief, type Guard,
@@ -322,6 +324,8 @@ type Carried = {
   whys: Map<string, ReadonlyMap<string, string>>;
   /** The searches of this run in order, as a record names them. */
   searched: Searched[];
+  /** The process's own records that rest on an older input, as the last read found them, for a program that asks. */
+  behind?: readonly Behind[];
   /** The tools this run cannot use, and the activities each holds back, until a person says it is seen to. */
   tools: Map<ToolLack["tool"], { readonly lack: ToolLack; readonly held: Set<string> }>;
   /** What a person said they do not have yet, by place or tool, with the day they said it. */
@@ -352,7 +356,7 @@ const soundOf = (all: readonly Rec[], wrongWith: (_d: Rec, _beside: readonly Rec
 };
 /** A refusal as a person reads it. The pattern a value must match is for the model, which is told it in full. Pure. */
 export const inWords = (why: string): string => why.replace(/ does not match "\^[^"]*\$"/g, " is not written the way this record needs it");
-const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, ...(c.texts ? { texts: c.texts } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
+const factsOf = (records: ReadonlyMap<string, readonly Rec[]>, c: Carried): Facts => ({ today: c.today, records, met: c.met, verdicts: verdictsOn(records, c), tried: c.tries, whys: c.whys, undrafted: c.undrafted, searched: c.searched, ...(c.texts ? { texts: c.texts } : {}), ...(c.behind ? { behind: c.behind } : {}), ...(c.about === undefined ? {} : { about: c.about }), ...(c.subject ? { others: c.subject.others, ...subjectIn(records, c.subject.place) } : {}) });
 /** The run's own subject, which is the only record of its type in what a run reads. Pure. */
 const subjectIn = (records: ReadonlyMap<string, readonly Rec[]>, place: string): Pick<Facts, "subject"> => { const [subject] = records.get(place) ?? []; return subject ? { subject } : {}; };
 
@@ -471,7 +475,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const { dir, run, call } = payload, keeper = (yield* Keeper)(dir);
   const version = versionOf(p);
   const actor = `${functionOf(p)}-agent`;
-  const types = typesOf(p);
+  const types = typesOf(p), allTasks = Object.values(p.activities).flatMap((a) => Object.keys(a.tasks));
   const max = p.maxTries ?? DEFAULT_TRIES;
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
@@ -479,7 +483,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
-  let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0;
+  let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
   /** Takes the day again, once a person has answered: a run may wait for weeks, and what it does next is dated then. */
   const readDay = Effect.fnUntraced(function* () {
     c.today = yield* Activity.make({ name: `day/${days++}`, success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
@@ -501,6 +505,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const readAll = Effect.fnUntraced(function* () {
     let all = yield* readOnce();
     while (yield* follow(all)) all = yield* readOnce();
+    // Only a program that asks takes this step, so the steps of every other run keep their numbers.
+    if (p.behind) {
+      const rested = yield* Activity.make({ name: `behind/${behinds++}`, success: Facts$, error: Schema.String, execute: keeper.rests(types, allTasks).pipe(Effect.mapError((e) => e.message)) });
+      c.behind = behindOf(p, rested as readonly Rested[], all).filter((b) => whose(c, b.place, all.get(b.place)!.find((r) => r.id === b.id && r.held === undefined)!) !== "another");
+    }
     const s = c.subject;
     if (!s) return all;
     // Of its subject's type a run sees its own record only, so no task can pick another's. What compares reads `others`.
@@ -741,13 +750,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     say(`${rec.id} is kept in the run and written nowhere until a person ${leaves.length ? `says its ${leaves.join(" and ")}` : "says yes to it"}`);
   });
 
-  /** Works a task's records out by its rule, and writes each one or keeps it for a person. */
+  /** Works a task's records out by its rule, and writes each one or keeps it for a person. Answers why a rule that failed did, and then nothing is written. */
   const compute = Effect.fnUntraced(function* (aid: string, tid: string, t: ComputeTask, records: ReadonlyMap<string, readonly Rec[]>, from: From) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
+    const made = t.compute(factsOf(handedTo(tid, t, records), c)), worked = Effect.isEffect(made) ? yield* Effect.result(made) : Result.succeed(made);
+    if (Result.isFailure(worked)) return `${tid}: ${worked.failure.message}`;
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
-    const out = t.compute(factsOf(handedTo(tid, t, records), c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+    const out = worked.success.filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
@@ -757,6 +768,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         : yield* write(aid, tid, t.writes, r, from(r.id), t.act, before);
       c.lines.push(writeLine(aid, tid, t, before, r.id, w));
     }
+    return null;
   });
 
   /** The records kept for a person that rest on something that changed since, in one activity and place. Pure. */
@@ -775,7 +787,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       forget(tid);
       c.lines.push({ activity: aid, task: tid, note: "something it was worked out from changed while a person was asked, so it is worked out again" });
       const records = seenBy(all, placesOf(t));
-      if (t.kind === "compute") yield* compute(aid, tid, t, records, builtFrom(all, t)); else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
+      // A rule that fails here keeps nothing, and the run says why in a line of its own.
+      if (t.kind === "compute") { const why = yield* compute(aid, tid, t, records, builtFrom(all, t)); if (why) c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), why)); }
+      else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
     }
     return all;
   });
@@ -1236,7 +1250,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason); break;
       case "judge": yield* judge(aid, tid, t, records); break;
       case "label": yield* label(aid, tid, t, records, builtFrom(all, t)); break;
-      case "compute": yield* compute(aid, tid, t, records, builtFrom(all, t)); break;
+      case "compute": return yield* compute(aid, tid, t, records, builtFrom(all, t));
       case "rule": {
         const r = yield* Activity.make({
           name: `rule/${tid}/${rules++}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,

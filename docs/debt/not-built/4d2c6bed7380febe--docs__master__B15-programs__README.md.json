@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B15-programs/README.md",
+  "anchor": "4d2c6bed7380febe",
+  "owner": "F-master",
+  "text": "Not built: the retire guard on a pinned version (rv-noguard, D13 versioned deploys) and the breaking-change check, showing a person that an output is stale and asking for its re-run, input answers, the person wait, outside-call deadlines, the retire act, model fixtures and evaluation sets, run budgets and run ending."
+}

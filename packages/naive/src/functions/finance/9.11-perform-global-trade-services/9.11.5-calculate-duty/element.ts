@@ -16,7 +16,7 @@ const GoodsBookedToCrossBorder = owed("goods-booked-to-cross-border", "trigger",
 // APQC PCF 8.0, element 14093, name: "Calculate duty"
 // APQC PCF 8.0, element 14093, definition: "Computing the excise duty to be paid during international trade."
 // Ours, printed from the slots below, name: "Work out the taxes on goods that cross a border"
-// Ours, printed from the slots below, definition: "Work out the taxes on goods that cross a border, so that the right tax on goods that cross a border is paid on time, and no more than is owed. Which authority it is owed to is stated by the customs declaration record. What it is worked out on is stated by the customs declaration record and the tariff classification decision. How much is owed is stated by the customs declaration record. When it is filed and paid is stated by nothing, because a customs declaration has no field for when the duty falls due. The figure is proved by the tariff classification decision and the purchase order record. The return is signed only by the decision rights record. It starts when goods are booked to cross a border. It reads the product, purchase order and supplier records. The finance agent performs it. It writes the customs declaration record."
+// Ours, printed from the slots below, definition: "Work out the taxes on goods that cross a border, so that the right tax on goods that cross a border is paid on time, and no more than is owed. Which authority it is owed to is stated by the customs declaration record. What it is worked out on is stated by the customs declaration record and the tariff classification decision. How much is owed is stated by the customs declaration record. When it is filed and paid is stated by the customs declaration record. The figure is proved by the tariff classification decision and the purchase order record. The return is signed only by the decision rights record. It starts when goods are booked to cross a border. It reads the product, purchase order and supplier records. The finance agent performs it. It writes the customs declaration record."
 export const e9_11_5: Element = {
   id: "9.11.5", level: 3, parent: E9_11,
   pcf_id: 14093,
@@ -25,7 +25,7 @@ export const e9_11_5: Element = {
     owed_to: proposed({ record: CustomsDeclaration }, TEMPLATE_DRAFT),
     base: proposed([{ record: CustomsDeclaration }, { decision: TariffClassificationDecision }], TEMPLATE_DRAFT),
     amount: proposed({ record: CustomsDeclaration }, TEMPLATE_DRAFT),
-    due: proposed({ none: "a customs declaration has no field for when the duty falls due" }, TEMPLATE_DRAFT),
+    due: proposed({ record: CustomsDeclaration }, TEMPLATE_DRAFT),
     proof: proposed([{ decision: TariffClassificationDecision }, { record: PurchaseOrder }], TEMPLATE_DRAFT),
     signed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
