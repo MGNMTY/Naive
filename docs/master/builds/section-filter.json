@@ -243,6 +243,12 @@
         "at": "5ec01391087713776bd2f9568e82ca61f99681a6",
         "what": "Housekeeping: the kept record the test builds by hand gains the field despite, set to null, because main made that field required on every kept record and the test no longer passed the type check. No assertion changes, so the test asks for as much as before.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/document-selection-test.ts",
+        "at": "18d6c2b3084ea3dd947a54db2fb8a89ee578e37c",
+        "what": "Housekeeping: the comment at the head of the file said the owner had not chosen and that the runner took the skeleton's not-built error as owed. The choices are agreed and the build is filled, so the comment says that. No test or assertion changes, so the file asks for as much as before.",
+        "agreed_by": "EE-689"
       }
     ]
   }

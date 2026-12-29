@@ -144,20 +144,9 @@ interface Swap { readonly find: string; readonly put: string }
 interface Wrong { readonly what: string; readonly swaps: readonly Swap[]; readonly fails: string }
 interface Build { readonly build: string; readonly tests: string; readonly skeleton: string; readonly wrong: readonly Wrong[] }
 const body = (signature: string, put: string): Swap => ({ find: `${signature} {\n  throw notBuilt();`, put: `${signature} {\n  ${put}` });
-const BUILDS: readonly Build[] = [
-  {
-    build: "run-again-on-change",
-    tests: "packages/naive/src/functions/metamodel/record-changed-test.ts",
-    skeleton: "packages/naive/src/functions/metamodel/record-changed.ts",
-    wrong: [
-      {
-        what: "owedOnChange tells every reading to run again and overwrite",
-        swaps: [body("export function owedOnChange(change: RecordChange, readings: readonly Reading[]): readonly Owed[]", 'return readings.map((r) => ({ _tag: "RunAgain" as const, element: r.element, record: change.record, version: change.version, key: `${r.element}:${change.record}:${change.version}`, approved: "overwrite" as const }));')],
-        fails: "silence: an input that states nothing is raised at the next gate, never passed over",
-      },
-    ],
-  },
-];
+// No build is open today: run-again-on-change, the one this list held, is filled, and a filled build's step is a plain
+// run with no matcher. The next open build adds its row here.
+const BUILDS: readonly Build[] = [];
 
 /**
  * The build's step with a module hook in front: when the run loads the skeleton, the bodies are swapped in its source
