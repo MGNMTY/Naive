@@ -113,6 +113,7 @@ t("a write with no record says which file it takes, what the record must have an
 t("the help for a write names the fields of which one is needed, and says when an answer asks for more", () => {
   const queue = naive(dir, "operations/decision-queue", "write");
   assert.match(queue.stderr, /^It must have at least one of these: order, or notes\.$/m);
+  assert.match(queue.stderr, /Only a person writes this record, so it needs --as person\.$/m);
   const box = naive(dir, "operations/time-box/first-box", "write");
   assert.match(box.stderr, /^It must have at least one of these: functions, or workflows\.$/m);
   assert.match(box.stderr, /^Some answers ask for more fields/m);

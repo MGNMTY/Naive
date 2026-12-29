@@ -112,7 +112,7 @@ import { reasonsFromArgs, whyLines } from "../../engine/reasons.ts";
 import { impact } from "../../engine/impact.ts";
 import { goesOnLines } from "../../engine/program/open-runs.ts";
 import { runSync } from "../../core/effect/run.ts";
-import { writeHelp } from "./write-help.ts";
+import { notByHand, writeHelp } from "./write-help.ts";
 // Gate group hook (X-2): held drafts kept side by side.
 import { pick as pickDraft, settle as settleDraft } from "../../engine/gate-drafts.ts";
 import { asRouted, findVenture } from "./find-venture.ts";
@@ -608,7 +608,7 @@ if (flag("override")) provenance.override = { by: opt("by") ?? process.env.MENTU
 if (action === "write" && input === undefined) {
   const { r: at, params } = resolveRoute(cmd);
   if (at?.kind === "record" && at.form === "json" && at.schema && at.actions.includes("write")) {
-    console.error(runSync(writeHelp(cmd, at.collection === "item" ? String(params.id) : undefined, join(repo, at.schema))));
+    console.error(at.writer === "projection" ? notByHand(cmd) : runSync(writeHelp(cmd, at.collection === "item" ? String(params.id) : undefined, join(repo, at.schema), { flags: scope ? " --scope workspace" : "", onlyPerson: at.writer === "person" })));
     process.exit(2);
   }
 }
