@@ -4,10 +4,10 @@
  "function": "assets",
  "baseline": {
   "items": 543,
-  "held": 235,
-  "partly": 46,
-  "absent": 262,
-  "noHolder": 36,
+  "held": 250,
+  "partly": 75,
+  "absent": 218,
+  "noHolder": 41,
   "uncovered": 0
  },
  "rows": [
@@ -247,10 +247,14 @@
    "contents": [
     {
      "item": "Who will work there, now and as the team grows",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "team-plan.roles[] holds each role with its status and the phase it is needed by; the activity reads it and writes no record.",
-     "fields": [],
+     "note": "workplace-layout holds how many people each area seats, which org unit gets it and how many the place could hold. It has no field for the roles or for when each one joins; team-plan.roles[] holds those, and this activity does not write it.",
+     "fields": [
+      "workplace-layout.areas[].seats",
+      "workplace-layout.areas[].unit",
+      "workplace-layout.growth.people"
+     ],
      "holder": "team-plan"
     },
     {
@@ -279,34 +283,45 @@
      "item": "The equipment the space must house and what each item needs from the building",
      "state": "held",
      "fix": null,
-     "note": "workplace-layout holds it in fitted[].what, fitted[].kind, fitted[].asset. Part of this is not in the source of this row (the power, cooling or floor strength that equipment other than servers needs): our own addition.",
+     "note": "workplace-layout.fitted[] holds each item with the area it stands in, and the power, water or network that area needs is a line of its own with its quantity. Part of this is not in the source of this row (the power, cooling or floor strength that equipment other than servers needs): our own addition.",
      "fields": [
       "workplace-layout.fitted[].what",
       "workplace-layout.fitted[].kind",
-      "workplace-layout.fitted[].asset"
+      "workplace-layout.fitted[].asset",
+      "workplace-layout.fitted[].area",
+      "workplace-layout.fitted[].quantity"
      ]
     },
     {
      "item": "What the building must provide: light, air, access and security",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "requirement.statement can state each one with weight for how much it matters; property-option.requirements_met[] then scores a place on it. Part of this is not in the source of this row (access): our own addition.",
-     "fields": [],
+     "note": "workplace-layout holds air in supplies[] and how people with disabilities get in and use the place in access[]. It has no field for light or security; requirement.statement can state each one, and this activity does not write it. Part of this is not in the source of this row (access): our own addition.",
+     "fields": [
+      "workplace-layout.supplies[].kind",
+      "workplace-layout.supplies[].amount",
+      "workplace-layout.access[].what"
+     ],
      "holder": "requirement"
     },
     {
      "item": "Parking and vehicle needs",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "requirement.statement can state the number and kind; property-option.other_costs[] holds only what parking costs.",
-     "fields": [],
+     "note": "workplace-layout can hold a parking area with its size, and the way vehicles go in flows[]. It has no field for how many vehicles or of what kind; requirement.statement can state them, and this activity does not write it.",
+     "fields": [
+      "workplace-layout.areas[].use",
+      "workplace-layout.areas[].size",
+      "workplace-layout.flows[].who",
+      "workplace-layout.flows[].way"
+     ],
      "holder": "requirement"
     },
     {
      "item": "What works and what falls short in the space used today",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease holds the term, rent and notice of the current place, and only its free note could say how well it suits the work. The drafted property-strategy holds it in requirements[].met_today; candidate: property-strategy",
+     "note": "workplace-layout.access[].falls_short says only what could not be done for people with disabilities, and lease holds the term, rent and notice of the current place. No field says how well the place suits the work. The drafted property-strategy holds it in requirements[].met_today; candidate: property-strategy",
      "fields": [],
      "holder": null
     }
@@ -384,10 +399,14 @@
     },
     {
      "item": "What the budget allows for a place",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "budget.lines[] holds the planned amount by category and month; property-option holds the cost and no allowance. Not in the source of this row: from APQC's definition of the activity.",
-     "fields": [],
+     "note": "cost-estimate names the budget and the category that pays, and says whether the work can be done for the money. The amount allowed is in budget.lines[], and this activity does not write it. Not in the source of this row: from APQC's definition of the activity.",
+     "fields": [
+      "cost-estimate.budget",
+      "cost-estimate.budget_category",
+      "cost-estimate.finding.holds"
+     ],
      "holder": "budget"
     },
     {
@@ -469,10 +488,17 @@
     },
     {
      "item": "The hazards and zoning limits of each place",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "risk.cause and consequence hold each one and related[] can name the place; property-option.requirements_met[].note is a remark on a score and not a risk.",
-     "fields": [],
+     "note": "site-survey holds the zoning limits in uses[], and the hazards in the ground and the walls in hidden[]. It has no field for a hazard around the place, such as a flood or a fire; risk.cause and consequence can hold one, and this activity does not write it.",
+     "fields": [
+      "site-survey.hidden[].what",
+      "site-survey.hidden[].place",
+      "site-survey.hidden[].result",
+      "site-survey.past_uses[].concern",
+      "site-survey.uses[].allowed",
+      "site-survey.uses[].rule"
+     ],
      "holder": "risk"
     },
     {
@@ -1341,11 +1367,15 @@
    "contents": [
     {
      "item": "What the build must achieve",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "project.purpose says what the business gets from it, and project.kind has both capital and fit-out",
-     "fields": [],
-     "holder": "project"
+     "state": "held",
+     "fix": null,
+     "note": "construction-plan holds what is built in builds, and in needs[] what it must do for whom and the figure that shows it.",
+     "fields": [
+      "construction-plan.builds",
+      "construction-plan.needs[].who",
+      "construction-plan.needs[].need",
+      "construction-plan.needs[].figure"
+     ]
     },
     {
      "item": "The risks most likely to upset it, and how each is handled",
@@ -1383,18 +1413,25 @@
     },
     {
      "item": "The way chosen, and why",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.answer holds the choice and reasons[].claim holds why",
-     "fields": [],
+     "note": "construction-plan.builders[].contract_form holds how each builder is contracted, and way_of_building how the work is done and why that way. Why that kind of contract was chosen has no field; decision-record.reasons[].claim holds it, and this activity does not write it.",
+     "fields": [
+      "construction-plan.way_of_building",
+      "construction-plan.builders[].contract_form"
+     ],
      "holder": "decision-record"
     },
     {
      "item": "The budget and the key dates",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "project.budget holds the money and project.milestones[].due the dates",
-     "fields": [],
+     "note": "construction-plan holds the key dates in milestones[].due, and what each resource is planned to cost. The budget is in project.budget, and this activity does not write it.",
+     "fields": [
+      "construction-plan.milestones[].name",
+      "construction-plan.milestones[].due",
+      "construction-plan.resources[].cost"
+     ],
      "holder": "project"
     },
     {
@@ -1422,10 +1459,14 @@
    "contents": [
     {
      "item": "The dates the build is measured against, kept as first agreed",
-     "state": "absent",
+     "state": "partly",
      "fix": "add-field",
-     "note": "project.milestones[].due is one date, so moving it loses the date it was measured against",
-     "fields": [],
+     "note": "construction-plan holds one planned date for each milestone and the planned start and end of each piece of work. Neither it nor project.milestones[].due keeps the date first agreed once it is moved.",
+     "fields": [
+      "construction-plan.milestones[].due",
+      "construction-plan.tasks[].starts",
+      "construction-plan.tasks[].ends"
+     ],
      "holder": "project"
     },
     {
@@ -1439,10 +1480,14 @@
     },
     {
      "item": "The measures of performance and their targets",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "metric holds the measure, its target and the reading that calls for action, and metric-reading holds the results. Part of this is not in the source of this row (target figures for the key performance indicators): our own addition.",
-     "fields": [],
+     "note": "construction-plan holds how time, money, safety and quality are watched, and how often. It has no target; metric holds the measure, its target and the reading that calls for action, and this activity does not write it. Part of this is not in the source of this row (target figures for the key performance indicators): our own addition.",
+     "fields": [
+      "construction-plan.watching[].what",
+      "construction-plan.watching[].how",
+      "construction-plan.watching[].every"
+     ],
      "holder": "metric"
     },
     {
@@ -1458,10 +1503,12 @@
     },
     {
      "item": "Each change asked for and whether it was approved",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "change-request holds title, description, reason and the approval in status, although it is described as a change to something already running",
-     "fields": [],
+     "note": "construction-plan.changes names the decision on each change the plan has taken in. A change that was asked for and refused is not there; change-request holds each one with the approval in status, and this activity does not write it.",
+     "fields": [
+      "construction-plan.changes"
+     ],
      "holder": "change-request"
     },
     {
@@ -1476,7 +1523,7 @@
      "item": "Who is told how the build stands, and how often",
      "state": "absent",
      "fix": "other-record",
-     "note": "project-stakeholder-register.frequency holds how often and engagement holds what each person is owed, against a named project",
+     "note": "construction-plan.date_changes.told names only who hears that a date has moved. project-stakeholder-register.frequency holds how often and engagement what each person is owed, and this activity does not write it.",
      "fields": [],
      "holder": "project-stakeholder-register"
     },
@@ -1484,7 +1531,7 @@
      "item": "The safety controls that must be in place before work starts, and who holds each",
      "state": "absent",
      "fix": "other-record",
-     "note": "control.objective says what each one prevents and control.owner who performs it. Part of this is not in the source of this row (which controls they are, and who holds each): our own addition.",
+     "note": "construction-plan.watching[] says how safety is watched and by whom, and not which controls must stand before work starts. control.objective says what each one prevents and control.owner who performs it, and this activity does not write it. Part of this is not in the source of this row (which controls they are, and who holds each): our own addition.",
      "fields": [],
      "holder": "control"
     }
@@ -1618,23 +1665,25 @@
      "item": "The building codes and standards it follows, with the year of each and why it applies",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.basis cites a law but the record is a dated duty with a due_date, and permit.conditions is what one authority asks for. The drafted design-specification holds it in rules[].rule, rules[].how_met; candidate: design-specification",
+     "note": "construction-plan.rules[] holds only the rules the building work itself must keep to, such as noise and dust. obligation.basis cites a law but the record is a dated duty with a due_date, and permit.conditions is what one authority asks for. The drafted design-specification holds it in rules[].rule, rules[].how_met; candidate: design-specification",
      "fields": [],
      "holder": null
     },
     {
      "item": "The options looked at, the compromises made and why this design was chosen",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "decision-record.candidates[].why holds the case for each option and reasons[] the case for the one chosen",
-     "fields": [],
+     "note": "construction-plan.decision names the decision that chose the design. The designs compared and why this one won are in decision-record.candidates[] and reasons[], and this activity does not write it.",
+     "fields": [
+      "construction-plan.decision"
+     ],
      "holder": "decision-record"
     },
     {
      "item": "The figures the design assumes and the calculations that rest on them",
      "state": "absent",
      "fix": "add-field",
-     "note": "property-option.area and capacity describe a place on offer and not the design of a build, permit.building_facts[] holds the facts of a building that a permit is applied for, and neither says what a design assumes. The drafted design-specification holds part of it in figures[].what, figures[].at_least, figures[].at_most, but the calculation behind a figure has no place; candidate: design-specification",
+     "note": "construction-plan.needs[].figure holds what the people who use it need, and not what the design assumes. property-option.area and capacity describe a place on offer, and permit.building_facts[] the facts of a building that a permit is applied for. The drafted design-specification holds part of it in figures[].what, figures[].at_least, figures[].at_most, but the calculation behind a figure has no place; candidate: design-specification",
      "fields": [],
      "holder": null
     },
@@ -1689,18 +1738,20 @@
      "item": "How many people each piece of work needs a day",
      "state": "held",
      "fix": null,
-     "note": "construction-plan holds it in resources[].kind, resources[].amount, resources[].uses[].task.",
+     "note": "construction-plan.resources[] holds how many people are needed, and uses[] the piece of work and the days. The number for one day is read from these and is not stored.",
      "fields": [
       "construction-plan.resources[].kind",
       "construction-plan.resources[].amount",
-      "construction-plan.resources[].uses[].task"
+      "construction-plan.resources[].uses[].task",
+      "construction-plan.resources[].uses[].from",
+      "construction-plan.resources[].uses[].to"
      ]
     },
     {
      "item": "What each piece of work costs",
      "state": "held",
      "fix": null,
-     "note": "construction-plan holds it in resources[].cost, resources[].uses[].task.",
+     "note": "construction-plan holds a planned cost for each resource and the pieces of work it is used on. The cost of one piece is added up from these; where a resource serves several, the plan does not say how its cost is split.",
      "fields": [
       "construction-plan.resources[].cost",
       "construction-plan.resources[].uses[].task"
@@ -1708,19 +1759,25 @@
     },
     {
      "item": "The materials and equipment needed, how much and by when",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "a procurement-plan of kind materials holds item, quantity and by in demand[], once each material is an inventory-item. Part of this is not in the source of this row (quantities by material; the earnings report asks only a quantity per activity): our own addition.",
-     "fields": [],
-     "holder": "procurement-plan"
+     "state": "held",
+     "fix": null,
+     "note": "construction-plan.resources[] holds each material and machine with its amount, and uses[].from the first day it is needed. Part of this is not in the source of this row (quantities by material; the earnings report asks only a quantity per activity): our own addition.",
+     "fields": [
+      "construction-plan.resources[].kind",
+      "construction-plan.resources[].what",
+      "construction-plan.resources[].amount",
+      "construction-plan.resources[].uses[].from"
+     ]
     },
     {
      "item": "The things that take longest to arrive, and how long",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "supplier.lead_time_days holds the quoted days, one figure for each supplier and not for each item",
-     "fields": [],
-     "holder": "supplier"
+     "state": "held",
+     "fix": null,
+     "note": "construction-plan.resources[].lead_time_days holds the days between asking for each thing and having it on the spot.",
+     "fields": [
+      "construction-plan.resources[].what",
+      "construction-plan.resources[].lead_time_days"
+     ]
     },
     {
      "item": "What the business supplies itself and what the builder brings",
@@ -1736,7 +1793,7 @@
      "item": "What could run short, and what gives way if it does",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.treatment_plan holds the answer and procurement-plan.risks[] links the risk to the plan. Not in the source of this row: our own addition.",
+     "note": "construction-plan.resources[].also_looked_at[] names the other sources that were weighed, and not what gives way in a shortage. risk.treatment_plan holds the answer and procurement-plan.risks[] links the risk to the plan, and this activity writes neither. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     }
@@ -1775,27 +1832,38 @@
     },
     {
      "item": "The key dates: start, ready to use and finished",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "project.milestones[].due holds each date by name and milestones[].met the day it was reached; the activity writes no record that exists.",
-     "fields": [],
-     "holder": "project"
+     "state": "held",
+     "fix": null,
+     "note": "construction-plan.milestones[] holds each key date by name, with the day it is planned for and the day it was signed off.",
+     "fields": [
+      "construction-plan.milestones[].name",
+      "construction-plan.milestones[].due",
+      "construction-plan.milestones[].signed_off_on"
+     ]
     },
     {
      "item": "Items with a long lead time, with the date each is ordered and delivered",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "purchase-order.ordered_on and delivery_date hold both dates per order, and supplier.lead_time_days the quoted lead time behind them.",
-     "fields": [],
+     "note": "construction-plan holds each item, its lead time and the first day it is needed. The days it was ordered and is delivered are in purchase-order.ordered_on and delivery_date, and this activity does not write it.",
+     "fields": [
+      "construction-plan.resources[].what",
+      "construction-plan.resources[].lead_time_days",
+      "construction-plan.resources[].uses[].from"
+     ],
      "holder": "purchase-order"
     },
     {
      "item": "The inspections and tests the work has to stop for",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "permit.inspections[].scheduled holds the booked date of each inspection a permit requires; the activity reads the permit and does not write it.",
-     "fields": [],
-     "holder": "permit"
+     "state": "held",
+     "fix": null,
+     "note": "construction-plan.checks[] holds each check, the piece of work it follows and the piece that may not start until it has passed.",
+     "fields": [
+      "construction-plan.checks[].after",
+      "construction-plan.checks[].before",
+      "construction-plan.checks[].how",
+      "construction-plan.checks[].by"
+     ]
     },
     {
      "item": "Limits on when and how the work may be done, such as rooms that stay open",
@@ -1810,11 +1878,13 @@
     },
     {
      "item": "Who has committed to do each piece of work",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "work-order.supplier names the supplier doing one piece of work and work-order.due the date it is needed; this activity writes neither. Part of this is not in the source of this row (commitment for every piece of work, not only critical ones): our own addition.",
-     "fields": [],
-     "holder": "work-order"
+     "state": "held",
+     "fix": null,
+     "note": "construction-plan.tasks[] holds who does each piece of work and the day they agreed to its dates. Part of this is not in the source of this row (commitment for every piece of work, not only critical ones): our own addition.",
+     "fields": [
+      "construction-plan.tasks[].builder",
+      "construction-plan.tasks[].agreed_on"
+     ]
     }
    ]
   },
@@ -1926,21 +1996,25 @@
      "item": "The people and equipment on site and the hours each worked",
      "state": "held",
      "fix": null,
-     "note": "site-diary holds it in on_site[].count, on_site[].hours.",
+     "note": "site-diary.on_site[] holds how many people each crew had and the hours they worked, and machines[] each machine with the hours it ran.",
      "fields": [
       "work-order.performed.hours",
       "site-diary.on_site[].count",
-      "site-diary.on_site[].hours"
+      "site-diary.on_site[].hours",
+      "site-diary.on_site[].machines[].what",
+      "site-diary.on_site[].machines[].hours"
      ]
     },
     {
      "item": "The weather and the time lost, with the cause",
      "state": "held",
      "fix": null,
-     "note": "site-diary holds it in weather, stops[].why.",
+     "note": "site-diary holds the weather and why work was stopped. The time lost is computed from stops[].at and restarts[].at, and is not stored.",
      "fields": [
       "site-diary.weather",
-      "site-diary.stops[].why"
+      "site-diary.stops[].why",
+      "site-diary.stops[].at",
+      "site-diary.restarts[].at"
      ]
     },
     {
@@ -1957,18 +2031,21 @@
     },
     {
      "item": "Instructions given to the contractor and requests answered",
-     "state": "held",
-     "fix": null,
-     "note": "site-diary holds it in found[].request.",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "site-diary.instructions[] holds each instruction and who was told. Of the requests, found[].request names only one that a finding led to, and the diary has no field for the answer.",
      "fields": [
+      "site-diary.instructions[].to",
+      "site-diary.instructions[].said",
       "site-diary.found[].request"
-     ]
+     ],
+     "holder": null
     },
     {
      "item": "Any accident on site",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order has no field for a person hurt; incident.kind has only service, security, privacy, delivery and other, so an injury can be filed and its severity cannot. The drafted ehs-event holds it in kind, severity, happened_on; candidate: ehs-event",
+     "note": "site-diary.found[] holds what was unsafe and stops[] why work was stopped, and neither has a field for a person hurt. incident.kind has only service, security, privacy, delivery and other, so an injury can be filed and its severity cannot. The drafted ehs-event holds it in kind, severity, happened_on; candidate: ehs-event",
      "fields": [],
      "holder": null
     },
@@ -2381,14 +2458,16 @@
     },
     {
      "item": "Whether it is new or used and its condition",
-     "state": "held",
-     "fix": null,
-     "note": "asset-condition holds it in looked_on, works, soundness.",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "asset-condition holds the condition in works and soundness, on the day in looked_on. No field says outright that it was bought new or used; use.run_total shows it only where the item has a counter.",
      "fields": [
       "asset-condition.looked_on",
       "asset-condition.works",
-      "asset-condition.soundness"
-     ]
+      "asset-condition.soundness",
+      "asset-condition.use.run_total"
+     ],
+     "holder": null
     },
     {
      "item": "The project that built or installed it",
@@ -2436,10 +2515,10 @@
     {
      "item": "Who is responsible for safety on the site and who supervises",
      "state": "absent",
-     "fix": "add-field",
-     "note": "access-grant.issued_by is who hands out keys; project.manager runs the project day to day and is not named as answering for site safety. The drafted site-safety-plan holds it in owner, watch[].by; candidate: site-safety-plan",
+     "fix": "other-record",
+     "note": "construction-plan holds who watches safety in watching[].by and who oversees each builder in builders[].overseen_by, and this activity does not write it. Neither field names one person who answers for safety on the whole site.",
      "fields": [],
-     "holder": null
+     "holder": "construction-plan"
     },
     {
      "item": "The main dangers on site and how each is controlled",
@@ -3140,19 +3219,25 @@
     },
     {
      "item": "The steps, in order, in enough detail to follow",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan has no steps; process.steps[].do holds a working procedure in order, and a maintenance task done the same way each time is one",
-     "fields": [],
-     "holder": "process"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-procedure.steps[] holds the work in order, with what is done and what shows that it is done right.",
+     "fields": [
+      "maintenance-procedure.steps[].do",
+      "maintenance-procedure.steps[].good_when"
+     ]
     },
     {
      "item": "The tools, parts and materials to have ready",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "process.inputs[] holds what the procedure takes in; maintenance-plan lists purchases only, in capital_lines[]",
-     "fields": [],
-     "holder": "process"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-procedure holds the tools in tools[], and the parts and materials with how many in parts[].",
+     "fields": [
+      "maintenance-procedure.tools[].name",
+      "maintenance-procedure.parts[].name",
+      "maintenance-procedure.parts[].quantity",
+      "maintenance-procedure.parts[].unit"
+     ]
     },
     {
      "item": "The hazards of the job and the precautions, such as cutting the power and locking it off",
@@ -3169,7 +3254,7 @@
      "item": "The permits the job needs before it starts",
      "state": "absent",
      "fix": "other-record",
-     "note": "permit.work with asset, authority and status holds a permission and what it covers; maintenance-plan names none",
+     "note": "maintenance-procedure.people.licensed_supplier_only says that only a licensed supplier may do the job, and names no permit. permit.work with asset, authority and status holds a permission and what it covers, and this activity does not write it.",
      "fields": [],
      "holder": "permit"
     },
@@ -3185,19 +3270,24 @@
     },
     {
      "item": "The check that proves the item works before it goes back into use",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "process.steps[].control_point marks the step that checks before work goes on, and work-order.performed.result holds what one check found; maintenance-plan has neither",
-     "fields": [],
-     "holder": "process"
+     "state": "held",
+     "fix": null,
+     "note": "maintenance-procedure.back_to_work[] holds each check made before it goes back to work, what a pass looks like and who may make it.",
+     "fields": [
+      "maintenance-procedure.back_to_work[].check",
+      "maintenance-procedure.back_to_work[].passes_when",
+      "maintenance-procedure.back_to_work[].by"
+     ]
     },
     {
      "item": "Who wrote the procedure and answers for it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "maintenance-plan.owner answers for the whole plan and not one procedure; process.owner names one accountable person and process.last_reviewed when it was read. Part of this is not in the source of this row (the name of the writer on the plan): our own addition.",
-     "fields": [],
-     "holder": "process"
+     "state": "partly",
+     "fix": "add-field",
+     "note": "maintenance-procedure.owner names who answers for keeping it right. No field names who wrote it. Part of this is not in the source of this row (the name of the writer on the plan): our own addition.",
+     "fields": [
+      "maintenance-procedure.owner"
+     ],
+     "holder": "maintenance-procedure"
     }
    ]
   },
@@ -3299,7 +3389,7 @@
      "item": "Which trades the job needs, how many people and how many hours of each",
      "state": "held",
      "fix": null,
-     "note": "job-readiness holds it in needs[].kind, needs[].what, needs[].amount.",
+     "note": "job-readiness.needs[] holds each trade with one amount and its unit, so the number of people and the hours are two lines.",
      "fields": [
       "job-readiness.needs[].kind",
       "job-readiness.needs[].what",
@@ -3308,10 +3398,15 @@
     },
     {
      "item": "The special tools and test equipment to have ready",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "maintenance-procedure holds it in tools[].name, tools[].asset, and this activity does not write it.",
-     "fields": [],
+     "note": "job-readiness holds each tool this job needs, whether it was there and whether it was safe. The list that every such job starts from is in maintenance-procedure.tools[], and this activity does not write it.",
+     "fields": [
+      "job-readiness.needs[].kind",
+      "job-readiness.needs[].what",
+      "job-readiness.needs[].on_the_spot",
+      "job-readiness.equipment[].found"
+     ],
      "holder": "maintenance-procedure"
     },
     {
@@ -3327,11 +3422,14 @@
     },
     {
      "item": "What has been ordered and the day it arrives",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "purchase-order.delivery_date holds the date the supplier confirmed; the activity does not write an order, and work-order.spend names only the line that paid. Part of this is not in the source of this row (the day the order arrives): our own addition.",
-     "fields": [],
-     "holder": "purchase-order"
+     "state": "held",
+     "fix": null,
+     "note": "job-readiness.needs[] holds the order each thing comes from and the day the rest is due. Part of this is not in the source of this row (the day the order arrives): our own addition.",
+     "fields": [
+      "job-readiness.needs[].what",
+      "job-readiness.needs[].purchase_order",
+      "job-readiness.needs[].expected_on"
+     ]
     },
     {
      "item": "Whether the job needs a licensed person, and the supplier who will do it",
@@ -3345,11 +3443,16 @@
     },
     {
      "item": "Proof that whoever does it is trained or licensed for it",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "training-record.certificate_expires holds the date a person's certificate runs out; for an outside supplier the same proof is supplier.certifications, and work-order holds neither. Part of this is not in the source of this row: that every person is trained is from APQC's definition of the activity, and the licence and the proof are our own addition.",
-     "fields": [],
-     "holder": "training-record"
+     "state": "held",
+     "fix": null,
+     "note": "job-readiness.people[] holds the training of each person, the licences and certificates they showed with the last day each holds, and whether they cover the part. Part of this is not in the source of this row: that every person is trained is from APQC's definition of the activity, and the licence and the proof are our own addition.",
+     "fields": [
+      "job-readiness.people[].who",
+      "job-readiness.people[].training_records",
+      "job-readiness.people[].shown[].what",
+      "job-readiness.people[].shown[].valid_until",
+      "job-readiness.people[].able"
+     ]
     },
     {
      "item": "What the job is expected to cost",
@@ -3566,12 +3669,14 @@
     },
     {
      "item": "Each step of the job, what could go wrong in it and who it would hurt",
-     "state": "held",
-     "fix": null,
-     "note": "safe-work-permit holds it in dangers[].danger. Part of this is not in the source of this row (who it would hurt): our own addition.",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "safe-work-permit.dangers[].danger holds what could hurt someone and how. The permit has no list of job steps and does not say which step a danger belongs to; the steps are in the maintenance procedure that procedure names. Part of this is not in the source of this row (who it would hurt): our own addition.",
      "fields": [
-      "safe-work-permit.dangers[].danger"
-     ]
+      "safe-work-permit.dangers[].danger",
+      "safe-work-permit.procedure"
+     ],
+     "holder": null
     },
     {
      "item": "What makes each step safe, including cutting and locking off the power first",
@@ -3585,31 +3690,34 @@
     },
     {
      "item": "The protective equipment to wear",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "maintenance-procedure holds it in protection, and this activity does not write it.",
-     "fields": [],
+     "note": "safe-work-permit.tools[] holds the tools and protective equipment looked at before the start. What each person must wear is in maintenance-procedure.protection, and this activity does not write it.",
+     "fields": [
+      "safe-work-permit.tools[].name",
+      "safe-work-permit.tools[].sound"
+     ],
      "holder": "maintenance-procedure"
     },
     {
      "item": "The training a person must have before doing it",
      "state": "partly",
      "fix": "other-record",
-     "note": "maintenance-procedure holds it in people.skills, and this activity does not write it.",
+     "note": "safe-work-permit.crew[] names the training records and the licence that show each person is trained. The skills the job calls for are in maintenance-procedure.people.skills, and this activity does not write it.",
      "fields": [
-      "work-order.licensed_work"
+      "work-order.licensed_work",
+      "safe-work-permit.crew[].training",
+      "safe-work-permit.crew[].proof"
      ],
      "holder": "maintenance-procedure"
     },
     {
      "item": "Who prepared the analysis, and the date",
-     "state": "held",
-     "fix": null,
-     "note": "safe-work-permit holds it in issued_by, from.",
-     "fields": [
-      "safe-work-permit.issued_by",
-      "safe-work-permit.from"
-     ]
+     "state": "absent",
+     "fix": "add-field",
+     "note": "safe-work-permit has no field for who prepared the analysis or on what day. issued_by names who said the job may start, and from when the leave begins, which are the nearest it has.",
+     "fields": [],
+     "holder": null
     },
     {
      "item": "A dated name for each person who has read it and understood it",
@@ -3625,7 +3733,7 @@
      "item": "A hazard the job cannot make safe, passed to whoever keeps the risk register",
      "state": "absent",
      "fix": "other-record",
-     "note": "request.about with request.wants set to risk carries it to risk and compliance; the activity's own report-hazard is a request of that kind and is not built. Not in the source of this row: our own addition.",
+     "note": "safe-work-permit.dangers[].risk names a risk a danger comes from, and not one passed on. request.about with request.wants set to risk carries it to risk and compliance; the activity's own report-hazard is a request of that kind and is not built. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "request"
     }
@@ -4561,21 +4669,24 @@
    "contents": [
     {
      "item": "Who runs each take-back route",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "The recycler or collector is a supplier, and supplier.name holds who it is; fixed-asset.disposal.recipient names who took one item once it left, and not who runs a route",
-     "fields": [],
-     "holder": "supplier"
+     "state": "held",
+     "fix": null,
+     "note": "take-back-route.run_by holds what they are, such as a maker or a recycler, and names them by party id when it is not the business.",
+     "fields": [
+      "take-back-route.run_by.who",
+      "take-back-route.run_by.party"
+     ]
     },
     {
      "item": "Where items go back, and whether it is a permanent site, a one-off event or a mail-back programme",
-     "state": "held",
-     "fix": null,
-     "note": "take-back-route holds it in place, ways_in.",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "take-back-route holds the place, and in ways_in whether things are dropped off, collected or posted. No field says that a route is a one-off event.",
      "fields": [
       "take-back-route.place",
       "take-back-route.ways_in"
-     ]
+     ],
+     "holder": null
     },
     {
      "item": "The days and hours each route is open",
@@ -4655,19 +4766,21 @@
     },
     {
      "item": "The steps, in the order the parts come out",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "process.steps is the working procedure in order; fixed-asset holds no step, and the same sheet serves every asset of the type",
-     "fields": [],
+     "note": "part-disposition holds the order in which each part came out, and how. The steps to follow beforehand, the same for every asset of the type, are in process.steps[], and this activity does not write it.",
+     "fields": [
+      "part-disposition.taken_out.place_in_order",
+      "part-disposition.taken_out.how"
+     ],
      "holder": "process"
     },
     {
      "item": "The tools and the protective equipment the job needs",
      "state": "held",
      "fix": null,
-     "note": "safe-work-permit holds it in kinds, tools[].name.",
+     "note": "safe-work-permit.tools[] holds the tools and protective equipment looked at before the start.",
      "fields": [
-      "safe-work-permit.kinds",
       "safe-work-permit.tools[].name"
      ]
     },
@@ -4683,10 +4796,14 @@
     },
     {
      "item": "How each hazardous part is to be handled",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "hazardous-substance.handling says how it is used safely, and protection holds the equipment and controls the safety sheet asks for; the activity reads that record and does not write it",
-     "fields": [],
+     "note": "part-disposition holds how the part was taken out, what it is held in and what it must be kept away from. How the material in it is used safely, and the protection it calls for, are in hazardous-substance.handling and protection, and this activity does not write it.",
+     "fields": [
+      "part-disposition.taken_out.how",
+      "part-disposition.kept.container",
+      "part-disposition.kept.apart_from"
+     ],
      "holder": "hazardous-substance"
     },
     {
@@ -4716,9 +4833,10 @@
      "item": "Where each part or material goes next: reuse, sale, recycling or hazardous waste",
      "state": "held",
      "fix": null,
-     "note": "part-disposition holds it in settled.fate.",
+     "note": "part-disposition.settled.fate says resale, reuse, recycling or disposal, and waste_stream names the waste it was sorted into, which says whether it is hazardous.",
      "fields": [
-      "part-disposition.settled.fate"
+      "part-disposition.settled.fate",
+      "part-disposition.waste_stream"
      ]
     }
    ]
@@ -4747,10 +4865,12 @@
     },
     {
      "item": "The asset the part came from, by its serial number",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "fixed-asset.serial holds the source item's number; the link from the part to it belongs on the part's own record",
-     "fields": [],
+     "note": "part-disposition.asset names the asset by its register id. The maker's serial number is in fixed-asset.serial, and this activity does not write it.",
+     "fields": [
+      "part-disposition.asset"
+     ],
      "holder": "fixed-asset"
     },
     {
@@ -4783,10 +4903,13 @@
     },
     {
      "item": "The name and address of whoever took it",
-     "state": "absent",
+     "state": "partly",
      "fix": "add-field",
-     "note": "party.name holds who it is, and party has a country and a website and no address. Part of this is not in the source of this row (who took a part; the source names only who took a vehicle, body or chassis): from APQC's definition of the activity.",
-     "fields": [],
+     "note": "part-disposition names who took it by party id, and party.name holds the name. party has a country and a website and no address. Part of this is not in the source of this row (who took a part; the source names only who took a vehicle, body or chassis): from APQC's definition of the activity.",
+     "fields": [
+      "part-disposition.destination.party",
+      "part-disposition.hands[].party"
+     ],
      "holder": "party"
     },
     {
@@ -4816,26 +4939,34 @@
      "item": "What is handed over, described well enough to handle it, with its waste code",
      "state": "partly",
      "fix": "other-record",
-     "note": "waste-stream holds it in name, contains, codes[].code, and this activity does not write it.",
+     "note": "part-disposition holds what the part is, what it is made of and what is dangerous in it, and names its waste stream. The waste code is in waste-stream.codes[].code, and this activity does not write it.",
      "fields": [
-      "fixed-asset.name"
+      "fixed-asset.name",
+      "part-disposition.name",
+      "part-disposition.made_of",
+      "part-disposition.substances",
+      "part-disposition.waste_stream"
      ],
      "holder": "waste-stream"
     },
     {
      "item": "How much is handed over, by number or weight",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "A load to a recycler is an outbound consignment, and shipment.lines[].quantity holds the figure; fixed-asset has no quantity",
-     "fields": [],
-     "holder": "shipment"
+     "state": "held",
+     "fix": null,
+     "note": "part-disposition.count holds how many like parts there are, and proofs[].weight the weight or number the receipt states.",
+     "fields": [
+      "part-disposition.count",
+      "part-disposition.proofs[].weight"
+     ]
     },
     {
      "item": "How the load is packed",
-     "state": "absent",
+     "state": "partly",
      "fix": "add-field",
-     "note": "shipment.lines holds the item, quantity and lot and not the packing; waste-manifest.wastes[].containers does this for hazardous waste alone. The drafted freight-document holds part of it in kind, packages, but it holds how many packages and not what sort; candidate: freight-document",
-     "fields": [],
+     "note": "part-disposition.kept.container says what a part is held in until it goes, and nothing says how the whole load is packed. shipment.lines holds the item, quantity and lot and not the packing; waste-manifest.wastes[].containers does this for hazardous waste alone. The drafted freight-document holds part of it in kind, packages, but it holds how many packages and not what sort; candidate: freight-document",
+     "fields": [
+      "part-disposition.kept.container"
+     ],
      "holder": null
     },
     {
@@ -4851,21 +4982,25 @@
      "item": "Who takes it, and the permit or registration they hold",
      "state": "partly",
      "fix": "add-field",
-     "note": "fixed-asset.disposal.recipient names who took it, and supplier.certifications has no number, issuer or expiry for a licence the law requires. The drafted supplier-check holds it in papers[].kind, papers[].number, papers[].expires_on; candidate: supplier-check",
+     "note": "fixed-asset.disposal.recipient names who took a whole asset and part-disposition.destination.party who took a part. supplier.certifications has no number, issuer or expiry for a licence the law requires. The drafted supplier-check holds it in papers[].kind, papers[].number, papers[].expires_on; candidate: supplier-check",
      "fields": [
-      "fixed-asset.disposal.recipient"
+      "fixed-asset.disposal.recipient",
+      "part-disposition.destination.party"
      ],
      "holder": null
     },
     {
      "item": "Where and when it was handed over",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "disposal.date holds the day for a whole asset; shipment.despatched_on and from_place hold the day and place of a load of parts",
+     "state": "held",
+     "fix": null,
+     "note": "part-disposition.hands[] holds who took the part, the day they took it and where it is with them, and destination.reached_on the day it got there. fixed-asset.disposal.date holds the day for a whole asset.",
      "fields": [
-      "fixed-asset.disposal.date"
-     ],
-     "holder": "shipment"
+      "fixed-asset.disposal.date",
+      "part-disposition.hands[].since",
+      "part-disposition.hands[].party",
+      "part-disposition.hands[].place",
+      "part-disposition.destination.reached_on"
+     ]
     },
     {
      "item": "The signed note or certificate that proves it",
@@ -5056,11 +5191,14 @@
      "item": "The method and the order of the work, with how long each stage takes",
      "state": "held",
      "fix": null,
-     "note": "site-closure holds it in steps[].what, steps[].kind, steps[].due.",
+     "note": "site-closure.steps[] holds each step in order with the day it is due. How long a step takes is not stored; it is read from planned_start and due on the work order the step names.",
      "fields": [
       "site-closure.steps[].what",
       "site-closure.steps[].kind",
-      "site-closure.steps[].due"
+      "site-closure.steps[].due",
+      "site-closure.steps[].work_order",
+      "work-order.planned_start",
+      "work-order.due"
      ]
     },
     {
@@ -5076,18 +5214,28 @@
     },
     {
      "item": "Which hazardous materials are there, and where",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "hazardous-substance.name and location hold a material and its place; the record is written for material read from a safety sheet, so asbestos found in a building needs an entry with no sheet",
-     "fields": [],
-     "holder": "hazardous-substance"
+     "state": "held",
+     "fix": null,
+     "note": "site-closure.findings[] holds each dangerous thing found, what it is and where in the place it is.",
+     "fields": [
+      "site-closure.findings[].kind",
+      "site-closure.findings[].what",
+      "site-closure.findings[].where",
+      "site-closure.findings[].substance"
+     ]
     },
     {
      "item": "Where the debris goes",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "shipment.to_place holds the destination of a load leaving the site, and waste-manifest.facility the destination of the hazardous part of it",
-     "fields": [],
+     "note": "site-closure.debris[] holds each heap, where it lies, the day it was taken away and the manifest it left under. Where a load goes is in shipment.to_place, and in waste-manifest.facility when it is hazardous; this activity writes neither.",
+     "fields": [
+      "site-closure.debris[].what",
+      "site-closure.debris[].size",
+      "site-closure.debris[].lies_at",
+      "site-closure.debris[].gone_on",
+      "site-closure.debris[].manifest"
+     ],
      "holder": "shipment"
     },
     {
@@ -5113,11 +5261,17 @@
     },
     {
      "item": "The notice or permit the authority must have before work starts",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "permit.reference and issued hold it, under kind other because the list has no demolition kind",
-     "fields": [],
-     "holder": "permit"
+     "state": "held",
+     "fix": null,
+     "note": "site-closure.told[] holds the notice to the authority, the last day for it and the day it was given, and steps[].permit names the permit a step needs. The number and the answer of the authority are on the permit.",
+     "fields": [
+      "site-closure.told[].who",
+      "site-closure.told[].about",
+      "site-closure.told[].due",
+      "site-closure.told[].told_on",
+      "site-closure.told[].document",
+      "site-closure.steps[].permit"
+     ]
     }
    ]
   },
@@ -5136,13 +5290,15 @@
    "contents": [
     {
      "item": "Each lease term that says how the place must be left, quoted with its clause number",
-     "state": "held",
-     "fix": null,
-     "note": "site-closure holds it in bring_back_to[].state, bring_back_to[].set_by.",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "site-closure.bring_back_to[] holds the state each demand asks for and that the lease set it, with no clause number. work-order.defects[].clause holds the clause only where a fault breaks it.",
      "fields": [
       "site-closure.bring_back_to[].state",
-      "site-closure.bring_back_to[].set_by"
-     ]
+      "site-closure.bring_back_to[].set_by",
+      "work-order.defects[].clause"
+     ],
+     "holder": null
     },
     {
      "item": "Who inspected the place, and when",
@@ -5251,7 +5407,7 @@
      "item": "Whether the site changed hands, use or permits since the last report",
      "state": "absent",
      "fix": "add-field",
-     "note": "permit.site and access-grant.site are only short names, lease ends when the business leaves, and no record type stands for a place the business has left. The drafted site-watch holds part of it in duties[].carried_by, stands.summary, but no field says the site changed hands or use since the last report; candidate: site-watch",
+     "note": "site-closure stands for a place the business has left and ends when it is handed over, so it does not follow what happens there afterwards. permit.site and access-grant.site are only short names. The drafted site-watch holds part of it in duties[].carried_by, stands.summary, but no field says the site changed hands or use since the last report; candidate: site-watch",
      "fields": [],
      "holder": null
     },
@@ -5323,21 +5479,24 @@
      "item": "What was cleared out, and what stays with the place and for whom",
      "state": "held",
      "fix": null,
-     "note": "fixed-asset.disposal.recipient holds what fixed-asset.disposal.method, fixed-asset.disposal.date left out. Part of this is not in the source of this row (what stays with the place and for whom): our own addition.",
+     "note": "fixed-asset.disposal holds how each item left, the day and who took it. site-closure.stays holds what stays standing there. Part of this is not in the source of this row (what stays with the place and for whom): our own addition.",
      "fields": [
       "fixed-asset.disposal.method",
       "fixed-asset.disposal.date",
-      "fixed-asset.disposal.recipient"
+      "fixed-asset.disposal.recipient",
+      "site-closure.stays"
      ]
     },
     {
      "item": "The condition the place was left in",
      "state": "held",
      "fix": null,
-     "note": "site-closure holds it in examination.report, handover.still_wrong.",
+     "note": "site-closure.tests[] holds what was measured against each demand, handover.still_wrong what both sides saw was wrong and accepted[].conditions what is still asked for.",
      "fields": [
-      "site-closure.examination.report",
-      "site-closure.handover.still_wrong"
+      "site-closure.tests[].measured",
+      "site-closure.tests[].found",
+      "site-closure.handover.still_wrong",
+      "site-closure.accepted[].conditions"
      ]
     },
     {
@@ -5697,11 +5856,14 @@
    "contents": [
     {
      "item": "What each waste is, by its chemical name",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "the activity writes nothing that exists, since disposition-due is computed; hazardous-substance.name holds the product identifier. Part of this is not in the source of this row (the name itself; the source only checks that the label carries it): our own addition.",
-     "fields": [],
-     "holder": "hazardous-substance"
+     "state": "held",
+     "fix": null,
+     "note": "waste-stream.contains[] holds each material in the waste, and names the hazardous substance record where the business has one. Part of this is not in the source of this row (the name itself; the source only checks that the label carries it): our own addition.",
+     "fields": [
+      "waste-stream.name",
+      "waste-stream.contains[].what",
+      "waste-stream.contains[].substance"
+     ]
     },
     {
      "item": "The date it started to accumulate as waste",
@@ -5714,42 +5876,57 @@
     },
     {
      "item": "The date it must be gone by",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "hazardous-substance.expires holds when it must leave, by shelf life or by a rule on how long it may be held; the days left are computed from it and not stored. Part of this is not in the source of this row (the date itself by which it must go): our own addition.",
-     "fields": [],
-     "holder": "hazardous-substance"
+     "state": "held",
+     "fix": null,
+     "note": "waste-stream.calls[].go_by holds the day once someone has said that a container must go. Before that it is computed from containers[].since and limits[].longest_days, and is not stored. Part of this is not in the source of this row (the date itself by which it must go): our own addition.",
+     "fields": [
+      "waste-stream.calls[].go_by",
+      "waste-stream.containers[].since",
+      "waste-stream.limits[].longest_days"
+     ]
     },
     {
      "item": "How much is on site, set against the limit",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "hazardous-substance.quantity.amount holds what is there; the total and its comparison with the limit are computed, and the limit is a rule cited in obligation.basis. Part of this is not in the source of this row (the amount actually on site): our own addition.",
-     "fields": [],
-     "holder": "hazardous-substance"
+     "state": "held",
+     "fix": null,
+     "note": "waste-stream.containers[].holds says how much is in each container and limits[].most the most that may stand there. The total and the comparison are computed and not stored. Part of this is not in the source of this row (the amount actually on site): our own addition.",
+     "fields": [
+      "waste-stream.containers[].holds",
+      "waste-stream.containers[].measured_on",
+      "waste-stream.limits[].most"
+     ]
     },
     {
      "item": "What the check of the containers found, and what was put right",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "work-order has a kind of inspection and performed.result holds what was found and what was done; it names no substance, so its summary has to",
-     "fields": [],
+     "note": "waste-stream.calls[] holds only a check that showed a container must go, and why. Any other fault, and what was put right, are in work-order.performed.result, and this activity does not write it.",
+     "fields": [
+      "waste-stream.calls[].container",
+      "waste-stream.calls[].why"
+     ],
      "holder": "work-order"
     },
     {
      "item": "Who made the check, and on what day",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "work-order.performed.by and performed.finished hold who did the inspection and when; hazardous-substance holds neither",
-     "fields": [],
+     "note": "waste-stream.watch.person names who looks at the waste, and calls[] who said that a container must go and on what day. The day of a check that found nothing is in work-order.performed.finished, and this activity does not write it.",
+     "fields": [
+      "waste-stream.watch.person",
+      "waste-stream.calls[].said_by",
+      "waste-stream.calls[].said_on"
+     ],
      "holder": "work-order"
     },
     {
      "item": "When the next check is due",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "work-order.performed.next_due holds when the same work is due again, which for a waste storage area is a week later. Part of this is not in the source of this row (the date the next check is due): our own addition.",
-     "fields": [],
+     "note": "waste-stream.watch.every holds the time between two looks, and not the date of the next one. work-order.performed.next_due holds that date, and this activity does not write it. Part of this is not in the source of this row (the date the next check is due): our own addition.",
+     "fields": [
+      "waste-stream.watch.every"
+     ],
      "holder": "work-order"
     }
    ]
@@ -5809,34 +5986,45 @@
      "item": "The final determination: hazardous, universal waste, used oil, medical or not hazardous",
      "state": "held",
      "fix": null,
-     "note": "waste-stream holds it in judged.result.",
+     "note": "waste-stream.judged.result says hazardous, hazardous under lighter rules or not hazardous, and judged.class says universal waste, used oil or medical waste.",
      "fields": [
-      "waste-stream.judged.result"
+      "waste-stream.judged.result",
+      "waste-stream.judged.class"
      ]
     },
     {
      "item": "What the determination rests on: the sheet, knowledge of the process or a test",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "decision-record.reasons[].citations[].ref cites the record or evidence behind each reason; hazardous-substance.sds covers the sheet alone",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "waste-stream.judged holds whether it is known by a test, by knowledge or by both, what that showed, and the paper it is written in.",
+     "fields": [
+      "waste-stream.judged.known_by",
+      "waste-stream.judged.because",
+      "waste-stream.judged.document"
+     ]
     },
     {
      "item": "The disposal route and processing chosen, and what else was open",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "the form read stops at the class; the route is a person's choice, the owed disposition-route decision, and decision-record holds it in answer with the others in options. Not in the source of this row: the disposal route is from APQC's definition of the activity, and what else was open is our own addition.",
-     "fields": [],
+     "note": "waste-stream.ways[] holds each way it may lawfully go and what must be done to it first, and decision names the decision that chose one. The choice and its reasons are in decision-record.answer and reasons[], and this activity does not write it. Not in the source of this row: the disposal route is from APQC's definition of the activity, and what else was open is our own addition.",
+     "fields": [
+      "waste-stream.ways[].way",
+      "waste-stream.ways[].needs_first",
+      "waste-stream.ways[].route",
+      "waste-stream.decision"
+     ],
      "holder": "decision-record"
     },
     {
      "item": "Who decided, and when",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "decision-record.decided_by and decided_at hold the person and the day; no Assets record does",
-     "fields": [],
-     "holder": "decision-record"
+     "state": "held",
+     "fix": null,
+     "note": "waste-stream.judged holds who judged the waste and the day. Who chose the disposal route is on the decision that waste-stream.decision names.",
+     "fields": [
+      "waste-stream.judged.person",
+      "waste-stream.judged.judged_on"
+     ]
     }
    ]
   },

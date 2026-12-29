@@ -21,7 +21,7 @@ const plan: Fragment = (() => { const s = map(copy(readSchema("maintenance-plan"
 const all = [...NEEDED.flatMap((t) => t.closes.map((c) => ({ ...c, type: t.type, writes: t.writers.includes(c.activity) }))), ...FIXED_ASSET_GAINS.closes.map((c) => ({ ...c, type: "fixed-asset", writes: false })), ...MAINTENANCE_PLAN_GAINS.closes.map((c) => ({ ...c, type: "maintenance-plan", writes: false }))];
 const rows: readonly Row[] = (register.rows as unknown as readonly Row[]).map((r) => ({ ...r, contents: r.contents.map((x) => {
   const c = all.find((y) => y.activity === r.activity && y.item === x.item);
-  return !c ? x : c.writes ? { ...x, state: "held", fields: c.fields.map((f) => `${c.type}.${f}`) } : { ...x, holder: c.type };
+  return !c ? x : c.writes ? { ...x, state: c.part ? "partly" : "held", fields: c.fields.map((f) => `${c.type}.${f}`) } : { ...x, holder: c.type };
 }) }));
 /** The register with nothing said to hold those contents, and the data model without the plan's new references: how both stood before the types. */
 const unclosed: readonly Row[] = rows.map((r) => ({ ...r, contents: r.contents.map((x) => all.some((y) => y.activity === r.activity && y.item === x.item) ? { item: x.item, state: "absent", fields: [], holder: null } : x) }));
@@ -57,6 +57,7 @@ const FAULTS: Readonly<Record<string, { readonly build: (_t: Needed) => World; r
   "is of the other class": { says: /says data is/, build: (t) => withEntry(t.type, (e) => { e["data"] = t.class === "master" ? "transactional" : "master"; }) },
   "lets another function write it, or shuts one out that must": { says: /says writer is/, build: (t) => withEntry(t.type, (e) => { if (t.openTo) e["writer"] = "function"; else delete e["writer"]; }) },
   "is written by nobody": { says: /does not list it as an output/, build: () => ({ ...right, outputs: () => [] }) },
+  "is said to hold the whole of a content it holds only in part": { says: /is not partly held by/, when: (t) => t.closes.some((c) => c.part), build: () => ({ ...right, rows: right.rows.map((r) => ({ ...r, contents: r.contents.map((x) => x.state === "partly" ? { ...x, state: "held" } : x) })) }) },
   "leaves the register as it was": { says: /is not held by/, build: () => ({ ...right, rows: unclosed }) },
   "has no filled test record": { says: /holds no filled record/, build: () => ({ ...right, filled: () => undefined }) },
   "has a test record with only the demanded fields": { says: /its filled test record gives no/, build: (t) => ({ ...right, filled: (x) => Object.fromEntries(Object.entries(map(right.filled(x))).filter(([k]) => k === "id" || entryOf(t.type).required?.includes(k))) as Json }), when: (t) => t.closes.some((c) => c.fields.some((f) => !t.required.includes(f.split(/[.[]/)[0] ?? ""))) },

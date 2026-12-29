@@ -23,7 +23,7 @@ Definition: Watches each asset against its useful life, warranty and lease end, 
 | End state | every item on the watchlist has a decision taken, or open with a date |
 | Primary output | decision: asset disposition |
 | Outputs | decision: asset disposition (Decision); end-of-life-watchlist (Computed); request: replacement (Request) |
-| Inputs | fixed-asset (function); work-order (function); lease (function); capital-plan (function) |
+| Inputs | fixed-asset (function); work-order (function); lease (function); capital-plan (function, lines of the maintenance-plan) |
 | Controls | decision rights (spend-money, set-priorities) |
 | Mechanisms | code (store, compute, compile); assets agent (generate, judge); founder (decide, person store) |
 | Measures | items past life with no decision (should be 0) |

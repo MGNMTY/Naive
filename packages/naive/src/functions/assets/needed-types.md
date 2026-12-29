@@ -6,7 +6,7 @@ A specification. Torian agreed it on December 26, 2026.
 | Test | What it shows | Today |
 |---|---|---|
 | [`needed-types-test.ts`](./needed-types-test.ts) | It compares the whole of each built schema with the specified one, both ways, and then the references, the class, who may write it, the activities, the register and a filled test record. | passes |
-| [`needed-types-faults-test.ts`](./needed-types-faults-test.ts) | The test above lets a right build pass and finds each of fifteen wrong ones, such as a type whose fields have the right names and take anything. | passes |
+| [`needed-types-faults-test.ts`](./needed-types-faults-test.ts) | The test above lets a right build pass and finds each of sixteen wrong ones, such as a type whose fields have the right names and take anything. | passes |
 | [`needed-types-specification-test.ts`](./needed-types-specification-test.ts) | The specification covers what the register found, and every type in it could be built as written. | passes |
 
 Four fields name a record of a type nobody has written yet: `workplace-layout.specification` for `design-specification`, `part-disposition.data_erasure` for `data-erasure`, `maintenance-procedure.maker_document` for `technical-document`, `construction-plan.builders[].supplier_contract` for `supplier-contract`. Each has to become a reference the day that type exists.
@@ -85,7 +85,7 @@ Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names 
 | `property-strategy` | it is a document | Each need is a requirement, the choice between an own place, a shared one or none is a decision-record, the market is a market-study, and how well today's place serves is a property-option for staying. One fact has no field: the day the position is looked at again, which belongs on the decision. |
 | `site-safety-plan` | it is a document | Who may enter is an access-grant, each safeguard and who answers for it is a control, each danger is a risk and each rule is a policy. Risk and Compliance owns the last three, so Assets asks for them. |
 | `site-watch` | types on main hold it | The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation. |
-| `waste-outcome` | types on main hold it | What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type. |
+| `waste-outcome` | it becomes fields of a type on main | What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type. The waste-manifest holds the day the facility received the load and any difference it found, and has no field for the treatment. |
 | `asset-book-record` | it becomes fields of a type on main | Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out. |
 | `capital-plan` | types on main hold it | The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both. |
 

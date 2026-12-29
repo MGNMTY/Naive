@@ -62,9 +62,9 @@ const gives = (v: unknown, path: string): boolean => {
 
 const closed = (type: string, writers: readonly string[] | null, closes: readonly Closes[], w: World): readonly string[] => closes.flatMap((c) => {
   const at = w.rows.find((r) => r.activity === c.activity)?.contents.find((x) => x.item === c.item);
-  const held = at?.state === "held" && c.fields.every((f) => at.fields.includes(`${type}.${f}`));
+  const held = at?.state === (c.part ? "partly" : "held") && c.fields.every((f) => at.fields.includes(`${type}.${f}`));
   const good = writers === null ? held || at?.holder === type : writers.includes(c.activity) ? held : at?.holder === type;
-  return good ? [] : [`${c.activity} "${c.item}" is not held by ${c.fields.map((f) => `${type}.${f}`).join(", ")}`];
+  return good ? [] : [`${c.activity} "${c.item}" is not ${c.part ? "partly held" : "held"} by ${c.fields.map((f) => `${type}.${f}`).join(", ")}`];
 });
 
 /** What a needed type still lacks, or has otherwise. Empty once it is built to its specification. */
