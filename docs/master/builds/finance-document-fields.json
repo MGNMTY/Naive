@@ -7,7 +7,7 @@
   "decisions": [
     "EE-773"
   ],
-  "no_design": "It adds no part of its own: two documents of the catalog, the budget and spend against budget, show fields that Finance's register added to the budget and the spend register. The columns were first written on 2026-12-26, before this record and in an older pull request; EE-698 lets work whose code came first merge when its record says so.",
+  "no_design": "It adds no part of its own: two documents of the catalog, the budget and spend against budget, show fields that Finance's register added to the budget and the spend register. The columns but one were first written on 2026-12-26, before this record and in an older pull request. The campaign column was written for this change, after its test. EE-698 lets work whose code came first merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -34,7 +34,7 @@
     "acceptance": [
       "packages/naive/src/functions/finance/documents-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "a504f61962fd43475c2b80fe67e7c138944aa877",
     "frozen": [
       "packages/naive/src/functions/finance/documents-test.ts"
     ],
