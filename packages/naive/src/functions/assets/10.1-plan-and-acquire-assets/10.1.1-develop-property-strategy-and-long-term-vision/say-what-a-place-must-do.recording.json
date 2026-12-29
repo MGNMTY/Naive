@@ -2,9 +2,9 @@
   "use": "say-what-a-place-must-do",
   "who": "a founder who needs a place for the business",
   "wants": "A founder says what a place must do, and Naive works out what to ask next",
-  "commit": "d74eabc04b7d0d19c0255d721bc3f7e79b29f9be",
-  "changed": false,
-  "at": "2026-12-26T17:40:54.708Z",
+  "commit": "fd3e7ca8e3bb8b3165588b94baea7216bd9539de",
+  "changed": true,
+  "at": "2026-12-29T09:16:08.017Z",
   "steps": [
     {
       "step": "Type",
@@ -28,19 +28,19 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 10.1.1",
       "exit": 5,
-      "saw": "Question 98agn. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  The goal is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  What it needs:\n    statement (needed): The goal in one sentence\n    kind (needed): venture: the end the venture exists for. owner: what the owners intend once it is reached (hold, sell, list, wind down). scale: how far through the phases the venture means to go. product, function: a goal of one product or function. learning: what the venture must find out\n\n  naive process yes 98agn --by <you> --set statement=\"...\" --set kind=\"...\"\n  naive process no 98agn --by <you>   if you do not have it yet\n\nQuestion tgsc2. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  The requirement is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Appraise the external environment.\n\n  What it needs:\n    statement (needed)\n    derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)\n\n  naive process yes tgsc2 --by <you> --set statement=\"...\" --set derives_from=\"...\"\n  naive process no tgsc2 --by <you>   if you do not have it yet",
+      "saw": "Question n3rnc. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.\n\n  The goal is not written down yet, and only a person can give the first one. The work that waits goes on once a goal is active. Its status has to be active.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  What it needs:\n    statement (needed): The goal in one sentence\n    kind (needed): venture: the end the venture exists for. owner: what the owners intend once it is reached (hold, sell, list, wind down). scale: how far through the phases the venture means to go. product, function: a goal of one product or function. learning: what the venture must find out\n    status (the waiting work checks it): Where the goal stands (EE-210). A record with no status is proposed, so goals written before the ledger stay valid. Only a person moves a goal on (naive goals status <id> <status> --by <person>); an agent proposes one, and its write of a lifecycle field is held as a draft whatever the gate says, as a write that settles a decision is (EE-058). The transitions, in packages/naive/src/engine/goals.ts LIFECYCLE: proposed to active, dropped or superseded; active to met, missed, dropped or superseded; a settled goal reopens only to active. A goal nobody adopted is never met or missed.\n\n  naive process yes n3rnc --by <you> --set statement=\"...\" --set kind=\"...\" --set status=\"...\"\n  naive process no n3rnc --by <you>   if you do not have it yet\n\nQuestion p23ka. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.\n\n  The requirement is not written down yet, and only a person can give the first one. The work that waits goes on once a requirement that binds the assets function is on record.\n\n  Waiting for it: Appraise the external environment.\n\n  What it needs:\n    statement (needed)\n    derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)\n    constrains (the waiting work checks it): Function ids from venture.json functions\n\n  naive process yes p23ka --by <you> --set statement=\"...\" --set derives_from=\"...\" --set constrains=\"...\"\n  naive process no p23ka --by <you>   if you do not have it yet",
       "missing": []
     },
     {
       "step": "Type",
-      "says": "I say what the business is after",
+      "says": "I say what the business is after, and that the goal is in force",
       "at": [
         "harness",
         "decisions"
       ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 98agn --by Founder --set 'statement=TEST goal: open a test room for ten people' --set kind=product",
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes n3rnc --by Founder --set 'statement=TEST goal: open a test room for ten people' --set kind=product --set status=active",
       "exit": 5,
-      "saw": "Your yes is recorded, Founder.\n\n1 question you have seen still waits: tgsc2. naive process shows it.",
+      "saw": "Your yes is recorded, Founder.\n\nQuestion f7pzu. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  naive process yes f7pzu --by <you>\n  naive process no f7pzu --by <you>   to leave it for later\n\n1 question you have seen still waits: p23ka. naive process shows it.",
       "missing": []
     },
     {
@@ -52,7 +52,7 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process",
       "exit": 0,
-      "saw": "1 question waits on you.\n\nQuestion tgsc2. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  The requirement is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Appraise the external environment.\n\n  What it needs:\n    statement (needed)\n    derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)\n\n  naive process yes tgsc2 --by <you> --set statement=\"...\" --set derives_from=\"...\"\n  naive process no tgsc2 --by <you>   if you do not have it yet",
+      "saw": "2 questions wait on you.\n\nQuestion p23ka. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.\n\n  The requirement is not written down yet, and only a person can give the first one. The work that waits goes on once a requirement that binds the assets function is on record.\n\n  Waiting for it: Appraise the external environment.\n\n  What it needs:\n    statement (needed)\n    derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)\n    constrains (the waiting work checks it): Function ids from venture.json functions\n\n  naive process yes p23ka --by <you> --set statement=\"...\" --set derives_from=\"...\" --set constrains=\"...\"\n  naive process no p23ka --by <you>   if you do not have it yet\n\nQuestion f7pzu. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  naive process yes f7pzu --by <you>\n  naive process no f7pzu --by <you>   to leave it for later",
       "missing": []
     },
     {
@@ -62,23 +62,9 @@
         "harness",
         "decisions"
       ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes tgsc2 --by Founder --set 'statement=TEST requirement: a test room that seats ten test people' --set derives_from=goal-1",
-      "exit": 1,
-      "saw": "Your yes is recorded, Founder.\nStopped: Develop property strategy and long term vision (10.1.1) cannot go further yet.\n  It needs this first: a goal is active.\n  Held back: Confirm alignment of property requirements with business strategy.\n  It needs this first: a requirement that binds the assets function is on record.\n  Held back: Appraise the external environment.\n  One later part of this process is not in Naive yet, so nothing is asked of you there.",
-      "missing": [
-        "no \"a requirement that binds the assets function is on record\", and it was there"
-      ]
-    },
-    {
-      "step": "Type",
-      "says": "I put the goal in force",
-      "at": [
-        "harness",
-        "decisions"
-      ],
-      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts goals status goal-1 active --by Founder",
-      "exit": 0,
-      "saw": "goal-1: proposed -> active by Founder at 2026-12-26T17:40:53Z (provenance 108d0c033d2d)",
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes p23ka --by Founder --set 'statement=TEST requirement: a test room that seats ten test people' --set derives_from=goal-1 --set constrains=assets",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\n1 question you have seen still waits: f7pzu. naive process shows it.",
       "missing": []
     },
     {
@@ -90,7 +76,7 @@
       ],
       "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 10.1.1",
       "exit": 5,
-      "saw": "Question 2wky2. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  naive process yes 2wky2 --by <you>\n  naive process no 2wky2 --by <you>   to leave it for later",
+      "saw": "Question f7pzu. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy; Appraise the external environment.\n\n  naive process yes f7pzu --by <you>\n  naive process no f7pzu --by <you>   to leave it for later",
       "missing": []
     }
   ]
