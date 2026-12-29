@@ -1,0 +1,23 @@
+{
+  "id": "EE-687",
+  "date": "2026-12-27",
+  "decision": "The process that develops a quality standard (4.1.8) may merge, now that Torian has been given a running example of it. The record it writes, the quality standard, gets the fields that the process writes. Not on main.",
+  "why": "Torian was asked on 2026-12-27 at 01:52Z as number 19 of a list, with a yes recommended: \"**Quality standard:** you wanted to see a running example before its code merges. It's attached. May it merge?\" (cmsg_01TRojivaFzywKqAKrsycdv8XimbzTTHEmZtXh3KgiwtRj). At 02:09Z Torian answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). In the example the founder was a script, and the records were files and not a database. That the record type gets the fields the process writes follows from merging the process, and the question did not say it.",
+  "status": "in-force",
+  "related": [
+    "EE-678"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C2-4-supply-chain-apqc-4-0/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The process writes a quality standard with fields its record type does not have.",
+    "owner": "F-master"
+  }
+}

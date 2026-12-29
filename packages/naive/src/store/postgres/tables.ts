@@ -1,4 +1,4 @@
-// Makes the tables on an empty database (./tables.sql), and the people and rights of a business in it.
+// Makes the tables on an empty database (./tables.sql, with ./registered.sql, ./whose-work.sql and ./as-given.sql), and the people and rights of a business in it.
 // It runs as the database's owner. The app itself signs in as naive_app, which can do neither.
 import { Effect } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
@@ -20,7 +20,11 @@ export type Founding = {
 export const makeTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient, fs = yield* VentureFs;
   // One block, so the driver takes it as one statement and a failure leaves no table behind.
-  yield* sql.unsafe(`do $tables$ begin\n${yield* fs.readText(new URL("./tables.sql", import.meta.url).pathname)}\nend $tables$`);
+  const texts = yield* Effect.forEach(["./registered.sql", "./whose-work.sql", "./as-given.sql", "./tables.sql"], (file) => fs.readText(new URL(file, import.meta.url).pathname));
+  yield* sql.unsafe(`do $tables$ begin\n${texts.join("\n")}\nend $tables$`);
+  const known = yield* fs.readText(new URL("./person-moves.json", import.meta.url).pathname);
+  yield* sql`insert into record_type select t.* from jsonb_populate_recordset(null::record_type, ${known}::text::jsonb -> 'types') t`;
+  yield* sql`insert into lifecycle select m.* from jsonb_populate_recordset(null::lifecycle, ${known}::text::jsonb -> 'moves') m`;
 });
 
 /**

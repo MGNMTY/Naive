@@ -57,6 +57,11 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     const words = JSON.stringify(out);
     return /AuthorizationError|permission denied|row-level security/.test(words);
   }, "a policy grants no privilege, and naive_app holds none on this table"],
+  ["the engine's mark opens nothing on the app's own connection, with nobody signed in", async () => {
+    const seen = await app.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+      sql.withTransaction(Effect.andThen(sql.unsafe("select set_config('naive.engine', 'yes', true)"), sql.unsafe<Row>("select count(*)::int as n from version")))));
+    return seen.every((r) => r.n === 0);
+  }, "anyone may set the mark, so only the role that owns the tables may read by it"],
   ["the owner's own update of a kept record changes nothing it cannot see", async () => {
     await asOwner("update version set value = '{\"who\":\"changed\"}' where type = 'icp'").catch(() => undefined);
     const after = await asOwnerMarked("select value ->> 'who' as who from version where type = 'icp'");

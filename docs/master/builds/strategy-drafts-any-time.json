@@ -1,0 +1,73 @@
+{
+  "id": "strategy-drafts-any-time",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-700",
+    "EE-714"
+  ],
+  "no_design": "It adds no state and no new record: it moves one wait that exists, for the pre-registration, from the start of 14 processes to the moment a strategy document goes live, and names the record types it holds for in one list that a folder and Postgres read.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-700",
+        "case": "a process of Strategy does not start, or its draft is refused, because there is no test plan",
+        "test": "packages/naive/src/engine/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "an AI's strategy document goes live before the test plan, also one that no decision class holds or that names an override",
+        "test": "packages/naive/src/engine/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a person's yes or a person's own document goes live before the test plan, with no reason given, or the refusal does not say that the test plan is missing",
+        "test": "packages/naive/src/engine/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "a bet, an interview, feedback, a test of an idea, a price or a solution, or a company deal waits for the test plan",
+        "test": "packages/naive/src/engine/live-after-test.ts"
+      },
+      {
+        "source": "EE-217",
+        "case": "a person's reason for going live without the plan is not kept, or a setting a person made before no longer counts",
+        "test": "packages/naive/src/engine/live-after-test.ts"
+      },
+      {
+        "source": "EE-700",
+        "case": "an initiative that is only proposed waits as if it were live",
+        "test": "packages/naive/src/engine/live-after-test.ts"
+      },
+      {
+        "source": "EE-714",
+        "case": "a process of IT, or of any other function, waits for Strategy's test plan as a whole",
+        "test": "packages/naive/src/engine/prerequisites-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/live-after-test.ts",
+      "packages/naive/src/engine/prerequisites-test.ts"
+    ],
+    "skeleton": "ed0a5ef189f72b07d87b4243481bff6af6091c3c",
+    "frozen": [
+      "packages/naive/src/engine/live-after-test.ts"
+    ],
+    "agreed_by": "EE-700",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/prerequisites-test.ts",
+        "at": "ea9134ee4f5b169b3e6775145b72d3c988c52a67",
+        "what": "The line that says the problem always has a writer that can start names process 1.1.2 instead of 1.1.1. A task of 1.1.2 writes the problem, and 1.1.1 only listed it. It asks for more than before: that a program writes the problem, as it did, and now also that this program waits for no record as a whole",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

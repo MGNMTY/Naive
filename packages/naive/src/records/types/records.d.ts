@@ -1253,7 +1253,7 @@ export type Board = {
   }[];
 };
 
-/** One budget of the venture (APQC 9.1.1, planning, budgeting and forecasting), at finance/budget/<id>.json (route finance/budget/[id]): planned revenue and spend by category and month, one line per category and month, each line naming the source its figure rests on, and the cash the plan starts from. Runway is projected from it, never stored in it: ending cash each month is the opening cash plus the month's revenue lines less its spend lines, and runway is the number of months before ending cash falls below zero (projectRunway in packages/naive/src/engine/generators/budget.ts). A venture keeps one budget per scenario it plans (base, and a downside when the founder wants one). The finance function owns it, and only the finance agent (role finance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
+/** One budget of the venture (APQC 9.1.1, planning, budgeting and forecasting), at finance/budget/<id>.json (route finance/budget/[id]): planned revenue and spend by category and month, one line per category and month, each line naming the source its figure rests on, and the cash the plan starts from. Runway is projected from it, never stored in it: ending cash each month is the opening cash plus the month's revenue lines less its spend lines, and runway is the number of months before ending cash falls below zero (projectRunway in packages/naive/src/engine/generators/budget.ts). A venture keeps one budget per scenario it plans (base, and a downside when the founder wants one). The finance function owns it, and only the finance agent (role finance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). A person commits the budget, so its writes carry decision class spend-money: an agent's write is held as a draft until a person accepts it. */
 export type Budget = {
   /** The budget's id, the file name without .json, such as 2027-base */
   id: string;
@@ -2892,6 +2892,12 @@ export type DecisionRecord = {
 export type DecisionRecordReason = {
   claim: string;
   kind: "for" | "against" | "context";
+  /** Who gave this reason. Naive writes it and ignores what is sent; a reason written before 2026-12-28 may name nobody */
+  given_by?: {
+    kind: "person" | "agent" | "framework";
+    /** The person's name or the agent's id */
+    id?: string;
+  };
   citations?: {
     /** A venture-relative record path, an evidence id, a research cell id or a decision id */
     ref: string;
@@ -5256,7 +5262,7 @@ export type GoldenRulingScope = {
   via: FounderIdeaAttachment;
 };
 
-/** One unit of delegated work, stored at <venture>/operations/handoffs/<id>.json (EE-017). It is the machine half of handoff contract v2 (packages/naive/src/functions/capabilities/handoff-v2.md): who holds it, which decision rights it carries, how it is checked, and where it stands. The brief (outcome, work, context) is prose in a Markdown file beside it. packages/naive/src/checks/check-ready.ts checks it is ready before work starts; packages/naive/src/checks/check-execution.ts checks it against the venture's decision rights and evidence. The optional ontology block is what the membership gate reads (packages/naive/src/checks/check-nouns.ts --package). The verdict is not stored here; it is a line in the sidecar <id>.provenance.jsonl (R-17). */
+/** One unit of delegated work, stored at <venture>/operations/handoffs/<id>.json (EE-017). It is the machine half of handoff contract v2 (packages/naive/src/functions/capabilities/handoff-v2.md): who holds it, which decision rights it carries, how it is checked, and where it stands. The brief (outcome, work, context) is prose in a Markdown file beside it, and on Postgres in brief_text. packages/naive/src/checks/check-ready.ts checks it is ready before work starts; packages/naive/src/checks/check-execution.ts checks it against the venture's decision rights and evidence. The optional ontology block is what the membership gate reads (packages/naive/src/checks/check-nouns.ts --package). The verdict is not stored here; it is a line in the sidecar <id>.provenance.jsonl (R-17). */
 export type Handoff = {
   id: string;
   title: string;
@@ -5285,6 +5291,8 @@ export type Handoff = {
   role: string;
   /** Path to the Markdown brief, relative to this file */
   brief: string;
+  /** The Markdown brief itself (outcome, work, context), in a business kept on Postgres, where no file stands beside the hand-off (EE-707). In a folder the router takes these words out of the write and puts them in the file brief names (packages/naive/src/router/handoff-brief.ts), so a record there never holds them. It stays as it was claimed */
+  brief_text?: string;
   /** Decision-rights class ids the holder may use without reporting back. Anything outside them is escalated. */
   decision_classes: string[];
   done_criteria: {
@@ -9181,11 +9189,54 @@ export type OrgUnit = {
      */
     since?: string;
     note?: string;
+    /** The seat this one reports to, by its id in this unit; left out when it reports to the head of the unit */
+    reports_to?: string;
+    /** The hours a week the seat takes, whoever holds it */
+    hours_per_week?: number;
+    /** Who does this seat's work while its holder is away: a person of the business, a role, or both */
+    backup?: {
+      person?: string;
+      role?: string;
+    };
+    /** On a committee with two sides, the side the seat speaks for; it never says whether a person belongs to a union */
+    speaks_for?: "business" | "employees";
   }[];
   /** The team record this unit is run as, when it is run as one */
   team?: string;
   /** The unit or role this one reports into when that is not its parent */
   reports_to?: string;
+  /** The markets the unit serves, in the business's own words */
+  serves_markets?: string[];
+  /** The work that stays in this unit when the rest is brought together, and why */
+  keeps?: {
+    /** The work that stays */
+    work: string;
+    /** Why it is not brought together with the rest */
+    why?: string;
+  }[];
+  /** How far a committee or a board may go */
+  remit?: {
+    /** What it may settle by itself */
+    settles?: string[];
+    /** What it may only recommend, for others to decide */
+    recommends?: string[];
+    /** What it leaves alone, such as pay talks or one person's complaint */
+    leaves_out?: string[];
+  };
+  /** The standing rules of its meetings; each meeting has a record of its own */
+  meets?: {
+    /** How often it meets */
+    how_often?: string;
+    /** How many must be there before it goes ahead, and from which side */
+    enough?: string;
+    /** Who runs the meetings and how that passes from one to another */
+    chair?: string;
+  };
+  /**
+   * The day the unit is next judged on whether it still does what it is for
+   * @format date
+   */
+  review_due?: string;
   /**
    * When it last changed
    * @format date
@@ -9605,6 +9656,18 @@ export type People = {
     founder_file?: string;
     /** Another person's id, or null when the org link is unknown (EE-193). A string that names nobody, or a cycle, fails the check. */
     reports_to?: string | null;
+    /** The person here who helps them find their way while they are new, by id; not the one they report to */
+    mentor?: string;
+    /**
+     * The day this person and the one they report to agreed that what was planned for the first weeks was done; left out while it goes on
+     * @format date
+     */
+    onboarded_on?: string;
+    /**
+     * The day this person last read their own entry here and said it was right
+     * @format date
+     */
+    confirmed_on?: string;
   }[];
   /** The founder agreement, once there is one (governance/founder-agreement.json) */
   founder_agreement?: string;
@@ -10572,6 +10635,8 @@ export type Project = {
   /** What the business gets from it, in a sentence */
   purpose: string;
   kind?: "capital" | "fit-out" | "it" | "move" | "process" | "product" | "other";
+  /** The strategic initiative id this project carries out. The initiative decides what is done and in what order */
+  initiative?: string;
   /** The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504) */
   portfolio?: string;
   /** The one person accountable for the benefits, by name or role id. A project with two sponsors has none */
@@ -10801,6 +10866,8 @@ export type ProvenanceEntry = {
   statement?: string;
   /** write to strategy/core only: the strategy statements this write confirms. Other statements in the same file stay as they were. */
   statements?: string[];
+  /** accept of a decision record only: the claims of the reasons the person gave with this approval, their own even when an agent had drafted the same claim. Every other reason on the record was there before. Absent on an approval that froze no reasons and on a line written before approvals kept this. */
+  reasons_given?: string[];
   /** gate only: the function id the membership gate ran as. */
   gate?: string;
   /** gate only: the one verdict for this package at this function. A rejection's disposition is copied from the operating-rules module. The verdict is not copied onto the handoff (R-17). */
@@ -11492,9 +11559,13 @@ export type RecordTypeCatalog = {
       [key: string]: unknown;
     };
     required?: string[];
+    /** Fields of which a record needs at least one */
+    at_least_one_of?: string[];
     refs?: {
       field: string;
       to: string;
+      /** A narrower check that already follows this field. Left out, the shared check does (packages/naive/src/checks/check-record-references.ts) */
+      checked_by?: string;
     }[];
     decision_class?: string;
     writer?: "function" | "person";
@@ -12283,7 +12354,7 @@ export type SavedView = {
   note?: string;
 };
 
-/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-274), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
+/** What a new business starts with, at packages/naive/src/engine/scaffold/defaults.json: its layers by phase (EE-012), its functions when it names no type (EE-270), the prerequisites that do not block it then (EE-604), its pillar stubs and its layer READMEs. packages/naive/src/engine/init-venture.ts writes a business from it, packages/create-venture/index.mjs reads its layers, and packages/naive/src/engine/prerequisites.ts reads its functions and prerequisites_off. */
 export type Scaffold = {
   /** The version of these defaults */
   version?: string;
@@ -12310,7 +12381,7 @@ export type Scaffold = {
   departments: VenturePackagesFunction[];
   /** What prerequisites_off loosens, for whom, and what still fails closed */
   prerequisites_off_note?: string;
-  /** Prerequisites that do not block a business created with no type (EE-274), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
+  /** Prerequisites that do not block a business created with no type (EE-604), keyed by program, <function>/<process>. packages/naive/src/checks/check-functions.ts fails an entry that is not one of the program's own, and a program of a function departments does not list */
   prerequisites_off?: {
     [key: string]: string[];
   };
@@ -13100,6 +13171,8 @@ export type Skill = {
     role: string;
     level?: number;
     why?: string;
+    /** The day or the phase from which the role needs it at this level; left out when it needs it now */
+    from?: string;
   }[];
   /** What the business decided to do about a competency nobody holds */
   gap?: {
@@ -13109,6 +13182,16 @@ export type Skill = {
     /** The goal the gap blocks */
     blocks?: string;
   };
+  /** The goals that depend on this competency, the one that depends on it most first */
+  serves?: string[];
+  /** Whether everyone in the business has to have it, those who lead others, or only the roles in needed_by */
+  asked_of?: "everyone" | "leaders" | "some-roles";
+  /** Why the business may never lose this competency; left out when it could be bought in */
+  must_keep?: string;
+  /** The routes of the processes, articles and other records where the knowledge sits besides the people who hold it */
+  kept_in?: string[];
+  /** The decision a person took to put the skill, its levels and the roles that need it in force */
+  decision?: string;
   /**
    * When it last changed
    * @format date
@@ -13400,7 +13483,7 @@ export type StockCount = {
   updated?: string;
 };
 
-/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget and its milestones, each with the record that shows it reached. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
+/** One piece of work the business commits to so that a goal is met, at <business>/strategy/initiatives/<id>.json (EE-283, APQC 1.3 Develop and measure strategic initiatives): the goals it serves, who owns it, when it runs, its budget, its place in the order of work, its method and its milestones, each with the record that shows it reached. The initiative decides; the projects that name it (capabilities/projects) do the work. Milestones take the place of the telos's phase exit criteria. The strategic plan and the annual plan read it. */
 export type StrategicInitiative = {
   /** The business this record belongs to */
   venture?: string;
@@ -13413,6 +13496,10 @@ export type StrategicInitiative = {
   serves: string[];
   /** The person or role who answers for it */
   owner?: string;
+  /** Its place in the order of work, 1 first. Two initiatives with one rank run side by side */
+  rank?: number;
+  /** How the improvement is carried out, in a sentence */
+  method?: string;
   /**
    * @format date
    */
@@ -13864,6 +13951,28 @@ export type TeamPlan = {
       read?: string[];
       write?: string[];
     };
+    /** The goals this role is needed for, by goal id, so a role that serves no goal can be seen */
+    serves?: string[];
+    /** What has to happen before the role is needed, such as a number of employees or hours a week; finer than the phase in needed_by */
+    needed_when?: string;
+    /** For a role nobody fills yet: how the gap was found and how it will be closed */
+    gap?: {
+      /** What was looked at to see that somebody is missing */
+      found_by?: string;
+      /** What goes wrong for the business while the role stays open */
+      risk?: string;
+      /** Hire a person, buy the work in, teach somebody already here, give it to an agent, move somebody, or wait */
+      close_by?: "hire" | "contract" | "train" | "agent" | "move" | "wait";
+      /** The person who sees to it, by people record id */
+      owner?: string;
+      /**
+       * The day it should be closed
+       * @format date
+       */
+      by?: string;
+      /** What shows that closing it worked */
+      good_when?: string;
+    };
   }[];
   recruiting?: {
     role: string;
@@ -13874,6 +13983,32 @@ export type TeamPlan = {
     /** The agent role that drafts, searches and screens */
     assisted_by?: string;
   }[];
+  /** Each time the plan was read against the goals and the work */
+  reviews?: {
+    /**
+     * The day it was read
+     * @format date
+     */
+    on: string;
+    /** The person who led the review, by people record id */
+    by: string;
+    /** What changed around the plan since the review before, such as a goal, the headcount or a law */
+    around?: string;
+    /** What people said about the plan and what was done with it */
+    heard?: {
+      /** What was said, with no name when the person asked for none */
+      said: string;
+      /** What was done with it, or why nothing was */
+      done?: string;
+    }[];
+    /** Each change made to the plan because of it */
+    changed?: string[];
+  }[];
+  /**
+   * The day the plan is next read against the goals and the work
+   * @format date
+   */
+  review_due?: string;
 };
 
 /** One team of the venture as Team Topologies defines it (Skelton and Pais; EE-276), at <venture>/operations/teams/<id>.json (route operations/teams/[id]): a long-lived group with one topology, a mission, the part of the venture it owns (its bounded context, after Evans), a lead, its members as seats and how it interacts with other teams. A seat is a role, held by a digital worker, a person, or nobody yet. The team plan (operations/team-plan.json, EE-029) says which roles the venture needs and when; a team says who works together on what. Checked by packages/naive/src/checks/check-team.ts. */
@@ -14119,6 +14254,8 @@ export type Timesheet = {
     /** The customer the hours were worked for, when they were */
     customer?: string;
     billable?: boolean;
+    /** The org unit the work was done for, when it is not the one the person sits in */
+    org_unit?: string;
   }[];
   /** The shift schedule the period was planned against, when there was one */
   schedule?: string;
@@ -14132,6 +14269,11 @@ export type Timesheet = {
   approved_on?: string;
   /** Gaps and corrections stated plainly, because estimating hours from memory is not a record */
   note?: string;
+  /**
+   * The day the person whose hours these are said the record is complete and correct
+   * @format date
+   */
+  confirmed_on?: string;
   /**
    * When it last changed
    * @format date
@@ -14287,6 +14429,12 @@ export type TrainingPlan = {
     level?: number;
     /** The goal the gap blocks */
     blocks?: string;
+    /** The process whose work calls for the competency */
+    process?: string;
+    /** Which gaps are closed first when money and hours do not reach for all */
+    priority?: "first" | "next" | "later";
+    /** What shows this gap is closed: what the person does on the real task, and how well */
+    good_when?: string;
   }[];
   /** ISO 10015 designing and planning: one way to close each need */
   actions?: {
@@ -14307,6 +14455,17 @@ export type TrainingPlan = {
       value: number;
       currency: string;
     };
+    /**
+     * The day it should be done by
+     * @format date
+     */
+    due?: string;
+    /** The role the person works in for a time to learn it, when the action is a job rotation or cross training */
+    in_role?: string;
+    /** Whether the people who have the gap must take it, or may choose to */
+    required?: boolean;
+    /** What could stop or slow it and what is done about that; never a health fact or another private matter of a person */
+    in_the_way?: string;
   }[];
   /** ISO 10015 evaluating outcomes: the measure read before and after on the task it was practised on */
   evaluation?: string;
@@ -14368,6 +14527,8 @@ export type TrainingRecord = {
   };
   /** Where the proof sits: the task it was practised on, the measure before and after, or the certificate */
   evidence?: string;
+  /** The policy the person read, when the training was reading one; completed_on says which text was in force */
+  policy?: string;
   /**
    * When it last changed
    * @format date

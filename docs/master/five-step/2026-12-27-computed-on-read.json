@@ -84,6 +84,16 @@
       "why": "The lines the docs owe an owner."
     },
     {
+      "paths": "packages/naive/src/store/postgres/shape/all-tables.ts",
+      "verdict": "keep",
+      "why": "A record type that is worked out from other records gets no table of its own, so the same fact is not kept twice."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/effect-foundation.json",
+      "verdict": "keep",
+      "why": "The baseline shrinks: activity.ts and impact.ts read fewer files outside Effect once two records are worked out on a read."
+    },
+    {
       "paths": "doc-claims.lock.json",
       "verdict": "keep",
       "why": "The lines the docs are pinned to."
@@ -92,6 +102,16 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "The suite's step list."
+    },
+    {
+      "paths": "packages/naive/src/platform/check-timeline.ts",
+      "verdict": "keep",
+      "why": "A line of an old log names a file that this build works out on each read, so the timeline check has to stop calling that file missing."
+    },
+    {
+      "paths": "packages/naive/src/platform/README.md",
+      "verdict": "keep",
+      "why": "Says that rule of the timeline check."
     }
   ]
 }

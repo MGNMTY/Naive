@@ -1,0 +1,60 @@
+{
+  "id": "essence-states",
+  "realizes": [
+    "kernel/the-machine"
+  ],
+  "five_step": "2026-12-28-essence-states",
+  "decisions": [
+    "EE-727",
+    "EE-750"
+  ],
+  "no_design": "It adds no part to the graph: pure functions over a definition the caller writes, in the shapes OMG Essence 1.2 gives (Alpha, State, Checkpoint), and the chart is made with the chart functions the package already has. No kind uses it yet.",
+  "history": "The failing test was first committed alone as ad3217568ed5eb12d1c7570c4ae48e66377956b5, then the module, then this record. The preflight asks that the record stand at the skeleton, so a later commit took the module out again, with the test and the record in place, and that commit is the skeleton named here; the commit after it puts the module back byte for byte.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-727",
+        "case": "a thing is in no state before the checklist of its first state holds, and in the last state of the unbroken run of states whose checklists hold",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "a later state does not count while an earlier checklist fails, and the thing goes back when a checkpoint stops holding",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "asking for a state names each checkpoint in the way with its state, and a state the thing does not have is never reached",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "EE-727",
+        "case": "a definition with no states, a state named twice, a state with no checklist or a repeated checkpoint is refused with every reason",
+        "test": "packages/statechart/src/alpha-test.ts"
+      },
+      {
+        "source": "kernel/the-machine",
+        "case": "the generated chart, run on the machine, lands on the state worked out from the checklists from every start and for every way the checklists can stand",
+        "test": "packages/statechart/src/alpha-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/statechart/src/alpha-test.ts"
+    ],
+    "skeleton": "cf9d6b91c3878eae6c79991a7e8df79879b14d28",
+    "frozen": [
+      "packages/statechart/src/alpha-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8V3mZjbB3LzzfLqp3RukFBU",
+    "written_after": [
+      {
+        "file": "packages/statechart/src/alpha-test.ts",
+        "what": "It asks that an Essence thing's state is worked out from its states and checklists as Essence 1.2 says, and that the chart made from the same definition agrees. The test was first committed alone, then the module, then this record. GitHub cannot show that the test came first, and finished code was taken out in one commit and put back in the next so that the record would stand at the skeleton.",
+        "agreed_by": "EE-750"
+      }
+    ]
+  }
+}

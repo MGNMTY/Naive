@@ -1,0 +1,44 @@
+{
+  "id": "initiative-and-projects",
+  "realizes": [
+    "B2"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-283"
+  ],
+  "no_design": "It adds no part of its own: three optional fields on two record types that exist, so an initiative decides and its projects do the work. The skeleton commit was made after the code existed, and git does not show whether the test was first written before the code or after it; Torian agreed on 2026-12-28 that such work may merge when its record says so (EE-698).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B2",
+        "case": "each new field takes a value of its shape and refuses one of the wrong shape",
+        "test": "packages/naive/src/records/initiative-and-projects-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a record written before the field existed still meets its schema",
+        "test": "packages/naive/src/records/initiative-and-projects-test.ts"
+      },
+      {
+        "source": "B2",
+        "case": "a project that names an initiative the business does not hold is refused by name; two projects may carry out one initiative, and a project may name none",
+        "test": "packages/naive/src/records/initiative-and-projects-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/records/initiative-and-projects-test.ts"
+    ],
+    "skeleton": "beedf5c87a1ea0144e1771e3004cfdd9836c654e",
+    "frozen": [
+      "packages/naive/src/records/initiative-and-projects-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
