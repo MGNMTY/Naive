@@ -207,7 +207,8 @@
     "sarif-schema-check",
     "assurance-claims",
     "check-all",
-    "rule-range"
+    "rule-range",
+    "pins-left-alone"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
