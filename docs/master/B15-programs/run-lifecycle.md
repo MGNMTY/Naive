@@ -104,6 +104,27 @@ Model [`OutOfTries.tla`](models/out-of-tries/OutOfTries.tla), two runs on one re
 | oot-deaf (the run waits for the word retry) | breaks Noticed: the person writes the record, and the run waits on for good |
 | oot-echo (a program's write counts too) | breaks Bounded in 4 steps: run a is stuck, run b writes and fails, and that wakes run a although no person did anything |
 
+**The last look.** A process that changes records of a type works on the ones it was shown, and another process may make one more meanwhile. So the run looks once more after each activity, and again when every activity is met, for records that came since it read ([EE-606](../../decisions/EE-606.json)). It goes back to its tasks only when one of them has work on such a record. A person is asked about the new record alone, and a model that is asked once for each record is asked about the new one alone. A judge step is also asked again about a record that changed since it judged it, and what it said about the others stands. A model asked one question about all the records together is asked it again. A record the run made itself, one outside the names its act gives, and one of another subject are no news. The look reads nothing extra, and each time it goes back counts as a try, so a run that finds new records without end asks a person. A record made after the run said done waits until the process starts again. Only a step whose act says that it changes records is looked at in this way, and a judge step only when such a step beside it changes what it judges. A step that names no act does not say whether it makes a record or changes one, so a record that comes while it works gets no last look. The steps that do so are listed in [bare-tasks.json](../../../packages/naive/src/checks/bare-tasks.json), a list that may only shrink. A step that brings records in from sources, and one that changes only the requests its own process raised, get no last look either.
+
+Model [`LastLook.tla`](models/last-look/LastLook.tla), one run and up to five records.
+
+| Config | Result |
+|---|---|
+| ll-design | holds, 92 distinct states: no record that was there when the run said done was passed over, nobody is asked twice, and the run ends |
+| ll-nolook (the run says done without looking) | breaks NoneMissed in 3 steps: the run works, a record is made, and the run says done |
+| ll-asksall (it goes back for every record) | breaks AskedOnce in 4 steps: the second try asks about the first record again |
+| ll-forever (it never asks a person) | breaks Bounded: a record comes after each try, and the run goes round |
+
+**Two questions about one field.** Two processes may each ask a person about one field of one record ([EE-618](../../decisions/EE-618.json)). An answer is judged by the record as it stands when it comes. Where somebody else changed that field meanwhile to something else, nothing is written: the question is put again, shows what stands now and says why. That holds also when the other answer settled what this process asked for. A person who says what already stands is not asked again, and a no leaves the field as it is. A field a model or code changes belongs to one process, which [the check on what one action sets off](what-an-action-sets-off.md) holds.
+
+Model [`TwoAskers.tla`](models/two-askers/TwoAskers.tla), three processes and one field.
+
+| Config | Result |
+|---|---|
+| ta-design | holds, 461 distinct states: nothing a person said is written over unseen or dropped, and each question is put at most once more for each other process |
+| ta-unseen (the answer is written whatever stands) | breaks NothingUnseen in 2 steps: the second answer lands over the first, which its question never showed |
+| ta-dropped (the question counts as settled) | breaks NoneDropped in 2 steps: the first answer is written, and the second is thrown away |
+
 **An answer a person changes.** A process may say how an answer it took is changed (`again` on the person task). The founder names the answer, and the process asks the same question again. The old answer stays in force until a new yes changes it, and a no leaves it as it is. The run that asked goes on with the rest of the process itself, so a crash after the answer never leaves the rest resting on the old one. A process that does not say how is left out, because something may have acted on the answer already. Which answers may be changed in each function is not built, except in 1.1.1, 3.1.1 and 8.3.4.
 
 Model [`AnswerAgain.tla`](models/answer-again/AnswerAgain.tla), one process and four answers.
@@ -436,9 +457,9 @@ The walk from draft to answer, with each bug path, is the [runtime view](models/
 
 ### 8.14 The models of this view
 
-All 120 TLC configurations across the 22 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 135 TLC configurations across the 25 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
-| Model | What it checks | Verified TLC configs (120 total) |
+| Model | What it checks | Verified TLC configs (135 total) |
 |---|---|---|
 | [activity](models/activity/Activity.tla) | Entry guards and return on unmet exit check ([grammar-and-packs.md](grammar-and-packs.md#5-the-activity-as-a-node-kind-derived-like-the-route)) | `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break |
 | [run-lifecycle](models/run-lifecycle/RunVersion.tla) | Run pinned to start program version ([run-lifecycle.md](#81-a-run-is-pinned-to-the-program-version-it-started-on)) | `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break |
@@ -449,10 +470,12 @@ All 120 TLC configurations across the 22 model folders were verified with TLC (s
 | [request-owner](models/request-owner/RequestOwner.tla) | A request asks its owner's one program ([part 2](what-an-action-sets-off.md#whom-a-request-asks)) | `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold; `ro-every.cfg`, `ro-race.cfg` and `ro-silent.cfg` break |
 | [person-wait](models/person-wait/PersonWait.tla) | Every wait on a person has a deadline and delegate ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break |
 | [out-of-tries](models/out-of-tries/OutOfTries.tla) | A run out of tries goes on once a person writes the record by hand, and never because a program did ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `oot-design.cfg` holds; `oot-deaf.cfg` and `oot-echo.cfg` break |
+| [last-look](models/last-look/LastLook.tla) | A run looks once more for records that came since it read before it says done ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ll-design.cfg` holds; `ll-nolook.cfg`, `ll-asksall.cfg` and `ll-forever.cfg` break |
+| [two-askers](models/two-askers/TwoAskers.tla) | Two processes ask a person about one field, and the second question is put again by what stands now ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `ta-design.cfg` holds; `ta-unseen.cfg` and `ta-dropped.cfg` break |
 | [answer-again](models/answer-again/AnswerAgain.tla) | An answer a person changes stands until the new one is taken, and the same run works the rest out from it ([run-lifecycle.md](#85-every-wait-on-a-person-is-a-person-step)) | `aa-design.cfg` holds; `aa-withdraws.cfg` and `aa-secondrun.cfg` break |
 | [missing-records](models/missing-records/MissingRecords.tla) | A run that finds records missing ends with nothing failed, and goes on when one is written ([grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program)) | `mr-design.cfg` holds; `mr-failed.cfg`, `mr-deaf.cfg`, `mr-end.cfg` and `mr-echo.cfg` break |
 | [retire](models/retire/Retire.tla) | One retire act freezes, drains and guards retirement ([run-lifecycle.md](#87-one-retire-act-for-everything-that-ends)) | `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break |
-| [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg` and `WorkflowWaitSkip.cfg` break |
+| [workflow-run](models/workflow-run/WorkflowRun.tla), [WorkflowWait](models/workflow-run/WorkflowWait.tla) | Durable run claims, crash recovery and wait latches ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg`, `WorkflowWaitSkip.cfg` and `WorkflowWaitOldReply.cfg` break |
 | [loop](models/loop/Loop.tla) | Loop journal and exact retry policy ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg` and `LoopRetriesKilled.cfg` break |
 | [recipe](models/recipe/Recipe.tla) | Recipe gate, mask and rollback invariants ([run-lifecycle.md](#811-the-runs-node-kinds-and-their-models)) | `Chart.cfg` and `Recipe.cfg` hold; `ShippedGate.cfg`, `ShippedMask.cfg` and `ShippedRollback.cfg` break. `Landing.cfg` holds; `LandingNoJournal.cfg` and `LandingAnyLock.cfg` break |
 | [work-instruction](models/work-instruction/README.md) | Only a person puts an instruction in force; one text per run ([grammar-and-packs.md](grammar-and-packs.md#11-work-instructions-ee-413)) | `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break |
