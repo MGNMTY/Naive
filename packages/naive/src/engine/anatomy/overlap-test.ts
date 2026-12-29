@@ -90,18 +90,21 @@ const copy = mkdtempSync(join(tmpdir(), "overlap-"));
 const dir = join(copy, "steadfast");
 cpSync(coaching, dir, { recursive: true });
 try {
-  // The shipped graph's work is the programs (B4), and their tasks are still holes that write no record type, so the
-  // coaching example claims nothing yet: no overlap opens and --propose files nothing. The tie and the filing are tested
-  // above on the pure helpers; this part checks the command end to end.
-  const dry = run(dir, "--json");
-  const dryBody = dry.status === 0 ? JSON.parse(dry.stdout) as { open: unknown[]; filed: string[] } : null;
-  t("the coaching example has no open overlap while the programs are holes, and files nothing without --propose", dry.status === 0 && dryBody?.open.length === 0 && dryBody.filed.length === 0);
+  // Human Capital's programs write two record types that no function owns, a talk and a summary for the team, so each is
+  // an open decision for a person. A decision record is every function's to write, so it is none. This part checks the
+  // command end to end; the tie and the filing are tested above on the pure helpers.
+  const OPEN = ["overlap-artifact", "overlap-meeting"];
+  type Body = { open: { decision: string }[]; filed: string[] };
+  const bodyOf = (r: ReturnType<typeof run>): Body | null => (r.status === 0 ? JSON.parse(r.stdout) as Body : null);
+  const dry = run(dir, "--json"), dryBody = bodyOf(dry);
+  t("the coaching example has one open overlap for each record type its programs write and no function owns, and files nothing without --propose",
+    dryBody?.open.map((o) => o.decision).join() === OPEN.join() && dryBody.filed.length === 0);
   if (dry.status !== 0) console.log(dry.stderr || dry.stdout);
 
   const first = run(dir, "--propose", "--json");
-  const firstBody = first.status === 0 ? JSON.parse(first.stdout) as { filed: string[] } : null;
-  t("proposing with no open overlap files nothing", first.status === 0 && firstBody?.filed.length === 0 && !existsSync(join(dir, "decisions/overlap-decision-record.decision.json")));
+  t("proposing files one decision for each open overlap", bodyOf(first)?.filed.join() === OPEN.join());
   if (first.status !== 0) console.log(first.stderr || first.stdout);
+  t("proposing again files nothing", bodyOf(run(dir, "--propose", "--json"))?.filed.length === 0);
 } finally {
   rmSync(copy, { recursive: true, force: true });
 }
