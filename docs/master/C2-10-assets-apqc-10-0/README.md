@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.
 
-The code holds the nineteen kinds listed under Build contracts, and 10.2.1, 10.4.1 and 10.4.9 name no output that a record type of Assets holds. [Open work](#open-work) lists what the re-derived contract still asks for.
+The code holds the nineteen kinds listed under Build contracts, and 10.2.1, 10.4.1 and 10.4.9 name no output that a record type of Assets holds. See [Open work](#open-work).
 
 ## Stakeholders and concerns
 
@@ -281,7 +281,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered request leaves the proceeds unrecorded and visible in Finance's close ([Scenario 2](scenarios.md#scenario-2-an-item-is-sold-1043), step 7) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-work-order-a-person-moves-it), step 5) |
-| 7 | open | not built (owner F-master): a wrong entry on the register, such as the wrong custodian or a wrong disposal, and who may correct it; decided: a person records a correction, and the old entry stays visible (EE-593) |
+| 7 | open | not built (owner F-master): the first three lines of [Open work](#open-work), and a wrong entry on the register, such as the wrong custodian or a wrong disposal, and who may correct it; decided: a person records a correction, and the old entry stays visible (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | open | not built (owner F-master): an item sold, recycled or abandoned cannot be taken back; what the record must hold before the act, beyond the person's signature; decided: how the item left, who received it and proof that any data was wiped are on the record before the act (EE-593) |
 | 10 | open | not built (owner F-master): two work orders opened for one fault, or two dispositions decided for one item; decided: the first work order or disposition is shown, and a person is asked before a second is opened (EE-593) |
@@ -296,7 +296,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 2 | open | not built (owner F-master): a lease is not looked at again when the spend line or the signed document it names changes |
 | 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
-| 5 | open | a weekly check lists a new lease's notice and renewal dates as duties; not built (owner F-master): a reminder as such a date comes near |
+| 5 | open | a weekly check lists a new lease's notice and renewal dates as duties; not built (owner F-master): a reminder as such a date comes near, and a field for the day the choice to buy, lease or share is looked at again |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
 | 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
@@ -388,7 +388,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions AS-2 and AS-4 to AS-8.
-- Gap rows 7, 9, 10 and 11.
+- Gap rows 7, 9, 10 and 11, and row 5 of the `lease` kind.
 - Which record is the golden record for a device, the register or IT's configuration item (a finding for the IT view).
 
 ## Folded out of this view
