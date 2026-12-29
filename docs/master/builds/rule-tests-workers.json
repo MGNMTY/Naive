@@ -1,0 +1,54 @@
+{
+  "id": "rule-tests-workers",
+  "realizes": [
+    "D4",
+    "D11",
+    "D12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-348",
+    "EE-558",
+    "EE-698"
+  ],
+  "no_design": "Tests of rules the kind contracts already state, and a test that each of those rules has one. No code under test changes, so there is nothing to design. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
+  "code_came_first": "The commit named as `skeleton` was made after the work was finished. The rule tests were committed on 2026-12-26, the last of them at 09:17 UTC. At 16:58 UTC a commit took them out again and added the cover test, so that the cover test would fail, and the commit 2 seconds later put them back. That commit's message says the rules have no test yet, which was not true. It shows that the acceptance tests fail without the rule tests, not that they were written first. EE-698 lets finished work like this merge when its record says so.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-348",
+        "case": "D12/roadmap-item Truthful: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "D4/worker OnlyAPersonActivates: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "D4/worker EndedStaysEnded: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "D4/worker NoWriteWithoutReach: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
+      },
+      {
+        "source": "EE-348",
+        "case": "D4/worker NoLostMove: if its contract lists no test that names it, then the cover test fails",
+        "test": "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/rule-tests-workers-cover-test.ts"
+    ],
+    "skeleton": "244fd27286da7f46b10beb20ec34f674f286e09b",
+    "frozen": [],
+    "agreed_by": "EE-769"
+  }
+}

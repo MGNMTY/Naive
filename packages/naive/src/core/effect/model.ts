@@ -13,17 +13,19 @@
 // and a local llama.cpp are reached.
 //
 // `ask` fails with CannotRun when there is no model configured, when the endpoint cannot be reached, when it answers
-// anything but 2xx and when its answer is not a chat completion this adapter can read. The message names what to set
-// and never the key or the body it sent.
+// anything but 2xx, when its answer was cut off at a limit and when it is not a chat completion this adapter can read.
+// The message names what to set and never the key or the body it sent. Each call is one span, in OpenTelemetry's words
+// for a call to a model, with the tokens and the name of what went wrong, and none of the words.
 //
 // Not built: streaming tokens (the adapter asks for the whole reply, `stream: false`), prompt caching, retries and
 // rate limits, usage prices, and any provider but an OpenAI-compatible one. A host registers its own layer
 // (VentureOverrides.model) when its models sit behind a gateway of its own.
 
-import { Context, Data, Effect, Layer } from "effect";
+import { Context, Data, Duration, Effect, Layer } from "effect";
 import type { NaiveConfig as NaiveConfigRecord } from "../../records/types/records.d.ts";
 import { CannotRun, type IoError, type ParseError } from "./errors.ts";
 import { NaiveConfig } from "./config.ts";
+import { asKind } from "./tracer.ts";
 
 /** Who said it. `tool` is one tool call's answer going back, named by the call it answers. */
 export type ModelRole = "system" | "user" | "assistant" | "tool";
@@ -56,6 +58,8 @@ export interface ModelReply {
   readonly usage: ModelUsage | null;
   /** The model that answered, as the endpoint named it. */
   readonly model: string;
+  /** The endpoint's own name for this answer, by which its count can be checked with the provider. */
+  readonly request?: string;
 }
 
 export type ModelShape = {
@@ -75,9 +79,21 @@ export type ToolLack = {
   readonly service?: string; readonly ours?: boolean; readonly key_env?: string;
 };
 export class ToolUnusable extends Data.TaggedError("ToolUnusable")<{ readonly lack: ToolLack; readonly message: string }> {}
+/** The cause of a call that a model may have worked on, though no answer came back: what it used is unknown. */
+export class AnswerLost extends Data.TaggedError("AnswerLost")<{ readonly lack?: ToolLack; readonly message: string }> {}
+/** Whether a failed call may have cost something. Pure. */
+export const wasAnswerLost = (e: { readonly cause?: unknown }): boolean => e.cause instanceof AnswerLost;
 /** The reason a call failed on its tool, or null when it failed for another. Pure. */
-export const lackIn = (e: { readonly cause?: unknown }): ToolLack | null => (e.cause instanceof ToolUnusable ? e.cause.lack : null);
+export const lackIn = (e: { readonly cause?: unknown }): ToolLack | null => (e.cause instanceof ToolUnusable || e.cause instanceof AnswerLost ? e.cause.lack ?? null : null);
 const unusable = (reason: ToolLack["reason"], message: string, says = message): CannotRun => new CannotRun({ message, cause: new ToolUnusable({ lack: { tool: "model", reason, says }, message }) });
+
+const lost = (message: string, says = message): CannotRun => new CannotRun({ message, cause: new AnswerLost({ lack: { tool: "model", reason: "not-answering", says }, message }) });
+/** What a failed connection is called when it was never made, so nobody received the request. */
+const NEVER_SENT = new Set(["ECONNREFUSED", "ENOTFOUND", "EAI_AGAIN", "EHOSTUNREACH", "ENETUNREACH", "UND_ERR_CONNECT_TIMEOUT", "ERR_INVALID_URL"]);
+const neverSent = (cause: unknown): boolean => {
+  const { code, cause: under } = (typeof cause === "object" && cause !== null ? cause : {}) as { readonly code?: unknown; readonly cause?: unknown };
+  return (typeof code === "string" && NEVER_SENT.has(code)) || (under !== undefined && under !== cause && neverSent(under));
+};
 
 /** A far side's words with every word taken out that shares four letters in a row with the key, or that hides part of one behind stars. Pure. */
 export const withoutKey = (said: string, key: string | undefined): string => {
@@ -121,12 +137,12 @@ export function modelSettings(config: NaiveConfigRecord | null, env: Readonly<Re
   return { base_url: base.replace(/\/$/, ""), model, key_env: text(block?.key_env) ?? text(env["NAIVE_MODEL_KEY_ENV"]) ?? DEFAULT_KEY_ENV };
 }
 
-/** One POST, as the adapter needs it. A stand-in is a function, so a test reaches no network. */
-export type HttpPost = (request: { readonly url: string; readonly headers: Readonly<Record<string, string>>; readonly body: string }) => Promise<{ readonly status: number; readonly text: string }>;
+/** One POST, as the adapter needs it. `signal` ends the request when the call is given up. A stand-in is a function, so a test reaches no network. */
+export type HttpPost = (request: { readonly url: string; readonly headers: Readonly<Record<string, string>>; readonly body: string; readonly signal?: AbortSignal }) => Promise<{ readonly status: number; readonly text: string }>;
 
 /** The default client: the platform's fetch. Nothing else in this module reaches the network. */
 export const fetchPost: HttpPost = (request) =>
-  fetch(request.url, { method: "POST", headers: { ...request.headers }, body: request.body })
+  fetch(request.url, { method: "POST", headers: { ...request.headers }, body: request.body, ...(request.signal ? { signal: request.signal } : {}) })
     .then((r) => r.text().then((body) => ({ status: r.status, text: body })));
 
 /** The request body an OpenAI-compatible chat completions endpoint reads. Pure. */
@@ -159,6 +175,7 @@ export function readCompletion(body: unknown, fallbackModel: string): ModelReply
   if (!choice) return "the endpoint's answer holds no choices";
   const message = asObject(choice["message"]);
   if (!message) return "the endpoint's first choice holds no message";
+  if (choice["finish_reason"] === "length") return "the model's answer was cut off at its limit, so it is not whole";
   const calls: ToolCall[] = [];
   for (const raw of asArray(message["tool_calls"])) {
     const call = asObject(raw);
@@ -175,6 +192,7 @@ export function readCompletion(body: unknown, fallbackModel: string): ModelReply
     calls,
     usage: usage ? { input: asNumber(usage["prompt_tokens"]), output: asNumber(usage["completion_tokens"]) } : null,
     model: typeof top["model"] === "string" ? top["model"] : fallbackModel,
+    ...(typeof top["id"] === "string" && top["id"] ? { request: top["id"] } : {}),
   };
 }
 
@@ -185,6 +203,7 @@ export function readCompletion(body: unknown, fallbackModel: string): ModelReply
 export const ModelOpenAi = (
   post: HttpPost = fetchPost,
   env: Readonly<Record<string, string | undefined>> = process.env,
+  patience: Duration.Input = PATIENCE,
 ): Layer.Layer<"naive/Model", never, "naive/NaiveConfig"> => Layer.effect(Model, Effect.gen(function* () {
   const config = yield* NaiveConfig;
   const settings = Effect.fnUntraced(function* (dir?: string) {
@@ -192,30 +211,40 @@ export const ModelOpenAi = (
   });
   return {
     settings,
-    ask: Effect.fnUntraced(function* (ask: ModelAsk) {
+    ask: Effect.fn("naive.model", { attributes: { ...asKind("model"), "gen_ai.operation.name": "chat" } })(function* (ask: ModelAsk) {
       const found = yield* settings(ask.dir);
       if (!found) return yield* unusable("not-chosen", NO_MODEL);
+      yield* Effect.annotateCurrentSpan({ "gen_ai.request.model": found.model });
       const key = found.key_env ? env[found.key_env] : undefined;
       const url = `${found.base_url}/chat/completions`;
       const answer = yield* Effect.tryPromise({
-        try: (): Promise<{ status: number; text: string }> => post({
-          url,
+        try: (signal): Promise<{ status: number; text: string }> => post({
+          url, signal,
           // The key is read here and goes nowhere else: no log, no record, no error message.
           headers: { "content-type": "application/json", ...(key ? { authorization: `Bearer ${key}` } : {}) },
           body: JSON.stringify(chatBody(found, ask)),
         }),
-        catch: (cause) => unusable("not-answering", `the model at ${url} could not be reached${cause instanceof Error && cause.message ? `: ${withoutKey(cause.message, key)}` : ""}`),
-      }).pipe(Effect.timeoutOrElse({ duration: PATIENCE, orElse: () => Effect.fail(unusable("not-answering", `the model at ${url} did not answer in ${PATIENCE}`)) }));
+        catch: (cause) => {
+          const says = `the model at ${url} could not be reached${cause instanceof Error && cause.message ? `: ${withoutKey(cause.message, key)}` : ""}`;
+          return neverSent(cause) ? unusable("not-answering", says) : lost(says);
+        },
+      }).pipe(Effect.timeoutOrElse({ duration: patience, orElse: () => Effect.fail(lost(`the model at ${url} did not answer in ${typeof patience === "string" ? patience : Duration.format(Duration.fromInputUnsafe(patience))}`)) }));
+      yield* Effect.annotateCurrentSpan({ "http.response.status_code": answer.status });
       if (answer.status < 200 || answer.status >= 300) {
         const message = `the model at ${url} answered ${answer.status}${found.key_env && !key ? `, and ${found.key_env} is not set` : ""}`, words = withoutKey(wordsOf(answer.text), key);
-        const reason = answer.status === 401 ? "not-signed-in" : answer.status >= 500 || answer.status === 408 ? "not-answering" : "refused";
-        return yield* unusable(reason, message, words ? `${message}. It said: ${words}` : message);
+        const reason = answer.status === 401 ? "not-signed-in" : answer.status >= 500 || answer.status === 408 || answer.status === 429 ? "not-answering" : "refused";
+        const says = words ? `${message}. It said: ${words}` : message;
+        return yield* reason === "not-answering" && answer.status !== 429 ? lost(message, says) : unusable(reason, message, says);
       }
       const parsed = yield* Effect.try({ try: (): unknown => JSON.parse(answer.text), catch: () => null }).pipe(Effect.orElseSucceed((): unknown => null));
       const reply = readCompletion(parsed, found.model);
-      if (typeof reply === "string") return yield* new CannotRun({ message: `the model at ${url} answered something this adapter cannot read: ${reply}` });
+      if (typeof reply === "string") {
+        const message = `the model at ${url} answered something this adapter cannot read: ${reply}`;
+        return yield* new CannotRun({ message, cause: new AnswerLost({ message }) });
+      }
+      yield* Effect.annotateCurrentSpan({ "gen_ai.response.model": reply.model, ...(reply.usage ? { "gen_ai.usage.input_tokens": reply.usage.input, "gen_ai.usage.output_tokens": reply.usage.output } : {}) });
       return reply;
-    }),
+    }, Effect.tapError((e) => Effect.annotateCurrentSpan({ "error.type": lackIn(e)?.reason ?? e._tag }))),
   };
 }));
 

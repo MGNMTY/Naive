@@ -20,7 +20,6 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const SustainabilityStrategyAccepted = owed("sustainability-strategy-accepted", "trigger", "an event with no module yet", "Strategy's sustainability strategy is accepted");
@@ -49,7 +48,6 @@ export const e13_10_1: Element = {
     { record: SustainabilityProjectRequest, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
     { record: ProjectStep, type: "stored", place: "inside" },
-    { record: SustainabilityTopic, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

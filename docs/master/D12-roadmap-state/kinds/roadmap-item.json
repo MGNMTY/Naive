@@ -65,6 +65,11 @@
       "name": "the shown state is the computed state",
       "tla": "Truthful",
       "predicate": "roadmapItem is a DerivedKind with source edges (packages/naive/src/engine/kinds/roadmap-item.ts): derive calls roadmapItemState on every read and no state is stored"
+    },
+    {
+      "name": "no item is done while the recorded use of a build it lists fails",
+      "tla": "DoneMeansUsed",
+      "predicate": "roadmapItemState stays at built while a used/<build> node on requires is not done; usesAt in packages/daedalus/scripts/roadmap-state.ts works that node out from the recordings beside the design the build names (EE-589)"
     }
   ],
   "operations": [

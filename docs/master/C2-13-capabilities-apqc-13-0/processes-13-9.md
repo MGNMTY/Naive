@@ -47,7 +47,7 @@ Definition: Sets the business's EHS policy from its requirements and risks, and 
 | Trigger | the EHS impacts are known, or an EHS event happens |
 | End state | the policy decided; every event recorded |
 | Primary output | decision: EHS policy |
-| Outputs | decision: EHS policy (Decision); ehs-event (Stored); sustainability-topic (Stored); request: EHS obligations and risks (Request) |
+| Outputs | decision: EHS policy (Decision); ehs-event (Stored); request: EHS obligations and risks (Request) |
 | Inputs | obligation (boundary); risk (boundary); ehs-event (own) |
 | Controls | decision rights |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |

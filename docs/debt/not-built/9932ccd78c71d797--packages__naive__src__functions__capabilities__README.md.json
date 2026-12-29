@@ -1,6 +1,0 @@
-{
-  "file": "packages/naive/src/functions/capabilities/README.md",
-  "anchor": "9932ccd78c71d797",
-  "owner": "F-master",
-  "text": "| [writes.ts](./writes.ts) | What each activity that writes no record today should write, from which fields, and what it does when an input is missing, not good enough, changed or taken back; one `writes.ts` beside each process's program, in the shape of [specified.ts](./specified.ts). A person agreed it on 2026-12-26. The activities themselves are not built. [writes-test.ts](./writes-test.ts) holds it to the schemas and to the register, and [writes-acceptance-test.ts](./writes-acceptance-test.ts) runs each activity for real and fails until the activities are written. [writes-run-for-tests.ts](./writes-run-for-tests.ts) does the running, with a stand-in for the model and for the person, and [writes-stand-in-test.ts](./writes-stand-in-test.ts) shows that a right build passes it and eight kinds of wrong build do not |"
-}

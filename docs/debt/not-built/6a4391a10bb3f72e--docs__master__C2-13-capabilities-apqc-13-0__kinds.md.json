@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-13-capabilities-apqc-13-0/kinds.md",
-  "anchor": "6a4391a10bb3f72e",
-  "owner": "F-master",
-  "text": "| 10 | open | A program's draft names the version it was written from, and the door refuses it when the record changed since ([the router](../../../packages/naive/src/router/router.ts)). A person's write is not compared with the version that person read, so of two at once the last one stands: not built (owner F-master) |"
-}

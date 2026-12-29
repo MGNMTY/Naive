@@ -35,8 +35,7 @@
     "performance-assessment",
     "process-improvement",
     "project-step",
-    "quality-characteristic",
-    "sustainability-topic"
+    "quality-characteristic"
   ],
   "schemas": [
     "packages/naive/src/records/process.schema.json",
@@ -59,8 +58,7 @@
     "packages/naive/src/records/performance-assessment.schema.json",
     "packages/naive/src/records/process-improvement.schema.json",
     "packages/naive/src/records/project-step.schema.json",
-    "packages/naive/src/records/quality-characteristic.schema.json",
-    "packages/naive/src/records/sustainability-topic.schema.json"
+    "packages/naive/src/records/quality-characteristic.schema.json"
   ],
   "templates": [],
   "checks": [],

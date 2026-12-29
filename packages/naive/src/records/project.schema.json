@@ -50,6 +50,11 @@
         "other"
       ]
     },
+    "initiative": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The strategic initiative id this project carries out. The initiative decides what is done and in what order"
+    },
     "portfolio": {
       "type": "string",
       "description": "The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504)"

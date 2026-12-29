@@ -1,0 +1,31 @@
+{
+  "id": "column-names-on-postgres",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546"
+  ],
+  "no_design": "A fault in what is built: a field named like a word Postgres keeps for itself, such as right, stopped its own record table and the ones after it from being made. Such a column gets a trailing underscore, as the other reserved words already do. No record, state or event changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a field is named with any word Postgres knows, reserved or not",
+        "test": "packages/naive/src/store/postgres/shape/column-names-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/shape/column-names-test.ts"
+    ],
+    "skeleton": "a94a1285d9b75a78123666a50cd8f304603d8976",
+    "frozen": [
+      "packages/naive/src/store/postgres/shape/column-names-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp"
+  }
+}

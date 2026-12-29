@@ -61,6 +61,8 @@ def advocacy_position : Table := {
 }
 /-- The architecture-principle kind's table, as describe in machine.ts gives it. -/
 def architecture_principle : Table := access_grant
+/-- The assessment-tool kind's table, as describe in machine.ts gives it. -/
+def assessment_tool : Table := access_grant
 /-- The audit kind's table, as describe in machine.ts gives it. -/
 def audit : Table := {
   states := [
@@ -120,6 +122,66 @@ def audit_finding : Table := {
 }
 /-- The authority-notice kind's table, as describe in machine.ts gives it. -/
 def authority_notice : Table := audit_finding
+/-- The background-check kind's table, as describe in machine.ts gives it. -/
+def background_check : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "submitted", stage := .«open», absorbing := false },
+    { name := "approved", stage := .«open», absorbing := false },
+    { name := "rejected", stage := .gone, absorbing := true },
+    { name := "fulfilled", stage := .done, absorbing := true },
+    { name := "cancelled", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "submit", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "fulfil", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "cancel", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "cancel-draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "draft", guards := [] },
+    { src := "draft", event := "submit", to := some "submitted", guards := [] },
+    { src := "submitted", event := "approve", to := some "approved", guards := [] },
+    { src := "submitted", event := "reject", to := some "rejected", guards := [] },
+    { src := "approved", event := "fulfil", to := some "fulfilled", guards := [] },
+    { src := "approved", event := "cancel", to := some "cancelled", guards := [] },
+    { src := "draft", event := "cancel-draft", to := some "cancelled", guards := [] }
+  ]
+}
+/-- The bargaining-round kind's table, as describe in machine.ts gives it. -/
+def bargaining_round : Table := audit_finding
+/-- The benefit-claim kind's table, as describe in machine.ts gives it. -/
+def benefit_claim : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "pending", stage := .«open», absorbing := false },
+    { name := "accepted", stage := .done, absorbing := false },
+    { name := "refused", stage := .gone, absorbing := false },
+    { name := "ended", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
+    { kind := "accept", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
+    { kind := "refuse", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
+    { kind := "appeal", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false },
+    { kind := "end", cls := .observation, fire := .system "sync", agent := .refuse, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "pending", guards := [] },
+    { src := "pending", event := "accept", to := some "accepted", guards := [] },
+    { src := "pending", event := "refuse", to := some "refused", guards := [] },
+    { src := "refused", event := "appeal", to := some "pending", guards := [] },
+    { src := "accepted", event := "end", to := some "ended", guards := [] },
+    { src := "refused", event := "end", to := some "ended", guards := [] },
+    { src := "pending", event := "end", to := some "ended", guards := [] }
+  ]
+}
+/-- The benefit-enrollment kind's table, as describe in machine.ts gives it. -/
+def benefit_enrollment : Table := benefit_claim
 /-- The bill-of-materials kind's table, as describe in machine.ts gives it. -/
 def bill_of_materials : Table := advocacy_position
 /-- The board-meeting kind's table, as describe in machine.ts gives it. -/
@@ -173,12 +235,12 @@ def bug : Table := {
     { name := "duplicate", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "file", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "file", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "drop", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "mark-duplicate", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+    { kind := "mark-duplicate", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
     { src := "absent", event := "file", to := some "open", guards := [] },
@@ -194,38 +256,14 @@ def bug : Table := {
 }
 /-- The campaign kind's table, as describe in machine.ts gives it. -/
 def campaign : Table := audit
+/-- The career-plan kind's table, as describe in machine.ts gives it. -/
+def career_plan : Table := advocacy_position
 /-- The change-request kind's table, as describe in machine.ts gives it. -/
-def change_request : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "draft", stage := .proposed, absorbing := false },
-    { name := "submitted", stage := .«open», absorbing := false },
-    { name := "approved", stage := .«open», absorbing := false },
-    { name := "rejected", stage := .gone, absorbing := true },
-    { name := "fulfilled", stage := .done, absorbing := true },
-    { name := "cancelled", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "submit", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "fulfil", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "cancel", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "cancel-draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "draft", guards := [] },
-    { src := "draft", event := "submit", to := some "submitted", guards := [] },
-    { src := "submitted", event := "approve", to := some "approved", guards := [] },
-    { src := "submitted", event := "reject", to := some "rejected", guards := [] },
-    { src := "approved", event := "fulfil", to := some "fulfilled", guards := [] },
-    { src := "approved", event := "cancel", to := some "cancelled", guards := [] },
-    { src := "draft", event := "cancel-draft", to := some "cancelled", guards := [] }
-  ]
-}
+def change_request : Table := background_check
 /-- The channel kind's table, as describe in machine.ts gives it. -/
 def channel : Table := access_grant
+/-- The compensation-plan kind's table, as describe in machine.ts gives it. -/
+def compensation_plan : Table := advocacy_position
 /-- The component kind's table, as describe in machine.ts gives it. -/
 def component : Table := {
   states := [
@@ -237,19 +275,23 @@ def component : Table := {
     { name := "stale", stage := .«open», absorbing := false }
   ],
   events := [
-    { kind := "fill", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
-    { kind := "approve", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
-    { kind := "compute", cls := .act, fire := .anyone, agent := .refuse, overridable := false },
+    { kind := "fill", cls := .act, fire := .system "projector", agent := .refuse, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "approve-within-limit", cls := .act, fire := .system "door", agent := .refuse, overridable := false },
+    { kind := "take-back", cls := .act, fire := .person, agent := .refuse, overridable := false },
+    { kind := "compute", cls := .act, fire := .system "projector", agent := .refuse, overridable := false },
     { kind := "bound-record-changed", cls := .reaction, fire := .system "projector", agent := .refuse, overridable := false }
   ],
   moves := [
-    { src := "empty", event := "fill", to := some "waiting", guards := ["has-a-record"] },
-    { src := "stale", event := "fill", to := some "waiting", guards := ["has-a-record"] },
-    { src := "waiting", event := "approve", to := some "held", guards := ["within-its-limit"] },
-    { src := "derived", event := "compute", to := some "held", guards := ["has-a-record"] },
-    { src := "stale", event := "compute", to := some "held", guards := ["has-a-record"] },
-    { src := "waiting", event := "bound-record-changed", to := some "stale", guards := ["not-pinned"] },
-    { src := "held", event := "bound-record-changed", to := some "stale", guards := ["not-pinned"] }
+    { src := "empty", event := "fill", to := some "waiting", guards := ["has-a-record", "is-filled"] },
+    { src := "stale", event := "fill", to := some "waiting", guards := ["has-a-record", "is-filled"] },
+    { src := "waiting", event := "approve", to := some "held", guards := ["the-version-read"] },
+    { src := "waiting", event := "approve-within-limit", to := some "held", guards := ["within-its-limit", "not-left-to-a-person", "not-taken-back"] },
+    { src := "held", event := "take-back", to := some "waiting", guards := ["is-filled"] },
+    { src := "derived", event := "compute", to := some "held", guards := ["has-a-record", "is-computed"] },
+    { src := "stale", event := "compute", to := some "held", guards := ["has-a-record", "is-computed"] },
+    { src := "waiting", event := "bound-record-changed", to := some "stale", guards := [] },
+    { src := "held", event := "bound-record-changed", to := some "stale", guards := ["not-stored"] }
   ]
 }
 /-- The configuration-item kind's table, as describe in machine.ts gives it. -/
@@ -311,8 +353,6 @@ def connection : Table := {
     { src := "failing", event := "revoke", to := some "revoked", guards := [] }
   ]
 }
-/-- The content-group kind's table, as describe in machine.ts gives it. -/
-def content_group : Table := access_grant
 /-- The continuity-plan kind's table, as describe in machine.ts gives it. -/
 def continuity_plan : Table := advocacy_position
 /-- The contract kind's table, as describe in machine.ts gives it. -/
@@ -399,8 +439,6 @@ def corrective_action : Table := audit
 def customer_journey : Table := advocacy_position
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
 def customs_declaration : Table := contract
-/-- The data-set kind's table, as describe in machine.ts gives it. -/
-def data_set : Table := access_grant
 /-- The decision kind's table, as describe in machine.ts gives it. -/
 def decision : Table := {
   states := [
@@ -434,6 +472,8 @@ def decision : Table := {
     { src := "decided", event := "reopen", to := some "open", guards := ["fluid"] }
   ]
 }
+/-- The departure kind's table, as describe in machine.ts gives it. -/
+def departure : Table := audit_finding
 /-- The disclosure kind's table, as describe in machine.ts gives it. -/
 def disclosure : Table := {
   states := [
@@ -485,10 +525,8 @@ def document : Table := {
     { src := "published", event := "bound-record-changed", to := some "stale", guards := [] }
   ]
 }
-/-- The ehs-event kind's table, as describe in machine.ts gives it. -/
-def ehs_event : Table := audit_finding
 /-- The element-retirement kind's table, as describe in machine.ts gives it. -/
-def element_retirement : Table := change_request
+def element_retirement : Table := background_check
 /-- The element-slot kind's table, as describe in machine.ts gives it. -/
 def element_slot : Table := {
   states := [
@@ -523,10 +561,16 @@ def element_slot : Table := {
     { src := "absent", event := "clear", to := none, guards := [] }
   ]
 }
-/-- The emergency-plan kind's table, as describe in machine.ts gives it. -/
-def emergency_plan : Table := advocacy_position
-/-- The environmental-aspect kind's table, as describe in machine.ts gives it. -/
-def environmental_aspect : Table := access_grant
+/-- The employee-certificate kind's table, as describe in machine.ts gives it. -/
+def employee_certificate : Table := access_grant
+/-- The employee-journey kind's table, as describe in machine.ts gives it. -/
+def employee_journey : Table := advocacy_position
+/-- The employee-suggestion kind's table, as describe in machine.ts gives it. -/
+def employee_suggestion : Table := audit_finding
+/-- The employer-promise kind's table, as describe in machine.ts gives it. -/
+def employer_promise : Table := advocacy_position
+/-- The employment-contract kind's table, as describe in machine.ts gives it. -/
+def employment_contract : Table := contract
 /-- The exercise kind's table, as describe in machine.ts gives it. -/
 def exercise : Table := {
   states := [
@@ -557,7 +601,7 @@ def exercise : Table := {
   ]
 }
 /-- The expense-claim kind's table, as describe in machine.ts gives it. -/
-def expense_claim : Table := change_request
+def expense_claim : Table := background_check
 /-- The extension-install kind's table, as describe in machine.ts gives it. -/
 def extension_install : Table := {
   states := [
@@ -589,6 +633,37 @@ def filing : Table := contract
 def financial_instrument : Table := access_grant
 /-- The financial-statement kind's table, as describe in machine.ts gives it. -/
 def financial_statement : Table := advocacy_position
+/-- The fixed-asset kind's table, as describe in machine.ts gives it. -/
+def fixed_asset : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "in-use", stage := .«open», absorbing := false },
+    { name := "in-storage", stage := .«open», absorbing := false },
+    { name := "in-repair", stage := .«open», absorbing := false },
+    { name := "disposed", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "register", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "register-stored", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "store", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "send-for-repair", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "put-to-use", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "dispose", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "register", to := some "in-use", guards := [] },
+    { src := "absent", event := "register-stored", to := some "in-storage", guards := [] },
+    { src := "in-use", event := "store", to := some "in-storage", guards := [] },
+    { src := "in-repair", event := "store", to := some "in-storage", guards := [] },
+    { src := "in-use", event := "send-for-repair", to := some "in-repair", guards := [] },
+    { src := "in-storage", event := "send-for-repair", to := some "in-repair", guards := [] },
+    { src := "in-storage", event := "put-to-use", to := some "in-use", guards := [] },
+    { src := "in-repair", event := "put-to-use", to := some "in-use", guards := [] },
+    { src := "in-use", event := "dispose", to := some "disposed", guards := [] },
+    { src := "in-storage", event := "dispose", to := some "disposed", guards := [] },
+    { src := "in-repair", event := "dispose", to := some "disposed", guards := [] }
+  ]
+}
 /-- The forecast kind's table, as describe in machine.ts gives it. -/
 def forecast : Table := advocacy_position
 /-- The fraud-case kind's table, as describe in machine.ts gives it. -/
@@ -631,7 +706,7 @@ def goal : Table := {
     { name := "superseded", stage := .gone, absorbing := false }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
     { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "meet", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "miss", cls := .act, fire := .person, agent := .hold, overridable := false },
@@ -685,6 +760,8 @@ def idea_slot : Table := {
 }
 /-- The incident kind's table, as describe in machine.ts gives it. -/
 def incident : Table := audit_finding
+/-- The inclusion-plan kind's table, as describe in machine.ts gives it. -/
+def inclusion_plan : Table := advocacy_position
 /-- The instruction-file kind's table, as describe in machine.ts gives it. -/
 def instruction_file : Table := access_grant
 /-- The inventory-item kind's table, as describe in machine.ts gives it. -/
@@ -693,10 +770,72 @@ def inventory_item : Table := access_grant
 def invoice : Table := contract
 /-- The ip-asset kind's table, as describe in machine.ts gives it. -/
 def ip_asset : Table := access_grant
+/-- The job-family kind's table, as describe in machine.ts gives it. -/
+def job_family : Table := access_grant
+/-- The job-requisition kind's table, as describe in machine.ts gives it. -/
+def job_requisition : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "opened", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .«open», absorbing := false },
+    { name := "posted", stage := .«open», absorbing := false },
+    { name := "filled", stage := .done, absorbing := true },
+    { name := "closed", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "post", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "revise", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "fill", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "opened", guards := [] },
+    { src := "opened", event := "approve", to := some "approved", guards := [] },
+    { src := "approved", event := "post", to := some "posted", guards := [] },
+    { src := "approved", event := "revise", to := some "opened", guards := [] },
+    { src := "posted", event := "revise", to := some "opened", guards := [] },
+    { src := "approved", event := "fill", to := some "filled", guards := [] },
+    { src := "posted", event := "fill", to := some "filled", guards := [] },
+    { src := "opened", event := "close", to := some "closed", guards := [] },
+    { src := "approved", event := "close", to := some "closed", guards := [] },
+    { src := "posted", event := "close", to := some "closed", guards := [] }
+  ]
+}
 /-- The journal-entry kind's table, as describe in machine.ts gives it. -/
 def journal_entry : Table := contract
 /-- The knowledge-article kind's table, as describe in machine.ts gives it. -/
 def knowledge_article : Table := advocacy_position
+/-- The lease kind's table, as describe in machine.ts gives it. -/
+def lease : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .«open», absorbing := false },
+    { name := "notice-given", stage := .«open», absorbing := false },
+    { name := "ended", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "sign", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "give-notice", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw-notice", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop-proposed", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "end", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "sign", to := some "active", guards := [] },
+    { src := "active", event := "give-notice", to := some "notice-given", guards := [] },
+    { src := "notice-given", event := "withdraw-notice", to := some "active", guards := [] },
+    { src := "proposed", event := "drop-proposed", to := some "ended", guards := [] },
+    { src := "active", event := "end", to := some "ended", guards := [] },
+    { src := "notice-given", event := "end", to := some "ended", guards := [] }
+  ]
+}
+/-- The leave-of-absence kind's table, as describe in machine.ts gives it. -/
+def leave_of_absence : Table := background_check
 /-- The ledger-account kind's table, as describe in machine.ts gives it. -/
 def ledger_account : Table := access_grant
 /-- The legal-hold kind's table, as describe in machine.ts gives it. -/
@@ -790,16 +929,44 @@ def meeting_agenda_item : Table := {
 }
 /-- The metric kind's table, as describe in machine.ts gives it. -/
 def metric : Table := access_grant
+/-- The obligation kind's table, as describe in machine.ts gives it. -/
+def obligation : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "upcoming", stage := .proposed, absorbing := false },
+    { name := "met", stage := .done, absorbing := false },
+    { name := "missed", stage := .«open», absorbing := false },
+    { name := "not-applicable", stage := .gone, absorbing := false }
+  ],
+  events := [
+    { kind := "record", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "meet", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "miss", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "rule-out", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "apply-again", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "come-round", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "record", to := some "upcoming", guards := [] },
+    { src := "upcoming", event := "meet", to := some "met", guards := [] },
+    { src := "missed", event := "meet", to := some "met", guards := [] },
+    { src := "upcoming", event := "miss", to := some "missed", guards := [] },
+    { src := "upcoming", event := "rule-out", to := some "not-applicable", guards := [] },
+    { src := "missed", event := "rule-out", to := some "not-applicable", guards := [] },
+    { src := "not-applicable", event := "apply-again", to := some "upcoming", guards := [] },
+    { src := "met", event := "come-round", to := some "upcoming", guards := [] }
+  ]
+}
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
-/-- The organizational-change kind's table, as describe in machine.ts gives it. -/
-def organizational_change : Table := audit
 /-- The partner kind's table, as describe in machine.ts gives it. -/
 def partner : Table := access_grant
 /-- The pay-run kind's table, as describe in machine.ts gives it. -/
 def pay_run : Table := exercise
 /-- The payment kind's table, as describe in machine.ts gives it. -/
-def payment : Table := change_request
+def payment : Table := background_check
+/-- The performance-review kind's table, as describe in machine.ts gives it. -/
+def performance_review : Table := advocacy_position
 /-- The permission kind's table, as describe in machine.ts gives it. -/
 def permission : Table := {
   states := [
@@ -829,7 +996,7 @@ def permission : Table := {
   ]
 }
 /-- The permit kind's table, as describe in machine.ts gives it. -/
-def permit : Table := change_request
+def permit : Table := background_check
 /-- The phase kind's table, as describe in machine.ts gives it. -/
 def phase : Table := {
   states := [
@@ -869,36 +1036,51 @@ def phase : Table := {
 /-- The policy kind's table, as describe in machine.ts gives it. -/
 def policy : Table := advocacy_position
 /-- The policy-exception kind's table, as describe in machine.ts gives it. -/
-def policy_exception : Table := change_request
+def policy_exception : Table := background_check
+/-- The postmortem kind's table, as describe in machine.ts gives it. -/
+def postmortem : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "reviewed", stage := .«open», absorbing := false },
+    { name := "closed", stage := .done, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "review", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "draft", guards := [] },
+    { src := "draft", event := "review", to := some "reviewed", guards := [] },
+    { src := "reviewed", event := "send-back", to := some "draft", guards := [] },
+    { src := "reviewed", event := "close", to := some "closed", guards := [] }
+  ]
+}
 /-- The press-release kind's table, as describe in machine.ts gives it. -/
 def press_release : Table := contract
 /-- The price-list kind's table, as describe in machine.ts gives it. -/
 def price_list : Table := advocacy_position
-/-- The process-improvement kind's table, as describe in machine.ts gives it. -/
-def process_improvement : Table := {
+/-- The process kind's table, as describe in machine.ts gives it. -/
+def process : Table := {
   states := [
     { name := "absent", stage := .absent, absorbing := false },
-    { name := "proposed", stage := .proposed, absorbing := false },
-    { name := "applied", stage := .«open», absorbing := false },
-    { name := "measured", stage := .«open», absorbing := false },
-    { name := "kept", stage := .done, absorbing := true },
-    { name := "reverted", stage := .gone, absorbing := true }
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "active", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "apply", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "measure", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "keep", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "revert", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "adopt", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop-draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
   ],
   moves := [
-    { src := "absent", event := "create", to := some "proposed", guards := [] },
-    { src := "proposed", event := "apply", to := some "applied", guards := [] },
-    { src := "applied", event := "measure", to := some "measured", guards := [] },
-    { src := "measured", event := "measure", to := some "measured", guards := [] },
-    { src := "measured", event := "keep", to := some "kept", guards := [] },
-    { src := "applied", event := "revert", to := some "reverted", guards := [] },
-    { src := "measured", event := "revert", to := some "reverted", guards := [] }
+    { src := "absent", event := "draft", to := some "draft", guards := [] },
+    { src := "draft", event := "adopt", to := some "active", guards := [] },
+    { src := "active", event := "retire", to := some "retired", guards := [] },
+    { src := "draft", event := "drop-draft", to := some "retired", guards := [] }
   ]
 }
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
@@ -909,8 +1091,6 @@ def production_order : Table := exercise
 def project : Table := audit
 /-- The project-stakeholder-register kind's table, as describe in machine.ts gives it. -/
 def project_stakeholder_register : Table := access_grant
-/-- The project-step kind's table, as describe in machine.ts gives it. -/
-def project_step : Table := audit
 /-- The property-option kind's table, as describe in machine.ts gives it. -/
 def property_option : Table := access_grant
 /-- The publication kind's table, as describe in machine.ts gives it. -/
@@ -949,8 +1129,42 @@ def publication : Table := {
     { src := "requested", event := "dropped", to := some "unpublished", guards := [] }
   ]
 }
-/-- The quality-characteristic kind's table, as describe in machine.ts gives it. -/
-def quality_characteristic : Table := access_grant
+/-- The purchase-order kind's table, as describe in machine.ts gives it. -/
+def purchase_order : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .«open», absorbing := false },
+    { name := "sent", stage := .«open», absorbing := false },
+    { name := "confirmed", stage := .«open», absorbing := false },
+    { name := "received", stage := .«open», absorbing := false },
+    { name := "closed", stage := .done, absorbing := true },
+    { name := "cancelled", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "send", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "confirm", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "receive", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "cancel-draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "cancel", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "draft", guards := [] },
+    { src := "draft", event := "approve", to := some "approved", guards := [] },
+    { src := "approved", event := "send", to := some "sent", guards := [] },
+    { src := "sent", event := "confirm", to := some "confirmed", guards := [] },
+    { src := "sent", event := "receive", to := some "received", guards := [] },
+    { src := "confirmed", event := "receive", to := some "received", guards := [] },
+    { src := "received", event := "close", to := some "closed", guards := [] },
+    { src := "draft", event := "cancel-draft", to := some "cancelled", guards := [] },
+    { src := "approved", event := "cancel", to := some "cancelled", guards := [] },
+    { src := "sent", event := "cancel", to := some "cancelled", guards := [] },
+    { src := "confirmed", event := "cancel", to := some "cancelled", guards := [] }
+  ]
+}
 /-- The quote kind's table, as describe in machine.ts gives it. -/
 def quote : Table := contract
 /-- The reasoning-loop kind's table, as describe in machine.ts gives it. -/
@@ -1019,6 +1233,8 @@ def recipe : Table := {
     { src := "held", event := "decide-rollback", to := none, guards := ["answers-the-open"] }
   ]
 }
+/-- The recruiting-event kind's table, as describe in machine.ts gives it. -/
+def recruiting_event : Table := audit
 /-- The request kind's table, as describe in machine.ts gives it. -/
 def request : Table := {
   states := [
@@ -1042,11 +1258,11 @@ def request : Table := {
   ]
 }
 /-- The requisition kind's table, as describe in machine.ts gives it. -/
-def requisition : Table := change_request
+def requisition : Table := background_check
 /-- The research-synthesis kind's table, as describe in machine.ts gives it. -/
 def research_synthesis : Table := advocacy_position
 /-- The return-authorisation kind's table, as describe in machine.ts gives it. -/
-def return_authorisation : Table := change_request
+def return_authorisation : Table := background_check
 /-- The risk kind's table, as describe in machine.ts gives it. -/
 def risk : Table := {
   states := [
@@ -1056,10 +1272,10 @@ def risk : Table := {
     { name := "closed", stage := .done, absorbing := false }
   ],
   events := [
-    { kind := "file", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+    { kind := "file", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
     { src := "absent", event := "file", to := some "open", guards := [] },
@@ -1102,10 +1318,105 @@ def sales_order : Table := contract
 def segment : Table := access_grant
 /-- The service kind's table, as describe in machine.ts gives it. -/
 def service : Table := access_grant
+/-- The service-engagement kind's table, as describe in machine.ts gives it. -/
+def service_engagement : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "active", stage := .«open», absorbing := false },
+    { name := "paused", stage := .«open», absorbing := false },
+    { name := "closed", stage := .done, absorbing := true },
+    { name := "cancelled", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "pause", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resume", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "cancel", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "start", to := some "active", guards := [] },
+    { src := "active", event := "pause", to := some "paused", guards := [] },
+    { src := "paused", event := "resume", to := some "active", guards := [] },
+    { src := "active", event := "close", to := some "closed", guards := [] },
+    { src := "proposed", event := "cancel", to := some "cancelled", guards := [] },
+    { src := "active", event := "cancel", to := some "cancelled", guards := [] },
+    { src := "paused", event := "cancel", to := some "cancelled", guards := [] }
+  ]
+}
+/-- The service-engagement-changes kind's table, as describe in machine.ts gives it. -/
+def service_engagement_changes : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "requested", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .done, absorbing := true },
+    { name := "rejected", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "request", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reject", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "request", to := some "requested", guards := [] },
+    { src := "requested", event := "approve", to := some "approved", guards := [] },
+    { src := "requested", event := "reject", to := some "rejected", guards := [] }
+  ]
+}
+/-- The service-engagement-deliverables kind's table, as describe in machine.ts gives it. -/
+def service_engagement_deliverables : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "planned", stage := .proposed, absorbing := false },
+    { name := "in-progress", stage := .«open», absorbing := false },
+    { name := "delivered", stage := .«open», absorbing := false },
+    { name := "accepted", stage := .done, absorbing := true },
+    { name := "rejected", stage := .«open», absorbing := false }
+  ],
+  events := [
+    { kind := "plan", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "work", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "deliver", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "accept", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "turn-down", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "plan", to := some "planned", guards := [] },
+    { src := "planned", event := "work", to := some "in-progress", guards := [] },
+    { src := "rejected", event := "work", to := some "in-progress", guards := [] },
+    { src := "in-progress", event := "deliver", to := some "delivered", guards := [] },
+    { src := "delivered", event := "accept", to := some "accepted", guards := [] },
+    { src := "delivered", event := "turn-down", to := some "rejected", guards := [] }
+  ]
+}
 /-- The service-level kind's table, as describe in machine.ts gives it. -/
 def service_level : Table := advocacy_position
+/-- The service-offer kind's table, as describe in machine.ts gives it. -/
+def service_offer : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "offered", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "offer", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop-draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "draft", guards := [] },
+    { src := "draft", event := "offer", to := some "offered", guards := [] },
+    { src := "offered", event := "retire", to := some "retired", guards := [] },
+    { src := "draft", event := "drop-draft", to := some "retired", guards := [] }
+  ]
+}
 /-- The service-request kind's table, as describe in machine.ts gives it. -/
-def service_request : Table := change_request
+def service_request : Table := background_check
 /-- The shift-schedule kind's table, as describe in machine.ts gives it. -/
 def shift_schedule : Table := advocacy_position
 /-- The shipment kind's table, as describe in machine.ts gives it. -/
@@ -1163,6 +1474,43 @@ def «start» : Table := {
     { src := "writing", event := "fail", to := some "undone", guards := [] }
   ]
 }
+/-- The succession-plan kind's table, as describe in machine.ts gives it. -/
+def succession_plan : Table := advocacy_position
+/-- The supplier kind's table, as describe in machine.ts gives it. -/
+def supplier : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "candidate", stage := .proposed, absorbing := false },
+    { name := "approved", stage := .done, absorbing := false },
+    { name := "conditional", stage := .«open», absorbing := false },
+    { name := "suspended", stage := .«open», absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "add", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "approve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "approve-with-findings", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "suspend", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reinstate", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reinstate-with-findings", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "add", to := some "candidate", guards := [] },
+    { src := "candidate", event := "approve", to := some "approved", guards := [] },
+    { src := "conditional", event := "approve", to := some "approved", guards := [] },
+    { src := "candidate", event := "approve-with-findings", to := some "conditional", guards := [] },
+    { src := "approved", event := "approve-with-findings", to := some "conditional", guards := [] },
+    { src := "approved", event := "suspend", to := some "suspended", guards := [] },
+    { src := "conditional", event := "suspend", to := some "suspended", guards := [] },
+    { src := "suspended", event := "reinstate", to := some "approved", guards := [] },
+    { src := "suspended", event := "reinstate-with-findings", to := some "conditional", guards := [] },
+    { src := "candidate", event := "retire", to := some "retired", guards := [] },
+    { src := "approved", event := "retire", to := some "retired", guards := [] },
+    { src := "conditional", event := "retire", to := some "retired", guards := [] },
+    { src := "suspended", event := "retire", to := some "retired", guards := [] }
+  ]
+}
 /-- The support-case kind's table, as describe in machine.ts gives it. -/
 def support_case : Table := {
   states := [
@@ -1174,13 +1522,13 @@ def support_case : Table := {
     { name := "waiting-on-customer", stage := .«open», absorbing := false }
   ],
   events := [
-    { kind := "file", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "file", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "wait", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "hear", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+    { kind := "wait", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "hear", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
     { src := "absent", event := "file", to := some "new", guards := [] },
@@ -1199,8 +1547,6 @@ def support_case : Table := {
 }
 /-- The survey kind's table, as describe in machine.ts gives it. -/
 def survey : Table := audit
-/-- The sustainability-topic kind's table, as describe in machine.ts gives it. -/
-def sustainability_topic : Table := access_grant
 /-- The target-part kind's table, as describe in machine.ts gives it. -/
 def target_part : Table := {
   states := [
@@ -1226,15 +1572,17 @@ def target_part : Table := {
 /-- The tax-registration kind's table, as describe in machine.ts gives it. -/
 def tax_registration : Table := access_grant
 /-- The timesheet kind's table, as describe in machine.ts gives it. -/
-def timesheet : Table := change_request
+def timesheet : Table := background_check
 /-- The training-plan kind's table, as describe in machine.ts gives it. -/
 def training_plan : Table := advocacy_position
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := advocacy_position
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/
 def waste_manifest : Table := contract
+/-- The work-assignment kind's table, as describe in machine.ts gives it. -/
+def work_assignment : Table := background_check
 /-- The work-order kind's table, as describe in machine.ts gives it. -/
-def work_order : Table := change_request
+def work_order : Table := background_check
 /-- The worker kind's table, as describe in machine.ts gives it. -/
 def worker : Table := {
   states := [

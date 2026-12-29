@@ -131,7 +131,7 @@ const cases: readonly (readonly [string, () => Promise<boolean>, string])[] = [
     return JSON.stringify(before.map((r) => [r["name"], r["starts"], r["ends"]])) === JSON.stringify(after.map((r) => [r["name"], r["starts"], r["ends"]]));
   }, "the table is only ever a copy, periods and all"],
 
-  ["a record written and then taken back leaves its last period closed, not open", async () => {
+  ["a record written once holds an open period until something supersedes it", async () => {
     await write("b", 0, rival("Short lived"));
     await onDay("b", 1, 2);
     await refill();

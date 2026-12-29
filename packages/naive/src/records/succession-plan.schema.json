@@ -1,0 +1,678 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "succession-plan.schema.json",
+  "title": "Succession plan",
+  "description": "One role that was looked at for how badly the business would miss it, marked critical or not and why: what stops when it is empty, how long that can last, how hard it is to fill and how likely it is to fall empty. For a critical role it goes on to what the role will ask, who was looked at and by what measure, who was named, how ready each is, what they still have to learn and what they were told. At <business>/people/succession-plans/<id>.json (ISO 30409:2016 workforce planning (critical roles planned for first); ISO/TS 30433:2021 succession planning metrics; APQC PCF 8.0, 21701 Establish succession plans).",
+  "type": "object",
+  "required": [
+    "id",
+    "role",
+    "looked_at_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "role": {
+      "type": "string",
+      "description": "The role that was looked at",
+      "minLength": 1
+    },
+    "unit": {
+      "type": "string",
+      "description": "The org unit it sits in, when the role is held in more than one"
+    },
+    "looked_at_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was looked at"
+    },
+    "stops": {
+      "type": "array",
+      "description": "What gets worse or stops when the role is empty",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text",
+          "how_bad"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "What gets worse or stops",
+            "minLength": 1
+          },
+          "process": {
+            "type": "string",
+            "description": "The process it happens in"
+          },
+          "how_bad": {
+            "enum": [
+              "stops",
+              "gets-worse",
+              "hardly-noticed"
+            ],
+            "description": "How bad it is"
+          }
+        }
+      }
+    },
+    "can_wait_days": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "How many days the business can manage without it"
+    },
+    "to_fill": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "hard"
+      ],
+      "description": "How hard and how slow it is to fill from outside",
+      "properties": {
+        "hard": {
+          "enum": [
+            "easy",
+            "hard",
+            "very-hard"
+          ],
+          "description": "How hard it is"
+        },
+        "days": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "About how many days it takes"
+        },
+        "why": {
+          "type": "string",
+          "description": "What makes it so"
+        },
+        "requisition": {
+          "type": "string",
+          "description": "The earlier opening that showed it, when there was one"
+        }
+      }
+    },
+    "may_fall_empty": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "likely"
+      ],
+      "description": "How likely it is to fall empty, read from facts about the work; never a guess from someone's age, health or family",
+      "properties": {
+        "likely": {
+          "enum": [
+            "unlikely",
+            "possible",
+            "likely",
+            "certain"
+          ],
+          "description": "How likely it is"
+        },
+        "about": {
+          "type": "string",
+          "format": "date",
+          "description": "About when, when that is known"
+        },
+        "why": {
+          "type": "string",
+          "description": "What it rests on, such as a notice given or a contract that ends"
+        }
+      }
+    },
+    "critical": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "rule"
+      ],
+      "description": "Whether it is critical, and by which rule",
+      "properties": {
+        "answer": {
+          "type": "boolean",
+          "description": "Whether the business marks it critical"
+        },
+        "rule": {
+          "type": "string",
+          "description": "The rule that was applied, the same for every role",
+          "minLength": 1
+        },
+        "why": {
+          "type": "string",
+          "description": "How the rule comes out for this role"
+        },
+        "marked_by": {
+          "type": "string",
+          "description": "The person who marked it"
+        }
+      }
+    },
+    "successor_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day by which a successor is to be named, when it is critical"
+    },
+    "will_ask": {
+      "type": "array",
+      "description": "What the role asks, now and some years from now",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "when"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "The skill, experience or judgment it asks",
+            "minLength": 1
+          },
+          "skill": {
+            "type": "string",
+            "description": "The skill id it is, when the register holds it"
+          },
+          "when": {
+            "enum": [
+              "now",
+              "later"
+            ],
+            "description": "Whether it asks this now or only later"
+          },
+          "goal": {
+            "type": "string",
+            "description": "The goal that will make it ask this"
+          }
+        }
+      }
+    },
+    "measures": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "asked"
+      ],
+      "description": "What people are judged by, fixed before any name is put forward and the same for everyone",
+      "properties": {
+        "fixed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were fixed"
+        },
+        "asked": {
+          "type": "array",
+          "description": "The questions asked about each person",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "text"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "text": {
+                "type": "string",
+                "description": "The question",
+                "minLength": 1
+              },
+              "for": {
+                "type": "array",
+                "description": "The ids of what the role asks that it bears on",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "how_sought": {
+      "type": "string",
+      "description": "How people were looked for, so that nobody able was passed over"
+    },
+    "people": {
+      "type": "array",
+      "description": "Everyone who was looked at, named or not",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "person"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "The person looked at",
+            "minLength": 1
+          },
+          "answers": {
+            "type": "array",
+            "description": "How each question came out for them",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "question",
+                "met"
+              ],
+              "properties": {
+                "question": {
+                  "type": "string",
+                  "description": "The question id",
+                  "minLength": 1
+                },
+                "met": {
+                  "enum": [
+                    "yes",
+                    "in-part",
+                    "not-yet"
+                  ],
+                  "description": "How far they meet it"
+                },
+                "shown_by": {
+                  "type": "string",
+                  "description": "The work or the route of the review that shows it"
+                }
+              }
+            }
+          },
+          "named": {
+            "type": "boolean",
+            "description": "Whether they are named as a successor"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why they were named or not, resting only on the questions",
+            "minLength": 1
+          },
+          "ready": {
+            "enum": [
+              "now",
+              "within-a-year",
+              "within-three-years",
+              "later"
+            ],
+            "description": "When they would be ready"
+          },
+          "to_learn": {
+            "type": "array",
+            "description": "What they still have to learn, and how",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "What they have to learn",
+                  "minLength": 1
+                },
+                "for": {
+                  "type": "string",
+                  "description": "The id of what the role asks that it answers"
+                },
+                "how": {
+                  "type": "string",
+                  "description": "The work, course or person they learn it from"
+                },
+                "training_plan": {
+                  "type": "string",
+                  "description": "The training plan that carries it"
+                },
+                "by": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "By when"
+                }
+              }
+            }
+          },
+          "told": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "what",
+              "no_promise"
+            ],
+            "description": "What they were told",
+            "properties": {
+              "on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day they were told"
+              },
+              "by": {
+                "type": "string",
+                "description": "The person who told them"
+              },
+              "what": {
+                "type": "string",
+                "description": "What was said",
+                "minLength": 1
+              },
+              "no_promise": {
+                "type": "boolean",
+                "description": "Whether they were told that it is no promise"
+              },
+              "answer": {
+                "type": "string",
+                "description": "What they answered"
+              }
+            }
+          }
+        }
+      }
+    },
+    "chosen": {
+      "type": "string",
+      "description": "The decision a person took on who is named"
+    },
+    "if_too_early": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "how"
+      ],
+      "description": "What happens when the role falls empty before anyone is ready",
+      "properties": {
+        "covers": {
+          "type": "string",
+          "description": "The person who does the work meanwhile"
+        },
+        "how": {
+          "type": "string",
+          "description": "How the work is kept going",
+          "minLength": 1
+        }
+      }
+    },
+    "look_outside": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "how"
+      ],
+      "description": "The plan to fill it from outside, when nobody inside can grow into it",
+      "properties": {
+        "why": {
+          "type": "string",
+          "description": "Why nobody inside can"
+        },
+        "how": {
+          "type": "string",
+          "description": "How it would be filled",
+          "minLength": 1
+        },
+        "requisition": {
+          "type": "string",
+          "description": "The opening, once there is one"
+        }
+      }
+    },
+    "judged": {
+      "type": "array",
+      "description": "Each time the plan was gone over",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on",
+          "answer",
+          "why"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was gone over"
+          },
+          "came_of_it": {
+            "type": "string",
+            "description": "What came of it so far, against what was wanted"
+          },
+          "changed_since": {
+            "type": "string",
+            "description": "What has changed since it was written: aims, work, people or money"
+          },
+          "people_said": {
+            "type": "string",
+            "description": "What those it touches say about it"
+          },
+          "lacks": {
+            "type": "string",
+            "description": "What it leaves out, or no longer needs"
+          },
+          "learned": {
+            "type": "string",
+            "description": "What was learned from trying it or using it"
+          },
+          "facts_right": {
+            "type": "boolean",
+            "description": "Whether its names, numbers and dates were found to be still right"
+          },
+          "answer": {
+            "enum": [
+              "kept",
+              "changed",
+              "dropped"
+            ],
+            "description": "What was decided about the plan"
+          },
+          "why": {
+            "type": "string",
+            "description": "The reason",
+            "minLength": 1
+          },
+          "meeting": {
+            "type": "string",
+            "description": "The meeting it was gone over in"
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "description": "What this version changed from the one it replaces",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "why"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What changed",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it changed",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "look_again_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is gone over again"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The version this one replaces"
+    },
+    "known_only_here": {
+      "type": "array",
+      "description": "What only the person in the role knows",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What it is",
+            "minLength": 1
+          },
+          "way": {
+            "type": "string",
+            "description": "How it is passed on",
+            "minLength": 1
+          },
+          "article": {
+            "type": "string",
+            "description": "The knowledge article that holds it by now",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Succession plan follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

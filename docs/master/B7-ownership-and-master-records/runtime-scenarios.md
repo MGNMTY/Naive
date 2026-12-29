@@ -19,25 +19,25 @@ sequenceDiagram
   end
   box Hosted on the Naive platform
     participant G as router and gate
-    participant M as strategy business-strategy master record
+    participant M as the mission and values records
   end
   participant A as strategy agent
-  A->>G: write business-strategy#values (draft)
-  Note over G: section values: current to held (person-only)
-  Note over M: route business-strategy: open to held (a draft it contains is held)
-  F->>G: save #mission, based on version n
+  A->>G: write values (draft)
+  Note over G: values: current to held (person-only)
+  Note over M: route of the values: open to held (a draft it contains is held)
+  F->>G: save mission, based on version n
   G->>M: mission version n is current: write
   Note over M: mission: version n+1; values: still held
   F->>G: accept values draft
   Note over G: values: held to current, written as the founder
-  Note over M: route business-strategy: held to open
+  Note over M: route of the values: held to open
   alt the mission moved after the founder read it
     G-->>F: refused: shows both versions
     Note over M: mission unchanged until the founder saves again
   end
 ```
 
-Failure paths are the two bug traces. With a record-wide lock, `fileLock.cfg` breaks NoCrossBlock, because the lock refuses the mission edit. Without the base check, `noBase.cfg` breaks NoLostUpdate, because a save overwrites a version nobody saw. The design refuses both, because the hold and the base check are per section.
+Failure paths are the two bug traces. With one lock over both, `fileLock.cfg` breaks NoCrossBlock, because the lock refuses the mission edit. Without the base check, `noBase.cfg` breaks NoLostUpdate, because a save overwrites a version nobody saw. The design refuses both, because the hold and the base check are kept for each fact, whether it is a record of its own or a section of one.
 
 ### 7.2 The competitor list moves up to Strategy
 
@@ -50,8 +50,8 @@ sequenceDiagram
   end
   box Hosted (Naive platform)
     participant D as door (router and gate)
-    participant O as concept-and-vision master record
-    participant N as strategy master record (function)
+    participant O as records under 1.1
+    participant N as records under Strategy
     participant T as timeline
   end
   box Outside
@@ -78,7 +78,7 @@ sequenceDiagram
   end
 ```
 
-End state: one competitor list, in Strategy's master record, with the founder's accepted version, its full history reachable from the move entry, and no request or draft addressed to 1.1.
+End state: one competitor list, under Strategy, with the founder's accepted version, its full history reachable from the move entry, and no request or draft addressed to 1.1.
 
 ### 7.3 The telos route opens for intake
 
@@ -234,12 +234,12 @@ notice: four states, no constraint broken and no row deleted, and day one says `
 
 ### 8.3 OwnerMigration model check
 
-In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is in its current owner's master record), `DraftWithOwner` and `RequestToOwner`.
+In [OwnerMigration](models/owner-migration/OwnerMigration.tla), a process group owns record type t, and an amendment moves its owner to the function. Meanwhile a step may write t, an agent may draft t for a person, and an import may miss t and raise a request. Checked with pstack's statechart script on TLC 1.8.0. Rules: `RecordsWithOwner` (every stored section of t is with its current owner), `DraftWithOwner` and `RequestToOwner`.
 
 | Config | Result |
 |---|---|
 | [om-design](models/owner-migration/om-design.cfg) (one act moves sections, drafts and requests) | holds, 16 distinct states |
-| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left in the old master record |
+| [om-nomigration](models/owner-migration/om-nomigration.cfg) (the owner changes with no migration) | all three break in 2 steps: a step writes t, then the owner moves and the section is left with the old owner |
 | [om-partial](models/owner-migration/om-partial.cfg) (the migration moves sections only) | `RecordsWithOwner` breaks in 3 steps: an agent drafts t and it is held, the owner moves, the person accepts the draft and it is written to the old place |
 
 ### 8.4 PrereqLock model check: a route locked behind itself

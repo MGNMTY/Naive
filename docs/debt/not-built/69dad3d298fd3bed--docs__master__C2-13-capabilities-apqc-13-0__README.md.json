@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
-  "anchor": "69dad3d298fd3bed",
-  "owner": "F-master",
-  "text": "- Not built; owner F-master: a measure definition with no stored reading, because the code still holds a metric reading as a record."
-}

@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/C2-13-capabilities-apqc-13-0/kinds.md",
-  "anchor": "d41653cac550ba20",
-  "owner": "F-master",
-  "text": "| 2 | open | The activity that writes the record says what it does when something it read changes or is taken back ([the input rules](../../../packages/naive/src/functions/capabilities/new-types.ts)). Marking a record already in force as resting on an older input is not built (owner F-master) |"
-}

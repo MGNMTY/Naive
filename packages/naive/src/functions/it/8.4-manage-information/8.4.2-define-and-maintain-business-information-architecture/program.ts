@@ -4,7 +4,6 @@
 import { e8_4_2 } from "./element.ts";
 import { maintainArchitectureRule } from "./8.4.2.5-maintain-and-evolve-enterprise-data-and-information-architecture/ran-before-or-any-connection.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E8_1_1 } from "../../handles.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
@@ -45,6 +44,5 @@ export const program = process(e8_4_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E8_1_1] },
   writes: [DecisionRecord, Connection, Handoff],
 });

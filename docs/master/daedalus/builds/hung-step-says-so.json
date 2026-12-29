@@ -1,0 +1,43 @@
+{
+  "id": "hung-step-says-so",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-515",
+    "EE-703"
+  ],
+  "no_design": "It changes what the test runner prints about a step that fails, and how long a step or a test job may run before it is stopped as hung. No step, test or check is removed or loosened, and a stopped step fails. On 2026-12-28 a step died in the merge queue and its log named no signal and no exit code, and a test job sat for over 20 minutes in the step that fetches the code, with no limit on it. No record, state or event of a business changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a step a signal ended, or that ends without a word, says the signal or the exit code first",
+        "test": "packages/daedalus/scripts/step-ended-test.ts"
+      },
+      {
+        "source": "EE-515",
+        "case": "a step that never ends is stopped at its limit and fails, even when a program it started holds its output open",
+        "test": "packages/daedalus/scripts/step-ended-test.ts"
+      },
+      {
+        "source": "EE-515",
+        "case": "a shard whose code fetch hangs gives up within minutes and fetches once more; a second failure fails the shard",
+        "test": "packages/daedalus/scripts/step-ended-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/step-ended-test.ts"
+    ],
+    "skeleton": "05c649be67fcd46d7c01a2b3505865faaaa4d230",
+    "frozen": [
+      "packages/daedalus/scripts/step-ended-test.ts"
+    ],
+    "agreed_by": "EE-359"
+  }
+}

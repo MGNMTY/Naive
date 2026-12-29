@@ -866,50 +866,6 @@ export const proposal: Proposal = {
    "refs": [{"field": "requirement", "to": "requirement"}, {"field": "metric", "to": "metric"}, {"field": "controls[]", "to": "control"}],
    "need_now": {"discovery": 0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.8},
    "why": "Good enough has to be written down before the work is checked, or every check is somebody's opinion on the day"
-  },
-  {
-   "id": "sustainability-topic",
-   "title": "Sustainability topic",
-   "description": "One subject on which the business answers for what it does to people or the environment, such as energy, waste, noise or pay at its suppliers: whether it is material and why, and the duties, policies, practices and projects that fall under it.",
-   "folder": "capabilities/sustainability-topics",
-   "data": "master",
-   "lifecycle": "register",
-   "standard": "GRI 3: Material Topics 2021",
-   "required": ["name"],
-   "properties": {
-    "name": {"type": "string", "minLength": 1, "description": "The subject, in a word or two"},
-    "effect": {"type": "string", "minLength": 1, "description": "What the business does to people or the environment on this subject, good and bad"},
-    "material": {"type": "boolean", "description": "Whether the effect is large enough that the business must manage it and tell others about it"},
-    "reason": {"type": "string", "minLength": 1, "description": "Why it is, or is not"},
-    "obligations": {"type": "array", "description": "The duties that fall under it", "items": {"type": "string", "minLength": 1, "description": "An obligation id"}, "uniqueItems": true},
-    "policies": {
-     "type": "array",
-     "description": "The policies that say what the business promises on it",
-     "items": {"type": "string", "minLength": 1, "description": "A policy id"},
-     "uniqueItems": true
-    },
-    "processes": {
-     "type": "array",
-     "description": "The practices that keep those promises",
-     "items": {"type": "string", "minLength": 1, "description": "A process id"},
-     "uniqueItems": true
-    },
-    "projects": {
-     "type": "array",
-     "description": "The work planned or under way on it",
-     "items": {"type": "string", "minLength": 1, "description": "A project id"},
-     "uniqueItems": true
-    }
-   },
-   "refs": [
-    {"field": "obligations[]", "to": "obligation"},
-    {"field": "policies[]", "to": "policy"},
-    {"field": "processes[]", "to": "process"},
-    {"field": "projects[]", "to": "project"}
-   ],
-   "source_role": "of-record",
-   "need_now": {"discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6},
-   "why": "A business cannot manage or report on every subject, so it must be able to show which it chose and why"
   }
  ],
  "writers": {
@@ -956,8 +912,7 @@ export const proposal: Proposal = {
   ],
   "process-improvement": ["13.1.5.1", "13.1.5.4", "13.4.4.3", "13.5.3.3", "13.5.4.1", "13.7.2.4"],
   "project-step": ["13.2.3.3", "13.2.3.4", "13.5.4.1", "13.10.1.5", "13.10.2.2"],
-  "quality-characteristic": ["13.3.1.1", "13.3.1.3"],
-  "sustainability-topic": ["13.10.1.1", "13.9.2.1"]
+  "quality-characteristic": ["13.3.1.1", "13.3.1.3"]
  },
  "closes": {
   "analysis-result": [
@@ -1175,11 +1130,6 @@ export const proposal: Proposal = {
    {"activity": "13.3.1.3", "item": "The target and the limits a reading must stay within", "field": "lowest", "as": "held"},
    {"activity": "13.3.1.3", "item": "The sampling plan: how many are checked, how they are picked and how often", "field": "sample", "as": "held"},
    {"activity": "13.3.1.5", "item": "The requirements and critical characteristics the work must meet", "field": "trait", "as": "named"}
-  ],
-  "sustainability-topic": [
-   {"activity": "13.9.2.1", "item": "The subject it falls under, such as air, noise, waste, water or dangerous goods", "field": "obligations[]", "as": "held"},
-   {"activity": "13.10.1.1", "item": "The environmental, social or conduct subject it bears on", "field": "obligations[]", "as": "held"},
-   {"activity": "13.10.2.3", "item": "The policies, practices and planned work on each sustainability subject", "field": "policies[]", "as": "named"}
   ]
  },
  "adds": [
@@ -1666,6 +1616,9 @@ export const proposal: Proposal = {
   }
  ],
  "elsewhere": [
+  {"activity": "13.9.2.1", "item": "The subject it falls under, such as air, noise, waste, water or dangerous goods", "type": "material-topic", "owner": "strategy"},
+  {"activity": "13.10.1.1", "item": "The environmental, social or conduct subject it bears on", "type": "material-topic", "owner": "strategy"},
+  {"activity": "13.10.2.3", "item": "The policies, practices and planned work on each sustainability subject", "type": "material-topic", "owner": "strategy"},
   {"activity": "13.3.4.6", "item": "How good quality work is noticed and rewarded", "type": "people-program", "owner": "shared"},
   {"activity": "13.4.1.3", "item": "How champions are thanked, and who takes over when one leaves", "type": "people-program", "owner": "shared"},
   {"activity": "13.4.1.12", "item": "What follows when people do their part and when they do not", "type": "people-program", "owner": "shared", "lacks": "nothing for the reward. What follows when a person does not do their part is a rule or a matter for their manager, and no reward"},

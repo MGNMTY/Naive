@@ -25,7 +25,7 @@ Definition: Sets what sustainability means for this business: its requirements, 
 | Trigger | Strategy's sustainability strategy is accepted, or a disclosure duty arises |
 | End state | the policy decided and every request raised |
 | Primary output | decision: sustainability policy |
-| Outputs | project-step (Stored); sustainability-topic (Stored); decision: sustainability policy (Decision); request: sustainability goals (Request); request: disclosure obligations (Request); request: sustainability project (Request); measure (Stored, its own definition) |
+| Outputs | project-step (Stored); decision: sustainability policy (Decision); request: sustainability goals (Request); request: disclosure obligations (Request); request: sustainability project (Request); measure (Stored, its own definition) |
 | Inputs | long-term-strategy (boundary); obligation (boundary); supplier (boundary); relationship (boundary); money-summary (boundary) |
 | Controls | decision rights; publication policy |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |

@@ -17,6 +17,31 @@
         "entity": { "type": "string", "description": "What is measured: a process id, a function, a product or the business itself" },
         "attribute": { "type": "string", "minLength": 1, "description": "The property of that entity the metric quantifies, such as days from trigger to done" },
         "measurement_function": { "type": "string", "description": "How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources" },
+        "computation": {
+          "type": "object",
+          "required": ["function"],
+          "additionalProperties": false,
+          "description": "How code works the figure out from the source records. A metric that names none has no figure code can compute",
+          "properties": {
+            "function": { "enum": ["count", "sum", "average", "share"], "description": "count: how many records. sum: their field added up. average: that sum over how many records. share: how many of every 100 records are the ones which names" },
+            "field": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "The number a sum or an average reads from each record, with a dot into an object, such as payable_amount.value" },
+            "dated_by": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "The date that puts a record in the period the figure covers, such as issue_date. The period is the calendar day, week, month, quarter or year of the metric's frequency. A metric that names none covers every record" },
+            "which": {
+              "type": "object",
+              "required": ["field", "is"],
+              "additionalProperties": false,
+              "description": "Only the records whose field holds one of these values. A share is of every source record; a count, a sum and an average use these records alone",
+              "properties": {
+                "field": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$" },
+                "is": { "type": "array", "minItems": 1, "items": { "type": ["string", "number", "boolean"] } }
+              }
+            }
+          },
+          "allOf": [
+            { "if": { "required": ["function"], "properties": { "function": { "enum": ["sum", "average"] } } }, "then": { "required": ["field"] } },
+            { "if": { "required": ["function"], "properties": { "function": { "const": "share" } } }, "then": { "required": ["which"] } }
+          ]
+        },
         "unit": { "type": "string", "minLength": 1, "description": "The unit the figure is in: days, percent, a currency code, a count" },
         "frequency": { "enum": ["per-run", "daily", "weekly", "monthly", "quarterly", "yearly"], "description": "How often it is read, set from how fast it can move and how long the business would take to act" },
         "sources": { "type": "array", "items": { "type": "string" }, "description": "The record routes the figure is computed from, such as capabilities/processes or finance/spend" },
@@ -28,6 +53,7 @@
           }
         },
         "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped" },
+        "drivers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What moves the number, in plain words" },
         "goal": { "type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>" },
         "owner": { "type": "string", "description": "The person or role who answers for the definition and the reading" },
         "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names" },
@@ -52,7 +78,6 @@
         "baseline": {"type": "object", "required": ["reading"], "additionalProperties": false, "properties": {"reading": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric reading later ones are compared with"}, "why": {"type": "string", "description": "Why that reading was chosen"}}, "description": "The starting point"},
         "target_basis": {"type": "string", "minLength": 1, "description": "Why the target is set where it is"},
         "response": {"type": "object", "required": ["do", "by"], "additionalProperties": false, "properties": {"do": {"type": "string", "minLength": 1, "description": "What is done first"}, "by": {"type": "string", "minLength": 1, "description": "Which role decides and does it"}}, "description": "What happens when a reading crosses a band or a limit"},
-        "drivers": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "What moves the figure, each a metric id where it is measured and plain words where it is not"},
         "frequency_basis": {"type": "string", "minLength": 1, "description": "How fast the figure can move and how soon the business could act on it"},
         "report_frequency": {"enum": ["per-run", "daily", "weekly", "monthly", "quarterly", "yearly"], "description": "How often readings are put in front of the reviewer, which may be less often than it is read"},
         "reviewer": {"type": "string", "minLength": 1, "description": "The person or role who reads each result and decides what to do"},
@@ -101,6 +126,8 @@
         "source": { "type": "string", "description": "Where the figure came from: a record route, a handoff id or a named export" },
         "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" },
         "definition_version": { "type": "string", "format": "date", "description": "The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code" },
+        "undated": { "type": "integer", "minimum": 0, "description": "How many records were left out because they hold no date to put them in the period. Written by code, for a figure that covers one" },
+        "worked_out": { "type": "string", "description": "How the figure was worked out, in words, from the metric's computation when it was computed. Readings under one definition_version share it. Written by code" },
         "inputs": {
           "type": "array",
           "description": "Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale",
@@ -284,6 +311,7 @@
         "name": { "type": "string", "minLength": 1 },
         "purpose": { "type": "string", "minLength": 1, "description": "What the business gets from it, in a sentence" },
         "kind": { "enum": ["capital", "fit-out", "it", "move", "process", "product", "other"] },
+        "initiative": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The strategic initiative id this project carries out. The initiative decides what is done and in what order" },
         "portfolio": { "type": "string", "description": "The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504)" },
         "sponsor": { "type": "string", "minLength": 1, "description": "The one person accountable for the benefits, by name or role id. A project with two sponsors has none" },
         "manager": { "type": "string", "description": "The person or role running it day to day" },
@@ -400,6 +428,7 @@
         }
       },
       "refs": [
+        { "field": "initiative", "to": "strategic-initiative", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "benefits[].metric", "to": "metric" },
         { "field": "decision", "to": "decision-record" },
         { "field": "touches.systems[]", "to": "configuration-item" },
@@ -1345,55 +1374,6 @@
       "source_role": "of-record",
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.8 },
       "why": "Good enough has to be written down before the work is checked, or every check is somebody's opinion on the day"
-    },
-    {
-      "id": "sustainability-topic",
-      "title": "Sustainability topic",
-      "description": "One subject on which the business answers for what it does to people or the environment, such as energy, waste, noise or pay at its suppliers: whether it is material and why, and the duties, policies, practices and projects that fall under it.",
-      "folder": "capabilities/sustainability-topics",
-      "data": "master",
-      "lifecycle": "register",
-      "standard": "GRI 3: Material Topics 2021",
-      "required": ["name"],
-      "properties": {
-        "name": { "type": "string", "minLength": 1, "description": "The subject, in a word or two" },
-        "effect": { "type": "string", "minLength": 1, "description": "What the business does to people or the environment on this subject, good and bad" },
-        "material": { "type": "boolean", "description": "Whether the effect is large enough that the business must manage it and tell others about it" },
-        "reason": { "type": "string", "minLength": 1, "description": "Why it is, or is not" },
-        "obligations": {
-          "type": "array",
-          "description": "The duties that fall under it",
-          "items": { "type": "string", "minLength": 1, "description": "An obligation id" },
-          "uniqueItems": true
-        },
-        "policies": {
-          "type": "array",
-          "description": "The policies that say what the business promises on it",
-          "items": { "type": "string", "minLength": 1, "description": "A policy id" },
-          "uniqueItems": true
-        },
-        "processes": {
-          "type": "array",
-          "description": "The practices that keep those promises",
-          "items": { "type": "string", "minLength": 1, "description": "A process id" },
-          "uniqueItems": true
-        },
-        "projects": {
-          "type": "array",
-          "description": "The work planned or under way on it",
-          "items": { "type": "string", "minLength": 1, "description": "A project id" },
-          "uniqueItems": true
-        }
-      },
-      "refs": [
-        { "field": "obligations[]", "to": "obligation" },
-        { "field": "policies[]", "to": "policy" },
-        { "field": "processes[]", "to": "process" },
-        { "field": "projects[]", "to": "project" }
-      ],
-      "source_role": "of-record",
-      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6 },
-      "why": "A business cannot manage or report on every subject, so it must be able to show which it chose and why"
     }
   ]
 }

@@ -22,15 +22,15 @@ Definition: Says what people and agents the business needs to reach its goals, w
 | 7.1.1.6 Establish HR measures | a request to Capabilities for the HR measures |
 | 7.1.1.7 Communicate HR strategies | a request to the port to communicate the strategy (through 7.8) |
 | 7.1.1.8 Develop strategy for HR systems/technologies/tools | a request to IT for the HR systems strategy |
-| 7.1.1.9 Manage employer branding | a request to Marketing and Sales for the employer brand |
-| 7.1.1.10 Design the employee experience | the employee experience, as a section of the team plan |
+| 7.1.1.9 Manage employer branding | what the business promises those who work here (`employer-promise`), and a request to Marketing and Sales for the employer brand |
+| 7.1.1.10 Design the employee experience | the employee experience (`employee-journey`) |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | intake, a goal changes, or Strategy's request for a team plan (RO5 from 1.2.5) |
 | End state | the team plan's needs, accountability and delivery model accepted by a person |
 | Primary output | team-plan |
-| Outputs | team-plan (Stored); org-unit (Stored); hr-cost (Computed); request: HR measures (Request); request: employer brand (Request); request: HR systems (Request) |
+| Outputs | team-plan (Stored); org-unit (Stored); hr-cost (Computed); request: HR measures (Request); request: employer brand (Request); request: HR systems (Request); employee-journey (Stored); employer-promise (Stored) |
 | Inputs | goal (boundary); constraints (boundary); values (boundary); people (function); money-summary (boundary); marketing-brand (boundary) |
 | Controls | decision rights; delegation; venture phase |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -41,7 +41,7 @@ APQC note (verbatim): "Creating a long-term plan that strategically aligns human
 
 ### 7.1.2 Develop and implement workforce planning, policies, and strategies (APQC 17045)
 
-Definition: Turns the team plan into the workforce plan, its programs and its structure: org units, teams and roles, with the person's choice on each program, and asks Risk and compliance to hold the HR policies. (drafted, person confirms)
+Definition: Turns the team plan into the workforce plan, its programs and its structure: org units, teams and roles, with the person's choice on each program, and writes the HR policies. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -49,8 +49,8 @@ Definition: Turns the team plan into the workforce plan, its programs and its st
 | 7.1.2.2 Develop total compensation and rewards strategy | a decision on total compensation and rewards (drives 7.5.1) |
 | 7.1.2.3 Develop succession plan | successors per single point of failure in the team plan |
 | 7.1.2.4 Develop high performers/leadership programs | the leadership program as a decision |
-| 7.1.2.5 Develop diversity, equity, and inclusion plan | the diversity, equity and inclusion plan as a decision |
-| 7.1.2.6 Implement diversity, equity, and inclusion plan | counts per channel on each requisition (no personal data) |
+| 7.1.2.5 Develop diversity, equity, and inclusion plan | the diversity, equity and inclusion plan (`inclusion-plan`), and the decision on it |
+| 7.1.2.6 Implement diversity, equity, and inclusion plan | what was done about each barrier, in the inclusion plan (no personal data) |
 | 7.1.2.7 Design talent acquisition program | the talent acquisition program as a decision, read by 7.2 |
 | 7.1.2.8 Design talent development program | the talent development program as a decision, read by 7.3 |
 | 7.1.2.9 Develop other HR programs | other programs as decisions |
@@ -59,7 +59,7 @@ Definition: Turns the team plan into the workforce plan, its programs and its st
 | 7.1.2.12 Plan employee benefits | a decision on which benefits to offer (drives 7.5.1.2) |
 | 7.1.2.13 Develop workforce strategy models | workforce shapes (agents only, with contractors, with employees) in the team plan |
 | 7.1.2.14 Implement workforce strategy models | the chosen shape as org units and teams |
-| 7.1.2.15 Manage job families | job families as roles with levels |
+| 7.1.2.15 Manage job families | job families (`job-family`), and roles with their levels |
 | 7.1.2.16 Develop and maintain job descriptions | job descriptions as the business's own roles |
 
 | Contract (drafted, person confirms) | Value |
@@ -67,7 +67,7 @@ Definition: Turns the team plan into the workforce plan, its programs and its st
 | Trigger | the team plan is accepted, or Strategy decides an organizational design (RO5) |
 | End state | the workforce plan, units, teams and roles accepted, and each program decided or declined |
 | Primary output | team-plan |
-| Outputs | team-plan (Stored); org-unit (Stored); team (Stored); role (Stored); decision: workforce programs (Decision); policy (Stored); policy-practice gaps (Computed); request: plan cost in budget (Request) |
+| Outputs | team-plan (Stored); org-unit (Stored); team (Stored); role (Stored); decision: workforce programs (Decision); policy (Stored); policy-practice gaps (Computed); request: plan cost in budget (Request); inclusion-plan (Stored); job-family (Stored); job-requisition (Stored) |
 | Inputs | goal (boundary); constraints (boundary); people (function); budget (boundary); money-summary (boundary); policy (boundary); job-requisition (function) |
 | Controls | decision rights; delegation; internal terms |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
