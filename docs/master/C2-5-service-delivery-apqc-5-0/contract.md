@@ -18,7 +18,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | service-system | 5.3.1, 5.3.2 | 5.3 | 5.3 | service-delivery/service-systems/<id>.json, one file per instance |
 | service-run | 5.3.3, 5.3.4 | 5.3 | 5.3 | service-delivery/service-runs/<id>.json, one file per instance |
 
-Folder and file names are head-noun titles of the process groups (B7), drafted (person confirms). The function's own file holds no section: no record type here is written across process groups. The checker test shows two places T8 would move an owner to 5.0: if 5.4.1.1 also wrote service-level or 5.3.3 wrote service-engagement. Neither happens: a customer's own level is a term 5.4.1.1 records on the engagement, and one delivery of an operated service is a service-run.
+Folder and file names are head-noun titles of the process groups (B7), drafted (person confirms). The function's own file holds no section: no record type here is written across process groups. T8 would move the owner of service-engagement to 5.0 if 5.3.3 wrote it. It does not: one delivery of an operated service is a service-run. A customer's own level is a term 5.4.1.1 records on the engagement, not a service-level.
 
 ## 5. The level 1 boundary
 
@@ -211,7 +211,7 @@ Three points the December draft left as choices are settled by rules already dec
 |---|---|---|
 | Whether the resource plan is a record | the rule gives: computed, so the process group 5.2 stores nothing | no fact is stored twice: the plan is computed from demand, people, the team plan and assignments |
 | Where one delivery of an operated service is recorded | the rule gives: a service run, a new type owned by 5.3 | need N2, accepted 2026-12-15; the placement rule over writers 5.3.3 and 5.3.4 |
-| Who writes a customer's own service level | the rule gives: 5.4.1.1 records it as a term on the engagement, owner 5.4; the standard service level stays with 5.1.1.2 and 5.1.2.1, owner 5.1 | APQC's wording for 5.4.1.1, then the placement rule; no fact is stored twice |
+| Who writes a customer's own service level | the rule gives: 5.4.1.1 records it as a term on the engagement, owner 5.4; the standard service level stays with 5.1.1.2 and 5.1.2.1, and because IT writes the type too, its owner is 0, the business | APQC's wording for 5.4.1.1, then the placement rule; no fact is stored twice |
 | Who switches the function on | code computes that the function is needed and raises a decision card; only a person switches it on | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv82a4phDAtuqZXcSjD1V31MM |
 | Who writes the labor policy for delivery | 5.1.2.2 writes it as Service delivery's own policy; the placement rule puts policy at the venture. One outbound request is retired | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst |
 

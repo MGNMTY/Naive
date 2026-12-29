@@ -8,7 +8,7 @@
     "EE-679",
     "EE-698"
   ],
-  "no_design": "The Service Delivery view already holds this design: the four record types, what each activity asks for and what it decides, with its walked runs. This builds it. The first failing test was committed before the code. This record's specification was committed after the tests and before the code of the new record types, and it was changed once with the code, on pull request 1775 on 2026-12-26. So the order of the commits does not show that what it asks for came before the code, and EE-698 allows this. The commit the record names was made later, by taking the code out again: the tests fail there, and the next commit puts the same code back.",
+  "no_design": "The Service Delivery view names the service system and the service run as needs accepted on 2026-12-15, and what each process stores, decides and asks for. EE-679 agrees the other record types. This builds them, and adds to the view the walked runs of a service system and of a service run, and a gap table for each of the four new record types. The first failing test was committed before the code. This record's specification was committed after the tests and before the code of the new record types, and it was changed once with the code, on pull request 1775 on 2026-12-26. So the order of the commits does not show that what it asks for came before the code, and EE-698 allows this. The commit the record names was made later, by taking the code out again: the tests fail there, and the next commit puts the same code back.",
   "spec": {
     "version": 1,
     "kinds": [],

@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape, and on each kind below with a lifecycle of its own |
-| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
+| Evidence | the pages beside this file; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 5.0 Deliver Services, Definitions and Key Measures; the record schemas on main |
@@ -22,11 +22,12 @@ Service delivery is function 5.0 of the 13. It is how the business delivers a se
 
 The function is a switch. It runs only while a person has switched it on, and a business that sells no service never switches it on.
 
-This view is the function's contract. The detail sits on three pages:
+This view is the function's contract. The detail sits on four pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups and 12 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 5 record types is owned, the inputs, the inbound and outbound requests, the 5 needs, the reads deleted, and one contract row per process.
 - [The moves and scenarios of an offer and an engagement](scenarios.md): the moves each may make and who makes them, with the engagement's changes of scope and deliverables, and two people acting on one at once.
+- [Runtime scenarios](runtime-scenarios.md): a service level, a service system and a run.
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
@@ -91,7 +92,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Function | 12 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | The lifecycle of each kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 5 record types, each owned at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
+| Structure | 5 record types: the business owns `service-level`, a process group each other one (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
 | Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
 | Effects | A delivery and a message to a customer leave the box; a person or a signed agreement stands behind each. | The outside boundary view's rule for effects. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -137,8 +138,6 @@ Every contract gives each event one sender by the same rule:
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The service level is written by Service Delivery and by IT, so the business owns it.
-
 ## Runtime view
 
 - [Scenario 1: a model drafts a service level, a person moves it](runtime-scenarios.md#scenario-1-a-model-drafts-a-service-level-a-person-moves-it) (bug path: `Document-anyone.cfg`)
@@ -149,7 +148,7 @@ The service level is written by Service Delivery and by IT, so the business owns
 
 ## Relationships
 
-The views this one leans on: [the contract page](contract.md#relationships). The shared lifecycle rules are in [the record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md).
+Related views: [the contract page](contract.md#relationships). The shared lifecycle rules are in [the record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md).
 
 ## Models
 
@@ -199,7 +198,7 @@ The function switch has no model in this view (Open work).
 
 ## Decisions
 
-What was decided, by which rule or by whom, and when: [the contract page](contract.md#decisions).
+What was decided, by which rule or whom: [the contract page](contract.md#decisions).
 
 ## Gap table
 
