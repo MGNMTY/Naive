@@ -457,7 +457,7 @@ The walk from draft to answer, with each bug path, is the [runtime view](models/
 
 ### 8.14 The models of this view
 
-All 135 TLC configurations across the 25 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
+All 143 TLC configurations across the 26 model folders were verified with TLC (single-module folders via `tla.ts`, multi-module and cross-folder configs via pinned `tla2tools-1.7.4.jar`):
 
 | Model | What it checks | Verified TLC configs (135 total) |
 |---|---|---|
