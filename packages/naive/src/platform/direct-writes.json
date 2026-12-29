@@ -7,7 +7,7 @@
     },
     "packages/daedalus/src/checks/check-docs-claims.ts": {
       "writes": 2,
-      "why": "With --fix-pins or --confirm, this repository's docs (repinned line numbers) and doc-claims.lock.json; no record"
+      "why": "With --fix-pins, --renumber-pins or --confirm, doc-claims.lock.json, and with --renumber-pins this repository's docs (repinned line numbers); no record"
     },
     "packages/daedalus/src/checks/check-effect-foundation.ts": {
       "writes": 1,

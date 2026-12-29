@@ -11,6 +11,7 @@
   ],
   "builds": [
     "box-erasure-plan",
+    "obligations-kinds",
     "risk-and-compliance-record-types"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU"
