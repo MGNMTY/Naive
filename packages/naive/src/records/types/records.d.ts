@@ -13748,6 +13748,8 @@ export type LifecycleCatalogBlock = {
   part_id?: string;
   /** The node kind's id. It defaults to the record type for a record's own status, and to `<record type>-<list>` for a part */
   kind?: string;
+  /** For a second lifecycle of the record itself, beside the one on its status: it judges the moves of its own field alone. Who may change what else the record says is judged by the other lifecycle */
+  own_field_only?: true;
   says?: string;
   /** The state a record with no value at `field` claims, for a status the schema leaves out. With none, a written record that names no status is refused */
   default?: LifecycleCatalogStateName;
@@ -19614,6 +19616,8 @@ export type Product = {
   allowed_from?: "validation" | "beachhead" | "scale" | "platform";
   /** Products this one sends users, data or revenue to; Product Anatomy computes spillover from these */
   flows_to?: string[];
+  /** Where this one offering stands, beside the phase of the business (venture.json). A business in Scale may start an offering in Discovery. A person moves it, one phase at a time. Left out, it is in Discovery. */
+  phase?: "discovery" | "validation" | "beachhead" | "scale" | "platform";
   status?: "idea" | "building" | "live" | "retired";
   /** The product is, or contains, software the venture builds. Such a product needs a repository, so its venture (or a parent) lists one in repos (EE-020) */
   software?: boolean;

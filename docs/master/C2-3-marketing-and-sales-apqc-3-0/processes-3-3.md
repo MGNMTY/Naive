@@ -44,7 +44,7 @@ Definition: Works out what the plan's marketing will cost and return, and asks F
 | Trigger | the plan's objectives are approved, or Finance opens a budget period |
 | End state | the plan carries a budget request and Finance holds a request for it |
 | Primary output | marketing-plan |
-| Outputs | marketing-plan (Stored); marketing-costs (Computed); marketing-roi (Computed); request: marketing budget line (Request) |
+| Outputs | marketing-plan (Stored); decision-record (Stored); marketing-costs (Computed); marketing-roi (Computed); request: marketing budget line (Request) |
 | Inputs | marketing-plan (own); goal (boundary); budget (boundary); channel (function); campaign (function); money-summary (computed) |
 | Controls | decision class spend-money; decision rights (venture) |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge); founder (decide, person store, contact) |
@@ -183,8 +183,8 @@ Definition: Decides how the product is packaged and presented to buyers, tests i
 | Trigger | a product is added, or a test or feedback says the packaging fails |
 | End state | a packaging decision taken and Products asked to carry it out |
 | Primary output | decision: packaging strategy |
-| Outputs | decision: packaging strategy (Decision); request: packaging on product (Request) |
-| Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); support-case (boundary); segment (function); marketing-brand (function) |
+| Outputs | decision-record (Stored); decision: packaging strategy (Decision); request: packaging on product (Request) |
+| Inputs | product (boundary); service-offer (boundary); validation-pricing (boundary); support-case (boundary); segment (function); marketing-brand (function); price-list (function); pre-registration (boundary) |
 | Controls | decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); founder (decide, person store, contact) |
 | Measures | days from decision to the product carrying it |

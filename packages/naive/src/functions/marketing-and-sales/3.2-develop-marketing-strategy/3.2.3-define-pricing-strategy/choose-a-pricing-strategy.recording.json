@@ -1,0 +1,196 @@
+{
+  "use": "choose-a-pricing-strategy",
+  "who": "a test founder who sells one test loaf and has no price for it",
+  "wants": "A founder gets the choice of a pricing strategy put before them",
+  "commit": "f14d440bf07cf6f616b85f2d019f9fd0534124e1",
+  "changed": false,
+  "at": "2026-12-29T20:49:07.824Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask for a pricing strategy, and Naive asks what I sell and says it has no AI model to write with",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "outside-tools"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 3.2.3",
+      "exit": 5,
+      "saw": "Question xerxe. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  The product is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Establish pricing targets.\n\n  What it needs:\n    name (needed)\n    description (needed)\n\n  naive process yes xerxe --by <you> --set name=\"...\" --set description=\"...\"\n  naive process no xerxe --by <you>   if you do not have it yet\n\nQuestion nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  The service offer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Establish pricing targets.\n\n  What it needs:\n    name (needed)\n    outcome (needed): What the client has at the end, in one sentence\n    includes (needed): The deliverables and activities in scope\n    price_model (needed): How it is priced. Time and materials only when scope cannot be defined\n    status (needed): offered once a person has approved it for sale\n\n  naive process yes nmk39 --by <you> --set name=\"...\" --set outcome=\"...\" --set includes=\"...\" --set price_model=\"...\" --set status=\"...\"\n  naive process no nmk39 --by <you>   if you do not have it yet\n\nQuestion 9nru8. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Establish guidelines for applying pricing and discounting of products/services.\n\n  naive process yes 9nru8 --by <you>\n  naive process no 9nru8 --by <you>   to leave it for later",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say what I sell, and that it is on sale",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes xerxe --by Founder --set 'name=Test bread' --set 'description=TEST: a loaf baked the same morning' --set status=live",
+      "exit": 2,
+      "saw": "Not answered: status is not asked for here. You may fill in name, description.",
+      "missing": [
+        "the words \"Your yes is recorded\"",
+        "no \"is not asked for here\", and it was there"
+      ]
+    },
+    {
+      "step": "Type",
+      "says": "I say it again, with only what may be filled in",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes xerxe --by Founder --set 'name=Test bread' --set 'description=TEST: a loaf baked the same morning'",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\n2 questions you have seen still wait: nmk39, 9nru8. naive process shows them.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at what else waits on me",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process",
+      "exit": 0,
+      "saw": "2 questions wait on you.\n\nQuestion nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  The service offer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Establish pricing targets.\n\n  What it needs:\n    name (needed)\n    outcome (needed): What the client has at the end, in one sentence\n    includes (needed): The deliverables and activities in scope\n    price_model (needed): How it is priced. Time and materials only when scope cannot be defined\n    status (needed): offered once a person has approved it for sale\n\n  naive process yes nmk39 --by <you> --set name=\"...\" --set outcome=\"...\" --set includes=\"...\" --set price_model=\"...\" --set status=\"...\"\n  naive process no nmk39 --by <you>   if you do not have it yet\n\nQuestion 9nru8. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Establish guidelines for applying pricing and discounting of products/services.\n\n  naive process yes 9nru8 --by <you>\n  naive process no 9nru8 --by <you>   to leave it for later",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I have no service to sell, so I say no to that one",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process no nmk39 --by Founder",
+      "exit": 5,
+      "saw": "Your no is recorded, Founder.\n\nQuestion nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  You said not yet on 1 June 2026, so this is not put to you again. It stays open here.\n\n  The service offer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Establish pricing targets.\n\n  What it needs:\n    name (needed)\n    outcome (needed): What the client has at the end, in one sentence\n    includes (needed): The deliverables and activities in scope\n    price_model (needed): How it is priced. Time and materials only when scope cannot be defined\n    status (needed): offered once a person has approved it for sale\n\n  naive process yes nmk39 --by <you> --set name=\"...\" --set outcome=\"...\" --set includes=\"...\" --set price_model=\"...\" --set status=\"...\"\n  naive process no nmk39 --by <you>   if you do not have it yet\n\n1 question you have seen still waits: 9nru8. naive process shows it.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look for the question about the AI model",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process",
+      "exit": 0,
+      "saw": "2 questions wait on you.\n\nQuestion nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  You said not yet on 1 June 2026, so this is not put to you again. It stays open here.\n\n  The service offer is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Establish pricing targets.\n\n  What it needs:\n    name (needed)\n    outcome (needed): What the client has at the end, in one sentence\n    includes (needed): The deliverables and activities in scope\n    price_model (needed): How it is priced. Time and materials only when scope cannot be defined\n    status (needed): offered once a person has approved it for sale\n\n  naive process yes nmk39 --by <you> --set name=\"...\" --set outcome=\"...\" --set includes=\"...\" --set price_model=\"...\" --set status=\"...\"\n  naive process no nmk39 --by <you>   if you do not have it yet\n\nQuestion 9nru8. Define pricing strategy (3.2.3). Asked on 1 June 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Establish guidelines for applying pricing and discounting of products/services.\n\n  naive process yes 9nru8 --by <you>\n  naive process no 9nru8 --by <you>   to leave it for later",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I let it go on, with saved words in place of a model",
+      "at": [
+        "harness",
+        "runtime",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 9nru8 --by Founder --fixtures ../answers.json",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\n1 question you have seen still waits: nmk39. naive process shows it.",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "I look at what is kept: one set of rules, written for me, with nobody asked to choose yet",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "psql <database> -c 'select id, via as written_by, person as for_whom, value->>'\\''status'\\'' as status, value->'\\''candidates'\\''->0->>'\\''label'\\'' as rules from version where type = '\\''decision-record'\\'' order by n limit 1'",
+      "exit": 0,
+      "saw": "id,written_by,for_whom,status,rules\npricing-strategy,program:marketing-and-sales-agent,Founder,deferred,Every price covers its full cost and keeps a margin of at least 20 percent. No discount is given.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write the product as a file, with its status in it, and give it to the command that writes records: it is being made",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts product/test-bread write --input ../product-being-made.json --as person --by Founder",
+      "exit": 0,
+      "saw": "Written: product/test-bread, by Founder.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I do the same again to say that it is on sale",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts product/test-bread write --input ../product.json --as person --by Founder",
+      "exit": 0,
+      "saw": "Written: product/test-bread, by Founder.",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "I look whether my business now says the bread is on sale",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "psql <database> -c 'select id, n, value->>'\\''name'\\'' as name, value->>'\\''status'\\'' as status from version where type = '\\''product'\\'' order by n'",
+      "exit": 0,
+      "saw": "id,n,name,status\ntest-bread,1,Test bread,\ntest-bread,2,Test bread,building\ntest-bread,3,Test bread,live",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask for the pricing strategy once more, and it finishes",
+      "at": [
+        "harness",
+        "runtime",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 3.2.3 --fixtures ../answers.json",
+      "exit": 4,
+      "saw": "Define pricing strategy (3.2.3) did what it can do for now.\n  Done: \"Establish guidelines for applying pricing and discounting of products/services\": the rules on offer keep to the records as they are.\n  Done: \"Establish pricing targets\": every item on offer has its line under the rules on offer.\n  Done: \"Approve pricing strategies/policies and targets\": the founder has the whole case, or has answered it, put it off or withdrawn it.\n  One later part of this process is not in Naive yet, so nothing is asked of you there.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at the decisions that wait on me, and the choice is there",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decisions",
+      "exit": 0,
+      "saw": "Which pricing strategy does the business follow?\n\n  It rests on:\n    No price list is in force, so there is no price of today to set beside the targets\n    Nobody can tell whether the targets cover the cost, because no cost is on record\n\n  naive decide pricing-strategy --by <you> --answer \"Set no pricing strategy for now\"\n  naive decide pricing-strategy --by <you> --answer \"cover-the-cost\"",
+      "missing": []
+    },
+    {
+      "step": "Row",
+      "says": "I look at the choice as it is kept: open, with its rules, its target prices and its reasons",
+      "at": [
+        "records",
+        "state"
+      ],
+      "did": "psql <database> -c 'select n, value->>'\\''status'\\'' as status, json_array_length(value->'\\''candidates'\\'') as rules, json_array_length(value->'\\''outcomes'\\'') as targets, json_array_length(value->'\\''reasons'\\'') as reasons from version where type = '\\''decision-record'\\'' order by n desc limit 1'",
+      "exit": 0,
+      "saw": "n,status,rules,targets,reasons\n3,open,1,1,2",
+      "missing": []
+    }
+  ]
+}

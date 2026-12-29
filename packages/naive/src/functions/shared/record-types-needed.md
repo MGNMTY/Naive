@@ -16,7 +16,6 @@ It follows the form of [Strategy's page](../strategy/record-types-needed.md) and
 Six record types were drafted on December 23 as shared, on the branch `claude/functions-base`, which never reached main.
 The function threads each specified their own types on 2026-12-26 and left these six to nobody.
 The counts below are read from each function's register on the head of its pull request on 2026-12-26: Marketing and Sales 1776, Customer Service 1835, Supply Chain 1836, Human Capital 1840, Capabilities 1847, External Relationships 1831, Service Delivery 1775.
-Those registers are not on this branch yet, so the frozen test finds no rows for them here.
 
 | Drafted type | Contents that wait on it | In |
 |---|---|---|
@@ -76,7 +75,7 @@ Both of the two measured afterwards are specified here, each with one change to 
 
 They are the same fact, so there is one specification, and it is the one in pull request 1854.
 Both say "what the business keeps in order to look after one customer", both are a master record with the lifecycle `register`, both name the customer's `relationship`, and both store no unspent balance.
-An earlier version of this page specified the type with 32 fields and 19 contents. That is withdrawn, and the frozen test no longer names the type.
+An earlier version of this page specified the type with 32 fields and 19 contents. That is withdrawn, and the specification no longer names the type.
 
 | This page had | Pull request 1854 has | Verdict |
 |---|---|---|
@@ -130,7 +129,7 @@ So the criteria leave `ranking`, each ranking names its `model`, and each score 
 
 Strategy's model was specified for one activity, 1.3.3.1.
 IT, Marketing and Sales and Assets set such criteria too, so by the rule the venture owns it, and it lacks three fields for them: `ranks`, what kind of thing it is for; `set_on`, the day the criteria were settled; and `criteria[].goal`, the goal a criterion comes from.
-The frozen test asks for those fields and leaves its owner and class to pull request 1845.
+The first part's test asks for those fields and leaves the type's owner and class to Strategy.
 Strategy's page puts an initiative's scores and rank on `strategic-initiative`. A round of scoring initiatives is a ranking like any other, and choice 11 below settles it.
 
 `decision-record.candidates[]` is not the same thing.
@@ -177,13 +176,13 @@ So the fifteen contents split three ways.
 | Where it goes | Contents | What is missing there |
 |---|---|---|
 | The service case, `support-case`, which Customer Service owns | 4 of 6.3.4.1 and 6.3.4.2: the references, the customer's go-ahead, each order on the schedule, the parts and equipment each order needs | Fields for Customer Service's own thread: the customer's own reference, who authorised the work and when, what is to be done, its priority, and what it needs. They are in the table of shared changes, not in this test. |
-| `service-run` | 6 of 6.3.4.2 and 6.3.4.3, and 1 of 4.4.5.3: who does each order and when, where each stands, who did the work and when they arrived and left, the parts used, whether it was delivered in full, the customer's confirmation, and each try that failed | Three fields its draft lacks: `case`, the service case it serves; `shipment`, the shipment it delivers; and `parts_used[]`. The frozen test asks for them. Its `offer` and `system` are required today, and a repair or a delivery may have neither. |
+| `service-run` | 6 of 6.3.4.2 and 6.3.4.3, and 1 of 4.4.5.3: who does each order and when, where each stands, who did the work and when they arrived and left, the parts used, whether it was delivered in full, the customer's confirmation, and each try that failed | Three fields its draft lacks: `case`, the service case it serves; `shipment`, the shipment it delivers; and `parts_used[]`. They belong to the second part (EE-781). Its `offer` and `system` are required today, and a repair or a delivery may have neither. |
 | `shipment.handed_over`, Supply Chain's proposal in 1836 | 2 of 4.4.5.3: the day and time it was handed over, and who took it with a signature or a photo | Nothing. A run that delivers a shipment points at it and does not repeat that fact. |
 | Nothing stored | 6.3.4.4 which orders were completed, left unfinished or failed, and 4.4.5.4 how many succeeded at the first try | Both are counted from the runs. Each try is a run of its own, so a list of tries is stored nowhere. |
 
 `service-run` then has writers in three functions: 5.3.3 and 5.3.4, 6.3.4.2 and 6.3.4.3, and 4.4.5.3.
 By the rule the venture owns it, and Service Delivery's draft says Service Delivery does.
-That is the owner's to settle, so the frozen test here asks only for its fields and leaves its owner and class to pull request 1775.
+That is the owner's to settle, so the specification asks only for its fields and leaves its owner and class to Service Delivery.
 
 ## Consent and the guest's consent tables
 

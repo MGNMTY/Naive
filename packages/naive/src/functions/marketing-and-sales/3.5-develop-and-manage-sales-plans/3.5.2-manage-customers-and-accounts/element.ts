@@ -9,7 +9,9 @@ import { owed } from "../../../../records/record-type.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { CustomerMerge } from "../../../../records/types/customer-merge.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
@@ -23,7 +25,7 @@ const KeyAccountPlanReviewDue = owed("key-account-plan-review-due", "trigger", "
 // APQC PCF 8.0, element 10183, name: "Manage customers and accounts"
 // APQC PCF 8.0, element 10183, definition: "Managing the customer's expectations, with the intent of responsibly increasing the sale of the organization's products/services. Create a systematic method for governing sales, using sales forecasts and customer management measures. Develop a blueprint to manage relationships with customers and the data it holds on them, as well as the sale of its products/services to these customers. Devise a recipe for handling the organization's key customers in order to manage their expectations with tact and responsibility while maximizing revenue."
 // Ours, printed from the slots below, name: "Look after each customer of the product range"
-// Ours, printed from the slots below, definition: "Look after each customer of the product range, so that the business knows whom the product range serves, and gives them reason to stay. Who they are is stated by the relationship record and the customer account record. What they need is stated by the stakeholder profile record. What they have bought is stated by the sales order record. What they are worth to the business is seen from customer measures, which process 3.3.5 computes and the sales order record. How content they are is seen from customer measures, which process 3.3.5 computes and the support case record. What they were promised is stated by the contract record. It starts when an opportunity is won, a sales order is accepted or a key account plan's review falls due. It reads the opportunity, sales order, relationship, support case, service engagement and customer measures records. It is held to the decision rights record and the rule that committing and ending are a person's acts. The marketing and sales agent performs it. It writes the customer account, relationship, customer merge, contract and ranking records."
+// Ours, printed from the slots below, definition: "Look after each customer of the product range, so that the business knows whom the product range serves, and gives them reason to stay. Who they are is stated by the relationship record and the customer account record. What they need is stated by the stakeholder profile record. What they have bought is stated by the sales order record. What they are worth to the business is seen from customer measures, which process 3.3.5 computes and the sales order record. How content they are is seen from customer measures, which process 3.3.5 computes and the support case record. What they were promised is stated by the contract record. It starts when an opportunity is won, a sales order is accepted or a key account plan's review falls due. It reads the opportunity, sales order, relationship, support case, service engagement and customer measures records. It is held to the decision rights record and the rule that committing and ending are a person's acts. The marketing and sales agent performs it. It writes the customer account, relationship, decision record, interaction, customer merge, contract and ranking records."
 export const e3_5_2: Element = {
   id: "3.5.2", level: 3, parent: E3_5,
   pcf_id: 10183,
@@ -39,6 +41,8 @@ export const e3_5_2: Element = {
   outputs: proposed([
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
     { record: CustomerMerge, type: "stored", place: "inside" },
     { record: Contract, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
