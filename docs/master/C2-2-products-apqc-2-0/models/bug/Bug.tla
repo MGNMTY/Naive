@@ -3,9 +3,9 @@
 \* (packages/naive/src/engine/kinds/blocks.ts, generated from packages/naive/src/records/bug.schema.json).
 \* Its table extends a shared lifecycle with events of its own, so it has its own module. The rules are the ones the
 \* shared lifecycle models in record-types/ check (Acts.tla there), written out here.
-\* who: person, system (code), draft (an `anyone` event that writes a draft), act (an `anyone` event that commits or
+\* who: person, system (code), draft (an event that writes a draft), act (an event that commits or
 \* records something). Narrowed TRUE is the design: a program writes drafts (code, after a model step its check
-\* passed) or a person does, and every other act is a person's. Narrowed FALSE is the code today: `by: anyone` lets an
+\* passed) or a person does, and every other act is a person's. Narrowed FALSE is the code before: `by: anyone` let an
 \* agent fire those events itself.
 EXTENDS Naturals, Sequences
 CONSTANT Narrowed
