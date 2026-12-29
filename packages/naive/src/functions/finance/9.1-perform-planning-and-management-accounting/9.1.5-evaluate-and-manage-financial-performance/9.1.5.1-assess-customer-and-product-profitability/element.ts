@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ChangeMixRequest, CustomerAccount, FinanceAgent, FinancialPerformance, FinancialPerformanceComputation, Profitability, ProfitabilityComputation } from "../../../../shared/owed.ts";
+import { ChangeMixRequest, FinanceAgent, FinancialPerformance, FinancialPerformanceComputation, Profitability, ProfitabilityComputation } from "../../../../shared/owed.ts";
 import { ActivityAssignments } from "../../../../../records/types/activity-assignments.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
