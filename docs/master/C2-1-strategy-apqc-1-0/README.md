@@ -128,7 +128,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | mission | 1.2.1.2 | 1.2.1.2 | 1.2 (lifted) | business-strategy.json, section |
 | values | 1.2.1.N1 | 1.2.1.N1 | 1.2 (lifted) | business-strategy.json, section |
 | value-proposition | 1.2.2.1 | 1.2.2.1 | 1.2 (lifted) | business-strategy.json, section |
-| material-topic | 1.2.2.8 | 1.2.2.8 | 1.2 (lifted) | business-strategy.json, one file per entry |
+| material-topic | 1.2.2.8, 13.9.2.1, 13.10.1.1 | 0 | 0 | business/material-topics/, one file per entry |
 | swot | 1.1.3.6, 1.2.2.2 | 1.0 | 1.0 | strategy.json, section |
 | bet | 1.2.2.2 | 1.2.2.2 | 1.2 (lifted) | business-strategy.json, one file per entry |
 | goal | 1.2.6.1, 1.2.6.2 | 1.2.6 | 1.2 (lifted) | business-strategy.json, section |
@@ -152,7 +152,7 @@ Each kind below is generated from its record schema's transitions block; its mac
 | `corporate-transaction` | Program | 1.1.5 | 1.1 | [corporate-transaction.json](kinds/corporate-transaction.json) |
 | `goal` | Goal | 1.2.6 | 1.2 | [goal.json](kinds/goal.json) |
 | `research-synthesis` | Document | 1.1.2.3 | 1.1 | [research-synthesis.json](kinds/research-synthesis.json) |
-| `material-topic` | Register | 1.2.2.8 | 1.2 | [material-topic.json](kinds/material-topic.json) |
+| `material-topic` | Register | 0 | 0 | [material-topic.json](kinds/material-topic.json) |
 | `prioritization-model` | Register | 1.3.3.1 | 1.3 | [prioritization-model.json](kinds/prioritization-model.json) |
 
 Every contract gives each event one sender by the same rule:

@@ -5,10 +5,10 @@ import type { MaterialTopic as Record } from "./records.d.ts";
 /** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. */
 export const MaterialTopic = recordType<Record>()({
   id: "material-topic",
-  function: "strategy",
+  function: null,
   data: "master",
-  route: "strategy/material-topics",
-  paths: ["instance/**/strategy/material-topics/*.json"],
+  route: "business/material-topics",
+  paths: ["instance/**/business/material-topics/*.json"],
   schema: "material-topic.schema.json",
   sourceRole: "of-record",
 });

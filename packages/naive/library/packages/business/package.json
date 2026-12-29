@@ -13,10 +13,12 @@
   ],
   "layer": "operations",
   "records": [
-    "advice-given"
+    "advice-given",
+    "material-topic"
   ],
   "schemas": [
-    "packages/naive/src/records/advice-given.schema.json"
+    "packages/naive/src/records/advice-given.schema.json",
+    "packages/naive/src/records/material-topic.schema.json"
   ],
   "templates": [],
   "checks": [],

@@ -97,8 +97,8 @@ export type Wrong = { readonly what: string; readonly record: Example };
 /** One record type the register needs and the data model lacks. */
 export type Needed = {
   readonly id: string;
-  /** The function that owns it, a departments.json id. */
-  readonly function: string;
+  /** The function that owns it, a departments.json id, or null when several functions write it and the business owns it. */
+  readonly function: string | null;
   readonly data: StoredClass;
   /** The activity of the owning function that writes it, by APQC hierarchy id. */
   readonly writer: string;
@@ -324,7 +324,7 @@ export const modelProblems = (n: Needed, types: readonly TypeEntry[]): string[] 
   const entry = types.find((t) => t.id === n.id);
   if (!entry) return [`${n.id}: the data model has no record type of that name`];
   const out: string[] = [];
-  if ((entry.function ?? null) !== n.function) out.push(`${n.id}: owned by ${entry.function ?? "no function"}, not by ${n.function}`);
+  if ((entry.function ?? null) !== n.function) out.push(`${n.id}: owned by ${entry.function ?? "no function"}, not by ${n.function ?? "the business"}`);
   if (entry.data !== n.data) out.push(`${n.id}: its class is ${entry.data ?? "not stated"}, not ${n.data}`);
   return out;
 };
