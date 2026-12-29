@@ -11,7 +11,7 @@ A step here is an activity of the program, because an activity met is what a run
 | Id | Rule | Held by |
 |---|---|---|
 | RA-1 | A rerun is a new run. The run it runs again from stays as it was, and names nothing new. | `runProgram` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts), which only opens |
-| RA-2 | The step the person named always runs, and so does every step after it. | `mayCarry` |
+| RA-2 | The step the person named is never taken over, and neither is a step after it. They are done as in any run. | `mayCarry` |
 | RA-3 | A step before it is taken over only when the run before had met it and its exit check passes on the records as they are now. | `carryOver` |
 | RA-4 | A step is not taken over when it was worked out from one that runs again, be that the named step, one after it, or one before it that no longer holds: its entry names that one as met, or its entry or one of its tasks reads a record that one writes, however far back. Two steps that rest on each other keep the order of the program. | `carryOver` and `mayCarry` |
 | RA-5 | What is taken over is decided once, when the rerun starts, and is a journaled read, so a run that is picked up again decides the same. | `bodyOf` in `run.ts` |
@@ -65,7 +65,7 @@ This page covers only a run that stands at a question. What an input asks for wh
 
 ## Statechart and model
 
-Drawn from the model, for the rerun.
+Drawn from the model, for the rerun. The state that waits on a person is the runner's, and the model has none.
 
 ```mermaid
 stateDiagram-v2
@@ -236,7 +236,7 @@ sequenceDiagram
 
 | Aspect | Choice |
 |---|---|
-| Structure | A `workflow-run` node, with the event `rerun` its [contract](kinds/workflow-run.json) has. No new kind. The open run gains one field, `rerun`. |
+| Structure | A `workflow-run` node, read from the run's line as a rerun. The runner does not fire the event `rerun` that its [contract](kinds/workflow-run.json) has. No new kind. The open run gains one field, `rerun`. |
 | Behavior | The existing `workflow-run` statechart. |
 | Function | The process keeps its one contract. A rerun owes the same outputs. |
 | Effects | None outside the business. |

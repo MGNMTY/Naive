@@ -31,7 +31,8 @@
 // begun by `rerun` in place of `start`, which carries the steps before that one that the run it reran proved and
 // runs the rest. `rerun` is a person's act, and it carries only steps that still prove in the new run's own check
 // (`carries-only-proven`), which is the model's RerunCarriesOnlyProven. A carried step fires no step-start of its
-// own, because this run never reached it: the rerun settled it.
+// own, because this run never reached it: the rerun settled it. The runner of programs fires neither event: the line of
+// its run says that it is a rerun.
 //
 // A step settles when run-proof gives it proven, considered or reasoned. A person's step the runner reached is
 // skipped for a person, which moves the run to waiting; the later steps go on while it waits, because nothing in them

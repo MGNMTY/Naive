@@ -42,7 +42,7 @@ runtime.must("behavior", W, "A rerun is a new run, and the run before stays as i
 runtime.must("behavior", E, "A run nobody knows, a run of another process and a step the process does not have are refused, each with its reason.", ["rerunOf"], postgres(REFUSED));
 runtime.must("behavior", G, "It is refused while a run of the same process and subject is open, and that run stands.", ["runProgram"], postgres(REFUSED));
 runtime.must("behavior", G, "The refusal comes before anything else, so an open run whose record has ended is not closed in the name of a rerun that was refused.", ["runProgram"], folder("a rerun that is refused leaves"));
-runtime.must("behavior", T, "Several people who ask at once get one run between them.", ["runProgram", "one_open_run"], postgres(AT_ONCE));
+runtime.must("behavior", T, "Several programs that ask at once get one run between them.", ["runProgram", "one_open_run"], postgres(AT_ONCE));
 runtime.must("behavior", D, "Whoever starts the process after a death goes on with the same rerun, and finishes it.", ["Rerun", "runProgram"], postgres(KILLED));
 runtime.must("structure", W, "A rerun names the run, the step, who asked and what that run had met.", ["Rerun"], folder("a rerun is a new run"));
 runtime.must("structure", G, "The run's kind reads a rerun's line as one that settled what it took over.", ["runLine"], folder("the workflow-run kind"));
@@ -79,7 +79,7 @@ const harness = at("harness");
 harness.must("purpose", W, "A founder who ends a process is told how to run it again from one of its steps.", ["rerun"], played);
 harness.not("purpose", [E, G, T, D], "The command has one purpose.");
 harness.must("function", W, "The command runs the run again, and says what was taken over and what it asks now.", ["rerun"], typed("a person runs an ended process again"));
-harness.must("function", E, "Each refusal is one sentence with its reason.", ["rerun"], typed("a person runs an ended process again"));
+harness.must("function", E, "Each refusal says its reason.", ["rerun"], typed("a person runs an ended process again"));
 harness.must("function", G, "With no step named it lists the steps, and says which ones that run did not finish.", ["rerun"], played);
 harness.not("function", [T, D], "The command starts a run and shows what came of it. Both are asked in the runtime.");
 harness.must("authority", W, "Whoever asks is named and known to the business.", ["personOf"], played);
