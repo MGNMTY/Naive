@@ -2,10 +2,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionStrategy, StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { StockPositionComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_3, E4_4_3_1 } from "../../../handles.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 14196, name: "Define production balance and control"
 // APQC PCF 8.0, element 14196, definition: "Defining an equitable volume for the production of products/services that adheres to an equilibrium value, and creating a scheme of control for processing items. Create schematics for systematically planning, coordinating, and directing the manufacturing activities in line with the production balance determined."
@@ -24,7 +25,7 @@ export const e4_1_3_6: Element = {
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     review: proposed({ none: "no record says when this rule is read again" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ProductionStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: ProductionStrategy, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ProductionStrategy, place: "inside" },

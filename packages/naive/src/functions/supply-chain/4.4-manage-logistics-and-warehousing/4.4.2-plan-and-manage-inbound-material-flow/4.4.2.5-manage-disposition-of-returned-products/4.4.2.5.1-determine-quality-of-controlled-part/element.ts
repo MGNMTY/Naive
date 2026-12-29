@@ -2,8 +2,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { QualityStandard, SupplyChainAgent } from "../../../../../shared/owed.ts";
+import { SupplyChainAgent } from "../../../../../shared/owed.ts";
 import { E4_4_2_5 } from "../../../../handles.ts";
+import { QualityStandard } from "../../../../../../records/types/quality-standard.record.ts";
 import { ReturnAuthorisation } from "../../../../../../records/types/return-authorisation.record.ts";
 import { Shipment } from "../../../../../../records/types/shipment.record.ts";
 

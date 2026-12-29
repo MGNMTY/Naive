@@ -2609,6 +2609,76 @@
       },
       "why": "Agents follow a stale instruction over the code, so each instruction file is kept as a record the steward checks and only a person retires"
     },
+    "production-strategy": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.5,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "Every later choice about buying, holding and moving goods follows from who makes the product and how much can be made, so that is chosen once and written down"
+    },
+    "quality-standard": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.2,
+        "beachhead": 0.5,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "A supplier, a maker and an inspector can only agree that a unit is good when the line was written down before the unit was made"
+    },
+    "distribution-limit": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "A plan for stock or transport is only worth making inside what the building, the road, the law and the money allow, and each of those figures has a source"
+    },
+    "plant-event": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "Lost hours and spoiled units come back until someone can see which machine, how often and why, and that is only known if each one is written down when it happens"
+    },
+    "plant-alarm": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.4
+      },
+      "why": "An operator can only answer a few alarms, so each one has to say what is wrong, what to do and how long there is, and a silenced one has to come back"
+    },
+    "request-for-quotation": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.4,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "Quotes can only be set side by side when every supplier was told the same thing and the way of judging was fixed before the first price came in"
+    },
+    "supplier-capacity": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "When the business leans on a supplier for something it cannot do without, it has to know how much that supplier can really give before it promises its own customers more"
+    },
     "crisis-arrangement": {
       "base": {
         "discovery": 0,

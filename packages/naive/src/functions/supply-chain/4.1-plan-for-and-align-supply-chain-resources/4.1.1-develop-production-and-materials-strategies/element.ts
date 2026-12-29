@@ -8,7 +8,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { FunctionSwitchControl, GoalChanged, InfrastructureRequest, IntakeFinished, ProcedureRequest, ProductionPerformanceComputation, ProductionStrategy, SupplyChainAgent, SupplyChainPlanningSwitchedOn, SupplyChainsOwnApprovedPoliciesControl } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, GoalChanged, InfrastructureRequest, IntakeFinished, ProcedureRequest, ProductionPerformanceComputation, SupplyChainAgent, SupplyChainPlanningSwitchedOn, SupplyChainsOwnApprovedPoliciesControl } from "../../../shared/owed.ts";
 import { E4, E4_1, E4_3_1, E4_3_2, E4_3_2_6 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
@@ -18,6 +18,7 @@ import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { ProductionStrategy } from "../../../../records/types/production-strategy.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 const ProductLineChanged = owed("product-line-changed", "trigger", "an event with no module yet", "a product line changes");

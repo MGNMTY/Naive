@@ -2,12 +2,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionStrategy, SpendProfileComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { SpendProfileComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_2_1, E4_2_1_5 } from "../../../handles.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { PurchaseOrder } from "../../../../../records/types/purchase-order.record.ts";
 
 // APQC PCF 8.0, element 10281, name: "Develop procurement plan"
