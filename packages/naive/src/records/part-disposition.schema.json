@@ -1,0 +1,489 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "part-disposition.schema.json",
+  "title": "Part disposition",
+  "description": "One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and a load that went to a recycler is on its waste manifest. At <business>/assets/part-dispositions/<id>.json (ISO 22095:2020 chain of custody; R2v3 tracking of parts and materials; 40 CFR 262.11 waste determination).",
+  "type": "object",
+  "required": [
+    "id",
+    "asset",
+    "name"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The asset register id of the item the part came out of"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the part is"
+    },
+    "marking": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The number or tag put on the part or its bag"
+    },
+    "maker_number": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The maker's number for the part, where it has one"
+    },
+    "count": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many like parts this record covers"
+    },
+    "taken_out": {
+      "type": "object",
+      "required": [
+        "on"
+      ],
+      "additionalProperties": false,
+      "description": "How and when it came out of the asset",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was taken out"
+        },
+        "place_in_order": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Its place in the order in which the asset was taken apart"
+        },
+        "how": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How it was taken out, such as unscrewed, cut or drained first"
+        },
+        "work_order": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The work order id of the taking apart"
+        }
+      }
+    },
+    "condition": {
+      "type": "object",
+      "required": [
+        "usable"
+      ],
+      "additionalProperties": false,
+      "description": "What state it was found in",
+      "properties": {
+        "usable": {
+          "enum": [
+            "works",
+            "works-after-repair",
+            "does-not-work",
+            "not-tested"
+          ],
+          "description": "Whether it can be used as it is"
+        },
+        "tested_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was tried"
+        },
+        "found": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What was tried and what was seen"
+        }
+      }
+    },
+    "made_of": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The materials it is made of, the largest share first"
+    },
+    "substances": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The hazardous substance ids of what is dangerous in it"
+    },
+    "waste_stream": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The waste stream id it was sorted into, when it is thrown away or recycled"
+    },
+    "holds_data": {
+      "type": "boolean",
+      "description": "True when the part stores data, such as a drive or a memory card"
+    },
+    "data_erasure": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The data erasure id that shows what it stored is gone"
+    },
+    "kept": {
+      "type": "object",
+      "required": [
+        "place"
+      ],
+      "additionalProperties": false,
+      "description": "How it is held until it goes",
+      "properties": {
+        "place": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Where it is kept, by the short name the business uses"
+        },
+        "since": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was put there"
+        },
+        "container": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What it is held in, such as a lidded plastic box"
+        },
+        "apart_from": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What it must not be kept with"
+        }
+      }
+    },
+    "settled": {
+      "type": "object",
+      "required": [
+        "fate",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "What was settled for it, and why",
+      "properties": {
+        "fate": {
+          "enum": [
+            "resale",
+            "reuse",
+            "recycling",
+            "disposal"
+          ],
+          "description": "Where it is to go"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why that was settled, and why not a better use"
+        },
+        "decision": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The decision record id that settled it, or that settled it for the whole asset"
+        },
+        "person": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The people record id of whoever settled it, when no decision record covers the part"
+        },
+        "settled_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was settled"
+        }
+      }
+    },
+    "route": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The take-back route id it goes by, when it goes by one"
+    },
+    "hands": {
+      "type": "array",
+      "description": "Who has held it, in order, from the day it came out",
+      "items": {
+        "type": "object",
+        "required": [
+          "since"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "since": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they took it"
+          },
+          "person": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The people record id, when someone in the business holds it"
+          },
+          "party": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The party id, when someone outside holds it"
+          },
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where it is while they hold it"
+          },
+          "shipment": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The shipment id that brought it to them, when it was sent"
+          }
+        }
+      }
+    },
+    "destination": {
+      "type": "object",
+      "required": [
+        "reached_on"
+      ],
+      "additionalProperties": false,
+      "description": "Where it ended",
+      "properties": {
+        "reached_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it got there"
+        },
+        "asset": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The asset register id it was built into, when it was used again"
+        },
+        "item": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The inventory item id it was put into stock under, when it is kept as a spare"
+        },
+        "party": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The party id of the buyer, recycler or disposer who has it for good"
+        },
+        "manifest": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The waste manifest id of the load it left on, when it was recycled or thrown away"
+        }
+      }
+    },
+    "proofs": {
+      "type": "array",
+      "description": "What shows that it got there",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "document"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "certificate-of-recycling",
+              "certificate-of-destruction",
+              "weight-receipt",
+              "sales-paper",
+              "photo",
+              "signed-receipt"
+            ],
+            "description": "What sort of paper it is"
+          },
+          "document": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of the paper"
+          },
+          "dated": {
+            "type": "string",
+            "format": "date",
+            "description": "The date on the paper"
+          },
+          "weight": {
+            "type": "object",
+            "required": [
+              "amount",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The weight or number the paper states",
+            "properties": {
+              "amount": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unit": {
+                "enum": [
+                  "kg",
+                  "l",
+                  "pounds",
+                  "gallons",
+                  "units"
+                ]
+              }
+            }
+          }
+        }
+      }
+    },
+    "missing": {
+      "type": "object",
+      "required": [
+        "noticed_on",
+        "done"
+      ],
+      "additionalProperties": false,
+      "description": "Set when the part cannot be accounted for",
+      "properties": {
+        "noticed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was found to be missing"
+        },
+        "stock_count": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The stock count id that showed it"
+        },
+        "done": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What was done about it, and what came of that"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Part disposition follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

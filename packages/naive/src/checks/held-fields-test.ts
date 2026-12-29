@@ -57,7 +57,7 @@ const words = ["test-only", "2026-01", "2026-Q1", "2026", "USD", "US", "a1", "A1
 
 /** Text a pattern accepts: the shortest walk through it, one character for each class. Null when it uses more than this reads. */
 const fits = (pattern: string): string | null => {
-  const pool = [..."0a1bAcBCxZ9-_./: @#+"];
+  const pool = [..."0a1bAcBCxZ9-_./: @#+DH"];
   let at = 0;
   const one = (): string | null => {
     const c = pattern[at++];
