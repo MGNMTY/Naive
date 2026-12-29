@@ -30,6 +30,7 @@ sequenceDiagram
 - **Reads and writes:** the bridge's own log holds, on the line that ends a create and on each line of a new policy, the policy's hash and the connections the sandbox may reach. The line written before a policy is given has no hash yet. A sync whose hash is the same does nothing.
 - **Person decisions:** the revoke. A network rule a person allowed on that sandbox is allowed again after the new policy, unless its host is the revoked tool's.
 - **Failure paths:** `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` ([the model](models/plugin-setup/running-sandbox/README.md)). [`connection-revoked-test.ts`](../../../packages/naive/src/interfaces/tests/connection-revoked-test.ts) walks them over a stand-in for OpenShell.
+- **A worker that is not active:** its sandbox is stopped or deleted. When OpenShell refuses the stop, the sandbox still runs, so a sync that finds a revoked tool in it deletes it, and a resume makes a new one (`cutOff` in [the bridge](../../../packages/naive/src/engine/agents/openshell-bridge.ts), tested in [`openshell-bridge-test.ts`](../../../packages/naive/src/engine/agents/openshell-bridge-test.ts)). The model has no such worker.
 - **End state:** the worker still runs, or waits for a new sandbox, and nothing it runs in reaches the bank.
 
 ## 2. Model

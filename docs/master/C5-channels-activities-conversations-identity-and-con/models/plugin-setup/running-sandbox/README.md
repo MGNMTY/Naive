@@ -21,7 +21,7 @@ Outside the model: the time between the revoke and the next sync, which someone 
 
 ## The code it is held to
 
-- [What the worker may reach now](../../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L600-L601): the action `Ask`.
-- [The log says a policy is on its way before it is given](../../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L726-L730): the action `Say`.
-- [A sandbox that cannot be given the narrower policy is deleted](../../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L740-L741): the action `Close`.
+- [What the worker may reach now](../../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L601-L602): the action `Ask`.
+- [The log says a policy is on its way before it is given](../../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L728-L732): the action `Say`.
+- [A sandbox that cannot be given the narrower policy is deleted](../../../../../../packages/naive/src/engine/agents/openshell-bridge.ts#L742-L743): the action `Close`.
 - [`connection-revoked-test.ts`](../../../../../../packages/naive/src/interfaces/tests/connection-revoked-test.ts) walks each bug path over a stand-in for OpenShell.

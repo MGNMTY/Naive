@@ -518,7 +518,8 @@ const UNTIL_FREE = Schedule.spaced("50 millis").pipe(Schedule.upTo({ duration: "
  * A sandbox's id is logged as soon as the host gives it (key `<provenance>#made`), before its policy is applied, so a
  * sync killed in between leaves a sandbox the next one deletes. A worker that has ended gets no sandbox any more: what
  * it still had to create or stop is passed over, and every sandbox the log names for it is deleted.
- * Then every running sandbox whose policy is no longer what the business allows is given the new one (settlePolicy).
+ * Then every running sandbox whose policy is no longer what the business allows is given the new one (settlePolicy), and
+ * one whose worker is not active any more is deleted if it still reaches a closed tool (cutOff).
  * Dry-run returns the actions and writes nothing. A worker whose create is refused blocks its later actions.
  * Hosted, with no agent hook, this fails with the missingHook refusal.
  */
@@ -638,7 +639,8 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
     if (!action || appliedKeys.has(transition.key)) continue;
     if (action === "delete" ? missing.includes(transition.worker) : blocked.has(transition.worker) || ended.has(transition.worker)) continue;
     const view = views.get(transition.worker) ?? blank(transition.worker);
-    if (action === "delete" && !view.sandbox_id && liveOf(lines, transition.worker).length === 0) {
+    // Nothing to delete, or nothing to stop because a revoked tool already took the sandbox.
+    if (action === "delete" ? !view.sandbox_id && liveOf(lines, transition.worker).length === 0 : action === "stop" && view.state === "deleted") {
       if (!dry) yield* log(transition, action, null, view.generation, transition.key);
       appliedKeys.add(transition.key);
       continue;
@@ -751,9 +753,24 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
     yield* log(since, "create", made.value, change.generation, `${since.key}#again`, asked.held);
     applied.push({ ...change, sandbox_id: made.value });
   });
+  // A sandbox still running for a worker that settlePolicy does not reach, such as one whose stop failed: it is deleted
+  // when it reaches a tool the business has closed, and a resume makes a new one.
+  const cutOff = Effect.fnUntraced(function* (since: Transition) {
+    const id = since.worker, view = views.get(id) ?? blank(id), live = view.state === "running" ? view.sandbox_id : null;
+    if (live === null) return;
+    const asked = yield* specOf(id, view.generation);
+    const lost = (heldBy(lines, live)?.tools ?? asked.every).filter((tool) => !asked.open.includes(tool));
+    if (!lost.length) return;
+    const gone = item(since, "delete", live, view.generation);
+    if (dry) { pending.push(gone); return; }
+    const kept = yield* remove(since, [live], view.generation);
+    errors.push({ worker: id, error: `its sandbox ${live} ${kept ? "could not be deleted and still reaches" : "was deleted, because it still reached"} ${lost.join(", ")}${kept ? `: ${kept}` : ""}` });
+    if (!kept) applied.push(gone);
+  });
   const last = new Map(transitions.map((t) => [t.worker, t]));
   for (const t of last.values()) {
-    if (sandboxActions(t.before, t.after) === "create" && appliedKeys.has(t.key) && !blocked.has(t.worker) && !applied.some((a) => a.worker === t.worker) && !pending.some((a) => a.worker === t.worker)) yield* settlePolicy(t);
+    if (applied.some((a) => a.worker === t.worker) || pending.some((a) => a.worker === t.worker)) continue;
+    yield* (sandboxActions(t.before, t.after) === "create" && appliedKeys.has(t.key) && !blocked.has(t.worker) ? settlePolicy(t) : cutOff(t));
   }
   return { ok: errors.length === 0, dry_run: dry, applied, pending, errors };
 });
