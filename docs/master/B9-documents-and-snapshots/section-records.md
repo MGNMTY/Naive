@@ -83,11 +83,11 @@ flowchart TD
 
 ## 5. Runtime view
 
-One run, end to end. A person of the business Magnanimity writes on the partner program's record that it is for Test Partner A. A reader asks for the document. The catalog passes the rule, because the referrals section is bound to the subject. The render reads the subject from the document's record, asks the store for the partner records that name that party, then for the sales whose `referring_partner` is one of them, all in one transaction. It withholds each field above the partner's clearance, writes the reading copy, and records every record it was built from. Test Partner B's sale is in none of it.
+One run, end to end. A person of the business Magnanimity writes on the partner program's record that it is for Test Partner A. A reader asks for the document. The catalog passes the rule, because the referrals section is bound to the subject. Either render reads the subject from the document's record and takes only the partner records that name that party and the sales whose `referring_partner` is one of them. The render from the business's folder (`naive render`) reads the files, writes the reading copy and records every record it was built from. The render from the database (`documentFrom`) reads the document's record and those records in one transaction and writes nothing. Test Partner B's sale is in neither.
 
 Each mistake is one bug path of [the model](models/subject/README.md), and [`document-selection-render-test.ts`](../../../packages/naive/src/engine/document-selection-render-test.ts) tries each on a real render. The section has no binding and the document is rendered all the same (`SubjectNoBinding.cfg`). The document's record names nobody and the render reads everything (`SubjectFallsBack.cfg`). The render takes the party from the reader's request (`SubjectFromRequest.cfg`). The store finds the records first and reads them after, and one changes in between (`SubjectTwoStatements.cfg`). `Subject.cfg` holds all four invariants.
 
-A render killed part way writes nothing: the reading copy and its record are written after every read, as today. Two renders of one document are two reads and do not meet.
+A render from the folder killed part way writes nothing: the reading copy and its record are written after every read, as today. Two renders of one document are two reads and do not meet.
 
 ## 6. Gap table
 

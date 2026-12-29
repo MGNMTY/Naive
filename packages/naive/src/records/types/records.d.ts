@@ -3544,7 +3544,7 @@ export type DocumentCatalog = {
       }))[];
       /** States that every reader of the document may see every record the section reads. A section of a document written for someone outside the business that reads a record type about a party is refused unless where binds it to the subject or this is stated. Needs because. */
       everyone?: true;
-      /** Why everyone may see it, in one plain sentence a person answers for. */
+      /** Why everyone may see it, in one plain sentence. */
       because?: string;
       /** What must hold before anyone drafts this section (EE-312). records, meetings and decisions are the EE-217 shape that packages/naive/src/engine/prerequisites.ts reads. status is the one thing that shape cannot say: the EE-217 records key says a record is live, not which state it is in, and a version scope an agent proposed is live from the moment it is written. Only a bound section carries a requires. The document kind (packages/naive/src/engine/kinds/document.ts) reads it: a rung is not drafted while a section of it still waits. */
       requires?: {

@@ -72,6 +72,6 @@ OnlyTheSubjectsRecords == (pc = "done" /\ binding = "subject") => seen \subseteq
 NoSubjectNoDocument == (pc = "done" /\ binding = "subject") => subject # None
 \* A section of an outside document that gathers a record type about a party is bound, or open to everyone.
 OutsideSectionIsBound == pc = "done" => binding # "unbound"
-\* Everyone may read a section only where a person wrote why.
+\* Everyone may read a section only where the catalog states why.
 EveryoneHasAReason == (pc = "done" /\ binding = "everyone") => reason
 ====

@@ -144,8 +144,7 @@ interface Swap { readonly find: string; readonly put: string }
 interface Wrong { readonly what: string; readonly swaps: readonly Swap[]; readonly fails: string }
 interface Build { readonly build: string; readonly tests: string; readonly skeleton: string; readonly wrong: readonly Wrong[] }
 const body = (signature: string, put: string): Swap => ({ find: `${signature} {\n  throw notBuilt();`, put: `${signature} {\n  ${put}` });
-// No build is open today: run-again-on-change, the one this list held, is filled, and a filled build's step is a plain
-// run with no matcher. The next open build adds its row here.
+// No build is open today. The next open build adds its row here.
 const BUILDS: readonly Build[] = [];
 
 /**
