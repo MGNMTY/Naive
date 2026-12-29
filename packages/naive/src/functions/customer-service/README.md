@@ -30,7 +30,7 @@ Run it with `node packages/naive/importers/run-program.ts <business dir> 6.2.2`.
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document control register: for each of the 49 activities and the 15 processes with no activity, the document it produces, what that document must hold, the source that says so, and the record field that holds it. [`check-document-contents.ts`](../../checks/check-document-contents.ts) holds it to the schemas. Run it for the counts. `holder` names the record type that would hold each content nothing holds; it is empty where a record type drafted on December 23, and not on main, would, and `note` names that type. |
 | [document-sources.json](./document-sources.json) | For each row whose basis is `sourced`: the address of the published document it cites, the day it was opened, and headings or field labels found there, word for word. A `note` in the register may say that a content, or a part of it, is not in its source. That is our own reading, and no check decides it. |
-| [support-documents-test.ts](./support-documents-test.ts) | Writes each of this function's records through the door into Postgres with the fields the register asked for, reads the support policy document back from them, and checks that a value the source does not allow is refused |
+| [support-documents-test.ts](./support-documents-test.ts) | Writes test records of this function through the door into Postgres, with some of the fields the register asked for. It sees the channel, the refund rule and a reason to escalate in the support policy document, and that each record refuses a wrong value |
 
 ## Its APQC elements as code
 

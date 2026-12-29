@@ -1,5 +1,6 @@
-// Customer service's records hold what its documents need, on a real Postgres: each goes through the door into its own
-// table, the support policy document reads back what was written, and a value the source does not allow is refused.
+// Test records of customer service on a real Postgres, with some of the fields its documents need: each goes through the
+// door into its own table, the support policy document shows a channel, the refund rule and a reason to escalate, and a
+// wrong value is refused.
 // Every fact written here is a test value of the test business and says so; none is a fact about a customer.
 //   node packages/naive/src/functions/customer-service/support-documents-test.ts
 import { PgClient } from "@effect/sql-pg";
