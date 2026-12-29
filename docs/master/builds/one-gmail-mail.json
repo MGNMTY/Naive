@@ -1,0 +1,73 @@
+{
+  "id": "one-gmail-mail",
+  "realizes": [
+    "C5"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-553",
+    "EE-555",
+    "EE-698"
+  ],
+  "no_design": "Written before designs were code. What it must do is the pages on reaching an outside tool and on email for a founder (EE-553, EE-555). The list of cases below is the agents' own. The code came first: it stood in #1708 and #1712 before this record, so the order of the commits does not show that failing tests came first; EE-698 allows this. The skeleton is a commit that takes the code out and leaves the tests, and the commit after it puts the code back. Every test here runs on a real Postgres against a stand-in for Nango and Gmail, and none of them reaches the real Gmail. No run on a real account has left a receipt. The stand-in and the business each test starts with are not locked, because the builds that follow add to them.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-555",
+        "case": "a mail is drafted, seen, allowed and sent once, however often it is asked for, and by eight steps at once",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-555",
+        "case": "a draft that was changed after the yes, in its words or its address, is not sent",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a send whose answer was lost, or whose program died, is looked up and never sent again",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a draft whose answer was lost is found by its mark; one whose words the person changed, or that is not among the newest hundred, waits for a person, and no second one is made; one whose subject they changed is not found, and the second one leaves only with a yes of its own",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "Gmail's own no, too many calls, a fault of its own and a sign-in it no longer takes are told apart",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "the tables move a connection exactly as its statechart does, and one that is failing keeps why",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a connection that was never signed in, one that ran out, and one ended in the middle of a send; and a new one whose name somebody already wrote down; and one whose record was taken back, which reaches nothing and is deleted at Nango when it is ended; and a connected one, which gets no new link and sends nothing once its sign-in is another account's",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "an assistant with its own key, also one that writes in the connection's record that a mail needs no yes, somebody else's mailbox, and plain SQL as the app; and a connection that is only written down, which waits for a person and reaches nothing",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      },
+      {
+        "source": "EE-555",
+        "case": "no address, word or key is in a table, a span or what the vendor is told about the person",
+        "test": "packages/naive/src/engine/connections/connections-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/connections/connections-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/engine/connections/connections-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VQbemCFAaW38dX1XV43Yfe"
+  }
+}
