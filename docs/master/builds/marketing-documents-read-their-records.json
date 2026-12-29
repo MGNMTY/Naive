@@ -1,0 +1,60 @@
+{
+  "id": "marketing-documents-read-their-records",
+  "realizes": [
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-282",
+    "EE-698",
+    "EE-739"
+  ],
+  "no_design": "It adds no part of its own: six optional sections of three documents that exist, the marketing plan, the brand guide and the messaging guide, read fields that exist, and two notes on what no record holds are corrected. The code came first: the sections were written on 2026-12-26, and this record and its failing test were written on 2026-12-28, which EE-698 allows. Torian agreed to the six sections on 2026-12-28 (EE-739).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-282",
+        "case": "each new section shows exactly what the record says, and names the record it comes from",
+        "test": "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+      },
+      {
+        "source": "EE-282",
+        "case": "a list in a record, such as what a brand should be known for, is shown whole and not only its first line",
+        "test": "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "a business without such a record gets the document without the section",
+        "test": "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "a record that says nothing of it yet leaves the cells empty, and nothing is made up",
+        "test": "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "the founder's own words on how the plan is reviewed stay, and what the records say stands right after them",
+        "test": "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+      },
+      {
+        "source": "EE-282",
+        "case": "a note on what no record holds says what the records do hold",
+        "test": "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+    ],
+    "skeleton": "a8ccc64b69a937c16bbd45733251a4dbfe2bb381",
+    "frozen": [
+      "packages/naive/src/engine/marketing-documents-read-their-records-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
