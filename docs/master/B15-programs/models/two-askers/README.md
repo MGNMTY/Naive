@@ -14,7 +14,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `Crossed`, which `AsksAgain` decides: [an answer to a question whose record no longer waits is held against the fields somebody else changed](../../../../../packages/naive/src/engine/program/run.ts#L1161-L1164). What a plain yes would set counts as what the person said, and its state counts only while the record can still take that step.
+- `Crossed`, which `AsksAgain` decides: [an answer to a question whose record no longer waits is held against the fields somebody else changed](../../../../../packages/naive/src/engine/program/run.ts#L1165-L1168). What a plain yes would set counts as what the person said, and its state counts only while the record can still take that step.
 - `ReadsAgain`: [a question put again shows the record as it stands, also when the process no longer asks for it](../../../../../packages/naive/src/engine/program/run.ts#L1056-L1056).
 
 ## Runtime view: two processes ask who manages one project

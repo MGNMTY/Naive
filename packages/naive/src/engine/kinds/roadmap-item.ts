@@ -14,6 +14,7 @@
 //             build/<id>           a build record (D11) it needs merged on main
 //             acceptance/<person>  an output that is not code (an audit's verdicts) a person accepts, done once a person's
 //                                  message answers; unlike person/ it is something to show, not a precondition
+//             used/<build>         the recorded use of a merged build that names a design, done once every step went as it should
 //
 // The gates, in order:
 //   standing                                                                     reads as standing, never done
@@ -26,7 +27,7 @@
 //   built     every build is merged, one of them has acceptance tests, and        fails as building
 //             every view reads Implemented: yes
 //   finished  every view's not-built lines are closed and its stage done, and   fails as built
-//             every output it names is accepted
+//             every output it names is accepted, and the recorded use of every build it lists goes as it should
 // packages/daedalus/scripts/roadmap-state.ts reads the records and asks this rule for each item.
 
 import type { DerivedKind, EdgeKind, Effective, KindId, NodeId, RegisteredKind } from "../../../../statechart/src/machine.ts";
@@ -55,7 +56,7 @@ const GATE: Record<RoadmapState, string | null> = {
   undecided: "every decision it needs is in force",
   gapped: "every covered view has its gap table",
   building: "every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes",
-  built: "every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted",
+  built: "every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should",
   done: null,
   standing: "it is the standing item, which never ends",
 };
@@ -84,7 +85,7 @@ export function roadmapItemState(depends: (edge: EdgeKind) => readonly Effective
     ["undecided", open("decision/")],
     ["gapped", at("gapped")],
     ["building", [...open("build/"), ...open("tested/"), ...at("building")]],
-    ["built", [...at("built"), ...open("acceptance/")]],
+    ["built", [...at("built"), ...open("acceptance/"), ...open("used/")]],
   ];
   for (const [s, failing] of rest) if (failing.length > 0) return { s, data: { gate: GATE[s], failing } };
   return { s: "done", data: { gate: null, failing: [] } };
