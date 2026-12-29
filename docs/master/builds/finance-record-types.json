@@ -37,14 +37,14 @@
       },
       {
         "file": "packages/naive/src/functions/finance/new-record-types.json",
-        "at": "6c5d0d7a4d88e4e8ddec1773ff5f90cbaf018968",
-        "what": "Four types gain supersedes, the record each one replaces, and two gain answer_due, the last day to hear from the payroll system, as the seven rules of EE-633 ask. Nothing is taken out or made looser. The note no longer calls the fields of other parts unbuilt.",
+        "at": "32e77c7ddc11e950efff70bfe89d701a91d05729",
+        "what": "Four types gain supersedes, the record each one replaces, and two gain answer_due, the last day to hear from the payroll system, as the seven rules of EE-633 ask. Nothing is taken out or made looser. The note no longer calls the fields of other parts unbuilt. It says which fields the agents added.",
         "agreed_by": "EE-633"
       },
       {
         "file": "packages/naive/src/functions/finance/new-types-acceptance-test.ts",
         "at": "6c5d0d7a4d88e4e8ddec1773ff5f90cbaf018968",
-        "what": "The test also reads an element's outputs where they are a settled plain list, and not only where they are proposed. The comment on top no longer calls 18 tests red. No requirement is easier.",
+        "what": "Housekeeping: the test also reads an element's outputs where they are a settled plain list, and not only where they are proposed. The comment on top no longer calls 18 tests red. No requirement is easier.",
         "agreed_by": "EE-689"
       }
     ]
