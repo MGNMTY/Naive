@@ -19,7 +19,7 @@ The build is a derived kind too (EE-339, D11): one pull request to Naive's own r
 | 3 | every cited decision is in force | `cites` | passed |
 | 4 | the build has a spec (or predates specs), and every model it names holds its design config and fails each bug config | `requires` (`spec/`, `model/`) | decided |
 | 5 | the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton | `requires` (`skeleton/`, `agreed/`, `spec-hash/`) | modeled |
-| 6 | every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it | `requires` (`test/`, `frozen/`) | encoded |
+| 6 | every acceptance test passes at the head, a bug's failed at the skeleton (EE-778), one that failed there still does once a locked file is corrected, and no frozen path changed after it | `requires` (`test/`, `frozen/`) | encoded |
 | none fail | | | ready |
 
 Gates 4 to 6 reuse the `requires` edge, so each gate reads only the nodes whose id starts with one of its prefixes (`GATES` in [`build.ts`](./build.ts)). The preflight gathers their evidence with git, TLC ([`packages/daedalus/scripts/tla.ts`](../../../../../packages/daedalus/scripts/tla.ts)) and the test runner.
@@ -233,6 +233,8 @@ stateDiagram-v2
   feeding --> stopped: stop (a person)
 ```
 
+The component kind is one passage of a document. Whether Naive may approve one is [`../passage-limit.ts`](../passage-limit.ts), under the limit `passages-that-only-repeat`, a kind of its own ([`limit.ts`](./limit.ts)): in force or off, turned by a person only, and kept in the business's settings. What the door still lacks for this kind is [row 1 of its gap table](../../../../../docs/master/B9-documents-and-snapshots/README.md#121-gap-table-for-the-component-kind).
+
 ## The transitions block
 
 Most record types are not kinds. A record schema declares a status as an enum, and any write may set it to any word in that enum: a bug goes from `open` straight to `wont-fix` and back, a support case is reopened after it was dropped, and nothing says who may do it. Those statuses are the long tail of [`../../checks/graph-coverage.json`](../../checks/README.md), each listed as not built. Beside them sit hand-written rules off the machine, each with its own refusal wording and its own idea of who decides: the bet's and the pre-registration's are still there, and the goal's was, until its block replaced it.
@@ -368,7 +370,6 @@ A kind says in `produces` what its nodes depend on, read off a node's own state 
 - The other blocks of the long tail (`graph-coverage.json`'s not-built class) are not written, and the bet's and the pre-registration's hand-written tables are not moved.
 - Every other kind of the venture graph (EE-300) is not built. Propagation over edges, one replay over every node and the checkpoint cache are built, in [`../../platform/graph/`](../../platform/graph/README.md).
 - The door asks the document kind who may make an artifact write and not its two guards, so [`../../checks/check-documents.ts`](../../checks/README.md) still holds the ladder at rest, and the kind has no `stored.intents`. A `superseded` state, for a rung a newer document replaces, is not built, and nothing reads a section's `requires.status` at a write.
-- The door admits no component write through the component kind, and there is no limit kind, so its `within-its-limit` guard finds no limit and Naive approves no component yet (not built).
 - The worker kind's `timers`, so nothing fires the expiry on its own; the eleventh unit owns it. The connection has no timer either, so a connection that stops answering is failing only once something reports it.
 - The worker kind's `stored.intents`, so its writes are not decoded into events the way the role's, the target part's and the permission configuration's are, and `stored.write` projects the status alone while `movePlan` still stamps who activated or ended a worker and when; the tenth unit owns both. The connection has no `stored.intents` either.
 - The `tooling` field on a role, which is what would say which clusters an agent requires and prefers; until it lands a worker reaches the connections its function owns, and a worker whose role is not a function agent reaches none.
