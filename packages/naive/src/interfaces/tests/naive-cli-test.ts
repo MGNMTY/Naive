@@ -110,6 +110,25 @@ t("a write with no record says which file it takes, what the record must have an
   const item = naive(dir, "supply-chain/items/a-part", "write");
   assert.match(item.stderr, /^ {2}kind: one of part, material, packaging, /m);
 });
+t("the help for a write names the fields of which one is needed, and says when an answer asks for more", () => {
+  const queue = naive(dir, "operations/decision-queue", "write");
+  assert.match(queue.stderr, /^It must have at least one of these: order, or notes\.$/m);
+  const box = naive(dir, "operations/time-box/first-box", "write");
+  assert.match(box.stderr, /^It must have at least one of these: functions, or workflows\.$/m);
+  assert.match(box.stderr, /^Some answers ask for more fields/m);
+  assert.match(naive(dir, "strategy/core", "write").stderr, /^It must have at least 1 of the fields below\.$/m);
+  assert.doesNotMatch(naive(dir, "supply-chain/items/a-part", "write").stderr, /at least one of these|Some answers ask/);
+});
+t("a record that only Naive writes is not offered to a person to write", () => {
+  const r = naive(dir, "purpose/competitor-signals/first-one", "write");
+  assert.notEqual(r.status, 0);
+  assert.doesNotMatch(r.stderr, /--input <file\.json>/);
+  assert.match(r.stderr, /Naive writes/);
+});
+t("the help for a decision of the workspace keeps the scope in the command", () => {
+  const r = naive(dir, "decisions/first-choice", "write", "--scope", "workspace");
+  assert.match(r.stderr, /naive decisions\/first-choice write --scope workspace --input <file\.json> --as person/);
+});
 t("the help says how a record is written from a file", () => {
   assert.match(naive(root, "help").stderr, /naive <route>\/<id> write --input <file\.json> --as person/);
 });
