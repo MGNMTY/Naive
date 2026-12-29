@@ -24,7 +24,7 @@ export type Lands = typeof Lands.Type;
 export const Severity = Schema.Literals(["error", "advisory"]);
 export type Severity = typeof Severity.Type;
 
-/** How a rule runs: a command with argv, or TLC on a model config. */
+/** How a rule runs: a command with argv, TLC on a model config, or `none` while its own check is not written (EE-431). */
 export const RuleRun = Schema.Union([
   Schema.Struct({
     _tag: Schema.Literal("command"),
@@ -32,6 +32,9 @@ export const RuleRun = Schema.Union([
   }),
   Schema.Struct({
     _tag: Schema.Literal("tlc"),
+  }),
+  Schema.Struct({
+    _tag: Schema.Literal("none"),
   }),
 ]);
 export type RuleRun = typeof RuleRun.Type;

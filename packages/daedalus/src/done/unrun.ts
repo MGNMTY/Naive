@@ -3,6 +3,7 @@
 //
 //   never runs           a test, a `check-*` or a `lint-*` that no step of test.ts, no workflow and no code that runs reaches
 //   runs something else  a rule of rules/registry.ts whose command does not run the file it names
+//   has no check yet     a rule of rules/registry.ts that stands there before its own check is written
 //
 // What starts a file: a step of test.ts, a workflow, a script of a package.json, or a corpus case that must pass on the
 // repository unchanged. What it starts reaches what it imports, and each check it hands to a call by its file name, which is
@@ -22,7 +23,7 @@ export interface Tree {
   readonly entries: readonly CheckEntry[];
   readonly cases: readonly Case[];
 }
-export interface Unrun { readonly file: string; readonly why: "never runs" | "runs something else" }
+export interface Unrun { readonly file: string; readonly why: "never runs" | "runs something else" | "has no check yet" }
 
 const TEST = /(?:^|\/)(?:[^/]*-)?test\.(?:ts|mjs)$/;
 const CHECK = /(?:^|\/)(?:check|lint)-[^/]*\.(?:ts|mjs)$/;
@@ -66,7 +67,9 @@ export function unrun(tree: Tree): Unrun[] {
   const found = new Map<string, Unrun["why"]>();
   for (const file of code.keys()) if ((TEST.test(file) || CHECK.test(file)) && !GENERATOR.test(file) && !reached.has(file)) found.set(file, "never runs");
   for (const r of tree.rules) {
-    if (r.retired === undefined && r.run._tag === "command" && !r.run.argv.includes(r.file)) found.set(r.id, "runs something else");
+    if (r.retired !== undefined) continue;
+    if (r.run._tag === "none") found.set(r.id, "has no check yet");
+    else if (r.run._tag === "command" && !r.run.argv.includes(r.file)) found.set(r.id, "runs something else");
   }
   return [...found].map(([file, why]) => ({ file, why })).sort((a, b) => (a.file < b.file ? -1 : 1));
 }

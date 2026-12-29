@@ -122,6 +122,10 @@ export const dispatchRule = Effect.fn("daedalus.rules.dispatch")(function* (
     };
   }
 
+  if (rule.run._tag === "none") {
+    return yield* Effect.fail(new CannotRun({ message: `rule ${rule.id} has no check of its own yet, so nothing was started` }));
+  }
+
   if (rule.run._tag !== "command") {
     return yield* Effect.fail(
       new CannotRun({
