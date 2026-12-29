@@ -46,7 +46,7 @@
      "item": "Which kind of risk each limit is for",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.limits[].name is free text and cannot be matched to a kind of risk; unit-risk-tolerance.levels[].kind says it, and its part_of names the policy limit (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "policy.limits[].name is free text and cannot be matched to a kind of risk; unit-risk-tolerance.levels[].kind says it, and its part_of names the policy limit (a record type that is not in the data model yet).",
      "fields": [
       "policy.limits[].name"
      ]
@@ -1174,7 +1174,7 @@
      "item": "When the risk was assessed, who judged it, and whether this is a first or a repeat look",
      "state": "partly",
      "fix": "add-field",
-     "note": "likelihood.by and impact.estimate.by name who judged it. The day, and that it is a repeat look, are risk-activity-review.reviewed_on and reviewed_by (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "likelihood.by and impact.estimate.by name who judged it. The day, and that it is a repeat look, are risk-activity-review.reviewed_on and reviewed_by (a record type that is not in the data model yet).",
      "fields": [
       "risk.likelihood.by",
       "risk.impact.estimate.by"
@@ -1223,7 +1223,7 @@
      "item": "How bad it would be with no controls, beside how bad it is now",
      "state": "partly",
      "fix": "add-field",
-     "note": "risk holds one pair of ranges. risk-activity-review.before and after hold the pair without the activities and the pair with them (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (the level with no controls, set beside the present level): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+     "note": "risk holds one pair of ranges. risk-activity-review.before and after hold the pair without the activities and the pair with them (a record type that is not in the data model yet). Part of this is not in the source of this row (the level with no controls, set beside the present level): see https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
      "fields": [
       "risk.likelihood",
       "risk.impact"
@@ -1494,14 +1494,14 @@
      "item": "Which risks were looked at again, on what day and by whom",
      "state": "absent",
      "fix": "add-field",
-     "note": "risk.review_date is the next look and nothing keeps the last one; risk-activity-review holds risk, reviewed_on and reviewed_by (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (on what day and by whom): see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+     "note": "risk.review_date is the next look and nothing keeps the last one; risk-activity-review holds risk, reviewed_on and reviewed_by (a record type that is not in the data model yet). Part of this is not in the source of this row (on what day and by whom): see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
      "fields": []
     },
     {
      "item": "What is new, changed or closed since the last look, and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "risk.status shows a closed risk; what was added, changed or stopped and why is risk-activity-review.changes, and the old figures are read from the earlier versions (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (a reason for every change; the raised turnover rating has none): see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+     "note": "risk.status shows a closed risk; what was added, changed or stopped and why is risk-activity-review.changes, and the old figures are read from the earlier versions (a record type that is not in the data model yet). Part of this is not in the source of this row (a reason for every change; the raised turnover rating has none): see https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
      "fields": [
       "risk.status"
      ]
@@ -2052,7 +2052,7 @@
      "item": "What each run leaves behind, where it is kept and for how long",
      "state": "partly",
      "fix": "add-field",
-     "note": "control.evidence names what a run leaves and where; how long it is kept, and under which law, is regulatory-record.retention (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "control.evidence names what a run leaves and where; how long it is kept, and under which law, is regulatory-record.retention (a record type that is not in the data model yet).",
      "fields": [
       "control.evidence"
      ]
@@ -2094,7 +2094,7 @@
      "item": "Each duty and what it requires the business to do",
      "state": "partly",
      "fix": "add-field",
-     "note": "obligation.title and kind name the duty; what it asks of the business, in a sentence, is obligation-assessment.asks (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "obligation.title and kind name the duty; what it asks of the business, in a sentence, is obligation-assessment.asks (a record type that is not in the data model yet).",
      "fields": [
       "obligation.title",
       "obligation.kind"
@@ -2123,7 +2123,7 @@
      "item": "Why it applies to this business, or why it was looked at and does not",
      "state": "partly",
      "fix": "add-field",
-     "note": "obligation.status can say not-applicable with no reason; obligation-assessment.reach.holds and reach.why give it, and held_in names the permit or contract (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (why each duty applies to this university, and duties looked at that do not apply): our own addition.",
+     "note": "obligation.status can say not-applicable with no reason; obligation-assessment.reach.holds and reach.why give it, and held_in names the permit or contract (a record type that is not in the data model yet). Part of this is not in the source of this row (why each duty applies to this university, and duties looked at that do not apply): our own addition.",
      "fields": [
       "obligation.status"
      ]
@@ -2194,7 +2194,7 @@
      "item": "Which of our policies, controls, tools and suppliers it touches",
      "state": "absent",
      "fix": "add-field",
-     "note": "control.obligations shows only the controls already serving the duty; obligation-assessment.touches lists each system, product, supplier or unit a rule touches (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "control.obligations shows only the controls already serving the duty; obligation-assessment.touches lists each system, product, supplier or unit a rule touches (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -2217,7 +2217,7 @@
      "item": "Where each rule is read, and when it was last and is next read",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.basis is a citation with no address and no date of reading; rule-watch.sources[].url, how_often and last_read.on hold them (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: the days of the last and the next reading: our own addition; for where rules are read and how often see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
+     "note": "obligation.basis is a citation with no address and no date of reading; rule-watch.sources[].url, how_often and last_read.on hold them (a record type that is not in the data model yet). Not in the source of this row: the days of the last and the next reading: our own addition; for where rules are read and how often see https://www.epa.gov/sites/default/files/2015-07/documents/ems_an-implementation-guide-for-small-and-medium-sized-organizations_2nded.pdf",
      "fields": []
     },
     {
@@ -2254,7 +2254,7 @@
      "item": "Every duty in scope, with a reason for each one left out",
      "state": "absent",
      "fix": "add-field",
-     "note": "audit.criteria can list the duties looked at and obligation.status can say not-applicable, with no reason; obligation-assessment.reach.why gives it (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "audit.criteria can list the duties looked at and obligation.status can say not-applicable, with no reason; obligation-assessment.reach.why gives it (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -2368,7 +2368,7 @@
      "item": "What the work will cost",
      "state": "absent",
      "fix": "add-field",
-     "note": "No money field sits on control, policy or corrective-action, and budget.lines[].amount is by category and month; obligation-assessment.can_be_met.cost holds what meeting a rule costs (record type drafted on 2026-12-23, not in the data model yet). Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
+     "note": "No money field sits on control, policy or corrective-action, and budget.lines[].amount is by category and month; obligation-assessment.can_be_met.cost holds what meeting a rule costs (a record type that is not in the data model yet). Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
      "fields": []
     },
     {
@@ -2865,42 +2865,42 @@
      "item": "The questions put to the expert",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field of corrective-action holds a question to an expert; advice-given.question does (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "No field of corrective-action holds a question to an expert; advice-given.question does (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "Who the expert is and what qualifies them to answer",
      "state": "absent",
      "fix": "add-field",
-     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "Any interest of the expert that could bend the advice",
      "state": "absent",
      "fix": "add-field",
-     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "What the expert advised, and what the advice rests on",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "The answer to each piece of advice: taken, taken in part or refused, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "What changed in the plan because of the advice",
      "state": "partly",
      "fix": "add-field",
-     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed (a record type that is not in the data model yet).",
      "fields": [
       "corrective-action.steps[].step"
      ]
@@ -2929,7 +2929,7 @@
      "item": "The cost of each piece of the repair",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -2952,14 +2952,14 @@
      "item": "How far the estimate could be out, with the allowance for what is not yet known",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "Where each figure comes from, and what it assumes",
      "state": "absent",
      "fix": "add-field",
-     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -3013,14 +3013,14 @@
      "item": "Whether the business is liable, point by point, and the defenses it has",
      "state": "absent",
      "fix": "add-field",
-     "note": "legal-matter.exposure is what is at stake and outcome is how it ended; legal-opinion.liable[].ground, laws and choices hold the points and the ways to answer them (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "legal-matter.exposure is what is at stake and outcome is how it ended; legal-opinion.liable[].ground, laws and choices hold the points and the ways to answer them (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "What the business may have to pay or do: fines, compensation and cleanup, each by itself",
      "state": "partly",
      "fix": "add-field",
-     "note": "exposure is one sum with no parts; legal-opinion.owed[] holds each kind by itself, cleanup, compensation and fine among them, with the least and the most (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "exposure is one sum with no parts; legal-opinion.owed[] holds each kind by itself, cleanup, compensation and fine among them, with the least and the most (a record type that is not in the data model yet).",
      "fields": [
       "legal-matter.exposure.value"
      ]
@@ -3029,7 +3029,7 @@
      "item": "The dates that cannot be missed, among them the last day a claim can be brought",
      "state": "absent",
      "fix": "add-field",
-     "note": "legal-matter has only opened_on and closed_on, and authority-notice.respond_by is one answer owed; legal-brief.dates[] holds every day that cannot be missed (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "legal-matter has only opened_on and closed_on, and authority-notice.respond_by is one answer owed; legal-brief.dates[] holds every day that cannot be missed (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -3210,7 +3210,7 @@
      "item": "How the people it binds are told, and who has confirmed it",
      "state": "absent",
      "fix": "add-field",
-     "note": "policy has no list of readers; internal-message.about.policy is the telling, and message-receipt.known holds what shows each person knows it (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (who has confirmed it): see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+     "note": "policy has no list of readers; internal-message.about.policy is the telling, and message-receipt.known holds what shows each person knows it (a record type that is not in the data model yet). Part of this is not in the source of this row (who has confirmed it): see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
      "fields": []
     },
     {
@@ -3364,7 +3364,7 @@
      "item": "What counts as a disruption, and who may start the plan",
      "state": "absent",
      "fix": "add-field",
-     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (what counts as a disruption): our own addition.",
+     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (a record type that is not in the data model yet). Part of this is not in the source of this row (what counts as a disruption): our own addition.",
      "fields": []
     },
     {
@@ -3401,14 +3401,14 @@
      "item": "Who is told during the outage, by when, how, and by whom",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
+     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (a record type that is not in the data model yet). Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
      "fields": []
     },
     {
      "item": "Where copies of the plan and the contact list are kept, so they open when the usual systems do not",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (a record type that is not in the data model yet).",
      "fields": []
     }
    ]
