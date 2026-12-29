@@ -1,0 +1,208 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ip-use.schema.json",
+  "title": "Use of intellectual property",
+  "description": "One use by someone outside of a thing the business owns, such as a brand, a text, a design or an invention, as it was found: which right, who uses it, where and since when, who found it, whether a licence allows it and whether its terms are kept, and what was done about it. A person closes it. At <business>/relationships/ip-uses/<id>.json (ISO 56005:2020 intellectual property management).",
+  "type": "object",
+  "required": [
+    "id",
+    "right",
+    "used_by",
+    "where",
+    "found_on",
+    "allowed"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "right": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The id of the intellectual property asset"
+    },
+    "used_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who uses it, by the name they use it under"
+    },
+    "party": {
+      "type": "string",
+      "description": "The party id, once the business holds a party record for them"
+    },
+    "where": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where it was seen: a link, a shop, a product or a registry entry"
+    },
+    "since": {
+      "type": "string",
+      "format": "date",
+      "description": "Since when, as far as is known"
+    },
+    "found_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was found"
+    },
+    "found_by": {
+      "type": "string",
+      "description": "The person or program that found it"
+    },
+    "searched": {
+      "type": "string",
+      "description": "Where they looked"
+    },
+    "allowed": {
+      "enum": [
+        "unknown",
+        "licensed",
+        "allowed-by-law",
+        "not-allowed"
+      ],
+      "description": "Whether they may use it"
+    },
+    "licence": {
+      "type": "string",
+      "description": "The contract id that allows it, where one does"
+    },
+    "terms_kept": {
+      "enum": [
+        "unknown",
+        "kept",
+        "broken"
+      ],
+      "description": "Whether they keep to the licence's terms"
+    },
+    "done": {
+      "type": "string",
+      "description": "What was done about it"
+    },
+    "matter": {
+      "type": "string",
+      "description": "The legal matter id, where it became one"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Use of intellectual property follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}
