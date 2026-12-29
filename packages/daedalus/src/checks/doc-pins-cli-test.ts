@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-// Cases for the write paths of packages/daedalus/src/checks/check-docs-claims.ts on pinned claims: --fix-pins records,
-// repins and drops, --confirm takes a stale claim back, and neither writes without --by. Each runs on a folder of
+// Cases for the write paths of packages/daedalus/src/checks/check-docs-claims.ts on pinned claims: --fix-pins records
+// and drops, --renumber-pins repins, --confirm takes a stale claim back, and none writes without --by (EE-771). Each runs on a folder of
 // its own through --pin-root and --lock, so the repository's lock is never touched.
 import { spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
@@ -35,13 +35,31 @@ check("a recorded pin is fresh", run().status === 0);
 writeFileSync(join(root, "src/a.ts"), ["// one", "// two", ...code].join("\n"));
 r = run();
 check("lines pushed down warn as moved and pass", r.status === 0 && /moved src\/a\.ts#L3-L5 is now at lines 5-7/.test(r.stdout), r.stdout);
+const moved = { doc: readFileSync(doc, "utf8"), lock: readFileSync(lockFile, "utf8") };
+const untouched = () => readFileSync(doc, "utf8") === moved.doc && readFileSync(lockFile, "utf8") === moved.lock;
 r = run("--fix-pins", "--by", "T");
-check("--fix-pins repins the link and the lock", r.status === 0 && readFileSync(doc, "utf8").includes("(src/a.ts#L5-L7)") && lock()[0].lines.join() === "5,7", r.stdout);
+check("--fix-pins leaves a moved pin alone, in the link and in the lock, and still says it moved", r.status === 0 && untouched() && /moved src\/a\.ts#L3-L5 is now at lines 5-7/.test(r.stdout), r.stdout);
+writeFileSync(doc, `${moved.doc}\nThe ninth value is nine ([a.ts](src/a.ts#L11)).\n`);
+r = run("--fix-pins", "--by", "T");
+check("--fix-pins records a new pin beside a moved one and moves neither", r.status === 0 && /recorded README\.md:5/.test(r.stdout) && lock().length === 2 && lock().map((e) => e.lines.join()).sort().join(" ") === "11,11 3,5" && readFileSync(doc, "utf8").includes("(src/a.ts#L3-L5)"), r.stdout);
+writeFileSync(doc, moved.doc);
+writeFileSync(lockFile, moved.lock);
+r = run("--renumber-pins");
+check("--renumber-pins without --by exits 2 and writes nothing", r.status === 2 && /needs --by/.test(r.stderr) && untouched(), r.stderr);
+writeFileSync(doc, `${moved.doc}\nThe ninth value is nine ([a.ts](src/a.ts#L11)).\n`);
+r = run("--renumber-pins", "--by", "T");
+check("--renumber-pins records no new pin", r.status === 1 && /unlocked src\/a\.ts#L11/.test(r.stdout) && lock().length === 1, r.stdout);
+writeFileSync(doc, moved.doc);
+writeFileSync(lockFile, moved.lock);
+r = run("--renumber-pins", "--by", "somebody else");
+check("--renumber-pins repins the link and the lock", r.status === 0 && readFileSync(doc, "utf8").includes("(src/a.ts#L5-L7)") && lock()[0].lines.join() === "5,7", r.stdout);
+check("a renumbered pin is fresh, and who confirmed it stays", run().status === 0 && !/moved/.test(run().stdout) && lock()[0].confirmed.by === "T");
 
 writeFileSync(join(root, "src/a.ts"), ["// one", "// two", ...code.map((l) => l.replace("v4 = 4", "v4 = 40"))].join("\n"));
 r = run();
 check("an edit inside the lines is stale and fails", r.status === 1 && /stale src\/a\.ts#L5-L7/.test(r.stdout), r.stdout);
 check("--fix-pins does not confirm a stale claim", run("--fix-pins", "--by", "T").status === 1);
+check("--renumber-pins does not confirm a stale claim", run("--renumber-pins", "--by", "T").status === 1);
 r = run("--confirm", "README.md:3");
 check("--confirm without --by exits 2", r.status === 2, r.stderr);
 const before = lock()[0].sha256;
@@ -55,6 +73,7 @@ check("a widened range is stale, and --fix-pins neither moves it back nor confir
 writeFileSync(doc, "# A\n\nThe values count up.\n");
 r = run();
 check("a retracted claim warns and passes", r.status === 0 && /no longer pins src\/a\.ts#L5-L7/.test(r.stdout), r.stdout);
+check("--renumber-pins keeps a retracted claim's entry", run("--renumber-pins", "--by", "T").status === 0 && lock().length === 1);
 r = run("--fix-pins", "--by", "T");
 check("--fix-pins drops a retracted claim's entry", r.status === 0 && /dropped README\.md/.test(r.stdout) && lock().length === 0, r.stdout);
 
