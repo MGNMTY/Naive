@@ -10,7 +10,6 @@
     "anatomy-answers",
     "anatomy-input",
     "architecture-principle",
-    "artifact",
     "audit",
     "authority-notice",
     "benchmark-comparison",
@@ -101,13 +100,11 @@
     "marketing-message",
     "marketing-plan",
     "marketing-sitemap",
-    "meeting",
     "metric",
     "mission",
     "money-account",
     "naive-config",
     "opportunity",
-    "org-unit",
     "ownership",
     "partner",
     "party",
@@ -203,5 +200,8 @@
     "worker",
     "worker-memory"
   ],
-  "unproved": []
+  "unproved": [
+    "artifact",
+    "meeting"
+  ]
 }

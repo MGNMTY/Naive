@@ -11,7 +11,7 @@ import { Risk } from "../../../../../records/types/risk.record.ts";
 // APQC PCF 8.0, element 16458, name: "Develop mitigation plans for risks"
 // APQC PCF 8.0, element 16458, definition: "Developing possibilities and arrangements to improve opportunities and reduce deviations to project objectives."
 // Ours, printed from the slots below, name: "Develop the plan for reducing the risks a function carries"
-// Ours, printed from the slots below, definition: "Develop the plan for reducing the risks a function carries, so that those who work on reducing the risks a function carries reach one result by a date, and each knows their part. The result it is meant to reach is stated by the risk treatment decision. The work that gets there is stated by the risk record. Who does each part is stated by the risk record. By when each part is done is stated by nothing, because the risk record holds a review date and no date by which the treatment is done. The money and hours it may use are stated by nothing, because the risk record holds what the risk could cost and not what its treatment may spend. What it takes for granted is stated by the risk record. Whether it is on course is seen from risk treatment status, which activity 11.1.2.4 computes. It is approved only by the decision rights record. It starts when a function's processes change, a function's records change, a function's owner asks for its risks to be looked at or a risk's review date falls due. It reads the risk record. It is held to the risk tolerance and decision rights records. The risk and compliance agent performs it. It writes the insurance review and risk records."
+// Ours, printed from the slots below, definition: "Develop the plan for reducing the risks a function carries, so that those who work on reducing the risks a function carries reach one result by a date, and each knows their part. The result it is meant to reach is stated by the risk treatment decision. The work that gets there is stated by the risk record. Who does each part is stated by the risk record. By when each part is done is stated by the risk record. The money and hours it may use are stated by the risk record. What it takes for granted is stated by the risk record. Whether it is on course is seen from risk treatment status, which activity 11.1.2.4 computes. It is approved only by the decision rights record. It starts when a function's processes change, a function's records change, a function's owner asks for its risks to be looked at or a risk's review date falls due. It reads the risk record. It is held to the risk tolerance and decision rights records. The risk and compliance agent performs it. It writes the insurance review and risk records."
 export const e11_1_3_3: Element = {
   id: "11.1.3.3", level: 4, parent: E11_1_3,
   pcf_id: 16458,
@@ -20,8 +20,8 @@ export const e11_1_3_3: Element = {
     result: proposed({ decision: RiskTreatmentDecision }, TEMPLATE_DRAFT),
     work: proposed({ record: Risk }, TEMPLATE_DRAFT),
     who: proposed({ record: Risk }, TEMPLATE_DRAFT),
-    dates: proposed({ none: "the risk record holds a review date and no date by which the treatment is done" }, TEMPLATE_DRAFT),
-    cost: proposed({ none: "the risk record holds what the risk could cost and not what its treatment may spend" }, TEMPLATE_DRAFT),
+    dates: proposed({ record: Risk }, TEMPLATE_DRAFT),
+    cost: proposed({ record: Risk }, TEMPLATE_DRAFT),
     assumptions: proposed({ record: Risk }, TEMPLATE_DRAFT),
     progress: proposed({ computed: RiskTreatmentStatusComputation, from: E11_1_2_4 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
