@@ -4,7 +4,7 @@
   "D11"
  ],
  "five_step": "2026-12-28-sarif-schema-check",
- "no_design": "It adds one pure function that checks a SARIF log against OASIS's published schema with Ajv, the schema file itself, and one test. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+ "no_design": "It adds one pure function that checks a SARIF log against OASIS's published schema with Ajv, the schema file itself, and one test. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name. What the first case of the spec compares is the file's sha256 with the one written down when the file was fetched from the address in the notice. No check of this repository fetches it again, so nothing here proves what OASIS serves.",
  "decisions": [
   "EE-747",
   "EE-734",
@@ -84,6 +84,14 @@
   "frozen": [
    "packages/daedalus/src/rules/sarif-schema-test.ts"
   ],
-  "agreed_by": "EE-747"
+  "agreed_by": "EE-747",
+  "corrections": [
+   {
+    "file": "packages/daedalus/src/rules/sarif-schema-test.ts",
+    "at": "a4283586286915a1d48094a9cfce74579164445a",
+    "what": "A renamed question. The first case was called \"the schema beside this test is OASIS's own file, byte for byte\", which says more than it compares. It is now named for the sha256 it compares, and the comment at the top says the same. No assertion changed, so the test asks for exactly as much as before.",
+    "agreed_by": "EE-689"
+   }
+  ]
  }
 }
