@@ -230,6 +230,7 @@ const sinceLastReading = Effect.fn("beforePush.sinceLastReading")(function* (c: 
     `- what changed since, in the commits and in the text: ${evidence}/since-last-reading.diff`,
     "- every statement, in the change or in the text, that rests on what changed",
     `- whether each finding of that reading is repaired: ${evidence}/last-findings.txt`,
+    "A finding is repaired when the fault is gone from what it names, or when the evidence shows there was none. Words that explain a fault, that admit nothing shows a claim, or that write down a result nobody can check here repair nothing while the claim still stands: report it again, as a defect or as unsettled. A limit the change now states is a repair when nothing else in the change claims the same thing. A fault in a commit that is already on GitHub is not reported again, because a pushed commit is not written again.",
     "Judge those by the instructions above, every one of them. Report a fault you meet elsewhere too."];
 });
 
