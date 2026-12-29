@@ -10,6 +10,7 @@ import { basename, dirname, join } from "node:path";
 import { ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { ModelFake } from "../../core/effect/model.ts";
+import type { QuestionFile } from "../../core/judge-questions.ts";
 import { validateValue } from "../../records/validate.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { Service } from "../../records/types/service.record.ts";
@@ -159,6 +160,44 @@ test("a request that was worded again while the work was under way is not closed
   assert.deepEqual([b.read(R, CHANGE)!["status"], b.read(R, CHANGE)!["about"]], ["requested", "TEST its name is aim three"]);
   await b.run(later(), words); b.yes(); await b.run(later(), words);
   assert.deepEqual([b.read(S, "p-1")!["description"], b.read(R, CHANGE)!["status"]], ["TEST made for aim three", "answered"]);
+});
+test("a request that came while the work was under way stays open when the run goes back for a new record, and the next run does its work", async () => {
+  const b = business(), named = (id: string): string => CHANGE.replace("p-1", id), about: string[] = [], ids = ["p-1", "p-3", "p-4"];
+  b.service("p-3", { description: "TEST made for aim one" });
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  const same = (asked: string): unknown => {
+    const id = ids.find((x) => asked.includes(`whose id is "${x}"`))!;
+    if (about.push(id) === 1) { b.service("p-4", { description: "TEST made for aim one" }); for (const x of ["p-3", "p-4"]) b.put(R, named(x), { ...b.read(R, CHANGE)!, id: named(x), about: "TEST its name is aim two" }); }
+    return [{ id, description: "TEST made for aim one" }];
+  };
+  await b.run(later(), same);
+  assert.deepEqual([about, b.read(R, CHANGE)!["status"], b.read(R, named("p-3"))!["status"]], [["p-1", "p-4"], "answered", "requested"]);
+  await b.run(later(), same);
+  assert.deepEqual([about.includes("p-3"), ...ids.map((x) => b.read(R, named(x))!["status"])], [true, "answered", "answered", "answered"]);
+});
+test("a request stays open while one record of the answer was left out", async () => {
+  const b = business();
+  b.service("p-3", { description: "TEST made for aim one" });
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  const { each: _each, ...whole } = work();
+  const once = (refuse: boolean): Program => only("8.2.3", { "8.2.3.N1.N1": { ...whole, ...(refuse ? { refuse: (d: Rec) => d.id === "p-1" ? "TEST this will not do" : null } : {}) }, "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
+  const both = (): unknown => ["p-1", "p-3"].map((id) => ({ id, description: "TEST made for aim one" }));
+  await b.run(once(true), both);
+  assert.equal(b.read(R, CHANGE)!["status"], "requested");
+  await b.run(once(false), both);
+  assert.equal(b.read(R, CHANGE)!["status"], "answered");
+});
+test("a request stays open while the judge its work asks gave no answer", async () => {
+  const b = business();
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  const labels = (settled: boolean): Program => only("8.2.3", { "8.2.3.N1.N1": task.worker.label({
+    title: "Look at it again", reads: [Service], mayRead: [Request], act: modify(Service, ["description"], { while: { field: "status", is: ["active"] } }), site: { site: "test-look-again", line: { yes: 0.7 }, questions: {} } as unknown as QuestionFile, owns: ["description"], only: (r) => r.id === "p-1",
+    ask: () => ({ state: {}, questions: {} }), ...(settled ? { settle: (r: Rec) => ({ value: r.value, verdict: "settled", why: "TEST" }) } : {}), decide: (r) => ({ value: r.value, verdict: "person", why: "TEST" }),
+  }), "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
+  await b.run(labels(false));
+  assert.equal(b.read(R, CHANGE)!["status"], "requested");
+  await b.run(labels(true));
+  assert.equal(b.read(R, CHANGE)!["status"], "answered");
 });
 test("the later process starts when a change is asked for, and again when the open request says a further one", () => {
   const start = (t: ReturnType<typeof changeAsked>): DueProgram["triggers"][number] => { assert.ok(t.kind === "record-state"); const { type, ...rest } = t; return { ...rest, type: placeOf(type) } as DueProgram["triggers"][number]; };
