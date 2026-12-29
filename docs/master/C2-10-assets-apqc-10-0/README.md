@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.
 
-The re-derived contract of Assets is [open work](#open-work). The code today holds the nineteen kinds listed under Build contracts, and 10.2.1, 10.4.1 and 10.4.9 name no output that a record type of Assets holds.
+The code holds the nineteen kinds listed under Build contracts, and 10.2.1, 10.4.1 and 10.4.9 name no output that a record type of Assets holds. [Open work](#open-work) lists what the re-derived contract still asks for.
 
 ## Stakeholders and concerns
 
@@ -157,7 +157,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. The re-derivation also binds `property-strategy`, which no contract holds yet (Open work). The maintenance plan keeps the large planned purchases, so there is no `capital-plan`.
+The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. The re-derivation also named `property-strategy`, which gets no type of its own ([need N1](contract.md)). The maintenance plan keeps the large planned purchases, so there is no `capital-plan`.
 
 ## Runtime view
 
@@ -225,7 +225,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [FixedAsset](../D2-element-and-record-type-modules-in-effect/models/record-types/FixedAsset.tla), FixedAsset-design.cfg | only a person makes a person's move of an item on the asset register, two people at once and a death halfway included | holds |
 | FixedAsset-anyone.cfg, FixedAsset-norecheck.cfg, FixedAsset-logfirst.cfg | an agent moves it, a write skips the compare, the line is written first | break AgentNeverMoves, EveryMoveHasARow and LineIsNeverAhead |
 
-`property-strategy` has no model (Open work).
+`property-strategy` has no type, so it has no model.
 
 ## Quality
 
@@ -384,8 +384,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- The re-derived contract of Assets.
-- The day the business looks at its property again: the decision that holds its position has no field for it.
 - The access grant's contract brought to owner 10.0.
 - The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
 - The checker script and its rule tests brought into the repository.
