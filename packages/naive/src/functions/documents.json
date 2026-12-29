@@ -6766,6 +6766,63 @@
           ]
         },
         {
+          "id": "units",
+          "title": "When each unit is reviewed",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "optional": true,
+          "holding": ["review_due"],
+          "columns": [
+            {
+              "title": "Unit",
+              "field": "name"
+            },
+            {
+              "title": "Next review",
+              "field": "review_due"
+            }
+          ]
+        },
+        {
+          "id": "posts",
+          "title": "Seats in each unit",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "items": "posts",
+          "optional": true,
+          "holding": ["reports_to", "hours_per_week", "backup.person", "backup.role"],
+          "columns": [
+            {
+              "title": "Unit",
+              "field": "^name"
+            },
+            {
+              "title": "Seat",
+              "field": "id"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Reports to",
+              "field": "reports_to"
+            },
+            {
+              "title": "Hours a week",
+              "field": "hours_per_week"
+            },
+            {
+              "title": "Person who stands in",
+              "field": "backup.person"
+            },
+            {
+              "title": "Role that stands in",
+              "field": "backup.role"
+            }
+          ]
+        },
+        {
           "id": "teams",
           "title": "Teams",
           "from": "operations/teams/*.json",
@@ -6815,6 +6872,44 @@
             {
               "title": "What they do",
               "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "committees",
+          "title": "What each group may decide",
+          "from": "people/org-units/*.json",
+          "as": "table",
+          "optional": true,
+          "holding": ["remit.settles", "remit.recommends", "remit.leaves_out", "meets.how_often", "meets.enough", "meets.chair"],
+          "columns": [
+            {
+              "title": "Group",
+              "field": "name"
+            },
+            {
+              "title": "Settles",
+              "field": "remit.settles"
+            },
+            {
+              "title": "Recommends",
+              "field": "remit.recommends"
+            },
+            {
+              "title": "Leaves out",
+              "field": "remit.leaves_out"
+            },
+            {
+              "title": "Meets",
+              "field": "meets.how_often"
+            },
+            {
+              "title": "Enough to decide",
+              "field": "meets.enough"
+            },
+            {
+              "title": "Chair",
+              "field": "meets.chair"
             }
           ]
         },
@@ -7228,12 +7323,55 @@
               "field": "needed_by"
             },
             {
+              "title": "What has to happen first",
+              "field": "needed_when"
+            },
+            {
               "title": "Status",
               "field": "status"
             },
             {
               "title": "Why",
               "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "gaps",
+          "title": "Gaps and how each is closed",
+          "from": "people/team-plan.json",
+          "as": "table",
+          "items": "roles",
+          "optional": true,
+          "holding": ["gap.found_by", "gap.risk", "gap.close_by", "gap.good_when", "gap.owner", "gap.by"],
+          "columns": [
+            {
+              "title": "Role",
+              "field": "id"
+            },
+            {
+              "title": "Who found it",
+              "field": "gap.found_by"
+            },
+            {
+              "title": "What goes wrong if it stays open",
+              "field": "gap.risk"
+            },
+            {
+              "title": "How it is closed",
+              "field": "gap.close_by"
+            },
+            {
+              "title": "Closed when",
+              "field": "gap.good_when"
+            },
+            {
+              "title": "Who closes it",
+              "field": "gap.owner"
+            },
+            {
+              "title": "By",
+              "field": "gap.by"
             }
           ]
         },
@@ -7316,6 +7454,32 @@
           "from": "people/team-plan.json",
           "field": "note",
           "optional": true
+        },
+        {
+          "id": "reviews",
+          "title": "When the plan was reviewed",
+          "from": "people/team-plan.json",
+          "as": "table",
+          "items": "reviews",
+          "optional": true,
+          "columns": [
+            {
+              "title": "On",
+              "field": "on"
+            },
+            {
+              "title": "By",
+              "field": "by"
+            },
+            {
+              "title": "Around",
+              "field": "around"
+            },
+            {
+              "title": "What changed",
+              "field": "changed"
+            }
+          ]
         }
       ]
     },
@@ -7456,9 +7620,78 @@
           ]
         },
         {
-          "id": "owner",
-          "title": "Owner of each system",
-          "hole": "The person or role who owns each system, which the connection record type does not define; an owner field on connection.schema.json would hold it."
+          "id": "items",
+          "title": "What the business runs on",
+          "from": "it/configuration-items/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Item",
+              "field": "name"
+            },
+            {
+              "title": "Kind",
+              "field": "kind"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Connection",
+              "field": "connection"
+            },
+            {
+              "title": "Region",
+              "field": "region"
+            },
+            {
+              "title": "Most sensitive data",
+              "field": "data_class"
+            },
+            {
+              "title": "Supplier's fixes end",
+              "field": "support_ends"
+            },
+            {
+              "title": "Switched off on",
+              "field": "planned_retirement.on"
+            },
+            {
+              "title": "Last checked",
+              "field": "verified_on"
+            }
+          ]
+        },
+        {
+          "id": "services",
+          "title": "The services they provide",
+          "from": "it/services/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Service",
+              "field": "name"
+            },
+            {
+              "title": "Owner",
+              "field": "owner"
+            },
+            {
+              "title": "Who may ask",
+              "field": "eligibility"
+            },
+            {
+              "title": "A request takes",
+              "field": "request_time"
+            },
+            {
+              "title": "Does not cover",
+              "field": "excludes"
+            }
+          ]
         }
       ]
     },
@@ -7529,6 +7762,10 @@
             {
               "title": "Status",
               "field": "status"
+            },
+            {
+              "title": "How it is protected",
+              "field": "protection"
             }
           ]
         },
@@ -7563,6 +7800,79 @@
             {
               "title": "Scope",
               "field": "scope"
+            }
+          ]
+        },
+        {
+          "id": "personal-data",
+          "title": "Personal data that leaves the business",
+          "from": "it/connections/*.json",
+          "as": "table",
+          "items": "personal_data",
+          "optional": true,
+          "columns": [
+            {
+              "title": "System",
+              "field": "^title"
+            },
+            {
+              "title": "Data",
+              "field": "what"
+            },
+            {
+              "title": "Why it has to",
+              "field": "why"
+            }
+          ]
+        },
+        {
+          "id": "entities",
+          "title": "How secret each kind of data is",
+          "from": "it/data-models/*.json",
+          "as": "table",
+          "items": "entities",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Data",
+              "field": "name"
+            },
+            {
+              "title": "Meaning",
+              "field": "definition"
+            },
+            {
+              "title": "About people",
+              "field": "personal_data"
+            },
+            {
+              "title": "Secrecy",
+              "field": "confidentiality"
+            }
+          ]
+        },
+        {
+          "id": "sign-in",
+          "title": "What it takes to sign in",
+          "from": "it/configuration-items/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "System",
+              "field": "name"
+            },
+            {
+              "title": "Most sensitive data",
+              "field": "data_class"
+            },
+            {
+              "title": "Sign-in level",
+              "field": "sign_in_level"
+            },
+            {
+              "title": "Encryption",
+              "field": "encryption"
             }
           ]
         },
@@ -7690,6 +8000,39 @@
             {
               "title": "Disconnect",
               "field": "exit.disconnect"
+            }
+          ]
+        },
+        {
+          "id": "access-requests",
+          "title": "Access asked for, and when it ends",
+          "from": "it/service-requests/*.json",
+          "as": "table",
+          "optional": true,
+          "columns": [
+            {
+              "title": "Asked for",
+              "field": "title"
+            },
+            {
+              "title": "For",
+              "field": "beneficiary"
+            },
+            {
+              "title": "Change",
+              "field": "access_action"
+            },
+            {
+              "title": "Role",
+              "field": "role"
+            },
+            {
+              "title": "Status",
+              "field": "status"
+            },
+            {
+              "title": "Ends",
+              "field": "access_ends"
             }
           ]
         },

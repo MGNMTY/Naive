@@ -1,0 +1,53 @@
+{
+  "id": "human-capital-document-fields",
+  "realizes": [
+    "C2.7",
+    "B9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-698",
+    "EE-773"
+  ],
+  "no_design": "It adds no part of its own: two documents of the catalog, the organization chart and the hiring plan, show fields that Human Capital's register added to its records. A table of the catalog may name the fields that make a row worth showing, so that a section with nothing to say is left out, as EE-773 asks. The sections were first written on 2026-12-26, in the same commit as their first test, and EE-698 allows this. The tests of the empty section and of the rows were committed before the code they ask for.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.7",
+        "case": "each added section shows the values of its records under their own headings",
+        "test": "packages/naive/src/functions/human-capital/documents-test.ts"
+      },
+      {
+        "source": "C2.7",
+        "case": "a section is left out when no record holds anything for it",
+        "test": "packages/naive/src/functions/human-capital/documents-test.ts"
+      },
+      {
+        "source": "C2.7",
+        "case": "somebody who may not read the records sees none of the sections",
+        "test": "packages/naive/src/functions/human-capital/documents-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "a table shows only the rows that hold one of the fields it asks for",
+        "test": "packages/naive/src/engine/documents-test.ts"
+      },
+      {
+        "source": "B9",
+        "case": "a table may not ask for a field its rows cannot hold",
+        "test": "packages/naive/src/checks/check-documents-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/human-capital/documents-test.ts"
+    ],
+    "skeleton": "d25fb3c78cd0009d9da2f926221e70dca5def83e",
+    "frozen": [
+      "packages/naive/src/functions/human-capital/documents-test.ts"
+    ],
+    "agreed_by": "EE-773"
+  }
+}

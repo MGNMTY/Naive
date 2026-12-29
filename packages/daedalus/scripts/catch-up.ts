@@ -1,6 +1,6 @@
-// The overlap list of the catch-up gate (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1).
-// Before work starts, or for a pull request, it lists the open pull requests whose topic shares a view with this one,
-// or which change a kind contract one of its views uses. It reads GitHub and writes nothing.
+// The overlap list (EE-485, docs/master/D11-build-readiness/gates-before-work.md part 1). Before work starts, or for a pull
+// request, it lists the open pull requests whose topic shares a view with this one, or which change a kind contract one of
+// its views uses. It reads GitHub and writes nothing. It is for the author to read: no check asks for an answer (EE-777).
 //
 //   node packages/daedalus/scripts/catch-up.ts --views B15,B2 [--repo <owner/name>]
 //   node packages/daedalus/scripts/catch-up.ts --pr <number> [--repo <owner/name>]
@@ -9,14 +9,9 @@
 // and every view whose folder under docs/master/ it changes. Sharing only files is not an overlap (CU-2).
 // The rules (topicOf, overlaps, linesOf) are pure. The program lists the open pull requests with one `gh api` read, reads
 // their changed files and build records at the listed heads through git (./open-pulls.ts), and the uses edges from this checkout's interface.json
-// files. A GitHub read that fails stops the run with exit code 2, never a pass. A build record that cannot be decoded
-// lists its pull request anyway, with the reason.
-//
-// The gate (CU-3 to CU-6, CU-8) is here too: answersOf reads the body's lines under the heading `Caught up`, gateOf
-// judges them, and catchUpGate runs it for one pull request (`node packages/daedalus/scripts/preflight.ts --catch-up <n>`).
-// What it does not do yet: read unmerged branches that have no pull request.
+// files. A GitHub read that fails stops the run with exit code 2, never an empty list. A build record that cannot be decoded
+// lists its pull request anyway, with the reason. What it does not do yet: read unmerged branches that have no pull request.
 
-import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { buildIdOf, Realizes } from "../src/builds.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
@@ -26,7 +21,6 @@ import { repoOf } from "./claims.ts";
 import { changesOf, fileAt, readPull, readPulls, type Pull } from "./open-pulls.ts";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { Process } from "../../effect-base/src/process.ts";
-import { Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 
 /** Open work, named by its pull request number or, for a branch with no pull request, its branch name. */
@@ -42,8 +36,6 @@ export interface OpenWork {
   readonly author?: string;
   /** When it was opened, an ISO instant from GitHub. */
   readonly opened?: string;
-  /** The lines of its body under `Caught up`: a whole one that names this pull request counts for both (EE-629). */
-  readonly lines?: readonly CaughtUpLine[];
   /** Why its topic could not be read; such work is always listed. */
   readonly unread?: string;
 }
@@ -119,10 +111,10 @@ export function overlaps(mine: ReadonlySet<string>, others: readonly OpenWork[],
 
 /** The printed list. Pure. */
 export function linesOf(result: OverlapList): string[] {
-  if (result.topic.length === 0) return ["Topic: none (no build record realizes a view and no view folder changes), so nothing owed"];
+  if (result.topic.length === 0) return ["Topic: none (no build record realizes a view and no view folder changes), so nothing overlaps"];
   const out = [`Topic: ${result.topic.join(", ")}`];
   if (result.overlaps.length === 0) out.push("No open work overlaps this topic.");
-  else out.push(`Open work that overlaps (${result.overlaps.length}), each to read and answer under Caught up:`);
+  else out.push(`Open work that overlaps (${result.overlaps.length}), each to read before you go on:`);
   for (const o of result.overlaps) {
     const who = [o.other.author ? ` by ${o.other.author}` : "", o.other.opened ? `, opened ${o.other.opened.slice(0, 10)}` : ""].join("");
     const what = [
@@ -136,79 +128,7 @@ export function linesOf(result: OverlapList): string[] {
   return out;
 }
 
-/** The three answers a `Caught up` line gives (EE-485, gates-before-work.md section 1.3). */
-export const ANSWERS = ["independent", "after", "replaces"] as const;
-export type Answer = (typeof ANSWERS)[number];
-
-/** One line under the heading `Caught up`: the work it names, its answer (undefined when the word is none of the three), and its reason. */
-export interface CaughtUpLine { readonly ref: WorkRef; readonly answer: Answer | undefined; readonly reason: string }
-
-/** What the gate derives for one pull request at one run, never stored (section 1.4, Behavior). `excused` is a pull
- *  request on the list of today's open work (CU-8). It passes only when `failing` is empty. */
-export interface Verdict { readonly state: "nothing owed" | "unanswered" | "caught up" | "excused"; readonly failing: readonly string[] }
-
-/** The list of the pull requests open when the gate landed, which are not asked for lines of their own (CU-8). It may only shrink. */
-export const EXCUSED = "packages/daedalus/scripts/catch-up-excused.json";
-
-const HEADING = /^#{1,6}\s/;
-const CAUGHT_UP = /^#{1,6}\s+Caught up\s*#*\s*$/i;
-/** A line: an optional list mark, the work by `#<n>` or branch name, the answer word, then the reason. Backticks are allowed around both. */
-const LINE = /^\s*(?:[-*+]\s+)?`?(#\d+|[\w./-]+)`?\s*[:,]?\s+`?([A-Za-z]+)`?\s*[:,.]?\s*(.*)$/;
-
-/** The lines of a pull request body under the heading `Caught up`, up to the next heading. Pure. */
-export function answersOf(body: string): CaughtUpLine[] {
-  const out: CaughtUpLine[] = [];
-  let inside = false;
-  for (const raw of body.split(/\r?\n/)) {
-    const line = raw.trim();
-    if (HEADING.test(line)) { inside = CAUGHT_UP.test(line); continue; }
-    const m = inside ? LINE.exec(line) : null;
-    if (!m) continue;
-    const [, name = "", word = "", reason = ""] = m;
-    const ref: WorkRef = name.startsWith("#") ? { pr: Number(name.slice(1)) } : { branch: name };
-    out.push({ ref, answer: ANSWERS.find((a) => a === word.toLowerCase()), reason: reason.trim() });
-  }
-  return out;
-}
-
-/** Whether these lines hold a whole one for `name`: one of the three answers and a reason. Pure. */
-const names = (lines: readonly CaughtUpLine[], name: string): boolean =>
-  lines.some((l) => nameOf(l.ref) === name && l.answer !== undefined && /[A-Za-z]/.test(l.reason));
-
-/** The gate (CU-3, CU-4, CU-8): every overlap has a line with an answer and a reason, here or in the other's body
- *  (EE-629: one line serves the pair, and until one of the two has it neither passes), and no `after` or `replaces`
- *  line names work that is still open. `open` names all open work (`#<n>` or a branch); a line naming other work is
- *  ignored, and the first line that names a piece of work is the one read. Age plays no part: asking only the newer
- *  one lets both merge unread (the bug path of cu-newer-only.cfg). Pure. */
-export function gateOf(self: WorkRef, list: OverlapList, lines: readonly CaughtUpLine[], open: ReadonlySet<string>, excused: ReadonlySet<number>): Verdict {
-  if ("pr" in self && excused.has(self.pr)) return { state: "excused", failing: [] };
-  const me = nameOf(self);
-  const read = new Map<string, CaughtUpLine>();
-  for (const l of lines) { const name = nameOf(l.ref); if (name !== me && open.has(name) && !read.has(name)) read.set(name, l); }
-  const failing: string[] = [];
-  for (const o of list.overlaps) {
-    const name = nameOf(o.other.ref);
-    if (!read.has(name) && !names(o.other.lines ?? [], me)) failing.push(`${name} overlaps this pull request, and neither has a line under Caught up`);
-  }
-  for (const [name, l] of read) {
-    if (l.answer === undefined) failing.push(`${name}: its line gives none of ${ANSWERS.join(", ")}`);
-    else if (!/[A-Za-z]/.test(l.reason)) failing.push(`${name}: its line says ${l.answer} and gives no reason`);
-    if (l.answer === "after") failing.push(`${name}: after waits until it is merged, and it is still open`);
-    if (l.answer === "replaces") failing.push(`${name}: replaces waits until it is closed, and it is still open`);
-  }
-  return { state: failing.length > 0 ? "unanswered" : list.overlaps.length > 0 ? "caught up" : "nothing owed", failing };
-}
-
-/** What the preflight prints for a verdict. Pure. */
-export function verdictLines(v: Verdict): string[] {
-  if (v.failing.length === 0) return [`pass  catch-up: ${v.state}${v.state === "excused" ? ` (on ${EXCUSED})` : ""}`];
-  return [`FAIL  catch-up: ${v.state}`, ...v.failing.map((f) => `  ${f}`),
-    "  Read each one, then answer it in this body under a heading Caught up, unless the other one already answers for both, one line each: #<number> independent, after or replaces, then the reason in a sentence."];
-}
-
-const Excused = Schema.Struct({ says: Schema.String, open: Schema.Array(Schema.Number) });
-
-/** Runs one command at the root; a failed run is CannotRun, so the caller exits 2 (CU-6). */
+/** Runs one command at the root; a failed run is CannotRun, so the caller exits 2. */
 const ok = Effect.fnUntraced(function* (root: string, command: string, argv: readonly string[]) {
   const r = yield* (yield* Process).run({ feature: "catch-up", command, args: argv, cwd: root });
   if (r.status !== 0) return yield* new CannotRun({ message: `${command} ${argv.join(" ")}: ${r.stderr.trim() || r.stdout.trim()}` });
@@ -236,27 +156,17 @@ export const readWorks = Effect.fn("catchUp.readWorks")(function* (root: string,
       if (decoded._tag === "Some") records.push({ path, realizes: decoded.value.realizes ?? [] });
       else unread.push(`its build record ${path} is not a build record`);
     }
-    const work: OpenWork = { ref: { pr: p.number }, topic: topicOf(files, records), files, author: p.author, opened: p.opened, lines: answersOf(p.body), ...(unread.length ? { unread: unread.join("; ") } : {}) };
+    const work: OpenWork = { ref: { pr: p.number }, topic: topicOf(files, records), files, author: p.author, opened: p.opened, ...(unread.length ? { unread: unread.join("; ") } : {}) };
     return work;
   }));
 });
 
-/** One run of the gate: reads GitHub and the excused list, and derives the overlap list and the verdict. Given a number, it
- *  reads that pull request's body from GitHub at the run, so a run started by a body edit reads the edited body. Given the
- *  pull request itself, it judges the body and the commit it holds, which GitHub may not have yet; its number is 0 while it has none. */
-export const catchUpGate = Effect.fn("catchUpGate")(function* (root: string, repo: string, work: number | Pull) {
-  const pulls = yield* readPulls(root, repo);
-  const pr = typeof work === "number" ? work : work.number;
-  const own = typeof work === "number" ? pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr)) : work;
-  const text = yield* (yield* Files).readText(join(root, EXCUSED)).pipe(Effect.mapError((e) => new CannotRun({ message: `${EXCUSED}: ${e.message}` })));
-  const excused = yield* Schema.decodeUnknownEffect(Schema.fromJsonString(Excused))(text).pipe(
-    Effect.mapError((e) => new CannotRun({ message: `${EXCUSED} is not a list of pull request numbers: ${e.message}` })));
-  const faces = yield* readFaces();
+/** The list for one open pull request: it and every other one read at the commit the listing named (CU-6). */
+export const overlapsOf = Effect.fn("catchUp.overlapsOf")(function* (root: string, repo: string, pr: number) {
+  const pulls = yield* readPulls(root, repo), own = pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr));
   const [mine, ...others] = yield* readWorks(root, [own, ...pulls.filter((p) => p.number !== pr)]);
   if (mine === undefined) return yield* new CannotRun({ message: `#${pr} was not read` });
-  const list = overlaps(mine.topic, others, edgesOf(faces));
-  const verdict = gateOf(mine.ref, list, answersOf(own.body), new Set(pulls.map((p) => `#${p.number}`)), new Set(excused.open));
-  return { list, verdict };
+  return overlaps(mine.topic, others, edgesOf(yield* readFaces()));
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
@@ -270,19 +180,10 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const pr = prFlag === undefined ? null : Number(prFlag);
     if (pr !== null && !(Number.isInteger(pr) && pr > 0)) return yield* usage(`--pr is a pull request number: got "${prFlag}"`);
     const repo = yield* repoAt(root, flag("--repo"));
-    const faces = yield* readFaces();
-    const known = new Set(faces.map((f) => f.view.id));
-    const pulls = yield* readPulls(root, repo);
-    let mine: ReadonlySet<string>;
-    if (views !== undefined) {
-      mine = new Set(views.split(",").map((v) => v.trim()).filter(Boolean));
-      const unknown = [...mine].filter((v) => !known.has(v));
-      if (unknown.length) return yield* usage(`no view ${unknown.join(", ")} in docs/master (a view id is B15, C2.1 or daedalus/<name>)`);
-    } else {
-      const own = pulls.find((p) => p.number === pr) ?? (yield* readPull(root, repo, pr!));
-      mine = (yield* readWorks(root, [own]))[0]?.topic ?? new Set();
-    }
-    const others = yield* readWorks(root, pulls.filter((p) => p.number !== pr));
-    for (const line of linesOf(overlaps(mine, others, edgesOf(faces)))) console.log(line);
+    if (pr !== null) { for (const line of linesOf(yield* overlapsOf(root, repo, pr))) console.log(line); return; }
+    const faces = yield* readFaces(), known = new Set(faces.map((f) => f.view.id));
+    const mine = new Set((views ?? "").split(",").map((v) => v.trim()).filter(Boolean)), unknown = [...mine].filter((v) => !known.has(v));
+    if (unknown.length) return yield* usage(`no view ${unknown.join(", ")} in docs/master (a view id is B15, C2.1 or daedalus/<name>)`);
+    for (const line of linesOf(overlaps(mine, yield* readWorks(root, yield* readPulls(root, repo)), edgesOf(faces)))) console.log(line);
   }));
 }

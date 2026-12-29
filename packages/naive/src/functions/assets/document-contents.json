@@ -1271,7 +1271,7 @@
      "item": "Why a project is ahead of or behind its dates",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.milestones[] shows that a date was missed and no field of project says why",
+     "note": "project.milestones[] shows that a date was missed, and project.issues[] holds each problem that came up without saying which date it moved",
      "fields": [],
      "holder": "project"
     },
@@ -1279,7 +1279,7 @@
      "item": "Why spending has left the budget, and what is being done about it",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.cost_to_date shows the gap and neither project nor spend-register.note says the cause or the answer to it. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
+     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
      "fields": [],
      "holder": null
     }
@@ -2289,7 +2289,7 @@
      "item": "Change orders: the reason, the amount and the date",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.amount is one figure for the term and terms[] what binds each side; change-request is for the business's running systems and has no amount. The drafted supplier-contract holds part of it in changes[].what, changes[].on, but the amount of a change has no field of its own; candidate: supplier-contract",
+     "note": "a change to a signed contract is a contract of its own, which names the first in contract.amends and has its own amount and signed_on; no field of it holds the reason. The drafted supplier-contract holds part of it in changes[].what, changes[].on, but the amount of a change has no field of its own; candidate: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -5768,7 +5768,7 @@
      "item": "Who must approve the work first and where it may be done",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.location is where it is kept and used_in where it is used, and neither says where the work is allowed; process.steps[] marks the step that approves with control_point, says who by, and states the place in do",
+     "note": "hazardous-substance.location is where it is kept and used_in where it is used, and neither says where the work is allowed; process.steps[] marks the step that approves with control_point, says who by, and holds the place in place",
      "fields": [],
      "holder": "process"
     }

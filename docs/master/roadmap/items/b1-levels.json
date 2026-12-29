@@ -18,6 +18,8 @@
     "b1-wire-timeline-versions",
     "b1-wire-door-migration",
     "b1-wire-schema-check",
+    "schema-catalog-probe",
+    "schema-catalog-behind",
     "program-run-crash",
     "runner-reads-by-layout",
     "customer-service-merge"

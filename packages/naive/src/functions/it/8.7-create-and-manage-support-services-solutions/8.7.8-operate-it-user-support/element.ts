@@ -15,6 +15,8 @@ import { Permission } from "../../../../records/types/permission.record.ts";
 import { ServiceRequest } from "../../../../records/types/service-request.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
+import { UserAccount } from "../../../../records/types/user-account.record.ts";
+import { SystemTest } from "../../../../records/types/system-test.record.ts";
 
 const PersonAskedForHelp = owed("person-asked-for-help", "trigger", "a request with no module yet", "a person asks for help");
 const AgentAskedForHelp = owed("agent-asked-for-help", "trigger", "a request with no module yet", "an agent asks for help");
@@ -22,7 +24,7 @@ const AgentAskedForHelp = owed("agent-asked-for-help", "trigger", "a request wit
 // APQC PCF 8.0, element 20921, name: "Operate IT user support"
 // APQC PCF 8.0, element 20921, definition: "Managing systematic user support functionality and capability through defined procedures. Determine, record, and monitor user requests. Execute issue/request resolution. Utilize escalation path when needed. Resolve issue/request."
 // Ours, printed from the slots below, name: "Run the process for helping people with their IT"
-// Ours, printed from the slots below, definition: "Run the process for helping people with their IT, so that helping people with their IT comes out the same way each time, whoever does the work. What starts it is stated by the service request record and the incident record. What it takes in is stated by the service record, the connection record, the permission record and the people record. The steps are stated by the IT support model decision. The rules it is held to are stated by the support policy record. What comes out is stated by the service request record and the incident record. Whether it goes right is seen from support demand, which activity 8.7.5.10 computes. Who answers for it is stated by the service record. It starts when a person asks for help, an agent asks for help or a connection fails. It reads the support policy, permission, connection, service and people records. The IT agent performs it. It writes the service request and incident records."
+// Ours, printed from the slots below, definition: "Run the process for helping people with their IT, so that helping people with their IT comes out the same way each time, whoever does the work. What starts it is stated by the service request record and the incident record. What it takes in is stated by the service record, the connection record, the permission record and the people record. The steps are stated by the IT support model decision. The rules it is held to are stated by the support policy record. What comes out is stated by the service request record and the incident record. Whether it goes right is seen from support demand, which activity 8.7.5.10 computes. Who answers for it is stated by the service record. It starts when a person asks for help, an agent asks for help or a connection fails. It reads the support policy, permission, connection, service and people records. The IT agent performs it. It writes the service request, incident, user account and system test records."
 export const e8_7_8: Element = {
   id: "8.7.8", level: 3, parent: E8_7,
   pcf_id: 20921,
@@ -39,6 +41,8 @@ export const e8_7_8: Element = {
   outputs: proposed([
     { record: ServiceRequest, type: "stored", place: "inside" },
     { record: Incident, type: "stored", place: "inside" },
+    { record: UserAccount, type: "stored", place: "inside" },
+    { record: SystemTest, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

@@ -80,7 +80,7 @@ export const REQUIREMENT_ITEM: Alpha<BuildFacts> = { name: "Requirement Item", s
     point("its value is clear", (f) => f.planLine, "the plan line its record names is not on main"),
   ] },
   { name: "Described", description: "It is ready to be implemented.", checkListItem: [
-    gated("it is described clearly and consistently", 1, "a view it realizes is not on main and verified"),
+    gated("it is described clearly and consistently", 1, "a view it realizes is missing or not verified"),
     gated("it is justified as necessary", 2, "a file it changes is covered by no plan line"),
     gated("its impact is understood", 3, "a decision it cites is not in force"),
     gated("it can be tested", 4, "its specification's model does not pass the model checker"),
