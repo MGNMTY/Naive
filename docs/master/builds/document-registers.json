@@ -41,11 +41,11 @@
     },
     {
       "function": "Supply Chain",
-      "landed": false
+      "landed": true
     },
     {
       "function": "Assets",
-      "landed": false
+      "landed": true
     },
     {
       "function": "Service Delivery",

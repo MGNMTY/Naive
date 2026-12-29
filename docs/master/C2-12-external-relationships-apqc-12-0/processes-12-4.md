@@ -108,8 +108,8 @@ Definition: Decides when outside counsel is needed and engages them, while the m
 | Trigger | a legal question exceeds what the business can answer itself, or a matter needs counsel |
 | End state | a person's decision on counsel, and the matter open with Risk and compliance |
 | Primary output | decision: engage counsel |
-| Outputs | decision: engage counsel (Decision); request: open the legal matter (Request); request: budget and payment (Request); legal-performance (Computed) |
-| Inputs | risk (boundary); obligation (boundary); legal-matter (boundary); budget (boundary); money-summary (computed) |
+| Outputs | decision: engage counsel (Decision); request: open the legal matter (Request); request: budget and payment (Request); legal-performance (Computed); legal-matter (Stored); interest-declaration (Stored); matter-budget (Stored); counsel-work (Stored) |
+| Inputs | risk (boundary); obligation (boundary); legal-matter (boundary); budget (boundary); money-summary (computed); authority-notice (boundary); contract (function); party (boundary); people (boundary); invoice (boundary); supplier (boundary); payment (boundary); spend-register (boundary) |
 | Controls | decision-rights (spending, legal terms) |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver); founder (decide, approve, send, commit) |
 | Measures | fees against budget; matters with counsel and no budget (should be 0) |
@@ -142,8 +142,8 @@ Definition: Sees that the business's intellectual property is registered, ruled 
 | Trigger | a product or brand creates something protectable, a renewal falls due, or a misuse is routed here |
 | End state | a request accepted for each right, rule and licence |
 | Primary output | request: protect the right |
-| Outputs | request: protect the right (Request) |
-| Inputs | ip-asset (boundary); product (boundary); marketing-brand (boundary); policy (boundary) |
+| Outputs | request: protect the right (Request); ip-use (Stored) |
+| Inputs | ip-asset (boundary); product (boundary); marketing-brand (boundary); policy (boundary); contract (function) |
 | Controls | decision-rights (legal terms) |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver) |
 | Measures | rights with a renewal request before their date |
