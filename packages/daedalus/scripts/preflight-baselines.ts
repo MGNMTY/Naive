@@ -256,9 +256,12 @@ const joinedWith = Effect.fn("baselines.joinedWith")(function* (base: string, he
   return r.status === 0 ? r.stdout.trim() : head;
 });
 
-/** Reads every tracked JSON file at the head joined with `base`, and the registered ones on `base`, and returns the findings. */
+/** Reads every tracked JSON file at the head joined with `base`, and the registered ones on `base`, and returns the findings.
+ *  The registry is the branch's own, so a list main added since is not in it and one main took away still is: neither is
+ *  the branch's to answer for, and joining main settles both. */
 export const checkBaselines = Effect.fn("checkBaselines")(function* (base: string, branch = "HEAD") {
   const head = yield* joinedWith(base, branch);
+  const own = (yield* git(["ls-tree", "-r", "--name-only", branch])).split("\n"), held = new Set(own);
   const files = (yield* git(["ls-tree", "-r", "--name-only", head])).split("\n").filter((f) => f.endsWith(".json") && !f.startsWith("tools/"));
   const seen: Seen[] = [];
   const registered = new Set(BASELINES.map((x) => x.file));
@@ -279,7 +282,7 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
     if (!quick) continue;
     const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
     const baseline = looksLikeBaseline(path, at);
-    if (!baseline && !registered.has(path)) continue;
+    if (!registered.has(path) && (!baseline || !held.has(path))) continue;
     const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
     const onBase = before._tag === "Some" ? before.value : undefined;
     const order = BASELINES.find((x) => x.file === path)?.moves;
@@ -307,7 +310,8 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   const decisions: DecisionChange[] = [];
   for (const path of changedDecisions) decisions.push({ path, value: parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => ""))) });
   const exempt = growthExemption(pinBumped, decisions);
-  const findings = baselineFindings(BASELINES, seen, exempt);
+  const there = (names: readonly string[], file: string): boolean => names.some((f) => (file.endsWith("/") ? f.startsWith(file) : f === file));
+  const findings = baselineFindings(BASELINES.filter((x) => there(files, x.file) || !there(own, x.file)), seen, exempt);
   if (exempt !== null && findings.length === 0) yield* Effect.log(`baselines: growth allowed because ${exempt}`);
   return findings;
 });

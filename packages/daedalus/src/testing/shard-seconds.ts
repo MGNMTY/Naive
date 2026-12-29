@@ -685,7 +685,7 @@ export const SHARD_SECONDS = {
     "the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)": 1,
     "the preflight: a change takes back nothing main holds without saying so, on a pull request and in the merge queue: a decision in force goes only with a successor, and a commit written from an old working tree fails (D11, EE-339)": 6.2,
     "the preflight: doc-claims.lock.json beside a new model is the one file a check writes, so it needs no build spec, and a page under docs/reference is docs like the rest of docs/ (D11, EE-361)": 0.6,
-    "the preflight: docs-only and dependency pins exempt, every gate read from main at the base, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)": 0.6,
+    "the preflight: docs-only and dependency pins exempt, the plan read from main at the base where the change leaves it alone, the build record from the head, a merge group read as one (EE-339); gates 4 to 6 read a build's spec (D11)": 0.6,
     "the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)": 1.3,
     "the realizes edge: a module goes stale when its view moves past the pin, is orphaned when the view is deleted or retired, and only a build re-pins it (models/realizes)": 0.6,
     "the reasoning loop on a stand-in model and router: the pure halves, the five rules, the invariants of Reason.tla, the hook, and a generate step of the frozen strategy intake run through the observed runner to the loop": 1.3,
