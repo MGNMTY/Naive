@@ -56,13 +56,16 @@ export interface Source {
 
 const byString = (a: string, b: string): number => (a < b ? -1 : a > b ? 1 : 0);
 
+/** The end of an activity of our own, such as 7.4.3.N1: APQC gives its process no activity, so the process is the element that writes. */
+const OUR_OWN = /\.N\d+$/;
+
 /** The elements declared to write each record type, sorted. Pure. */
 export const writersOf = (s: Source): ReadonlyMap<string, readonly string[]> => {
   const category = new Map(s.functions.map((f) => [f.id, f.category]));
   const found = new Map<string, Set<string>>();
   const add = (type: string, element: string): void => { const l = found.get(type); if (l) l.add(element); else found.set(type, new Set([element])); };
   for (const w of s.workflows) for (const step of w.steps) {
-    const writer = step.activity ?? category.get(w.function);
+    const writer = step.activity?.replace(OUR_OWN, "") ?? category.get(w.function);
     if (writer === undefined) continue;
     for (const route of step.writes ?? []) for (const type of s.routes[route] ?? []) add(type, writer);
   }

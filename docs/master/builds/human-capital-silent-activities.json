@@ -1,0 +1,58 @@
+{
+  "id": "human-capital-silent-activities",
+  "realizes": [
+    "C2.7"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-484",
+    "EE-609",
+    "EE-612",
+    "EE-698",
+    "EE-704"
+  ],
+  "no_design": "Twenty-six activities that already stand in the Human Capital view get tasks that write what the agreed specification names. They add no record type, no lifecycle and no rule of the runner. The commit named here as the skeleton holds the locked tests together with the activities they test, because those tests were changed several times while the activities were built. So the order of the commits does not show that the failing tests came first; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/human-capital/silent-activities-acceptance-test.ts"
+    ],
+    "skeleton": "4e4fb0a9c176f24766977f1ff92707baa712d598",
+    "frozen": [
+      "packages/naive/src/functions/human-capital/silent-activities.ts",
+      "packages/naive/src/functions/human-capital/silent-activities-test.ts",
+      "packages/naive/src/functions/human-capital/silent-activities-acceptance-test.ts",
+      "packages/naive/src/functions/human-capital/run-one-activity-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/human-capital/silent-activities.ts",
+        "at": "0c5e05cd10141cdd44d3774dfa8802011a518af1",
+        "what": "Any talk may be about one person. So 7.3.2.4 and 7.4.3 rest on when a talk was held (closed_at) and no longer on what was said in it (outcome.summary). A talk that was held is still asked for.",
+        "agreed_by": "EE-612"
+      },
+      {
+        "file": "packages/naive/src/functions/human-capital/run-one-activity-for-tests.ts",
+        "at": "0c5e05cd10141cdd44d3774dfa8802011a518af1",
+        "what": "The changed talk in the test records has another time of closing, because the activities read that field now and no longer what was said.",
+        "agreed_by": "EE-612"
+      },
+      {
+        "file": "packages/naive/src/functions/human-capital/silent-activities.ts",
+        "at": "44bfe952dda62f0635918d4804f42e32db9b3634",
+        "what": "The names of the requests come from requestIdFor, the one function that names every request. What each request asks for and rests on is unchanged.",
+        "agreed_by": "EE-609"
+      },
+      {
+        "file": "packages/naive/src/functions/human-capital/silent-activities-acceptance-test.ts",
+        "at": "1616024d0e04fe5cc9655a7221b95012abc8132f",
+        "what": "A change to the people list no longer has to start process 7.3.1 at once. The test now demands that it does not, and that a training record starts the process.",
+        "agreed_by": "EE-704"
+      }
+    ]
+  }
+}
