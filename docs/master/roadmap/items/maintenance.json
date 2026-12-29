@@ -142,6 +142,7 @@
     "web-search-design",
     "request-names",
     "step-times-kept-up",
+    "step-times-all-steps",
     "canary-own-machine",
     "hung-step-says-so",
     "watchdog-counts-running",
@@ -161,6 +162,7 @@
     "target-part-by-merge",
     "held-request-joins",
     "own-request-corrected",
+    "other-source-hold",
     "on-postgres-plan",
     "records-on-older-inputs",
     "refill-on-postgres",
@@ -206,6 +208,7 @@
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
+    "document-sources-too-often",
     "records-and-documents",
     "pins-left-alone"
   ],
