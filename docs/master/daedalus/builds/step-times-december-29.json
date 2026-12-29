@@ -4,7 +4,7 @@
     "D11"
   ],
   "five_step": "2026-12-17-ci-pin",
-  "no_design": "It records planning weights in a list that exists and designs nothing. The three cases that fail without them are a commit of their own, before the weights. The sentence under edge_cases is locked and says too much, so read it this way: of the steps that joined the suite since run 52144786093, some already had a weight on main, and 85 had none; this build gives those 85 one. That waiting pull requests would pass the limit of one in ten is an expectation, not something this change shows. The test's comment names the run the author copied 80 of the weights from; the repository holds no log of it, and no case rests on where a weight came from.",
+  "no_design": "It records planning weights in a list that exists and designs nothing. The three cases that fail without them are a commit of their own, before the weights. The sentence under edge_cases is locked and says too much, so read it this way: of the steps that joined the suite since run 52144786093, some already had a weight on main, and 85 had none; this build gives those 85 one. That waiting pull requests would pass the limit of one in ten is an expectation, not something this change shows. The locked test's comment says when three steps were timed. That is the author's word and nothing in the repository shows it. This build claims no source for a weight: each is an estimate, and no case rests on where it came from.",
   "decisions": [
     "EE-371",
     "EE-703"
