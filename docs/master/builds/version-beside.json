@@ -145,6 +145,12 @@
         "at": "224b23b82e6a256afa81d2bd31be92cc4dd58a54",
         "what": "Extra cases. A process whose no writes that the project is cancelled was added, so that both tests can use it. The processes that were there have not changed.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "794f6fec6272d4b609d573afbe80702b8f1112fc",
+        "what": "Extra cases. Two were added: a no is not written over what somebody else gave that field while the question stood, for a version this run wrote and for one that another run left waiting. No case that was there has changed.",
+        "agreed_by": "EE-689"
       }
     ],
     "frozen": [
