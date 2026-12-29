@@ -8,6 +8,7 @@
     "EE-633",
     "EE-648",
     "EE-679",
+    "EE-689",
     "EE-698"
   ],
   "no_design": "The record types are data that existing generators turn into schemas, modules, node kinds and routes. They add no lifecycle shape: ten of them use a shared shape whose model stands under the element and record type modules view, and four have no lifecycle. The failing test was committed before the types. It was corrected once after they were built, and this record was written after them and then laid on the test's commit, which is the skeleton named here. So the order of the commits does not show that this record came first; EE-698 allows this.",
@@ -24,13 +25,13 @@
       "packages/naive/src/functions/assets/needed-types-test.ts",
       "packages/naive/src/functions/assets/needed-types-catalog.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "agreed_by": "EE-679",
     "corrections": [
       {
         "file": "packages/naive/src/functions/assets/needed-types-test.ts",
         "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
-        "what": "The cases that ask who writes a type read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type.",
-        "agreed_by": "EE-679"
+        "what": "The cases that ask who writes a type read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type. This is housekeeping, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
