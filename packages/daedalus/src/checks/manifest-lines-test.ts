@@ -24,15 +24,15 @@ test("placeInJson: a field's line, the line's own text, and the lines around it"
   assert.equal(placeInJson(TEXT, ["bin"])!.line, 8);
 });
 
-test("placeInJson: a value inside a field is found on its own line, and the last line's context stops at the file's end", () => {
-  assert.equal(placeInJson(TEXT, ["files"], "gone")!.line, 7);
+test("placeInJson: an entry of a list is found on its own line, and the last line's context stops at the file's end", () => {
+  assert.equal(placeInJson(TEXT, ["files", 1])!.line, 7);
   assert.deepEqual(placeInJson(TEXT, ["bin"])!.context, { startLine: 7, endLine: 9, snippet: '  "files": ["src", "gone"],\n  "bin": "missing.js"\n}' });
 });
 
 test("placeInJson: a field that is not there falls back to the nearest field above it that is, and to nothing at the top", () => {
   assert.equal(placeInJson(TEXT, ["repository", "directory"])!.line, 3);
   assert.equal(placeInJson(TEXT, ["absent"]), undefined);
-  assert.equal(placeInJson(TEXT, ["files"], "never listed")!.line, 7);
+  assert.equal(placeInJson(TEXT, ["files", 9])!.line, 7);
 });
 
 test("placeInJson: text that is not JSON, and a file of one line, give no context that is not a proper superset (3.29.5)", () => {
@@ -40,6 +40,10 @@ test("placeInJson: text that is not JSON, and a file of one line, give no contex
   const one = placeInJson('{"name": "x"}', ["name"])!;
   assert.equal(one.line, 1);
   assert.equal(one.context, undefined);
+});
+
+test("placeInJson: a name written twice is its last one, as JSON.parse reads it", () => {
+  assert.equal(placeInJson('{\n  "name": "a",\n  "name": "b"\n}', ["name"])!.line, 3);
 });
 
 const repo = (pkg: string | null): Record<string, string> => ({
@@ -60,6 +64,29 @@ test("the manifest checker puts each finding about a JSON field on that field's 
   const missing = by("top-level-folder-missing")[0]!;
   assert.equal(missing.file, "daedalus.manifest.json");
   assert.match(missing.snippet ?? "", /"nowhere"/);
+});
+
+test("two entries with the same text each keep their own line: bin, exports, files, packages, folders, skills and the servers' arguments", async () => {
+  const pkg = JSON.stringify({ name: "demo", version: "1.0.0", bin: { one: "gone.js", two: "gone.js" }, exports: { ".": "./lost.js", "./x": { import: "./lost.js" } }, files: ["none", "none"] }, null, 2);
+  const manifest = JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: ".", sourcePath: "away" }, { name: "demo", path: ".", sourcePath: "away" }], allowedTopLevelFolders: ["nowhere", "nowhere"], plugin: { manifestPath: "plugin.json", mcpConfigPath: "mcp.json" } }, null, 2);
+  const lost = "${CLAUDE_PLUGIN_ROOT}/lost.ts";
+  const plugin = JSON.stringify({ repository: "https://github.com/MGNMTY/Demo", version: "1.0.0", skills: ["./no", "./no"], mcpServers: "./mcp.json" }, null, 2);
+  const mcp = JSON.stringify({ mcpServers: { a: { command: lost, args: [lost] }, b: { command: "node", args: [lost, lost] } } }, null, 2);
+  const texts: Record<string, string> = { "daedalus.manifest.json": manifest, "package.json": pkg, "plugin.json": plugin, "mcp.json": mcp };
+  const { findings } = await check(Object.fromEntries(Object.entries(texts).map(([name, text]) => [`/repo/${name}`, text])));
+  /** The lines of a file that hold `part`, counted from 1. */
+  const linesWith = (file: string, part: string) => texts[file]!.split("\n").flatMap((l, i) => (l.includes(part) ? [i + 1] : []));
+  const linesOf = (rule: string) => [...new Set(findings.filter((f) => f.rule === rule).map((f) => f.line))];
+  assert.deepEqual(linesOf("package-bin-target"), linesWith("package.json", "gone.js"));
+  assert.deepEqual(linesOf("package-exports-target"), linesWith("package.json", "lost.js"));
+  assert.deepEqual(linesOf("package-files-entry"), linesWith("package.json", '"none"'));
+  assert.deepEqual(linesOf("package-source-path"), linesWith("daedalus.manifest.json", "sourcePath"));
+  assert.deepEqual(linesOf("manifest-duplicate-package"), linesWith("daedalus.manifest.json", '"name"').slice(1));
+  assert.deepEqual(linesOf("top-level-folder-missing"), linesWith("daedalus.manifest.json", '"nowhere"'));
+  assert.deepEqual(linesOf("plugin-skill-path"), linesWith("plugin.json", '"./no"'));
+  // The command of server a holds the same text as its argument, and is not what the finding is about.
+  assert.deepEqual(linesOf("plugin-mcp-arg-target"), linesWith("mcp.json", lost).slice(1));
+  assert.ok(findings.every((f) => !("at" in f)), "a finding carries the path it was found by");
 });
 
 test("every finding has a line unless its kind has none by nature, and each such kind is named with a reason that cites the standard", async () => {
