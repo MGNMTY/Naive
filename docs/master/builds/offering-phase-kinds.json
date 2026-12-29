@@ -9,6 +9,7 @@
     "EE-305",
     "EE-348",
     "EE-624",
+    "EE-660",
     "EE-689",
     "EE-698"
   ],
@@ -63,14 +64,14 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
-        "at": "3dc91990ed8bcb54e8e31405acd4a622980ea61b",
-        "what": "A wrong example, a renamed question and an extra case (EE-689). The test expected an agent's new offering in Discovery to be written at once. The code holds it as a draft for a person now, as it holds the agent's other moves. Naive's own code and a person may still add one. The question that says who adds an offering is renamed to match. The extra case: what an agent changes in an offering waits too. Every other question stays, so the test asks for at least as much as before.",
+        "at": "5761bde8bfed9e1d5c9b310af831495e5a6ae07e",
+        "what": "Housekeeping and an extra case (EE-689). The phase is a kind of its own, product-phase, because an offering's status became the product kind, so the test asks for that name. The extra case: the phase holds nothing else an offering says, so an agent changes a word of it in every phase. Every question that was there stays.",
         "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
-        "at": "b92f089f7e58c49241bae595fb964dfb9611ceae",
-        "what": "A wrong example and a renamed question (EE-689). The test expected an agent's new offering in Discovery to be written at once. The code holds it as a draft for a person now, as it holds the agent's other moves. Naive's own code and a person may still add one. The question is renamed to match. Every other question stays, so the test asks for at least as much as before.",
+        "at": "5761bde8bfed9e1d5c9b310af831495e5a6ae07e",
+        "what": "Extra cases (EE-689). Three were added: an agent rewords its draft and starts building it without waiting, it rewords an offering in Validation that is not on sale, and what it changes in one on sale waits for the founder. Every question that was there stays.",
         "agreed_by": "EE-689"
       }
     ]
