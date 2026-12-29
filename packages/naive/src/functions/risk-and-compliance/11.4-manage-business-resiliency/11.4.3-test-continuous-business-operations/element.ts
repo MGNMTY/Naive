@@ -14,7 +14,7 @@ import { Risk } from "../../../../records/types/risk.record.ts";
 // APQC PCF 8.0, element 11223, name: "Test continuous business operations"
 // APQC PCF 8.0, element 11223, definition: "Assessing ongoing activities within the organization that are not intended to stop except for in an emergency."
 // Ours, printed from the slots below, name: "Run the assessment of each plan for recovering from a disruption"
-// Ours, printed from the slots below, definition: "Run the assessment of each plan for recovering from a disruption, so that whether each plan for recovering from a disruption is good enough is known from evidence, and something is done about it. What is looked at is stated by the continuity plan record. It is held against the recovery limits decision and the continuity plan record. The evidence is stated by the exercise record. What was found is stated by the exercise record. Who judges is stated by nothing, because the exercise record compares the times with the limits and names nobody who judges. What is done about it is stated by the exercise record and the risk record. It starts when a continuity exercise falls due or a continuity plan changes. It reads the continuity plan and connection records. It is held to the decision rights record. The risk and compliance agent performs it. It writes the exercise record."
+// Ours, printed from the slots below, definition: "Run the assessment of each plan for recovering from a disruption, so that whether each plan for recovering from a disruption is good enough is known from evidence, and something is done about it. What is looked at is stated by the continuity plan record. It is held against the recovery limits decision and the continuity plan record. The evidence is stated by the exercise record. What was found is stated by the exercise record. Who judges is stated by the exercise record. What is done about it is stated by the exercise record and the risk record. It starts when a continuity exercise falls due or a continuity plan changes. It reads the continuity plan and connection records. It is held to the decision rights record. The risk and compliance agent performs it. It writes the exercise record."
 export const e11_4_3: Element = {
   id: "11.4.3", level: 3, parent: E11_4,
   pcf_id: 11223,
@@ -24,7 +24,7 @@ export const e11_4_3: Element = {
     against: proposed([{ decision: RecoveryLimitsDecision }, { record: ContinuityPlan }], TEMPLATE_DRAFT),
     evidence: proposed({ record: Exercise }, TEMPLATE_DRAFT),
     found: proposed({ record: Exercise }, TEMPLATE_DRAFT),
-    by: proposed({ none: "the exercise record compares the times with the limits and names nobody who judges" }, TEMPLATE_DRAFT),
+    by: proposed({ record: Exercise }, TEMPLATE_DRAFT),
     next: proposed([{ record: Exercise }, { record: Risk }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([{ record: Exercise, type: "stored", place: "inside" }], VIEW_DRAFT),
