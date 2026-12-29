@@ -64,7 +64,7 @@
     "acceptance": [
       "packages/naive/src/engine/connections/connections-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "eb0c4f12134507c79db135645547e507c744ec3e",
     "frozen": [
       "packages/naive/src/engine/connections/connections-test.ts"
     ],

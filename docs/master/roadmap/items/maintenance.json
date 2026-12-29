@@ -172,6 +172,7 @@
     "no-held-call",
     "tools-on-postgres",
     "runs-on-postgres",
+    "one-gmail-mail",
     "runs-side-by-side",
     "empty-fields-on-postgres",
     "column-names-on-postgres",
