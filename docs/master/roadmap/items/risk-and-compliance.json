@@ -10,7 +10,8 @@
     "C2.11"
   ],
   "builds": [
-    "box-erasure-plan"
+    "box-erasure-plan",
+    "obligations-kinds"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Lru3cn66pHg798t3oVwkrU"
 }
