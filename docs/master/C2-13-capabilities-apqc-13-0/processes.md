@@ -218,7 +218,7 @@ APQC note (verbatim): "Determining the impacts of environmental health and safet
 
 ### 13.10 Manage sustainability (APQC 21588)
 
-Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the sustainability topics and project steps it writes are owned at 13.0, and goals, obligations and projects are asked of their owners. (drafted, person confirms)
+Definition: Sets the business's sustainability requirements, policies and plans, and reports on them. It owns no stored record: the project steps it writes are owned at 13.0, and goals, obligations and projects are asked of their owners. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
