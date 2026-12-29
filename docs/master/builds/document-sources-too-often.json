@@ -1,0 +1,80 @@
+{
+ "id": "document-sources-too-often",
+ "realizes": [
+  "C1"
+ ],
+ "five_step": "2026-12-28-document-sources",
+ "decisions": [
+  "EE-703",
+  "EE-746"
+ ],
+ "no_design": "A correction of check-document-sources.ts. Status 429 means that a site is asked too often, and the check took it for a refusal and did not ask again, so a register with several addresses at one site could fail or pass by chance. Now the check waits as long as the site says and asks again, and it asks one site for one address at a time. The waiting has a limit of two minutes per site. When it runs out the source fails and says that it was asked too often, so no source passes that was not opened. 401, 403 and 451 stay refusals.",
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [
+   "tools/repos/effect/packages/effect/src/Effect.ts",
+   "tools/repos/effect/packages/effect/src/Semaphore.ts"
+  ],
+  "edge_cases": [
+   {
+    "source": "C1",
+    "case": "a site that answers 429 is asked again no sooner than it says, in seconds or as a date",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a site that names a moment is waited for just that long each time",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a site that names no moment is asked again after pauses that grow",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "once a site has answered, the next pause for it is as short as the first",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a site that names no moment is asked until all of the time for it is spent",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "the waiting has a limit per site, and when it runs out the source fails and says that it was asked too often",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a site that asks for a longer wait than the limit is not asked again sooner",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "one site is asked for one address at a time, and two sites side by side",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "401, 403 and 451 stay refusals, believed the first time",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "a source left to a person that answers 429 stays left to that person",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+  ],
+  "skeleton": "",
+  "frozen": [
+   "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+  ],
+  "agreed_by": "EE-746"
+ }
+}
