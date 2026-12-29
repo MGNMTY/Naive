@@ -66,6 +66,11 @@
           "failure": "a source record does not decode",
           "error": "SchemaInvalid",
           "recovery": "park"
+        },
+        {
+          "failure": "the metric names no computation, a record lacks the number it needs, the records are in two currencies, there is no record to average or take a share of, no record holds the date it names, or the period was over before the definition took force",
+          "error": "Refused",
+          "recovery": "request"
         }
       ],
       "idempotency_key": "the metric id, its definition version and the versions of every input record",
@@ -146,7 +151,7 @@
   "derived": [
     {
       "value": "state",
-      "formula": "no readings gives nodata; fewer than the minimum count gives insufficient; a changed source or a definition newer than the reading's gives stale; else the band of the latest value against the target gives breach, warning or within",
+      "formula": "no readings gives nodata; fewer than the minimum count gives insufficient; a source that changed, was added or went away, or a definition newer than the reading's gives stale; else the band of the latest value against the target gives breach, warning or within",
       "examples": [
         {
           "inputs": {
@@ -195,7 +200,7 @@
     },
     {
       "value": "reading",
-      "formula": "the metric's measurement function over its source records in the window, with the count of records behind it",
+      "formula": "the metric's computation (count, sum, average or share) over its source records, or over those whose dated_by falls in the calendar period of its frequency, with the count of records behind it and the count left out with no date",
       "examples": [
         {
           "inputs": {
@@ -205,6 +210,26 @@
           "output": {
             "value": 3,
             "count": 3
+          }
+        },
+        {
+          "inputs": {
+            "function": "average of 0.1, 0.2 and 0.6",
+            "records": 3
+          },
+          "output": {
+            "value": 0.3,
+            "count": 3
+          }
+        },
+        {
+          "inputs": {
+            "function": "share of resolved cases, two of four",
+            "records": 4
+          },
+          "output": {
+            "value": 50,
+            "count": 4
           }
         }
       ]
