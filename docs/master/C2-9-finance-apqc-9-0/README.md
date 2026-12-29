@@ -28,6 +28,7 @@ This view is the function's contract. The detail sits on two pages:
 No element is added to APQC's tree. The equity element that an earlier draft added under 9.7.4 is replaced by two widenings: 9.7.4.5 also processes equity issuances, grants, SAFEs and notes, and 9.7.4.7 also produces the capitalization table, which cites every instrument by id.
 
 Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667).
+It also runs the eight kinds agreed on 2026-12-26.
 
 
 ## Stakeholders and concerns
@@ -77,7 +78,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows its money, stays able to pay, and its ownership record is true. | Goals and weights from Strategy, read as records. |
 | Function | 47 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each payment and records it as paid until the business has connected its bank ([EE-613](../../decisions/EE-613.json)). A person also commits the budget, issues each invoice, signs each instrument, accepts each cap table change and files each return. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Approval limits from the venture. |
-| Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. Lifecycles of the eight kinds agreed on 2026-12-26, in the shapes document, register and mirror. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. The eight kinds agreed on 2026-12-26 are in the shapes document, register and mirror. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 33 record types, 13 owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the money summary, budget variance, profitability, exposures. Compiled: five key documents (budget, financial projections, cap table, bank accounts, spend against budget). | None. |
 | Effects | A sync from each rail, inward only. No payment, transfer or filing leaves through Naive. | Connections: `C5:connection`. |
@@ -133,8 +134,6 @@ Record types the re-derivation binds and no contract holds yet: `exchange-rate`,
 A person commits the budget. A change to it by Finance's agent waits for a person, and the budget stays as it was until then.
 
 ### Build contracts of the record types agreed on 2026-12-26
-
-What is said above of every contract holds for these eight too.
 
 | Kind | Lifecycle shape | Writer | Owner | Mirrors a rail |
 |---|---|---|---|---|
@@ -237,7 +236,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | only a person issues or settles | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | only a person activates or retires | holds |
 
-The other four shapes (document, request, run, case) are checked the same way in the record-type modules view. An instrument's states converted and repaid, a raise's lifecycle and the cap table's draft and live states have no model of their own (Open work).
+The other five shapes (document, request, run, case, mirror) are checked the same way in the record-type modules view. An instrument's states converted and repaid, a raise's lifecycle and the cap table's draft and live states have no model of their own (Open work).
 
 ## Quality
 

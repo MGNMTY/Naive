@@ -1,6 +1,5 @@
 // The record types and fields Finance's documents need, on the repository as it is: one test for each type and one for each
-// content a new field settles. The 11 types are built and pass, and so do the fields Finance owns. 18 tests are still red,
-// because their fields belong to Assets (fixed-asset) and to Marketing and Sales (interaction.invoices). Nobody
+// content a new field settles. Assets owns the fields on fixed-asset, and Marketing and Sales owns interaction.invoices. Nobody
 // weakens one to make it pass. new-types-test.ts shows that a wrong build does not pass them.
 //   node packages/naive/src/functions/finance/new-types-acceptance-test.ts
 import { test } from "node:test";
