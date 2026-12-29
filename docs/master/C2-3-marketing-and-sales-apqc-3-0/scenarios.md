@@ -68,15 +68,15 @@ For the moves on this page.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | a table of moves changes only by a Naive pull request ([the view's](README.md#gap-table) row 1) |
-| 2 | answered | each kind's own row 2: [opportunity](README.md#gap-table-for-the-opportunity-kind) |
+| 1 | answered | a table of moves changes only by a Naive pull request ([the moves](#the-moves)) |
+| 2 | answered | the kind says so in its own row 2, where it is open: [opportunity](README.md#gap-table-for-the-opportunity-kind) |
 | 3 | answered | a person or Naive's own code asks for each move ([the moves](#the-moves)); no record moves itself |
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | answered | each kind's own row 5 ([the view](README.md#gap-table)) |
+| 5 | answered | the kind says so in its own row 5, where it is open: [opportunity](README.md#gap-table-for-the-opportunity-kind) |
 | 6 | answered | a move made twice has no row the second time ([the moves](#the-moves)) |
 | 7 | answered | a move judged from an old copy is refused ([scenario](#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353), step 3) |
 | 8 | not applicable | a move runs no model step |
-| 9 | answered | each kind's own row 9 ([the view](README.md#gap-table)) |
+| 9 | not applicable | the kind says why in its own row 9: [opportunity](README.md#gap-table-for-the-opportunity-kind) |
 | 10 | answered | the first write lands and the second is refused ([scenario](#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353)) |
 | 11 | open | a process that dies halfway leaves a state the table has ([scenario](#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353), step 6); not built (owner F-master): finding the missing timeline line and writing it |
 | 12 | answered | a person makes every move not marked `!` ([the moves](#the-moves)) |

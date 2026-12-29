@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Program, Document and Register lifecycle shapes |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Program, Document and Register lifecycle shapes, and on Opportunity |
 | Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
@@ -125,14 +125,15 @@ Not built (owner F-master): the guards on the opportunity, that a won one names 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `submit`, `revise`, `retire-proposed`, `void-draft`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
+- Every other act of a kind in a shared shape (`issue`, `approve`, `activate`, `pause`, `resume`, `complete`, `dispute`, `void`, `cancel`, `retire`) is a person's.
+- Naive's own code may put an opportunity on the list and qualify it (`capture`, `qualify`). A person makes its other moves (`offer`, `negotiate`, `win`, `lose`).
 - `settle` of a quote or a sales order is code's (the evidence system), as the schemas already say.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
-The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `opportunity`, `customer-account`, `customer-contract`, `partner-agreement`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
+The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `customer-account`, `customer-contract`, `partner-agreement`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
 
 ## Runtime view
 
@@ -244,9 +245,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Document-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for segments and channels | holds |
 | Register-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
-| [Opportunity](../D2-element-and-record-type-modules-in-effect/models/record-types/Opportunity.tla) | Opportunity-design.cfg holds | Opportunity-anyone.cfg breaks AgentNeverMoves, Opportunity-norecheck.cfg breaks EveryMoveHasARow, Opportunity-logfirst.cfg breaks LineIsNeverAhead |
+| [Opportunity](../D2-element-and-record-type-modules-in-effect/models/record-types/Opportunity.tla), Opportunity-design.cfg | only a person offers, negotiates, wins or loses an opportunity; code captures and qualifies | holds; Opportunity-anyone.cfg breaks AgentNeverMoves, Opportunity-norecheck.cfg breaks EveryMoveHasARow, Opportunity-logfirst.cfg breaks LineIsNeverAhead |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays. The customer account and the other unbound types have no model (Open work).
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly. The customer account and the other unbound types have no model (Open work).
 
 ## Quality
 
