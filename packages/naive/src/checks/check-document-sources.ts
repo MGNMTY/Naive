@@ -23,6 +23,7 @@
 //
 // A pull request opens only what it touches: a new register, or a row or entry that differs from the one on main. The
 // merge queue and main open nothing, so a site that goes down turns no other change red.
+// The reviewer's evidence job opens nothing either and says so: the required `test` opens the same sources on the same head.
 //
 // What it does not check: that a source is the best one to follow, that all of it was read, or that the contents of a row
 // follow from it. It shows that the document is there and holds the headings the contents were taken from.
@@ -231,6 +232,18 @@ const onBase = Effect.fn("onBase")(function* (at: string, base: string, file: st
 });
 
 export type Mode = "changed" | "none" | "all";
+/**
+ * What this run opens, and a line to print when it leaves the opening to another run. The merge queue and main open
+ * nothing, because a pull request opened its own sources before it got there. The reviewer's evidence job runs beside the
+ * required `test` on the same head, so it opens nothing either: a site asked twice at once may refuse one of the two. Pure.
+ */
+export const openWhere = (env: Readonly<Record<string, string | undefined>>, args: readonly string[]): { readonly mode: Mode; readonly says: string | null } => {
+  if (args.includes("--all")) return { mode: "all", says: null };
+  const event = env.GITHUB_EVENT_NAME;
+  if (args.includes("--none") || (event !== undefined && event !== "pull_request")) return { mode: "none", says: null };
+  if (event !== undefined && env.GITHUB_JOB === "evidence") return { mode: "none", says: "no source is opened in the reviewer's evidence run: the required check `test` opens them on this head, so what they hold is settled by `test`" };
+  return { mode: "changed", says: null };
+};
 /** Every finding, and what was opened. `only` keeps `all` to one function. */
 export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* (at: string, mode: Mode, now: string, only?: string) {
   const fs = yield* Files;
@@ -287,10 +300,9 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (said) console.log(said.line);
     process.exit(said?.ok ? 0 : 1);
   }
-  // The merge queue and main open nothing: a pull request opened its own sources before it got there.
-  const landing = process.env.GITHUB_EVENT_NAME !== undefined && process.env.GITHUB_EVENT_NAME !== "pull_request";
+  const { mode, says } = openWhere(process.env, process.argv);
+  if (says !== null) console.log(`note  ${says}`);
   const all = process.argv.indexOf("--all");
-  const mode: Mode = all >= 0 ? "all" : landing || process.argv.includes("--none") ? "none" : "changed";
   const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
   if (r) {
     for (const x of r.reads) console.log(x.problem === null && x.by_hand ? `pass  ${x.activity} is left to a person: ${x.url} did not open here` : x.problem === null ? `pass  ${x.activity} ${x.found} of ${x.of} headings found in ${x.url}` : `FAIL  ${x.activity} ${x.url}: ${x.problem}`);
