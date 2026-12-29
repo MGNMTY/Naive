@@ -21,7 +21,7 @@
       "packages/naive/src/functions/finance/new-types.ts",
       "packages/naive/src/functions/finance/new-record-types.json"
     ],
-    "agreed_by": "Torian, 2026-12-26T15:52:41Z, message cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "agreed_by": "EE-679",
     "corrections": [
       {
         "file": "packages/naive/src/functions/finance/new-record-types.json",
