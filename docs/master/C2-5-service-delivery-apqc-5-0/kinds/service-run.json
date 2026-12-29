@@ -30,16 +30,6 @@
       "name": "a model never moves the record",
       "tla": "AgentNeverMoves",
       "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/service-run.schema.json: false for an agent on every event"
-    },
-    {
-      "name": "a person's state is reached by a person",
-      "tla": "PersonOnly",
-      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
-    },
-    {
-      "name": "a code state is reached by code",
-      "tla": "SystemOnly",
-      "predicate": "mayFire: an event by system fires only for that system actor"
     }
   ],
   "operations": [

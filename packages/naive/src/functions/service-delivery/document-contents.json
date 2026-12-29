@@ -1263,14 +1263,14 @@
    "document": "Customer needs and expected work note",
    "alternative": "Service request form the customer fills in",
    "basis": "sourced",
-   "source": "https://science.uct.ac.za/media/76385",
+   "source": "https://www.meetjamie.ai/templates/discovery-session",
    "writes": [],
    "contents": [
     {
      "item": "Who the customer is, who was spoken to and when",
      "state": "partly",
      "fix": "other-record",
-     "note": "interaction.happened_at, party, customer and by hold the exchange. meeting fits worse: its attendees are the business's own people and agents. Part of this is not in the source of this row (the name of the person the customer spoke to): our own addition.",
+     "note": "interaction.happened_at, party, customer and by hold the exchange. meeting fits worse: its attendees are the business's own people and agents. Part of this is not in the source of this row (when the customer was spoken to): our own addition.",
      "fields": [
       "interaction.happened_at",
       "interaction.party",
@@ -1294,7 +1294,7 @@
      "item": "What work they expect to ask for and how much of it",
      "state": "partly",
      "fix": "other-record",
-     "note": "customer-requirement holds it in statement, delivers.includes[].what, delivers.includes[].quantity and delivers.includes[].unit, which 5.4.1.2 and 5.4.2.1 write",
+     "note": "customer-requirement holds it in statement, delivers.includes[].what, delivers.includes[].quantity and delivers.includes[].unit, which 5.4.1.2 and 5.4.2.1 write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "customer-requirement.statement",
       "customer-requirement.delivers.includes[].what",
@@ -1307,7 +1307,7 @@
      "item": "When they want it to start and the date it must be done by",
      "state": "partly",
      "fix": "other-record",
-     "note": "customer-requirement holds it in starts and due, which 5.4.1.2 and 5.4.2.1 write. Part of this is not in the source of this row (when they want the work to start): our own addition.",
+     "note": "customer-requirement holds it in starts and due, which 5.4.1.2 and 5.4.2.1 write. Not in the source of this row: our own addition.",
      "fields": [
       "customer-requirement.starts",
       "customer-requirement.due"
@@ -1318,7 +1318,7 @@
      "item": "The budget and other limits the work must fit",
      "state": "partly",
      "fix": "other-record",
-     "note": "customer-requirement holds it in budget and terms[], which 5.4.1.2 and 5.4.2.1 write. Part of this is not in the source of this row (other limits the work must fit): from APQC's definition of the activity.",
+     "note": "customer-requirement holds it in budget and terms[], which 5.4.1.2 and 5.4.2.1 write. Part of this is not in the source of this row (the budget): our own addition.",
      "fields": [
       "customer-requirement.budget",
       "customer-requirement.terms[]"
@@ -1340,7 +1340,7 @@
      "item": "The solution discussed and what was agreed",
      "state": "partly",
      "fix": "other-record",
-     "note": "interaction.outcome holds what was said or agreed in the customer's own words, and interaction.opportunity ties it to the deal whose next_step carries on from it. Part of this is not in the source of this row (what was agreed): our own addition.",
+     "note": "interaction.outcome holds what was said or agreed in the customer's own words, and interaction.opportunity ties it to the deal whose next_step carries on from it. Part of this is not in the source of this row (the solution discussed): from APQC's definition of the activity.",
      "fields": [
       "interaction.outcome",
       "interaction.opportunity"

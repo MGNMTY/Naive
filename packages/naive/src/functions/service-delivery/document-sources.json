@@ -198,16 +198,15 @@
   },
   {
    "activity": "5.2.1.3",
-   "url": "https://science.uct.ac.za/media/76385",
-   "opened": "2026-12-28",
+   "url": "https://www.meetjamie.ai/templates/discovery-session",
+   "opened": "2026-12-29",
    "headings": [
-    "Client Details",
-    "Payment Details",
-    "Please give an indication of your budget for statistical assistance",
-    "Approval",
-    "Project Details",
-    "Research Project Title/ Problem Statement",
-    "Estimated timelines for the project"
+    "Client Context",
+    "Current State",
+    "Pain Points and Challenges",
+    "Desired Outcomes and Success Criteria",
+    "Stakeholder Map",
+    "Next Steps"
    ]
   },
   {
