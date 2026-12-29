@@ -127,6 +127,8 @@ policies/advisor
   openshell rule get <sandbox-name> --status pending
   openshell rule approve <sandbox-name> --chunk-id <proposal-id>
   openshell rule reject <sandbox-name> \
+    --chunk-id <proposal-id> \
+    --reason "Scope this to docs/ paths only."
 ```
 
 None of the four pages holds `policy apply`, `openshell provider attach`, `openshell config`, `--worker`, `--generation`, or `--sandbox` on a `rule` command.
