@@ -40,7 +40,7 @@ A step that runs again meets the records the run before made. Torian decided on 
 A phase gate does not list the versions that wait, so they are taken with `naive accept` or in the process that asks.
 A no is not remembered, so the next rerun that works out the same asks again.
 A record that another source holds, or that has an attribute mastered in one, does not wait beside itself in a rerun. It is written as in any run.
-A yes given with `naive accept` does not put the new person's name in a field such as `approved_by`. The record's history names them.
+Except for a document (`artifact`), a yes given with `naive accept` does not put the new person's name in a field such as `approved_by`. The record's history names them.
 
 ## An input changes while a run stands at a question
 
@@ -105,7 +105,7 @@ The model leaves out what a step writes, a second death, a record that changes a
 
 ### A new version beside the one in force
 
-Drawn from the model, for the record.
+Drawn from the model, for the record. The model has one rerun with news, so the two moves of a later rerun are not in it. Cases of [`beside-test.ts`](../../../packages/naive/src/engine/program/beside-test.ts) hold them.
 
 ```mermaid
 stateDiagram-v2

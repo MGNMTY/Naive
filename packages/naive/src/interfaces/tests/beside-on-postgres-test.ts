@@ -15,7 +15,7 @@ import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { runPromise } from "../../core/effect/run.ts";
-import { boxes, GRADE, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "../../engine/program/beside-for-tests.ts";
+import { boxes, cancelling, GRADE, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "../../engine/program/beside-for-tests.ts";
 import { Keeper } from "../../engine/program/keeper.ts";
 import { startRun, type Started } from "../../engine/program/start.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
@@ -38,6 +38,11 @@ const child = async ([does, a, b]: readonly string[]): Promise<void> => {
     }
     if (does === "rerun") return tell(yield* startRun(settingUp, dir, { rerun: { run: a!, step: SET_UP, by: who.person }, saved: {} }));
     if (does === "grade") return tell(yield* startRun(grading, dir, { ...(a ? { rerun: { run: a, step: GRADE, by: who.person } } : {}), saved: {} }));
+    if (does === "cancels") return tell(yield* startRun(cancelling(), dir, { rerun: { run: a!, step: SET_UP, by: who.person }, saved: {} }));
+    if (does === "cancel") {
+      const asked = yield* startRun(cancelling(), dir, { saved: {} });
+      return tell(asked.kind !== "ran" ? asked : yield* startRun(cancelling(), dir, { saved: {}, answer: { run: asked.trace.run!, wait: asked.trace.waitsOn!, answer: "reject", by: who.person } }));
+    }
     const at = yield* startRun(settingUp, dir, { saved: {} });
     if (does === "start" || at.kind !== "ran") return tell(at);
     return tell(yield* startRun(settingUp, dir, { saved: {}, answer: { run: at.trace.run!, wait: at.trace.waitsOn!, answer: does as "confirm", by: who.person } }));
@@ -155,6 +160,22 @@ describe("an approved record and its new version on Postgres", { concurrency: 2 
     await b.put(SUPPLIERS, { ...theirs, supplies: ["boxes", "tape", "labels"] });
     const last = await b.does("grade", old.run!);
     assert.deepEqual(await waits(), [["3 kinds", ["boxes", "tape", "labels"]]], JSON.stringify(last));
+  });
+
+  test("a no that says something in a record nobody approved yet says it in what stands, and the next rerun asks again", async () => {
+    const b = await business();
+    await b.does("start");
+    await b.does("reject");
+    const old = await b.does("end");
+    await b.put(PROJECTS, { ...await b.project(), manager: "cleo" });
+    const was = await b.project();
+    await b.put(SUPPLIERS, OTHER);
+    const next = await b.does("cancels", old.run!);
+    assert.deepEqual((await b.drafts()).map((d) => d.value["purpose"]), [NEW], JSON.stringify(next));
+    const done = await b.does("cancel");
+    assert.deepEqual([await b.project(), await b.drafts()], [{ ...was, status: "cancelled" }, []], JSON.stringify(done));
+    const over = await b.does("end"), again = await b.does("cancels", over.run!);
+    assert.deepEqual((await b.drafts()).map((d) => d.value["purpose"]), [NEW], JSON.stringify(again));
   });
 
   test("killed at eight moments, the rerun leaves one waiting version and never touches the approved one (OneWaits)", async () => {

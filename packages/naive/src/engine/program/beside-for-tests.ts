@@ -39,3 +39,8 @@ export const GRADE = "4.2.8.1", grading = process({ id: "4.2.8", level: 3 }, { m
     [`${GRADE}.N1`]: task.code.compute({ title: "Say what it supplies", act: modify(Supplier, ["note"]), reads: [Supplier], compute: (f) => (f.records.get(SUPPLIERS) ?? []).map((r) => ({ id: r.id, value: { ...r.value, note: `${(r.value["supplies"] as readonly string[]).length} kinds` } })) }),
   } }),
 } });
+
+const { [APPROVE]: yes, [SET_UP]: setUp } = settingUp.activities, [name, ask] = Object.entries(yes!.tasks)[0]!;
+if (ask.kind !== "person") throw new Error("the project is approved by a person");
+/** Sets the project up and asks for it, and a no writes that the project is cancelled. `act` leaves out what the person's task says it changes. */
+export const cancelling = (act = true): typeof settingUp => ({ ...settingUp, activities: { [SET_UP]: setUp!, [APPROVE]: { ...yes!, tasks: { [name]: { ...ask, ...(act ? {} : { act: undefined }), reject: () => ({ status: "cancelled" }) } } } } });

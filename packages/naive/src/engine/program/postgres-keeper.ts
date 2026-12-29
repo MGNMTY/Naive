@@ -178,8 +178,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     versions: (place, id) => asRun(Effect.gen(function* () {
       const type = typeAt(place), of = (task: string | null) => { const [, by, step] = /^run:([^/]+)\/(.+)$/.exec(task ?? "") ?? []; return { run: by, task: step ?? null }; };
       const kept = yield* sql<{ n: number; task: string | null; value: Value; draft: string | null }>`select n, task, value, draft::text as draft from version where type = ${type} and id = ${id} order by n`;
-      const drafts = yield* sql<{ draft: string; task: string | null; value: Value; verdict: string | null; base: number }>`select draft::text as draft, task, value, verdict, base from draft where type = ${type} and id = ${id} and verdict is distinct from 'no' order by at`;
-      /** The drafts one run wrote over each other before this version, or before the one that waits. */
+      const drafts = yield* sql<{ draft: string; task: string | null; value: Value; verdict: string | null; base: number }>`select draft::text as draft, task, value, verdict, base from draft where type = ${type} and id = ${id} and verdict is distinct from 'no' and (verdict is distinct from 'withdrawn' or decided_by is null) order by at`;
+      /** The drafts one run wrote over each other before this version, or before the one that waits. One that somebody took back became nothing, so it is not read. */
       const before = (n: number, by: string | undefined, name: string | null) => drafts.filter((d) => d.draft === name || (d.verdict === "withdrawn" && d.base === n && by !== undefined && of(d.task).run === by));
       const live = kept.flatMap((v): readonly Version[] => {
         const from = v.draft === null ? undefined : drafts.find((d) => d.draft === v.draft);

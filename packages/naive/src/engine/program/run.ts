@@ -1134,14 +1134,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         // A no to a new version leaves the one this question has already settled as it was, also when another run left the new one waiting.
         const left = was.held !== undefined && !c.drafts.has(was.held), stands = left ? at.now.get(t.writes)?.find((x) => x.id === was.id && x.held === undefined)?.value : c.drafts.get(was.held ?? "")?.inForce;
         const stays = stands !== undefined && settledBy(t.writes, stands, typeof yes === "function" ? yes({ id: was.id, value: stands }, at.facts, said.by) : yes);
+        const turnDown = Effect.fnUntraced(function* () {
+          if (was.held !== undefined && c.drafts.has(was.held)) yield* takeBack(was.held, `${said.by} said no${one.why ? `: ${one.why}` : ""}`);
+          // Another run's version was answered here, so nobody is asked about it again.
+          else if (left && stands !== undefined) yield* Activity.make({ name: `settle/${settled++}`, success: Schema.Void, error: Schema.String, execute: keeper.settle(t.writes, was.id, said.by).pipe(Effect.mapError((e) => e.message)) });
+        });
         if (one.answer === "reject" && (!t.reject || (stays && (!t.whyNo || !!one.why?.trim()))) && (lacking === undefined || one.why?.trim())) {
           done.add(was.id);
           const draft = lacking !== undefined ? c.drafts.get(was.held ?? "") : undefined;
           if (draft) { c.turnedDown.set(`${t.writes}/${was.id}`, JSON.stringify(draft.value)); c.undrafted.set(draft.task, `${said.by} said no: ${one.why!.trim()}`); }
           tell(`${said.by} rejected ${was.id}, so nothing is written`);
-          if (was.held !== undefined && c.drafts.has(was.held)) yield* takeBack(was.held, `${said.by} said no${one.why ? `: ${one.why}` : ""}`);
-          // Another run's version was answered here, so nobody is asked about it again.
-          else if (left && stands !== undefined) yield* Activity.make({ name: `settle/${settled++}`, success: Schema.Void, error: Schema.String, execute: keeper.settle(t.writes, was.id, said.by).pipe(Effect.mapError((e) => e.message)) });
+          yield* turnDown();
           continue;
         }
         if (one.answer === "reject" && t.whyNo && !one.why?.trim()) { again("a no needs its reason, so what comes next can answer it"); continue; }
@@ -1193,11 +1196,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           const barred = right === null ? null : yield* refusedBy(`right/${wait}/${r.id}`, keeper.lacks(said.by, right, `${t.writes}/${r.id}`));
           if (barred !== null) { again(barred); continue; }
         }
-        const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...stands ?? r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
+        // The draft is the run's own, so it is the run that writes the no into it. Nothing live is changed.
+        const rewrites = one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held);
+        const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...(rewrites ? undefined : stands) ?? r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
         const lacks = one.answer === "confirm" ? (t.fill ?? []).filter((k) => value[k] === undefined || value[k] === null) : [];
         if (lacks.length) { again(`it still has no ${lacks.join(" and no ")}`); continue; }
-        if (one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held)) {
-          // The draft is the run's own, so it is the run that writes the no into it. Nothing live is changed.
+        if (rewrites) {
           const w = yield* write(aid, tid, t.writes, { id: r.id, value }, [], t.act, at.open);
           c.lines.push({ ...writeLine(aid, tid, t, at.open, r.id, w), note: w.ok ? `turned down by ${said.by}, and it waits to be written again` : `refused by the door: ${w.error ?? "no reason given"}` });
           if (w.ok) { done.add(r.id); c.given.delete(key(r)); c.back.delete(key(r)); } else again(w.error ?? "the door refused it");
@@ -1210,7 +1214,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           if (!p.ok) { unput = p.error ?? "the door refused it"; break; }
         }
         if (unput !== null) { again(unput); continue; }
-        const w = yield* write(aid, tid, t.writes, { id: r.id, value }, besides(r, kept?.basedOn), t.act, at.open, said.by);
+        // A no is said in what is in force, so the new version goes first, and the write is judged by what is in force and not by that version.
+        const inForce = one.answer === "reject" && was.held !== undefined ? stands : undefined;
+        if (inForce !== undefined) yield* turnDown();
+        const w = yield* write(aid, tid, t.writes, { id: r.id, value }, besides(r, kept?.basedOn), t.act, inForce === undefined ? at.open : [{ id: r.id, value: inForce }], said.by);
         if (kept && w.there) { drop(`${was.id} is there already, because somebody made it while this was asked. Nothing is written over it, and what ${said.by} said is not used`); continue; }
         if (kept && w.ok) {
           c.proposed.delete(`${t.writes}/${r.id}`);

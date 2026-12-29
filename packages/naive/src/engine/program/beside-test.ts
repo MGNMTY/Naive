@@ -17,7 +17,7 @@ import { Supplier } from "../../records/types/supplier.record.ts";
 import { create } from "./acts.ts";
 import { leaving } from "./ask-first.ts";
 import { Keeper } from "./keeper.ts";
-import { boxes, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
+import { boxes, cancelling, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
 import { activity, every, has, process as program, task, type Program } from "./program.ts";
 import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
 
@@ -364,4 +364,44 @@ test("somebody else's draft still counts as waiting after the record itself was 
   const next = await b.rerun(b.old);
   assert.equal(b.draft()["purpose"], "TEST by an agent", notes(next));
   assert.match(notes(next), /somebody else's draft of boxes waits for a person/);
+});
+
+/** A business whose project was set up by a run that asked nobody, with a manager a person put in, and other words from the supplier since. */
+const setUpAlone = async (p: Program) => {
+  const quiet = program({ id: settingUp.id, level: 3 }, { maxTries: 1, activities: { [SET_UP]: settingUp.activities[SET_UP]! } });
+  const b = business(p), alone = async (opts: Parameters<typeof runProgram>[2] = {}): Promise<RunTrace> => {
+    const rt = ManagedRuntime.make(programLayer(quiet, b.dir, {}));
+    try { return await rt.runPromise(runProgram(quiet, b.dir, opts)); } finally { await rt.dispose(); }
+  };
+  const old = await alone();
+  assert.equal(old.outcome, "done", notes(old));
+  await b.writes(PLAN, { ...b.get(PLAN), manager: "cleo" });
+  await later(b, "TEST Other boxes");
+  return { ...b, old, was: b.get(PLAN), again: () => alone({ rerun: { from: old.run!, step: SET_UP, by: "ana", met: [] } }) };
+};
+
+for (const act of [true, false]) test(`a no that says something in a record nobody approved yet says it in what stands, and the next rerun asks again${act ? "" : ", for a task that names no act"}`, async () => {
+  const b = await setUpAlone(cancelling(act)), next = await b.rerun(b.old);
+  assert.deepEqual([b.draft()["purpose"], b.draft()["manager"]], ["TEST ONLY for TEST Other boxes", "cleo"], notes(next));
+  const done = await b.end(next);
+  assert.deepEqual([b.get(PLAN), b.drafts()], [{ ...b.was, status: "cancelled" }, []], notes(done));
+  const again = await b.again();
+  assert.equal(b.draft()["purpose"], "TEST ONLY for TEST Other boxes", `the no is not taken for the step's own work: ${notes(again)}`);
+});
+
+test("a no that says something in what stands also ends a version that another run left waiting", async () => {
+  const b = await setUpAlone(cancelling());
+  await b.again();
+  const asked = await b.run();
+  assert.deepEqual([asked.outcome, b.draft()["purpose"]], ["waiting", "TEST ONLY for TEST Other boxes"], notes(asked));
+  const done = await b.says(asked, "reject");
+  assert.deepEqual([b.get(PLAN), b.drafts()], [{ ...b.was, status: "cancelled" }, []], notes(done));
+});
+
+test("a no that is kept on the new version is written into that version, and what stands is not changed", async () => {
+  const p = cancelling(), [id, a] = Object.entries(p.activities)[1]!, [name, ask] = Object.entries(a.tasks)[0]!;
+  assert.ok(ask.kind === "person");
+  const b = await setUpAlone(program({ id: p.id, level: 3 }, { maxTries: 1, activities: { ...p.activities, [id]: { ...a, tasks: { [name]: { ...ask, turnedDown: "keep" } } } } }));
+  const done = await b.says(await b.rerun(b.old), "reject");
+  assert.deepEqual([b.get(PLAN), b.draft()], [b.was, { ...b.was, purpose: "TEST ONLY for TEST Other boxes", status: "cancelled" }], notes(done));
 });
