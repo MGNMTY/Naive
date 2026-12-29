@@ -5816,6 +5816,35 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/constraints",
+          "fields": [
+            "must_not"
+          ]
         }
       ],
       "requires": {},
@@ -5845,12 +5874,20 @@
         {
           "id": "7.1.1.5",
           "title": "Determine HR costs",
-          "tasks": []
+          "tasks": [
+            "7.1.1.5.N1",
+            "7.1.1.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.6",
           "title": "Establish HR measures",
-          "tasks": []
+          "tasks": [
+            "7.1.1.6.N1",
+            "7.1.1.6.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.7",
@@ -5860,7 +5897,11 @@
         {
           "id": "7.1.1.8",
           "title": "Develop strategy for HR systems/technologies/tools",
-          "tasks": []
+          "tasks": [
+            "7.1.1.8.N1",
+            "7.1.1.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.1.9",
@@ -5874,9 +5915,21 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "operations/requests",
         "people",
         "people/founders/[id]"
+      ],
+      "needs": [
+        "finance/budget",
+        "people/team-plan",
+        "strategy/constraints",
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -5891,6 +5944,45 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/policies",
+          "fields": [
+            "title",
+            "rules",
+            "review_date",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -5910,10 +6002,10 @@
           "id": "7.1.2.2",
           "title": "Develop total compensation and rewards strategy",
           "tasks": [
-            "7.1.2.2.1",
-            "7.1.2.2.2",
-            "7.1.2.2.3"
-          ]
+            "7.1.2.2.N1",
+            "7.1.2.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.3",
@@ -5923,12 +6015,20 @@
         {
           "id": "7.1.2.4",
           "title": "Develop high performers/leadership programs",
-          "tasks": []
+          "tasks": [
+            "7.1.2.4.N1",
+            "7.1.2.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.5",
           "title": "Develop diversity, equity, and inclusion plan",
-          "tasks": []
+          "tasks": [
+            "7.1.2.5.N1",
+            "7.1.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.6",
@@ -5938,17 +6038,29 @@
         {
           "id": "7.1.2.7",
           "title": "Design talent acquisition program",
-          "tasks": []
+          "tasks": [
+            "7.1.2.7.N1",
+            "7.1.2.7.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.8",
           "title": "Design talent development program",
-          "tasks": []
+          "tasks": [
+            "7.1.2.8.N1",
+            "7.1.2.8.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.9",
           "title": "Develop other HR programs",
-          "tasks": []
+          "tasks": [
+            "7.1.2.9.N1",
+            "7.1.2.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.10",
@@ -5958,12 +6070,20 @@
         {
           "id": "7.1.2.11",
           "title": "Administer HR policies",
-          "tasks": []
+          "tasks": [
+            "7.1.2.11.N1",
+            "7.1.2.11.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.12",
           "title": "Plan employee benefits",
-          "tasks": []
+          "tasks": [
+            "7.1.2.12.N1",
+            "7.1.2.12.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.2.13",
@@ -5987,7 +6107,23 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/budget",
+        "legal/policies",
+        "people",
+        "people/team-plan",
+        "strategy/goals"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6006,6 +6142,13 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -6023,7 +6166,11 @@
         {
           "id": "7.1.3.3",
           "title": "Communicate HR plans and provide updates to stakeholders",
-          "tasks": []
+          "tasks": [
+            "7.1.3.3.N1",
+            "7.1.3.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.1.3.4",
@@ -6032,8 +6179,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "operations/requests"
+      ],
+      "needs": [
+        "people/team-plan"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6124,6 +6279,27 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/budget",
+          "fields": [
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
         }
       ],
       "requires": {},
@@ -6146,12 +6322,20 @@
         {
           "id": "7.2.2.4",
           "title": "Manage recruitment vendors",
-          "tasks": []
+          "tasks": [
+            "7.2.2.4.N1",
+            "7.2.2.4.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.2.2.5",
           "title": "Manage employee referral programs",
-          "tasks": []
+          "tasks": [
+            "7.2.2.5.N1",
+            "7.2.2.5.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.2.2.6",
@@ -6160,7 +6344,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "finance/budget",
+        "people",
+        "people/team-plan"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6296,6 +6491,23 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-records",
+          "fields": [
+            "title",
+            "verb",
+            "person"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-plans",
+          "fields": [
+            "name",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -6313,12 +6525,26 @@
         {
           "id": "7.3.1.3",
           "title": "Monitor and update employee onboarding program",
-          "tasks": []
+          "tasks": [
+            "7.3.1.3.N1",
+            "7.3.1.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "operations/meeting"
+      ],
+      "needs": [
+        "people",
+        "people/training-plans",
+        "people/training-records"
+      ],
+      "makes": [
+        "operations/meeting"
+      ],
+      "acts": [
+        "meeting"
       ],
       "asks_model": [
         "intake",
@@ -6333,6 +6559,29 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "operations/meeting",
+          "fields": [
+            "closed_at",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/org-units",
+          "fields": [
+            "name",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -6355,12 +6604,26 @@
         {
           "id": "7.3.2.4",
           "title": "Monitor and update performance program",
-          "tasks": []
+          "tasks": [
+            "7.3.2.4.N1",
+            "7.3.2.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "decisions"
+      ],
+      "needs": [
+        "operations/meeting",
+        "people",
+        "people/org-units"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -6421,6 +6684,46 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/skills",
+          "fields": [
+            "name",
+            "status",
+            "needed_by"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-plans",
+          "fields": [
+            "name",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/training-records",
+          "fields": [
+            "title",
+            "verb"
+          ]
         }
       ],
       "requires": {},
@@ -6428,7 +6731,11 @@
         {
           "id": "7.3.4.1",
           "title": "Align organizational development needs to employees",
-          "tasks": []
+          "tasks": [
+            "7.3.4.1.N1",
+            "7.3.4.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.3.4.2",
@@ -6463,11 +6770,30 @@
         {
           "id": "7.3.4.7",
           "title": "Monitor and evaluate learning programs",
-          "tasks": []
+          "tasks": [
+            "7.3.4.7.N1",
+            "7.3.4.7.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "decisions",
+        "people/training-plans"
+      ],
+      "needs": [
+        "people",
+        "people/skills",
+        "people/training-records",
+        "strategy/goals"
+      ],
+      "makes": [
+        "decisions",
+        "people/training-plans"
+      ],
+      "acts": [
+        "decision-record",
+        "training-plan"
       ],
       "asks_model": [
         "intake",
@@ -6482,12 +6808,47 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "7.4.1.N1",
+          "title": "Manage labor relations",
+          "tasks": [
+            "7.4.1.N1.N1",
+            "7.4.1.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6522,12 +6883,50 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "relationships/contracts",
+          "fields": [
+            "title",
+            "counterparty",
+            "status",
+            "signed_on"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "operations/meeting",
+          "fields": [
+            "closed_at",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "7.4.3.N1",
+          "title": "Manage labor management partnerships",
+          "tasks": [
+            "7.4.3.N1.N1",
+            "7.4.3.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "people/org-units"
+      ],
+      "needs": [
+        "operations/meeting",
+        "relationships/contracts"
+      ],
+      "makes": [
+        "people/org-units"
+      ],
+      "acts": [
+        "org-unit"
       ],
       "asks_model": [
         "intake",
@@ -6562,12 +6961,47 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "7.4.5.N1",
+          "title": "Monitor legal and regulatory environment",
+          "tasks": [
+            "7.4.5.N1.N1",
+            "7.4.5.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6723,13 +7157,57 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "fields": [
+            "period_start",
+            "period_end",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people",
+          "fields": [
+            "people"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "7.5.4.N1",
+          "title": "Administer payroll",
+          "tasks": [
+            "7.5.4.N1.N1",
+            "7.5.4.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]",
-        "people"
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "people",
+        "people/timesheets"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6915,12 +7393,39 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "it/connections",
+          "fields": [
+            "title",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "7.7.4.N1",
+          "title": "Manage human resource information systems",
+          "tasks": [
+            "7.7.4.N1.N1",
+            "7.7.4.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "it/connections"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6935,12 +7440,48 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "name",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
+      "activities": [
+        {
+          "id": "7.7.5.N1",
+          "title": "Develop and manage employee measures",
+          "tasks": [
+            "7.7.5.N1.N1",
+            "7.7.5.N1.N2"
+          ],
+          "written": true
+        }
+      ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6975,6 +7516,14 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "strategy/goals",
+          "fields": [
+            "statement",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -6982,7 +7531,11 @@
         {
           "id": "7.7.7.1",
           "title": "Determine stakeholder requirements",
-          "tasks": []
+          "tasks": [
+            "7.7.7.1.N1",
+            "7.7.7.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "7.7.7.2",
@@ -7006,7 +7559,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "strategy/goals"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -7021,6 +7583,14 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "validation/research-syntheses",
+          "fields": [
+            "question",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -7038,11 +7608,24 @@
         {
           "id": "7.7.8.3",
           "title": "Communicate workforce analysis outcomes",
-          "tasks": []
+          "tasks": [
+            "7.7.8.3.N1",
+            "7.7.8.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "interface/artifact"
+      ],
+      "needs": [
+        "validation/research-syntheses"
+      ],
+      "makes": [
+        "interface/artifact"
+      ],
+      "acts": [
+        "artifact"
       ],
       "asks_model": [
         "intake",
@@ -12852,7 +13435,8 @@
       "title": "Manage government relations",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -12865,7 +13449,11 @@
         {
           "id": "12.2.1.2",
           "title": "Appoint responsible executives",
-          "tasks": []
+          "tasks": [
+            "12.2.1.2.N1",
+            "12.2.1.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.2.1.3",
@@ -12875,12 +13463,16 @@
         {
           "id": "12.2.1.4",
           "title": "Receive input from internal advisors",
-          "tasks": []
+          "tasks": [
+            "12.2.1.4.N1"
+          ]
         },
         {
           "id": "12.2.1.5",
           "title": "Receive input from external advisors",
-          "tasks": []
+          "tasks": [
+            "12.2.1.5.N1"
+          ]
         },
         {
           "id": "12.2.1.6",
@@ -12889,8 +13481,18 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
+        "decisions",
         "operations/handoff/[id]"
+      ],
+      "needs": [
+        "decisions",
+        "people"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ],
       "asks_model": [
         "intake",
@@ -12946,7 +13548,8 @@
       "title": "Manage relations with trade or industry groups",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -12954,7 +13557,11 @@
         {
           "id": "12.2.3.1",
           "title": "Evaluate the requirements for strategic relationships",
-          "tasks": []
+          "tasks": [
+            "12.2.3.1.N1",
+            "12.2.3.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.2.3.2",
@@ -12964,12 +13571,30 @@
         {
           "id": "12.2.3.3",
           "title": "Extend or change the relationships",
-          "tasks": []
+          "tasks": [
+            "12.2.3.3.N1",
+            "12.2.3.3.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/handoff/[id]",
+        "operations/requests"
+      ],
+      "needs": [
+        "decisions",
+        "operations/requests",
+        "relationships/partners"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -13048,18 +13673,34 @@
       "title": "Create ethics policies",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.1.N1",
+          "title": "Create ethics policies",
+          "tasks": [
+            "12.4.1.N1.N1",
+            "12.4.1.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests",
+        "strategy/values"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13069,18 +13710,34 @@
       "title": "Manage corporate governance policies",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.2.N1",
+          "title": "Manage corporate governance policies",
+          "tasks": [
+            "12.4.2.N1.N1",
+            "12.4.2.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "governance/delegation",
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13090,18 +13747,33 @@
       "title": "Develop and perform preventive law programs",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.3.N1",
+          "title": "Develop and perform preventive law programs",
+          "tasks": [
+            "12.4.3.N1.N1",
+            "12.4.3.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13111,7 +13783,8 @@
       "title": "Ensure compliance",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13119,7 +13792,11 @@
         {
           "id": "12.4.4.1",
           "title": "Plan and initiate compliance program",
-          "tasks": []
+          "tasks": [
+            "12.4.4.1.N1",
+            "12.4.4.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.4.2",
@@ -13128,8 +13805,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -13195,7 +13880,8 @@
       "title": "Protect intellectual property",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
@@ -13203,31 +13889,51 @@
         {
           "id": "12.4.6.1",
           "title": "Manage copyrights, patents, and trademarks",
-          "tasks": []
+          "tasks": [
+            "12.4.6.1.N1",
+            "12.4.6.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.2",
           "title": "Maintain intellectual property rights and restrictions",
-          "tasks": []
+          "tasks": [
+            "12.4.6.2.N1",
+            "12.4.6.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.3",
           "title": "Administer licensing terms",
-          "tasks": []
+          "tasks": [
+            "12.4.6.3.N1",
+            "12.4.6.3.N2"
+          ],
+          "written": true
         },
         {
           "id": "12.4.6.4",
           "title": "Administer options",
-          "tasks": []
+          "tasks": [
+            "12.4.6.4.N1",
+            "12.4.6.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "operations/requests"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "operations/requests"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -13237,18 +13943,33 @@
       "title": "Resolve disputes and litigations",
       "triggers": [
         {
-          "kind": "request"
+          "kind": "schedule",
+          "every": "daily"
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "12.4.7.N1",
+          "title": "Resolve disputes and litigations",
+          "tasks": [
+            "12.4.7.N1.N1",
+            "12.4.7.N1.N2"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "decisions"
+      ],
+      "needs": [
+        "decisions"
+      ],
+      "makes": [
+        "decisions"
+      ],
+      "acts": [
+        "decision-record"
       ]
     },
     {

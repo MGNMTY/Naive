@@ -5,7 +5,7 @@
 \*
 \*   unasked    no consumer has asked for it
 \*   asked      a consumer's interface request exists, with no spec
-\*   specified  a build record with a frozen spec and failing acceptance tests
+\*   specified  a build record with a frozen spec and acceptance tests
 \*   built      its acceptance tests pass
 \*   canaried   it has a known-good and a known-bad case, and the health run saw it fire on main
 \*   released   a release tag carries it

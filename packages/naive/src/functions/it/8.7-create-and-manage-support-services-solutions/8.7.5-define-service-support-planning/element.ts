@@ -17,13 +17,22 @@ import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SupportPolicy } from "../../../../records/types/support-policy.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { Skill } from "../../../../records/types/skill.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
 
 const SupportCaseMayHaveRunLong = owed("support-case-may-have-run-long", "trigger", "a schedule with no module yet", "a support case could have run long since the last run");
 
 // APQC PCF 8.0, element 20895, name: "Define service support planning"
 // APQC PCF 8.0, element 20895, definition: "Develop strategies and methodologies to provide service support. Examine service levels, support complexity, stakeholder requirements to offer service support."
 // Ours, printed from the slots below, name: "Make the plan for giving IT support"
-// Ours, printed from the slots below, definition: "Make the plan for giving IT support, so that those who work on giving IT support reach one result by a date, and each knows their part. The result it is meant to reach is stated by the support policy record. The work that gets there is stated by a knowledge article request that activity 8.7.5.3 raises, the escalation decision and the incident record. Who does each part is stated by the team plan record. By when each part is done is stated by nothing, because no record gives each part of the support plan a date. The money and hours it may use are stated by the budget record. What it takes for granted is stated by support demand, which activity 8.7.5.1 computes. Whether it is on course is seen from support demand, which activity 8.7.5.10 computes. It is approved only by the decision rights record. It starts when a period ends or a support case could have run long since the last run. It reads the support case, support policy, bug, service request, supplier, postmortem and team plan records. The IT agent performs it. It writes the incident record. It records the escalation decision. It raises a knowledge article request. It computes support demand."
+// Ours, printed from the slots below, definition: "Make the plan for giving IT support, so that those who work on giving IT support reach one result by a date, and each knows their part. The result it is meant to reach is stated by the support policy record. The work that gets there is stated by a knowledge article request that activity 8.7.5.3 raises, the escalation decision and the incident record. Who does each part is stated by the team plan record. By when each part is done is stated by nothing, because no record gives each part of the support plan a date. The money and hours it may use are stated by the budget record. What it takes for granted is stated by support demand, which activity 8.7.5.1 computes. Whether it is on course is seen from support demand, which activity 8.7.5.10 computes. It is approved only by the decision rights record. It starts when a period ends or a support case could have run long since the last run. It reads the support case, support policy, bug, service request, supplier, postmortem, team plan, skill, change request and people records. The IT agent performs it. It writes the incident, request, training plan, it customer need, shift schedule, service and metric records. It records the escalation decision. It raises a knowledge article request. It computes support demand."
 export const e8_7_5: Element = {
   id: "8.7.5", level: 3, parent: E8_7,
   pcf_id: 20895,
@@ -43,6 +52,12 @@ export const e8_7_5: Element = {
     { record: Incident, type: "stored", place: "inside" },
     { record: EscalationDecision, type: "stored", place: "inside" },
     { record: KnowledgeArticleRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: TrainingPlan, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: ShiftSchedule, type: "stored", place: "inside" },
+    { record: Service, type: "stored", place: "inside" },
+    { record: Metric, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -53,6 +68,9 @@ export const e8_7_5: Element = {
     { record: Supplier, place: "inside" },
     { record: Postmortem, place: "inside" },
     { record: TeamPlan, place: "inside" },
+    { record: Skill, place: "inside" },
+    { record: ChangeRequest, place: "inside" },
+    { record: People, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

@@ -30,7 +30,7 @@
               "additionalProperties": false,
               "properties": {
                 "kind": { "enum": ["path", "term", "record", "decision"] },
-                "target": { "type": "string", "minLength": 1, "description": "path: a relative glob (no leading / and no .. segment); term: a glossary term id; record: a record type, or <type>.<field>; decision: an id" },
+                "target": { "type": "string", "minLength": 1, "description": "path: a relative glob (no leading / and no .. segment), or one event of a node kind's contract as <contract file>#<event> (EE-348); term: a glossary term id; record: a record type, or <type>.<field>; decision: an id" },
                 "root": { "enum": ["repo", "workspace", "venture"], "description": "For a path: repo-relative (this repository), workspace-relative (the folder holding workspace.json) or venture-relative (every venture)" },
                 "expect": { "enum": ["exists", "absent", "defined", "retired", "superseded", "narrowed"], "description": "path: exists or absent; term: defined or retired; record: exists or absent; decision: superseded or narrowed. Each names an end state, so an entry fails until the decision is built" }
               },

@@ -9,17 +9,18 @@ import { CannotRun, IoError, type NaiveError, ParseError } from "../../core/effe
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
-import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { journalFile } from "../../core/timeline-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { nowIso } from "../../platform/clock.ts";
 import { appendLine } from "../../platform/graph/timeline.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
-import { knownKeys, recordRun } from "../due.ts";
+import { knownKeys, readRuns, recordRun } from "../due.ts";
 import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-drafts.ts";
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
 import { importRecord } from "./import.ts";
+import type { Version } from "./beside.ts";
 import type { CostEntry, KeeperShape, Rested, Spent, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
@@ -95,7 +96,7 @@ const liveVersion = Effect.fnUntraced(function* (dir: string, type: string, id: 
 });
 
 /** One write through the door, under the task's session, and whether it is live or held. */
-const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base, corrects }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
+const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base, corrects, beside }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
   const door = theRouter();
   if (!door) return { ok: false, error: NO_ROUTER } satisfies Wrote;
   const by = { run, task, ...(corrects ? { corrects } : {}) };
@@ -105,7 +106,7 @@ const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, pe
     ...(base === undefined ? {} : { base }),
   };
   // The run's own write is marked as the run's (EE-531), which nothing else in this process does. A person's is theirs.
-  const a = yield* door(person === undefined ? asProgramRun(said, by) : said).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
+  const a = yield* door(person === undefined ? asProgramRun(said, beside ? { ...by, beside } : by) : said).pipe(Effect.catch((e: NaiveError) => Effect.succeed({ ok: false, error: e.message })));
   if (!a.ok) return { ok: false, error: "gate_rule" in a && a.gate_rule === "draft-out-of-date" ? "the live record changed after this draft was written, so a yes would put the older one over it. Say no, and it is drafted again from the record as it is now" : a.error ?? "the door refused the write" };
   const got = "result" in a ? a.result as { readonly draft?: unknown; readonly written?: unknown; readonly gate_rule?: unknown } | null | undefined : null;
   if (got?.draft !== true) return { ok: true };
@@ -138,10 +139,11 @@ const placedAt = (places: readonly string[], name: string): { readonly place: st
 /**
  * What the live records at these places rest on, from the log (`KeeperShape.rests`). A draft's lines count once its record is
  * live. A line that names a draft, and no version, means the record that draft became: its version is worked out from the
- * bytes the log kept of it (../../core/blobs.ts), and it is left out when those are gone.
+ * bytes the log kept of it (../../core/blobs.ts), and it is left out when those are gone. The Markdown page that goes with
+ * a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
  */
 const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
-  const log = yield* entriesEffect(dir), names = new Set(tasks);
+  const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
   type Line = (typeof log)[number];
   const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return run === undefined || task === undefined ? null : { run, task }; };
   const isDraft = (e: Line): boolean => e.entity.startsWith("_drafts/");
@@ -164,13 +166,20 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
     }
     return [...on.values()];
   });
-  const last = new Map<string, Rested>(), drafted = new Map<string, readonly Line[]>();
+  /** The page beside a record, which is no version of it. */
+  const isPage = (e: Line, place: string): boolean => e.entity.endsWith(".md") && !filesOf(place).some((f) => f.endsWith(".md"));
+  const last = new Map<string, Rested>(), newest = new Map<string, { readonly e: Line; readonly key: string | null }>(), drafted = new Map<string, readonly Line[]>();
   for (const [n, e] of log.entries()) {
+    const at = e.route === undefined ? null : placedAt(places, e.route);
+    if (at !== null && isPage(e, at.place)) continue;
     if (isDraft(e)) { drafted.set(e.entity, e.activity === "draft" ? [...drafted.get(e.entity) ?? [], e] : []); continue; }
-    const draft = draftFile(e.entity), run = by(e)?.run, at = e.route === undefined ? null : placedAt(places, e.route);
+    const draft = draftFile(e.entity), run = by(e)?.run;
     const lines = (drafted.get(draft) ?? []).filter((d) => e.derived_from?.includes(draft) || (run !== undefined && by(d)?.run === run));
     drafted.delete(draft);
     if (at === null) continue;
+    // A draft that somebody took word for word is still what its task wrote.
+    const wrote = [...lines, e].findLast((l) => by(l) !== null && l.sha256 === e.sha256);
+    newest.set(`${at.place}/${at.id}`, { e, key: wrote ? `${at.place}/${at.id} ${by(wrote)!.task}` : null });
     for (const line of [...lines, e]) {
       const task = by(line)?.task;
       if (task === undefined || !names.has(task)) continue;
@@ -179,7 +188,43 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
       last.set(key, { ...at, task, on: yield* readFor(line, n) });
     }
   }
+  for (const { e, key } of newest.values()) {
+    const wrote = key === null ? undefined : last.get(key), file = ventureFile(dir, e.entity);
+    if (wrote && e.sha256 && (yield* fs.exists(file)) && (yield* contentHashEffect(file)) === e.sha256) last.set(key!, { ...wrote, stands: true });
+  }
   return [...last.values()];
+});
+
+/**
+ * The versions of one record, from the log and the bytes each line names (`KeeperShape.versions`). A draft's lines come
+ * before the version they became, or last while it waits. A version that was put in the file outside the door is nobody's.
+ */
+const versionsAt = Effect.fnUntraced(function* (dir: string, place: string, id: string) {
+  const fs = yield* VentureFs, log = yield* entriesEffect(dir), out: Version[] = [];
+  type Line = (typeof log)[number];
+  const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return { run, task: task ?? null }; };
+  const said = (e: Line) => (e.sha256 ? readBlobEffect(dir, e.sha256).pipe(Effect.map((b) => JSON.parse(b.toString("utf8")) as Rec["value"]), Effect.orElseSucceed(() => null)) : Effect.succeed(null));
+  const keep = Effect.fnUntraced(function* (e: Line, more: Partial<Version> = {}) { const value = yield* said(e); if (value) out.push({ task: by(e).task, value, ...more }); });
+  for (const file of filesOf(place).map((f) => f.replace("*", id))) {
+    const draft = draftFile(file), at = ventureFile(dir, file);
+    // `passed` once the record changed beside a draft: that draft may still wait, and a line of another run then begins a new one.
+    let drafted: readonly Line[] = [], passed = false, last: string | undefined;
+    const sameRun = (a: Line | undefined, b: Line): boolean => a !== undefined && by(a).run !== undefined && by(a).run === by(b).run;
+    for (const e of log) {
+      if (e.entity === draft) { drafted = e.activity !== "draft" ? [] : passed && !sameRun(drafted.at(-1), e) ? [e] : [...drafted, e]; passed = false; }
+      if (e.entity !== file) continue;
+      const taken = e.derived_from?.includes(draft) === true;
+      const became = drafted.filter((d) => taken || sameRun(d, e));
+      for (const d of became) yield* keep(d);
+      yield* keep(e, taken ? { task: null } : {});
+      drafted = drafted.filter((d) => !became.includes(d));
+      passed = true;
+      last = e.sha256;
+    }
+    if ((yield* fs.exists(at)) && (yield* contentHashEffect(at)) !== last) out.push({ task: null, value: (yield* readJson(at)) as Rec["value"] });
+    if (yield* fs.exists(ventureFile(dir, draft))) for (const d of drafted) yield* keep(d, { waits: true });
+  }
+  return out;
 });
 
 /** What the business's model answers used, from their journal. */
@@ -216,9 +261,11 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   settle: (type, id, by, withdrawn) => settleHeld(dir, type, id, by, withdrawn && { session: runSession(withdrawn) }),
   walks: true,
   hold: (record) => Effect.asVoid(lockFile(claimFile(dir, "records", record))),
+  answer: (rule) => rule,
   text: (source) => VentureFs.pipe(Effect.flatMap((fs) => fs.readText(ventureFile(dir, `raw/sources/${source}/text.md`)))),
   wrote: (places, run) => wroteAt(dir, places, run),
   rests: (places, tasks) => restsAt(dir, places, tasks),
+  versions: (place, id) => versionsAt(dir, place, id),
   meant: (said) => Effect.sync(() => personMeant(dir, said)),
   stranger: (person) => Effect.sync(() => notListedPerson(dir, person)),
   lacks: (person, right, record) => Effect.sync(() => lacksRight(dir, person, right, record)),
@@ -235,7 +282,8 @@ export const folderKeeper = (dir: string): KeeperShape => ({
     within: (work) => work,
     claim: (name) => Effect.asVoid(claimRun(dir, PROGRAMS, name)),
     standing: (name) => Effect.zipWith(runStanding(dir, PROGRAMS, name), openRunVersion(dir, PROGRAMS, name), (at, version) => at && { ...at, version }),
-    open: (name, version) => openRunEffect(dir, PROGRAMS, name, undefined, version).pipe(Effect.tap((run) => pinRunSchemaVersion(dir, run))),
+    open: (name, version, _places, rerun) => openRunEffect(dir, PROGRAMS, name, undefined, version, rerun).pipe(Effect.tap((run) => pinRunSchemaVersion(dir, run))),
+    ran: (run) => readRuns(dir).pipe(Effect.map((lines) => lines.findLast((l) => l.run === run) ?? null)),
     began: (name) => beganAt(dir, name),
     waits: (name, on) => noteRunWait(dir, PROGRAMS, name, on),
     answered: (name, answer) => noteRunAnswer(dir, PROGRAMS, name, answer),

@@ -14,8 +14,8 @@ import { beforePush, GATES, installHook, keptAs, shortSteps, textHash, type Chan
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
 
-test("of the steps that read what changed, those of 15 seconds or less run here, and the others GitHub plans are counted", () => {
-  const seconds = { named: 1, short: 15, long: 16, unread: 1, untouched: 1 };
+test("of the steps that read what changed, those of 30 seconds or less run here, and the others GitHub plans are counted", () => {
+  const seconds = { named: 1, short: 30, long: 31, unread: 1, untouched: 1 };
   const all = (Object.keys(seconds) as (keyof typeof seconds)[]).map((name) => [name] as const);
   assert.deepEqual(shortSteps(all, new Set(["named", "short", "long", "unread"]), new Set(["named", "short", "long"]), new Set(["named"]), ([name]) => seconds[name]), { run: ["short"], left: 2 });
 });
@@ -55,7 +55,7 @@ test("a pass is kept for the commit, for the commit and where main stands, or no
 });
 test("every gate that asks GitHub or judges the text runs every time", () => {
   const live = GATES.filter((g) => g.live).map((g) => g.name);
-  assert.deepEqual(live, ["open pull requests that overlap", "sentences taken out of a view", "the open build's claim", "the open build can be claimed", "decision ids", "documents beside the code"]);
+  assert.deepEqual(live, ["sentences taken out of a view", "the open build's claim", "the open build can be claimed", "decision ids", "documents beside the code"]);
 });
 
 const VIEW = "docs/master/D11-build-readiness/README.md";
@@ -70,7 +70,6 @@ function desk(t: TestContext) {
   };
   execFileSync("git", ["init", "-q", "--bare", "-b", "main", join(dir, "origin.git")]);
   mkdirSync(repo); git("init", "-q", "-b", "main"); git("config", "user.name", "t"); git("config", "user.email", "t@example.invalid"); git("remote", "add", "origin", join(dir, "origin.git"));
-  commit("packages/daedalus/scripts/catch-up-excused.json", readFileSync(join(root, "packages/daedalus/scripts/catch-up-excused.json"), "utf8"));
   commit(VIEW, "# A view\n\nThe first sentence stays here.\n\nThe second sentence goes away.\n");
   git("push", "-q", "origin", "main"); git("fetch", "-q", "origin");
   git("checkout", "-q", "-b", "other"); const theirs = commit(VIEW, "# A view\n\nThe first sentence stays here.\n\nThe second sentence goes away.\n\nTheirs is new.\n"); git("push", "-q", "origin", "other");
@@ -92,12 +91,6 @@ function desk(t: TestContext) {
   };
   return { dir, repo, body, git, commit, preflight, asGitHub };
 }
-test("the overlaps are asked for on the command line before there is a pull request, and an answer in the text settles them", (t) => {
-  const { preflight } = desk(t), open = preflight("--catch-up", "The work.\n");
-  assert.equal(open.status, 1, open.said); assert.match(open.said, /#9 overlaps/);
-  const settled = preflight("--catch-up", "## Caught up\n\n- #9 independent: it adds another sentence.\n");
-  assert.equal(settled.status, 0, settled.said);
-});
 test("a sentence taken out of a view is asked for on the command line before there is a pull request", (t) => {
   const { preflight } = desk(t), open = preflight("--lost-sentences", "The work.\n");
   assert.equal(open.status, 1, open.said); assert.match(open.said, /second sentence/);

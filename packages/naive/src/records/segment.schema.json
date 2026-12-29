@@ -110,6 +110,140 @@
       "type": "string",
       "description": "The person or role who answers for it"
     },
+    "profile": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What buyers in the segment want and how they buy, as the study it cites found. segment.definition says who they are",
+      "properties": {
+        "needs": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What they are trying to get done or to avoid"
+        },
+        "buying_behaviour": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "Where, when and how often they buy, and what they use today"
+        },
+        "buying_criteria": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What they weigh when choosing, most important first"
+        },
+        "price_sensitivity": {
+          "enum": [
+            "low",
+            "medium",
+            "high",
+            "unknown"
+          ],
+          "description": "How much a change in price changes whether they buy"
+        },
+        "outcomes": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "The results they hope for once the need is met, in their terms"
+        }
+      }
+    },
+    "potential_inputs": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The inputs to the estimate of what the segment could be worth in a year that size and deal_size do not hold. The potential itself is computed and read as a metric reading",
+      "properties": {
+        "would_buy_share": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The part of size.buyers who would use this kind of product at all, from 0 to 1",
+          "properties": {
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "purchases_per_year": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How many purchases one buyer makes in a year"
+        },
+        "expected_share": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The part of those buyers the business expects to win, from 0 to 1",
+          "properties": {
+            "low": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "high": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            }
+          }
+        },
+        "assumptions": {
+          "type": "array",
+          "description": "What has to hold for these inputs to hold",
+          "items": {
+            "type": "object",
+            "required": [
+              "statement"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "statement": {
+                "type": "string",
+                "minLength": 1
+              },
+              "basis": {
+                "type": "string",
+                "description": "The source or reasoning behind it"
+              }
+            }
+          }
+        },
+        "price_per_purchase": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "What one purchase is worth, when it differs from deal_size",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

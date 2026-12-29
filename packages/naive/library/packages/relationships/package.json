@@ -48,7 +48,13 @@
     "packages/naive/src/records/board-meeting.schema.json",
     "packages/naive/src/records/contract.schema.json",
     "packages/naive/src/records/legal-matter.schema.json",
-    "packages/naive/src/records/ip-asset.schema.json"
+    "packages/naive/src/records/ip-asset.schema.json",
+    "packages/naive/src/records/relationship-assessment.schema.json",
+    "packages/naive/src/records/engagement-program.schema.json",
+    "packages/naive/src/records/interest-declaration.schema.json",
+    "packages/naive/src/records/matter-budget.schema.json",
+    "packages/naive/src/records/counsel-work.schema.json",
+    "packages/naive/src/records/ip-use.schema.json"
   ],
   "templates": [],
   "checks": [
@@ -63,7 +69,13 @@
     "board-meeting",
     "contract",
     "legal-matter",
-    "ip-asset"
+    "ip-asset",
+    "relationship-assessment",
+    "engagement-program",
+    "interest-declaration",
+    "matter-budget",
+    "counsel-work",
+    "ip-use"
   ],
   "layer": "purpose"
 }

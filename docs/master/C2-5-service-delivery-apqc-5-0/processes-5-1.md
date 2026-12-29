@@ -53,7 +53,7 @@ Definition: Defines each service the business offers: what it delivers, the proc
 | End state | every offered service has an accepted offer with procedure, requirements and goals; the service catalogue compiles |
 | Primary output | service-offer |
 | Outputs | service-offer (Stored); service-level (Stored); resource-availability (Computed); service-catalogue (Compiled); labor policy (Stored, Service delivery's own); request: list price (Request) |
-| Inputs | goal (boundary); stakeholder-profile (boundary); customer-experience-strategy (boundary); product (boundary); supplier (boundary); people (boundary); team-plan (boundary); service-performance (computed) |
+| Inputs | goal (boundary); stakeholder-profile (boundary); customer-experience-strategy (boundary, document); product (boundary); supplier (boundary); people (boundary); team-plan (boundary); service-performance (computed) |
 | Controls | function switch (5.0 on); public-commitment decision class (offering a service); strategy-or-constitution decision class (adding or retiring an offer); values; mission |
 | Mechanisms | service delivery agent (generate, judge); code (store, compute, compile); a person in the delivery role, the founder by default (decide, person store) |
 | Measures | offers with a procedure a second person has run; offers whose procedure changed after a shortfall |

@@ -27,7 +27,7 @@ Definition: Decides how the business builds or buys its solutions, sets the stan
 | Trigger | the IT intake, a decided business case, or a tool is asked for |
 | End state | each chosen system declared with its contract; standards written |
 | Primary output | connection |
-| Outputs | connection (Stored); instruction-file (Stored); decision: build or buy (Decision); request: policy exception (Request) |
+| Outputs | connection (Stored); instruction-file (Stored); decision: build or buy (Decision); request: policy exception (Request); decision-record (Stored); request (Request); decision-rights (Stored) |
 | Inputs | product (boundary); product-capability (boundary); requirement (boundary); constraints (boundary); spend-register (boundary); architecture-principle (function); configuration-item (function) |
 | Controls | new-dependency approval class; spend approval classes |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
@@ -53,8 +53,8 @@ Definition: Plans each solution's life from adoption to sunset, and retires outs
 | Trigger | a solution is adopted, or a notice of end of life arrives |
 | End state | each solution has a decided lifecycle; retired systems revoked |
 | Primary output | decision: solution lifecycle |
-| Outputs | decision: solution lifecycle (Decision); connection (Stored) |
-| Inputs | product (boundary); product-capability (boundary); connection (function); spend-register (boundary) |
+| Outputs | decision: solution lifecycle (Decision); connection (Stored); service (Stored); decision-record (Stored); project (Stored); configuration-item (Stored); request (Request) |
+| Inputs | product (boundary); product-capability (boundary); connection (function); spend-register (boundary); requirement (boundary); budget (boundary) |
 | Controls | cancel-or-downgrade approval class |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | connections unused for 90 days |
@@ -82,8 +82,8 @@ Definition: Designs each solution within the principles: its constraints, integr
 | Trigger | a solution is designed or changed |
 | End state | an architecture decided; conformance computed |
 | Primary output | decision: solution architecture |
-| Outputs | decision: solution architecture (Decision); connection (Stored); instruction-file (Stored); architecture-conformance (Computed); request: policy exception (Request) |
-| Inputs | architecture-principle (function); configuration-item (function); constraints (boundary); product (boundary); requirement (boundary); budget (boundary); venture-data-model (function) |
+| Outputs | decision: solution architecture (Decision); connection (Stored); instruction-file (Stored); architecture-conformance (Computed); request: policy exception (Request); configuration-item (Stored); requirement (Stored); it-calendar-entry (Stored); decision-record (Stored); project-stakeholder-register (Stored); request (Request) |
+| Inputs | architecture-principle (function); configuration-item (function); constraints (boundary); product (boundary); requirement (boundary); budget (boundary); venture-data-model (function); spend-register (boundary); service-level (venture); goal (boundary); team-plan (boundary); policy (venture) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | designs with an exception open |
@@ -104,8 +104,8 @@ Definition: Builds and tests the business's own solutions in its repositories, a
 | Trigger | a solution architecture is decided, or a requirement is scheduled |
 | End state | each built result raised as a change, with its test evidence |
 | Primary output | request: change |
-| Outputs | request: change (Request) |
-| Inputs | product (boundary); requirement (boundary); bug (boundary); architecture-principle (function); instruction-file (own); venture-data-model (function) |
+| Outputs | request: change (Request); handoff (Stored); change-request (Stored); request (Request) |
+| Inputs | product (boundary); requirement (boundary); bug (boundary); architecture-principle (function); instruction-file (own); venture-data-model (function); version-scope (boundary) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile) |
 | Measures | changes raised with passing tests |
@@ -126,7 +126,7 @@ Definition: Maintains the business's solutions: fixes bugs and support cases and
 | Trigger | a bug or support case is assigned to a solution |
 | End state | each fix raised as a change |
 | Primary output | request: change |
-| Outputs | request: change (Request) |
+| Outputs | request: change (Request); handoff (Stored); change-request (Stored); request (Request) |
 | Inputs | bug (boundary); support-case (boundary); product (boundary); configuration-item (function) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile) |

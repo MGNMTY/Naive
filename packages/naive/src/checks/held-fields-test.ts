@@ -57,7 +57,7 @@ const words = ["test-only", "2026-01", "2026-Q1", "2026", "USD", "US", "a1", "A1
 
 /** Text a pattern accepts: the shortest walk through it, one character for each class. Null when it uses more than this reads. */
 const fits = (pattern: string): string | null => {
-  const pool = [..."0a1bAcBCxZ9-_./: @#+"];
+  const pool = [..."0a1bAcBCxZ9-_./: @#+DH"];
   let at = 0;
   const one = (): string | null => {
     const c = pattern[at++];
@@ -169,6 +169,22 @@ const recordWith = (type: string, path: readonly string[]): { readonly value: Re
   return { value, wrong: validator.validate(value as Json, schema, file).map((w) => `${w.path}: ${w.message}`) };
 };
 
+/** Two made records as one: objects and lists part by part, and the second's word where both say something. */
+const joined = (a: Json | undefined, b: Json | undefined): Json => {
+  if (Array.isArray(a) && Array.isArray(b)) return Array.from({ length: Math.max(a.length, b.length) }, (_, n) => joined(a[n], b[n]));
+  if (!isObject(a) || !isObject(b)) return b ?? a ?? null;
+  return Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map((k) => [k, joined(a[k], b[k])]));
+};
+const isObject = (v: Json | undefined): v is Record<string, Json> => typeof v === "object" && v !== null && !Array.isArray(v);
+/**
+ * A test plan with all that the store asks of one before it is registered (../store/postgres/registered.sql). The store
+ * takes results and a verdict only after that, so a field inside them is written in a second change.
+ */
+const registeredPlan = (): Record<string, Json> => {
+  const parts = ["thesis.falsified_if", "assumptions", "method.who", "method.recruitment", "method.asked_or_observed", "measures.threshold.value", "measures.judged_by", "exclusions", "on_pass.what", "on_fail.what", "registered_at", "registered_by"];
+  return joined(parts.map((p) => recordWith("pre-registration", p.split(".")).value as Json).reduce(joined), { status: "registered" }) as Record<string, Json>;
+};
+
 const pg = await startPostgres();
 const db = await pg.database();
 await pg.sql(db, makeTables.pipe(Effect.andThen(makeRecordTables), Effect.andThen(found({
@@ -194,7 +210,12 @@ const computed = new Map(shape.owed.filter((o) => model.find((r) => r.id === o.t
 const keptAndRead = Effect.fn("keptAndRead")(function* (type: string, path: readonly string[], n: number, value: Record<string, Json>) {
   const r = yield* Records, sql = yield* SqlClient.SqlClient;
   const s = yield* r.connect(KEY), id = `t${n}`;
-  yield* r.change(s, { type, id, base: 0, value: value["id"] === undefined ? value : { ...value, id }, reads: [], task: "held-fields-test" });
+  const change = (base: number, given: Record<string, Json>) =>
+    r.change(s, { type, id, base, value: given["id"] === undefined ? given : { ...given, id }, reads: [], task: "held-fields-test" });
+  if (type === "pre-registration" && (value["results"] !== undefined || value["verdict"] !== undefined)) {
+    yield* change(0, registeredPlan());
+    yield* change(1, joined(joined(registeredPlan(), recordWith(type, ["results", "observed"]).value), { ...value, status: "registered" }) as Record<string, Json>);
+  } else yield* change(0, value);
   const table = tableFor(type, registry.get(fileOf.get(type) as string) as never, (f) => registry.get(f) as never);
   const [first = "", ...inside] = path;
   // A record type with no column of its own has no table, so the door's own history is where it is read.

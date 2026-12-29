@@ -122,6 +122,11 @@
       "paths": "packages/daedalus/scripts/preflight-baselines.ts",
       "verdict": "keep",
       "why": "Registers that baseline with its check, so a change that raises it fails (EE-409)."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names the baseline file packages/naive/src/checks/inputs-on-change.json as repository tooling, not a record, so the data model check covers it."
     }
   ]
 }

@@ -58,10 +58,13 @@ export { requestIdFor };
 
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : []);
 
+/** The element an importer belongs to. An activity we number ourselves, such as 12.4.1.N1, is no element, and a request says which element raised it. */
+const elementOf = (importer: string): string => importer.replace(/(\.N\d+)+$/, "");
+
 /** The request a missing record type raises, or the one that is there joined by this importer, or a null input when it is named there already. Pure. */
 export const requestFor = (type: Handle, importer: Importer, today: string, existing: Readonly<Record<string, unknown>> | undefined) => {
-  const id = requestIdFor(type), who = `${importer.element}@${importer.run}`, basis = strings(existing?.["basis"]);
-  const input = !existing ? { id, wants: type.id, about: `${type.id} is missing`, from: importer.element, basis: [who], raised: today, status: "requested" }
+  const from = elementOf(importer.element), id = requestIdFor(type), who = `${from}@${importer.run}`, basis = strings(existing?.["basis"]);
+  const input = !existing ? { id, wants: type.id, about: `${type.id} is missing`, from, basis: [who], raised: today, status: "requested" }
     : basis.includes(who) ? null : { ...existing, basis: [...basis, who] };
   return { id, who, joined: existing !== undefined, input };
 };
