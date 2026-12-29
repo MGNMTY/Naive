@@ -7,6 +7,7 @@ Re-derived on 2026-12-15 under the metamodel, with the three choices Torian sett
 ## 4. Owners placed by T5 and T8
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under its owner's name. In a business folder each of these is a file; on the hosted service it is a row in the business's own database ([EE-546](../../decisions/EE-546.json), [EE-559](../../decisions/EE-559.json)). System of record follows A3 and was proposed here and accepted by Torian on 2026-12-21 (decision FND-3).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) | System of record (A3, accepted as decision FND-3) |
 |---|---|---|---|---|---|

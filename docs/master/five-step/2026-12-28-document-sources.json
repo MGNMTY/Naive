@@ -1,0 +1,112 @@
+{
+  "id": "2026-12-28-document-sources",
+  "date": "2026-12-28",
+  "about": "A register that cites published documents shows what was read in each. Question: must a change prove what a source says? The verifier refused the same register three times because nothing in the change did, and rewording did not help. Delete: no copy of a source is kept in the repository. Simplify: headings only, one file per function, and the check only looks for them. Accelerate: a change opens only the sources it touches, and main opens none. Automate: test.ts runs it.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/check-document-sources.ts",
+      "verdict": "add",
+      "why": "The check: every row that cites a published document names headings from it, and the sources a change touches are opened."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-document-sources-test.ts",
+      "verdict": "add",
+      "why": "Its acceptance test, pushed before the check."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-document-sources-run-test.ts",
+      "verdict": "add",
+      "why": "Runs the whole check over a small repository."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-document-sources-too-often-test.ts",
+      "verdict": "add",
+      "why": "The test of a later correction: a site that answers with status 429 is asked too often, which is no refusal, so the check has to wait for it and ask again."
+    },
+    {
+      "paths": "packages/naive/src/checks/source-text.ts",
+      "verdict": "add",
+      "why": "Takes the text out of a PDF, an Office file, an old Word file or a web page."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/document-sources.json",
+      "verdict": "add",
+      "why": "One per function, beside its register: the address, the day it was opened and the headings found. No text is copied from a source."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Lists the new file among the ones that are no record, as the register beside it is."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Three rows name the check, its test and the reader."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Adds unpdf, which reads the text of a PDF, for this check only."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The same."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "Registers unpdf."
+    },
+    {
+      "paths": "packages/daedalus/src/rules/registry.ts",
+      "verdict": "keep",
+      "why": "Registers the rule."
+    },
+    {
+      "paths": "packages/daedalus/corpus/checks.json",
+      "verdict": "keep",
+      "why": "Registers the check with the corpus."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/seed-document-sources.json",
+      "verdict": "add",
+      "why": "A good and a bad case for the check."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "Names the build."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Says that the check and its tests settle nothing symbolic."
+    },
+    {
+      "paths": "packages/naive/src/checks/registers-without-sources.json",
+      "verdict": "add",
+      "why": "The two registers that were on main without headings when the check began. A baseline that may only shrink."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers that baseline, so that a change which only lowers it is shrink work."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/naive-cli-test.ts",
+      "verdict": "keep",
+      "why": "Says that the check reads this repository and not a business."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Three lines register the check and its tests."
+    },
+    {
+      "paths": "docs/master/builds/document-sources.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}

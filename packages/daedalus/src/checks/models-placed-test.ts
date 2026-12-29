@@ -14,6 +14,7 @@ const WAS = `${MASTER}/models`;
 
 /** Every model this move places: its folder name, and the folder under docs/master it now sits in. */
 export const PLACED: readonly (readonly [string, string])[] = [
+  ["ask-first", "B15-programs"],
   ["action-effects", "B15-programs"],
   ["activity", "B15-programs"],
   ["ai-share", "B9-documents-and-snapshots"],
@@ -29,6 +30,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["box-messages", "B12-authority-and-threat-model"],
   ["box-upcasters", "B1-levels-0-to-6"],
   ["bug", "C2-2-products-apqc-2-0"],
+  ["before-push", "daedalus"],
   ["build", "daedalus"],
   ["build-spec", "daedalus"],
   ["catch-up", "daedalus"],
@@ -95,6 +97,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["port-contract", "daedalus"],
   ["prereq-lock", "B7-ownership-and-master-records"],
   ["publish", "B9-documents-and-snapshots"],
+  ["quotes", "daedalus"],
   ["realizes", "daedalus"],
   ["readiness", "daedalus"],
   ["recipe", "B15-programs"],
@@ -113,6 +116,7 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["snapshot", "B9-documents-and-snapshots"],
   ["spec-life", "daedalus"],
   ["sandbox-sync", "D4-durability-cluster-and-workers"],
+  ["worker-end", "D4-durability-cluster-and-workers"],
   ["staffing", "D4-durability-cluster-and-workers"],
   ["staleness", "B15-programs"],
   ["start", "C1-the-venture-and-the-13-functions"],

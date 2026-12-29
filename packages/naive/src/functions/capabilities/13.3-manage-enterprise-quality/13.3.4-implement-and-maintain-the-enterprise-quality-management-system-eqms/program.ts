@@ -4,7 +4,6 @@
 import { e13_3_4 } from "./element.ts";
 import { planAndDeployEqmsScopeRule } from "./13.3.4.2-plan-and-deploy-the-eqms-scope-targets-and-goals/processes-with-checks.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E13_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
@@ -58,6 +57,5 @@ export const program = process(e13_3_4, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E13_1_1] },
   writes: [Process, DecisionRecord, Handoff],
 });

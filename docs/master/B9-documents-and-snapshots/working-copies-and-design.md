@@ -241,6 +241,14 @@ The white-box view: how each face above is met, from the same kind contracts.
 | Observation | ordering by the sha256 of each bound record against `built_from`, the target sha256 and the manifest's earlier versions, and the order copy elements are read |
 
 
+## Proposed decisions moved out of the README
+
+Neither is decided.
+They moved word for word out of [the README](README.md#folded-out-of-this-view) to keep the view README under 32 KB.
+
+- **Proposed EE: Promote the publication policy to a first-class node kind.** Give policy versions a statechart (`in-force` to `superseded`) so deploy rechecks pin policy version ids cleanly.
+- **Proposed EE: Serialize concurrent publishes per channel.** Add a channel publish lock so two publishes to one channel cannot race on the publications manifest.
+
 ## Fold notes moved out of the README
 
 These notes moved word for word out of [the README](README.md#folded-out-of-this-view) to keep the view README under 32 KB.

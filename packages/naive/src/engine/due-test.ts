@@ -7,6 +7,9 @@ import { join } from "node:path";
 import { spawnSync } from "node:child_process";
 import { runSync } from "../core/effect/run.ts";
 import { record } from "../core/provenance.ts";
+import { programFacts } from "./agents/function-spec.ts";
+import { needsOf } from "./need-now.ts";
+import { positionOf } from "./position.ts";
 import { after, covers, due, dueFor, isNews, isOpen, ofType, openBox, readRuns, recordRun, routeMatches, timeBoxSpan, underPrograms, writtenOf } from "./due.ts";
 import { plan } from "./loop.ts";
 import type { DueBox, DueProgram } from "./due.ts";
@@ -192,10 +195,26 @@ const started = plan([focusAuto["f/launch"]], { functions: { f: "manual" } }, ne
 expect("a later sprint's mode applies when the earlier campaign sets none", focusAuto["f/launch"].status === "due" && focusAuto["f/launch"].time_box?.id === "focus" && started?.action === "start" && started?.mode === "auto", started);
 expect("a start that is not a time, or an end that is not after it, is refused", timeBoxSpan("tomorrow", "2026-06-02T00:00:00.000Z") !== null && timeBoxSpan("2026-06-02T00:00:00.000Z", "2026-06-01T00:00:00.000Z") !== null && timeBoxSpan("2026-06-01T00:00:00.000Z", "2026-06-01T00:00:00.000Z") !== null && timeBoxSpan("2026-06-01T00:00:00.000Z", "2026-06-02T00:00:00.000Z") === null);
 
+// EE-604: no process waits for another, and Naive still suggests Strategy first to a new business that lists every function.
+{
+  const all = [...new Set(programFacts().programs.map((p) => p.function))], fresh = mkdtempSync(join(tmpdir(), "naive-due-new-"));
+  try {
+    writeFileSync(join(fresh, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments: all.toReversed() }));
+    const news = runSync(dueFor(fresh, now)).filter((e) => isNews(e) && e.status === "due");
+    expect("a new business that runs every function is told to start on Strategy, and on nothing else", all.length === 13 && news.length === 1 && news[0]?.workflow === "strategy/1.1.1", news.map((e) => e.workflow));
+    const next = needsOf(positionOf(fresh)).filter((n) => n.record !== "founder");
+    expect("and the first records it is said to need, after who the founder is, are Strategy's", next.length > 0 && next.every((n) => n.produced_by.length > 0 && n.produced_by.some((id) => id.startsWith("strategy/"))), next);
+  } finally { rmSync(fresh, { recursive: true, force: true }); }
+}
+
 // One venture folder: two functions in Discovery, read from the shipped function modules.
 const dir = mkdtempSync(join(tmpdir(), "naive-due-"));
 try {
   writeFileSync(join(dir, "venture.json"), JSON.stringify({ id: "v", name: "V", phase: "discovery", departments: ["strategy", "customer-service"] }));
+  expect("a process waits for no other one unless the business says so (EE-604)", by(runSync(dueFor(dir, now)))["customer-service/6.5.1"].status === "due");
+  // This business makes its weekly measure and its triage wait for the customer-service intake meeting.
+  const waits = { meetings: ["customer-service/6.1.1"] };
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ prerequisites: { set_by: { person: "ada", at: "2026-06-01T00:00:00Z" }, workflows: { "customer-service/6.5.1": waits, "customer-service/6.2.2": waits } } }));
   const first = runSync(dueFor(dir, now));
   const m = by(first);
   expect("a venture's programs come from the functions it lists", first.length === 50 && first.every((e) => ["strategy", "customer-service"].includes(e.function)) && "strategy/1.1.1" in m && "customer-service/6.2.2" in m, first.map((e) => e.workflow));
@@ -253,7 +272,7 @@ try {
   expect("record appends a run, and the program is then not due", rec.status === 0 && /recorded customer-service\/6\.2\.2 done/.test(rec.stdout) && triage()?.status === "not-due", rec.stderr);
   const text = cli("--at", now);
   expect("the plain listing gives one line per program with its title and why", text.status === 0 && /Nothing needs you now\. 1 more belongs to this phase and is not in Naive yet, so there is nothing to start: strategy\/1\.3\.6 Review execution of strategic initiatives\./.test(text.stdout)
-    && /blocked\s+strategy\/1\.3\.6\s+Review execution of strategic initiatives\s+It runs monthly and has never run\. Its steps are not in Naive yet, so there is nothing to start\. It is blocked: /.test(cli("--at", now, "--all").stdout), text.stdout);
+    && /due\s+strategy\/1\.3\.6\s+Review execution of strategic initiatives\s+It runs monthly and has never run\. Its steps are not in Naive yet, so there is nothing to start\.$/m.test(cli("--at", now, "--all").stdout), text.stdout);
   const unmade = (failed: boolean) => due([{ ...w("later", { kind: "schedule", every: "monthly" }), activities: [] }], failed ? [{ workflow: "f/later", at: "2026-06-01T00:00:00.000Z", outcome: "failed", by: "f-agent" }] : [], [], now)[0]!;
   expect("a process whose steps are not written says so, is never news, and its failed run is not called a failure", [false, true].every((f) => /not in Naive yet/.test(unmade(f).why) && !/failed/.test(unmade(f).why) && !isNews({ ...unmade(f), in_phase: true })), [unmade(false), unmade(true)]);
   expect("a bad outcome and a missing target are usage errors", cli("record", "strategy/1.1.1", "--outcome", "maybe").status === 2 && cli("record").status === 2);

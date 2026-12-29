@@ -17,6 +17,9 @@
 //             in naive.config.json the pull runs as a durable workflow (pullDurable, EE-161 phase 12b): a pull that
 //             dies resumes with the plan it made and writes nothing twice. It takes the run's claim first, so a
 //             second pull while one runs is refused at once (rule one-run) and exits 5, opening nothing.
+//   renderedAt   the one record a route with no [id] gives as of a time, for a record type that is kept nowhere and is
+//             worked out when it is read (competition/landscape, EE-639). A pull renders such a record only to write
+//             its receptions, and a replay leaves it out, because nothing held can drift.
 //   explain   one signal at every listener: salient or noise, and why; and what each live recipe's receptions say of it
 //   replay    render every projected record again from what it cites and report drift; writes nothing
 //   emit      a person records a signal in the venture's local library (raw/signals/), its address computed
@@ -31,9 +34,10 @@
 // It calls no model and copies no library signal into the venture.
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
+import { Effect } from "effect";
 import { readBlob } from "../../core/blobs.ts";
 import { activityStep, claimedRun, engineLayer, isDurable, plainStep, runDurable, type Step } from "../../core/effect/durable.ts";
-import { Refused } from "../../core/effect/errors.ts";
+import { IoError, Refused } from "../../core/effect/errors.ts";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { describe } from "../../core/effect/run.ts";
 import { canonicalJson } from "../../core/signal-id.ts";
@@ -56,8 +60,9 @@ import { recipeExports } from "../../engine/recipes/sandbox.ts";
 import { durationMs } from "../../engine/recipes/scoring.ts";
 import type { Known } from "../../engine/recipes/outcomes.ts";
 import type { Reception as Receptions, SignalType } from "../../records/types/records.d.ts";
+import { computedAt } from "../../records/computed-on-read.ts";
 import { asProjector } from "../acting.ts";
-import { call } from "../router.ts";
+import { call, registerComputed } from "../router.ts";
 import type { WorkflowEngine, WorkflowInstance } from "effect/workflow/WorkflowEngine";
 import { nowMs } from "../../platform/clock.ts";
 
@@ -81,15 +86,18 @@ async function context(dir: string) {
 const projector = (v: Venture, dir: string, route: string, action: string, extra: Record<string, unknown> = {}) =>
   call(asProjector({ venture: v.id, workspace: dir, route, action, via: "router", ...extra }) as Parameters<typeof call>[0]) as Promise<Reply>;
 
-/** The facts the listeners read: each file#field read through the router as the projector, and each collection's ids. */
-async function factsOf(dir: string, v: Venture, listeners: readonly Merged[]): Promise<{ facts: Facts; problems: string[] }> {
+/** What a call says to read as of a time, or nothing for a live read. */
+const asOf = (at: string | null): Record<string, unknown> => at === null ? {} : { reads_as_of: at };
+
+/** The facts the listeners read, live or as of a time: each file#field read through the router as the projector, and each collection's ids, which are always the ones it holds now. */
+async function factsOf(dir: string, v: Venture, listeners: readonly Merged[], at: string | null = null): Promise<{ facts: Facts; problems: string[] }> {
   const read: Record<string, unknown> = {};
   const problems: string[] = [];
   for (const ref of S.factRefs(listeners)) {
     const [file, field = ""] = ref.split("#");
     const route = S.routerRoute(file);
     if (!route) { problems.push(`the fact ${ref}: no record type lives at ${file}, so no predicate can read it`); continue; }
-    const r = await projector(v, dir, route, "read");
+    const r = await projector(v, dir, route, "read", asOf(at));
     if (!r.ok) { problems.push(`the fact ${ref}: ${r.error}`); continue; }
     if (r.result !== null && r.result !== undefined) read[ref] = S.fieldOf(r.result, field);
   }
@@ -140,6 +148,7 @@ async function current(dir: string, v: Venture, routes: readonly string[]) {
     const route = S.routerRoute(file);
     if (!route) { problems.push(`${r}: no record type lives at ${file}; the projection names a route the data model does not have`); continue; }
     where[r] = { file, route };
+    if (computedAt(file)) continue; // kept nowhere, so there is nothing to compare it with
     const got = await projector(v, dir, route, "read");
     if (!got.ok) { problems.push(`${route}: ${got.error}`); continue; }
     if (got.result !== null && got.result !== undefined) now[r] = got.result;
@@ -157,8 +166,8 @@ async function ventureStore(dir: string): Promise<Store> {
 }
 const readText = (store: Store) => async (p: string) => (await store.read(p))?.content ?? null;
 
-/** The facts a recipe names, each file#field read through the router as the projector, as of now. */
-async function recipeFacts(dir: string, v: Venture, recipe: LiveRecipe): Promise<{ values: Record<string, unknown>; problems: string[] }> {
+/** The facts a recipe names, each file#field read through the router as the projector, live or as of a time. */
+async function recipeFacts(dir: string, v: Venture, recipe: LiveRecipe, at: string | null): Promise<{ values: Record<string, unknown>; problems: string[] }> {
   const values: Record<string, unknown> = {};
   const problems: string[] = [];
   for (const [name, ref] of Object.entries(recipe.facts)) {
@@ -166,7 +175,7 @@ async function recipeFacts(dir: string, v: Venture, recipe: LiveRecipe): Promise
     const route = S.routerRoute(file);
     values[name] = null;
     if (!route) { problems.push(`${recipe.file}: the fact ${name} reads ${file}, where no record type lives`); continue; }
-    const r = await projector(v, dir, route, "read");
+    const r = await projector(v, dir, route, "read", asOf(at));
     if (!r.ok) { problems.push(`${recipe.file}: the fact ${name}: ${r.error}`); continue; }
     values[name] = r.result === null || r.result === undefined ? null : S.fieldOf(r.result, field) ?? null;
   }
@@ -182,7 +191,7 @@ type Through = { ok: true; records: Rendered[]; rendered: ByRecipe[]; noise: num
  * not change; only the records at a recipe's pattern, and the receptions of the listeners that project there, are
  * the recipe's. A recipe that renders null for a subject writes nothing for it.
  */
-async function throughRecipes(dir: string, v: Venture, listeners: readonly Merged[], recipes: readonly LiveRecipe[], subjects: readonly string[], plain: { records: readonly Rendered[]; receptions: readonly { kind: string; listener: string }[] }, types: readonly Typed[], now: string): Promise<Through> {
+async function throughRecipes(dir: string, v: Venture, listeners: readonly Merged[], recipes: readonly LiveRecipe[], subjects: readonly string[], plain: { records: readonly Rendered[]; receptions: readonly { kind: string; listener: string }[] }, types: readonly Typed[], now: string, at: string | null = null): Promise<Through> {
   const owned = (route: string) => recipes.some((r) => subjectIn(r.pattern, route) !== null);
   const replaced = new Set(listeners.filter((l) => l.then === "project" && l.consumer && "route" in l.consumer && recipes.some((r) => l.consumer && "route" in l.consumer && r.pattern === l.consumer.route)).map((l) => l.id));
   const plainNoise = plain.receptions.filter((x) => x.kind === "noise" && !replaced.has(x.listener)).length;
@@ -191,7 +200,7 @@ async function throughRecipes(dir: string, v: Venture, listeners: readonly Merge
   const rendered: ByRecipe[] = [];
   const problems: string[] = [];
   for (const recipe of recipes) {
-    const f = await recipeFacts(dir, v, recipe);
+    const f = await recipeFacts(dir, v, recipe, at);
     problems.push(...f.problems);
     const collection = collectionOf(recipe.pattern);
     const lint = collection === null ? [] : await S.idsIn(dir, collection);
@@ -223,7 +232,7 @@ type ReceptionWrite = { file: string; doc: unknown; derived_from: string[]; note
  *  at the venture's research.probe_rate, and each record's uptake is read from the provenance log as it stood before
  *  this pull. Built before anything is written, so the commit only writes; a document that cannot be built stops the
  *  list there, as an error the commit reports after the records and the receptions before it are written. */
-async function receptionsPlan(store: Store, t: Extract<Through, { ok: true }>, changes: readonly Change[], now: string, rate: number, log: readonly ProvLine[]): Promise<{ writes: ReceptionWrite[]; error?: string }> {
+async function receptionsPlan(store: Store, t: Extract<Through, { ok: true }>, changes: readonly Change[], cited: (_ch: Change) => string[], now: string, rate: number, log: readonly ProvLine[]): Promise<{ writes: ReceptionWrite[]; error?: string }> {
   const writes: ReceptionWrite[] = [];
   for (const { recipe, render } of t.rendered) {
     const ch = changes.find((c) => c.route === render.route);
@@ -234,7 +243,7 @@ async function receptionsPlan(store: Store, t: Extract<Through, { ok: true }>, c
     if (!built.ok) return { writes, error: `${file}: ${built.errors.join("; ")}` };
     const held = await store.read(file);
     if (held && ch.kind === "unchanged") { try { if (sameReceptions(JSON.parse(held.content) as Receptions, built.doc)) continue; } catch { /* rewrite a file that is not JSON */ } }
-    writes.push({ file, doc: built.doc, derived_from: [recordFile], note: `signal pull: receptions of ${recipe.file} (${recipe.sha256.slice(0, 12)}) as of ${now}` });
+    writes.push({ file, doc: built.doc, derived_from: computedAt(recordFile) ? cited(ch) : [recordFile], note: `signal pull: receptions of ${recipe.file} (${recipe.sha256.slice(0, 12)}) as of ${now}` });
   }
   return { writes };
 }
@@ -427,12 +436,14 @@ async function planPull(dir: string, store: Store, now: string, keep: (_l: Loade
   const addresses = new Map(g.signals.map((s) => [s.signal.id, s.address]));
   const derived = (ch: Change) => [...ch.cites.map((id) => addresses.get(id) ?? id), ...ch.facts.filter((x) => !x.startsWith("ids:")).map(S.factFile)];
   // Records in route order, so a crash leaves the cursor where it was and the next pull redoes it.
-  const commits: Commit[] = d.changes.map((ch) => {
+  // A record that is kept nowhere is not among them: it is worked out when it is read (EE-639).
+  const changes = d.changes.map((ch) => computedAt(have.where[ch.route].file) ? { ...ch, kind: "unchanged" as const } : ch);
+  const commits: Commit[] = changes.filter((ch) => !computedAt(have.where[ch.route].file)).map((ch) => {
     const { file, route } = have.where[ch.route];
     if (ch.kind === "kept" || ch.kind === "unchanged") return { kind: ch.kind === "kept" ? "kept" : "verify", file };
     return { kind: "write", file, route, record: ch.record, derived: derived(ch), note: `signal pull: ${ch.kind} from ${ch.cites.length} signal${ch.cites.length === 1 ? "" : "s"}` };
   });
-  const rw = await receptionsPlan(store, t, d.changes, now, probeRate(dir), log);
+  const rw = await receptionsPlan(store, t, changes, derived, now, probeRate(dir), log);
   const proposals = d.proposals.map((p) => {
     const l = c.listeners.find((x) => x.id === p.listener);
     return { id: p.id, input: { id: p.id, question: `Signal ${p.view.id} (${p.view.type}@${p.view.version} about ${p.view.subject}, ${p.view.time}) is salient at listener ${p.listener}${l?.note ? `: ${l.note}` : ""}. What does it change?`,
@@ -444,6 +455,7 @@ async function planPull(dir: string, store: Store, now: string, keep: (_l: Loade
     const file = S.recordFile(m.route);
     const addr = addresses.get(m.view.id) ?? m.view.id;
     if (!S.routerRoute(file)) { out.problems.push(`listener ${m.listener}: no record type lives at ${file} to mark stale`); continue; }
+    if (computedAt(file)) { out.problems.push(`listener ${m.listener}: ${file} is worked out when it is read, so it is never stale and nothing marks it`); continue; }
     if (marked.has(`${file} ${addr}`)) continue;
     marks.push({ file, listener: m.listener, source: bySignal.get(m.view.id)?.library ?? S.LOCAL_LIBRARY, addr });
   }
@@ -621,10 +633,45 @@ export async function replay(dir: string, { now = iso(nowMs()) }: { now?: string
   const t = await throughRecipes(dir, c.v, c.listeners, live.recipes, [...subjects], r, c.types, now);
   if (!t.ok) return { ok: false, error: t.error, problems: c.problems };
   const have = await current(dir, c.v, t.records.map((x) => x.route));
-  const d = S.diff(t.records.filter((x) => have.where[x.route]), have.now);
+  const d = S.diff(t.records.filter((x) => have.where[x.route] && !computedAt(have.where[x.route].file)), have.now);
   const drift = d.changes.filter((x) => x.kind === "new" || x.kind === "changed").map((x) => ({ file: have.where[x.route].file, kind: x.kind, rendered: x.record, held: x.before ?? null }));
   return { ok: true, result: { subjects: [...subjects], records: d.changes.length, drift }, problems: [...c.problems, ...g.problems, ...f.problems, ...t.problems, ...have.problems, ...r.problems] };
 }
+
+const promised = <A>(path: string, work: () => Promise<A>): Effect.Effect<A, IoError> => Effect.tryPromise({ try: work, catch: (cause) => new IoError({ op: "render", path, cause }) });
+
+/**
+ * The one record a route with no [id] gives as of a time, for a record type that is kept nowhere (EE-639): every signal
+ * its listeners or its recipe hear that was observed by then, screened as a pull screens them, folded as a pull folds
+ * them. Null when no such signal is known. A past read takes the facts as they stood then, with the listeners, the
+ * recipe and the libraries of today. It fails, and does not answer with less, when a library cannot be read or when a
+ * listener or the recipe reads the record itself. It writes nothing.
+ */
+export const renderedAt = Effect.fn("renderedAt")(function* (dir: string, route: string, now: Date, past: boolean): Effect.fn.Return<unknown, IoError | Refused> {
+  const file = S.recordFile(route);
+  const refuse = (message: string) => new Refused({ rule: "computed-on-read", message: `${file} cannot be worked out: ${message}` });
+  const c = yield* promised(file, () => context(dir));
+  const gone = c.libs.flatMap((l) => (l.problem ? [l.problem] : []));
+  if (gone.length) return yield* refuse(gone.join("; "));
+  const live = yield* promised(file, () => ventureStore(dir).then((store) => liveRecipes(readText(store))));
+  const failure = live.failures.find((f) => f.startsWith(`${route}.recipe.ts`));
+  if (failure) return yield* refuse(failure);
+  const recipes = live.recipes.filter((r) => r.pattern === route);
+  const listeners = c.listeners.filter((l) => l.then === "project" && l.consumer && "route" in l.consumer && l.consumer.route === route);
+  if ([...S.factRefs(listeners), ...recipes.flatMap((r) => Object.values(r.facts))].some((ref) => S.factFile(ref) === file)) return yield* refuse("a listener or its recipe reads the record itself");
+  const heard = [...new Set([...S.heardTypes(listeners, c.types), ...recipes.flatMap((r) => rangeIds(r.ranges))])].sort();
+  const found = yield* Effect.forEach(c.libs, (l) => promised(file, () => S.signalsOf(l, heard, null, c.types)));
+  const known = S.dedupeSignals(found.map((s) => s.signals)).filter((s) => Date.parse(s.signal.observed) <= now.getTime());
+  const { kept } = yield* promised(file, () => screenRemoteSignals(dir, c.libs, known));
+  if (!kept.length) return null;
+  const at = iso(now.getTime()), then = past ? now.toISOString() : null;
+  const f = yield* promised(file, () => factsOf(dir, c.v, listeners, then));
+  const r = S.render({ signals: kept, types: c.types, listeners, facts: f.facts, now: at });
+  if (r.status === "raised") return yield* refuse(r.why ?? "the render raised");
+  const t = yield* promised(file, () => throughRecipes(dir, c.v, listeners, recipes, kept.map((s) => s.signal.subject), r, c.types, at, then));
+  if (!t.ok) return yield* refuse(t.error);
+  return t.records.find((x) => x.route === route)?.record ?? null;
+});
 
 export type EmitOptions = { props?: Record<string, unknown>; subject?: string; time?: string; rating?: string; by?: string; cites?: string[]; supersedes?: string; retracts?: string; now?: string };
 
@@ -707,6 +754,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const usage = "usage: node packages/naive/src/router/orchestration/signals.ts <venture dir> pull | explain <signal id> | replay | emit <type> --props '<json>' [--subject <id>] [--supersedes|--retracts <signal id>]";
   if (!dir || !isVentureDir(dir)) { console.error(usage); process.exit(2); }
   const what = opt("explain") ? "explain" : a[0];
+  registerComputed((await import("../computed.ts")).computedStore); // a listener may read a record that is worked out when it is read
   const now = opt("now");
   let r: { ok: boolean; error?: string; result?: unknown; problems?: string[] } & Record<string, unknown>;
   if (what === "pull" && isDurable(dir)) {

@@ -14,7 +14,7 @@ It holds 94 of the 138 record types a business can keep (`level: venture` in `..
 |---|---|
 | `workspace.json` | The workspace that holds the one business |
 | `ventures/steadfast/venture.json` | Who the business is: its promise, industry (NAICS 611620), phase and the functions it runs |
-| `ventures/steadfast/raw/`, `ideas/` | The founder's idea in her own words, the idea map and graph built from it, an interview note, and a triage of a later dump |
+| `ventures/steadfast/raw/`, `ideas/` | The founder's idea in her own words, the idea map built from it (the idea graph is worked out from the map when it is read), an interview note, and a triage of a later dump |
 | `ventures/steadfast/strategy/` | The telos, goals, requirements, bets, the pre-registration that tested demand before anything was built, the problem tree, the customer profile, constraints, exit criteria and the target architecture |
 | `ventures/steadfast/validation/` | Five interviews, the solution, pricing, product-market fit, go-to-market, plan, operations readiness and beta feedback |
 | `ventures/steadfast/competitors/`, `markets/`, `industries/` | Three alternatives with their signals, and the market and industry cells |
@@ -33,6 +33,7 @@ It holds 94 of the 138 record types a business can keep (`level: venture` in `..
 ## Run and test
 
 - `node packages/naive/src/checks/check-ventures.ts packages/naive/src/records/examples/coaching` and the other workspace checks (`check-goals`, `check-derivation`, `check-problems`, `check-telos`, `check-governance`, `check-team`, `check-validation`) pass, and `node test.ts` runs them.
+- `node packages/naive/src/checks/check-record-references.ts` lists ten references of the five interviews that point at no record: their transcripts are not in `raw/sources/`, and the evidence they name is evidence written inside `strategy/problem.json`, not a record in `evidence/results/`. Naive's own run holds them in [`record-references.json`](../../../checks/record-references.json), which only shrinks.
 - `node packages/naive/src/platform/check-records.ts packages/naive/src/records/examples/coaching/ventures/steadfast` validates every record against its schema.
 - `node packages/naive/src/platform/check-provenance.ts packages/naive/src/records/examples/coaching/ventures/steadfast` checks the log's chain. The blob store (`.naive/`) is not committed, so a version's bytes can be read back only on a machine that ran the baseline.
 

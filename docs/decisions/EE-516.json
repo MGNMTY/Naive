@@ -1,0 +1,33 @@
+{
+  "id": "EE-516",
+  "date": "2026-12-22",
+  "decision": "What a record in draft does around its own node.\n\nWhat Torian agreed, by the number of the question in the list of sixteen: (Q6) An approved policy or an active goal has no way back to draft; a new version replaces it. (Q7) A policy in review and not yet approved does not count for a program; it counts once it is approved. (Q8) Writing a draft does not start a program that listens for that record. (Q9) The timeline says that a record entered or left draft. (Q10) A document shows a draft marked as a draft, and the document is held from approval. (Q11) The measures of a goal nobody adopted do not raise a decision's rank. (Q12) A draft is not evidence that a phase is finished. (Q13) Writing a draft makes that part of the business read as started, never as operating. (Q14) When a record returns to draft, the records built from it are marked with a note. (Q16) A draft that an outside system holds, such as an unsent invoice, does not count here. The other six of the sixteen are in EE-514.\n\nWhat the agents added, and Torian has not answered by itself: (i) Q6 and Q7 hold for every record that is approved or active, and not only for a policy and a goal. (ii) A program that listens for a record starts when the record reaches the state its trigger names. (iii) An export marks a draft the way a document does. (iv) After the note of Q14 nothing stops. (v) Where an outside system holds the draft, the reason says to finish it in that system.\n\nHow the agents read it beside later decisions. This is a reading and not Torian's answer: (a) EE-727 has an input name the state it needs. Q7 is then the state approved on that input, and Q8 is a trigger that names a state. (b) By EE-727 a state of its kind is worked out on every read and a watcher puts each change on the timeline. A document that people move through review keeps a chart driven by events, so for it Q9 is that chart's own event. (c) EE-620 and EE-705 say what an input does when its record gets a new version or is taken back. Q14 adds a note on the records built from it, and does not take the place of the input's own answer.\n\nNot built, but for Q6, which the kinds' tables hold.",
+  "why": "On 2026-12-22 at 08:26Z Torian asked what a draft does: \"What kind of behavior does it cause in this node and the related nodes? Or what kind of effects does it cause?\" (cmsg_01TRojivaFzywKqAKrsycdv8RZ8MqimMdcdx92CoRLj9kP). At 09:32Z the agent put sixteen questions with a recommendation each and asked for one reply to all of them (cmsg_01TRojivaFzywKqAKrsycdv8HTa6Ai1gnFfB6QWfzdCiZp). Ten of them are this record. In the agent's words: 6, \"Can a person take an approved policy or an active goal back to draft? Today no. Recommend no. A new version replaces it.\" 7, \"Does a policy in review, not yet approved, count for a program? Today yes. Recommend no, only once approved.\" 8, \"Can writing a draft start a program that listens for that record? Today yes. Recommend no.\" 9, \"Should the timeline say a record entered or left draft?\" with \"Recommend yes.\" 10, \"Does a document show a draft? Today yes, unmarked. Recommend show it marked, and hold the document from approval.\" 11, \"Do the measures of a goal nobody adopted raise a decision's rank? Today yes. Recommend no.\" 12, \"Does a draft count as evidence a phase is finished? Today yes. Recommend no.\" 13, \"Does writing a draft make that part of the business read as operating? Today it can. Recommend started, never operating.\" 14, \"A record returns to draft. Are records built from it marked? Today only some. Recommend yes, with a note.\" 16, \"An outside system holds its own draft, such as an unsent invoice. Does it count here? Recommend no.\" At 09:38Z Torian answered: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8PEPPaQXnbEpMpV8FNK6joX).",
+  "status": "in-force",
+  "related": [
+    "EE-496",
+    "EE-514",
+    "EE-620",
+    "EE-705",
+    "EE-727"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B7-ownership-and-master-records/record-draft.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/record-draft.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A record in review that a program counts as approved, a draft that starts a program or proves a phase finished, or a document that shows a draft unmarked.",
+    "owner": "F-master"
+  }
+}

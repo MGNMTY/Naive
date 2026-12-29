@@ -443,6 +443,11 @@
       "path": "packages/naive/src/engine/kinds/decision-test.ts",
       "scenario": "a write that brings a withdrawn decision back",
       "end_state": "withdrawn (withdrawn is absorbing)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/decision-by-person-test.ts",
+      "scenario": "ByPerson: a write decides a decision and names a role, or somebody the business does not know, as its approver",
+      "end_state": "open (the router refuses it and writes nothing)"
     }
   ],
   "model_steps": [

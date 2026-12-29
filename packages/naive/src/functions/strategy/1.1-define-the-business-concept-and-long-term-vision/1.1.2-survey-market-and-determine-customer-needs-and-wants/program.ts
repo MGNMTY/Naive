@@ -11,13 +11,15 @@
 // The customer is read from strategy/icp today: the contract names the stakeholder profile, which has no record type yet.
 
 import { e1_1_2 } from "./element.ts";
-import { E1_1_1 } from "../../handles.ts";
+import { create, misnamed, modify, placeOf } from "../../../../engine/program/acts.ts";
 import { activity, allOf, both, every, has, met, process, task, type Check, type Rec } from "../../../../engine/program/program.ts";
 import { NONE_FOUND } from "../1.1.1-assess-the-external-environment/program.ts";
-import { Competitor } from "../../../../records/types/competitor.record.ts";
+import { Icp } from "../../../../records/types/icp.record.ts";
 import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { ResearchSynthesis } from "../../../../records/types/research-synthesis.record.ts";
 import { ValidationFeedback } from "../../../../records/types/validation-feedback.record.ts";
 import { ValidationInterview } from "../../../../records/types/validation-interview.record.ts";
+import { ValidationPlan } from "../../../../records/types/validation-plan.record.ts";
 import { ValidationPricing } from "../../../../records/types/validation-pricing.record.ts";
 import { ValidationProblem } from "../../../../records/types/validation-problem.record.ts";
 import { ValidationSolution } from "../../../../records/types/validation-solution.record.ts";
@@ -30,7 +32,7 @@ export const prompts = {
   },
   draftRegistration: {
     id: "draftRegistration",
-    text: "Read the validation plan and the pre-registrations that exist. For each open assumption that no pre-registration covers, write one pre-registration of status draft: the claim written so it can fail and what would show it false, who is studied and how they are found, what is asked or observed, each measure with the line it must pass and the date it is judged by, what does not count as evidence, and what the business does on a pass and on a fail. Leave registered_at and registered_by out, because only a person registers one. Never answer with a pre-registration that exists. If every open assumption is covered, answer with an empty array.",
+    text: "Read the validation plan and the pre-registrations that exist. For each open assumption that no pre-registration covers, write one pre-registration whose id begins with needs- and whose status is draft: the claim written so it can fail and what would show it false, who is studied and how they are found, what is asked or observed, each measure with the line it must pass and the date it is judged by, what does not count as evidence, and what the business does on a pass and on a fail. Leave registered_at and registered_by out, because only a person registers one. Never answer with a pre-registration that exists. If every open assumption is covered, answer with an empty array.",
   },
   captureNeeds: {
     id: "captureNeeds",
@@ -42,7 +44,7 @@ export const prompts = {
   },
   synthesize: {
     id: "synthesize",
-    text: "Read the problem record, the pre-registrations, every interview and every feedback entry. Answer with one research synthesis of status in-review, since a person reviews it next: the question the research set out to answer, who was studied and how they were reached, the interviews read, each finding written so it could be wrong with the interview or feedback ids it rests on in supported_by, the conclusion, and what this research cannot say. Never write a finding that no interview or feedback entry supports.",
+    text: "Read the problem record, the pre-registrations, every interview and every feedback entry. Answer with one research synthesis whose id begins with needs- and whose status is in-review, since a person reviews it next: the question the research set out to answer, who was studied and how they were reached, the interviews read, each finding written so it could be wrong with the interview or feedback ids it rests on in supported_by, the conclusion, and what this research cannot say. Never write a finding that no interview or feedback entry supports.",
   },
   approveSynthesis: {
     id: "approveSynthesis",
@@ -79,7 +81,16 @@ const needsCaptured: Check = {
   },
 };
 
-/** This process's syntheses: every one but the record of a search that found no competitor, which is 1.1.1.1's. */
+/** What the model writes of a pre-registration it drafts. Who registered it and when are a person's, so neither is here. */
+const REGISTRATION_FIELDS = ["id", "title", "status", "thesis", "assumptions", "method", "measures", "exclusions", "on_pass", "on_fail"] as const;
+/** What the model writes of the synthesis it drafts. */
+const SYNTHESIS_FIELDS = ["id", "status", "question", "population", "interviews", "findings", "conclusion", "limitations"] as const;
+/** How this process names the pre-registrations and the research syntheses it writes, so it never changes one another process wrote. */
+const OURS = { ids: ["needs-"] } as const;
+const DRAFT_REGISTRATION = create(PreRegistration, "id", OURS);
+const DRAFT_SYNTHESIS = create(ResearchSynthesis, "id", OURS), APPROVE_SYNTHESIS = modify(ResearchSynthesis, ["status"], OURS);
+
+/** A synthesis of the customer's needs, whoever wrote it: every one but the record of a search that found no competitor, which is 1.1.1.1's. */
 const isOurs = (r: Rec): boolean => r.id !== NONE_FOUND;
 
 /** A synthesis is approved by a person, and every finding cites an interview or a feedback entry that exists. */
@@ -119,7 +130,7 @@ export const program = process(e1_1_2, {
       ),
       tasks: {
         "1.1.2.1.N1": task.worker.generate({ title: "Draft the validation plan", reads: ["strategy/problem", "strategy/icp", "product"], writes: "validation/plan", schema: "validation-plan.schema.json", prompt: prompts.planResearch }),
-        "1.1.2.1.N2": task.worker.generate({ title: "Draft a pre-registration for each assumption without one", reads: ["validation/plan", "strategy/pre-registration", "strategy/icp"], writes: "strategy/pre-registration", schema: "pre-registration.schema.json", prompt: prompts.draftRegistration }),
+        "1.1.2.1.N2": task.worker.generate({ title: "Draft a pre-registration for each assumption without one", reads: [ValidationPlan, Icp], mayRead: [PreRegistration], act: DRAFT_REGISTRATION, fills: REGISTRATION_FIELDS, prompt: prompts.draftRegistration, refuse: (d) => misnamed(DRAFT_REGISTRATION, d.id) }),
         "1.1.2.1.N3": task.hole("Register each pre-registration", "a person task writes fixed fields, so it cannot write who registered it and when; a person registers it with naive prereg register"),
         "1.1.2.1.N4": task.hole("Hold the interviews and collect the feedback", "no task kind lets a person write a new record; a person writes each interview and feedback entry through the door"),
         "1.1.2.1.N5": task.hole("Write the pricing and the solution that were tested", "the view gives 1.1.2.1 both records for now and does not say what it writes in them (item P5)"),
@@ -136,16 +147,15 @@ export const program = process(e1_1_2, {
     }),
     "1.1.2.3": activity({
       title: "Assess customer needs and wants",
-      entry: both(has("validation/interviews"), met("1.1.2.2")),
+      entry: both(has(placeOf(ValidationProblem)), both(has("validation/interviews"), met("1.1.2.2"))),
       exit: synthesisCited,
       tasks: {
-        "1.1.2.3.N1": task.worker.generate({ title: "Draft the research synthesis", reads: ["strategy/problem", "strategy/pre-registration", "validation/interviews", "validation/feedback"], writes: "validation/research-syntheses", schema: "research-synthesis.schema.json", prompt: prompts.synthesize }),
-        "1.1.2.3.N2": task.person({ title: "Approve the research synthesis", reads: ["validation/research-syntheses"], writes: "validation/research-syntheses", asks: prompts.approveSynthesis, confirm: { status: "approved" }, only: (r) => isOurs(r) && r.value.status === "in-review" }),
+        "1.1.2.3.N1": task.worker.generate({ title: "Draft the research synthesis", reads: [ValidationProblem, ValidationInterview], mayRead: [PreRegistration, ValidationFeedback], act: DRAFT_SYNTHESIS, fills: SYNTHESIS_FIELDS, prompt: prompts.synthesize, refuse: (d) => misnamed(DRAFT_SYNTHESIS, d.id) }),
+        "1.1.2.3.N2": task.person({ title: "Approve the research synthesis", reads: [ResearchSynthesis], act: APPROVE_SYNTHESIS, asks: prompts.approveSynthesis, confirm: { status: "approved" }, only: (r) => misnamed(APPROVE_SYNTHESIS, r.id) === null && r.value.status === "in-review" }),
         "1.1.2.3.N3": task.hole("Compute the product-market-fit signal", "no derived record type holds it; validation/product-market-fit is a record kept as written, and code writes no such record"),
       },
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1], records: [PreRegistration] },
-  writes: [PreRegistration, ValidationProblem, Competitor, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
+  writes: [ValidationProblem, ValidationFeedback, ValidationInterview, ValidationPricing, ValidationSolution],
 });
