@@ -1,0 +1,57 @@
+{
+  "id": "2026-12-29-support-policy-and-channels",
+  "date": "2026-12-29",
+  "about": "Three more contact channels, and the support policy document shows what its record holds (EE-772). By its author's account the change was written before this plan, in the draft of Customer Service's register, and taken out because EE-706 does not cover it. The build waits for that register, which brings the fields the document reads. Not built on main: all of it.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/records/support-case.schema.json",
+      "verdict": "keep",
+      "why": "The channel of a case also takes text-message, letter and in-person."
+    },
+    {
+      "paths": "packages/naive/src/records/support-policy.schema.json",
+      "verdict": "keep",
+      "why": "The channels of a policy take the same three."
+    },
+    {
+      "paths": "packages/naive/src/records/types/records.d.ts",
+      "verdict": "keep",
+      "why": "Generated from the two schemas."
+    },
+    {
+      "paths": "packages/naive/src/functions/documents.json",
+      "verdict": "keep",
+      "why": "The support policy document gets a section for each thing its record holds, each left out when the record does not hold it."
+    },
+    {
+      "paths": "packages/naive/src/functions/customer-service/support-documents-test.ts",
+      "verdict": "keep",
+      "why": "The document reads back each new section from the record, and a case of each new channel is written."
+    },
+    {
+      "paths": "packages/naive/src/functions/customer-service/6.3-service-products-after-sales/6.3.1-register-products/registrations.ts",
+      "verdict": "keep",
+      "why": "A unit registered by letter or in person says so."
+    },
+    {
+      "paths": "packages/naive/src/functions/customer-service/6.3-service-products-after-sales/6.3.1-register-products/asks-a-person-test.ts",
+      "verdict": "keep",
+      "why": "The cases for the two channels."
+    },
+    {
+      "paths": "packages/naive/src/functions/customer-service/README.md",
+      "verdict": "keep",
+      "why": "Says what the test of the document reads back."
+    },
+    {
+      "paths": "docs/master/builds/support-policy-and-channels.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/customer-service.json",
+      "verdict": "keep",
+      "why": "Lists the build."
+    }
+  ]
+}

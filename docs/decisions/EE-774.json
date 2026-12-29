@@ -1,0 +1,48 @@
+{
+  "id": "EE-774",
+  "date": "2026-12-29",
+  "decision": "Four new fields on Finance's records are labels, without a lifecycle of their own: what customs decided on a declaration (released, held for inspection, refused or seized), what a customer answered to a bill, how a disputed payment or bill ended, and the stage of a product's life that an amount on a forecast line falls in. Each is to be listed, with its reason, among the things that are not on the graph. A later field named like a state is not covered by this.\n\nTorian has not answered this. The coordinator, an agent, chose it on 2026-12-29, and Torian can change it.\n\nNot built: the four fields.",
+  "why": "Finance's agent asks for these four fields, so that the records can hold what its documents have to say. A new entry in the list of things that are not on the graph needs an agreement of its own (EE-706). EE-738 answers the same question for seven of Supply Chain's fields and says that it covers no later field.\n\nThe coordinator chose what Finance's agent had recommended (2026-12-29, 01:28Z). It rests the choice on two messages by Torian, neither of which names these fields. On 2026-12-28 at 18:32Z: \"Okay, and if anything needs me within the next 2 hours, just go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8ELaSk9ZujPRzWC2WFMKuXh). At 21:34Z: \"Awesome. Keep working this way\" (cmsg_01TRojivaFzywKqAKrsycdv83bgsFHDTz5ZtzactzvRrfB). The two hours of the first message had passed by then.\n\nEach of the four says something once, when it is written, about a record that has its own status or needs none. A lifecycle beside it would be a second place that says where the same record stands.",
+  "status": "in-force",
+  "related": [
+    "EE-706",
+    "EE-738"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/customs-declaration.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/invoice.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/fraud-case.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/forecast.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/graph-coverage.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "One of the four fields gets a lifecycle of its own or is listed without a reason, or this decision is cited for another field or as Torian's own answer.",
+    "owner": "F-master"
+  }
+}

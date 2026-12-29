@@ -1,0 +1,35 @@
+{
+  "id": "EE-772",
+  "date": "2026-12-29",
+  "decision": "A support case can come in by text message, by letter or in person, beside the channels it had, and a support policy can name those three. The support policy document shows what the policy record holds of the business's promises, what counts as a complaint, how to make one, the steps it goes through, where to turn next, what is asked of customers, other ways to get help and who answers for the policy. A part the record does not hold is left out of the document.\n\nTorian has not answered this personally. The project's coordinator, a Claude session, chose the recommended answer on 2026-12-29, under the arrangement in Torian's messages quoted below, and reports it to Torian. It can be taken back: the values and the sections are each an addition.\n\nNot built on main: both. On main the policy record has no field yet for the promises, complaints, what is asked of customers, other help or the owner. Those fields are among the ones EE-706 agrees, and come with the register of Customer Service.",
+  "why": "EE-706 says that a change to a document's definition needs an agreement of its own, and the added channels are values and not fields, so the register of Customer Service may bring neither. Without the first, a contact by letter has no channel to be recorded under. Without the second, a founder can fill in how to complain and no customer reads it. A decision card asked Torian for both and recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8VNRhSGQLAb5ZtzRxgJSMUW). It was withdrawn unanswered when the coordinator chose. The arrangement: on 2026-12-28 at 18:32Z Torian wrote \"Okay, and if anything needs me within the next 2 hours, just go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8ELaSk9ZujPRzWC2WFMKuXh), and at 21:34Z \"Awesome. Keep working this way\" (cmsg_01TRojivaFzywKqAKrsycdv83bgsFHDTz5ZtzactzvRrfB). The coordinator chose after those two hours were over, and reads the second message as keeping the arrangement going. Neither message names this choice.",
+  "status": "in-force",
+  "related": [
+    "EE-706"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/support-case.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/support-policy.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A support case or policy refuses text message, letter or in person as a channel, or the support policy document leaves out a promise, a complaint step or the owner that the record holds.",
+    "owner": "F-master"
+  }
+}

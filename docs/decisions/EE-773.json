@@ -1,0 +1,23 @@
+{
+  "id": "EE-773",
+  "date": "2026-12-29",
+  "decision": "The documents a function already has may also show the optional fields that its register added to its record types. A change made for this adds sections and columns to those documents and takes none away. Two limits hold. A section is left out when no record holds anything for it. A document never shows a field to somebody who may not read the record the field comes from.\n\nWho decided: the coordinating agent chose this on 2026-12-29, on the recommendation of the thread that wrote Assets' register. Torian has not been asked about it personally, and can change it later.\n\nIt covers only the fields a register's pull request added. A new document, a new record type and a section people write by hand are not covered.\n\nNot built on main: the sections and columns. Each comes with a pull request of its own function.",
+  "why": "EE-706 agrees the registers and their fields, and says that a change to a document's definition needs an agreement of its own. Without one, a founder can fill a field, such as who an asset was handed to, and no document shows it. On 2026-12-28 at 18:32Z Torian wrote: \"Okay, and if anything needs me within the next 2 hours, just go with your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8ELaSk9ZujPRzWC2WFMKuXh). At 21:34Z Torian wrote: \"Awesome. Keep working this way\" (cmsg_01TRojivaFzywKqAKrsycdv83bgsFHDTz5ZtzactzvRrfB). The coordinating agent reads the second message as keeping the first arrangement going. Neither message names this choice, and it was made after the two hours had passed.",
+  "status": "in-force",
+  "related": [
+    "EE-706"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request that cites this decision and removes a section or column, adds a document, shows an empty section, or shows a field to somebody who may not read its record.",
+    "owner": "F-master"
+  }
+}
