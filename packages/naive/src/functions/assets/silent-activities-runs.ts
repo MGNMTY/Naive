@@ -50,7 +50,7 @@ const asked = (activity: string, wants: string, about: string, h: Held, id: stri
   record: Request, id: `${wants}-for-${id}`,
   value: { id: `${wants}-for-${id}`, wants, about, from: activity, basis: basis.filter((t) => h[t]).map((t) => refOf(t, h[t])), raised: TODAY, status: "requested" },
 });
-const reason = (claim: string, ...refs: readonly string[]): Json => ({ claim, kind: "context", ...(refs.length ? { citations: refs.map((ref) => ({ ref })) } : {}) });
+const reason = (claim: string, ...refs: readonly string[]): Json => ({ claim, kind: "context", ...(refs.length ? { citations: refs.map((ref) => ({ ref })) } : {}), given_by: { kind: "agent", id: "assets-agent" } });
 const way = (id: string, label: string, why: string): Json => ({ id, label, why, proposed_by: { kind: "agent", id: "assets-agent" } });
 const decision = (id: string, question: string, kind: string, due: string | null, candidates: Json[], reasons: Json[]): Left => ({
   record: DecisionRecord, id, value: { id, question, class: kind, ...(due ? { due: `${due}T00:00:00Z` } : {}), status: "open", candidates, reasons },

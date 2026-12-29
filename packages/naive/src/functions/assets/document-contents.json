@@ -4,9 +4,9 @@
  "function": "assets",
  "baseline": {
   "items": 543,
-  "held": 250,
-  "partly": 75,
-  "absent": 218,
+  "held": 264,
+  "partly": 70,
+  "absent": 209,
   "noHolder": 41,
   "uncovered": 0
  },
@@ -1433,8 +1433,10 @@
      "item": "The way chosen, and why",
      "state": "held",
      "fix": null,
-     "note": "decision-record holds it in answer, reasons[].claim, and this activity writes that record.",
+     "note": "decision-record holds it in answer, reasons[].claim, and this activity writes that record. The construction plan names part of it too.",
      "fields": [
+      "construction-plan.way_of_building",
+      "construction-plan.builders[].contract_form",
       "decision-record.answer",
       "decision-record.reasons[].claim"
      ]
@@ -5939,8 +5941,10 @@
      "item": "What the check of the containers found, and what was put right",
      "state": "held",
      "fix": null,
-     "note": "work-order holds it in performed.result, and this activity writes that record.",
+     "note": "work-order holds it in performed.result, and this activity writes that record. The waste stream names part of it too.",
      "fields": [
+      "waste-stream.calls[].container",
+      "waste-stream.calls[].why",
       "work-order.performed.result"
      ]
     },
@@ -5948,8 +5952,11 @@
      "item": "Who made the check, and on what day",
      "state": "held",
      "fix": null,
-     "note": "work-order holds it in performed.by, performed.finished, and this activity writes that record.",
+     "note": "work-order holds it in performed.by, performed.finished, and this activity writes that record. The waste stream names part of it too.",
      "fields": [
+      "waste-stream.watch.person",
+      "waste-stream.calls[].said_by",
+      "waste-stream.calls[].said_on",
       "work-order.performed.by",
       "work-order.performed.finished"
      ]
@@ -5958,8 +5965,9 @@
      "item": "When the next check is due",
      "state": "held",
      "fix": null,
-     "note": "work-order holds it in performed.next_due, and this activity writes that record. Part of this is not in the source of this row (the date the next check is due): our own addition.",
+     "note": "work-order holds it in performed.next_due, and this activity writes that record. The waste stream names part of it too. Part of this is not in the source of this row (the date the next check is due): our own addition.",
      "fields": [
+      "waste-stream.watch.every",
       "work-order.performed.next_due"
      ]
     }
@@ -6042,8 +6050,12 @@
      "item": "The disposal route and processing chosen, and what else was open",
      "state": "held",
      "fix": null,
-     "note": "decision-record holds it in answer, candidates[].label, and this activity writes that record. Not in the source of this row: the disposal route is from APQC's definition of the activity, and what else was open is our own addition.",
+     "note": "decision-record holds it in answer, candidates[].label, and this activity writes that record. The waste stream names part of it too. Not in the source of this row: the disposal route is from APQC's definition of the activity, and what else was open is our own addition.",
      "fields": [
+      "waste-stream.ways[].way",
+      "waste-stream.ways[].needs_first",
+      "waste-stream.ways[].route",
+      "waste-stream.decision",
       "decision-record.answer",
       "decision-record.candidates[].label"
      ]
