@@ -124,7 +124,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `supplier` | Supplier | 4.2 (4.2.3 and 4.2.5) | [supplier.json](kinds/supplier.json) |
 | `purchase-order` | PurchaseOrder | writer 4.2.4, owner 4.2 | [purchase-order.json](kinds/purchase-order.json) |
 
-A supplier's standing and a purchase order's progress are their own lifecycles, not one of the shared four: [how each moves](scenarios.md#the-moves).
+A supplier's standing and a purchase order's progress are their own lifecycles, not a shared one: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards between records, that an order names an approved supplier, that a suspended supplier gets no new order, and that a closed order is paid and matched.
 
@@ -211,16 +211,16 @@ Views this one names in plain text have no kind on the graph to point at, or are
 
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
-| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves or fulfils a requisition; code drafts and submits | holds |
+| [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves or fulfils a request; code drafts and submits | holds |
 | Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for procurement plans | holds |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for the Document kinds | holds |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla), Run-design.cfg | the same rule for production orders and shipments | holds |
-| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for lots and inventory items | holds |
+| [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg; Case, Case-design.cfg | the same rule for their kinds | holds |
 | [Supplier](../D2-element-and-record-type-modules-in-effect/models/record-types/Supplier.tla), Supplier-design.cfg | only a person changes a supplier's standing, two people at once and a death halfway included | holds |
 | [PurchaseOrder](../D2-element-and-record-type-modules-in-effect/models/record-types/PurchaseOrder.tla), PurchaseOrder-design.cfg | the same rules for a purchase order | holds |
 | [Decision](../B6-decisions/models/decision/Decision.tla), fresh.cfg | a decision, the switch-on included, is decided by a person on current facts (ByPerson) | holds |
 
-The inspection, the stock count and the three new types have no model (Open work).
+The inspection and the stock count have no model (Open work).
 
 ## Quality
 
