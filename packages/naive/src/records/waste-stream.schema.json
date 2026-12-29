@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "waste-stream.schema.json",
   "title": "Waste stream",
-  "description": "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. What became of a load once it had gone is on its waste manifest. At <business>/assets/waste-streams/<id>.json (40 CFR 262.11 hazardous waste determination; 40 CFR 262.16 marking and limits for waste held on site; Decision 2000/532/EC list of waste; ISO 14001:2026).",
+  "description": "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. Each load that has gone is on its waste manifest. At <business>/assets/waste-streams/<id>.json (40 CFR 262.11 hazardous waste determination; 40 CFR 262.16 marking and limits for waste held on site; Decision 2000/532/EC list of waste; ISO 14001:2026).",
   "type": "object",
   "required": [
     "id",

@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "construction-plan.schema.json",
   "title": "Construction plan",
-  "description": "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the money is on the project's budget and the maintenance plan's line, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary. At <business>/assets/construction-plans/<id>.json (ISO 21502:2020 planning, schedule, resource and quality management; IEC 60300-3-3:2017 life cycle costing; International Building Code 2024; 28 CFR 36.401 and 36.402 access for people with disabilities).",
+  "description": "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the budget is on the project, the planned purchase is a line of the maintenance plan, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary. At <business>/assets/construction-plans/<id>.json (ISO 21502:2020 planning, schedule, resource and quality management; IEC 60300-3-3:2017 life cycle costing; International Building Code 2024; 28 CFR 36.401 and 36.402 access for people with disabilities).",
   "type": "object",
   "required": [
     "id",

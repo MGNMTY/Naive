@@ -2,7 +2,7 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "take-back-route.schema.json",
   "title": "Take-back route",
-  "description": "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. An item that went by the route is on its own record, which names the route. At <business>/assets/take-back-routes/<id>.json (Directive 2012/19/EU Article 5 separate collection and take-back; R2v3 responsible reuse and recycling; 40 CFR 273.13 universal waste management).",
+  "description": "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. A part that went by the route names it on its part disposition. At <business>/assets/take-back-routes/<id>.json (Directive 2012/19/EU Article 5 separate collection and take-back; R2v3 responsible reuse and recycling; 40 CFR 273.13 universal waste management).",
   "type": "object",
   "required": [
     "id",
