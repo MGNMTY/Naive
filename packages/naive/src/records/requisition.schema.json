@@ -116,6 +116,114 @@
     "note": {
       "type": "string"
     },
+    "budget_category": {
+      "type": "string",
+      "description": "The category of the named budget it spends against, spelled as in that budget's lines"
+    },
+    "deliver_to": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where the goods or service are needed: a site or place name"
+    },
+    "review": {
+      "type": "object",
+      "description": "The check of the request before anyone is asked to approve the spend",
+      "required": [
+        "reviewed_by",
+        "reviewed_on",
+        "outcome"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "reviewed_by": {
+          "type": "string",
+          "description": "Who reviewed it, by people record id or role"
+        },
+        "reviewed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The date it was reviewed"
+        },
+        "outcome": {
+          "enum": [
+            "ready",
+            "returned"
+          ],
+          "description": "ready goes to a person for approval; returned goes back to the requester"
+        },
+        "checks": {
+          "type": "array",
+          "description": "Each check or pre-approval the request needs, and how it came out",
+          "items": {
+            "type": "object",
+            "required": [
+              "check",
+              "result"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "check": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What was checked, such as a complete description or an approval from IT"
+              },
+              "result": {
+                "enum": [
+                  "met",
+                  "not-met",
+                  "not-needed"
+                ],
+                "description": "Whether the request meets it"
+              },
+              "note": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What is missing, when it is not met"
+              }
+            }
+          }
+        }
+      }
+    },
+    "inquiries": {
+      "type": "array",
+      "description": "Questions people inside the business asked about this request, and the answers given",
+      "items": {
+        "type": "object",
+        "required": [
+          "asked_by",
+          "asked_on",
+          "question"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "asked_by": {
+            "type": "string",
+            "description": "Who asked, by people record id or role"
+          },
+          "asked_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it was asked"
+          },
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they asked, in a sentence"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they were told"
+          },
+          "answered_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The date they were told"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

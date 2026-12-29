@@ -33,8 +33,10 @@
     "direction": {
       "enum": [
         "inbound",
-        "outbound"
-      ]
+        "outbound",
+        "transfer"
+      ],
+      "description": "Which way it moves: in from a supplier or a customer, out to a customer, or a transfer between two places the business holds stock in"
     },
     "lines": {
       "type": "array",
@@ -59,6 +61,74 @@
           "lot": {
             "type": "string",
             "description": "The lot id the units came from"
+          },
+          "received": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many units were counted on arrival, inbound. quantity is what the sender despatched"
+          },
+          "rejected": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many of the received units were refused or unusable, inbound"
+          },
+          "reject_reason": {
+            "type": "string",
+            "description": "Why those units were refused, in a sentence (UBL 2.3 Receipt Advice RejectReason)"
+          },
+          "disposition": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "outcome": {
+                "enum": [
+                  "restock",
+                  "repair",
+                  "salvage",
+                  "return-to-supplier",
+                  "donate",
+                  "recycle",
+                  "scrap"
+                ],
+                "description": "What the units become"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why, given the product, its condition and whether a like item is at hand"
+              },
+              "cost": {
+                "type": "object",
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                },
+                "description": "What the repair or the disposal is expected to cost",
+                "required": [
+                  "value",
+                  "currency"
+                ]
+              },
+              "decided_by": {
+                "type": "string",
+                "description": "The person who decided"
+              },
+              "decided_on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it was decided"
+              }
+            },
+            "description": "What the units of a returned line become and why. A line whose units go different ways is split into one line for each",
+            "required": [
+              "outcome"
+            ]
           }
         }
       }
@@ -125,6 +195,261 @@
         "currency": {
           "type": "string",
           "pattern": "^[A-Z]{3}$"
+        }
+      }
+    },
+    "planned_in": {
+      "type": "object",
+      "required": [
+        "plan"
+      ],
+      "additionalProperties": false,
+      "description": "The plan this shipment carries out",
+      "properties": {
+        "plan": {
+          "type": "string",
+          "description": "The distribution plan, by procurement plan id"
+        },
+        "dispatch": {
+          "type": "string",
+          "description": "The run inside that plan, by dispatches[].id"
+        }
+      }
+    },
+    "outcome_reason": {
+      "type": "string",
+      "description": "Why it arrived late, short, damaged or not at all, in a sentence"
+    },
+    "seals": {
+      "type": "array",
+      "description": "The numbered seals put on the doors, in the order they were fixed, one more after each drop",
+      "items": {
+        "type": "object",
+        "required": [
+          "number"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "number": {
+            "type": "string",
+            "description": "The number on the seal",
+            "minLength": 1
+          },
+          "place": {
+            "type": "string",
+            "description": "Where it was fixed"
+          }
+        }
+      }
+    },
+    "sales_order": {
+      "type": "string",
+      "description": "The sales order id it fulfils, outbound"
+    },
+    "return_authorisation": {
+      "type": "string",
+      "description": "The return authorisation id it answers, when the goods are coming back from a customer"
+    },
+    "expected_arrival": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "starts": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The start of the window it is expected in"
+        },
+        "ends": {
+          "type": "string",
+          "format": "date-time",
+          "description": "The end of that window"
+        },
+        "dock": {
+          "type": "string",
+          "description": "The dock, door or bay booked for unloading, where the place has more than one"
+        }
+      },
+      "description": "When it is now expected and the dock kept for it (UBL 2.3 EstimatedDeliveryPeriod). It moves as news arrives; promised_on does not",
+      "required": [
+        "starts"
+      ]
+    },
+    "packages": {
+      "type": "array",
+      "description": "How it is packed, one line per kind and size of package (UBL 2.3 TransportHandlingUnit)",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "type": "string",
+            "description": "What sort of package it is, such as carton, pallet or crate"
+          },
+          "count": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many packages of this kind and size"
+          },
+          "weight_kg": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Gross weight of one package, in kilograms"
+          },
+          "length_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Length of one package, in centimetres"
+          },
+          "width_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Width of one package, in centimetres"
+          },
+          "height_cm": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Height of one package, in centimetres"
+          },
+          "marks": {
+            "type": "string",
+            "description": "What is marked on the outside to tell the packages apart, such as the GS1 serial shipping container code"
+          }
+        },
+        "description": "Packages of one kind, size and weight",
+        "required": [
+          "kind",
+          "count"
+        ]
+      }
+    },
+    "events": {
+      "type": "array",
+      "description": "What happened to it, step by step, oldest first (GS1 EPCIS 2.0 event: when, where and which business step). despatched_on and arrived_on stay the two dates it is scored on",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {
+          "business_step": {
+            "enum": [
+              "picking",
+              "packing",
+              "loading",
+              "departing",
+              "transporting",
+              "holding",
+              "arriving",
+              "unloading",
+              "receiving",
+              "other"
+            ],
+            "description": "The step, from the GS1 Core Business Vocabulary 2.0 business steps; holding covers a wait at customs"
+          },
+          "at": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When it happened"
+          },
+          "place": {
+            "type": "string",
+            "description": "Where it happened"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person or carrier who did it or reported it"
+          },
+          "note": {
+            "type": "string",
+            "description": "What was seen, in a sentence"
+          }
+        },
+        "description": "One thing that happened to the shipment",
+        "required": [
+          "business_step",
+          "at"
+        ]
+      }
+    },
+    "service": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The transport service booked for it",
+      "properties": {
+        "mode": {
+          "enum": [
+            "maritime",
+            "rail",
+            "road",
+            "air",
+            "mail",
+            "multimodal",
+            "inland-waterway"
+          ],
+          "description": "How it travels (UN/CEFACT Recommendation 19 codes 1 to 5, 6 and 8)"
+        },
+        "level": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The speed or product booked, in the carrier's own name for it, such as ground or two day"
+        }
+      }
+    },
+    "freight_quote": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The received quote id whose price the carrier was booked at; freight_cost is what was billed"
+    },
+    "delivery_requirements": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What this customer needs at the door, as confirmed with them. No phone number and no full address: those stay in the system of record",
+      "properties": {
+        "window": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "from",
+            "to"
+          ],
+          "description": "The hours in which it can be received",
+          "properties": {
+            "from": {
+              "type": "string",
+              "format": "date-time"
+            },
+            "to": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        },
+        "access": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How to get to the door, such as the entrance to use or a lift that is too small. Never a gate or door code"
+        },
+        "handover": {
+          "enum": [
+            "to-the-door",
+            "inside",
+            "room-of-choice",
+            "installed",
+            "safe-place"
+          ],
+          "description": "How far the service goes"
+        },
+        "alternate_recipient": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who else may take it, by role and not by name, such as a neighbour or the front desk"
+        },
+        "signature_required": {
+          "type": "boolean",
+          "description": "Whether it may only be left against a signature"
+        },
+        "confirmed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "When the customer confirmed these requirements"
         }
       }
     },
