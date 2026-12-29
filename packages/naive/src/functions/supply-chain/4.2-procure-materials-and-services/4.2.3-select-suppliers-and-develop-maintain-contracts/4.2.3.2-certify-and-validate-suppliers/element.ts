@@ -2,10 +2,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, QualityStandard, SourcingPolicyAndItsControlsControl } from "../../../../shared/owed.ts";
+import { Founder, SourcingPolicyAndItsControlsControl } from "../../../../shared/owed.ts";
 import { E4_2_3 } from "../../../handles.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 

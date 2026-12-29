@@ -5,12 +5,13 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { Governance } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_2, E5_3_3, E5_3_4, E5_4_2, E5_4_3 } from "../../../service-delivery/handles.ts";
-import { FunctionSwitchControl, MeasuresRequest, OutsourcingRequest, ProductionStrategy, SupplyChainAgent, SupportPolicyChanged, TransportCost, TransportCostComputation } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, MeasuresRequest, OutsourcingRequest, SupplyChainAgent, SupportPolicyChanged, TransportCost, TransportCostComputation } from "../../../shared/owed.ts";
 import { E4_1_6, E4_4, E4_4_1_5, E4_4_1_6, E4_4_2, E4_4_3, E4_4_4 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { ProcurementPlan } from "../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../records/types/production-strategy.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
