@@ -1,7 +1,7 @@
 {
   "id": "EE-595",
   "date": "2026-12-26",
-  "decision": "A proof of an element's slot names the element's level, a whole number. One that leaves the level out, or gives something else, is refused, so no proof verifies a level 1 slot by keeping quiet about its level.",
+  "decision": "A proof of an element's slot names the element's level, a whole number. One that leaves the level out, or gives something else, is refused, so no proof verifies a level 1 slot by keeping quiet about its level.\n\nWhat Torian agreed: a level 1 proof that leaves out the level is refused.\n\nWhat the agents added, and Torian has not answered by itself: (1) A level that is not a whole number is refused in the same way. (2) The rule holds for a proof of a slot at any level, because a proof that leaves its level out can't show that it isn't for level 1.",
   "why": "Only a person confirms the level 1 contract (EE-336), but the check refused a proof only when it said level 1, so a proof with no level verified a level 1 slot. Torian was asked on 2026-12-26, with yes recommended, and agreed at 16:24Z (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). EE-769, on main, holds the question and the answer word for word.",
   "status": "in-force",
   "related": [
