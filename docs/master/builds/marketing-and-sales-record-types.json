@@ -32,6 +32,14 @@
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come/on-the-contract.ts",
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come/faults-for-tests.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+        "at": "97d05f2fe2b66cee24c4faa1fa1a82d506c956bb",
+        "what": "Housekeeping: customer-account.relationship and partner-course.relationships[] leave WAITS_FOR_OTHERS, because the record type relationship exists now. It asks more: once a name is off the list, the same loop demands that the field refers to relationship in the data model. The other three names stay.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
