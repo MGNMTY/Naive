@@ -119,7 +119,7 @@ const decided = (status: string): string => JSON.stringify({ status });
 const stopped = (state: string, ...failing: string[]) => ({ merges: false, state, failing });
 const merges = { merges: true, state: "ready", failing: [] };
 
-test("a change merges only while its view, its paths and its decisions all stand on main, read again at every commit", () => {
+test("a change merges only while its view, its paths and its decisions all stand, on main or in the change, read again at every commit", () => {
   const { git, commit, check } = repository();
   const onMain = (files: Files): void => { git("switch", "--quiet", "main"); commit(files); git("switch", "--quiet", "work"); };
   commit({ [VIEW]: readme("folded"), [FIVE]: fiveStep("src/other/**"), [DECISION]: decided("proposed"), [NO_SPEC]: JSON.stringify({ about: "builds older than specs", builds: ["b1"] }) });
@@ -129,7 +129,9 @@ test("a change merges only while its view, its paths and its decisions all stand
 
   git("switch", "--quiet", "--create", "helps-itself");
   commit({ [VIEW]: readme("verified by me"), [FIVE]: fiveStep("src/**"), [DECISION]: decided("in-force") });
-  assert.deepEqual(check("helps-itself"), stopped("unplanned", "view/D11"), "a change cannot bring its own yes");
+  assert.deepEqual(check("helps-itself"), merges, "the plan may arrive with the code (EE-777)");
+  commit({ [VIEW]: readme("folded") });
+  assert.deepEqual(check("helps-itself"), stopped("unplanned", "view/D11"), "a view the change leaves unverified");
 
   onMain({ [VIEW]: readme("verified by Torian") });
   assert.deepEqual(check("work"), stopped("designed", "path/src/a.ts"));
