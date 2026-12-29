@@ -91,6 +91,16 @@
       "type": "string",
       "description": "What the gap would be worth in hours or money a month, and what closing it would take"
     },
+    "peer_selection": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The peers by name, where the source names them, and how they were picked"
+    },
+    "comparability_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What differs in definition, period, size or data quality"
+    },
     "updated": {
       "type": "string",
       "format": "date",
