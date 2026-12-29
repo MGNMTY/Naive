@@ -151,6 +151,8 @@ With `NAIVE_DATABASE_URL` set, this command and the MCP tool `mentura_process` w
 
 The call that put a link ends after three seconds at most, and the link stays. So nobody has to open it before the other calls of that window are answered.
 
+For such a business `naive decisions`, `naive decide <id>`, `naive <record> read` and `naive <record> write --as person --by <you>` reach Postgres too ([`cli/records-on-postgres.ts`](./cli/records-on-postgres.ts)), and `--by` takes your id, your name or your first name, as in a folder. Every other record command is refused there by name, and changes no folder.
+
 - `naive process` lists every question that waits on a person: which process, about which record by its name, what is asked in full, and what a yes may fill in.
 - `naive process <id> [--for <record>]` starts a process, such as 6.2.2, or carries it on, and shows what it asks. One that runs once for each record of a type takes in what is new and then runs for each record that is due, or for the one `--for` names by its name or id.
 - `naive process yes <question> --by <you> [--set <field>=<value>]...`, `naive process no <question> --by <you> [--why "<your words>"]`, and `naive process retry|end <question> --by <you>` answer one question, named by the code printed beside it. When two processes lack one record, the list asks for it once, and the code either process shows answers it. `--set targets.t1.at_least=40` changes one part of one line, and nothing after the `=` takes the line out. `end` closes the run at any question.
