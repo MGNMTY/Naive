@@ -17,13 +17,17 @@ import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../records/types/permission.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
+import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 const AuditorAsked = owed("auditor-asked", "trigger", "a request with no module yet", "an auditor asks");
 
 // APQC PCF 8.0, element 20743, name: "Conduct and analyze IT compliance assessments"
 // APQC PCF 8.0, element 20743, definition: "Evaluate and analyze the IT environment for the compliance of industry regulations and government legislation. Ensure that IT capability and resources meet the set standards."
 // Ours, printed from the slots below, name: "Carry out the assessment of IT's record of keeping to the rules"
-// Ours, printed from the slots below, definition: "Carry out the assessment of IT's record of keeping to the rules, so that whether IT's record of keeping to the rules is good enough is known from evidence, and something is done about it. What is looked at is stated by the control record, the permission record and the change request record. It is held against the obligation record and the control record. The evidence is stated by the control test record and the audit record. What was found is stated by it compliance status, which activity 8.3.6.3 computes. Who judges is stated by the control test record and the audit record. What is done about it is stated by a corrective action request that activity 8.3.6.4 raises. It starts when a control test falls due or an auditor asks. It reads the obligation, control, control test, audit, connection, permission and change request records. The IT agent performs it. It raises a control test request and a corrective action request. It computes it compliance status."
+// Ours, printed from the slots below, definition: "Carry out the assessment of IT's record of keeping to the rules, so that whether IT's record of keeping to the rules is good enough is known from evidence, and something is done about it. What is looked at is stated by the control record, the permission record and the change request record. It is held against the obligation record and the control record. The evidence is stated by the control test record and the audit record. What was found is stated by it compliance status, which activity 8.3.6.3 computes. Who judges is stated by the control test record and the audit record. What is done about it is stated by a corrective action request that activity 8.3.6.4 raises. It starts when a control test falls due or an auditor asks. It reads the obligation, control, control test, audit, connection, permission, change request, audit finding and supplier records. The IT agent performs it. It writes the project and request records. It raises a control test request and a corrective action request. It computes it compliance status."
 export const e8_3_6: Element = {
   id: "8.3.6", level: 3, parent: E8_3,
   pcf_id: 20743,
@@ -40,6 +44,8 @@ export const e8_3_6: Element = {
     { record: ItComplianceStatus, type: "computed", place: "inside", by: ItComplianceStatusComputation },
     { record: ControlTestRequest, type: "stored", place: "inside" },
     { record: CorrectiveActionRequest, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -50,6 +56,8 @@ export const e8_3_6: Element = {
     { record: Connection, place: "inside" },
     { record: Permission, place: "inside" },
     { record: ChangeRequest, place: "inside" },
+    { record: AuditFinding, place: "inside" },
+    { record: Supplier, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),

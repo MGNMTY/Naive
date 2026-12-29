@@ -19,11 +19,20 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { People } from "../../../../records/types/people.record.ts";
+import { Policy } from "../../../../records/types/policy.record.ts";
+import { Incident } from "../../../../records/types/incident.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
+import { ContinuityPlan } from "../../../../records/types/continuity-plan.record.ts";
 
 // APQC PCF 8.0, element 20707, name: "Develop IT compliance, risk, and security strategy"
 // APQC PCF 8.0, element 20707, definition: "Ensuring that the organization effectively manages IT and cybersecurity risks by developing rules, standards, and strategies that safeguard the confidentiality, integrity, and availability of IT and OT assets. Establish compliance objectives, align with recognized cybersecurity frameworks, and integrate IT and OT risk management to create a unified approach."
 // Ours, printed from the slots below, name: "Set the strategy for risk, security and compliance in company systems"
-// Ours, printed from the slots below, definition: "Set the strategy for risk, security and compliance in company systems, so that the separate choices about risk, security and compliance in company systems pull the same way. The goal it serves is stated by the goal record and the obligation record. What stands in the way is stated by the risk record. The approach chosen is stated by the IT risk tolerance decision. What it chooses not to do is stated by the IT risk tolerance decision. Why it should work is stated by the obligation record and the industry anatomy record. Whether it works is seen from it compliance status, which activity 8.3.6.3 computes. It is settled, and changed, only by the decision rights record and the delegation record. It starts when the intake of a new business is finished, an obligation is added or a connection is added. It reads the obligation, risk, industry anatomy, constraints, connection and configuration item records. It is held to the decision rights and delegation records. The IT agent performs it. It writes the control record. It records the IT risk tolerance decision. It raises a risk entry request."
+// Ours, printed from the slots below, definition: "Set the strategy for risk, security and compliance in company systems, so that the separate choices about risk, security and compliance in company systems pull the same way. The goal it serves is stated by the goal record and the obligation record. What stands in the way is stated by the risk record. The approach chosen is stated by the IT risk tolerance decision. What it chooses not to do is stated by the IT risk tolerance decision. Why it should work is stated by the obligation record and the industry anatomy record. Whether it works is seen from it compliance status, which activity 8.3.6.3 computes. It is settled, and changed, only by the decision rights record and the delegation record. It starts when the intake of a new business is finished, an obligation is added or a connection is added. It reads the obligation, risk, industry anatomy, constraints, connection, configuration item, contract, money summary, people, policy, incident, service and continuity plan records. It is held to the decision rights and delegation records. The IT agent performs it. It writes the control, request, org unit, decision rights and goal records. It records the IT risk tolerance decision. It raises a risk entry request."
 export const e8_3_1: Element = {
   id: "8.3.1", level: 3, parent: E8_3,
   pcf_id: 20707,
@@ -41,6 +50,10 @@ export const e8_3_1: Element = {
     { record: ItRiskToleranceDecision, type: "stored", place: "inside" },
     { record: RiskEntryRequest, type: "stored", place: "inside" },
     { record: Control, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: OrgUnit, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
+    { record: Goal, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -50,6 +63,13 @@ export const e8_3_1: Element = {
     { record: Constraints, place: "inside" },
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
+    { record: Contract, place: "inside" },
+    { record: MoneySummary, place: "inside" },
+    { record: People, place: "inside" },
+    { record: Policy, place: "inside" },
+    { record: Incident, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ContinuityPlan, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },
