@@ -404,7 +404,7 @@ create table record_type (type text primary key, class text, level text, propose
 alter table record_type enable row level security;
 create table lifecycle (
   type text not null references record_type, list text not null, part text not null, at text not null, first text not null,
-  signs jsonb not null, kept boolean not null, rows jsonb, program jsonb not null, assistant jsonb not null, primary key (type, list)
+  signs jsonb not null, kept boolean not null, rows jsonb, program jsonb not null, assistant jsonb not null, primary key (type, list, at)
 );
 alter table lifecycle enable row level security;
 -- Whether an assistant holds this key, as against a program that speaks for the person whose key it is.
