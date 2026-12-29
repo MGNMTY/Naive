@@ -68,6 +68,14 @@
     "frozen": [
       "packages/naive/src/engine/connections/connections-test.ts"
     ],
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/connections/connections-test.ts",
+        "at": "f4178e62e21dda56a019152c44ee9acdb9f6fd07",
+        "what": "Housekeeping. The test reads three tables by name, and they are now outside_account, outside_permit and outside_call, because the record type for permits has a table named permit. Every case and every assertion stays, and none asks for less.",
+        "agreed_by": "EE-689"
+      }
+    ],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8DDu5YpfSnyCJt4PHrCsiMZ"
   }
 }
