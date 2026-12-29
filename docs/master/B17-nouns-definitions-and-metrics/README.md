@@ -139,8 +139,7 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 **On the graph:**
 
 - **A metric** is a stored definition with a lifecycle: proposed, active, superseded. A changed definition is a new metric dated from that day, so a break in the series is never read as a trend.
-- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. Code computes it. A model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
-- **Its figure and period**: [how code works both out](./figures.md) (EE-626, EE-627).
+- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. [Code computes it](../../../packages/naive/src/engine/README.md#a-metrics-figure). A model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
 - **A metric's state is derived** on every read: no data, not enough data, stale, within, warning, breach. Too few records gives "not enough data", never a 0.
 - **Failures** are typed: source missing, stale input, too few records, definition changed.
 - **A KPI is an edge**: the `goal` record's `measures` already carry targets. Only a person chooses a KPI and sets its target.
