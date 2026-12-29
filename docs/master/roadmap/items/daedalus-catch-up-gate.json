@@ -11,5 +11,5 @@
     "catch-up-gate"
   ],
   "scope": "Before a design page or a build starts, code lists for its author the views that own its topic and every open pull request and branch that touches those views. No check asks for an answer (EE-777). The list is computed from the uses edges, the changed paths and the open pull requests, never typed. First the design in the build readiness view with its conditions and failure path, then the command. Cause: on 2026-12-21 a thread redesigned work that views, decisions and open pull requests already held.",
-  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84ZaQ9xCEXgKsmouQhUXjkx"
+  "agreed_by": "EE-777"
 }
