@@ -499,16 +499,16 @@
   },
   {
    "activity": "1.4.1.4",
-   "url": "https://tdcdemocracy.tendringdc.gov.uk/ieDecisionDetails.aspx?ID=14280",
-   "opened": "2026-12-28",
+   "url": "https://raw.githubusercontent.com/adr/madr/4.0.0/template/adr-template.md",
+   "opened": "2026-12-29",
    "headings": [
-    "Decision Maker",
-    "Decision status",
-    "Reasons for the decision",
-    "Alternative options considered",
-    "Date of decision",
-    "Effective from",
-    "Accompanying Documents"
+    "decision-makers",
+    "Context and Problem Statement",
+    "Decision Drivers",
+    "Considered Options",
+    "Decision Outcome",
+    "Consequences",
+    "More Information"
    ]
   },
   {

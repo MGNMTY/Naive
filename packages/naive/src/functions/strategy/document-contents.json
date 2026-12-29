@@ -4822,7 +4822,7 @@
    "document": "Adoption record",
    "alternative": "A written resolution attached to the business model",
    "basis": "sourced",
-   "source": "https://tdcdemocracy.tendringdc.gov.uk/ieDecisionDetails.aspx?ID=14280",
+   "source": "https://raw.githubusercontent.com/adr/madr/4.0.0/template/adr-template.md",
    "writes": [
     "business-model"
    ],
@@ -4831,7 +4831,7 @@
      "item": "The version adopted and what it replaces",
      "state": "absent",
      "fix": "add-field",
-     "note": "business-model has no version and no supersedes field. Its only temporal field is updated. Add business-model.version and business-model.supersedes. Part of this is not in the source of this row (what it replaces): our own addition.",
+     "note": "business-model has no version and no supersedes field. Its only temporal field is updated. Add business-model.version and business-model.supersedes. Part of this is not in the source of this row (the version adopted, and what it replaces): our own addition.",
      "fields": [],
      "holder": "business-model"
     },
@@ -4847,7 +4847,7 @@
      "item": "The date decided and the date it takes effect",
      "state": "partly",
      "fix": "add-field",
-     "note": "updated is the date of the last edit, not the date of the decision, and there is no effective date anywhere. decision-record.decided_at covers the first half only. Add decision-record.effective_from.",
+     "note": "updated is the date of the last edit, not the date of the decision, and there is no effective date anywhere. decision-record.decided_at covers the first half only. Add decision-record.effective_from. Part of this is not in the source of this row (the date it takes effect): our own addition.",
      "fields": [
       "business-model.updated"
      ],
@@ -4865,7 +4865,7 @@
      "item": "The alternative of not adopting",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options and .candidates can hold the do-nothing option. Nothing in business-model can.",
+     "note": "decision-record.options and .candidates can hold the do-nothing option. Nothing in business-model can. Part of this is not in the source of this row (that not adopting it is one of the options): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
