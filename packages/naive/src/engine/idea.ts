@@ -29,8 +29,9 @@
 //
 // A person confirms exactly the words they were shown. `show` and `next` print the confirm command of each waiting
 // reading, whose --reading names its value and the words it was read from (readingId). A confirm that names another
-// reading than the slot holds is refused with the words it holds now, and writes nothing. A confirm that names no
-// reading is refused the same way, at a terminal or away from one.
+// reading than the slot holds is refused with the words it holds now, and writes nothing. While a reading
+// waits, a confirm that names none is refused the same way, at a terminal or away from one. A slot already confirmed has
+// nothing waiting, so a confirm of it writes nothing and says so.
 //
 // Code decides and the model only answers. `listen` asks the judge seam (judge in caching.ts) one request with a
 // Choice over the industry sectors, a Choice of customer type, a Choice of ambition tier and a Noul that the business
@@ -218,7 +219,7 @@ export const locateIdea = Effect.fn("locateIdea")(function* (ws: string, idea: s
 export interface Acted { readonly slot: SlotName; readonly from: SlotStatus; readonly to: SlotStatus; readonly profile: string; readonly provenance: string | null; readonly shown?: string }
 
 /** The input of one act on one slot. `by` names the person for set, confirm and clear. */
-export interface ActInput { readonly idea: string; readonly slot: string; readonly event: SlotEvent; readonly value?: unknown; readonly words?: string; readonly confidence?: number; readonly source?: "inferred" | "person"; readonly by?: string; /** The reading a confirm is of (readingId). A confirm that names none is refused. */ readonly reading?: string; readonly now?: Date; readonly agent?: { readonly id: string; readonly model?: string | null } }
+export interface ActInput { readonly idea: string; readonly slot: string; readonly event: SlotEvent; readonly value?: unknown; readonly words?: string; readonly confidence?: number; readonly source?: "inferred" | "person"; readonly by?: string; /** The reading a confirm is of (readingId). A confirm of a waiting reading that names none is refused. */ readonly reading?: string; readonly now?: Date; readonly agent?: { readonly id: string; readonly model?: string | null } }
 
 const isSlot = (s: string): s is SlotName => (ASK_ORDER as readonly string[]).includes(s);
 

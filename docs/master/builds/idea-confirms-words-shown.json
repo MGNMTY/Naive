@@ -8,7 +8,7 @@
     "EE-279",
     "EE-698"
   ],
-  "no_design": "a fix: a model reads the slots and the person confirms them (EE-279), and Torian agreed on 2026-12-26 that they confirm in exactly the words shown, while a confirm named only the slot, so a reading that landed between the showing and the yes was confirmed unseen. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
+  "no_design": "a fix: a model reads the slots and the person confirms them (EE-279), and Torian agreed on 2026-12-26 that they confirm in exactly the words shown, while a confirm named only the slot, so a reading that landed between the showing and the yes was confirmed unseen. Where the spec says that a confirm naming no reading is refused, it means a slot whose reading waits: a slot already confirmed has nothing to confirm, so that confirm writes nothing and says so, as before. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],

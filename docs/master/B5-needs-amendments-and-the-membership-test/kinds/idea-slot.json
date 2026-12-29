@@ -228,7 +228,7 @@
           "recovery": "fail"
         },
         {
-          "failure": "a confirm names a reading the slot no longer holds, or names none (idea-words-shown)",
+          "failure": "a confirm names a reading the slot no longer holds, or names none while one waits (idea-words-shown)",
           "error": "Refused",
           "recovery": "fail"
         },
