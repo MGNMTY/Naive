@@ -948,7 +948,12 @@ export const SHARD_SECONDS = {
     "what the state command asks GitHub of a build: the last run of each check on the pushed head, the verdict, the merge and the claim, and a failed read gives no fact (EE-731)": 0.6,
     "the read-back test hears the watch's line however late it comes: with every line held back 15 seconds it still passes": 72.2,
     "shard plan: a canary gets a machine to itself, the plan counts four workers a runner, and no step is lost or run twice (EE-371)": 0.3,
-    "a step that dies or hangs says so: the signal or exit code first, stopped at its limit, and every job of the test workflow has one (EE-359, EE-515)": 1
+    "a step that dies or hangs says so: the signal or exit code first, stopped at its limit, and every job of the test workflow has one (EE-359, EE-515)": 1,
+    "before a push: a pull request text that comes back with more blank lines in one place is the text that passed (EE-763)": 0.7,
+    "before a push: the closing lines that say Claude Code made a text make no other text (EE-763)": 0.8,
+    "capabilities kinds: every move a process and a postmortem may make, written out by hand, and every pair of states they may not, for a person, an agent and Naive's own code": 0.9,
+    "capabilities at the router's door: an agent adopts no process and reviews no postmortem, a retired process and a closed postmortem stay so when two people act at once, and one killed halfway goes on": 12.2,
+    "a person confirms an idea slot in exactly the words shown: show and next print the words and the command, a confirm of a reading replaced since is refused, writes nothing and shows the new words, and a confirm at a terminal that names no reading is refused (EE-279)": 52.6
   }
 } as {
   readonly defaultSeconds: number;
