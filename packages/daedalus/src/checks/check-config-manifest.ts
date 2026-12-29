@@ -86,7 +86,7 @@ const FIELD_OF: Readonly<Record<string, (f: ManifestFinding) => JsonPath>> = {
 };
 
 /**
- * The kinds of finding that have no line by nature, each with its reason. A finding about a field that is not in its file has none either. SARIF 2.1.0 writes such a finding as a
+ * The kinds of finding that have no line by nature, each with its reason. A field that is not in its file takes the line of the nearest field above it, and has none when there is no such field. SARIF 2.1.0 writes such a finding as a
  * location with no region: "If the region property is absent, the physicalLocation object refers to the entire artifact."
  */
 export const NO_LINE_KINDS: Readonly<Record<string, string>> = {

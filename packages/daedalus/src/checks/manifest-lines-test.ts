@@ -1,6 +1,7 @@
 // The manifest rule says which line each finding is on (EE-730), so its SARIF result has a region, the line's own text and
-// the lines around it (SARIF 3.29.4, 3.29.5, 3.30.13). A finding about a whole file, a missing one or a field that isn't
-// there has no line: the standard writes that as a location with no region, and those kinds are named with their reason.
+// the lines around it (SARIF 3.29.4, 3.29.5, 3.30.13). A finding about a whole file, a missing one, or a top field that
+// isn't there has no line: the standard writes that as a location with no region. The kinds that never have one are named
+// with their reason.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -90,11 +91,14 @@ test("two entries with the same text each keep their own line: bin, exports, fil
   assert.ok(findings.every((f) => !("at" in f)), "a finding carries the path it was found by");
 });
 
-test("a field that is not in the file has no line, and none is made up for it", async () => {
+test("a top field that is not in the file has no line, and one inside a field that is there takes that field's line", async () => {
   const manifest = JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: "." }], allowedTopLevelFolders: [], plugin: { manifestPath: "plugin.json" } });
   const { findings } = await check({ "/repo/daedalus.manifest.json": manifest, "/repo/package.json": '{ "version": "1.0.0" }', "/repo/plugin.json": "{}" });
   assert.deepEqual(findings.map((f) => f.rule), ["package-name-mismatch", "plugin-repository-url", "plugin-version-alignment"]);
   for (const f of findings) assert.equal(f.line, undefined, f.rule);
+  const inside = JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: "a" }], allowedTopLevelFolders: ["a"] });
+  const { findings: [found] } = await check({ "/repo/daedalus.manifest.json": inside, "/repo/a/package.json": '{\n  "name": "demo",\n  "repository": { "url": "https://github.com/MGNMTY/Demo" }\n}' });
+  assert.deepEqual([found!.rule, found!.line], ["package-repository-directory", 3]);
 });
 
 test("a line ends where an editor ends it: no carriage return in the snippet, and a line separator inside a string starts no new line", () => {
