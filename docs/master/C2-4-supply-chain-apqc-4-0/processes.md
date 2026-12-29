@@ -47,7 +47,7 @@ flowchart TB
 
 ### 4.0 Manage Supply Chain for Physical Products (APQC 20022)
 
-Definition: Supply chain gets physical products to customers. It plans what to make, buy, hold and move, buys materials and services from approved suppliers under contract, makes and tests the product, and receives, holds and ships the goods. It owns the supply plans, the supplier list and supplier contracts, the orders, the production and quality records, and the stock and shipment records. It runs only once a person has switched it on, on a proposal code computes from the records (the switch, below); 4.2 also runs for a business that only buys services. (drafted, person confirms)
+Definition: Supply chain gets physical products to customers. It plans what to make, buy, hold and move, buys materials and services from approved suppliers under contract, makes and tests the product, and receives, holds and ships the goods. It owns the supply plans, the supplier list, the orders, the production and quality records, and the stock and shipment records. It runs only once a person has switched it on, on a proposal code computes from the records (the switch, below); 4.2 also runs for a business that only buys services. (drafted, person confirms)
 
 Records the function owns, each a record of its own ([EE-675](../../decisions/EE-675.json)): procurement plans and production orders.
 
@@ -81,9 +81,9 @@ APQC note (verbatim): "Creating strategies for production and materials. Handle 
 
 ### 4.2 Procure materials and services (APQC 10216)
 
-Definition: Buys what the plans call for: governs sourcing, plans categories of spend, selects, approves and contracts suppliers, orders, reconciles, and manages supplier performance. Owns the procurement records (the supplier list) and the supplier contracts, requisitions and purchase orders. (drafted, person confirms)
+Definition: Buys what the plans call for: governs sourcing, plans categories of spend, selects, approves and contracts suppliers, orders, reconciles, and manages supplier performance. Owns the procurement records (the supplier list) and the requisitions and purchase orders. A supplier's contract is a `contract`, kept by External relationships (EE-598). (drafted, person confirms)
 
-Records the group owns, each a record of its own (EE-641): suppliers, supplier contracts, requisitions and purchase orders.
+Records the group owns, each a record of its own (EE-641): suppliers, requisitions and purchase orders.
 
 | Child | What it adds |
 |---|---|

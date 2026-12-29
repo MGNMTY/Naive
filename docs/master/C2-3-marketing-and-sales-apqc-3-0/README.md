@@ -133,7 +133,7 @@ The code holds this too: none of these kinds has an event open to `anyone` in th
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
-The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `customer-account`, `customer-contract`, `partner-agreement`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
+The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `customer-account`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
 
 ## Runtime view
 
@@ -289,7 +289,7 @@ Four points the December draft left as choices, and the owners of its record typ
 
 | Id | Decision | Agreed |
 |---|---|---|
-| | Needs N1 to N3 (customer-account, customer-contract, partner-agreement) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | Needs N1 to N3 (customer-account, customer-contract, partner-agreement) are accepted as design. EE-598 replaces the last two by `contract`. | Torian, 2026-12-15 08:40Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
@@ -332,6 +332,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
+- Since EE-598 two of the schemas in the line above, customer-contract and partner-agreement, are no longer owed: each is a `contract`.
 - Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-593).
 - One build contract each for the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
