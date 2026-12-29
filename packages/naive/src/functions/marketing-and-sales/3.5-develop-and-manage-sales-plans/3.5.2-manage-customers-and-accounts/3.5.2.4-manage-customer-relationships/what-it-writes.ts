@@ -7,7 +7,7 @@ import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 import { E3_5_2_4 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const order: SalesOrder = { id: "test-order-1", status: "issued", customer: "test-bakery", issue_date: "2026-04-02", lines: [{ id: "test-line-1", description: "Test workshop", quantity: 1 }] };

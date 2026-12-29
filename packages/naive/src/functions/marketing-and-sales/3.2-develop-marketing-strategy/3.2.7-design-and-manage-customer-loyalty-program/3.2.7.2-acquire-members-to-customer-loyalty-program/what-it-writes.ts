@@ -8,8 +8,8 @@ import { CustomerAccount } from "../../../../../records/types/customer-account.r
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { Segment } from "../../../../../records/types/segment.record.ts";
 import { E3_2_7_2 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
-import { ConsentControl } from "../../../../shared/owed.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const club: LoyaltyProgram = { id: "test-club", name: "Test bread club", status: "active", who_can_join: "Anyone who has bought a loaf", earns: "One stamp for each loaf", redeems: "Ten stamps for a free loaf", starts: "2026-06-01", owner: "Test shop lead" };
@@ -50,7 +50,7 @@ export const specification: Specification = {
   ],
   notYet: [
     { input: CustomerAccount, meanwhile: "It does not read yet who is a member already, so the invitation goes to the whole group." },
-    { input: ConsentControl, meanwhile: "What a member agreed to about the use of their details belongs there, and this activity never writes it." },
+    { input: Consent, meanwhile: "What a member agreed to about the use of their details belongs there, and this activity never writes it." },
     { input: Relationship, meanwhile: "The group of buyers stands in for the customers the business already has." },
   ],
   writes: [writes(create(Campaign, "id", { ids: ["join-"] }), Campaign, {

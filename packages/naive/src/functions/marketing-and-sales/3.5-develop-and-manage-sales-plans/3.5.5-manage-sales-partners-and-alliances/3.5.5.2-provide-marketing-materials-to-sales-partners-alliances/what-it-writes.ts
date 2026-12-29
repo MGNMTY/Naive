@@ -8,7 +8,7 @@ import { PublicAssets } from "../../../../../records/types/public-assets.record.
 import { PublishTerms } from "../../../../../records/types/publish-terms.record.ts";
 import { MarketingContent } from "../../../../shared/owed.ts";
 import { E3_5_5_2 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const reseller: Partner = { id: "test-reseller", status: "active", party: "test-reseller-company", kind: "reseller", purpose: "Sells the test workshop to shops we do not reach" };
