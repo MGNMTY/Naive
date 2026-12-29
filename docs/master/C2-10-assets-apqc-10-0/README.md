@@ -385,7 +385,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - The re-derived contract of Assets.
-- Not built; owner F-master: a record of the business's position on property. No field holds the day the position is looked at again.
+- A record of the business's position on property, with the day it is looked at again.
 - The access grant's contract brought to owner 10.0.
 - The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
 - The checker script and its rule tests brought into the repository.
