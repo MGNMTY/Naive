@@ -178,7 +178,6 @@
       "packages/naive/src/engine/generators/support-case.ts"
     ],
     "non_goals": [
-      "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
       "the timers the clock reads would start"
     ],
     "prerequisites": []
