@@ -70,10 +70,6 @@ example : owner ([["venture", "1.0", "1.1"], ["venture", "1.0", "1.10"]] : List 
 example : lifted ([["venture", "1.0", "1.1"], ["venture", "1.0", "1.10"]] : List (List String)) = some ["venture", "1.0"] := by decide
 example : lcp2 (["venture", "1.0", "1.1"] : List String) ["venture", "1.0", "1.10"] = ["venture", "1.0"] := by decide
 
--- record type access-grant, written by 10.4.10.4
-example : owner ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"] := by decide
-example : lifted ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
-
 -- record type advice-given, written by 11.3.2, 12.2.1.4, 12.2.1.5
 example : owner ([["venture", "11.0", "11.3", "11.3.2"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.4"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.5"]] : List (List String)) = some ["venture"] := by decide
 example : lifted ([["venture", "11.0", "11.3", "11.3.2"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.4"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.5"]] : List (List String)) = some ["venture"] := by decide
@@ -212,10 +208,10 @@ example : owner ([["venture", "12.0", "12.2", "12.2.2", "12.2.2.4"], ["venture",
 example : lifted ([["venture", "12.0", "12.2", "12.2.2", "12.2.2.4"], ["venture", "12.0", "12.5", "12.5.1"]] : List (List String)) = some ["venture", "12.0"] := by decide
 example : lcp2 (["venture", "12.0", "12.2", "12.2.2", "12.2.2.4"] : List String) ["venture", "12.0", "12.5", "12.5.1"] = ["venture", "12.0"] := by decide
 
--- record type fixed-asset, written by 10.2.4.3, 10.4.10.4, 10.4.4, 10.4.5, 10.4.7
-example : owner ([["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"], ["venture", "10.0", "10.4", "10.4.4"], ["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0"] := by decide
-example : lifted ([["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"], ["venture", "10.0", "10.4", "10.4.4"], ["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0"] := by decide
-example : lcp2 (["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"] : List String) ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"] = ["venture", "10.0"] := by decide
+-- record type fixed-asset, written by 10.2.4.3, 10.4.4, 10.4.5, 10.4.7
+example : owner ([["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"], ["venture", "10.0", "10.4", "10.4.4"], ["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0"] := by decide
+example : lifted ([["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"], ["venture", "10.0", "10.4", "10.4.4"], ["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0"] := by decide
+example : lcp2 (["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"] : List String) ["venture", "10.0", "10.4", "10.4.4"] = ["venture", "10.0"] := by decide
 
 -- record type hazardous-substance, written by 10.4.11.3
 example : owner ([["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"] := by decide
@@ -273,10 +269,6 @@ example : lifted ([["venture", "8.0", "8.7", "8.7.6", "8.7.6.2"]] : List (List S
 -- record type knowledge-sources, written by 8.4.2.3
 example : owner ([["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"]] : List (List String)) = some ["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"] := by decide
 example : lifted ([["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"]] : List (List String)) = some ["venture", "8.0", "8.4"] := by decide
-
--- record type lease, written by 10.4.10.4
-example : owner ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"] := by decide
-example : lifted ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
 
 -- record type leave-of-absence, written by 7.6.2.2
 example : owner ([["venture", "7.0", "7.6", "7.6.2", "7.6.2.2"]] : List (List String)) = some ["venture", "7.0", "7.6", "7.6.2", "7.6.2.2"] := by decide
@@ -371,9 +363,9 @@ example : lifted ([["venture", "8.0", "8.1", "8.1.1", "8.1.1.1"]] : List (List S
 example : owner ([["venture", "8.0", "8.7", "8.7.8", "8.7.8.5"]] : List (List String)) = some ["venture", "8.0", "8.7", "8.7.8", "8.7.8.5"] := by decide
 example : lifted ([["venture", "8.0", "8.7", "8.7.8", "8.7.8.5"]] : List (List String)) = some ["venture", "8.0", "8.7"] := by decide
 
--- record type site-closure, written by 10.4.10.1, 10.4.10.2, 10.4.10.4
-example : owner ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.1"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.2"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.10"] := by decide
-example : lifted ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.1"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.2"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.4"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
+-- record type site-closure, written by 10.4.10.1, 10.4.10.2
+example : owner ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.1"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.2"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.10"] := by decide
+example : lifted ([["venture", "10.0", "10.4", "10.4.10", "10.4.10.1"], ["venture", "10.0", "10.4", "10.4.10", "10.4.10.2"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
 example : lcp2 (["venture", "10.0", "10.4", "10.4.10", "10.4.10.1"] : List String) ["venture", "10.0", "10.4", "10.4.10", "10.4.10.2"] = ["venture", "10.0", "10.4", "10.4.10"] := by decide
 
 -- record type site-diary, written by 10.2.3.3
