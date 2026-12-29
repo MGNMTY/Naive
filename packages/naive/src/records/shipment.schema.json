@@ -453,6 +453,76 @@
         }
       }
     },
+    "papers": {
+      "type": "array",
+      "description": "The papers that travel with it. The file itself is an artifact",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "kind"
+        ],
+        "properties": {
+          "kind": {
+            "enum": [
+              "bill-of-lading",
+              "waybill",
+              "packing-list",
+              "delivery-note",
+              "permit",
+              "dangerous-goods-declaration",
+              "certificate",
+              "other"
+            ]
+          },
+          "number": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The number printed on it"
+          },
+          "came_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was received. Left out while it is missing"
+          },
+          "file": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The artifact id of the paper"
+          }
+        }
+      }
+    },
+    "handed_over": {
+      "type": "object",
+      "description": "The handing over of the goods, once it happened",
+      "additionalProperties": false,
+      "required": [
+        "at"
+      ],
+      "properties": {
+        "at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When"
+        },
+        "by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who signed for them, as written on the proof"
+        },
+        "proof": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The artifact id of the signed note or the photo"
+        },
+        "remarks": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What they wrote about damage or missing goods"
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

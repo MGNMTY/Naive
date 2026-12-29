@@ -2770,6 +2770,8 @@ example : step disclosure "absent" "no-such-event" { principal := .agent, system
 example : step disclosure "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step disclosure "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
+/-! ## distribution-limit: the rows of access-grant, whose 68 cases are its own -/
+
 /-! ## document: 101 cases over 5 states and 4 events -/
 
 example : step document "missing" "draft" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "missing", verdict := .refused .guard } := by decide
@@ -5150,6 +5152,10 @@ example : step phase "discovery" "no-such-event" { principal := .agent, system :
 example : step phase "discovery" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noEvent } := by decide
 example : step phase "discovery" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .refused .noEvent } := by decide
 
+/-! ## plant-alarm: the rows of access-grant, whose 68 cases are its own -/
+
+/-! ## plant-event: the rows of advice-given, whose 148 cases are its own -/
+
 /-! ## policy: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## policy-exception: the rows of asset-booking, whose 200 cases are its own -/
@@ -5479,6 +5485,8 @@ example : step product_capability "absent" "no-such-event" { principal := .agent
 example : step product_capability "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 
 /-! ## production-order: the rows of exercise, whose 186 cases are its own -/
+
+/-! ## production-strategy: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## project: the rows of audit, whose 148 cases are its own -/
 
@@ -5996,6 +6004,8 @@ example : step purchase_order "absent" "no-such-event" { principal := .person, s
 example : step purchase_order "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step purchase_order "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step purchase_order "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
+/-! ## quality-standard: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## quote: the rows of contract, whose 154 cases are its own -/
 
@@ -6522,6 +6532,8 @@ example : step request "absent" "no-such-event" { principal := .person, system :
 example : step request "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step request "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step request "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
+/-! ## request-for-quotation: the rows of asset-booking, whose 200 cases are its own -/
 
 /-! ## requisition: the rows of asset-booking, whose 200 cases are its own -/
 

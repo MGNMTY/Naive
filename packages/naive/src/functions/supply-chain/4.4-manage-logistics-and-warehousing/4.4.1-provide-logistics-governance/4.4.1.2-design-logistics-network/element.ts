@@ -2,11 +2,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CarrierPerformanceComputation, InboundPerformanceComputation, ProductionStrategy, SupplyChainAgent, TransportCostComputation } from "../../../../shared/owed.ts";
+import { CarrierPerformanceComputation, InboundPerformanceComputation, SupplyChainAgent, TransportCostComputation } from "../../../../shared/owed.ts";
 import { E4_4_1, E4_4_1_5, E4_4_2_3, E4_4_4_2 } from "../../../handles.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ProcurementPlan } from "../../../../../records/types/procurement-plan.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
