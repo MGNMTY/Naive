@@ -7,7 +7,7 @@
   "held": 139,
   "partly": 43,
   "absent": 244,
-  "noHolder": 73,
+  "noHolder": 72,
   "uncovered": 0
  },
  "rows": [
@@ -567,9 +567,10 @@
     {
      "item": "Who is off and when",
      "state": "absent",
-     "fix": "add-field",
-     "note": "leave-of-absence, a record type drafted on December 23 and not on main, holds it in days",
-     "fields": []
+     "fix": "other-record",
+     "note": "leave-of-absence.person says who is away and leave-of-absence.days[] says when",
+     "fields": [],
+     "holder": "leave-of-absence"
     },
     {
      "item": "The staff needed in each interval set against the staff scheduled",
