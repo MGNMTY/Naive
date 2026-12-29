@@ -805,7 +805,7 @@
      "item": "What it is expected to cost and which budget pays",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease.rent is the standing rent and not the cost of the work; project.budget.value already holds the estimate, but no project field names the budget it comes from. The drafted cost-estimate holds it in lines[].amount, budget; candidate: cost-estimate",
+     "note": "lease.rent is the standing rent and not the cost of the work; project.budget.value already holds the estimate and project.budget.source names the budget it is drawn from. The drafted cost-estimate holds it in lines[].amount, budget; candidate: cost-estimate",
      "fields": [],
      "holder": null
     },
@@ -1149,7 +1149,7 @@
      "item": "What it will add to or take off the running costs each year",
      "state": "absent",
      "fix": "add-field",
-     "note": "maintenance-plan.capital_lines[].cost is the purchase price only, and budget.lines[] has no link back to the purchase that moved it. The drafted cost-estimate holds it in lines[].part_of_life, lines[].paid, lines[].amount; candidate: cost-estimate",
+     "note": "maintenance-plan.capital_lines[].cost is the purchase price only, and budget.lines[] holds planned amounts by month, not what one purchase adds to them. The drafted cost-estimate holds it in lines[].part_of_life, lines[].paid, lines[].amount; candidate: cost-estimate",
      "fields": [],
      "holder": null
     },
@@ -1225,7 +1225,7 @@
      "item": "Why a project is ahead of or behind its dates",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.milestones[] shows that a date was missed and no field of project says why",
+     "note": "project.milestones[] shows that a date was missed, and project.issues[] holds each problem that came up without saying which date it moved",
      "fields": [],
      "holder": "project"
     },
@@ -1233,7 +1233,7 @@
      "item": "Why spending has left the budget, and what is being done about it",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.cost_to_date shows the gap and neither project nor spend-register.note says the cause or the answer to it. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
+     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
      "fields": [],
      "holder": null
     }
@@ -1253,7 +1253,7 @@
      "item": "What the money will be spent on: land, building work, equipment, fees and contingency",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.budget holds one total and nothing splits it by use. The drafted cost-estimate holds it in lines[].part_of_life, lines[].amount, reserve; candidate: cost-estimate",
+     "note": "project.budget holds one total, and budget.lines[] splits a project's money by category and month. The drafted cost-estimate holds it in lines[].part_of_life, lines[].amount, reserve; candidate: cost-estimate",
      "fields": [],
      "holder": null
     },
@@ -1405,7 +1405,7 @@
      "item": "What must be true for each stage to count as finished",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.milestones[] holds name, due and met, and nothing says what met means. Part of this is not in the source of this row (what must be true to finish every stage; only stage 3 has a condition): our own addition. The drafted construction-plan holds it in milestones[].accepted_when; candidate: construction-plan",
+     "note": "project.acceptance[].test holds what the whole result must pass, and project.milestones[] does not say what one stage must. Part of this is not in the source of this row (what must be true to finish every stage; only stage 3 has a condition): our own addition. The drafted construction-plan holds it in milestones[].accepted_when; candidate: construction-plan",
      "fields": [],
      "holder": null
     },
@@ -1421,7 +1421,7 @@
      "item": "What the build is now expected to cost when finished",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.budget is the approved figure and cost_to_date is what is spent, and neither is the expected total. The drafted cost-estimate holds it in priced_on, lines[].amount, range.high; candidate: cost-estimate",
+     "note": "project.forecast_cost holds what the work is now expected to cost by its end, beside project.budget and project.cost_to_date. The drafted cost-estimate holds it in priced_on, lines[].amount, range.high; candidate: cost-estimate",
      "fields": [],
      "holder": null
     },
@@ -1567,7 +1567,7 @@
      "item": "What the owner needs the finished thing to do, line by line",
      "state": "absent",
      "fix": "add-field",
-     "note": "requirement.statement is a rule on the whole business tied to a phase in must_hold_by, and project.deliverables[] names what is produced and not what it must do. The drafted construction-plan holds it in needs[].need, needs[].figure; candidate: construction-plan",
+     "note": "requirement.statement is a rule on the whole business tied to a phase in must_hold_by, and project.acceptance[].test holds a test the result must pass, not the need behind it. The drafted construction-plan holds it in needs[].need, needs[].figure; candidate: construction-plan",
      "fields": [],
      "holder": null
     },
@@ -1651,7 +1651,7 @@
      "item": "What each piece of work costs",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.budget is one total, and work-order.cost exists only once a job is raised. The drafted construction-plan holds it in resources[].cost, resources[].uses[].task; candidate: construction-plan",
+     "note": "project.budget is one total, budget.lines[] splits it by category and month and not by piece of work, and work-order.cost is the cost of one job. The drafted construction-plan holds it in resources[].cost, resources[].uses[].task; candidate: construction-plan",
      "fields": [],
      "holder": null
     },
@@ -2146,7 +2146,7 @@
      "item": "Change orders: the reason, the amount and the date",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.amount is one figure for the term and terms[] what binds each side; change-request is for the business's running systems and has no amount. The drafted supplier-contract holds part of it in changes[].what, changes[].on, but the amount of a change has no field of its own; candidate: supplier-contract",
+     "note": "a change to a signed contract is a contract of its own, which names the first in contract.amends and has its own amount and signed_on; no field of it holds the reason. The drafted supplier-contract holds part of it in changes[].what, changes[].on, but the amount of a change has no field of its own; candidate: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -3078,7 +3078,7 @@
      "item": "The tools, parts and materials to have ready",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.inputs[] holds what the procedure takes in; maintenance-plan lists purchases only, in capital_lines[]",
+     "note": "process.steps[].uses holds the tools, materials and systems each step needs; maintenance-plan lists purchases only, in capital_lines[]",
      "fields": [],
      "holder": "process"
     },
@@ -3086,7 +3086,7 @@
      "item": "The hazards of the job and the precautions, such as cutting the power and locking it off",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] has do, by and control_point and no hazard; hazardous-substance covers a material and not a machine; maintenance-plan has nothing on safety. The drafted maintenance-procedure holds it in steps[].careful, shut_off.sources, protection; candidate: maintenance-procedure",
+     "note": "process.steps[].caution holds what could cause harm, read before the step; hazardous-substance covers a material and not a machine. The drafted maintenance-procedure holds it in steps[].careful, shut_off.sources, protection; candidate: maintenance-procedure",
      "fields": [],
      "holder": null
     },
@@ -4553,7 +4553,7 @@
      "item": "The tools and the protective equipment the job needs",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.inputs is what the process consumes and hazardous-substance.protection covers one substance, so neither lists the tools and gear of a job. The drafted safe-work-permit holds it in kinds, tools[].name; candidate: safe-work-permit",
+     "note": "process.steps[].uses holds the tools each step needs, and hazardous-substance.protection the protection one substance calls for. The drafted safe-work-permit holds it in kinds, tools[].name; candidate: safe-work-permit",
      "fields": [],
      "holder": null
     },
@@ -5460,7 +5460,7 @@
      "item": "Who must approve the work first and where it may be done",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.location is where it is kept and used_in where it is used, and neither says where the work is allowed; process.steps[] marks the step that approves with control_point, says who by, and states the place in do",
+     "note": "hazardous-substance.location is where it is kept and used_in where it is used, and neither says where the work is allowed; process.steps[] marks the step that approves with control_point, says who by, and holds the place in place",
      "fields": [],
      "holder": "process"
     }
