@@ -161,6 +161,7 @@
     "on-postgres-plan",
     "refill-on-postgres",
     "no-held-call",
+    "tools-on-postgres",
     "runs-on-postgres",
     "empty-fields-on-postgres",
     "record-tables",
