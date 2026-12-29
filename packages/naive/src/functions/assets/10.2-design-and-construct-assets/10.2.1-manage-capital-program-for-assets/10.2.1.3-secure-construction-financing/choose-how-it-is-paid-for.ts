@@ -29,7 +29,7 @@ const lacks = (f: Facts): string | null => {
 /** The purchases nothing could be asked about yet, and why. */
 const waits = (f: Facts): readonly string[] => {
   const cash = cashFor(f, all(f));
-  return unpaid(f).filter((p) => !cash.has(p.line)).map((p) => `${String(p.line["item"])} waits, because ${!costOf(p.line) ? "it has no cost yet" : !text(p.line, "need_by") ? "no day it is needed is on record" : "no budget in its currency covers that month"}`);
+  return unpaid(f).filter((p) => !cash.has(p.line)).map((p) => `${String(p.line["item"])} waits, because ${!costOf(p.line) ? "it has no cost yet" : !text(p.line, "need_by") ? "no day it is needed is on record" : "no budget it may use covers that month in its currency"}`);
 };
 
 const wants: Wants = (f) => {

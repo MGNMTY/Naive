@@ -138,7 +138,7 @@ const price = task.person({
   confirm: (r, f) => ({ capital_lines: upToDate(f, r.value as Value) }),
 });
 
-const says = "every large thing to buy, lease or build is a line of its plan, with a cost a person gave";
+const says = "every large thing to buy, lease or build is a line of its plan, with a cost, or put off or ordered already";
 const exit: Check = {
   says, reads: [...reads, ...mayRead].map(placeOf),
   check: (f) => {
@@ -147,7 +147,7 @@ const exit: Check = {
   },
 };
 /** The items no line could be written for, because it is not settled which plan they belong to. */
-const waits = (f: Facts): readonly string[] => { const plans = plansWith(f); return items(f).filter((a) => !planOf(a, plans)).map((a) => `${String(a["name"])} is in no plan, because no maintenance plan says how a ${String(a["category"])} is kept`); };
+const waits = (f: Facts): readonly string[] => { const plans = plansWith(f); return items(f).filter((a) => !planOf(a, plans)).map((a) => `${String(a["name"])} is in no plan, because no maintenance plan with a period says how a ${String(a["category"])} is kept`); };
 
 export const addPlannedPurchases = activity({
   title: "Define capital investment plan",

@@ -1,6 +1,6 @@
 // What 10.4.9 does: it asks Risk and Compliance, who own filings, to file each return an authority wants. Each duty to
 // report, file or pay tax that is still to be met gets one request for each period it falls due. The request names what the
-// business held and the waste it sent away in that period, and adds up what those come to.
+// business still holds of what it had by the end of that period and the waste it sent away in it, and adds them up.
 import { activity, type Facts } from "../../../../engine/program/program.ts";
 import { requestIdFor } from "../../../../engine/program/request-id.ts";
 import { Filing } from "../../../../records/types/filing.record.ts";

@@ -22,7 +22,7 @@ stateDiagram-v2
   [*] --> waiting
   waiting --> open: every input it waits on is there, good and not taken back
   open --> waiting: an input it waits on is taken back
-  open --> asked: it writes a request, or adds to the maintenance plan
+  open --> asked: it writes a request, adds to the maintenance plan or opens a work order
   open --> put_to_a_person: it opens a decision
   put_to_a_person --> done: a person answers, and the answer needs nothing more
   put_to_a_person --> asked: a person answers loan or replace, so a request follows
@@ -31,7 +31,7 @@ stateDiagram-v2
   done --> [*]
 ```
 
-A missing input that the activity can do without never holds it up. What it writes says what was not known.
+A missing input that the activity can do without never holds it up. Where its words can say so, they say what was not known.
 An activity writes only a record Assets owns, a decision or a request. It asks the owner for any other record. The door refuses an Assets write of a corrective action, a filing, an obligation or an audit. It would take a requirement, a market study or a financial instrument from a task that declares it, and we still ask there, so that one function decides what goes in the record.
 
 ## The 14 that are specified
@@ -69,8 +69,8 @@ An activity writes only a record Assets owns, a decision or a request. It asks t
 
 ## What this changed in the elements
 
-- 10.1.1.1 and 10.1.1.2 stop owing `property-strategy`. A need is a requirement, the market is a market study, and the choice is a decision.
-- 10.2.1.1 writes the maintenance plan's list of planned purchases, which holds them today, in place of the owed `capital-plan`.
+- 10.1.1.1 and 10.1.1.2 write a request; their elements still list the owed `property-strategy` beside it. A need is a requirement, the market is a market study, and the choice is a decision.
+- 10.2.1.1 writes the maintenance plan's list of planned purchases, which holds them today; its element still lists the owed `capital-plan` beside it.
 - 10.3.2.7 reads the metric and its reading. The maintenance target names the metric, and its own words cannot be compared by code.
 - 10.4.10.3 reads the permit and the lease. Before that it read only the obligation it is meant to ask for.
 

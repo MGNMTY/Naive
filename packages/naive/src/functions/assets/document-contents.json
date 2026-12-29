@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Assets' activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. Each row names in source the published form, template or standard it follows. Some contents are not in it, or only in part; the notes say so where whoever read it saw that. No check compares a content with its source. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). An item with no holder lacks a field or a record type; where it lacks a type, its note names the candidate.",
+ "note": "What each of Assets' activities, and each process with no activity under it, must produce, and whether a record that its element says it writes can hold it. Each row names in source the published form, template or standard it follows. Some contents are not in it, or only in part; the notes say so where whoever read it saw that. No check compares a content with its source. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means none of those records can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). An item with no holder lacks a field or a record type; where it lacks a type, its note names the candidate.",
  "function": "assets",
  "baseline": {
   "items": 543,
@@ -27,7 +27,7 @@
      "item": "The business goals the property has to serve",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.statement holds each goal; the activity reads it and writes no record, so nothing it writes repeats it.",
+     "note": "goal.statement holds each goal; the activity reads it and does not write it.",
      "fields": [],
      "holder": "goal"
     },
@@ -97,7 +97,7 @@
      "item": "The area and kind of space looked at",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.question says what the study set out to answer, which is where the area and kind of space are stated; the activity writes no record.",
+     "note": "market-study.question says what the study set out to answer, which is where the area and kind of space are stated; the activity does not write it.",
      "fields": [],
      "holder": "market-study"
     },
@@ -2818,7 +2818,7 @@
      "item": "Each asset looked at and when it came into use",
      "state": "absent",
      "fix": "other-record",
-     "note": "fixed-asset.acquired holds the date and id, name, serial and location say which item it is; the activity writes no record",
+     "note": "fixed-asset.acquired holds the date and id, name, serial and location say which item it is; the activity does not write it",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -3865,7 +3865,7 @@
      "item": "What is measured and why it is watched",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; metric.information_need holds the question a reading answers",
+     "note": "metric.information_need holds the question a reading answers; the activity does not write it",
      "fields": [],
      "holder": "metric"
     },
@@ -3913,7 +3913,7 @@
      "item": "What will be done about a miss, by whom and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[] holds the step, its owner and its date; nothing raises one from a missed maintenance target today. Part of this is not in the source of this row (a finish date for most of the actions): our own addition.",
+     "note": "corrective-action.steps[] holds the step, its owner and its date; the activity asks for one with a request and does not write it. Part of this is not in the source of this row (a finish date for most of the actions): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -5828,7 +5828,7 @@
      "item": "The site audited and its waste generator status",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record that exists; audit.scope says what is in and what is out in a sentence, which is where the site and its status go",
+     "note": "the activity does not write it; audit.scope says what is in and what is out in a sentence, which is where the site and its status go",
      "fields": [],
      "holder": "audit"
     },
@@ -5941,7 +5941,7 @@
      "item": "What the check of the containers found, and what was put right",
      "state": "held",
      "fix": null,
-     "note": "work-order holds it in performed.result, and this activity writes that record. The waste stream names part of it too.",
+     "note": "work-order holds it in performed.result, once the check this activity opens was made. The waste stream names part of it too.",
      "fields": [
       "waste-stream.calls[].container",
       "waste-stream.calls[].why",
@@ -5952,7 +5952,7 @@
      "item": "Who made the check, and on what day",
      "state": "held",
      "fix": null,
-     "note": "work-order holds it in performed.by, performed.finished, and this activity writes that record. The waste stream names part of it too.",
+     "note": "work-order holds it in performed.by, performed.finished, once the check this activity opens was made. The waste stream names part of it too.",
      "fields": [
       "waste-stream.watch.person",
       "waste-stream.calls[].said_by",
@@ -5965,7 +5965,7 @@
      "item": "When the next check is due",
      "state": "held",
      "fix": null,
-     "note": "work-order holds it in performed.next_due, and this activity writes that record. The waste stream names part of it too. Part of this is not in the source of this row (the date the next check is due): our own addition.",
+     "note": "work-order holds it in performed.next_due, once the check this activity opens was made. The waste stream names part of it too. Part of this is not in the source of this row (the date the next check is due): our own addition.",
      "fields": [
       "waste-stream.watch.every",
       "work-order.performed.next_due"

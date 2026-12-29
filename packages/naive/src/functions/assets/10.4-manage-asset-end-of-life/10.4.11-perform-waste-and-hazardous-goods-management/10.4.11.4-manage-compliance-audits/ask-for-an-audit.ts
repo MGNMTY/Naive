@@ -22,7 +22,7 @@ const named = (f: Facts): string => {
   const year = f.today.slice(0, 4), asked = (f.records.get(placeOf(Request)) ?? []).find((r) => r.id.startsWith(inYear(year)));
   return asked?.id ?? requestIdFor(Audit, { type: Obligation, id: rules(f).map((o) => String(o["id"])).sort()[0] ?? "" }, `${year}-12-31`);
 };
-const lacks = (f: Facts): string | null => !rules(f).length ? "an obligation says how hazardous materials are kept" : !materials(f).length ? "a hazardous-substance is on record" : null;
+const lacks = (f: Facts): string | null => !rules(f).length ? "an obligation other than a tax is on record" : !materials(f).length ? "a hazardous-substance is on record" : null;
 
 const wants: Wants = (f) => {
   if (lacks(f)) return [];
@@ -46,7 +46,7 @@ const ask = asking({
 
 export const askForAnAudit = activity({
   title: "Manage compliance audits",
-  entry: entryOf("a rule for hazardous materials and a material the business keeps are on record", [Obligation, HazardousSubstance], lacks),
+  entry: entryOf("a duty other than a tax and a hazardous material are on record", [Obligation, HazardousSubstance], lacks),
   exit: exitOf("the audit is asked for, in words that hold today", [Obligation, HazardousSubstance, WasteManifest], ask),
   tasks: tasksOf("10.4.11.4", ask),
 });

@@ -7,7 +7,7 @@
 //   - a record a person has answered stands as it is.
 //
 // `mustSay` is what holds a model to the facts: words that leave one out are refused, and words that no longer hold one
-// are out of date. `onlyWhile` is the other half: a phrase that stopped being so makes them out of date too. Used by the program.ts of each process that has such an activity.
+// are out of date. `onlyWhile` is the other half: a phrase that stopped being so makes them out of date too. Used by the file of each such activity.
 import { create, modify, modifyRaised, placeOf } from "../../engine/program/acts.ts";
 import { type Brief, type Check, type Facts, type Guard, type Rec, type Task, task } from "../../engine/program/program.ts";
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -62,7 +62,7 @@ const part = (type: RecordHandle, open: string, worded: readonly string[], again
   };
 };
 
-/** Asks the owner of a record for it. The door refuses this function's own write of it. */
+/** Asks for a record with a request, so that one function decides what goes in it. */
 export const asking = (x: Reads): Part => part(Request, "requested", ["about"], ["basis"], x, (b, isNew) => task.worker.generate({
   title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: x.mayRead, fills: ["id", "about"], prompt: { id: "request-words", text: x.words }, ...b,
   act: isNew ? create(Request, "id", { ids: [x.ids] }) : { ...modifyRaised(Request, ["about", "basis"]), ids: [x.ids] },
