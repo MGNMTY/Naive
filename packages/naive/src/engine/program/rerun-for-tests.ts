@@ -1,6 +1,6 @@
 // The process the tests of a rerun use (./rerun-test.ts and ../../interfaces/tests/rerun-on-postgres-test.ts). It asks no
-// model. Its first activity reads what its third one makes, which no process Naive ships does today, and its last one
-// asks a person, so a run can be ended at a question. Every name in it is made up.
+// model. Its first activity reads what its third one makes, and its last one asks a person, so a run can be ended at a
+// question. Every name in it is made up.
 
 import { ReturnAuthorisation } from "../../records/types/return-authorisation.record.ts";
 import { PurchaseOrder } from "../../records/types/purchase-order.record.ts";

@@ -13,14 +13,14 @@ A step here is an activity of the program, because an activity met is what a run
 | RA-1 | A rerun is a new run. The run it runs again from stays as it was, and names nothing new. | `runProgram` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts), which only opens |
 | RA-2 | The step the person named always runs, and so does every step after it. | `mayCarry` |
 | RA-3 | A step before it is taken over only when the run before had met it and its exit check passes on the records as they are now. | `carryOver` |
-| RA-4 | A step is not taken over when it was worked out from one that runs again, be that the named step, one after it, or one before it that no longer holds: its entry names that one as met, or one of its tasks reads a record that one writes, however far back. Two steps that rest on each other keep the order of the program. | `carryOver` and `mayCarry` |
+| RA-4 | A step is not taken over when it was worked out from one that runs again, be that the named step, one after it, or one before it that no longer holds: its entry names that one as met, or its entry or one of its tasks reads a record that one writes, however far back. Two steps that rest on each other keep the order of the program. | `carryOver` and `mayCarry` |
 | RA-5 | What is taken over is decided once, when the rerun starts, and is a journaled read, so a run that is picked up again decides the same. | `bodyOf` in `run.ts` |
 | RA-6 | A rerun is refused while a run of the same process and subject is open. | the run's claim, the open run, and the index `one_open_run` on Postgres |
 | RA-7 | The open run says that it is a rerun in the same write that opens it. Whoever picks it up goes on with the rerun. | `open` in [`keeper.ts`](../../../packages/naive/src/engine/program/keeper.ts) |
-| RA-8 | Only a person of the business asks for it, and only for a run whose records they may read. An assistant has no way to it. | `rerunOf` in [`start.ts`](../../../packages/naive/src/engine/program/start.ts), and the row rules on Postgres |
+| RA-8 | Only a person of the business asks for it, and only for a run whose records they may read. The tool an assistant has for processes has no way to it, and an acting agent is refused. | `rerunOf` in [`start.ts`](../../../packages/naive/src/engine/program/start.ts), and the row rules on Postgres |
 | RA-9 | The run log keeps, on the new run's line, the run it came from, the step, who asked and which steps were taken over. | `runLine` in `start.ts` |
 
-A step whose exit check reads a judge's answer runs again, because an answer belongs to the run it was given in.
+A step whose exit check needs a judge's answer runs again, because an answer belongs to the run it was given in. A check that passes without one is asked like any other. A step that a run handed on to other runs was not met in it, so it runs again too.
 
 **What it does not decide.** A step that runs again meets the records the run before made. A task that creates still leaves a record that is there as it stands ([work that runs alone](work-that-runs-alone.md)), and a change to what a person approved still waits for their yes. A rerun changes neither rule. Another choice would go in one place, `write` in `run.ts`, where a task's act meets the record that is there.
 
@@ -133,7 +133,7 @@ sequenceDiagram
 ```
 
 - **Reads:** the ended run's line, and every record the program names.
-- **Writes:** one row in `run`, with `rerun` in the insert. The order's note, one request, and the run's line.
+- **Writes:** one row in `run`, with `rerun` in the insert. The order's note, the yes on the request the first run made, and the run's line.
 - **Authority:** the founder's own sign-in. The database shows the old run only to somebody who may read every record type in it.
 - **Keys and money:** none are touched.
 - **Person decides:** which run and step, and then what the process asks.
@@ -153,7 +153,7 @@ sequenceDiagram
 | Structure | A `workflow-run` node, with the event `rerun` its [contract](kinds/workflow-run.json) has. No new kind. The open run gains one field, `rerun`. |
 | Behavior | The existing `workflow-run` statechart. |
 | Function | The process keeps its one contract. A rerun owes the same outputs. |
-| Effects | None outside the business by itself. A step that sends asks as it always does. |
+| Effects | None outside the business. |
 | Derivation | What may be taken over is worked out from the program's own entries, reads and writes. Nobody lists it. |
 | Authority | A person's act, by name. |
 | Observation | The run's lines say of each step that might be taken over whether it was, or why it runs again. The run log keeps the first. |

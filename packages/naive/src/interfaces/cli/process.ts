@@ -474,6 +474,7 @@ const rerun = Effect.fnUntraced(function* (c: Call, run: string, step: string | 
     const kept = [...new Set(ran.trace.lines.filter((l) => l.carried).map((l) => l.activity))];
     yield* out(`Running it again from "${p.activities[step]!.title}", ${who.by}. ${kept.length ? `Taken over as they stand: ${kept.map((s) => `"${p.activities[s]!.title}"`).join(", ")}.` : "Nothing before it could be taken over, so every step runs again."}`);
   }
+  yield* sayFirst(c, p, questions);
   const told = outcomeText(p, ran, ""), made = yield* madeText(c.dir, p, ran);
   if (told) yield* out(told);
   if (made) yield* out(made);
