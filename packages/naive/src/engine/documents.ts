@@ -208,8 +208,8 @@ const columnCite = (s: Section, f: string): string => (f.startsWith("^") ? f.sli
 const cite = (paths: string[], fields: string[]) =>
   `Source: ${[...new Set(paths)].map((p) => `\`${p}\``).join(", ")}${fields.length ? ` (${fields.map((f) => `\`${f}\``).join(", ")})` : ""}`;
 
-/** Whether a value says something: not absent, and not an empty text, list or object. */
-const says = (v: unknown): boolean => v !== undefined && v !== null && v !== "" && (typeof v !== "object" || Object.keys(v).length > 0);
+/** Whether a value says something: not absent, not an empty text, and not a list or an object in which nothing says something. */
+const says = (v: unknown): boolean => v !== undefined && v !== null && v !== "" && (typeof v !== "object" || Object.values(v).some(says));
 /** The rows of a table or list: each record, or each item of the array at `items` inside each record. With `holding`, only those that hold one of its fields. */
 const rowsOf = (s: Section, found: Found[]): { path: string; item?: number; row: unknown; record: unknown }[] => {
   const rows = found.flatMap(({ path, body }) => {

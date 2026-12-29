@@ -6605,30 +6605,15 @@
         },
         {
           "id": "units",
-          "title": "Units",
+          "title": "When each unit is reviewed",
           "from": "people/org-units/*.json",
           "as": "table",
           "optional": true,
+          "holding": ["review_due"],
           "columns": [
             {
               "title": "Unit",
               "field": "name"
-            },
-            {
-              "title": "What it is for",
-              "field": "purpose"
-            },
-            {
-              "title": "Part of",
-              "field": "unit_of"
-            },
-            {
-              "title": "Head",
-              "field": "head.person"
-            },
-            {
-              "title": "Head's role",
-              "field": "head.role"
             },
             {
               "title": "Next review",
@@ -6643,6 +6628,7 @@
           "as": "table",
           "items": "posts",
           "optional": true,
+          "holding": ["reports_to", "hours_per_week", "backup"],
           "columns": [
             {
               "title": "Unit",
@@ -6655,10 +6641,6 @@
             {
               "title": "Role",
               "field": "role"
-            },
-            {
-              "title": "Person",
-              "field": "person"
             },
             {
               "title": "Reports to",
@@ -6945,32 +6927,6 @@
             {
               "title": "Needed by",
               "field": "by_phase"
-            },
-            {
-              "title": "Why",
-              "field": "why"
-            }
-          ]
-        },
-        {
-          "id": "needed-skills",
-          "title": "Skills each role needs",
-          "from": "people/skills/*.json",
-          "as": "table",
-          "items": "needed_by",
-          "optional": true,
-          "columns": [
-            {
-              "title": "Skill",
-              "field": "^name"
-            },
-            {
-              "title": "Role",
-              "field": "role"
-            },
-            {
-              "title": "Level",
-              "field": "level"
             },
             {
               "title": "Why",

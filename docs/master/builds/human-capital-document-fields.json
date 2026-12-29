@@ -9,7 +9,7 @@
     "EE-698",
     "EE-773"
   ],
-  "no_design": "It adds no part of its own: three documents of the catalog, the organization chart, the role descriptions and the hiring plan, show fields that Human Capital's register added to its records. A table of the catalog may name the fields that make a row worth showing, so that a section with nothing to say is left out, as EE-773 asks. The sections were first written on 2026-12-26, in the same commit as their first test, and EE-698 allows this. The tests of the empty section and of the rows were committed before the code they ask for.",
+  "no_design": "It adds no part of its own: two documents of the catalog, the organization chart and the hiring plan, show fields that Human Capital's register added to its records. A table of the catalog may name the fields that make a row worth showing, so that a section with nothing to say is left out, as EE-773 asks. The sections were first written on 2026-12-26, in the same commit as their first test, and EE-698 allows this. The tests of the empty section and of the rows were committed before the code they ask for.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/functions/human-capital/documents-test.ts"
     ],
-    "skeleton": "506c12382733e6d947db4f0e1398b2ad87d676ca",
+    "skeleton": "75438f68323936b19ee2fd2427a37bf56a62f8e5",
     "frozen": [
       "packages/naive/src/functions/human-capital/documents-test.ts"
     ],
