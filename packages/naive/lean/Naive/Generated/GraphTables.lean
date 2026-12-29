@@ -353,6 +353,8 @@ def connection : Table := {
     { src := "failing", event := "revoke", to := some "revoked", guards := [] }
   ]
 }
+/-- The content-group kind's table, as describe in machine.ts gives it. -/
+def content_group : Table := access_grant
 /-- The continuity-plan kind's table, as describe in machine.ts gives it. -/
 def continuity_plan : Table := advocacy_position
 /-- The contract kind's table, as describe in machine.ts gives it. -/
@@ -439,6 +441,8 @@ def corrective_action : Table := audit
 def customer_journey : Table := advocacy_position
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
 def customs_declaration : Table := contract
+/-- The data-set kind's table, as describe in machine.ts gives it. -/
+def data_set : Table := access_grant
 /-- The decision kind's table, as describe in machine.ts gives it. -/
 def decision : Table := {
   states := [
@@ -525,6 +529,8 @@ def document : Table := {
     { src := "published", event := "bound-record-changed", to := some "stale", guards := [] }
   ]
 }
+/-- The ehs-event kind's table, as describe in machine.ts gives it. -/
+def ehs_event : Table := audit_finding
 /-- The element-retirement kind's table, as describe in machine.ts gives it. -/
 def element_retirement : Table := background_check
 /-- The element-slot kind's table, as describe in machine.ts gives it. -/
@@ -561,6 +567,8 @@ def element_slot : Table := {
     { src := "absent", event := "clear", to := none, guards := [] }
   ]
 }
+/-- The emergency-plan kind's table, as describe in machine.ts gives it. -/
+def emergency_plan : Table := advocacy_position
 /-- The employee-certificate kind's table, as describe in machine.ts gives it. -/
 def employee_certificate : Table := access_grant
 /-- The employee-journey kind's table, as describe in machine.ts gives it. -/
@@ -571,6 +579,8 @@ def employee_suggestion : Table := audit_finding
 def employer_promise : Table := advocacy_position
 /-- The employment-contract kind's table, as describe in machine.ts gives it. -/
 def employment_contract : Table := contract
+/-- The environmental-aspect kind's table, as describe in machine.ts gives it. -/
+def environmental_aspect : Table := access_grant
 /-- The exercise kind's table, as describe in machine.ts gives it. -/
 def exercise : Table := {
   states := [
@@ -992,6 +1002,8 @@ def opportunity : Table := {
 }
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
+/-- The organizational-change kind's table, as describe in machine.ts gives it. -/
+def organizational_change : Table := audit
 /-- The partner kind's table, as describe in machine.ts gives it. -/
 def partner : Table := access_grant
 /-- The pay-run kind's table, as describe in machine.ts gives it. -/
@@ -1116,6 +1128,33 @@ def process : Table := {
     { src := "draft", event := "drop-draft", to := some "retired", guards := [] }
   ]
 }
+/-- The process-improvement kind's table, as describe in machine.ts gives it. -/
+def process_improvement : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "applied", stage := .«open», absorbing := false },
+    { name := "measured", stage := .«open», absorbing := false },
+    { name := "kept", stage := .done, absorbing := true },
+    { name := "reverted", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "apply", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "measure", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "keep", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "revert", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "proposed", guards := [] },
+    { src := "proposed", event := "apply", to := some "applied", guards := [] },
+    { src := "applied", event := "measure", to := some "measured", guards := [] },
+    { src := "measured", event := "measure", to := some "measured", guards := [] },
+    { src := "measured", event := "keep", to := some "kept", guards := [] },
+    { src := "applied", event := "revert", to := some "reverted", guards := [] },
+    { src := "measured", event := "revert", to := some "reverted", guards := [] }
+  ]
+}
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
 def procurement_plan : Table := advocacy_position
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
@@ -1124,6 +1163,8 @@ def production_order : Table := exercise
 def project : Table := audit
 /-- The project-stakeholder-register kind's table, as describe in machine.ts gives it. -/
 def project_stakeholder_register : Table := access_grant
+/-- The project-step kind's table, as describe in machine.ts gives it. -/
+def project_step : Table := audit
 /-- The property-option kind's table, as describe in machine.ts gives it. -/
 def property_option : Table := access_grant
 /-- The publication kind's table, as describe in machine.ts gives it. -/
@@ -1198,6 +1239,8 @@ def purchase_order : Table := {
     { src := "confirmed", event := "cancel", to := some "cancelled", guards := [] }
   ]
 }
+/-- The quality-characteristic kind's table, as describe in machine.ts gives it. -/
+def quality_characteristic : Table := access_grant
 /-- The quote kind's table, as describe in machine.ts gives it. -/
 def quote : Table := contract
 /-- The reasoning-loop kind's table, as describe in machine.ts gives it. -/
