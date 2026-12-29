@@ -2,9 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e7_1_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { People } from "../../../../records/types/people.record.ts";
+import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { E7_1_3_3 } from "../../handles.ts";
+import { asksFor } from "../../asks.ts";
+import { needs } from "../../writes-one-record.ts";
+import { StakeholderUpdate } from "../../../../records/types/stakeholder-update.record.ts";
+import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 
 export const program = process(e7_1_3, {
   title: "Monitor and update HR strategies, plans, and policies",
@@ -21,11 +24,10 @@ export const program = process(e7_1_3, {
       exit: unchecked,
       tasks: {},
     }),
-    "7.1.3.3": activity({
-      title: "Communicate HR plans and provide updates to stakeholders",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+    "7.1.3.3": asksFor(E7_1_3_3, {
+      title: "Communicate HR plans and provide updates to stakeholders", wants: StakeholderUpdate, which: "plan-for-people",
+      from: [needs(TeamPlan)],
+      told: "Ask for an update on how the plan for people is going. In `about`, say which roles in the team plan are filled, which are open and which are only planned, and for each open one the plan's own reason for it and what goes wrong while it stays open, where the plan says so. Then say who should hear it: those whose work or decisions one of these roles touches, as far as the plan shows it. Say that the plan does not name who has to be told. Promise no date the plan does not hold.",
     }),
     "7.1.3.4": activity({
       title: "Review and revise HR plans",
@@ -34,6 +36,6 @@ export const program = process(e7_1_3, {
       tasks: {},
     }),
   },
-  triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }],
-  writes: [DecisionRecord, People],
+  behind: true,
+  triggers: [{ kind: "schedule", every: "quarterly" }, { kind: "request" }, changed(TeamPlan, ["roles"])],
 });
