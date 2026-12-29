@@ -55,6 +55,10 @@
       "minLength": 1,
       "description": "What it covers, in plain words"
     },
+    "applicant": {
+      "type": "string",
+      "description": "Who applies and signs, by people record id, or by party id where they are from outside"
+    },
     "site": {
       "type": "string",
       "description": "The place it covers, by the short name the venture uses for it. The address stays in the lease document"
@@ -114,6 +118,39 @@
     "reference": {
       "type": "string",
       "description": "The permit or consent number the authority gives back"
+    },
+    "building_facts": {
+      "type": "array",
+      "description": "The facts of the building the code is read against, as declared on the application",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "fact",
+          "value"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "fact": {
+            "enum": [
+              "construction-type",
+              "occupancy-group",
+              "finished-area",
+              "unfinished-area",
+              "floors",
+              "sprinklers"
+            ]
+          },
+          "value": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
     },
     "issued": {
       "type": "string",
