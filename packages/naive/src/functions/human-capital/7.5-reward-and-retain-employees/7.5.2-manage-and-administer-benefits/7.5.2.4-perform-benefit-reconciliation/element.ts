@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ControlTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { BenefitEnrollment, BenefitReconciliation, BenefitReconciliationComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { BenefitReconciliation, BenefitReconciliationComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
+import { BenefitEnrollment } from "../../../../../records/types/benefit-enrollment.record.ts";
 
 // APQC PCF 8.0, element 10507, name: "Perform benefit reconciliation"
 // APQC PCF 8.0, element 10507, definition: "Carrying out reconciliation of benefits delivered to employees. Compare the estimated benefit requirement made by the employee and the actual amount of benefits the employee is entitled to receive."

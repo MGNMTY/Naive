@@ -1,0 +1,780 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employment-contract.schema.json",
+  "title": "Employment contract",
+  "description": "The terms of work the business offers to or agrees with one person, or agrees with the union or other body that speaks for a group of its employees: the job, the pay and each later change to it, the benefits, what the offer depends on, how long it holds, the answer and who signed. A person issues it; an offer that is declined or runs out is void. At <business>/people/employment-contracts/<id>.json (APQC PCF 8.0, 10443 Manage new hire/re-hire (job description, reporting line, salary, possible bonus, benefits and vacation) and 10484 Manage collective bargaining process; schema.org employmentType).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "kind"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "issued",
+        "settled",
+        "disputed",
+        "void"
+      ],
+      "description": "Where it stands in the commitment lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "description": "What it is called, such as the job it is for or the employees it covers",
+      "minLength": 1
+    },
+    "kind": {
+      "enum": [
+        "individual",
+        "collective"
+      ],
+      "description": "Whether it is with one person or with a body that speaks for a group of employees"
+    },
+    "candidate": {
+      "type": "string",
+      "description": "The relationship id of the candidate it is offered to, before they are one of the business's people"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person it is with, once they are one of the business's people"
+    },
+    "requisition": {
+      "type": "string",
+      "description": "The job requisition it fills, which holds why a person is needed and why the job does or does not earn overtime"
+    },
+    "role": {
+      "type": "string",
+      "description": "The role the person is taken on for, which holds the job's title, tasks and needs"
+    },
+    "org_unit": {
+      "type": "string",
+      "description": "The org unit the job sits in"
+    },
+    "reports_to": {
+      "type": "string",
+      "description": "The person they are to report to when they start; the people record holds whom they report to now"
+    },
+    "employment_type": {
+      "enum": [
+        "full-time",
+        "part-time",
+        "temporary",
+        "intern",
+        "volunteer",
+        "per-diem"
+      ],
+      "description": "schema.org employmentType; an independent contractor is not an employee and has a contract with External relationships"
+    },
+    "lasts": {
+      "enum": [
+        "permanent",
+        "fixed-term",
+        "seasonal",
+        "casual"
+      ],
+      "description": "How long the work is meant to last; a fixed term ends on the day in ends"
+    },
+    "hours_per_week": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The hours a week agreed"
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "Where the work is done",
+      "properties": {
+        "kind": {
+          "enum": [
+            "on-site",
+            "remote",
+            "hybrid"
+          ],
+          "description": "At a place, away from one, or some of each"
+        },
+        "location": {
+          "type": "string",
+          "description": "The town or site, when there is one"
+        }
+      }
+    },
+    "overtime_paid": {
+      "type": "boolean",
+      "description": "Whether the person is paid for overtime; the requisition holds the duties and the salary that decide it"
+    },
+    "pay": {
+      "type": "array",
+      "description": "What the person is paid, one line per kind of pay. A change ends the old line and adds a new one, so what they were paid before stays readable. For a collective agreement, one line per rate agreed",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "currency",
+          "per",
+          "from"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "salary",
+              "hourly-wage",
+              "piece-rate",
+              "bonus",
+              "commission",
+              "allowance",
+              "award",
+              "correction"
+            ],
+            "description": "What kind of pay it is; a correction puts right a gap that had no good reason, and never by lowering anyone's pay"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How much; for pay that is not certain, the most it can be"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "per": {
+            "enum": [
+              "hour",
+              "day",
+              "week",
+              "month",
+              "year",
+              "once",
+              "piece"
+            ],
+            "description": "The period it is for"
+          },
+          "overtime_rate": {
+            "type": "number",
+            "minimum": 0,
+            "description": "What an hour of overtime is paid; left out when the job earns none, which overtime_paid says"
+          },
+          "counts_to_minimum": {
+            "type": "boolean",
+            "description": "For an allowance such as meals or lodging, whether it counts toward the minimum wage"
+          },
+          "certain": {
+            "type": "boolean",
+            "description": "Whether it is paid whatever happens; false for a bonus or commission that has to be earned"
+          },
+          "earned_by": {
+            "type": "string",
+            "description": "What the person has to do or reach to earn it"
+          },
+          "for_jobs": {
+            "type": "string",
+            "description": "In a collective agreement, the jobs or grades the rate is for"
+          },
+          "plan": {
+            "type": "string",
+            "description": "The compensation plan it follows"
+          },
+          "plan_rule": {
+            "type": "string",
+            "description": "The rule in the plan that gives the person a right to it"
+          },
+          "exception": {
+            "type": "string",
+            "description": "The policy exception id, when it departs from the plan; the exception holds why and who allowed it"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it was given or changed"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it holds, or the day it is given when it is paid once"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it holds"
+          },
+          "agreed_by": {
+            "type": "string",
+            "description": "The person who agreed to it before it was given"
+          },
+          "agreed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they agreed"
+          },
+          "told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the person was told"
+          },
+          "told": {
+            "type": "string",
+            "description": "What the person was told about it"
+          }
+        }
+      }
+    },
+    "arrears": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "from",
+        "until",
+        "how"
+      ],
+      "description": "Back pay owed for the time a deal took",
+      "properties": {
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day it is owed for"
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day it is owed for"
+        },
+        "how": {
+          "type": "string",
+          "description": "How it is worked out",
+          "minLength": 1
+        },
+        "paid_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was paid"
+        }
+      }
+    },
+    "benefits": {
+      "type": "array",
+      "description": "The benefits agreed; what the person signs up for sits in their benefit enrollment",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "type": "string",
+            "description": "The benefit in plain words",
+            "minLength": 1
+          },
+          "plan": {
+            "type": "string",
+            "description": "The compensation plan that offers it"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it holds"
+          },
+          "told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the person was given the description of the benefit"
+          }
+        }
+      }
+    },
+    "vacation_days": {
+      "type": "number",
+      "minimum": 0,
+      "description": "The days of paid vacation a year"
+    },
+    "equity_grants": {
+      "type": "array",
+      "description": "The ids of the equity grants that go with it; Finance writes them in the ownership record, which holds the amount and the vesting",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "founder_agreement": {
+      "type": "string",
+      "description": "The founder agreement, when the person joins as a founder"
+    },
+    "depends_on": {
+      "type": "array",
+      "description": "What has to be so before the offer binds the business",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "enum": [
+              "background-check",
+              "right-to-work",
+              "medical-examination",
+              "reference",
+              "licence",
+              "approval",
+              "other"
+            ],
+            "description": "What it hangs on"
+          },
+          "text": {
+            "type": "string",
+            "description": "The condition in plain words",
+            "minLength": 1
+          },
+          "everyone_in_job": {
+            "type": "boolean",
+            "description": "Whether everyone who starts in this job has to meet it; a medical examination is asked for only when this is true, and only after the offer"
+          },
+          "check": {
+            "type": "string",
+            "description": "The background check that shows it"
+          },
+          "met_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was met. For a medical examination nothing else is kept here: not the result, and not where it was held"
+          }
+        }
+      }
+    },
+    "right_to_work": {
+      "type": "string",
+      "description": "The regulatory record id that shows who the person is and that their right to work was checked"
+    },
+    "starts": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day of work, or the first day a collective agreement holds"
+    },
+    "ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day it holds, when it is for a set time"
+    },
+    "renewal": {
+      "enum": [
+        "none",
+        "automatic",
+        "on-notice"
+      ],
+      "description": "How it goes on past its last day"
+    },
+    "notice_days": {
+      "type": "integer",
+      "minimum": 0,
+      "description": "The days of notice either side gives before ending or changing it"
+    },
+    "met_by": {
+      "type": "string",
+      "description": "The person who expects them on the first day"
+    },
+    "offer_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day the offer can be accepted"
+    },
+    "trial_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day of the trial period, when there is one"
+    },
+    "ask": {
+      "type": "string",
+      "description": "The person of the business the candidate can put questions to"
+    },
+    "asked_for": {
+      "type": "array",
+      "description": "What the other side asked for before the terms were final, and the answer to each",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "about",
+          "asked"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "about": {
+            "enum": [
+              "pay",
+              "bonus",
+              "start",
+              "place",
+              "hours",
+              "time-off",
+              "benefits",
+              "moving-costs",
+              "training",
+              "other"
+            ],
+            "description": "What it is about"
+          },
+          "asked": {
+            "type": "string",
+            "description": "What they want, in their own words",
+            "minLength": 1
+          },
+          "offered": {
+            "type": "string",
+            "description": "What was offered beside it",
+            "minLength": 1
+          },
+          "answer": {
+            "enum": [
+              "given",
+              "given-in-part",
+              "refused"
+            ],
+            "description": "The answer; left out while it is open"
+          },
+          "why": {
+            "type": "string",
+            "description": "The reason for the answer",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "talked_through": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "description": "That both sides understand the job and the terms the same way",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the terms were talked through"
+        },
+        "by": {
+          "type": "string",
+          "description": "The person of the business who did it"
+        },
+        "cleared_up": {
+          "type": "array",
+          "description": "Each point that was read differently, and what both now take it to mean",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "on"
+      ],
+      "description": "The answer to the final terms",
+      "properties": {
+        "answer": {
+          "enum": [
+            "accepted",
+            "declined"
+          ],
+          "description": "What the other side said"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it came"
+        },
+        "interaction": {
+          "type": "string",
+          "description": "The interaction id that holds it as it was given in writing"
+        }
+      }
+    },
+    "covers": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "jobs"
+      ],
+      "description": "In a collective agreement, whom it covers; no employee's membership of a union is ever named",
+      "properties": {
+        "jobs": {
+          "type": "string",
+          "description": "The jobs or grades it covers",
+          "minLength": 1
+        },
+        "org_units": {
+          "type": "array",
+          "description": "The org units it covers",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "spoken_for_by": {
+          "type": "string",
+          "description": "The relationship id of the union or body that speaks for them"
+        }
+      }
+    },
+    "bargained_in": {
+      "type": "string",
+      "description": "The round of talks a collective agreement came out of"
+    },
+    "collective_agreement": {
+      "type": "string",
+      "description": "The collective agreement whose terms also hold for this person's job"
+    },
+    "terms": {
+      "type": "array",
+      "description": "The other terms that bind either side, one per line: the promises and the working conditions no field above holds",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "The term in plain words",
+            "minLength": 1
+          },
+          "on": {
+            "enum": [
+              "business",
+              "other-side",
+              "both"
+            ],
+            "description": "Whom it binds"
+          },
+          "after_end": {
+            "type": "boolean",
+            "description": "Whether it still holds after the work ends"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it holds, when that is set"
+          }
+        }
+      }
+    },
+    "governing_law": {
+      "type": "string",
+      "description": "The law it is governed by"
+    },
+    "obligations": {
+      "type": "array",
+      "description": "The obligations Risk and compliance opened from its terms",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "signatures": {
+      "type": "array",
+      "description": "Who signed, for which side and when",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "side",
+          "on"
+        ],
+        "properties": {
+          "side": {
+            "enum": [
+              "business",
+              "person",
+              "employees"
+            ],
+            "description": "The side they signed for"
+          },
+          "person": {
+            "type": "string",
+            "description": "The person who signed, when they are one of the business's people"
+          },
+          "relationship": {
+            "type": "string",
+            "description": "The relationship id of the one who signed, when they are not"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they signed"
+          }
+        }
+      }
+    },
+    "document": {
+      "type": "string",
+      "description": "The artifact that points to the signed paper; the paper itself is kept outside this record"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision a person took to agree to it, such as the labor agreement decision"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The contract it takes the place of, when terms other than pay change"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Employment contract follows the commitment lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "issued": {
+          "stage": "open"
+        },
+        "settled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "disputed": {
+          "stage": "open"
+        },
+        "void": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "issue": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person issues {id}, because issuing commits the business to it."
+        },
+        "settle": {
+          "class": "observation",
+          "by": {
+            "system": "naive:evidence"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "why": "{id} is settled when the records that settle it show it; the system reports it."
+        },
+        "dispute": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that {id} is disputed."
+        },
+        "void": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
+        },
+        "void-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person voids {id} once it is issued; Naive's code may void a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "issue",
+          "to": "issued"
+        },
+        {
+          "from": "issued",
+          "on": "settle",
+          "to": "settled"
+        },
+        {
+          "from": "issued",
+          "on": "dispute",
+          "to": "disputed"
+        },
+        {
+          "from": "disputed",
+          "on": "settle",
+          "to": "settled"
+        },
+        {
+          "from": "issued",
+          "on": "void",
+          "to": "void"
+        },
+        {
+          "from": "disputed",
+          "on": "void",
+          "to": "void"
+        },
+        {
+          "from": "draft",
+          "on": "void-draft",
+          "to": "void"
+        }
+      ]
+    }
+  ]
+}
