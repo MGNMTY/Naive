@@ -66,7 +66,6 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/checks/gap-table/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/gap-table-pages/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/view-links/", "packages/daedalus/src/checks/check-view-interfaces.ts"),
-  b("packages/daedalus/scripts/catch-up-excused.json", "packages/daedalus/scripts/catch-up.ts"),
   b("packages/daedalus/scripts/decisions-unsettled.json", "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
   b("packages/daedalus/scripts/daedalus-naive-boundary.json", "packages/daedalus/scripts/dependency-rules.ts"),
   b("packages/daedalus/scripts/dependency-rules.json", "packages/daedalus/scripts/dependency-rules.ts"),

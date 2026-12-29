@@ -1,12 +1,11 @@
-// The preflight (EE-339, D11): the state of a pull request's build, derived at the commit being merged. Every gate
-// reads main at the base commit; only the build records and the changed paths come from the change being checked, so
-// a change cannot make itself ready by adding its own view, five-step line or decision. The state is the first unmet
-// gate of the build kind (engine/kinds/build.ts), and only `ready` passes.
+// The preflight (EE-339, D11): the state of a pull request's build, derived at the commit being merged. A view, a
+// five-step entry or a decision may arrive with the code (EE-777): one the change adds, edits or removes is read as the
+// change leaves it, and any other as main has it at the base commit. The state is the first unmet gate of the build kind
+// (engine/kinds/build.ts), and only `ready` passes.
 //
 //   node packages/daedalus/scripts/preflight.ts --base <ref> [--head <ref>] [--proof-head <ref>] [--root <dir>] [--json]
 //
-// A workflow job is to run it on pull_request and merge_group with the event's base and head (D11 lists it as not
-// built). The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
+// .github/workflows/preflight.yml runs it on pull_request and merge_group with the event's base and head. The changed paths are `git diff base...head`. Two kinds of change are not builds and pass at once:
 // docs-only (packages/daedalus/scripts/ci-paths.ts's isDocsPath for every file) and dependency pins (every file a package.json,
 // package-lock.json or under tools/repos/).
 //
@@ -40,7 +39,7 @@ import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
-/** Where five-step entries live on main. */
+/** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
 
 /** The builds that predate build specs (D11 gates 4 to 6): a list on main that may only shrink. */
@@ -154,7 +153,7 @@ export const viewFolder = (folders: readonly string[], id: string): string | und
 export const verified = (readme: string): boolean =>
   readme.split("\n").some((l) => l.startsWith("| Fold pass |") && l.includes("verified by"));
 
-/** What main holds at the base, as the gates read it. A missing view or entry is absent from its map. */
+/** What the gates read: main at the base, with the plan this change brings (EE-777). A missing view or entry is absent from its map. */
 export interface Main {
   readonly views: ReadonlyMap<string, boolean>;
   readonly fiveStep: ReadonlyMap<string, FiveStepEntry>;
@@ -614,20 +613,25 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
     if (before === undefined) fresh.add(id);
     if (record.design !== undefined && (yield* show(root, head, record.design).pipe(Effect.option))._tag === "Some") there.add(record.design);
   }
-  const folders = lines(yield* git(root, ["ls-tree", "--name-only", base, "docs/master/"])).map((p) => p.slice("docs/master/".length));
+  // The plan as it will stand once this lands: the change's own word on a path it changes, and main's on every other.
+  // `--no-renames` names both ends of a move, so a view or an entry that moved is not read where it was.
+  const touched = new Set(lines(yield* git(root, ["diff", "--name-only", "--no-renames", `${base}...${head}`])));
+  const planned = (path: string) => show(root, touched.has(path) ? head : base, path).pipe(Effect.option);
+  const foldersAt = (ref: string) => git(root, ["ls-tree", "--name-only", ref, "docs/master/"]).pipe(Effect.map((t) => lines(t).map((p) => p.slice("docs/master/".length))));
+  const folders = [...new Set([...(yield* foldersAt(head)), ...(yield* foldersAt(base))])];
   const views = new Map<string, boolean>();
   const fiveStep = new Map<string, FiveStepEntry>();
   const decisions = new Map<string, string>();
   for (const b of builds) {
     for (const v of b.realizes) {
       const folder = viewFolder(folders, v);
-      const readme = folder ? yield* show(root, base, `docs/master/${folder}/README.md`).pipe(Effect.option) : undefined;
+      const readme = folder ? yield* planned(`docs/master/${folder}/README.md`) : undefined;
       views.set(v, readme?._tag === "Some" && verified(readme.value));
     }
-    const entry = yield* show(root, base, `${FIVE_STEP}/${b.five_step}.json`).pipe(Effect.option);
+    const entry = yield* planned(`${FIVE_STEP}/${b.five_step}.json`);
     if (entry._tag === "Some") fiveStep.set(b.five_step, yield* decode(FiveStepEntry, `${FIVE_STEP}/${b.five_step}.json`, entry.value));
     for (const d of b.decisions) {
-      const text = yield* show(root, base, `docs/decisions/${d}.json`).pipe(Effect.option);
+      const text = yield* planned(`docs/decisions/${d}.json`);
       if (text._tag === "Some") {
         const raw = yield* decode(Schema.Struct({ status: Schema.String }), `docs/decisions/${d}.json`, text.value);
         decisions.set(d, raw.status);
@@ -680,7 +684,7 @@ export function report(r: Readiness): string[] {
     ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
-    : `  Fix on main first (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
+    : `  Add what is missing to this change (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
   return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix, ...corrected];
 }
 
@@ -693,30 +697,17 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });
     return pr;
   });
-  // --body <file> --head <ref> --base <ref> beside --catch-up or --lost-sentences judges a text and a commit GitHub does not hold yet, as
+  // --body <file> --head <ref> --base <ref> beside --lost-sentences judges a text and a commit GitHub does not hold yet, as
   // ship/before-push.ts asks before a push. The number is then `new` when the work has no pull request.
   const draftBody = Effect.gen(function* () {
     const file = arg("--body");
     return file === undefined ? null : yield* (yield* Files).readText(file).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${e.message}` })));
   });
   const program = Effect.gen(function* () {
-    // --catch-up <number> [--repo <owner/name>] runs only the catch-up gate (EE-485, catch-up.ts): every open pull request
-    // whose topic overlaps this one's is answered under the body's heading Caught up. The workflow runs it on every
-    // push and body edit of a pull request, and not in a merge group, which has no body.
-    const catchUp = arg("--catch-up");
-    if (catchUp !== undefined) {
-      const { catchUpGate, linesOf, repoAt, verdictLines } = yield* Effect.promise(() => import("./catch-up.ts"));
-      const text = yield* draftBody;
-      const work = text === null ? yield* pullNumber("--catch-up", catchUp)
-        : { number: catchUp === "new" ? 0 : yield* pullNumber("--catch-up", catchUp), sha: (yield* git(root, ["rev-parse", arg("--head") ?? "HEAD"])).trim(), base: (arg("--base") ?? "main").replace(/^origin\//, ""), author: "", opened: "", body: text };
-      const r = yield* catchUpGate(root, yield* repoAt(root, arg("--repo")), work);
-      for (const line of [...linesOf(r.list), ...verdictLines(r.verdict)]) console.log(line);
-      if (r.verdict.failing.length > 0) process.exitCode = 1;
-      return;
-    }
     // --lost-sentences <number> --base <ref> --head <ref> [--repo <owner/name>] runs only the lost sentences gate
     // (src/checks/check-lost-sentences.ts): every sentence the change takes out of a view of the master design has a
-    // line under the body's heading Lost sentences. The workflow runs it where it runs the catch-up gate.
+    // line under the body's heading Lost sentences. The workflow runs it on every
+    // push and body edit of a pull request, and not in a merge group, which has no body.
     const lostSentences = arg("--lost-sentences");
     if (lostSentences !== undefined) {
       const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));

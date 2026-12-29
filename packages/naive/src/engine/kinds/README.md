@@ -14,8 +14,8 @@ The build is a derived kind too (EE-339, D11): one pull request to Naive's own r
 
 | Order | Gate | Edge | Fails as |
 |---|---|---|---|
-| 1 | its build record exists, and every view it realizes is on main and verified | `requires` | unplanned |
-| 2 | every changed code path is covered by a five-step line on main | `contains` | designed |
+| 1 | its build record exists, and every view it realizes is there and verified | `requires` | unplanned |
+| 2 | every changed code path is covered by a five-step line | `contains` | designed |
 | 3 | every cited decision is in force on main | `cites` | passed |
 | 4 | the build has a spec (or predates specs), and every model it names holds its design config and fails each bug config | `requires` (`spec/`, `model/`) | decided |
 | 5 | the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton | `requires` (`skeleton/`, `agreed/`, `spec-hash/`) | modeled |
