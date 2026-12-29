@@ -11,7 +11,8 @@
   ],
   "builds": [
     "assets-kinds",
-    "assets-record-types"
+    "assets-record-types",
+    "assets-silent-activities"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

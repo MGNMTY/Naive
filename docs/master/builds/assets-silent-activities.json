@@ -1,0 +1,58 @@
+{
+  "id": "assets-silent-activities",
+  "realizes": [
+    "C2.10"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-609",
+    "EE-619",
+    "EE-679",
+    "EE-689",
+    "EE-698"
+  ],
+  "no_design": "Fourteen activities that already stand in the Assets view get steps that write what the agreed specification names. They add no record type, no lifecycle and no rule of the runner. The failing tests were committed before the activities, and this record was written after both, so the order of the commits does not show that it came first; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/assets/silent-activities-test.ts"
+    ],
+    "skeleton": "b21df1acc05ccd197ec8d1887e90d2149310a9cf",
+    "frozen": [
+      "packages/naive/src/functions/assets/silent-activities.ts",
+      "packages/naive/src/functions/assets/silent-activities-runs.ts",
+      "packages/naive/src/functions/assets/silent-activities-test.ts",
+      "packages/naive/src/functions/assets/run-silent-activity-for-tests.ts"
+    ],
+    "agreed_by": "EE-679",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/assets/silent-activities.ts",
+        "at": "f10a235fe45cdb9dfb34c4eba7447a97107b5017",
+        "what": "Where no team plan is on record, a request for a place says that how many people it seats is not on record, and no longer that it is for the founder alone. The list of activities left out says that the types they need came later.",
+        "agreed_by": "EE-619"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
+        "at": "7d1b159aadb2dbc8a656d2f0b4fc699e928945cd",
+        "what": "Each request is expected under the name requestIdFor gives it. What it asks for and rests on is unchanged. Each reason of a decision is expected to name who gave it, which the door writes now (EE-748), so the test asks for more than before.",
+        "agreed_by": "EE-609"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/silent-activities-test.ts",
+        "at": "f55207b418f33645cc61b25e118fcc62a70672d0",
+        "what": "The test reads what a contract declares whether it is proposed or agreed, and finds the one activity of a process that has none under it by the number the runner gives it. This is housekeeping, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/run-silent-activity-for-tests.ts",
+        "at": "4b90140872eeda2c3554cdff31166336d81228d9",
+        "what": "In the case that a settled record stands, nobody says yes to a change of it. The run now asks a person for that yes, and the test gave one. This is a wrong example, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}
