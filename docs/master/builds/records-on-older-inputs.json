@@ -1,0 +1,85 @@
+{
+  "id": "records-on-older-inputs",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-543",
+    "EE-698"
+  ],
+  "no_design": "It lets a program read what the agreed rule 8.2 of the Programs view already states, that an output's freshness is worked out from the versions it was made from, and touches no layer of the platform. The code was written before the commit named as the skeleton was made, so the order of the commits does not show that the failing tests came first; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs/master/B15-programs/models/run-lifecycle/st-design.cfg",
+        "case": "a later run is told which of its process's records rests on an older input, which activity read the input, and both versions",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "docs/master/B15-programs/models/run-lifecycle/st-noversions.cfg",
+        "case": "nothing is stored: an input that says again what was read is no longer shown",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an input that is gone is shown with no version that stands",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "another process's record, and a record that was taken away, are not shown",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "nothing is written because of it, and a program that does not ask is told nothing",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record that was worked out again is no longer shown",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record a person completed or accepted rests on what every step before them read, and what was built on a draft rests on the record it became",
+        "test": "packages/naive/src/engine/program/behind-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the same on Postgres, where one draft held what two tasks wrote",
+        "test": "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/behind-test.ts",
+      "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
+    ],
+    "skeleton": "f02303c1877bf48e4f6ebdaf90e88ba59f88fa7e",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/program/behind-test.ts",
+        "at": "f8f7b9f4e0a274ba73a379d0e4a293609f18cee1",
+        "what": "A wrong example. One case waits for a purchase order that is held for a person. Since orders move on the graph a program keeps its own draft of one live, so the case now gives the business a rule that holds every order. What it checks is unchanged.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/behind-test.ts",
+        "at": "9f996ba6fea05cfbd2b9fcff44a5156e4fccfb04",
+        "what": "Extra cases. The case about a draft now names the version that was read, where it only said that it was not the present one. One case more: a run about one record is told about that record's own and not about those of another. Both ask for more than before.",
+        "agreed_by": "EE-689"
+      }
+    ],
+    "frozen": [
+      "packages/naive/src/engine/program/behind-test.ts",
+      "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Nntf3MWWrXoCL2ezMYCoTj"
+  }
+}
