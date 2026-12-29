@@ -30,7 +30,7 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
-Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the seven kinds listed under Build contracts, and the programs of 5.3.1 to 5.3.4 write service systems and service runs.
+The code holds the seven kinds listed under Build contracts, and the programs of 5.3.1 to 5.3.4 write service systems and service runs. What the contract still needs is under [Open work](#open-work).
 
 ## Stakeholders and concerns
 
