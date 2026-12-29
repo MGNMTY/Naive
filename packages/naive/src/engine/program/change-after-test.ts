@@ -187,6 +187,22 @@ test("a request stays open while one record of the answer was left out", async (
   await b.run(once(false), both);
   assert.equal(b.read(R, CHANGE)!["status"], "answered");
 });
+test("a request stays open when the model leaves its record out of the answer, at once or after a refusal", async () => {
+  for (const whole of [false, true]) {
+    const b = business(), { each: _each, ...all } = work();
+    b.service("p-3", { description: "TEST made for aim one" });
+    b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+    const once = (refuse: boolean): Program => only("8.2.3", { "8.2.3.N1.N1": { ...(whole ? all : work()), ...(refuse ? { refuse: (d: Rec) => d.id === "p-1" ? "TEST this will not do" : null } : {}) }, "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
+    const one = { id: "p-1", description: "TEST made for aim one" }, other = { id: "p-3", description: "TEST made for aim one" };
+    await b.run(once(false), () => whole ? [other] : []);
+    assert.equal(b.read(R, CHANGE)!["status"], "requested");
+    let n = 0;
+    await b.run(once(true), () => n++ === 0 ? [one] : whole ? [other] : []);
+    assert.equal(b.read(R, CHANGE)!["status"], "requested");
+    await b.run(once(false), () => [one]);
+    assert.equal(b.read(R, CHANGE)!["status"], "answered");
+  }
+});
 test("a request stays open while the judge its work asks gave no answer", async () => {
   const b = business();
   b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
