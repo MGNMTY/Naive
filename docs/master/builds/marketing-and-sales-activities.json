@@ -18,7 +18,7 @@
     "acceptance": [
       "packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-acceptance-test.ts"
     ],
-    "skeleton": "ee7f150604098221ae6def6cabcc28a82d0897af",
+    "skeleton": "b4d40554780c091b63f5726a955eed2e19bdfc67",
     "frozen": [
       "packages/naive/src/functions/marketing-and-sales/silent-activities.ts",
       "packages/naive/src/functions/marketing-and-sales/what-an-activity-writes.ts",

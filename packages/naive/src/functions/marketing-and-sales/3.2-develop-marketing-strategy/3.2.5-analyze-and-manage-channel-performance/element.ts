@@ -10,9 +10,12 @@ import { E1_3_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Campaign } from "../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import { SitePresence } from "../../../../records/types/site-presence.record.ts";
@@ -22,7 +25,7 @@ const ChannelCountCrossedTarget = owed("channel-count-crossed-target", "trigger"
 // APQC PCF 8.0, element 20006, name: "Analyze and manage channel performance"
 // APQC PCF 8.0, element 20006, definition: "Monitoring marketing and distribution efforts of all channels individually and as a network. Re-distribute or add resources to channels that perform better than expected. Purge or consolidate under-performing channels, and find more promising replacements."
 // Ours, printed from the slots below, name: "Watch and improve the performance of the whole set of channels"
-// Ours, printed from the slots below, definition: "Watch and improve the performance of the whole set of channels, so that where the whole set of channels falls short is seen while there is still time to act. What was expected is stated by the goal record. What happened is stated by channel performance, which activity 3.2.5.2 computes and the site presence record. How far apart the two are is channel performance, which activity 3.2.5.4 computes. Why they differ is stated by channel performance, which activity 3.2.5.3 computes. What is done about it is stated by the channel record. It starts when a period ends or a channel's count crosses its target. It reads the channel, interaction, opportunity, campaign, marketing sitemap, goal and money summary records. The marketing and sales agent performs it. It writes the channel and site presence records. It computes channel performance."
+// Ours, printed from the slots below, definition: "Watch and improve the performance of the whole set of channels, so that where the whole set of channels falls short is seen while there is still time to act. What was expected is stated by the goal record. What happened is stated by channel performance, which activity 3.2.5.2 computes and the site presence record. How far apart the two are is channel performance, which activity 3.2.5.4 computes. Why they differ is stated by channel performance, which activity 3.2.5.3 computes. What is done about it is stated by the channel record. It starts when a period ends or a channel's count crosses its target. It reads the channel, interaction, opportunity, campaign, marketing sitemap, goal, money summary, metric and metric reading records. The marketing and sales agent performs it. It writes the channel, decision record and site presence records. It computes channel performance."
 export const e3_2_5: Element = {
   id: "3.2.5", level: 3, parent: E3_2,
   pcf_id: 20006,
@@ -36,6 +39,7 @@ export const e3_2_5: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: Channel, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
     { record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation },
     { record: SitePresence, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
@@ -48,6 +52,8 @@ export const e3_2_5: Element = {
     { record: MarketingSitemap, place: "inside" },
     { record: Goal, place: "inside" },
     { record: MoneySummary, place: "inside" },
+    { record: Metric, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
