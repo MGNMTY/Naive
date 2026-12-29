@@ -8,6 +8,8 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 |---|---|---|
 | [Start a business](./start-a-business.md) | `start-a-business.use.ts` | works |
 | [Answer what a process asks](./answer-a-question.md) | `answer-a-question.use.ts` | works |
+| [Compute a metric](./compute-a-metric.md) | `compute-a-metric.use.ts`, in `packages/naive/test/founder/capabilities/` | works |
+| [Compare two months](./compare-two-months.md) | `compare-two-months.use.ts`, in `packages/naive/test/founder/capabilities/` | works |
 | [Close a bug](./close-a-bug.md) | `close-a-bug.use.ts`, in `packages/naive/test/founder/records/` | works |
 | [Answer with the records on Postgres](./answer-on-postgres.md) | `answer-on-postgres.use.ts`, in the folder of process 1.1.1 | works |
 | [Plan what a service is delivered on](./plan-a-service.md) | `plan-a-service.use.ts`, in the folder of process group 5.3 | works, with a real AI model |
