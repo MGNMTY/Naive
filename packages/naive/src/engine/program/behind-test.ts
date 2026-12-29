@@ -161,7 +161,6 @@ test("what a person accepted rests on what every task of the draft read, and wha
   const seen = told as readonly Behind[], on = (place: string, record: string) => seen.filter((x) => x.place === place && x.record === record);
   assert.deepEqual(on(ORDERS, SUPPLIERS), [{ place: ORDERS, id: "po-1", element: BUY, record: SUPPLIERS, input: "sup-1", read: was, now }]);
   assert.deepEqual(on(ORDERS, PROJECTS), [{ place: ORDERS, id: "po-1", element: BUY, record: PROJECTS, input: "boxes", read: versionOf(project), now: versionOf(renamed) }]);
-  assert.deepEqual(on(REQUESTS, ORDERS).map(({ read: _hash, ...x }) => x), [{ place: REQUESTS, id: "room-po-1", element: BUY, record: ORDERS, input: "po-1", now: versionOf(moved) }]);
-  assert.notEqual(on(REQUESTS, ORDERS)[0]!.read, versionOf(moved));
+  assert.deepEqual(on(REQUESTS, ORDERS), [{ place: REQUESTS, id: "room-po-1", element: BUY, record: ORDERS, input: "po-1", read: versionOf(order), now: versionOf(moved) }]);
   assert.equal(seen.length, 3, JSON.stringify(seen, null, 1));
 });
