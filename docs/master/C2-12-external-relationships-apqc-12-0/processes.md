@@ -96,7 +96,7 @@ APQC note (verbatim): "Maintaining relations with representatives of the stockho
 
 ### 12.4 Manage legal and ethical issues (APQC 11013)
 
-Definition: Carries legal and ethical work across the boundary. It writes every agreement with a party outside the business as one type, `contract` (EE-598); legal matters go to Risk and compliance and intellectual property to Products. Its other results are compiled documents and requests to those owners. (drafted, person confirms)
+Definition: Carries legal and ethical work across the boundary. It writes every agreement with a party outside the business as one type, `contract` (EE-598); a legal matter belongs to the business and both write it (Risk and compliance opens it, EE-602), and intellectual property goes to Products. Its other results are compiled documents and requests to those owners. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
