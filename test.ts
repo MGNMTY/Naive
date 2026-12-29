@@ -219,6 +219,7 @@ export const steps: Step[] = [
   ["the preflight: doc-claims.lock.json beside a new model is the one file a check writes, so it needs no build spec, and a page under docs/reference is docs like the rest of docs/ (D11, EE-361)", "node", ["packages/daedalus/scripts/preflight-lock-test.ts"]],
   ["the preflight: a build that only shrinks shrink-only lists needs no build spec (D11)", "node", ["packages/daedalus/scripts/preflight-shrink-test.ts"]],
   ["shrink-only baselines: one registry with each check and fix target, none unregistered or grown, and shrink work needs no build record (EE-409)", "node", ["packages/daedalus/scripts/preflight-baselines-test.ts"]],
+  ["shrink-only baselines: a branch that is only behind main has grown nothing, and one that adds an entry fails, behind or in the merge queue (EE-409)", "node", ["packages/daedalus/scripts/preflight-baselines-joined-test.ts"]],
   ["a baseline held entry by entry: an entry leaves or moves to a later list, and none joins in the place of one that left or moves back", "node", ["packages/daedalus/scripts/baseline-moves-test.ts"]],
   ["the preflight: gate 6 counts a frozen file as the builder's edit only when the head differs from the skeleton and from main (D11)", "node", ["packages/daedalus/scripts/preflight-frozen-test.ts"]],
   ["the preflight: an acceptance test is frozen though the spec does not list it, and a spec amended on its old agreement is not agreed (D11)", "node", ["packages/daedalus/scripts/preflight-agreed-test.ts"]],
