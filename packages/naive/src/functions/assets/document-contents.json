@@ -4924,7 +4924,7 @@
      "item": "The method and the order of the work, with how long each stage takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.performed holds the start and finish of the whole job after the fact, and nothing holds stages beforehand. The drafted site-closure holds it in steps[].what, steps[].kind, steps[].due; candidate: site-closure",
+     "note": "work-order.performed holds the start and finish of the whole job after the fact, and it has no field for the stages of a job or how long each takes. The drafted site-closure holds it in steps[].what, steps[].kind, steps[].due; candidate: site-closure",
      "fields": [],
      "holder": null
     },
