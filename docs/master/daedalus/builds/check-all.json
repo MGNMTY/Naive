@@ -100,7 +100,7 @@
    },
    {
     "file": "packages/daedalus/src/ports/check-all-test.ts",
-    "at": "4b5bdd0b47c4ad52050e0f9fda1a11c95517961b",
+    "at": "dab2a82acddfa23ef0b0c2009f3b96a5802c9d77",
     "what": "A wrong example. Five candidate rules whose own checks are not written were expected to be started and to pass, because their command listed the registry. Their command is now empty, so the test counts them with the rules that have no command to run, and the case for those rules now also asserts that they have no result and are written as rules that could not run. No case is removed, and a pass is no longer accepted for a rule that has no check, so the test asks for more than before.",
     "agreed_by": "EE-689"
    }
@@ -109,7 +109,7 @@
  "corrections": [
   {
    "file": "packages/daedalus/src/rules/rules-test.ts",
-   "at": "b9dff1dc5a198098a623be59818798c57c4991f0",
+   "at": "ea9330f545430de4008e408e2f5614e5bf7690bf",
    "what": "Another build's locked test (daedalus-rule-registry). A wrong example. The case that a finding of an advisory rule does not refuse a build used daedalus:first-consumer, whose own check is not written, so it is no longer started. It now uses daedalus:draft, an advisory rule that has a check. Every assertion stands, so the test asks for as much as before.",
    "agreed_by": "EE-689"
   }

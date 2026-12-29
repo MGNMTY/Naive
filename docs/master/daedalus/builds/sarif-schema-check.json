@@ -88,7 +88,7 @@
   "corrections": [
    {
     "file": "packages/daedalus/src/rules/sarif-schema-test.ts",
-    "at": "76aeaa797a96d1cb4287a3d6d761190400c0d4f6",
+    "at": "ef5d32027da553c4a44481ec5ac9c9bec391561c",
     "what": "A renamed question. The first case was called \"the schema beside this test is OASIS's own file, byte for byte\", which says more than it compares. It is now named for the sha256 it compares, and the comment at the top says the same. No assertion changed, so the test asks for exactly as much as before.",
     "agreed_by": "EE-689"
    }
