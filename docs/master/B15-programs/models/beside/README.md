@@ -2,7 +2,7 @@
 
 Up: [the master design](../../../README.md)
 
-What a step that is done again does with a record that is there already ([run it again](../../run-again.md), RA-10 to RA-15). The run before may have made the record or somebody else, a person may stand behind it, and what the step works out now may differ. A person may put words of their own in while the run works, and the process may die once, right after it wrote. Each constant names one guard a config leaves out.
+What a step that is done again does with a record that is there already ([run it again](../../run-again.md), RA-10 to RA-17). The run before may have made the record or somebody else, a person may stand behind it, and what the step works out now may differ. A person may put words of their own in while the run works, and the process may die once, right after it wrote. Each constant names one guard a config leaves out.
 
 | Config | Guard left out | Result |
 |---|---|---|

@@ -1,4 +1,4 @@
-// What a step that runs again makes of a record it made before (docs/master/B15-programs/run-again.md, RA-10 to RA-15;
+// What a step that runs again makes of a record it made before (docs/master/B15-programs/run-again.md, RA-10 to RA-17;
 // EE-597). It is the checked model docs/master/B15-programs/models/beside/Beside.tla. Both functions are pure: the keepers
 // (./keeper.ts) say which versions there were, `write` in ./run.ts writes what comes out, and the door decides whether it
 // waits, because a person stands behind the version in force. Whose draft is there, and what a no does, are in ./run.ts.
