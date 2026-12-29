@@ -212,7 +212,7 @@ export const SHARD_SECONDS = {
     "delegation and the verification substrate (cases that must fail)": 49.3,
     "docs claim only what is built (commands, flags, files and routes in the docs, master docs and skills)": 33.5,
     "doc claims pinned to source lines: fresh, moved, stale, broken and unlocked, on lines in memory": 0.1,
-    "doc claims pinned to source lines: --fix-pins records, repins and drops, --confirm takes a stale claim back, neither writes without --by": 5.4,
+    "doc claims pinned to source lines: --fix-pins records and drops, --renumber-pins repins, --confirm takes a stale claim back, none writes without --by": 5.4,
     "governance: examples": 0.2,
     "the canonical core and frameworks for thinking (telos-to-goals, canonical exit criteria, fallback)": 1.9,
     "frameworks map onto canonical records only": 0.2,
