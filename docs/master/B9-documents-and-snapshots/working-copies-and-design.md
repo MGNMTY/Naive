@@ -249,6 +249,27 @@ They moved word for word out of [the README](README.md#folded-out-of-this-view) 
 - **Proposed EE: Promote the publication policy to a first-class node kind.** Give policy versions a statechart (`in-force` to `superseded`) so deploy rechecks pin policy version ids cleanly.
 - **Proposed EE: Serialize concurrent publishes per channel.** Add a channel publish lock so two publishes to one channel cannot race on the publications manifest.
 
+## Decisions on copies, publishing, exports and design tools
+
+- **Working copy versus snapshot (2026-12-15 13:45Z):** editable in-box design copy is a working copy; snapshot means only the frozen copy leaving the box ([B4](../B4-output-types-and-derivation/README.md) rule 2).
+- **AI publication controls (EE-400, EE-401, 2026-12-17):** AI share is computed from timeline entry classes, enforced at request and deploy recheck, with distinct-person approver sets.
+- **Renderings, document kind parts, issuance and exports (2026-12-15 07:07Z to 07:41Z, Torian):** defined in [document-kinds.md](document-kinds.md). The box lives only on the Naive platform, so every export is a snapshot (card, 07:33Z).
+- **Platform-independent separation:** React/Next.js rendering and outside design tools (Google Slides, PPTX, Canva, Gamma, Figma) belong in binding views ([D8](../D8-outside-design-tools/README.md)).
+
+## Open work
+
+1. **The documents of a set, key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
+2. **Door admission for rungs and copy elements:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
+3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
+4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
+
+## Rungs, copy elements, publications, and AI controls
+
+- **Document rungs ([document](kinds/document.json)):** missing, drafted, approved, stale, published; a rung is drafted only once the one below is approved (LadderHolds). An approved version stays in force until a person takes the new one (EE-543).
+- **Copy elements ([copy-element](kinds/copy-element.json)):** marketing words move on Decisions view events (decide, withdraw, reopen); the copy gate advises only valid moves (AdviceWorks) and rechecks at build time so the manifest never records a retracted choice (RecordTrue).
+- **Publications ([publication](kinds/publication.json)):** move through unpublished, requested, deploying, live, stale, failed; a publication needs a decided public-commitment decision covering the exact sha256 (PublishedNeedsDecision, LiveWasDecided) and moves to live only after read-back confirms the host serves those bytes (LiveIsServed).
+- **AI publication controls (EE-400, EE-401):** every publication computes its AI share from timeline entry classes (EE-387); policy fields cap AI share (LiveWithinCap), require two distinct person approvers above the second-approver line (EnoughApprovers), and recheck policy before going live. Policy table and EU AI Act labelling rule: [runtime-and-controls.md](runtime-and-controls.md).
+
 ## Fold notes moved out of the README
 
 These notes moved word for word out of [the README](README.md#folded-out-of-this-view) to keep the view README under 32 KB.
