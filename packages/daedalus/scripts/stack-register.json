@@ -400,6 +400,56 @@
       "standard": null,
       "status": "adopted",
       "decision": null
+    },
+    {
+      "name": "@types/sarif",
+      "kind": "library",
+      "version": "2.1.7",
+      "purpose": "The TypeScript types of a SARIF 2.1.0 log, which type the log Daedalus writes of its rule runs (packages/daedalus/src/rules/sarif.ts).",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
+    },
+    {
+      "name": "node-sarif-builder",
+      "kind": "library",
+      "version": "5.0.1",
+      "purpose": "Builds the SARIF 2.1.0 log of Daedalus's rule runs. Only packages/daedalus/src/rules/sarif.ts imports it.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
+    },
+    {
+      "name": "@microsoft/sarif-multitool",
+      "kind": "tool",
+      "version": "5.10.0",
+      "purpose": "Microsoft's SARIF validator. Only tests run it: sarif-validator-test.ts and sarif-validator-findings-test.ts in packages/daedalus/src/rules, and packages/daedalus/src/checks/manifest-lines-test.ts, as one extra reader of the log Daedalus writes of its rule runs.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-735"
+    },
+    {
+      "name": "ajv",
+      "kind": "library",
+      "version": "8.21.0",
+      "purpose": "Checks a SARIF log against the JSON schema OASIS publishes for SARIF 2.1.0. Only packages/daedalus/src/rules/sarif-schema.ts imports it.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-747"
+    },
+    {
+      "name": "ajv-formats",
+      "kind": "library",
+      "version": "3.0.1",
+      "purpose": "The formats the SARIF schema names, such as uri and date-time, for Ajv. Only packages/daedalus/src/rules/sarif-schema.ts imports it.",
+      "view": "none",
+      "standard": null,
+      "status": "adopted",
+      "decision": "EE-747"
     }
   ]
 }
