@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/store/postgres/erased-files-test.ts"
     ],
-    "skeleton": "0000000000000000000000000000000000000000",
+    "skeleton": "ffc10daf676679c88d811aa9503690a4468b504f",
     "frozen": [
       "packages/naive/src/store/postgres/erased-files-test.ts"
     ],
