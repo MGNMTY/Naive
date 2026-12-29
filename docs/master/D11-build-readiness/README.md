@@ -289,7 +289,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 - **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
 - **EE-485** (Torian, 2026-12-21): every page's gap table, and the overlap list, on [their page](gates-before-work.md).
-- **EE-777** (Torian, 2026-12-29): no lines on other open pull requests, the plan may arrive with its code, the verifier stops only for a fault it can name.
+- **EE-777** (Torian, 2026-12-29): no lines on other pull requests, the plan may arrive with its code, the verifier stops only for a fault it can name.
 
 ## Gap table
 
