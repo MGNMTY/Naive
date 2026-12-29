@@ -5948,7 +5948,7 @@
      "item": "What each new role costs in pay",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: job-requisition is drafted: pay.min, max and per hold the pay offered for the one role, and openings how many people. budget.lines[] holds one amount for each category and month, so the pay of one role is lost in the payroll total",
+     "note": "job-requisition.pay.min, max and per hold the pay offered for the one role, and openings how many people. budget.lines[] holds one amount for each category and month, so the pay of one role is lost in the payroll total",
      "fields": [],
      "holder": null
     },
@@ -6189,7 +6189,7 @@
      "item": "For each person who leaves: the last day, the terms and the help they get",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: departure is drafted, and its last_day, offer.gives[] and help_after[] hold the day, the terms and the help. Help to find new work is in outplacement-help, which is drafted too; job-transition only says that the person leaves and points to where the terms are kept.",
+     "note": "departure.last_day, offer.gives[] and help_after[] hold the day, the terms and the help, and new_work the help to find new work. job-transition only says that the person leaves and points to where the terms are kept.",
      "fields": [],
      "holder": null
     },
@@ -6975,7 +6975,7 @@
      "item": "The need behind the request and how the requirements were gathered",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: it-customer-need is drafted and it-customer-need.wants, gets and costs hold the need, with learned[] for how it was gathered. request.about and basis only ask another part of the business for a record.",
+     "note": "it-customer-need.wants, gets and costs hold the need, and requirements names what was written because of it. How the requirements were gathered has no field there. request.about and basis only ask another part of the business for a record.",
      "fields": [],
      "holder": null
     },
@@ -7813,7 +7813,7 @@
      "item": "Where each requirement came from",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: it-customer-need is drafted: learned[].how, on and from hold how each need was learned, when and from which record, and speaks_for who speaks for those who have it. requirement.derives_from[] takes only goal and measure ids. Part of this is not in the source of this row (the origin of each single requirement): our own addition.",
+     "note": "it-customer-need.requirements names the requirements a need led to, raised_by who raised the need and groups who has it. How the need was learned has no field there. requirement.derives_from[] takes only goal and measure ids. Part of this is not in the source of this row (the origin of each single requirement): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -8389,7 +8389,7 @@
      "item": "Which costs come once and which go on after the first year",
      "state": "absent",
      "fix": "add-field",
-     "note": "budget gains lines[].recurs (whether the cost is met once or goes on after the budget ends); lines[].period places a cost in a month and says nothing of what follows, spend-register.cadence covers only money already being paid, and the drafted cost-estimate is for building work and the like",
+     "note": "budget gains lines[].recurs (whether the cost is met once or goes on after the budget ends); lines[].period places a cost in a month and says nothing of what follows, spend-register.cadence covers only money already being paid, and cost-estimate is for building work and the like",
      "fields": [],
      "holder": "budget"
     },
@@ -10675,7 +10675,7 @@
      "item": "How often it is backed up and where the copy is",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: it-calendar-entry is drafted: an entry of kind backup holds what is copied in runs[].what, how often in repeats and where the copy sits in copies[].place. Part of this is not in the source of this row (how often it is backed up): see https://www.archives.nysed.gov/sites/archives/files/electronic-records-inventory-data-field-definitions.pdf.",
+     "note": "it-calendar-entry, of kind backup, holds what is copied in configuration_items, how often in repeats and where the copy sits in copies[].place. Part of this is not in the source of this row (how often it is backed up): see https://www.archives.nysed.gov/sites/archives/files/electronic-records-inventory-data-field-definitions.pdf.",
      "fields": [],
      "holder": null
     },
@@ -12366,7 +12366,7 @@
      "item": "The data it needs, where each set comes from and whether it can be had",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: data-source-check is drafted, and its source, holds and verdict hold where the data comes from, what is there and whether it may be used. It is for outside sources and does not name the project, so data the business already holds and the list one project needs are still missing. Part of this is not in the source of this row (where each set comes from and whether it can be had): see https://worldbank.github.io/Data-in-Action/downloads/UChicago_DSSG_Project_Scoping.pdf.",
+     "note": "data-source-check.source, holds and proves_itself hold where the data comes from, what is there and what shows it is genuine. It is for outside sources and does not name the project, so data the business already holds and the list one project needs are still missing. Part of this is not in the source of this row (where each set comes from and whether it can be had): see https://worldbank.github.io/Data-in-Action/downloads/UChicago_DSSG_Project_Scoping.pdf.",
      "fields": [],
      "holder": null
     },
@@ -13825,7 +13825,7 @@
      "item": "Which pollutants and wastes there are and which processes make or use them",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: waste-stream is drafted: name and contains[].substance hold each waste, and comes_from.process the process that makes it. A substance a process only works with is read from process.steps[].uses.",
+     "note": "waste-stream.name and contains[].substance hold each waste, and comes_from.process the process that makes it. A substance a process only works with is read from process.steps[].uses.",
      "fields": [],
      "holder": null
     },
@@ -13841,7 +13841,7 @@
      "item": "What is already done to avoid, reuse, recycle or treat it",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type can hold it: waste-stream is drafted: less[].what holds what is done to make less of it, and ways[].way whether it is used again, recycled or treated. A control is for keeping a risk down, not for these practices.",
+     "note": "waste-stream.less[].what holds what is done to make less of it, and ways[].way whether it is used again, recycled or treated. A control is for keeping a risk down, not for these practices.",
      "fields": [],
      "holder": null
     },
