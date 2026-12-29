@@ -6,9 +6,10 @@
 // It needs a Postgres it may make databases on, at NAIVE_OWNER_URL. With none it starts one of its own, and removes it.
 import { readFileSync } from "node:fs";
 import { PgClient } from "@effect/sql-pg";
-import { Cause, Deferred, Effect, Exit, Fiber, Layer, ManagedRuntime, Redacted } from "effect";
+import { Cause, Deferred, Effect, Exit, Fiber, Layer, ManagedRuntime, Redacted, Schedule } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
+import { emptyFiles } from "./erased-files.ts";
 import { type Kept, type Read, Records, RecordsLive, type Session, type Value } from "./records.ts";
 import { startPostgres } from "./postgres-for-tests.ts";
 import { type Can, found, makeTables } from "./tables.ts";
@@ -489,10 +490,11 @@ holds("what is erased is gone from every version, draft and document, and from t
   const byApp = yield* plain(x.key("ada"), `select * from erase('${b}', 'x', array['Testname'])`), short = yield* tell(`select * from erase('${b}', 'x', array['a'])`);
   const did = yield* tell(`select * from erase('${b}', '${b}-ada', array['${name}'])`);
   const left = yield* truth(`select (select count(*)::int from version where value::text like '%Zyxwv${b}%') + (select count(*)::int from draft where value::text like '%Zyxwv${b}%') + (select count(*)::int from document where body || reader like '%Zyxwv${b}%') as n, (select value ->> 'who' from version where business = '${b}' and id = 'a' and n = 1) as who`);
-  for (const t of ["version", "draft", "answer", "document"]) yield* tell(`vacuum (full, analyze) ${t}`);
+  // Asked until it is finished, because a write of another test on the same server keeps the old rows for as long as it is open.
+  const gone = yield* said(Effect.tryPromise({ try: () => owner.runPromise(emptyFiles.pipe(Effect.retry({ schedule: Schedule.spaced("250 millis"), times: 400 }))), catch: (e) => e as Error }));
   const files = yield* onDisk;
   return { "the app may not": is(no(byApp), byApp), "nor a word too short to be safe": is(no(short), short), "two versions' places and the rest are named": is(count(did) === 3, did), "no row holds it": is(left[0]?.n === 0, left), "the rest of the sentence stays": is(left[0]?.who === "Test customer: [erased] said so", left),
-    "the files held it before": is(before.some((f) => f.found), "they did not"), "no file of the database holds it": is(files.length > 20 && files.every((f) => !f.found), files.filter((f) => f.found)) };
+    "the files held it before": is(before.some((f) => f.found), "they did not"), "the erasing says it is finished": is(!no(gone), gone), "no file of the database holds it": is(files.length > 20 && files.every((f) => !f.found), files.filter((f) => f.found)) };
 }));
 
 const wanted = process.argv.slice(2).join(" ");
