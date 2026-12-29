@@ -84,7 +84,7 @@ flowchart TD
 | [`business.ts`](./business.ts) | `businessCells` grades one element's business cells. The graph members come from `frameworkCells`. `readFacts` reads the venture's records through the modules that own them, and the pure `membersOf` sets each member's state, as the table above says. `offFor` is departments or a decided decision whose `applies_to` is `{ file: "anatomy", field }` and whose answer is `off`. `countReport` calls `count`. `gapCells` is the cells `complete` rejects, selected the way `enumerate` selects. `naive anatomy count` and `naive anatomy gaps` print them. The routes `system/anatomy` and `system/anatomy/[element]` read the same cells and write nothing. |
 | [`business-test.ts`](./business-test.ts) | A switched-off part is not applicable and cites departments or the decision. Each part read from goals, owners, role overlays, decision rights, artifacts, element effects and the run prover is read from a fixture venture in a temp dir, before and after its record, and each connection status is graded by the connection kind's words. Counts on the coaching example match [`../fixtures/anatomy-coaching-count.json`](../fixtures/anatomy-coaching-count.json). |
 | [`overlap.ts`](./overlap.ts) | The overlap rule: one accountable element and one writer per record type, and one open decision `overlap-<record type>` for each overlap neither the data model nor the source map settles. |
-| [`overlap-test.ts`](./overlap-test.ts) | The overlap tests on the coaching example: one decision filed, none on a rerun. |
+| [`overlap-test.ts`](./overlap-test.ts) | The overlap tests on the coaching example: one decision filed for each open overlap, none on a rerun. |
 
 ## The overlap rule
 

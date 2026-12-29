@@ -37,6 +37,12 @@ test("a path is read from the tree, root first, and an element off the tree is t
   assert.deepEqual(pathOf("x", parentOf), v("x"));
 });
 
+test("a step under an activity of our own, in a process with no APQC activity, writes for that process", () => {
+  const ours: Source = { ...base, workflows: [{ function: "strategy", steps: [{ activity: "1.1.2.N1", writes: ["strategy/competitors/[id]"] }] }] };
+  assert.deepEqual(row(ours, "competitor")?.writers, ["1.1.2"]);
+  assert.deepEqual(row(ours, "competitor")?.computed, v("1.0", "1.1"));
+});
+
 test("the owner is the lowest common ancestor of the writers, raised to the process group, and nothing written has no owner", () => {
   assert.equal(owner([]), null);
   assert.equal(lifted([]), null);

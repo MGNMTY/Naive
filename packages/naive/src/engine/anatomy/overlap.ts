@@ -24,9 +24,8 @@ import { readJson } from "../../core/effect/fs.ts";
 import { CannotRun, Refused } from "../../core/effect/errors.ts";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import { runMain } from "../../core/effect/run.ts";
-import { readDataModel } from "../../records/index.ts";
+import { readDataModel, venturePaths } from "../../records/index.ts";
 import { CATALOG_PATH } from "../../records/record-catalog.ts";
-import { routes } from "../../records/routes/routes.ts";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
 import { decisionFile, PHASES, propose } from "../decisions.ts";
 import { SHARED_WRITES } from "../../platform/access.ts";
@@ -41,11 +40,11 @@ export type ModelType = {
   /** True when the venture's own catalog holds the type, so the venture is its declared owner and not merely the absence of one. */
   readonly venture?: boolean;
 };
-/** Every record type as the rule reads it from the data model. A type that states no route has the one the route table gives it, as decision-record does. */
-export const modelTypes = (): ModelType[] => {
-  const listed = new Map(routes().flatMap((r) => (r.record && r.collection === "list" ? [[r.record, r.route] as const] : [])));
-  return readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? listed.get(r.id) ?? null, venture: r.function === null && r.catalog === CATALOG_PATH("shared") }));
-};
+/** The folder a record type's one path stands in, for a type that names no route: `decisions` for a decision record. */
+const folderOf = (paths: readonly string[]): string | null => (paths.length === 1 ? /^([^*]+)\/\*/.exec(paths[0] ?? "")?.[1] ?? null : null);
+/** Every record type as the rule reads it from the data model. A type that states no route has the folder of its one path, as decision-record does. */
+export const modelTypes = (): ModelType[] =>
+  readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? folderOf(venturePaths(r)), venture: r.function === null && r.catalog === CATALOG_PATH("shared") }));
 /** An overlap the data model or the source map settled on one element. */
 export type Kept = { readonly record: string; readonly element: string; readonly function: string; readonly by: "data-model" | "source-map" };
 /** An overlap neither source settled. */
