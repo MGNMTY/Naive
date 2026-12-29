@@ -5200,6 +5200,11 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "attachments",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "publication",
           "to": "publications",
           "checked_by": null
@@ -5275,9 +5280,59 @@
           "field": "obligations",
           "to": "obligation",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ip_assets",
+          "to": "ip-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "option.leads_to",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "quote",
+          "to": "quote",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "allowed_by",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "amends",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "selling_together.goals[].goal",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "selling_together.products",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "selling_together.segments",
+          "to": "segment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
+      "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays, except the terms of an employee, which Human Capital keeps as an employment-contract. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
       "decision_class": "legal-or-terms"
     },
     {
@@ -5301,6 +5356,11 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "tasks[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "counterparty",
           "to": "party",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -5309,9 +5369,14 @@
           "field": "risk",
           "to": "risk",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
+      "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
       "decision_class": "legal-or-terms"
     },
     {
@@ -5331,6 +5396,11 @@
       "refs": [
         {
           "field": "holder",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "co_holders[].party",
           "to": "party",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
@@ -9605,6 +9675,18 @@
     {
       "path": "packages/daedalus/scripts/code-placement.json",
       "reason": "The files that sit away from everything that uses them (EE-523), a list that may only shrink, read by packages/daedalus/scripts/code-placement.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "reason": "The rules that still give one SARIF result for a whole run (EE-730), a list that may only shrink, read by packages/daedalus/src/rules/sarif-findings-test.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-schema-2.1.0.json",
+      "reason": "The JSON schema for SARIF 2.1.0 as fetched from OASIS's address, kept with OASIS's notice (EE-747) and read by packages/daedalus/src/rules/sarif-schema.ts; a standard's schema, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-validator-notes.json",
+      "reason": "The notes Microsoft's SARIF validator gives that Daedalus accepts, each with its reason (EE-735), a list that may only shrink, read by packages/daedalus/src/rules/sarif-validator-test.ts; repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/scripts/layers.json",

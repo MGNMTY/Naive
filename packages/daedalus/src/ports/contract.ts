@@ -75,8 +75,19 @@ const MCP_INPUT_SCHEMAS: Readonly<Record<string, JsonSchemaObject>> = {
     properties: {
       id: { type: "string", description: "Permanent RuleId or unambiguous local alias." },
       root: { type: "string", description: "Repository root directory (defaults to server cwd)." },
+      base: { type: "string", description: "The commit to compare from, for the rules that compare two commits. Given together with head." },
+      head: { type: "string", description: "The commit to compare to. Given together with base." },
     },
     required: ["id"],
+    additionalProperties: false,
+  },
+  "check.all": {
+    type: "object",
+    properties: {
+      root: { type: "string", description: "Repository root directory (defaults to server cwd)." },
+      base: { type: "string", description: "The commit to compare from, for the rules that compare two commits. Given together with head." },
+      head: { type: "string", description: "The commit to compare to. Given together with base." },
+    },
     additionalProperties: false,
   },
   "check.config-manifest": {
