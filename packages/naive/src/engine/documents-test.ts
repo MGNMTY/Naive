@@ -166,6 +166,9 @@ const kept = (holding: string[]): string => renderMarkdown(withKind([{ id: "t", 
 t("a table shows only the rows that hold one of the fields it asks for", /\| Coaching/.test(kept(["nowhere", "tags"])) && !/\| Plan/.test(kept(["nowhere", "tags"])), kept(["nowhere", "tags"]));
 t("a table with no row that holds one leaves the section out", !/## T\b/.test(kept(["nowhere"])), kept(["nowhere"]));
 
+const inside = (remit: unknown): string => renderMarkdown(withKind([{ id: "t", title: "T", from: "x/*.json", as: "table", optional: true, holding: ["remit"], columns: [{ title: "Name", field: "name" }] }]), "plan", (path) => (path === "x/*.json" ? [{ path: "x/a.json", body: { name: "A", remit } }] : []), { at: "x" });
+t("a field that holds only empty lists, texts and objects holds nothing, and a zero or a no is said", [{}, { settles: [] }, { settles: [""], more: { of: null } }].every((v) => !/## T\b/.test(inside(v))) && [{ settles: ["x"] }, 0, false].every((v) => /## T\b/.test(inside(v))));
+
 // Every shipped kind renders, with sections made from the same lines as the copy.
 for (const k of base.kinds) {
   const copy = renderMarkdown(base, k.id, () => [], { at: "2026-12-01T00:00:00Z" });
