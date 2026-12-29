@@ -5,8 +5,8 @@
 //
 // The gates, in order, each over one edge kind the machine already has, and a node belongs to the gate its id
 // prefix names (gates 4 to 6 reuse `requires` rather than add edge kinds to the machine):
-//   1 requires  build-record, view/, five-step/   the record exists, every view on main and verified
-//   2 contains  path/                             every code path covered by a five-step line on main
+//   1 requires  build-record, view/, five-step/   the record exists, every view verified
+//   2 contains  path/                             every code path covered by a five-step line
 //   3 cites     decision/                         every cited decision in force
 //   4 requires  spec/, model/                     a spec (or a listed exemption), every model's design config
 //                                                 holds and each bug config fails (TLC)
@@ -26,9 +26,9 @@ export type BuildState = typeof STATUSES[number];
 
 /** The gate table: the order is the rule. A build is in the `fails` state of the first gate with a node not done. */
 export const GATES = [
-  { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is on main and verified" },
-  { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line on main" },
-  { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force on main" },
+  { edge: "requires", prefixes: ["build-record", "view/", "five-step/"], fails: "unplanned", gate: "every realized view is there and verified" },
+  { edge: "contains", prefixes: ["path/"], fails: "designed", gate: "every changed code path is covered by a five-step line" },
+  { edge: "naive:cites", prefixes: ["decision/"], fails: "passed", gate: "every cited decision is in force" },
   { edge: "requires", prefixes: ["spec/", "model/"], fails: "decided", gate: "every model the spec names holds its design config and fails each bug config" },
   { edge: "requires", prefixes: ["skeleton/", "agreed/", "spec-hash/"], fails: "modeled", gate: "the skeleton commit is an ancestor of the head, a person agreed the spec, and the spec is unchanged since the skeleton" },
   { edge: "requires", prefixes: ["test/", "frozen/"], fails: "encoded", gate: "every acceptance test failed at the skeleton and passes at the head, and no frozen path changed after it" },

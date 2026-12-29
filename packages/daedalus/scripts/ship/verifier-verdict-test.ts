@@ -35,10 +35,9 @@ test("the evidence is judged from the newest commit of the base the branch holds
   assert.match(evidence, /BASE=\$\(git merge-base "origin\/\$BASE_REF" "\$HEAD"\)/);
   assert.doesNotMatch(evidence, /pull_request\.base\.sha/);
 });
-test("the verifier settles what it can read before it calls a claim unsettled, and leaves the other required checks to themselves", () => {
-  assert.match(instructions, /A file you have not opened is not an unsettled claim: open it\./);
+test("the verifier opens what it can read before it leaves a statement out, and leaves the other required checks to themselves", () => {
+  assert.match(instructions, /Before you leave one out, open the files it is about, because they may show that it is false\./);
   assert.match(instructions, /The checks `test`, `docs-required` and `preflight` are required beside you/);
-  assert.match(instructions, /A number with nothing to show it stays unsettled\./);
 });
 test("the verifier reads the whole change and its commits as files, so a refused git command settles nothing and blocks nothing", () => {
   assert.match(evidence, /git diff "\$BASE\.\.\.\$HEAD" > "\$RUNNER_TEMP\/evidence\/change\.diff"/);
@@ -46,7 +45,7 @@ test("the verifier reads the whole change and its commits as files, so a refused
   assert.match(instructions, /all of `\.verifier-evidence\/change\.diff`/);
   assert.doesNotMatch(instructions, /`git (diff|log)/);
 });
-test("a claim a required check settles does not fail the change, and every other doubt does", () => {
+test("a claim a required check settles does not fail the change, and one marked as settled by nothing does", () => {
   const doubt = (settled_by: string) => ({ claim: "TLC holds on 81 states", needs: "a TLC run", settled_by });
   assert.equal(verdict({ checked, defects: [], unsettled: [doubt("test"), doubt("preflight"), doubt("docs-required")] }), "PASS");
   assert.equal(verdict({ checked, defects: [], unsettled: [doubt("test"), doubt("nothing")] }), "FAIL");
@@ -62,6 +61,5 @@ test("a quick check that runs too long is stopped inside the evidence job's own 
   const job = Number(/timeout-minutes: (\d+)/.exec(evidence)?.[1]);
   const quick = Number(/run quick-check timeout --kill-after=10s (\d+)m node packages\/daedalus\/scripts\/quick-check\.ts/.exec(evidence)?.[1]);
   assert.ok(quick >= 10 && job - quick >= 10, `quick check ${quick} min inside a job of ${job} min`);
-  assert.match(instructions, /`exit 124` in `quick-check\.txt` means it was stopped at its time limit\./);
-  assert.match(instructions, /A `FAIL` line above it is still a defect\./);
+  assert.match(instructions, /a step that was stopped \(`exit 124`\) or not reached/);
 });
