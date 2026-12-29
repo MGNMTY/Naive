@@ -1,0 +1,74 @@
+{
+  "id": "listed-writes",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-490"
+  ],
+  "no_design": "It corrects what an existing check counts, over the edges and the models the programs view already has. No record, step or lifecycle is added, so there is nothing to walk or play. This record came late: the failing tests were written first (185d7c7ee), then the code (ba40f3ea3), and Torian agreed the change afterwards, on 2026-12-26 at 17:40Z. The skeleton commit takes the code out and the next one puts it back unchanged, which Torian allowed at 17:59Z (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program that names its records does not clash with one that only lists the type",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the listed write clashes as soon as a task writes it: a whole record, a change that names no record, or a name inside the other's",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two programs whose tasks write one record type still clash",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a listed write still clashes with a program that does not name its records, and with another listed one",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a trigger that waits for a field is set off by no task that leaves the field alone, as when it runs",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two programs that really start each other are still refused",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a trigger that names no field is set off by any write, a listed one too",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a program that only reads a type, and says no field that wakes it, still runs again on every write of it",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a write from outside the programs may change any field, so it still starts the program",
+        "test": "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+    ],
+    "skeleton": "be4f98af158ea950ed6d37e46d771c8826bbb9ae",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-listed-writes-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf"
+  }
+}

@@ -68,7 +68,7 @@ APQC note (verbatim): "Outlining process groups related to understanding markets
 
 ### 3.1 Understand markets, customers, and capabilities (APQC 10101)
 
-Definition: Builds the picture of the markets the business sells into: who buys, how they behave, where the market is moving, and which segments the business should pursue given its capabilities and strategy. Owns the market understanding master record (market-understanding.json); market studies are one file each. (drafted, person confirms)
+Definition: Builds the picture of the markets the business sells into: who buys, how they behave, where the market is moving, and which segments the business should pursue given its capabilities and strategy. Owns the market understanding records; market studies are one file each. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -79,7 +79,7 @@ APQC note (verbatim): "Making sense of the market and customers to identify the 
 
 ### 3.2 Develop marketing strategy (APQC 21615)
 
-Definition: Charts how the business will market its offerings: the public words for its positioning, its brand, its pricing strategy, its channels and the journeys across them, how it communicates, and how it keeps customers coming back. Owns the marketing strategy master record (marketing-strategy.json). (drafted, person confirms)
+Definition: Charts how the business will market its offerings: the public words for its positioning, its brand, its pricing strategy, its channels and the journeys across them, how it communicates, and how it keeps customers coming back. Owns the marketing strategy records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -95,7 +95,7 @@ APQC note (verbatim): "Charting a strategic course for marketing products/servic
 
 ### 3.3 Develop and manage marketing plans (APQC 20008)
 
-Definition: Turns the strategy into plans for a period and runs them: objectives and budget requests, price lists, promotions, customer measures and insight, packaging and product material. Owns the marketing plans master record (marketing-plans.json). (drafted, person confirms)
+Definition: Turns the strategy into plans for a period and runs them: objectives and budget requests, price lists, promotions, customer measures and insight, packaging and product material. Owns the marketing plans records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -113,7 +113,7 @@ APQC note (verbatim): "Creating specific plans to market offerings to customers.
 
 ### 3.4 Develop sales strategy (APQC 10103)
 
-Definition: Sets how the business will sell: what it expects to sell, with which partners, what the sales effort costs, and what it measures. Owns the sales strategy master record (sales-strategy.json); partner agreements are one file each. (drafted, person confirms)
+Definition: Sets how the business will sell: what it expects to sell, with which partners, what the sales effort costs, and what it measures. Owns the sales strategy records. An agreement with a partner is a `contract`, kept by External relationships (EE-598). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -127,7 +127,7 @@ APQC note (verbatim): "Developing concrete plans for guiding and providing suppo
 
 ### 3.5 Develop and manage sales plans (APQC 10105)
 
-Definition: Sells: finds and qualifies leads, works opportunities, keeps customer relationships and accounts, quotes, accepts orders, manages sales partners, and records sales made at outlets, in the field and online. Owns the sales plans master record (sales-plans.json); opportunities, quotes, orders and customer contracts are one file each. (drafted, person confirms)
+Definition: Sells: finds and qualifies leads, works opportunities, keeps customer relationships and accounts, quotes, accepts orders, manages sales partners, and records sales made at outlets, in the field and online. Owns the sales plans records; opportunities, quotes and orders are one file each. A customer's contract is a `contract`, kept by External relationships (EE-598). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

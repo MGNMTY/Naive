@@ -79,6 +79,45 @@
             "type": "boolean",
             "description": "Whether it holds data about an identified person, which decides what may be kept and for how long"
           },
+          "confidentiality": {
+            "enum": [
+              "public",
+              "internal",
+              "confidential",
+              "restricted"
+            ],
+            "description": "How secret the data is, graded as a configuration item's data_class is"
+          },
+          "allowed_uses": {
+            "type": "array",
+            "description": "What the data may be used for, when it is about people, as they were told",
+            "items": {
+              "type": "object",
+              "required": [
+                "use",
+                "ground"
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "use": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "The use, in plain words"
+                },
+                "ground": {
+                  "enum": [
+                    "consent",
+                    "contract",
+                    "legal-obligation",
+                    "vital-interests",
+                    "public-task",
+                    "legitimate-interests"
+                  ],
+                  "description": "What allows it (GDPR article 6)"
+                }
+              }
+            }
+          },
           "attributes": {
             "type": "array",
             "items": {
@@ -112,6 +151,36 @@
                 "value_domain": {
                   "type": "string",
                   "description": "The values it may take: a list, a range, a format or the entity it points at"
+                },
+                "origin": {
+                  "enum": [
+                    "entered",
+                    "imported",
+                    "derived"
+                  ],
+                  "description": "Whether somebody types it, another system sends it or code works it out"
+                },
+                "known_as": {
+                  "type": "array",
+                  "description": "What the connected systems call it, where they use another name",
+                  "items": {
+                    "type": "object",
+                    "required": [
+                      "connection",
+                      "name"
+                    ],
+                    "additionalProperties": false,
+                    "properties": {
+                      "connection": {
+                        "type": "string",
+                        "description": "The connection id"
+                      },
+                      "name": {
+                        "type": "string",
+                        "minLength": 1
+                      }
+                    }
+                  }
                 },
                 "required": {
                   "type": "boolean"

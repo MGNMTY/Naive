@@ -37,6 +37,10 @@ const git = (cwd: string, args: readonly string[]): string => {
   return r.stdout;
 };
 
+/** Main's own schema files, listed by git itself, so a branch that adds a record type is still compared with all of main. */
+const mainSchemaFiles = (): string[] =>
+  git(root, ["ls-tree", "--name-only", BASE_REF, `${SCHEMA_DIR}/`]).split("\n").map((f) => f.slice(SCHEMA_DIR.length + 1)).filter((f) => f.endsWith(".schema.json")).sort();
+
 /** A throwaway git repository holding copies of the real record schemas, committed once as its "main". */
 function scratchRepo(): string {
   const dir = mkdtempSync(join(tmpdir(), "schema-catalog-"));
@@ -71,12 +75,12 @@ test("readRecordSchemaCatalog reads every real record schema in the working tree
   assert.deepEqual(here.map((s) => s.type).sort(), files.map((f) => f.replace(/\.schema\.json$/, "")).sort());
   for (const s of here) assert.ok(Number.isInteger(s.version) && s.version >= 1, `${s.type} has a version`);
   const main = await settle(readRecordSchemaCatalog(root, BASE_REF));
-  assert.equal(main.length, files.length, "main's copies are read from the git ref, not from the working tree");
+  assert.deepEqual(main.map((s) => `${s.type}.schema.json`).sort(), mainSchemaFiles(), "main's copies are read from the git ref, not from the working tree");
 });
 
 test("runSchemaCatalogCheck runs checkSchemaCatalog over the real record schemas against main's copies and passes on main", async () => {
   const run = await settle(runSchemaCatalogCheck(root));
-  assert.equal(run.checked, realSchemaFiles().length, "every real record schema is compared");
+  assert.equal(run.checked, mainSchemaFiles().length, "every real record schema on main is compared");
   assert.deepEqual(run.errors, []);
   assert.equal(run.ok, true);
 });
@@ -141,12 +145,16 @@ test("test.ts runs the check over the real record schemas, and quick-check selec
   const step = steps.find((args) => args[0] === CHECK);
   assert.ok(step, "test.ts has a step that runs schema-catalog-check.ts");
   assert.ok(step.includes(SCHEMA_DIR), "the step names packages/naive/src/records so quick-check runs it on a schema change");
-  const probe = join(root, SCHEMA_DIR, "wire-schema-check-probe.schema.json");
-  writeFileSync(probe, JSON.stringify({ type: "object" }));
+  // In a copy, never in the folder other steps read at the same time (schema-catalog-probe-test.ts).
+  const dir = scratchRepo();
   try {
-    const r = spawnSync("node", ["scripts/quick-check.ts", "--list"], { cwd: root, encoding: "utf8" });
+    for (const f of ["test.ts", "scripts/quick-check.ts", "packages/daedalus/scripts", "packages/daedalus/src/testing"]) cpSync(join(root, f), join(dir, f), { recursive: true });
+    git(dir, ["add", "."]); git(dir, ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-q", "-m", "the quick check"]);
+    git(dir, ["branch", "-f", "main"]); git(dir, ["checkout", "-q", "-b", "work"]);
+    writeFileSync(join(dir, SCHEMA_DIR, "wire-schema-check-probe.schema.json"), JSON.stringify({ type: "object" }));
+    const r = spawnSync("node", ["scripts/quick-check.ts", "--list"], { cwd: dir, encoding: "utf8" });
     assert.match(r.stdout + r.stderr, /record schema catalog \(B1 R5\): checkSchemaCatalog/, "quick-check lists the schema catalog check");
   } finally {
-    rmSync(probe, { force: true });
+    rmSync(dir, { recursive: true, force: true });
   }
 });

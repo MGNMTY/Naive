@@ -3,7 +3,6 @@
 
 import { e10_3_2 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E10_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 
@@ -54,6 +53,5 @@ export const program = process(e10_3_2, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E10_1_1] },
   writes: [FixedAsset, DecisionRecord],
 });

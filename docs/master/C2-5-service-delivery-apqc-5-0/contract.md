@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. The four points the draft left as 
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository.
 
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | service-offer | 5.1.2.4, 5.1.2.5, 5.1.2.6, 5.1.2.7 | 5.1.2 | 5.1 (lifted) | service-delivery/governance-and-strategies.json, section service-offer |
@@ -28,7 +30,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | product | Products (2.0) | 11 | 5.1.2 |
 | Input | opportunity | Marketing and sales (3.0) | 11 | 5.2.1 |
 | Input | sales-order | Marketing and sales (3.0), 3.5.4 | 5 | 5.3.3, 5.4.1 |
-| Input | customer-contract | Marketing and sales (3.0), the customer part of contract | 2 | 5.4.1, 5.4.3 |
+| Input | customer-contract | External relationships (12.0), as `contract`, the one type for every party outside (EE-598) | 2 | 5.4.1, 5.4.3 |
 | Input | supplier | Supply chain (4.0) | 4 | 5.1.2, 5.2.2, 5.3.1 |
 | Input | purchase-order | Supply chain (4.0) | 4 | 5.4.3 |
 | Input | support-case | Customer service (6.0) | 20 | 5.3.4 |
@@ -71,8 +73,8 @@ Inbound: a process imports a record that no workflow produces today.
 | RQ8 | timesheet | 5.1.1 | Human capital (7.0) | 0 producers today; hours behind the engagement margin |
 | RQ9 | sales-order | 5.3.3 | Marketing and sales (3.0), 3.5.4 | 0 producers today; a run is for a sold service |
 | RQ10 | sales-order | 5.4.1 | Marketing and sales (3.0), 3.5.4 | joins RQ9 |
-| RQ11 | customer-contract | 5.4.1 | Marketing and sales (3.0), the customer agreement split from contract | 0 producers today; the signed terms an engagement opens from |
-| RQ12 | customer-contract | 5.4.3 | Marketing and sales (3.0) | joins RQ11 |
+| RQ11 | customer-contract | 5.4.1 | External relationships (12.0), owner of `contract` (EE-598) | 0 producers today; the signed terms an engagement opens from |
+| RQ12 | customer-contract | 5.4.3 | External relationships (12.0), owner of `contract` (EE-598) | joins RQ11 |
 | RQ13 | forecast | 5.2.1 | Finance (9.0), 9.1.2 | 0 producers today; one forecast (C1 R7) |
 | RQ14 | invoice | 5.4.3 | Finance (9.0), 9.2.2 | 0 producers today; payments read back at close |
 | RQ15 | survey | 5.1.1 | Customer service (6.0), the customer part of survey | 0 producers today; results of RO1 |
@@ -105,9 +107,9 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | service-system | 5.3.1 output; read by 5.2.2, 5.3.2, 5.3.3 and 5.4.1 (readiness); no record holds the parts an offer runs on | 5.3 (writers 5.3.1, 5.3.2) | new record type, master, one keyed entry per offer in the service delivery system master record; parts cite connection, fixed-asset, lease and supplier records; state planned, starting, live, held, retired; the elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | service-system | 5.3.1 output; read by 5.2.2, 5.3.2, 5.3.3 and 5.4.1 (readiness); no record holds the parts an offer runs on | 5.3 (writers 5.3.1, 5.3.2) | new record type, master, a record of its own with one keyed entry per offer; parts cite connection, fixed-asset, lease and supplier records; state planned, starting, live, held, retired; the elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N2 | service-run | 5.3.3 output; read by 5.2.1 and 5.3.4; no record holds one delivery of an operated service | 5.3 (writers 5.3.3, 5.3.4) | new record type, transactional, one file per run; fixed once its review window closes | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | service-level | read by 5.1.1, 5.3.4 and 5.4.1; 0 producers today | 5.1 (writers 5.1.1.2, 5.1.2.1) | B5 step 5 quick path: 5.1.1.2 and 5.1.2.1 declare the write; split by service (E2): support response targets stay in Customer service's support-policy and IT service levels in IT; drop kind supplier (it lives in the supply agreement) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | service-level | read by 5.1.1, 5.3.4 and 5.4.1; 0 producers today | 5.1 (writers 5.1.1.2, 5.1.2.1) | B5 step 5 quick path: 5.1.1.2 and 5.1.2.1 declare the write; split by service (E2): support response targets stay in Customer service's support-policy; an IT service level is a service-level record too, which names the IT service (EE-614); drop kind supplier (it lives in the supply agreement) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N4 | service-engagement (fields) | APQC 5.4.1.4 to 5.4.1.6.2, 5.4.3.6 name objectives, readiness, assignments, people objectives, engagement rules and lessons that no field holds | 5.4 (writers 5.4.x) | schema change on the renamed type: add those fields; drop the ids of the deleted transfer record type (C1 R4); fix the PCF ids it cites (5.3 is now 5.4, changes are 5.4.2.4 to 5.4.2.5) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N5 | service-offer (fields) | 5.1.2.4, 5.1.2.5 and 5.1.2.7 write constraints, step skills and workplace requirements that no field holds; 5.3.3 needs to know an offer runs as repeated runs | 5.1 (writers 5.1.2.x) | schema change: add delivery_mode (engagement or operated), skills per procedure step, requirements; remove price and currency (R7: one price, in price-list) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
@@ -145,7 +147,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | Item | Resolution |
 |---|---|
 | 1. handoff is still a record type owned here | C1 E1 decided the venture owns handoff, activity and activity-summary, and R4 drops handoff as a concept. In this draft no step of function 5 writes handoff: each of today's 39 handoff-writing steps here is replaced by the precise record (service-engagement, service-system, service-run, service-level), a Computed output, or a B8 request to the owning function (RO1 to RO17). The type is not the record of a B8 request: that is the request record type with its own node kind (B13). 5.4.2 reads handoff (venture) for agent work on a deliverable, and the engagement keeps handoff ids as references only. Whether the venture later retires handoff is a venture question, outside this view. |
-| 2. service-level splits by service (brief, E2) | This function keeps the promises about delivered services: the standard per offer and a customer's own promise (5.1.1.2), and delivery goals as kind internal (5.1.2.1). T8 over those writers gives owner 5.1. Support response targets are Customer service's support-policy (6.1.5); IT service levels are IT's (8.1.5); a supplier's promise lives in the supply agreement (Supply chain). |
+| 2. service-level splits by service (brief, E2) | This function keeps the promises about delivered services: the standard per offer and a customer's own promise (5.1.1.2), and delivery goals as kind internal (5.1.2.1). T8 over those writers gives owner 5.1. Support response targets are Customer service's support-policy (6.1.5); an IT service level, which IT writes (8.1.5), is a service-level record that names the IT service (EE-614); a supplier's promise lives in the supply agreement (Supply chain). |
 | 3. engagement is renamed service-engagement (brief) | Applied throughout. The rename also removes the clash with C3's engagement program (a run with a counterpart), which shares the word. |
 | 4. functions 4 and 5 are switches (brief) | Function 5 runs only while a person has switched it on (a venture control, RQ16). Off, every element of 5.0 is switched off with a reason (B1, lasting test), its records stay readable, and a request addressed to a function 5 owner fails at once as switched off and becomes a decision card to switch it on, not a need. Inside 5.0, 5.3.3 runs only for offers whose delivery mode is operated, and 5.4 only for offers delivered as engagements. |
 | 5. the light fold's boundary outputs (team-plan at 5.2.1, shift-schedule at 5.2.2) | Both are Human capital's records. They are now requests (RO5, RO7) from 5.2.2, and 5.2.1 no longer reads team-plan. |
@@ -174,7 +176,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 - service-offer holds a price and currency, and Marketing and sales owns price-list (3.3.3). R7 keeps one price, in price-list; the offer cites it (N5, RO2).
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
-- 5.2 stores nothing: all of its results are Computed, decisions or requests. B7 says every process group owns one master record; B7 should say a group with no record type has none.
+- 5.2 stores nothing: all of its results are Computed, decisions or requests. No process group has a master record of its own (EE-641), so nothing is missing.
 - C1 R7 (one forecast, owned by Finance) is applied: 5.2.1 computes service-demand and requests the forecast lines (RO4), as Supply chain's 4.1.2 does.
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.

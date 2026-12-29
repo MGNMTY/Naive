@@ -7,23 +7,24 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD5 (a disclosure is a snapshot of a compiled document) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD5 (a disclosure is a snapshot of a compiled document) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the risk shape and the disclosure model; proof: the placement theorems in Lean |
-| Evidence | the two pages beside this file; [the build contracts](kinds/); [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/); [the disclosure model](models/disclosure/) |
+| Evidence | the three pages beside this file; [the build contracts](kinds/); [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/); [the disclosure model](models/disclosure/) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 11.0 Manage Enterprise Risk, Compliance, Remediation, and Resiliency, Definitions and Key Measures; the Risk and compliance record schemas on main |
-| Fold pass | re-derived 2026-12-15; one choice decided by Torian and two settled by rules already decided, 2026-12-21; the whole view awaits his read |
+| Fold pass | re-derived 2026-12-15; one choice decided by Torian and two settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
 Risk and compliance is function 11.0 of the 13. It decides what the business must and must not do to stay lawful and safe, and keeps it able to carry on when something goes wrong. It keeps the risk register, the obligations register, the remediation records with legal matters and holds, and the continuity plans. It writes its own policies and controls, as every function writes its own, and hands each function one compiled control set.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups, 16 processes, 34 activities and 1 task, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned and kept, the inputs, the inbound and outbound requests, the 3 needs, the reads deleted, and one contract row per process.
+- [The moves and scenarios of an obligation](scenarios.md): the moves it may make and who makes each, and two people acting on one duty.
 
 No element is added to APQC's tree. Legal matters are carried by 11.3.4, whose definition is widened. Risk and compliance writes no other function's policy or control: when a duty must be reflected in one, it raises a request to the function that writes it.
 
@@ -77,7 +78,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows its risks and duties, meets them, puts things right after harm, and can carry on through a disruption. | Goals and constraints from Strategy, read as records. |
 | Function | 16 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person sets tolerance and recovery limits, approves each of this function's policies, signs and files, answers an authority and releases a hold. | Decisions and their states: `B6:decision`. |
+| Authority | A person sets tolerance and recovery limits, approves each of this function's policies, signs and files, answers an authority and releases a hold. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the kinds under Build contracts, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 13 record types owned at 11.0's process groups, and its own policies, controls and control tests, owned at the venture (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: expected loss, the compliance position and scorecard, obligations and risks due, continuity coverage. Compiled: the risk register, the compliance calendar, the privacy policy, and one control set per function. | Budget and the money summary, both Finance's. |
@@ -120,37 +121,19 @@ Each Risk and compliance node kind has a build contract in [kinds/](kinds/), one
 | [disclosure](kinds/disclosure.json) | its own | the disclose program | the venture |
 | [obligation](kinds/obligation.json) | its own | 11.2.2 | 11.2 |
 
-An obligation has a lifecycle of its own: it comes round again, so met is not its end. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
-
-```mermaid
-stateDiagram-v2
-  state "Obligation" as Obligation {
-    state "upcoming" as obligation_upcoming
-    state "met" as obligation_met
-    state "missed" as obligation_missed
-    state "not-applicable" as obligation_not_applicable
-    [*] --> obligation_upcoming: record !
-    obligation_upcoming --> obligation_met: meet
-    obligation_missed --> obligation_met: meet
-    obligation_upcoming --> obligation_missed: miss !
-    obligation_upcoming --> obligation_not_applicable: rule out
-    obligation_missed --> obligation_not_applicable: rule out
-    obligation_not_applicable --> obligation_upcoming: apply again
-    obligation_met --> obligation_upcoming: come round !
-  }
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`obligations-door-test.ts`](../../../packages/naive/src/interfaces/tests/obligations-door-test.ts) runs them.
+An obligation has a lifecycle of its own: it comes round again, so met is not its end. [How it moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards on the obligation, that met carries its evidence, and that Naive's code says missed only once the due date has passed.
 
-Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. In the code today, the drafts and some acts are open to anyone. That gap counts under gate contract-2, and one later build narrows it for every kind.
+Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. No agent fires one of them itself: the code holds its attempt as a draft for a person, or refuses it. One is still open: anyone drafts a disclosure. That gap counts under gate contract-2.
 
 Disclosure sits here because a disclosure to a regulator or an investor is a compliance act. Its writer is the disclose program, and no element declares that write yet.
 
+An agent may write the first draft of a disclosure. A person approves the exact bytes before any of it is sent ([EE-594](../../decisions/EE-594.json)).
+
 What the contracts declare and the code does not do yet:
 
-- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers three of its four bug configs, and the NoFilter case is not built (owner F-master).
+- The tests each contract names as fixtures are not built (owner F-master). The disclosure is the exception: its test covers all four of its bug configs.
 - Policy, risk and corrective-action each have more than one writer process in this function. The contracts name them together. Their split into one writer each is not built (owner F-master).
 
 The re-derivation changes three rows above, none of it in code yet. `policy` and `control` are owned at the venture, because every function writes its own (Decisions); Risk and compliance writes only its own, from 11.1.1, 11.2.1, 11.2.2 and 11.3.6 for policy and 11.1.3, 11.2.1 and 11.2.2 for control. `disclosure` is split by audience role: Risk and compliance's part, the copies 11.2 sends, is owned at 11.2. `legal-matter` has a contract here, written for the External relationships view, and its writer is 11.3.4. Record types the re-derivation binds and no contract holds yet: `control-test`, and the control set, which is compiled (Open work).
@@ -165,7 +148,7 @@ Trigger: a person sees that a supplier could fail. Where: the hosted working cop
 2. A person starts its treatment. Node risk: open to treating.
 3. A person resolves it once the treatment is in place. Node risk: treating to closed.
 4. A person reopens it when the supplier fails again. Node risk: closed to open.
-5. Failure: Risk-anyone.cfg breaks AgentNeverMoves. It is the code today, where every risk event is open to anyone, so an agent files a risk itself. Risk-design.cfg holds, because every act is a person's and an agent's attempt is held.
+5. Failure: Risk-anyone.cfg breaks AgentNeverMoves. It is the code before, where every risk event was open to anyone, so an agent filed a risk itself. Risk-design.cfg holds, because every act is a person's and an agent's attempt is held.
 6. End: the risk is closed, or open again with a new treatment. A risk nobody treats stays open, because dropping one is not a move.
 
 ### Scenario 2: the business sends an audit pack to an authority (11.2.2)
@@ -219,7 +202,7 @@ sequenceDiagram
   end
 ```
 
-1. 11.2.2 runs. Node `workflow-run:R`: none to running. It records the duty as an obligation, which has no node kind yet.
+1. 11.2.2 runs. Node `workflow-run:R`: none to running. It records the duty as an obligation. Node `obligation:O`: absent to upcoming (`record`).
 2. 11.2.2.5 compares the duty with the policies that bind IT and finds the gap. It raises RO14 through the door. Node `request:RO14`: absent to open.
 3. The door routes it to IT, the function that writes policy P. IT's element drafts the amendment and puts it forward. Node `policy:P2`: absent to draft (`create`, code), then draft to in-review (`submit`, code).
 4. A person approves it. Node `policy:P2`: in-review to approved, and node `policy:P`: approved to superseded (both a person's acts). Node `request:RO14`: open to answered.
@@ -228,32 +211,7 @@ sequenceDiagram
 7. IT never answers: node `request:RO14` stays open, and the compliance position of 11.2.2.4 shows the duty unmet. The request's own wait rule applies (the inputs and requests view).
 8. End: IT's policy meets the duty, a person approved it, and IT's control set cites it.
 
-### Scenario 4: two people act on one duty, and a process dies (11.2.2)
-
-Trigger: the founder records that a filing was made while a co-founder records that it never applied. Where: the business's own folder, through the router.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: O was met, with the receipt
-  Note over D: obligation:O: upcoming, and the move is judged from it
-  B->>D: O does not apply to us
-  D->>T: not-applicable, by the co-founder
-  Note over D: obligation:O: upcoming to not-applicable
-  D-->>A: refused: the record changed while this was being checked
-  Note over D: obligation:O: stays not-applicable
-```
-
-1. The founder records that O was met. Node `obligation:O`: upcoming. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder records that O does not apply to the business. Node `obligation:O`: upcoming to not-applicable (`rule-out`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `obligation:O`: stays not-applicable.
-4. Failure: without that compare, the record would say a filing was made that a person had just ruled out, and nobody would be told (Obligation-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Obligation-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Obligation-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: O does not apply, one person is asked to look again, and the two settle it between them.
+On [a page of its own](scenarios.md): [two people act on one duty, and a process dies (11.2.2)](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122). The last one fails when an agent acts (Obligation-anyone), nothing is compared (Obligation-norecheck) or the timeline is written first (Obligation-logfirst).
 
 ## Relationships
 
@@ -268,7 +226,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Finance view | Pays filing fees (`C2.9:payment`); writes its own policies, controls and control tests (FND-1). |
 | The External relationships view | Owns the copies of the out log sent to its own roles, the regulator relationship and counsel. |
 | The venture view | Rules R1 to R10; owner of policy, control, decision rights and the publication policy. |
-| The ownership view | Master records and folders for the record types. |
+| The ownership view | Where the records live for the record types. |
 | The needs view | The placing procedure that widens 11.3.4 before adding an element. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The lifecycle shapes the kinds use. |
 
@@ -277,7 +235,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Risk](../D2-element-and-record-type-modules-in-effect/models/record-types/Risk.tla), Risk-design.cfg | only a person files, treats, closes or reopens a risk | holds |
-| Risk-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Risk-anyone.cfg | the code before: an agent could fire those events | breaks AgentNeverMoves |
 | [Disclosure](models/disclosure/Disclosure.tla), Design.cfg | only a person approves; logged before delivered; sent once; bytes sent are the bytes approved; nothing withheld leaks | holds |
 | AgentApproves.cfg, DeliverFirst.cfg, NoHashCheck.cfg, NoFilter.cfg | each leaves out one rule | each breaks its rule |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | only a person approves, supersedes or retires a policy | holds |
@@ -358,12 +316,31 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a function that never answers leaves the request open and the duty unmet in the compliance position ([Scenario 3](#scenario-3-a-new-duty-is-reflected-in-another-functions-policy-1122), step 7) |
 | 6 | answered | a disclosure is delivered once, and the log names the bytes ([Scenario 2](#scenario-2-the-business-sends-an-audit-pack-to-an-authority-1122), step 4) |
-| 7 | open | not built (owner F-master): a risk sized wrong, a duty missed or a control test passed in error, and who may correct it |
+| 7 | open | not built (owner F-master): a risk sized wrong, a duty missed or a control test passed in error, and who may correct it; decided: a person records a correction with the reason, and the old entry stays visible (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | what leaves is a disclosure, logged before it is delivered, with the bytes a person approved ([Scenario 2](#scenario-2-the-business-sends-an-audit-pack-to-an-authority-1122)) |
-| 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source |
-| 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in |
+| 10 | open | not built (owner F-master): two remediations opened for one finding, or two holds placed on one source; decided: one open remediation per finding; several holds may stand on one source, which stays protected until the last is lifted (EE-593) |
+| 11 | open | not built (owner F-master): a legal matter, a remediation or an exercise stopped part way, and what state its holds and corrective actions are left in; decided: its holds stay in force and its actions stay open until a person closes each one (EE-593) |
 | 12 | answered | a person sets limits, approves, files, answers and releases; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `obligation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/obligation.json)) |
+| 2 | open | not built (owner F-master): a duty is not looked at again when the law or the contract it rests on changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | answered | the weekly compliance check ([`find-due.ts`](../../../packages/naive/src/functions/risk-and-compliance/find-due.ts)) lists every upcoming duty whose alert date has passed, twice its preparation days before it is due; one whose due date has passed stays on that list until its state changes |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | open | not built (owner F-master): a duty recorded as met without its evidence; a person can still record it as missed or as not applying only from upcoming or missed |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | the filing itself is a disclosure, a record of its own |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122)) |
+| 11 | answered | a person rules a duty out, and it can apply again; no state is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+On row 7: a duty is recorded as missed from upcoming alone, and as not applying from upcoming or missed.
 
 ## Open work
 
@@ -377,7 +354,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The light fold's target-output table is replaced by the processes page and the contract page. Its row 11.2.2 named audit; audit is written by 11.2.1.3, so it moves to 11.2.1. Its boundary rows are requests.
 - The light fold's note that `policy` has one owner here, with the other functions raising a request to it, is replaced by RCD-1: every function writes its own policies and controls.
-- The "To re-derive" list is closed. Its first three items are resolved on the contract page, section 10. The fourth, obligation and control-test with no node kind, is under Open work.
+- The "To re-derive" list is closed. Its first three items are resolved on the contract page, section 10. The fourth was obligation and control-test with no node kind: the obligation is one now, and control-test is under Open work.
 - The draft's list of three person choices is replaced by RCD-1 and the table of rule results under Decisions.
 - The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
 - Earlier folds: "hand off" is replaced by the B8 request (C1 R4, confirmed 04:32Z).

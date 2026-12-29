@@ -47,7 +47,7 @@ APQC note (verbatim): "Offering services to customers. This is the act of provid
 
 ### 5.1 Establish service delivery governance and strategies (APQC 20026)
 
-Definition: Decides what the business delivers and promises, and how delivery is governed: the offer catalogue with each offer's procedure and requirements, the service levels, and the rules for performance, direction and customer feedback. Owns the governance and strategies master record. (drafted, person confirms)
+Definition: Decides what the business delivers and promises, and how delivery is governed: the offer catalogue with each offer's procedure and requirements, the service levels, and the rules for performance, direction and customer feedback. Owns the governance and strategies records. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -70,7 +70,7 @@ APQC note (verbatim): "Understanding the demands on resources and creating a pla
 
 ### 5.3 Manage and Operate Service Delivery System (APQC 21634)
 
-Definition: Plans, starts, runs and assures the system each offer is delivered on: the parts it runs on, its readiness, every run of an operated service, and performance against the service levels. Owns the service delivery system master record and the service runs. (drafted, person confirms)
+Definition: Plans, starts, runs and assures the system each offer is delivered on: the parts it runs on, its readiness, every run of an operated service, and performance against the service levels. Owns the service delivery system records and the service runs. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

@@ -1,0 +1,31 @@
+{
+  "id": "EE-747",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: Daedalus uses Ajv, one more open-source library, to check its findings against the SARIF standard's own schema.\n\nWhat the agents added, and Torian has not answered by itself: (1) `ajv` comes with `ajv-formats`. Both are pinned to a version, and each gets its line in the stack register in the change that first uses it, as EE-735 asks of its four libraries. (2) The schema check is one of the tests EE-734 asks for. It stands beside the validator of EE-735 and our own tests, and replaces neither.\n\nNot built: Daedalus checks no finding against the schema.",
+  "why": "EE-734 asks for tests that a checker's output meets the standard, and EE-735 names no library that reads a schema. Torian was asked on 2026-12-28 at 14:37Z, as number 63 of a list that says \"I recommend yes to all\": \"One more open-source library, Ajv: may Daedalus use it to check its findings against the SARIF standard's own schema?\" (cmsg_01TRojivaFzywKqAKrsycdv81qqkUFZTMScS2UbzZthoNZ). At 15:23Z Torian answered: \"Give yeses to whatever questions are waiting on me. Go with your recommendations on those.\" (cmsg_01TRojivaFzywKqAKrsycdv8BLxYxCYxjkmLEbTXfQBneh).",
+  "status": "in-force",
+  "related": [
+    "EE-730",
+    "EE-734",
+    "EE-735"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-734.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/stack-register.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Daedalus checks a finding against the schema with code of its own or another library, Ajv is used without a pinned version and a line in the stack register, or a pass of the schema check stands in for the other tests.",
+    "owner": "F-master"
+  }
+}

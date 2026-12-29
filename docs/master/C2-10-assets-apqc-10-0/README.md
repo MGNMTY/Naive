@@ -7,14 +7,14 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Document, Register and Request lifecycle shapes |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 10.0 Acquire, Construct, and Manage Assets, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; two points settled by rules already decided, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; two points settled by rules already decided, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
@@ -35,7 +35,7 @@ Not built; owner F-master: the re-derived contract of Assets. The code today hol
 |---|---|
 | The founder | Signing each lease, each build and each sale, knowing what the business holds and what is due, and never having an agent commit the business to a place or dispose of a thing. |
 | People who hold equipment or enter a site | Custody and access are recorded once, with a start and an end. |
-| Landlords, builders, maintainers and carriers | Each is a supplier or a counterparty of a lease, named on the record that concerns them, with no contact detail kept inside the box. |
+| Landlords, builders, maintainers and carriers | Each is a supplier or a counterparty of a lease, named on the record that concerns them, which holds no contact detail (EE-563). |
 | Regulators | Permits, hazardous substances and waste manifests are on record with their evidence, and a return is compiled from them. |
 | The Assets agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Assets owns and what it asks of them. |
@@ -52,10 +52,11 @@ The entity of interest is function 10.0 and every element below it. It sits insi
 | Strategy (1.0) | Inside the box | In: goals and strategic initiatives. |
 | Human capital (7.0) | Inside the box | In: the team plan and the people record. |
 | Finance (9.0) | Inside the box | In: budget and the spend register. Out: requests to secure financing, stop spend and record proceeds. Finance reads the register, the leases and the capital plan. |
-| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders, supplier contracts. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
+| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests to report a hazard, file a return and register an obligation. |
 | IT (8.0) | Inside the box | In: connections. Out: a request to end connections when an item is decommissioned. |
 | Products (2.0) | Inside the box | In: the product record, for what is built and what is taken back. |
+| External relationships (12.0) | Inside the box | In: supplier contracts. |
 | The venture (0) | Inside the box | Decision rights, delegation, the publication policy and the phase. |
 
 ```mermaid
@@ -68,6 +69,7 @@ flowchart LR
   A -- requests: resources, shipments, take-back --> SC[4.0 Supply chain]
   A -- requests: hazard, return, obligation --> RC[11.0 Risk and compliance]
   A -- request: end connections --> IT[8.0 IT]
+  X[12.0 External relationships] -- supplier contracts --> A
   A -- register, leases, capital plan --> ALL[Finance, IT, Products, Service delivery, Supply chain, Capabilities]
 ```
 
@@ -79,7 +81,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business knows what it holds, keeps it working, and lets go of it lawfully. | Goals and weights from Strategy, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person signs each lease, approves each build and each repair spend, decides each disposition and signs each sale and declaration. | Decisions and their states: `B6:decision`. |
+| Authority | A person signs each lease, approves each build and each repair spend, decides each disposition and signs each sale and declaration. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the nine kinds under Build contracts: seven in four shared shapes, and two of their own. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 14 record types owned at 10.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. Systems an item is connected to: `C5:connection`. |
 | Derivation | Computed: capital program variance, construction progress, the maintenance forecast and performance, the end-of-life watchlist, dispositions due. Compiled: the asset return, the handover pack, the audit pack. | Budget and spend, both Finance's. |
@@ -117,58 +119,22 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `lease` | Lease | 10.0 (10.1.2, 10.1.3 and 10.4.10) | 10.0 | [lease.json](kinds/lease.json) |
 | `fixed-asset` | FixedAsset | 10.0 (10.1 to 10.4) | 10.0 | [fixed-asset.json](kinds/fixed-asset.json) |
 
-A lease and an item on the asset register have lifecycles of their own, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+A lease record abstracts the signed lease and never replaces it. The signed agreement is a `contract` of type lease, kept by External relationships (EE-598).
 
-```mermaid
-stateDiagram-v2
-  state "Lease" as Lease {
-    state "proposed" as lease_proposed
-    state "active" as lease_active
-    state "notice-given" as lease_notice_given
-    state "ended" as lease_ended
-    [*] --> lease_proposed: propose !
-    lease_proposed --> lease_active: sign
-    lease_active --> lease_notice_given: give notice
-    lease_notice_given --> lease_active: withdraw notice
-    lease_proposed --> lease_ended: drop proposed !
-    lease_active --> lease_ended: end
-    lease_notice_given --> lease_ended: end
-    lease_ended --> [*]
-  }
-  state "Fixed asset" as FixedAsset {
-    state "in-use" as fixedAsset_in_use
-    state "in-storage" as fixedAsset_in_storage
-    state "in-repair" as fixedAsset_in_repair
-    state "disposed" as fixedAsset_disposed
-    [*] --> fixedAsset_in_use: register !
-    [*] --> fixedAsset_in_storage: register stored !
-    fixedAsset_in_use --> fixedAsset_in_storage: store
-    fixedAsset_in_repair --> fixedAsset_in_storage: store
-    fixedAsset_in_use --> fixedAsset_in_repair: send for repair
-    fixedAsset_in_storage --> fixedAsset_in_repair: send for repair
-    fixedAsset_in_storage --> fixedAsset_in_use: put to use
-    fixedAsset_in_repair --> fixedAsset_in_use: put to use
-    fixedAsset_in_use --> fixedAsset_disposed: dispose
-    fixedAsset_in_storage --> fixedAsset_disposed: dispose
-    fixedAsset_in_repair --> fixedAsset_disposed: dispose
-    fixedAsset_disposed --> [*]
-  }
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`assets-door-test.ts`](../../../packages/naive/src/interfaces/tests/assets-door-test.ts) runs them.
+A lease and an item on the asset register have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards between records, that a lease turns active only with its signed document on file, and that an item held under a lease ends when the lease does.
 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`cancel-draft`, `create`, `retire-proposed`, `revise`, `submit`, `void-draft`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`dispute`, `fulfil`) is a person's.
+- Every other act (`dispute`, `fulfil`) is a person's.
 - `settle` is code's, as the schemas already say.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -251,32 +217,7 @@ sequenceDiagram
 7. Finance never answers: the request stays open, the item is disposed on the register and the proceeds are not in the books. The request's own wait rule applies (the inputs and requests view), and the gap shows in Finance's close.
 8. End: the item is disposed with its evidence, and the journal entry cites the sale.
 
-### Scenario 3: two people act on one item of equipment, and a process dies (10.4)
-
-Trigger: the founder takes a laptop out of repair while a co-founder records that it was sold. Where: the business's own folder, through the router.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: put A to use again
-  Note over D: fixed-asset:A: in-repair, and the move is judged from it
-  B->>D: dispose of A, wiped and sold
-  D->>T: disposed, by the co-founder
-  Note over D: fixed-asset:A: in-repair to disposed
-  D-->>A: refused: the record changed while this was being checked
-  Note over D: fixed-asset:A: stays disposed
-```
-
-1. The founder records that laptop A is back in use. Node `fixed-asset:A`: in-repair. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder records that A was wiped and sold. Node `fixed-asset:A`: in-repair to disposed (`dispose`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `fixed-asset:A`: stays disposed.
-4. Failure: without that compare, a laptop the business sold would stand on the register as in use, and an ended lease would come back the same way (Lease-norecheck.cfg, FixedAsset-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Lease-anyone.cfg, FixedAsset-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Lease-logfirst.cfg, FixedAsset-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: A is disposed once, with how it left and that it was wiped, and the founder knows.
+On [a page of its own](scenarios.md): [two people act on one item of equipment, and a process dies (10.4)](scenarios.md#scenario-3-two-people-act-on-one-item-of-equipment-and-a-process-dies-104). The last one fails when an agent acts (Lease-anyone, FixedAsset-anyone), nothing is compared (Lease-norecheck, FixedAsset-norecheck) or the timeline is written first (Lease-logfirst, FixedAsset-logfirst).
 
 ## Relationships
 
@@ -293,7 +234,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Supply chain view | Owner of suppliers, purchase orders, shipments and returns. |
 | The Risk and compliance view | Owner of risks, obligations and filings. |
 | The venture view | Rules R1 to R10; rule R7 keeps the access grant and the permission as two concepts. |
-| The ownership view | Master records and folders for the 14 record types. |
+| The ownership view | Where the records live for the 14 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -301,7 +242,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves a work order or a permit; code drafts and submits | holds |
-| Request-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for property options, access grants and hazardous substances | holds |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for maintenance plans | holds |
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | the same rule for waste manifests | holds |
@@ -366,12 +307,46 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered request leaves the proceeds unrecorded and visible in Finance's close ([Scenario 2](#scenario-2-an-item-is-sold-1043), step 7) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-work-order-a-person-moves-it), step 5) |
-| 7 | open | not built (owner F-master): a wrong entry on the register, such as the wrong custodian or a wrong disposal, and who may correct it |
+| 7 | open | not built (owner F-master): a wrong entry on the register, such as the wrong custodian or a wrong disposal, and who may correct it; decided: a person records a correction, and the old entry stays visible (EE-593) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
-| 9 | open | not built (owner F-master): an item sold, recycled or abandoned cannot be taken back; what the record must hold before the act, beyond the person's signature |
-| 10 | open | not built (owner F-master): two work orders opened for one fault, or two dispositions decided for one item |
-| 11 | open | not built (owner F-master): a build or a decommissioning stopped part way, and what state the register and the permits are left in |
+| 9 | open | not built (owner F-master): an item sold, recycled or abandoned cannot be taken back; what the record must hold before the act, beyond the person's signature; decided: how the item left, who received it and proof that any data was wiped are on the record before the act (EE-593) |
+| 10 | open | not built (owner F-master): two work orders opened for one fault, or two dispositions decided for one item; decided: the first work order or disposition is shown, and a person is asked before a second is opened (EE-593) |
+| 11 | open | not built (owner F-master): a build or a decommissioning stopped part way, and what state the register and the permits are left in; decided: the work goes on hold with a list of what is still open, and a person closes it (EE-593) |
 | 12 | answered | a person signs and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+### Gap table for the `lease` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/lease.json)) |
+| 2 | open | not built (owner F-master): a lease is not looked at again when the spend line or the signed document it names changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | a weekly check lists a new lease's notice and renewal dates as duties; not built (owner F-master): a reminder as such a date comes near |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | giving notice or signing happens outside Naive, and the record only says a person did it |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-item-of-equipment-and-a-process-dies-104)) |
+| 11 | answered | a proposed lease is dropped by code, a signed one is ended by a person, and ended is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `fixed-asset` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/fixed-asset.json)) |
+| 2 | open | not built (owner F-master): an item held under a lease is not looked at again when the lease ends |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | not applicable | an item on the register waits for nobody; it stays where a person last put it |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | open | a disposed item is refused without its date, how it left and whether its data was wiped; not built (owner F-master): asking who received it and for proof of the wipe |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-item-of-equipment-and-a-process-dies-104)) |
+| 11 | answered | only a person disposes of an item, and disposed is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
 ## Open work
 

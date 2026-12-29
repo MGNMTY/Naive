@@ -1,0 +1,317 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employer-promise.schema.json",
+  "title": "Employer promise",
+  "description": "What the business promises those who work here: which people it wants to draw and keep, the promise in plain words, the proof that it is true today, what its own people say is not true of it yet, and who answers for it. A person approves it before it is told to anyone, and a changed promise is a new version that replaces the old one, so what people were promised when they joined stays readable. At <business>/people/employer-promises/<id>.json (APQC PCF 8.0, Manage employer branding (a reputation and values that keep the people the business has and draw new ones)).",
+  "type": "object",
+  "required": [
+    "id",
+    "promise",
+    "for",
+    "answers_for_it"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "promise": {
+      "type": "string",
+      "description": "The promise as a whole, in plain words",
+      "minLength": 1
+    },
+    "for": {
+      "type": "array",
+      "description": "The people it should draw and keep",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "who",
+          "aim"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "who": {
+            "type": "string",
+            "description": "Who they are, by the work they do and what they look for in it, and never by who they are born as",
+            "minLength": 1
+          },
+          "aim": {
+            "enum": [
+              "draw",
+              "keep",
+              "both"
+            ],
+            "description": "Whether the business wants to draw them, keep them, or both"
+          },
+          "profile": {
+            "type": "string",
+            "description": "The stakeholder profile that describes them"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why the business needs them"
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "points": {
+      "type": "array",
+      "description": "Each thing that is promised",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What is promised",
+            "minLength": 1
+          },
+          "for": {
+            "type": "array",
+            "description": "The ids of the people it matters most to; everyone when left out",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "value": {
+            "type": "string",
+            "description": "The name of the business's value it comes from"
+          },
+          "proof": {
+            "type": "array",
+            "description": "What shows it is true today",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "shows",
+                "on"
+              ],
+              "properties": {
+                "shows": {
+                  "type": "string",
+                  "description": "What can be seen",
+                  "minLength": 1
+                },
+                "record": {
+                  "type": "string",
+                  "description": "The route of the record it was read from"
+                },
+                "on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The day it was looked at"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "not_true_yet": {
+      "type": "array",
+      "description": "What those who work here say is not true of it yet; it never says who said so",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "said",
+          "heard_on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "point": {
+            "type": "string",
+            "description": "The id of the point it is about"
+          },
+          "said": {
+            "type": "string",
+            "description": "What they say",
+            "minLength": 1
+          },
+          "heard_in": {
+            "type": "string",
+            "description": "The survey or the talk it was heard in"
+          },
+          "heard_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was heard"
+          },
+          "doing": {
+            "type": "string",
+            "description": "What the business does to make it true, or that it takes the point out"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who does it"
+          },
+          "by_when": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it should be true"
+          },
+          "true_since": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was found to be true"
+          }
+        }
+      }
+    },
+    "answers_for_it": {
+      "type": "string",
+      "description": "The person who answers for the promise being kept"
+    },
+    "read_again_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is held against what people say again"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The promise this one takes the place of"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Employer promise follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,21 @@
+{
+  "id": "EE-665",
+  "date": "2026-12-27",
+  "decision": "Whoever approves somebody's hours sees only that they were \"away\". The people the founder names for leave see the reason. Not built: a timesheet's pay code can say sick or leave, and whoever may read the timesheet reads it.",
+  "why": "Torian was asked on 2026-12-27 as number 43 of a list: \"A timesheet can say 'sick', and whoever approves the hours sees it. May they see only 'away', and the people you name for leave see the reason?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv86oP3aBsVoctzLMuQSQ4XKZ). At 03:25Z he answered \"Yes to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8HRarcHHDsVEU55PPFgEhUA). EE-653 keeps leave records private and does not name timesheets, so the reason could be read there. Not in the question, and left to the build: whether the person sees the kind on their own timesheet, and where the kind is kept so that payroll can still add up paid and unpaid leave.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B12-authority-and-threat-model/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "Somebody who approves hours, and whom the founder did not name for leave, is shown why a person was away.",
+    "owner": "F-master"
+  }
+}

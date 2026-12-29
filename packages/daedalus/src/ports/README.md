@@ -12,7 +12,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 
 | File | Role |
 |---|---|
-| `capabilities.ts` | Canonical capability table (`pin.read`, `rules.list`, `check.run`, `check.config-manifest`, `worktree.inspect`, `graph.query`, person-only `baseline.lower`) |
+| `capabilities.ts` | Canonical capability table (`pin.read`, `rules.list`, `check.run`, `check.all`, `check.config-manifest`, `worktree.inspect`, `graph.query`, person-only `baseline.lower`) |
 | `contract.ts` | Pure driving-port renderers (`renderCliCommands`, `renderMcpTools`, `renderHttpRoutes`, `renderOpenApiDocument`) and invariant validators (`validateTable`, `validateOpenApiNoWrites`) |
 | `driven.ts` | `GitRepoPort` driven port with `MemoryGitRepoPort` and `RealGitRepoPort` (detached git worktrees over `Process` with guaranteed cleanup) |
 | `query.ts` | Architecture graph query port (`nodes`, `edges`, `neighbors`, `dependencies`, `dependents`, `cycles`, `realizers`, `decision-checks`) |
@@ -23,3 +23,15 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 | `ports-test.ts` | Unit tests for table invariants, pure renderers, in-memory adapters, and Effect spans |
 | `driving-ports-test.ts` | Unit and integration tests for graph queries, OpenAPI contract, MCP stdio server, local HTTP server on `127.0.0.1:0`, and CLI wiring |
 | `wsv5-git-smoke-test.ts` | WSV-5 real temporary git repository smoke test exercising detached worktrees, `daedalusVersion` resolution, legacy `company/daedalus.json` fallback, cleanup, and CLI subprocess |
+
+## Running every rule
+
+`node packages/daedalus/src/ports/cli.ts check all [--root <dir>]` runs every rule in force, one after another in the registry's order, and prints the SARIF 2.1.0 log of the run and nothing else (EE-730).
+A rule that cannot run, or that has no check of its own yet, is written into the log as a rule that could not run, and the rules after it still run.
+`--base <commit> --head <commit>` hands the two commits to the rules that compare two commits; `check <rule-id>`, the MCP tools and the HTTP port (`base` and `head`) take them the same way (EE-758).
+Without them such a rule is not started and is written as a rule that could not run; one commit without the other, an empty one, or one that begins with `-` is refused before anything starts.
+`check-range-test.ts` holds this, and `empty-commit-test.ts` holds the refusal of an empty commit, or of a flag with nothing after it, at the command line, the MCP server and the HTTP port.
+The command exits 1 when a rule a change must pass failed or could not run.
+A finding in a file outside the repository, which a manifest that names such a path can cause, refuses the whole run, and there is no log.
+The MCP tool `daedalus_check_all` and the HTTP route `/v1/check/all` give the same log.
+`check-all-test.ts` holds this, and reads an assurance case from the log (EE-757).

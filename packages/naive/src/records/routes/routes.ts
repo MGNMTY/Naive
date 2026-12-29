@@ -15,6 +15,7 @@ import {
   BRAND_ROUTES, brandCommands, cacheRoutes, customersLintCommands, financeCommands, strategyLintCommands,
   investorsLintCommands, legalCommands, moneyCommands, peopleLintCommands, productCommands, validationCommands,
 } from "./commands.ts";
+import { isComputedOnRead } from "../computed-on-read.ts";
 import { readDataModel, venturePaths } from "../index.ts";
 import type {
   DataModel, DecisionRights, DepartmentCatalog, Layer, LeanCanvas, PhaseModule, RouteAliases, TeamPlan, Venture, VentureAnatomy,
@@ -26,7 +27,7 @@ type DataModelRecord = DataModel["records"][number];
 export type ManifestSkill = Layer["skills"][number];
 /**
  * A layer manifest (layer.schema.json) or a venture package manifest (packages/naive/library/packages/<name>/package.json,
- * which has no schema yet), as the route table reads it: with the path it came from, and its name also as `kit`.
+ * venture-packages.schema.json), as the route table reads it: with the path it came from, and its name also as `kit`.
  */
 export type KitManifest = KitFile & { path: string; name: string; kit: string };
 /** A manifest file's fields the route table and the router read; a layer's name is `name`, an older package's `kit`. */
@@ -73,7 +74,7 @@ export type Gate = { class: string; owner: string | null; level: DecisionRights[
 export type VentureEntry =
   | { id: string; name: string; phase: Venture["phase"]; path: string; dir: string; broken?: undefined }
   | { id: string; name: null; phase: null; path: string; dir: string; broken: true };
-/** need-now.json: per record type, its prior for each phase, and the prior from which need-now suggests it. It has no schema. */
+/** need-now.json: per record type, its prior for each phase, and the prior from which need-now suggests it (need-now.schema.json). */
 type NeedNowPriors = { suggest: number; records: Record<string, { base?: Partial<Record<string, number>> } | undefined> };
 type DecisionClass = DecisionRights["classes"][number];
 
@@ -127,10 +128,6 @@ const TEXT_ITEMS = new Set(["marketing-content"]);
 // Prose any actor writes whole, under the gate like any record: a document's own passages (EE-282, documents/<kind>.md),
 // which an agent drafts and a person edits. Other prose is a person's alone (writer person).
 const SHARED_PROSE = new Set(["document-passages"]);
-// Derived records a program writes through the store's writeRecord (packages/naive/src/store/record-write.ts), never
-// the router: their route reads only, so no agent's write reach holds them. naive activity --write writes the activity
-// summary from the days (packages/naive/src/engine/activity.ts).
-const READ_ONLY = new Set(["activity-summary"]);
 // Record types whose files sit at two levels, each its own route (EE-266): the business target is one file,
 // strategy/target, and each product's target is an item of strategy/target/products. Every other record type's
 // files are one route, a collection or a whole record.
@@ -174,7 +171,7 @@ function buildRoutes(): Route[] {
       // writer function: the route carries the record type's function, so the gate knows the one agent role, <function>-agent, that may write it.
       ...(r.writer === "function" ? { function: r.function } : {}) } satisfies Omit<RecordRoute, "route" | "files" | "actions" | "collection">;
     // A JSON record with a schema is written whole and checked against it. Prose a person owns (writer person, a
-    // research program) is written whole as text; it has no schema, and only a person writes it (writerRule), except
+    // research program) is written whole as text, not checked against its schema, and only a person writes it (writerRule), except
     // the shared prose above.
     const prose = (r.writer === "person" || SHARED_PROSE.has(r.id)) && (form === "prose" || form === "markdown");
     for (const part of SPLIT[r.id] ?? [{ route: base, files: filesOf }]) {
@@ -182,7 +179,7 @@ function buildRoutes(): Route[] {
       // A collection's one wildcard is a whole id at the start of a path segment (products/*.json, accounts/*/account.json).
       const collection = filesOf.length >= 1 && filesOf.every((p) => (p.match(/\*/g) ?? []).length === 1 && /(^|\/)\*[./]/.test(p) && !p.includes("**"));
       const concrete = filesOf.every((f) => !f.includes("*"));
-      const writable = !READ_ONLY.has(r.id) && !!(((r.schema && form === "json") || prose) && (collection || concrete));
+      const writable = !isComputedOnRead(r.id) && !!(((r.schema && form === "json") || prose) && (collection || concrete));
       if (collection) {
         out.push({ ...common, route: base, files: filesOf, collection: "list" as const, actions: ["read", "view", "layout", ...(checks.length ? ["check"] : []), ...(template ? ["template"] : [])] });
         out.push({ ...common, route: `${base}/[id]`, files: filesOf, collection: "item" as const,

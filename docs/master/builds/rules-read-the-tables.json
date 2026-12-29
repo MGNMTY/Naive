@@ -1,0 +1,43 @@
+{
+  "id": "rules-read-the-tables",
+  "realizes": [
+    "D13",
+    "B15"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-768"
+  ],
+  "no_design": "A fault in what is built: a hand-written rule reads a folder a business on Postgres does not have. No record, state or event changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a rule asks for a record the tables hold, and for one they do not",
+        "test": "packages/naive/src/engine/program/rule-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a rule asks for what no table holds, such as which functions the business runs",
+        "test": "packages/naive/src/engine/program/rule-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the store is away while a rule reads",
+        "test": "packages/naive/src/engine/program/rule-files-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/program/rule-files-test.ts"
+    ],
+    "skeleton": "bafebcc70cdbd946e9bc61dff0a2d5684c3895ae",
+    "frozen": [
+      "packages/naive/src/engine/program/rule-files-test.ts"
+    ],
+    "agreed_by": "EE-768"
+  }
+}

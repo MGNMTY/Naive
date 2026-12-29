@@ -6,7 +6,6 @@ import { assetMasterDataRule } from "./9.3.3.2-maintain-fixed-asset-master-data-
 import { depreciationRule } from "./9.3.3.6-calculate-and-record-depreciation-expense/asset-in-use-with-useful-life.ts";
 import { trackAssetsRule } from "./9.3.3.8-track-fixed-assets-including-physical-inventory/asset-held-by-another.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E9_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e9_3_3, {
@@ -71,6 +70,5 @@ export const program = process(e9_3_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E9_1_1] },
   writes: [DecisionRecord],
 });

@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Three points the draft left as cho
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master records are named, never numbered: 3.0 marketing-and-sales.json, 3.1 market-understanding.json, 3.2 marketing-strategy.json, 3.3 marketing-plans.json, 3.4 sales-strategy.json, 3.5 sales-plans.json. Transactional types are one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Transactional types are one file per instance in a folder named after the type, under the owner's name.
+
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -28,13 +30,13 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | marketing-plan | 3.3.1, 3.3.2.3, 3.3.5.5, 3.3.8 | 3.3 | 3.3 | marketing-plans.json, section |
 | price-list | 3.3.3.2, 3.3.3.3, 3.3.3.4, 3.3.3.6, 3.3.3.7, 3.3.3.8, 3.3.3.12, 3.3.6.4 | 3.3 | 3.3 | marketing-plans.json, section |
 | public-assets | 3.3.9.1 | 3.3.9.1 | 3.3 (lifted) | marketing-plans.json, section |
-| partner-agreement (schema not built) | 3.4.2.8, 3.4.2.9 | 3.4.2 | 3.4 (lifted) | sales-strategy.json, one file per entry |
-| customer-contract (schema not built) | 3.5.3.12, 3.5.3.15 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
+| partner-agreement (read `contract`, EE-598) | 3.4.2.8, 3.4.2.9 | 3.4.2 | 12.4 | relationships/contracts, one file per contract |
+| customer-contract (read `contract`, EE-598) | 3.5.3.12, 3.5.3.15 | 3.5.3 | 12.4 | relationships/contracts, one file per contract |
 | opportunity | 3.5.1.2, 3.5.1.3, 3.5.1.4, 3.5.1.5, 3.5.1.6, 3.5.1.8, 3.5.3.1, 3.5.3.2, 3.5.3.6, 3.5.3.15, 3.5.7 | 3.5 | 3.5 | sales-plans.json, one file per entry |
 | quote | 3.5.3.9, 3.5.3.13, 3.5.3.14 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
 | sales-order | 3.5.4.1, 3.5.4.5, 3.5.4.6, 3.5.6, 3.5.8 | 3.5 | 3.5 | sales-plans.json, one file per entry |
 
-Written here but owned elsewhere: relationship (roles customer and partner) is written by 3.4.2.1, 3.4.2.3, 3.5.1.1, 3.5.2.4, 3.5.4.1, 3.5.5.4; by T8 over its writers in six functions its owner is the venture (C6, verified), so its section lives in the venture's master record. The rule gives the venture: one relationship kind with a role field is decided, and the placement rule puts it where its writers meet.
+Written here but owned elsewhere: relationship (roles customer and partner) is written by 3.4.2.1, 3.4.2.3, 3.5.1.1, 3.5.2.4, 3.5.4.1, 3.5.5.4; by T8 over its writers in six functions its owner is the venture (C6, verified), so it is a record of its own under the venture ([EE-675](../../decisions/EE-675.json)). The rule gives the venture: one relationship kind with a role field is decided, and the placement rule puts it where its writers meet.
 
 Four types sit at 3.0 because their writers span process groups: campaign (3.3.4 and trade programs in 3.4.2.5), marketing-message (3.2.1, 3.3.4.2, 3.3.9.2), customer-account (3.2.7.2, 3.3.5.5, 3.4.2, 3.5.2, 3.5.4.2) and interaction (mentions, member engagement, replies, sales calls, outlet and field sales). The checker test confirms the lift: if 3.5.1.6 also wrote the price list, its owner would rise from 3.3 to 3.0.
 
@@ -130,8 +132,8 @@ Requests from other functions answered here:
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | customer-account | 3.2.7, 3.3.5, 3.4.2, 3.5.2, 3.5.4; read by Customer service, Finance and others that read customer today | 3.0 (T8 over 3.2.7.2, 3.3.5.5, 3.4.2.x, 3.5.2.x, 3.5.4.2) | rename customer to customer-account and narrow it: identity and state move to relationship (role customer); billing fields go to Finance (C6 gap 4) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | customer-contract | 3.5.3.12, 3.5.3.15; read by 3.5.4 | 3.5 | new record type, the customer part of the decided contract split | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | partner-agreement | 3.4.2.8, 3.4.2.9; read by 3.5.5 | 3.4 | new record type, the sales partner part of the decided contract split | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | customer-contract | 3.5.3.12, 3.5.3.15; read by 3.5.4 | 3.5 | replaced by `contract`, the one type for every party outside (EE-598). Where this view still says customer-contract, read contract | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | partner-agreement | 3.4.2.8, 3.4.2.9; read by 3.5.5 | 3.4 | replaced by `contract`, the one type for every party outside (EE-598). Where this view still says partner-agreement, read contract | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 ## 8. Reads deleted (delete first, own what survives)
 
@@ -223,7 +225,7 @@ Membership test (B5 part 4), run by analysis on the one candidate amendment:
 
 - C3 names 3.5.1.1 as the port element for customers; this view also moves the customer relationship in 3.5.2.4 (engaged, ended) and 3.5.4.1 (committed on first sale). C3's role table should name all three.
 - C6 (verified) puts relationship at the venture by T8; the brief's placement says function 12 owns relationships. The rule gives the venture: one relationship kind with a role field, placed where its writers meet.
-- B7 counts customer among master types; after N1 it is customer-account, and its section sits in the function's master record (owner 3.0), not in a process group's.
+- B7 counts customer among master types; after N1 it is customer-account, and it is a record of its own under the function (owner 3.0, [EE-675](../../decisions/EE-675.json)).
 - The light fold's table had 3.1.1 and 3.1.2 write market-anatomy, market-study and segment, and 3.2.6 write marketing-plan. Here 3.2.6 writes channels and publish terms and compiles the calendar, so marketing-plan stays at 3.3 (T8).
 - campaign.result and site-presence are stored today but derived (R6): both become Computed, a code change (not built).
 

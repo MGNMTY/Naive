@@ -7,23 +7,24 @@ Up: [the master design](../README.md)
 | Viewpoint (ISO/IEC/IEEE 42010) | Model (Naive's process framework) |
 | Layer (MOF) | M1, model |
 | Platform (MDA, relative) | Independent of the Effect platform |
-| Serves | FD4 (APQC levels and contracts), FD3 (only a person commits the business), FD1 (one live model of the business) |
+| Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Request, Run and Register lifecycle shapes and on the decision model; proof: the placement theorems in Lean |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 4.0 Manage Supply Chain for Physical Products, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; two points settled by rules already decided and two by Torian, 2026-12-21; the whole view awaits Torian's read |
+| Fold pass | re-derived 2026-12-15; two points settled by rules already decided and two by Torian, 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (card cmsg_01TRojivaFzywKqAKrsycdv8EaJARu9NxuuaTLuSvVfFbx) |
 
 ## 1. What this view holds
 
 Supply chain is function 4.0 of the 13. It gets physical products to customers: it plans what to make, buy, hold and move, buys materials and services from approved suppliers under contract, makes and tests the product, and receives, holds and ships the goods. It runs in a business only after a person switches it on, on a proposal that code computes from the business's records.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups, 22 processes and 121 activities, each with our definition and APQC's text word for word, and the rules of the switch. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the inputs, the inbound and outbound requests, the 3 needs, the reads deleted, and one contract row per process.
+- [Scenarios](scenarios.md): switching it on, and how suppliers and orders move.
 
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
@@ -54,7 +55,7 @@ The entity of interest is function 4.0 and every element below it. It sits insid
 | Finance (9.0) | Inside the box | In: the one forecast, the budget, the spend register and supplier invoices. Out: requests for the demand forecast, to pay a matched invoice and for customs declarations. |
 | Assets (10.0) | Inside the box | In: fixed assets and leases. Out: requests for maintenance, storage, fleet and infrastructure. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests for corrective actions, the materials contingency plan and the obligations in supplier contracts. |
-| External relationships (12.0) | Inside the box | Out: requests to send a purchase order or a specification; it compiles supplier contracts with the others. |
+| External relationships (12.0) | Inside the box | Out: requests to send a purchase order or a specification; it keeps supplier contracts with all others. |
 | The venture (0) | Inside the box | The switch-on decision, decision rights, the spend-money decision class, and the policy and control record types every function writes. |
 
 ```mermaid
@@ -78,7 +79,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business gets what it sells made, bought, held and moved, at the cost and time it promised. | Goals and the budget, read as records. |
 | Function | 22 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
-| Authority | A person switches the function on, approves every requisition, order and plan, signs every supplier contract and decides every lot disposition. | Decisions and their states: `B6:decision`. |
+| Authority | A person switches the function on, approves every requisition, order and plan, signs every supplier contract and decides every lot disposition. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the seven kinds under Build contracts, in four shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 13 record types owned at 4.0 or at a process group, and Supply chain's policies and controls, owned at the venture (the contract page, "Owners placed by T5 and T8"). | The bill of materials from Products; sales orders, recalls and return authorisations; policy and control kinds: `C2.11:policy`, `C2.11:control`. |
 | Derivation | Computed: the switch's proposal, stock position, available to promise, supplier performance, landed cost and the others on the contract page. Compiled: the master production schedule and the quality specification. | The one forecast, Finance's. |
@@ -116,45 +117,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `supplier` | Supplier | 4.2 (4.2.3 and 4.2.5) | [supplier.json](kinds/supplier.json) |
 | `purchase-order` | PurchaseOrder | writer 4.2.4, owner 4.2 | [purchase-order.json](kinds/purchase-order.json) |
 
-A supplier's standing and a purchase order's progress are their own lifecycles, not one of the shared four. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
-
-```mermaid
-stateDiagram-v2
-  state "Supplier" as S {
-    [*] --> candidate: add !
-    candidate --> approved: approve
-    candidate --> conditional: approve with findings
-    approved --> conditional: approve with findings
-    conditional --> approved: approve
-    approved --> suspended: suspend
-    conditional --> suspended: suspend
-    suspended --> approved: reinstate
-    suspended --> conditional: reinstate with findings
-    candidate --> retired: retire
-    approved --> retired: retire
-    conditional --> retired: retire
-    suspended --> retired: retire
-    retired --> [*]
-  }
-  state "Purchase order" as P {
-    [*] --> draft: draft !
-    draft --> p_approved: approve the spend
-    draft --> cancelled: drop the draft !
-    p_approved --> sent: send
-    sent --> confirmed: the supplier confirms
-    sent --> received: goods arrive unconfirmed
-    confirmed --> received: goods arrive
-    received --> closed: paid and matched
-    p_approved --> cancelled: cancel
-    sent --> cancelled: cancel
-    confirmed --> cancelled: cancel
-    closed --> [*]
-    cancelled --> [*]
-  }
-  state "approved" as p_approved
-```
-
-Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`supply-chain-door-test.ts`](../../../packages/naive/src/interfaces/tests/supply-chain-door-test.ts) replays them on the router.
+A supplier's standing and a purchase order's progress are their own lifecycles, not one of the shared four: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards between records, that an order names an approved supplier, that a suspended supplier gets no new order, and that a closed order is paid and matched.
 
@@ -164,9 +127,9 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`approve`, `start`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
 - `finish` and `fail` of a run are code's (the runner), as the schemas already say.
 
-The schemas still open the draft events and `start` and `fulfil` to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla). The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -179,7 +142,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `supplier`, `purchase-order`, `inspection`, `stock-count`, and the new types of the needs, `production-strategy`, `quality-standard` and `supplier-contract` (Open work).
+The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `supplier`, `purchase-order`, `inspection`, `stock-count`, and the new types of the needs, `production-strategy` and `quality-standard` (Open work). A supplier's contract is a `contract` (EE-598).
 
 ## Runtime view
 
@@ -214,74 +177,7 @@ sequenceDiagram
 
 In the re-derivation the requisition is drafted by 4.2.4 from 4.1.3's materials plan, not by 4.1.3; the states and senders above do not change.
 
-### Scenario 2: a person switches Supply chain on
-
-Trigger: Products records the first product with a physical form. Where: the hosted working copy. Nodes: `product:P` (Products), `decision:D` (the switch-on card), `workflow-run:W` (the first run of 4.1.1). The proposal `supply-chain-switch` is computed on read and is not a node. Not one step of this scenario is in code. (drafted, person confirms)
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant F as Founder
-  end
-  box Hosted
-    participant Pr as Products 2.1
-    participant C as Code at 4.0
-    participant D as Door
-    participant G as Supply chain agent
-    participant R as 4.1.1
-  end
-  Pr->>D: product P with form physical
-  Note over D: product P: draft to live
-  C->>C: compute supply-chain-switch (S1 to S7)
-  C->>D: propose decision D: switch on 4.0, 4.1, 4.4.1 and 4.2, with reasons
-  Note over D: decision D: absent to open
-  alt the agent switches it on itself
-    G->>D: decide D (agent)
-    D-->>G: held: only a person decides
-    Note over D: decision D: stays open; 4.0 stays off
-  end
-  F->>D: decide D (a signed act)
-  Note over D: decision D: open to decided
-  D->>R: start the first run of 4.1.1
-  Note over D: workflow-run W: absent to running
-```
-
-1. Products 2.1 records product P with a physical form. Node `product:P`: draft to live. The form field is asked of Products (RQ18 on the contract page).
-2. Code at 4.0 computes the proposal on read. Rule S1 holds (a live product has a physical form); the fulfilment model is not set yet, so S2 to S5 wait on 4.1.1, and S6 holds because 4.2 is needed to buy anything.
-3. Code proposes one decision naming 4.0, 4.1, 4.4.1 and 4.2, each with its rule and the product it cites. Node `decision:D`: absent to open. Nothing runs yet.
-4. Failure: the Supply chain agent fires `decide` on D itself. The door holds the act, because the decision's contract gives `decide` to a person only. Node `decision:D` stays open, and every element of 4.0 stays off: not due, raising no requests. Condition SC-3 is this path.
-5. Failure: a step of 4.1.1 tries to run before D is decided. The door refuses its write, because no signed decision covers 4.1. Condition SC-2.
-6. The founder reads the card and decides it. Node `decision:D`: open to decided. The decision is the switch: 4.0, 4.1, 4.4.1 and 4.2 are on.
-7. The level 1 trigger opens the first run of 4.1.1, which sets the fulfilment model. Node `workflow-run:W`: absent to running. When 4.1.1's strategy is accepted, the proposal changes, and code raises a new card for the elements S2 to S5 now propose.
-8. No person decides: D stays open, the function stays off, and the card waits in the founder's queue as a proposal, never as work done.
-9. End: a person has switched the function on, and 4.1.1 runs.
-
-### Scenario 3: two people act on one purchase order, and a process dies (4.2.4)
-
-Trigger: the founder sends an order while a co-founder cancels it. Where: the business's own folder, through the router. The supplier is outside.
-
-```mermaid
-sequenceDiagram
-  participant A as Founder
-  participant B as Co-founder
-  participant D as The door
-  participant T as Timeline
-  A->>D: send order O
-  Note over D: order O: approved, and the move is judged from it
-  B->>D: cancel order O
-  D->>T: cancelled, by the co-founder
-  Note over D: order O: approved to cancelled
-  D-->>A: refused: the order changed while this was being checked
-  Note over D: order O: stays cancelled
-```
-
-1. The founder records that order O was sent. Node `purchase-order:O`: approved. The door judges the move from the bytes it read.
-2. Before that write lands, the co-founder cancels O. Node `purchase-order:O`: approved to cancelled (`cancel`, person), with its line on the timeline.
-3. The founder's write takes the record's lock and compares. The order moved, so nothing is written and the founder is told to read it again. Node `purchase-order:O`: stays cancelled.
-4. Failure: without that compare, the cancelled order would say sent (PurchaseOrder-norecheck.cfg), and a retired supplier would come back the same way (Supplier-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: the Supply chain agent sends O or approves a supplier itself (PurchaseOrder-anyone.cfg, Supplier-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the order and its timeline line. Node `purchase-order:O`: sent, with no line for it, and the next move goes on from sent. Were the line written first (PurchaseOrder-logfirst.cfg, Supplier-logfirst.cfg), the timeline would say an order went out that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
-7. End: O is cancelled once, by the co-founder, and the founder knows.
+On [their own page](scenarios.md): [a person switches Supply chain on](scenarios.md#scenario-2-a-person-switches-supply-chain-on), and [two people act on one purchase order, and a process dies](scenarios.md#scenario-3-two-people-act-on-one-purchase-order-and-a-process-dies-424). The last one fails when an agent acts (Supplier-anyone, PurchaseOrder-anyone), nothing is compared (Supplier-norecheck, PurchaseOrder-norecheck) or the timeline is written first (Supplier-logfirst, PurchaseOrder-logfirst).
 
 ## Relationships
 
@@ -297,9 +193,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Customer service view | Owner of return authorisations and recalls (`C2.6:return-authorisation`, `C2.6:recall`). |
 | The Finance view | Owner of the one forecast, the budget, invoices and customs declarations (`C2.9:customs-declaration`). Its forecast should drop the kind production (contract page, Findings). |
 | The Risk and compliance view | Owner of risks, obligations, corrective actions and the continuity plan (`C2.11:corrective-action`, `C2.11:continuity-plan`); the policy and control kinds sit there, and their owner is the venture (`C2.11:policy`, `C2.11:control`). |
-| The External relationships view | Sends purchase orders and specifications, and compiles supplier contracts with the other contracts (`C2.12:contract`). |
+| The External relationships view | Sends purchase orders and specifications, and keeps supplier contracts with the other contracts (`C2.12:contract`). |
 | The venture view | Rules R1 to R10; R7 keeps one forecast. |
-| The ownership view | Master records and folders for each record type. |
+| The ownership view | Where the records live for each record type. |
 | The Service delivery view | Uses the same product form for its own switch, and the same rule: code proposes, a person switches on. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
@@ -308,7 +204,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves or fulfils a requisition; code drafts and submits | holds |
-| Request-anyone.cfg | the code today: an agent may fire those events | breaks AgentNeverMoves |
+| Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for procurement plans | holds |
 | [Run](../D2-element-and-record-type-modules-in-effect/models/record-types/Run.tla), Run-design.cfg | the same rule for production orders and shipments | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for lots and inventory items | holds |
@@ -370,27 +266,62 @@ No decision record is written for SCD-1 or SCD-2 here. Each lands with the build
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table), for this view and its seven kinds.
+The 12 questions of the [gap table](../README.md#gap-table), for this view. The supplier and the purchase order have their own below.
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | a kind's table changes only by a Naive pull request, and a changed record schema gets a new version and a migration (item 11 of each contract in [`kinds/`](kinds/), [D11](../D11-build-readiness/README.md)) |
-| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes |
-| 3 | answered | a workflow run of the writing process starts each draft ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)), and no element runs before a person switches it on ([Scenario 2](#scenario-2-a-person-switches-supply-chain-on)); no kind starts itself |
+| 2 | open | not built (owner F-master): an approved requisition or production order is not checked again when the bill of materials it read changes; decided: the order is marked for a second look and its approval stands until a person decides (EE-593) |
+| 3 | answered | a workflow run of the writing process starts each draft ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)), and no element runs before a person switches it on ([Scenario 2](scenarios.md#scenario-2-a-person-switches-supply-chain-on)); no kind starts itself |
 | 4 | answered | a missing input is a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | open | not built (owner F-master): a requisition or production order a person never approves waits with no reminder, because no timer reads `needed_by` or `scheduled_start` |
+| 5 | open | not built (owner F-master): a requisition or production order a person never approves waits with no reminder, because no timer reads `needed_by` or `scheduled_start`; decided: the approver is reminded before the date it is needed, and nothing is approved by itself (EE-593) |
 | 6 | answered | the door writes an act id once (the `write` operation of each contract in [`kinds/`](kinds/)) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves every commitment ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424)) |
 | 8 | answered | one model step per draft, inside its workflow run's budget ([B15](../B15-programs/README.md) 8.4 rule 7) |
 | 9 | answered | no supply chain kind leaves the box. The founder sends a purchase order or a carrier booking from their own tools and records the result ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424), step 3) |
 | 10 | answered | two acts on one record are ordered by timeline seq and the second is refused; two edits of one draft are a version conflict (item 10 of each contract in [`kinds/`](kinds/)) |
 | 11 | answered | only a person cancels or retires, and cancelled, rejected, fulfilled, completed, failed and retired are absorbing ([Build contracts](#build-contracts), AbsorbingStays) |
-| 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act; a person switches the function on ([Scenario 2](#scenario-2-a-person-switches-supply-chain-on)) |
+| 12 | answered | [Build contracts](#build-contracts): code writes drafts, a person makes every other act; a person switches the function on ([Scenario 2](scenarios.md#scenario-2-a-person-switches-supply-chain-on)) |
+
+### Gap table for the `purchase-order` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | as [the view's](#gap-table) row 1 |
+| 2 | open | not built (owner F-master): an order is not looked at again when its supplier is suspended or a price it rests on changes |
+| 3 | answered | a run of 4.2.4 [drafts it](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of an order the supplier has not confirmed or delivered |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person approves the spend ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | answered | a person sends it and pays it outside Naive ([Scenario 1](#scenario-1-a-model-drafts-a-requisition-413-then-424), step 3) |
+| 10 | answered | [Scenario 3](scenarios.md#scenario-3-two-people-act-on-one-purchase-order-and-a-process-dies-424) |
+| 11 | answered | only a person cancels an approved order, and closed and cancelled are final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code drafts, a person makes every other move ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `supplier` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | as [the view's](#gap-table) row 1 |
+| 2 | open | not built (owner F-master): a standing is not looked at again when what it was approved on changes |
+| 3 | answered | a run of 4.2.3 [adds a candidate](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded when a supplier's `review_due` passes |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then a person approves the supplier ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | nothing about a supplier's standing is sent outside |
+| 10 | answered | [Scenario 3](scenarios.md#scenario-3-two-people-act-on-one-purchase-order-and-a-process-dies-424), step 4 |
+| 11 | answered | only a person suspends or retires, and retired is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code adds a candidate, a person makes every other move ([the moves](scenarios.md#the-moves)) |
 
 ## Open work
 
 - Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
-- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and one build contract each for the inspection, the stock count and the three new types, with lifecycle models.
+- Since EE-598 one of the three in the line above, supplier-contract, is no longer owed: it is a `contract`.
+- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and one build contract each for the inspection, the stock count, production-strategy and quality-standard, with lifecycle models.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SC-2 and SC-5 to SC-9.
@@ -398,9 +329,4 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view and i
 
 ## Folded out of this view
 
-- The light fold's target-output table is replaced by the processes page and the contract page. Its measurement line (20 of 22 processes writing only `supplier` or `purchase-order`, measured at naive main `c45ceaf`) is kept in section 1 and as item 3 of the To re-derive list on the contract page.
-- The light fold's section on the four lifecycles is folded into Build contracts.
-- The draft's list of four person choices is replaced by the rule results and decisions SCD-1 and SCD-2 under Decisions.
-- The draft's policy requests to Risk and compliance (RO1, RO7, RO9, RO18, RQ16, RQ17) are withdrawn on the contract page: Supply chain writes its own policies.
-- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
-- Earlier folds: rules R1 and R7 link the venture view.
+What earlier folds changed is on [a page of its own](folded-out.md).

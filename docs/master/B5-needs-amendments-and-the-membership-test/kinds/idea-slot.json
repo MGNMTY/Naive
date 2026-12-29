@@ -152,7 +152,7 @@
     },
     {
       "kind": "confirm",
-      "payload": "idea slot confirmation: who confirmed the reading and when",
+      "payload": "idea slot confirmation: who confirmed the reading and when, and the reading they were shown, named by its value and the words it was read from",
       "sender": "person"
     },
     {
@@ -224,6 +224,11 @@
         },
         {
           "failure": "the idea-slot table refuses the act (person-originates, a guard, or no row)",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "a confirm names a reading the slot no longer holds, or names none while one waits (idea-words-shown)",
           "error": "Refused",
           "recovery": "fail"
         },
@@ -366,6 +371,16 @@
       "path": "packages/naive/src/engine/idea-test.ts",
       "scenario": "listen writes the sure readings as unconfirmed, in the judge's name, and leaves the rest",
       "end_state": "unconfirmed for each sure reading, empty for the rest"
+    },
+    {
+      "path": "packages/naive/src/engine/idea-race-test.ts",
+      "scenario": "IdeaSlot.tla PersonSayStands with two acts at once: a reading is under way when the person sets or confirms the slot",
+      "end_state": "confirmed, with the person's value (the reading is refused, no read row from confirmed)"
+    },
+    {
+      "path": "packages/naive/src/engine/idea-words-test.ts",
+      "scenario": "another reading lands between the showing and the person's confirm",
+      "end_state": "unconfirmed, with the new reading (the confirm is refused and shows the new words)"
     }
   ],
   "model_steps": [
@@ -382,7 +397,7 @@
       "now in packages/naive/src/platform/clock.ts, for the profile's updated and a slot's confirmed_at"
     ],
     "ordering_key": "the provenance line of the workspace's provenance.jsonl that wrote the profile",
-    "concurrent_writes": "two acts on one profile read the same bytes and the second write wins whole; not built (owner F-master): a check that the profile did not change since it was read"
+    "concurrent_writes": "an act holds the profile's record lock (withRecordLockEffect in packages/naive/src/store/record-write.ts) from its read to its write, so two acts on one profile go one after the other and the second is judged from what the first wrote"
   },
   "terms": [
     "idea",

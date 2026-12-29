@@ -8,7 +8,7 @@ import { Cause, Effect, Exit } from "effect";
 import { existsSync, readFileSync } from "node:fs";
 import { confidenceCall, writerRule } from "../engine/gate.ts";
 import { askGate } from "../engine/gate-service.ts";
-import { blockedWriteEffect, foreignLinksEffect, overrideProblem, toolLockedWriteEffect } from "../engine/prerequisites.ts";
+import { blockedWriteEffect, foreignLinksEffect, notLiveYet, overrideProblem, toolLockedWriteEffect } from "../engine/prerequisites.ts";
 import type { Override, OverrideRecord } from "../engine/prerequisites.ts";
 import { runSync } from "../core/effect/run.ts";
 import type { NaiveError } from "../core/effect/errors.ts";
@@ -83,6 +83,27 @@ export const prerequisiteOfWriteEffect = Effect.fnUntraced(function* ({ dir, r, 
 });
 
 /**
+ * What waits to go live, checked when a write would make a record live (EE-700, packages/naive/src/engine/live-after.ts).
+ * Before the test plan is there, an agent's strategy document is held as a draft, whatever its class or confidence, and a
+ * person's yes or a person's own write is refused, saying that the test plan is missing. A person may make it live anyway
+ * by saying why (--override --by <person> --why <text>), which the provenance line keeps. A record that is
+ * only proposed is not live, so it does not wait, and neither does the projector.
+ */
+export const liveWaitOfWrite = Effect.fnUntraced(function* ({ dir, r, route, body, actor, acting = false, projector = false, override }: {
+  dir: string; r: RouteEntry; route: string; body: unknown; actor: string; acting?: boolean; projector?: boolean; override?: Override | null;
+}): Effect.fn.Return<{ refusal?: Refusal; hold?: Verdict; override?: OverrideRecord } | null, NaiveError, "kernel/Files"> {
+  if (projector || !r.record) return null;
+  const not = yield* notLiveYet(dir, { record: r.record, body, route, table: r.route });
+  if (!not) return null;
+  const by = { rule: "live-after", source: "packages/naive/src/engine/live-after.ts" };
+  if (actor !== "person" || acting) return { hold: { then: "draft", ...by, why: not.why } };
+  const no = overrideProblem({ actor, acting, override });
+  if (!no) return { override: { rule: by.rule, by: String(override?.by).trim(), why: String(override?.why).trim(), missing: not.missing.map((m) => `${m.kind} ${m.ref}`) } };
+  const fix = override ? `That does not make it live either: ${no}.` : "Write the test plan first with naive prereg draft, or make it live anyway and say why: --override --by <you> --why <text>.";
+  return { refusal: { ok: false, error: `${not.why}. ${fix}`, gate_rule: by.rule, refused_by: by.source, fix: { command: "naive prereg draft", built: true, then: "write what would prove the idea wrong" } } };
+});
+
+/**
  * A function agent's write reach, checked on every write before the schema: an agent acting as <function>-agent
  * (a function in departments.json) writes only a route its derived write globs match (functionWrites in
  * packages/naive/src/engine/agents/reach.ts: decisions/* and the routes of the record types the data model gives
@@ -131,10 +152,12 @@ export const agentClaimingPerson = Effect.fnUntraced(function* (dir: string, nam
 export type GateWriteArgs = {
   dir: string; r: GateRoute; route: string; requested: string; file: string; actor: string; actor_id?: string; provenance?: { confidence?: number | string | null };
   gate?: { owner?: string | null } | null; projector?: boolean;
+  /** Whether the record is there already, for a record kept in another source; read from the business's folder when it is not said. */
+  exists?: boolean;
 };
 
 /** gateWrite as an Effect: the venture's gate asked through the Gate service (engine/gate-service.ts). */
-export const gateWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, requested, file, actor, actor_id, provenance = {}, gate, projector = false }: GateWriteArgs): Effect.fn.Return<Verdict | null> {
+export const gateWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, requested, file, actor, actor_id, provenance = {}, gate, projector = false, exists }: GateWriteArgs): Effect.fn.Return<Verdict | null> {
   const settled = projector && r.writer === "projection";
   const config = yield* Effect.exit(Effect.try({ try: () => configFor(dir), catch: (e) => e }));
   if (Exit.isFailure(config)) {
@@ -143,7 +166,7 @@ export const gateWriteEffect = Effect.fnUntraced(function* ({ dir, r, route, req
   }
   const confidence = provenance.confidence === undefined || provenance.confidence === null || provenance.confidence === "" ? undefined : Number(provenance.confidence);
   const v = yield* askGate({ config: config.value, dir, route, table: r.route, requested, record: r.record, actor, role: actor_id, confidence: Number.isNaN(confidence) ? undefined : confidence,
-    exists: existsSync(ventureFile(dir, file)), decisionOwner: gate?.owner ?? undefined, writer: r.writer, writerFunction: r.function, projector });
+    exists: exists ?? existsSync(ventureFile(dir, file)), decisionOwner: gate?.owner ?? undefined, writer: r.writer, writerFunction: r.function, projector });
   if (v.then === "pass") return null;
   if ((actor === "person" || settled) && v.then !== "refuse") return null;
   return v;

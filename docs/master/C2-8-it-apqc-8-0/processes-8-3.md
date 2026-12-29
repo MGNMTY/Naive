@@ -10,7 +10,7 @@ How outputs, input sources and done conditions are written is in [section 3 of t
 
 ### 8.3.1 Develop IT compliance, risk, and security strategy (APQC 20707)
 
-Definition: Sets how much IT risk the business accepts, what compliance it aims for, and asks Risk and compliance to record IT's risks and controls. (drafted, person confirms)
+Definition: Sets how much IT risk the business accepts, what compliance it aims for, writes IT's own controls, and asks Risk and compliance to record IT's risks. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -23,15 +23,15 @@ Definition: Sets how much IT risk the business accepts, what compliance it aims 
 | 8.3.1.7 Identify systems to support compliance | the connections that support compliance, named |
 | 8.3.1.8 Identify and evaluate IT risk | IT risks found, as requests to add them to the risk register |
 | 8.3.1.9 Evaluate IT-related risks resiliency | resilience of each risk, evaluated |
-| 8.3.1.10 Create IT risk mitigation strategies and approaches | mitigation strategies, as requests for controls |
+| 8.3.1.10 Create IT risk mitigation strategies and approaches | mitigation strategies, written as IT's own controls |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the IT intake, a new obligation, or a new connection |
 | End state | IT risk tolerance and compliance objectives decided; a request raised for every IT risk found |
 | Primary output | decision: IT risk tolerance |
-| Outputs | decision: IT risk tolerance (Decision); request: risk entry (Request); control (Stored, IT's own) |
-| Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); constraints (boundary); connection (function); configuration-item (function) |
+| Outputs | decision: IT risk tolerance (Decision); request: risk entry (Request); control (Stored, IT's own); request (Request); org-unit (Stored); decision-rights (Stored); goal (Stored) |
+| Inputs | obligation (boundary); risk (boundary); industry-anatomy (boundary); constraints (boundary); connection (function); configuration-item (function); contract (boundary); money-summary (boundary); people (boundary); policy (venture); incident (function); service (function); continuity-plan (boundary) |
 | Controls | decision rights; delegation |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | IT risks with an owner |
@@ -55,8 +55,8 @@ Definition: Decides how resilient each IT service must be and how its critical r
 | Trigger | risk tolerance decided, or a critical service is added |
 | End state | a resilience strategy decided |
 | Primary output | decision: IT resilience strategy |
-| Outputs | decision: IT resilience strategy (Decision); request: risk entry (Request) |
-| Inputs | risk (boundary); service (function); it-service-level (function); configuration-item (function); spend-register (boundary) |
+| Outputs | decision: IT resilience strategy (Decision); request: risk entry (Request); request (Request); project (Stored) |
+| Inputs | risk (boundary); service (function); service-level (venture); configuration-item (function); spend-register (boundary); control (venture); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | critical services with a mitigation |
@@ -66,14 +66,14 @@ APQC note (verbatim): "Developing resilience strategies across IT and cybersecur
 
 ### 8.3.3 Control IT risk, compliance, and security (APQC 20721)
 
-Definition: Assesses IT threats against the business's obligations and asks Risk and compliance for the policy, controls and training that meet them. (drafted, person confirms)
+Definition: Assesses IT threats against the business's obligations, writes the IT policies and controls that meet them, and asks Human capital for the training. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
 | 8.3.3.1 Evaluate enterprise regulatory and compliance obligations | enterprise obligations, evaluated for IT |
 | 8.3.3.2 Analyze IT security threat impact | the impact of security threats |
-| 8.3.3.3 Create and maintain IT compliance requirements | IT compliance requirements, as requests for controls |
-| 8.3.3.4 Create and maintain IT security policies, standards, and procedures | IT security policies, standards and procedures, as requests to Risk and compliance for policy (R4) |
+| 8.3.3.3 Create and maintain IT compliance requirements | IT compliance requirements, written as IT's own controls |
+| 8.3.3.4 Create and maintain IT security policies, standards, and procedures | IT security policies, standards and procedures, written as IT's own policies |
 | 8.3.3.5 Develop and deploy risk management training | risk training, as a request to Human capital |
 | 8.3.3.6 Establish risk reporting capabilities and responsibilities | risk reporting duties, as a decision |
 | 8.3.3.7 Establish communication standards | communication standards, as part of that decision |
@@ -84,14 +84,14 @@ Definition: Assesses IT threats against the business's obligations and asks Risk
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a new obligation, threat or connection, or the quarterly review |
-| End state | threats assessed; a request raised for every gap |
+| End state | threats assessed; a policy, a control or a request for training for every gap |
 | Primary output | it-threat-assessment |
-| Outputs | it-threat-assessment (Computed); policy (Stored, IT's own); control (Stored, IT's own); request: training (Request); decision: risk reporting (Decision) |
-| Inputs | obligation (boundary); risk (boundary); policy (boundary); control (boundary); connection (function); configuration-item (function); permission (own) |
+| Outputs | it-threat-assessment (Computed); policy (Stored, IT's own); control (Stored, IT's own); request: training (Request); decision: risk reporting (Decision); request (Request); training-plan (Stored); saved-view (Stored); decision-record (Stored) |
+| Inputs | obligation (boundary); risk (boundary); policy (venture); control (venture); connection (function); configuration-item (function); permission (own); process (boundary); people (boundary); skill (boundary); service (function); incident (function); spend-register (boundary); control-test (boundary); audit-finding (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | threats with a control |
-| Done conditions | every connection and critical item was assessed [code: count]; every gap has a request [code: reference check] |
+| Done conditions | every connection and critical item was assessed [code: count]; every gap has a policy, a control or a request for training [code: reference check] |
 
 APQC note (verbatim): "Ensuring effective control over IT and cybersecurity risks, compliance obligations, and security measures. Formulate and execute guidelines in line with regulatory bodies and organizational security objectives. Implement proactive measures such as threat intelligence, vulnerability management, and OT-specific controls to safeguard the organization's IT and OT environments. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI)."
 
@@ -110,8 +110,8 @@ Definition: Finds where the business's IT could not continue through a disruptio
 | Trigger | a critical service changes, or the continuity review falls due |
 | End state | gaps computed; a request for each |
 | Primary output | it-continuity-gaps |
-| Outputs | it-continuity-gaps (Computed); request: continuity plan (Request) |
-| Inputs | service (function); it-service-level (function); configuration-item (function); continuity-plan (boundary); risk (boundary) |
+| Outputs | it-continuity-gaps (Computed); request: continuity plan (Request); service (Stored); crisis-arrangement (Stored) |
+| Inputs | service (function); service-level (venture); configuration-item (function); continuity-plan (boundary); risk (boundary); incident (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | critical services with no continuity cover |
@@ -127,7 +127,7 @@ Definition: Reviews how the business's data and systems are protected and decide
 |---|---|
 | 8.3.5.1 Assess IT regulatory and confidentiality requirements and policies | regulatory and confidentiality requirements, read from obligations and policy |
 | 8.3.5.2 Create IT security, privacy, and data protection risk governance | data protection risk governance, as a decision |
-| 8.3.5.3 Define IT data security and privacy policies, standards, and procedures | data security and privacy policies, as requests for policy |
+| 8.3.5.3 Define IT data security and privacy policies, standards, and procedures | data security and privacy policies, written as IT's own policies |
 | 8.3.5.4 Review and monitor physical and logical IT data security measures | physical and logical data security measures, reviewed |
 | 8.3.5.5 Review and monitor application security controls | application security controls, reviewed |
 | 8.3.5.6 Review and monitor IT physical environment security controls | physical environment controls, reviewed against Assets' access grants |
@@ -138,8 +138,8 @@ Definition: Reviews how the business's data and systems are protected and decide
 | Trigger | a new obligation, a new connection, or the review falls due |
 | End state | the review computed; governance decided |
 | Primary output | it-security-review |
-| Outputs | it-security-review (Computed); decision: data protection governance (Decision); policy (Stored, IT's own) |
-| Inputs | obligation (boundary); policy (boundary); control (boundary); access-grant (boundary); permission (own); connection (function); configuration-item (function) |
+| Outputs | it-security-review (Computed); decision: data protection governance (Decision); policy (Stored, IT's own); decision-record (Stored); decision-rights (Stored); request (Request); configuration-item (Stored); security-alert (Stored) |
+| Inputs | obligation (boundary); policy (venture); control (venture); access-grant (boundary); permission (own); connection (function); configuration-item (function); people (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | findings open |
@@ -164,8 +164,8 @@ Definition: Checks the business's IT against its controls, reports the status, a
 | Trigger | a control test falls due, or an auditor asks |
 | End state | status computed; a request for every failing control |
 | Primary output | it-compliance-status |
-| Outputs | it-compliance-status (Computed); request: control test (Request); request: corrective action (Request) |
-| Inputs | obligation (boundary); control (boundary); control-test (boundary); audit (boundary); connection (function); permission (own); change-request (function) |
+| Outputs | it-compliance-status (Computed); request: control test (Request); request: corrective action (Request); project (Stored); request (Request) |
+| Inputs | obligation (boundary); control (venture); control-test (boundary); audit (boundary); connection (function); permission (own); change-request (function); audit-finding (boundary); supplier (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | failing controls open |
@@ -191,8 +191,8 @@ Definition: Runs the business's IT resilience: improvement work, continuity exer
 | Trigger | a release is deployed, or an exercise falls due |
 | End state | every release checked against change control; exercises run |
 | Primary output | change-control-conformance |
-| Outputs | change-control-conformance (Computed); request: continuity plan (Request); request: training (Request) |
-| Inputs | change-request (function); software-release (function); continuity-plan (boundary); supplier (boundary); connection (function) |
+| Outputs | change-control-conformance (Computed); request: continuity plan (Request); request: training (Request); project (Stored); crisis-arrangement (Stored); request (Request); training-plan (Stored); training-record (Stored) |
+| Inputs | change-request (function); software-release (function); continuity-plan (boundary); supplier (boundary); connection (function); exercise (boundary); incident (function); service (function); configuration-item (function); policy (venture); people (boundary); skill (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | releases with no approved change (should be 0) |
@@ -220,8 +220,8 @@ Definition: Holds who and which agent role may reach what: each role's permissio
 | Trigger | a person or role joins, changes or leaves; a service request asks for access; the quarterly review |
 | End state | every role's permission within the ceiling; the review computed |
 | Primary output | permission |
-| Outputs | permission (Stored); incident (Stored); access-review (Computed) |
-| Inputs | people (boundary); team-plan (boundary); connection (function); service-request (function) |
+| Outputs | permission (Stored); incident (Stored); access-review (Computed); user-account (Stored); request (Request); penetration-test (Stored) |
+| Inputs | people (boundary); team-plan (boundary); connection (function); service-request (function); configuration-item (function); policy (venture) |
 | Controls | delegation (the founder's ceiling); security-loosening approval class |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | permissions wider than used; days from leaver to access removed |

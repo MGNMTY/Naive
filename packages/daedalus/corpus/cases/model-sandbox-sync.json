@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-sandbox-sync-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sandbox-sync",
+      "cfg": "Sync.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+      "Sync.cfg"
+    ],
+    "about": "sandbox-sync/Sync.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-sandbox-sync-no-lock",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sandbox-sync",
+      "cfg": "SyncNoLock.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+      "SyncNoLock.cfg"
+    ],
+    "about": "sandbox-sync/SyncNoLock.cfg breaks AtMostOneRunning, as its README says.",
+    "expect": "fail",
+    "says": "breaks AtMostOneRunning"
+  },
+  {
+    "id": "model-sandbox-sync-late-log",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sandbox-sync",
+      "cfg": "SyncLateLog.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+      "SyncLateLog.cfg"
+    ],
+    "about": "sandbox-sync/SyncLateLog.cfg breaks EveryLiveSandboxIsLogged, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryLiveSandboxIsLogged"
+  },
+  {
+    "id": "model-sandbox-sync-no-wait",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sandbox-sync",
+      "cfg": "SyncNoWait.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+      "SyncNoWait.cfg"
+    ],
+    "about": "sandbox-sync/SyncNoWait.cfg breaks EveryLiveSandboxIsLogged, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryLiveSandboxIsLogged"
+  }
+]
