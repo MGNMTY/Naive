@@ -21,9 +21,9 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 
 ## Where the code holds each action
 
-- `Sees` and `Own`: [`heldOf` in folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L38-L57) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L279-L282) puts them before a task that names their type.
-- `Build`, which `Waits` decides: [`builtFrom` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L765-L768) names each draft a write was worked out from, and [the door](../../../../../packages/naive/src/router/router.ts#L1055-L1059) holds an agent's write that names one still waiting.
-- `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1015-L1031) leaves out a draft whose base is not accepted.
+- `Sees` and `Own`: [`heldOf` in folder-keeper.ts](../../../../../packages/naive/src/engine/program/folder-keeper.ts#L39-L58) keeps the drafts whose last write this run made, and [`seenBy`](../../../../../packages/naive/src/engine/program/run.ts#L279-L282) puts them before a task that names their type.
+- `Build`, which `Waits` decides: [`builtFrom` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L765-L768) names each draft a write was worked out from, and [the door](../../../../../packages/naive/src/router/router.ts#L1062-L1066) holds an agent's write that names one still waiting.
+- `Ask`: [`standing` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L1020-L1036) leaves out a draft whose base is not accepted.
 - `No`, which `Follows` decides: [`takeBack` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L565-L579) ends the draft and all that rests on it. With `Keeps`, a person task that says `turnedDown: "keep"` has the run write the no into its draft instead, and its `only` is what `Rewrites` stands for.
 - `Release`: [`follow` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L586-L617) finds what waits for nothing any more, and writes it through the door.
 - `Exit`, which `LiveOnly` decides: [`liveFacts` in run.ts](../../../../../packages/naive/src/engine/program/run.ts#L555) is all a guard or a check is given.

@@ -1,0 +1,451 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "career-plan.schema.json",
+  "title": "Career plan",
+  "description": "One person's plan for their work here: what they want from it, the roles they could move to, what each of those roles calls for, their next steps with dates, who guides them and what came of it. The person writes it with the one who guides them. It promises no job; whom the business names for a critical role is in the succession plan. At <business>/people/career-plans/<id>.json (APQC PCF 8.0, 10488 Develop employee career plans and career paths).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "wants"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person whose plan it is",
+      "minLength": 1
+    },
+    "starts": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day it covers"
+    },
+    "ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day it covers"
+    },
+    "from_review": {
+      "type": "string",
+      "description": "The performance review that led to it, when one did"
+    },
+    "wants": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "description": "What the person wants from their work",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "What they want, in their own words",
+          "minLength": 1
+        },
+        "said_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they said it"
+        },
+        "stay": {
+          "type": "boolean",
+          "description": "Whether they would rather stay in the work they do now"
+        }
+      }
+    },
+    "directions": {
+      "type": "array",
+      "description": "The roles they could move to",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "role",
+          "way"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "role": {
+            "type": "string",
+            "description": "The role id they could move to",
+            "minLength": 1
+          },
+          "way": {
+            "enum": [
+              "up",
+              "across",
+              "deeper"
+            ],
+            "description": "Up, across to other work, or deeper into their own craft"
+          },
+          "family": {
+            "type": "string",
+            "description": "The job family whose steps lead there"
+          },
+          "found_out": {
+            "type": "string",
+            "description": "What the person has found out about the role, and from whom"
+          },
+          "wanted": {
+            "enum": [
+              "first-choice",
+              "open-to-it",
+              "not-now"
+            ],
+            "description": "How much the person wants it"
+          },
+          "calls_for": {
+            "type": "array",
+            "description": "What the role calls for; whether the person has it is worked out from the skill register",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "id",
+                "text"
+              ],
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "text": {
+                  "type": "string",
+                  "description": "The skill, experience or judgment it calls for",
+                  "minLength": 1
+                },
+                "skill": {
+                  "type": "string",
+                  "description": "The skill id it is, when the register holds it"
+                },
+                "shown_by": {
+                  "type": "string",
+                  "description": "The work or the route of the record that shows it"
+                }
+              }
+            }
+          },
+          "ready": {
+            "enum": [
+              "now",
+              "within-a-year",
+              "within-three-years",
+              "later"
+            ],
+            "description": "How far from ready they are, as the person and their guide see it"
+          }
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "The next steps, each with a date",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What the person will do or be given",
+            "minLength": 1
+          },
+          "kind": {
+            "enum": [
+              "learning",
+              "experience",
+              "guidance",
+              "meeting-people",
+              "trying-the-work"
+            ],
+            "description": "What kind of step it is"
+          },
+          "toward": {
+            "type": "array",
+            "description": "The ids of the directions it leads toward",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "closes": {
+            "type": "array",
+            "description": "The ids of the things still lacking it is meant to close",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "training_plan": {
+            "type": "string",
+            "description": "The training plan that carries it, when it is learning"
+          },
+          "by": {
+            "type": "string",
+            "format": "date",
+            "description": "By when"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was done"
+          },
+          "showed": {
+            "type": "string",
+            "description": "What it showed"
+          }
+        }
+      }
+    },
+    "guides": {
+      "type": "array",
+      "description": "Who guides them and gives their time",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "person"
+        ],
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "The person who guides",
+            "minLength": 1
+          },
+          "gives": {
+            "type": "string",
+            "description": "What they give: time, advice, a door opened"
+          },
+          "how_often": {
+            "type": "string",
+            "description": "How often they talk"
+          }
+        }
+      }
+    },
+    "if_timing_misses": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What happens when the person and the role are not ready at the same time",
+      "properties": {
+        "role_opens_first": {
+          "type": "string",
+          "description": "What is done when a role opens before the person is ready"
+        },
+        "person_ready_first": {
+          "type": "string",
+          "description": "What is done when the person is ready and no role is open"
+        }
+      }
+    },
+    "agreed": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "That both stand behind it",
+      "properties": {
+        "person_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person agreed"
+        },
+        "guide_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the one who guides them agreed"
+        }
+      }
+    },
+    "came_of_it": {
+      "type": "array",
+      "description": "What came of it",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on",
+          "what"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it happened"
+          },
+          "what": {
+            "enum": [
+              "moved",
+              "tried-the-work",
+              "offered-and-declined",
+              "applied-not-chosen",
+              "wants-changed",
+              "no-role-open"
+            ],
+            "description": "What happened"
+          },
+          "direction": {
+            "type": "string",
+            "description": "The direction id it is about"
+          },
+          "note": {
+            "type": "string",
+            "description": "What happened in a sentence"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision a person took, when it took one"
+          }
+        }
+      }
+    },
+    "working_when": {
+      "type": "string",
+      "description": "What would show that the plan is working for the person"
+    },
+    "look_again_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is looked at again"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The plan this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Career plan follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

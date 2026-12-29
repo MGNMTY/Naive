@@ -3,11 +3,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, EmploymentContract, Founder } from "../../../../shared/owed.ts";
+import { Founder } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
+import { EmploymentContract } from "../../../../../records/types/employment-contract.record.ts";
 
 // APQC PCF 8.0, element 10464, name: "Negotiate offer"
 // APQC PCF 8.0, element 10464, definition: "Negotiating an offer with selected candidates. Discuss the job offer with the candidate to ensure a mutual understanding."
@@ -25,7 +27,7 @@ export const e7_2_4_2: Element = {
     kept: proposed({ none: "the terms are not in force until both sides sign them" }, TEMPLATE_DRAFT),
     broken: proposed({ record: EmploymentContract }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EmploymentContract, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: EmploymentContract, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: EmploymentContract, place: "inside" },

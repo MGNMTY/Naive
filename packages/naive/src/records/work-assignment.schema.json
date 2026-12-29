@@ -1,0 +1,659 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "work-assignment.schema.json",
+  "title": "Work assignment",
+  "description": "One person's move to another place or post, or one stretch of work away from their usual post or country: why, from where to where and until when, what the work is to bring, how they were asked, what is done for their family and home, the papers that let them work there, what is paid and how it is taxed, who looks after them and what they come back to. At <business>/people/work-assignments/<id>.json (APQC PCF 8.0, 17055 Relocate employees and manage assignments; ISO 3166-1 country codes).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "kind",
+    "why"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "submitted",
+        "approved",
+        "rejected",
+        "fulfilled",
+        "cancelled"
+      ],
+      "description": "Where it stands in the request lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person who moves; when several move together each has a record of their own"
+    },
+    "kind": {
+      "enum": [
+        "for-good",
+        "set-time"
+      ],
+      "description": "Whether they move for good or work away for a set time"
+    },
+    "abroad": {
+      "enum": [
+        "no",
+        "sent-abroad",
+        "hired-from-abroad"
+      ],
+      "description": "Whether they work in a country not their own, and how they came to: sent there by the business or hired from there"
+    },
+    "with_group": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The group that moves together, when it is more than one person",
+      "properties": {
+        "team": {
+          "type": "string",
+          "description": "The team"
+        },
+        "org_unit": {
+          "type": "string",
+          "description": "The department"
+        },
+        "project": {
+          "type": "string",
+          "description": "The project id"
+        }
+      }
+    },
+    "why": {
+      "type": "string",
+      "description": "What in the business calls for it",
+      "minLength": 1
+    },
+    "seat": {
+      "type": "string",
+      "description": "The role id of the team plan's seat that calls for it"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The relocation or assignment decision a person took"
+    },
+    "from": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The place and post they leave",
+      "properties": {
+        "place": {
+          "type": "string",
+          "description": "The town or site"
+        },
+        "country": {
+          "type": "string",
+          "description": "The country, as its two-letter ISO 3166-1 code",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role"
+        },
+        "org_unit": {
+          "type": "string",
+          "description": "The org unit"
+        }
+      }
+    },
+    "to": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "The place and post they go to",
+      "properties": {
+        "place": {
+          "type": "string",
+          "description": "The town or site"
+        },
+        "country": {
+          "type": "string",
+          "description": "The country, as its two-letter ISO 3166-1 code",
+          "pattern": "^[A-Z]{2}$"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role"
+        },
+        "org_unit": {
+          "type": "string",
+          "description": "The org unit"
+        }
+      }
+    },
+    "starts": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day in the new place"
+    },
+    "ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day, for a set time; whether it lasts more than a year changes how living costs are taxed"
+    },
+    "extends": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Making it longer",
+      "properties": {
+        "by": {
+          "type": "string",
+          "description": "The person who may do it"
+        },
+        "changes": {
+          "type": "array",
+          "description": "Each time it was made longer",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "on",
+              "was_until",
+              "why"
+            ],
+            "properties": {
+              "on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day it was decided"
+              },
+              "was_until": {
+                "type": "string",
+                "format": "date",
+                "description": "The last day before"
+              },
+              "why": {
+                "type": "string",
+                "description": "Why it goes on",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What changes for the person",
+      "properties": {
+        "rank": {
+          "enum": [
+            "same",
+            "higher",
+            "lower"
+          ],
+          "description": "Whether their rank changes"
+        },
+        "duties": {
+          "type": "string",
+          "description": "What they will do that they do not do now"
+        },
+        "contract": {
+          "type": "string",
+          "description": "The employment contract that holds their pay and terms there, and the currency they are paid in"
+        }
+      }
+    },
+    "brings": {
+      "type": "array",
+      "description": "What the work is to bring",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "The result",
+            "minLength": 1
+          },
+          "goal": {
+            "type": "string",
+            "description": "The goal it serves"
+          },
+          "seen_by": {
+            "type": "string",
+            "description": "How it is seen that it was reached"
+          },
+          "reached_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was reached"
+          }
+        }
+      }
+    },
+    "asked": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "description": "How they were asked",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were asked"
+        },
+        "by": {
+          "type": "string",
+          "description": "The person who asked"
+        },
+        "answer_by": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they had to answer by"
+        },
+        "if_no": {
+          "type": "string",
+          "description": "What follows if they say no, as they were told"
+        },
+        "answer": {
+          "enum": [
+            "yes",
+            "yes-with-conditions",
+            "no"
+          ],
+          "description": "What they answered"
+        },
+        "conditions": {
+          "type": "array",
+          "description": "What their yes hangs on; no health or family detail",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "answered_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they answered"
+        }
+      }
+    },
+    "paid_for": {
+      "type": "array",
+      "description": "What is done and paid for the person, their family and their home. No family member is named or described",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "for",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "for": {
+            "enum": [
+              "moving",
+              "travel",
+              "housing",
+              "schools",
+              "language",
+              "health-care",
+              "partner-work",
+              "visits-home",
+              "living-costs",
+              "other"
+            ],
+            "description": "What it is for"
+          },
+          "what": {
+            "type": "string",
+            "description": "What is done",
+            "minLength": 1
+          },
+          "for_family": {
+            "type": "boolean",
+            "description": "Whether it is for the family as well"
+          },
+          "amount": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How much"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$"
+          },
+          "per": {
+            "enum": [
+              "month",
+              "year",
+              "once"
+            ],
+            "description": "The period it is for"
+          },
+          "paid_by": {
+            "enum": [
+              "business",
+              "person",
+              "shared",
+              "host"
+            ],
+            "description": "Who pays"
+          },
+          "taxed_as_pay": {
+            "type": "boolean",
+            "description": "Whether it is taxed as the person's pay"
+          },
+          "tax_rule": {
+            "type": "string",
+            "description": "The obligation that holds the tax rule"
+          },
+          "expense_claims": {
+            "type": "array",
+            "description": "The expense claim ids it was paid back through",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "budget": {
+      "type": "string",
+      "description": "The budget the cost comes out of"
+    },
+    "plan": {
+      "type": "string",
+      "description": "The compensation plan whose rules for assignments it follows"
+    },
+    "papers": {
+      "type": "array",
+      "description": "What lets them live and work there",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "country"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "work",
+              "live",
+              "work-and-live"
+            ],
+            "description": "What it lets them do"
+          },
+          "country": {
+            "type": "string",
+            "description": "The country that gives it, as its two-letter ISO 3166-1 code",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "asked_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was asked for"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it holds"
+          },
+          "runs_out": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it runs out"
+          },
+          "kept": {
+            "type": "string",
+            "description": "Where the paper is kept outside the box"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation to renew or check it"
+          }
+        }
+      }
+    },
+    "countries": {
+      "type": "array",
+      "description": "Which country counts for what while they are there",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "for",
+          "country"
+        ],
+        "properties": {
+          "for": {
+            "enum": [
+              "where-paid",
+              "income-tax",
+              "social-insurance",
+              "health-insurance",
+              "work-law"
+            ],
+            "description": "What the country decides"
+          },
+          "country": {
+            "type": "string",
+            "description": "The country, as its two-letter ISO 3166-1 code",
+            "pattern": "^[A-Z]{2}$"
+          },
+          "registration": {
+            "type": "string",
+            "description": "The tax registration id of the business there"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation that says so"
+          }
+        }
+      }
+    },
+    "looked_after": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Who looks after them",
+      "properties": {
+        "at_home": {
+          "type": "string",
+          "description": "The person at the usual post"
+        },
+        "on_site": {
+          "type": "string",
+          "description": "The person in the new place"
+        },
+        "call_first": {
+          "type": "string",
+          "description": "The person of the business to call when something goes wrong"
+        },
+        "helpline": {
+          "type": "string",
+          "description": "The supplier to call, when a firm gives help day and night"
+        }
+      }
+    },
+    "after": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what"
+      ],
+      "description": "What they come back to, or where they go next",
+      "properties": {
+        "what": {
+          "enum": [
+            "same-post",
+            "new-post",
+            "stays-on-local-terms",
+            "next-assignment",
+            "leaves"
+          ],
+          "description": "What happens when the time is up"
+        },
+        "role": {
+          "type": "string",
+          "description": "The role they go to"
+        },
+        "org_unit": {
+          "type": "string",
+          "description": "The org unit they go to"
+        },
+        "contract": {
+          "type": "string",
+          "description": "The employment contract with the local terms, when they stay"
+        },
+        "agreed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was agreed with them"
+        },
+        "back_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were in a post again"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Work assignment follows the request lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "submitted": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "open"
+        },
+        "rejected": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "fulfilled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "reject": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person turns {id} down."
+        },
+        "fulfil": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that an approved {id} was carried out."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        },
+        "cancel-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person cancels {id} once it is past a draft; Naive's code may drop a draft too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "submitted"
+        },
+        {
+          "from": "submitted",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "submitted",
+          "on": "reject",
+          "to": "rejected"
+        },
+        {
+          "from": "approved",
+          "on": "fulfil",
+          "to": "fulfilled"
+        },
+        {
+          "from": "approved",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "draft",
+          "on": "cancel-draft",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}
