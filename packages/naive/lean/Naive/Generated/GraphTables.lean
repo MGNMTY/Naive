@@ -1221,6 +1221,33 @@ def product_capability : Table := {
     { src := "live", event := "retire", to := some "retired", guards := [] }
   ]
 }
+/-- The product-phase kind's table, as describe in machine.ts gives it. -/
+def product_phase : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "discovery", stage := .«open», absorbing := false },
+    { name := "validation", stage := .«open», absorbing := false },
+    { name := "beachhead", stage := .«open», absorbing := false },
+    { name := "scale", stage := .«open», absorbing := false },
+    { name := "platform", stage := .«open», absorbing := false }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "advance", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "recycle", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "discovery", guards := [] },
+    { src := "discovery", event := "advance", to := some "validation", guards := [] },
+    { src := "validation", event := "advance", to := some "beachhead", guards := [] },
+    { src := "beachhead", event := "advance", to := some "scale", guards := [] },
+    { src := "scale", event := "advance", to := some "platform", guards := [] },
+    { src := "validation", event := "recycle", to := some "discovery", guards := [] },
+    { src := "beachhead", event := "recycle", to := some "validation", guards := [] },
+    { src := "scale", event := "recycle", to := some "beachhead", guards := [] },
+    { src := "platform", event := "recycle", to := some "scale", guards := [] }
+  ]
+}
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
 def production_order : Table := exercise
 /-- The production-strategy kind's table, as describe in machine.ts gives it. -/
