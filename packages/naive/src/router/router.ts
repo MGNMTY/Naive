@@ -70,7 +70,7 @@ import { admitWrite, afterWriteOf, blockDoor, inProposedStage, leaveDraftRefusal
 import { timeBoxSpan } from "../engine/time-box-span.ts";
 import { configOf, hold } from "../engine/gate.ts";
 // The one write past a decision class (EE-531): a program's run keeps working on a record that is only proposed.
-import { programHeldEffect } from "../engine/gate-program.ts";
+import { personStandsEffect, programHeldEffect } from "../engine/gate-program.ts";
 // Freshness (Revalidating, V-1 to V-8): stale flags on reads, and the freshness and revalidate commands.
 import { readFlag as freshnessFlag } from "../engine/freshness.ts";
 // Gate group hooks (M-18, F-5, X-2, X-4 to X-6, P-2, P-7, U-4): who is acting, access at the record,
@@ -1088,7 +1088,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // The projector's write to a projection record is never a draft: no one but the projector could accept it.
   const mustWait = (!!gate?.drafts || !!held || !!configured || settles) && actor !== "person" && !(projector && r.writer === "projection");
   // Why it waits, in the words both answers give: the draft's note at home and the refusal in another source.
-  const holdWhy = gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner})`
+  const holdWhy = !mustWait ? "a person stands behind the version in force, so the new one waits beside it"
+    : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner})`
     : held ? `decision ${held.id} ${held.why}`
     : configured ? configured.why
     : commitsVersion ? "only a person commits what a version ships"
@@ -1108,7 +1109,12 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   const programHeld = wouldDraft && programRun && classAlone ? yield* stillHeld : undefined;
   const programDrafts = programHeld === null;
   if (programDrafts && claimBase === undefined) claimBase = judged === null ? null : blobSha(judged);
-  const ruledDraft = wouldDraft && !programDrafts;
+  // A rerun's write to a record a person stands behind waits, whatever the type's own gate says (EE-597).
+  const beside = !remote && !split.length && programRun?.beside === true;
+  const inForce = beside && (yield* fs.exists(ventureFile(dir, file))) ? yield* fs.readText(ventureFile(dir, file)) : null;
+  const stands = beside && (yield* personStandsEffect(dir, file, inForce));
+  if (beside && claimBase === undefined) claimBase = inForce === null ? null : blobSha(inForce);
+  const ruledDraft = (wouldDraft && !programDrafts) || stands;
   // An agent's write worked out from a draft that still waits (a `_drafts/` file in derived_from) waits with it, whatever
   // its own gate says, so nothing built on a draft is live before the draft is (docs/master/B15-programs/run-lifecycle.md, 8.13).
   const builtOn = actor === "person" ? "" : (yield* Effect.filter(provenance.derived_from ?? [], (d) => (d.startsWith("_drafts/") ? fs.exists(ventureFile(dir, d)) : Effect.succeed(false)))).join(", ");
@@ -1177,6 +1183,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     if (!held2) {
       // Asked again under the record's lock, so a person who acted while this was being checked is never written over.
       const acted = programDrafts ? yield* stillHeld : null;
+      if (beside && (yield* personStandsEffect(dir, file, inForce))) return { refused: { ok: false, error: `${file} changed while this was being checked, so nothing was written: a person acted on it` } satisfies Answer };
       if (acted !== null) return { refused: { ok: false, error: `${file} changed while this was being checked, so nothing was written: ${acted}` } satisfies Answer };
       if (base !== null && (yield* fs.readText(ventureFile(dir, file))) !== base) return { refused: { ok: false, error: `${file} changed while this was being checked, so nothing was written: try again` } satisfies Answer };
       if (claimBase === undefined) yield* writeItem(store, file, recordText);
