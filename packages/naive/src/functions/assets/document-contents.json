@@ -7,7 +7,7 @@
   "held": 170,
   "partly": 58,
   "absent": 315,
-  "noHolder": 145,
+  "noHolder": 141,
   "uncovered": 0
  },
  "rows": [
@@ -804,10 +804,10 @@
     {
      "item": "What it is expected to cost and which budget pays",
      "state": "absent",
-     "fix": "add-field",
+     "fix": "other-record",
      "note": "lease.rent is the standing rent and not the cost of the work; project.budget.value already holds the estimate and project.budget.source names the budget it is drawn from. The drafted cost-estimate holds it in lines[].amount, budget; candidate: cost-estimate",
      "fields": [],
-     "holder": null
+     "holder": "project"
     },
     {
      "item": "The day the change is needed by",
@@ -1420,10 +1420,10 @@
     {
      "item": "What the build is now expected to cost when finished",
      "state": "absent",
-     "fix": "add-field",
+     "fix": "other-record",
      "note": "project.forecast_cost holds what the work is now expected to cost by its end, beside project.budget and project.cost_to_date. The drafted cost-estimate holds it in priced_on, lines[].amount, range.high; candidate: cost-estimate",
      "fields": [],
-     "holder": null
+     "holder": "project"
     },
     {
      "item": "Each change asked for and whether it was approved",
@@ -3085,10 +3085,10 @@
     {
      "item": "The hazards of the job and the precautions, such as cutting the power and locking it off",
      "state": "absent",
-     "fix": "add-field",
+     "fix": "other-record",
      "note": "process.steps[].caution holds what could cause harm, read before the step; hazardous-substance covers a material and not a machine. The drafted maintenance-procedure holds it in steps[].careful, shut_off.sources, protection; candidate: maintenance-procedure",
      "fields": [],
-     "holder": null
+     "holder": "process"
     },
     {
      "item": "The permits the job needs before it starts",
@@ -4552,10 +4552,10 @@
     {
      "item": "The tools and the protective equipment the job needs",
      "state": "absent",
-     "fix": "add-field",
+     "fix": "other-record",
      "note": "process.steps[].uses holds the tools each step needs, and hazardous-substance.protection the protection one substance calls for. The drafted safe-work-permit holds it in kinds, tools[].name; candidate: safe-work-permit",
      "fields": [],
-     "holder": null
+     "holder": "process"
     },
     {
      "item": "The hazardous parts that must come out first, such as the battery",
