@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes |
-| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 13.0 Develop and Manage Business Capabilities, Definitions and Key Measures; the record schemas on main |
@@ -20,10 +20,11 @@ Up: [the master design](../README.md)
 
 Capabilities is function 13.0 of the 13. It holds how the business runs and improves its own work: which processes it adopts and who owns each, its one-off work as projects, its quality plan, its changes, what it knows, how it measures itself, its analytics, and its duties to the environment and to people's safety.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 10 process groups and 46 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned, the inputs, the inbound and outbound requests, the 8 needs, the reads deleted, and one contract row per process.
+- [The moves and scenarios of a business process and a postmortem](scenarios.md): the moves each may make and who makes them, and two people acting on one at once.
 
 No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, four process groups (13.2, 13.5, 13.8 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
 
