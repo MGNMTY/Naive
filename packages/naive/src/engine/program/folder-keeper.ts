@@ -9,7 +9,7 @@ import { CannotRun, IoError, type NaiveError, ParseError } from "../../core/effe
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
-import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { journalFile } from "../../core/timeline-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { nowIso } from "../../platform/clock.ts";
@@ -138,10 +138,11 @@ const placedAt = (places: readonly string[], name: string): { readonly place: st
 /**
  * What the live records at these places rest on, from the log (`KeeperShape.rests`). A draft's lines count once its record is
  * live. A line that names a draft, and no version, means the record that draft became: its version is worked out from the
- * bytes the log kept of it (../../core/blobs.ts), and it is left out when those are gone.
+ * bytes the log kept of it (../../core/blobs.ts), and it is left out when those are gone. The Markdown page that goes with
+ * a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
  */
 const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
-  const log = yield* entriesEffect(dir), names = new Set(tasks);
+  const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
   type Line = (typeof log)[number];
   const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return run === undefined || task === undefined ? null : { run, task }; };
   const isDraft = (e: Line): boolean => e.entity.startsWith("_drafts/");
@@ -164,13 +165,20 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
     }
     return [...on.values()];
   });
-  const last = new Map<string, Rested>(), drafted = new Map<string, readonly Line[]>();
+  /** The page beside a record, which is no version of it. */
+  const isPage = (e: Line, place: string): boolean => e.entity.endsWith(".md") && !filesOf(place).some((f) => f.endsWith(".md"));
+  const last = new Map<string, Rested>(), newest = new Map<string, { readonly e: Line; readonly key: string | null }>(), drafted = new Map<string, readonly Line[]>();
   for (const [n, e] of log.entries()) {
+    const at = e.route === undefined ? null : placedAt(places, e.route);
+    if (at !== null && isPage(e, at.place)) continue;
     if (isDraft(e)) { drafted.set(e.entity, e.activity === "draft" ? [...drafted.get(e.entity) ?? [], e] : []); continue; }
-    const draft = draftFile(e.entity), run = by(e)?.run, at = e.route === undefined ? null : placedAt(places, e.route);
+    const draft = draftFile(e.entity), run = by(e)?.run;
     const lines = (drafted.get(draft) ?? []).filter((d) => e.derived_from?.includes(draft) || (run !== undefined && by(d)?.run === run));
     drafted.delete(draft);
     if (at === null) continue;
+    // A draft that somebody took word for word is still what its task wrote.
+    const wrote = [...lines, e].findLast((l) => by(l) !== null && l.sha256 === e.sha256);
+    newest.set(`${at.place}/${at.id}`, { e, key: wrote ? `${at.place}/${at.id} ${by(wrote)!.task}` : null });
     for (const line of [...lines, e]) {
       const task = by(line)?.task;
       if (task === undefined || !names.has(task)) continue;
@@ -178,6 +186,10 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
       last.delete(key);
       last.set(key, { ...at, task, on: yield* readFor(line, n) });
     }
+  }
+  for (const { e, key } of newest.values()) {
+    const wrote = key === null ? undefined : last.get(key), file = ventureFile(dir, e.entity);
+    if (wrote && e.sha256 && (yield* fs.exists(file)) && (yield* contentHashEffect(file)) === e.sha256) last.set(key!, { ...wrote, stands: true });
   }
   return [...last.values()];
 });
