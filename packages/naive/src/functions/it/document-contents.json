@@ -2396,7 +2396,7 @@
      "item": "Whether it is about what a system does, how well it runs, its equipment, its software or its data",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted it-customer-need would, in its kind, which sorts what a system does, how well and with what means; requirement.framework names a way of thinking and requirement.constrains the functions it binds. Part of this is not in the source of this row (a field that marks a requirement as equipment or software): from APQC's definition of the activity.",
+     "note": "no record type in the model holds it; it-customer-need holds what somebody wants and what they get, and does not sort it; requirement.framework names a way of thinking and requirement.constrains the functions it binds. Part of this is not in the source of this row (a field that marks a requirement as equipment or software): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -9722,7 +9722,7 @@
      "item": "Logs and copies kept as proof, unaltered",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds a kept log with proof that it was not altered, since evidence is for the results of checks; drafted security-alert would, in its evidence, for the alert that led to this incident.",
+     "note": "no record type in the model holds a kept log with proof that it was not altered, since evidence is for the results of checks; security-alert names the incident it led to and why it was judged real, and keeps no log.",
      "fields": [],
      "holder": null
     },
@@ -10836,7 +10836,7 @@
      "item": "Tries that were refused, and whether they were an attack",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds a refused try, since incident opens only once something has gone wrong; drafted access-event would, in its allowed, and drafted security-alert says in its real whether it was an attack.",
+     "note": "no record type in the model holds a refused try, since incident opens only once something has gone wrong; drafted access-event would, in its allowed, and security-alert.real says of one warning whether it was a real threat.",
      "fields": [],
      "holder": null
     },
@@ -13592,7 +13592,7 @@
      "item": "What happens if the change is not made",
      "state": "partly",
      "fix": "add-field",
-     "note": "reason argues for doing it now and may leave the cost of waiting unsaid, and no record type in the model holds that cost; drafted it-customer-need would, in its costs and hurts_by, for the need the change answers.",
+     "note": "reason argues for doing it now and may leave the cost of waiting unsaid; it-customer-need.costs holds it only for a change that answers a need somebody raised, and no record type in the model holds it for any other change.",
      "fields": [
       "change-request.reason"
      ],
@@ -13780,7 +13780,7 @@
      "item": "Which change has to go in before another",
      "state": "absent",
      "fix": "add-field",
-     "note": "Sharing a release gives no order inside it, and no record type in the model puts changes in order; drafted it-calendar-entry would, in its runs, which list the changes of one window in the order they go in. Part of this is not in the source of this row (the order of single changes; the source orders whole releases): our own addition.",
+     "note": "Sharing a release gives no order inside it, and no record type in the model puts changes in order; it-calendar-entry.after puts the entries of the calendar in order, and not the changes that share one window. Part of this is not in the source of this row (the order of single changes; the source orders whole releases): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -13788,7 +13788,7 @@
      "item": "Changes that touch the same system or fall in the same hours and would get in each other's way",
      "state": "partly",
      "fix": "add-field",
-     "note": "Shared items and overlapping windows can be worked out, but no record type in the model holds a clash of another kind; drafted it-calendar-entry would, in its not_beside, which names what may not run at the same time. Not in the source of this row: our own addition.",
+     "note": "Shared items and overlapping windows can be worked out, but no record type in the model holds a clash of another kind; it-calendar-entry names what must finish before an entry starts, and not what may not run beside it. Not in the source of this row: our own addition.",
      "fields": [
       "change-request.configuration_items[]",
       "change-request.window.starts",
@@ -13902,7 +13902,7 @@
      "item": "Who was told of each date, and told again when it moved",
      "state": "absent",
      "fix": "add-field",
-     "note": "The version history already keeps each move of the window, but no record type in the model keeps who was told, since interaction is with outsiders; drafted it-calendar-entry would, in its told, with the people and the day. Part of this is not in the source of this row (that people were told again when the date moved): our own addition.",
+     "note": "The version history already keeps each move of the window, but no record type in the model keeps who was told, since interaction is with outsiders; it-calendar-entry holds the dates, and not who heard of them. Part of this is not in the source of this row (that people were told again when the date moved): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -15300,7 +15300,7 @@
      "item": "What the business's own people say works and what gets in their way",
      "state": "absent",
      "fix": "add-field",
-     "note": "No record type in the model holds an inside user's view, since survey is for customers and service-request asks for one thing; drafted it-customer-need would, in its wants and gets, with how it was learned.",
+     "note": "it-customer-need holds one need that was raised, with what its people get and why that falls short; no record type in the model holds what an inside user says works, since survey is for customers and service-request asks for one thing.",
      "fields": [],
      "holder": null
     },
