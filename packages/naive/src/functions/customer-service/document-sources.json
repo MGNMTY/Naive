@@ -485,14 +485,12 @@
   },
   {
    "activity": "6.4.2",
-   "url": "https://www.fda.gov/media/71814/download",
-   "opened": "2026-12-28",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-sec7-41.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Health Hazard Evaluation Worksheet",
-    "NATURE OF PROBLEM",
-    "What is the risk to the general population?",
-    "What is the hazard associated with use of the product?",
-    "What is the probability of an adverse event occurring?"
+    "Health hazard evaluation and recall classification",
+    "Whether any disease or injuries have already occurred from the use of the product",
+    "Assessment of the likelihood of occurrence of the hazard"
    ]
   },
   {
@@ -519,13 +517,13 @@
   },
   {
    "activity": "6.4.5",
-   "url": "https://www.fda.gov/media/75482/download",
-   "opened": "2026-12-28",
+   "url": "https://www.fsis.usda.gov/sites/default/files/FSIS-Form/8400-4.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "CONSIGNEE DATA",
-    "NOTIFICATION DATA",
-    "ACTION AND STATUS DATA",
-    "INJURIES/COMPLAINTS CHECK"
+    "REPORT OF RECALL EFFECTIVENESS",
+    "RECALL NOTIFICATION RECEIVED",
+    "PRODUCT DISPOSITION",
+    "RETURNED TO RECALLING FIRM"
    ]
   },
   {

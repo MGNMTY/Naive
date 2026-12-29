@@ -2950,7 +2950,7 @@
    "document": "Health hazard evaluation",
    "alternative": "Product safety risk assessment (PRISM, OPSS)",
    "basis": "sourced",
-   "source": "https://www.fda.gov/media/71814/download",
+   "source": "https://www.govinfo.gov/content/pkg/CFR-2025-title21-vol1/pdf/CFR-2025-title21-vol1-sec7-41.pdf",
    "writes": [
     "recall"
    ],
@@ -2976,7 +2976,7 @@
      "item": "The worst harm it could do, from life threatening to none",
      "state": "held",
      "fix": null,
-     "note": "recall.risk_assessment.injury holds the worst harm the hazard could reasonably do to a person (FDA health hazard evaluation worksheet, question 8)",
+     "note": "recall.risk_assessment.injury holds the worst harm the hazard could reasonably do to a person",
      "fields": [
       "recall.risk_assessment.injury"
      ]
@@ -2985,7 +2985,7 @@
      "item": "How likely that harm is",
      "state": "held",
      "fix": null,
-     "note": "recall.risk_assessment.likelihood holds how likely that harm is when the product is used (FDA health hazard evaluation worksheet, question 9)",
+     "note": "recall.risk_assessment.likelihood holds how likely that harm is when the product is used",
      "fields": [
       "recall.risk_assessment.likelihood"
      ]
@@ -3012,7 +3012,7 @@
      "item": "Who made the assessment and when",
      "state": "held",
      "fix": null,
-     "note": "recall.risk_assessment.assessed_by holds who made the assessment, by people record id or role, or the outside laboratory or expert; recall.risk_assessment.assessed_on holds the day the assessment was made; new evidence makes a new date",
+     "note": "recall.risk_assessment.assessed_by holds who made the assessment, by people record id or role, or the outside laboratory or expert; recall.risk_assessment.assessed_on holds the day the assessment was made; new evidence makes a new date. Our own addition: the day it was made.",
      "fields": [
       "recall.risk_assessment.assessed_by",
       "recall.risk_assessment.assessed_on"
@@ -3169,7 +3169,7 @@
    "document": "Recall effectiveness check report",
    "alternative": "Effectiveness check questionnaire (FDA Regulatory Procedures Manual, Exhibit 7-3)",
    "basis": "sourced",
-   "source": "https://www.fda.gov/media/75482/download",
+   "source": "https://www.fsis.usda.gov/sites/default/files/FSIS-Form/8400-4.pdf",
    "writes": [
     "recall"
    ],
@@ -3201,7 +3201,7 @@
      "item": "What came back from holders under the recall",
      "state": "partly",
      "fix": "other-record",
-     "note": "this activity does not write it; return-authorisation.recall holds the recall id the goods came back under, so units recovered can be counted from the returns. Part of this is not in the source of this row (how much came back): our own addition.",
+     "note": "this activity does not write it; return-authorisation.recall holds the recall id the goods came back under, so units recovered can be counted from the returns.",
      "fields": [
       "recall.remedied"
      ],
@@ -3211,7 +3211,7 @@
      "item": "Any injury or complaint the holder knows of",
      "state": "absent",
      "fix": "other-record",
-     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy; support-case.harm.occurred_on holds the day the event happened, not the day the business heard of it; support-case.harm.worst holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died",
+     "note": "this activity does not write it; support-case.recall holds the recall id the case concerns, whether it is a report of the hazard or a question about the remedy; support-case.harm.occurred_on holds the day the event happened, not the day the business heard of it; support-case.harm.worst holds the worst the event led to: something went wrong with nobody hurt, somebody was hurt, or somebody died. Our own addition.",
      "fields": [],
      "holder": "support-case"
     },
@@ -3219,14 +3219,14 @@
      "item": "The verdict: effective, ineffective or out of business",
      "state": "absent",
      "fix": "add-field",
-     "note": "recall-holder, a record type drafted on December 23 and not on main, would have to gain the verdict of the check",
+     "note": "recall-holder, a record type drafted on December 23 and not on main, would have to gain the verdict of the check. Our own addition: the three verdicts.",
      "fields": []
     },
     {
      "item": "How many checks were made and what share found the recall effective",
      "state": "absent",
      "fix": "other-record",
-     "note": "a share is computed: metric-reading.value holds it and metric-reading.count the checks behind it, defined once in metric. Not in the source of this row: our own addition.",
+     "note": "a share is computed: metric-reading.value holds it and metric-reading.count the checks behind it, defined once in metric. Our own addition.",
      "fields": [],
      "holder": "metric-reading"
     }
