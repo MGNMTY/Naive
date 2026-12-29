@@ -6,6 +6,7 @@ import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel
 import { ExternalRelationshipsAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { LegalMatter } from "../../../../records/types/legal-matter.record.ts";
+import { LegalOpinion } from "../../../../records/types/legal-opinion.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
@@ -16,7 +17,7 @@ const LegalQuestionRouted = owed("legal-question-routed", "trigger", "a request 
 // APQC PCF 8.0, element 11051, name: "Provide legal advice/counseling"
 // APQC PCF 8.0, element 11051, definition: "Providing legal advice concerning the substance or procedure of a law in relation to a particular situation."
 // Ours, printed from the slots below, name: "Answer each request for legal advice"
-// Ours, printed from the slots below, definition: "Answer each request for legal advice, so that whoever asks for legal advice gets a fair answer in time. Who asks is stated by a legal question request that process 12.4.8 raises. What is asked is stated by a legal question request that process 12.4.8 raises. What entitles them to it is stated by nothing, because no rule says who may ask a legal question. Who may answer it is stated by the legal matter record. By when it is answered is stated by nothing, because no record holds the date a legal question must be answered by. The answer, and why, is stated by the legal matter record. It starts when a legal question is routed to External relationships. It reads the obligation, risk, legal matter and policy records. The external relationships agent performs it. It raises a legal question request."
+// Ours, printed from the slots below, definition: "Answer each request for legal advice, so that whoever asks for legal advice gets a fair answer in time. Who asks is stated by a legal question request that process 12.4.8 raises. What is asked is stated by a legal question request that process 12.4.8 raises. What entitles them to it is stated by nothing, because no rule says who may ask a legal question. Who may answer it is stated by the legal matter record. By when it is answered is stated by nothing, because no record holds the date a legal question must be answered by. The answer, and why, is stated by the legal matter record. It starts when a legal question is routed to External relationships. It reads the obligation, risk, legal matter and policy records. The external relationships agent performs it. It writes the legal opinion record. It raises a legal question request."
 export const e12_4_8: Element = {
   id: "12.4.8", level: 3, parent: E12_4,
   pcf_id: 11051,
@@ -29,7 +30,10 @@ export const e12_4_8: Element = {
     due: proposed({ none: "no record holds the date a legal question must be answered by" }, TEMPLATE_DRAFT),
     answer: proposed({ record: LegalMatter }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: LegalQuestionRequest, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: [
+    { record: LegalQuestionRequest, type: "stored", place: "inside" },
+    { record: LegalOpinion, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Obligation, place: "inside" },

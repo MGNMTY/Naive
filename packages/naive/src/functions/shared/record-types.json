@@ -769,6 +769,251 @@
         "platform": 0.9
       },
       "why": "Once the same customers come back, the business has to know how closely to look after each, whom to speak to there and what was agreed, whoever answers them that day"
+    },
+    {
+      "id": "legal-opinion",
+      "title": "Legal opinion",
+      "description": "On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
+      "folder": "legal/legal-opinions",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ABA Model Rule 2.1; Federal Rule of Evidence 502; APQC PCF 8.0 elements 11204 and 11051",
+      "source_role": "of-record",
+      "required": ["question", "facts", "laws", "answer", "sureness", "given_by", "given_on", "privileged"],
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "description": "The legal question, in a sentence" },
+        "asked_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who asked" },
+        "matter": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The legal matter it was asked under" },
+        "facts": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "The facts it rests on, one in each line. If one is wrong the answer may not hold"
+        },
+        "place": {
+          "type": "string",
+          "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$",
+          "description": "The country or state whose law applies, as an ISO 3166 code such as US or US-TX."
+        },
+        "laws": {
+          "type": "array",
+          "minItems": 1,
+          "description": "The laws that bear on the question",
+          "items": {
+            "type": "object",
+            "required": ["law"],
+            "additionalProperties": false,
+            "properties": {
+              "law": { "type": "string", "minLength": 1, "description": "A law that bears on it, cited to its section" },
+              "asks": { "type": "string", "minLength": 1, "description": "What it asks for here" },
+              "obligation": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The duty, when it is in the register" }
+            }
+          }
+        },
+        "liable": {
+          "type": "array",
+          "description": "Who may have to answer for it, and what could be said against that",
+          "items": {
+            "type": "object",
+            "required": ["who", "ground"],
+            "additionalProperties": false,
+            "properties": {
+              "who": { "type": "string", "minLength": 1, "description": "Who may have to answer for it: the business, or a firm by name" },
+              "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party, when it is somebody outside" },
+              "ground": { "type": "string", "minLength": 1, "description": "Why they may be liable" },
+              "defense": { "type": "string", "minLength": 1, "description": "What could be said in answer to that ground" }
+            }
+          }
+        },
+        "owed": {
+          "type": "array",
+          "description": "What may have to be paid, each kind by itself",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["clean-up", "compensation", "fine", "costs", "other"], "description": "What it would be owed for" },
+              "what": { "type": "string", "minLength": 1, "description": "What it covers" },
+              "least": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "The least it may come to"
+              },
+              "most": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "The most it may come to"
+              }
+            }
+          }
+        },
+        "choices": {
+          "type": "array",
+          "description": "What the business could do, and which way is advised",
+          "items": {
+            "type": "object",
+            "required": ["choice"],
+            "additionalProperties": false,
+            "properties": {
+              "choice": { "type": "string", "minLength": 1, "description": "One thing the business could do" },
+              "risks": { "type": "string", "minLength": 1, "description": "What it risks" },
+              "advised": { "type": "boolean", "description": "True for the choice that is advised" }
+            }
+          }
+        },
+        "answer": { "type": "string", "minLength": 1, "description": "The answer in plain words, and why" },
+        "against": { "type": "string", "minLength": 1, "description": "The best argument against the answer." },
+        "sureness": { "enum": ["settled", "likely", "open"], "description": "How sure the answer is" },
+        "given_by": { "type": "string", "minLength": 1, "description": "Who gave it: a party id, or a person or firm by name" },
+        "licensed_lawyer": { "type": "boolean", "description": "True when a lawyer licensed to practice there gave it" },
+        "given_on": { "type": "string", "format": "date", "description": "The day it was given" },
+        "privileged": { "type": "boolean", "description": "True when it stays between lawyer and client, so it goes into nothing public" },
+        "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The earlier answer to the same question" }
+      },
+      "refs": [
+        { "field": "asked_by", "to": "people" },
+        { "field": "matter", "to": "legal-matter" },
+        { "field": "laws[].obligation", "to": "obligation" },
+        { "field": "liable[].party", "to": "party" },
+        { "field": "supersedes", "to": "legal-opinion" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
+      "why": "Advice remembered without the question and the facts it rested on gets used for a case it never answered"
+    },
+    {
+      "id": "legal-matter",
+      "title": "Legal matter",
+      "description": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
+      "folder": "relationships/matters",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "LEDES 1998B matter fields; UTBMS practice areas",
+      "source_role": "of-record",
+      "required": ["name", "matter_type"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1 },
+        "matter_type": {
+          "enum": ["litigation", "dispute", "counselling", "transaction", "regulatory", "employment", "ip-prosecution", "bankruptcy"],
+          "description": "The practice area it falls under, which decides the task codes counsel bills against"
+        },
+        "counsel": { "type": "string", "description": "The party id of the law firm acting, where one is engaged" },
+        "client_matter_id": { "type": "string", "description": "The matter id counsel bills under, so an invoice line can be matched to it" },
+        "counterparty": { "type": "string", "description": "The party id of the other side, where there is one" },
+        "forum": { "type": "string", "description": "The court, tribunal, agency or registry it sits before" },
+        "opened_on": { "type": "string", "format": "date" },
+        "closed_on": { "type": "string", "format": "date" },
+        "exposure": {
+          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+          "description": "What is at stake if it goes the wrong way",
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+        },
+        "budget": {
+          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+          "description": "The fee cap or budget a person approved",
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+        },
+        "risk": { "type": "string", "description": "The risk id it was opened against, where the register holds one" },
+        "hold": { "type": "string", "description": "Which records must be kept and from what date while the matter is open" },
+        "privileged": { "type": "boolean", "description": "Whether what it holds came from counsel, in which case it stays out of anything public" },
+        "outcome": { "type": "string", "description": "How it ended, and whether that matched what counsel predicted" },
+        "case_number": { "type": "string", "description": "The number the court or agency gave it, which is not counsel's own billing number" },
+        "summary": { "type": "string", "description": "What the matter is about, in a sentence or two" },
+        "contract": { "type": "string", "description": "The contract id of the engagement letter counsel acts under" },
+        "expected_close": { "type": "string", "format": "date", "description": "When the work is expected to end" },
+        "offers": {
+          "type": "array",
+          "description": "What each side has demanded or offered to end it",
+          "items": {
+            "type": "object",
+            "required": ["by", "made_on"],
+            "additionalProperties": false,
+            "properties": {
+              "by": { "enum": ["us", "them"], "description": "Who made it" },
+              "amount": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "The sum asked or offered",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              },
+              "terms": { "type": "string", "description": "What else it asks for" },
+              "made_on": { "type": "string", "format": "date", "description": "The day it was made" },
+              "lapses_on": { "type": "string", "format": "date", "description": "The day it lapses" },
+              "answer": { "enum": ["open", "accepted", "refused", "lapsed", "withdrawn"], "description": "What came of it" }
+            }
+          }
+        },
+        "facts": {
+          "type": "array",
+          "description": "What happened, as the business knows it, one fact per line",
+          "items": {
+            "type": "object",
+            "required": ["fact"],
+            "additionalProperties": false,
+            "properties": {
+              "fact": { "type": "string", "minLength": 1, "description": "The fact" },
+              "evidence": { "type": "array", "description": "The routes of the records that show it", "items": { "type": "string", "minLength": 1 } }
+            }
+          }
+        },
+        "question": { "type": "string", "minLength": 1, "description": "The legal question the business needs answered" },
+        "turns_on": { "type": "array", "description": "The laws, duties and contracts it turns on, by route where the business holds a record", "items": { "type": "string", "minLength": 1 } },
+        "could_lose": { "type": "string", "description": "What the business could lose. The sum, where there is one, is in exposure" },
+        "could_win": { "type": "string", "description": "What the business could win" },
+        "dates": {
+          "type": "array",
+          "description": "The dates that must not be missed",
+          "items": {
+            "type": "object",
+            "required": ["on", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "on": { "type": "string", "format": "date", "description": "The day" },
+              "what": { "type": "string", "minLength": 1, "description": "What is due" },
+              "from": { "type": "string", "description": "The route of the notice or contract that sets it" }
+            }
+          }
+        },
+        "tasks": {
+          "type": "array",
+          "description": "The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record",
+          "items": {
+            "type": "object",
+            "required": ["id", "what", "done_by"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the task, unique in the matter" },
+              "what": { "type": "string", "minLength": 1, "description": "What must be done" },
+              "done_by": { "enum": ["business", "outside-counsel"], "description": "Who does it" },
+              "person": { "type": "string", "description": "The person id, for a task the business does itself" },
+              "knowledge": { "type": "string", "description": "What a lawyer has to know, for a task given to one" },
+              "due": { "type": "string", "format": "date", "description": "The day it has to be done by" },
+              "cost": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "description": "What it may cost",
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+              }
+            }
+          }
+        }
+      },
+      "refs": [
+        { "field": "counsel", "to": "party" },
+        { "field": "tasks[].person", "to": "people" },
+        { "field": "counterparty", "to": "party" },
+        { "field": "risk", "to": "risk" },
+        { "field": "contract", "to": "contract" }
+      ],
+      "decision_class": "legal-or-terms",
+      "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.2, "scale": 0.4, "platform": 0.5 },
+      "why": "A dispute or a matter with counsel runs on dates, documents and fees, and a business that keeps them in email pays twice for the same work"
     }
   ]
 }

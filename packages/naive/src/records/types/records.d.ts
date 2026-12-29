@@ -1322,6 +1322,15 @@ export type Audit = {
   findings?: string[];
   /** What the audit concluded, in a sentence (ISO 19011 6.4.9) */
   conclusion?: string;
+  /** How far a reader can trust the audit: what was taken as true, what was not seen and how sure the assessors are */
+  limitations?: {
+    /** What was taken as true and not checked */
+    taken_for_granted?: string[];
+    /** What could not be looked at, and why */
+    not_looked_at?: string[];
+    /** How sure the assessors are of what they found */
+    sureness?: "high" | "medium" | "low";
+  };
   /** Where the report itself sits, as a record route or an artifact id */
   report?: string;
   /** The control test ids run for this audit */
@@ -5072,6 +5081,13 @@ export type Control = {
   tested_every?: "monthly" | "quarterly" | "annual" | "never";
   /** What one run of it leaves behind that a test can read, named as a record route or a place, never a credential */
   evidence?: string;
+  /** How long the proof this control leaves is kept, and the rule that asks for it */
+  evidence_kept_for?: {
+    /** How many years the proof is kept */
+    years: number;
+    /** The rule that asks for it, cited, or the obligation as a record route */
+    rule: string;
+  };
   /** The policy rules this control puts into practice */
   policy_rules?: {
     /** The policy id */
@@ -6024,6 +6040,89 @@ export type CustomsDeclaration = {
   related_parties?: boolean;
   /** The shipment id the declared goods travel in, which leads to the order they fill */
   shipment?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes. At <business>/legal/damage-studies/<id>.json (IEC 62740:2015, root cause analysis; APQC PCF 8.0 element 11205). */
+export type DamageStudy = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The incident, postmortem, support case or audit finding that showed the harm, as a record route */
+  started_from: string;
+  /** Who did the study, by people record id or by the name of the firm */
+  investigated_by: string[];
+  /**
+   * The day they began
+   * @format date
+   */
+  began_on: string;
+  /** Who asked for the study */
+  ordered_by?: string;
+  /** True when counsel asked for it, so it goes into nothing public */
+  privileged?: boolean;
+  /** Each thing harmed, where it is and how far the harm has spread */
+  damage: {
+    /** The land, building, thing or group of people harmed. A person is never named */
+    what: string;
+    /** Where it is */
+    where?: string;
+    /** How bad it is, measured where it can be */
+    how_badly?: string;
+    /** What got into the place and how far it has gone, when something did */
+    spread?: string;
+  }[];
+  /** The country it happened in */
+  country?: string;
+  /** What about the country bears on the cause */
+  country_facts?: {
+    /** What bears on the cause there: its weather, its laws or its ways */
+    fact: string;
+    /** Where that is written */
+    source: string;
+  }[];
+  /** Everything the study rests on, each with a name the causes point at */
+  evidence?: {
+    /** Its name inside this study */
+    id: string;
+    /** A sample taken, a paper or data, or what a person said */
+    kind: "sample" | "record" | "account";
+    /** What it shows */
+    what: string;
+    /** Where it is kept: a record route, a lab report or a place */
+    where?: string;
+    /**
+     * The day it was taken or heard
+     * @format date
+     */
+    taken_on?: string;
+  }[];
+  /** What the evidence shows did it. Empty while nothing is shown yet */
+  causes?: {
+    /** What kind of cause it is */
+    kind: "environmental" | "physical" | "social";
+    /** What did it, named as a condition and never as a person */
+    what: string;
+    /** Since when, as closely as the evidence shows */
+    since?: string;
+    /** What shows it. A cause nothing shows is a guess and is not listed */
+    evidence: string[];
+  }[];
+  /** Causes looked at and set aside */
+  ruled_out?: {
+    /** A cause looked at and set aside */
+    what: string;
+    /** What shows it was not this */
+    why: string;
+  }[];
+  /** The plan that treats the cause */
+  corrective_action?: string;
   /**
    * When it last changed
    * @format date
@@ -11696,6 +11795,70 @@ export type InstructionFile = {
   updated?: string;
 };
 
+/** On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it. At <business>/legal/insurance-reviews/<id>.json (ISO 31000:2018 clause 6.5, risk treatment; APQC PCF 8.0 element 18129). */
+export type InsuranceReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /**
+   * The day the cover was looked at. Every statement here is as of this day
+   * @format date
+   */
+  reviewed_on: string;
+  /** The look this one follows */
+  previous?: string;
+  /** Each loss the business could not bear alone, with what a policy would pay of it */
+  losses: {
+    /** The loss the business could not bear alone. How likely and how costly it is stays on the risk */
+    risk: string;
+    /** How much of it a policy would pay, read from the policy. A loss with none is written down */
+    cover: "full" | "part" | "none";
+    /** The policies that would pay */
+    contracts?: string[];
+    /** What the business would still pay */
+    gap?: string;
+  }[];
+  /** Each policy read for this review. Empty when the business has none */
+  policies: {
+    /** The policy. Its insurer, price and end date stay on the contract */
+    contract: string;
+    /** What it pays for, read from the policy */
+    pays_for?: string[];
+    /** What it does not pay for, read from the policy */
+    leaves_out?: string[];
+    /** The most it pays */
+    limit?: {
+      value: number;
+      currency: string;
+    };
+    /** What the business pays first */
+    deductible?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** Cover that a law, a lease or a contract makes the business carry */
+  required_cover?: {
+    /** The cover asked for, and how much of it */
+    what: string;
+    /** The obligation, lease or contract that asks for it, as a record route */
+    asked_by: string;
+    /** Whether a policy in force gives it */
+    met?: boolean;
+  }[];
+  /** What should change, each one something a person can say yes or no to */
+  should_change?: string[];
+  /** Where a person settled the changes */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One tool or service a layer can use. Each layer lists its integrations in <layer>/tooling/integrations.json. Credentials are named, never stored. Entries under interface/ are interfaces, not integrations: they must reach at least three of the five other layers (EE-038) (packages/naive/src/checks/check-integrations.ts). Knowledge integrations with a connector are the connector registry (EE-037): a venture's knowledge/sources.json names them by id. */
 export type Integration = {
   id: string;
@@ -14004,6 +14167,93 @@ export type LegalMatter = {
       currency: string;
     };
   }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it. At <business>/legal/legal-opinions/<id>.json (ABA Model Rule 2.1; Federal Rule of Evidence 502; APQC PCF 8.0 elements 11204 and 11051). */
+export type LegalOpinion = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The legal question, in a sentence */
+  question: string;
+  /** Who asked */
+  asked_by?: string;
+  /** The legal matter it was asked under */
+  matter?: string;
+  /** The facts it rests on, one in each line. If one is wrong the answer may not hold */
+  facts: string[];
+  /** The country or state whose law applies, as an ISO 3166 code such as US or US-TX. */
+  place?: string;
+  /** The laws that bear on the question */
+  laws: {
+    /** A law that bears on it, cited to its section */
+    law: string;
+    /** What it asks for here */
+    asks?: string;
+    /** The duty, when it is in the register */
+    obligation?: string;
+  }[];
+  /** Who may have to answer for it, and what could be said against that */
+  liable?: {
+    /** Who may have to answer for it: the business, or a firm by name */
+    who: string;
+    /** The party, when it is somebody outside */
+    party?: string;
+    /** Why they may be liable */
+    ground: string;
+    /** What could be said in answer to that ground */
+    defense?: string;
+  }[];
+  /** What may have to be paid, each kind by itself */
+  owed?: {
+    /** What it would be owed for */
+    kind: "clean-up" | "compensation" | "fine" | "costs" | "other";
+    /** What it covers */
+    what?: string;
+    /** The least it may come to */
+    least?: {
+      value: number;
+      currency: string;
+    };
+    /** The most it may come to */
+    most?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** What the business could do, and which way is advised */
+  choices?: {
+    /** One thing the business could do */
+    choice: string;
+    /** What it risks */
+    risks?: string;
+    /** True for the choice that is advised */
+    advised?: boolean;
+  }[];
+  /** The answer in plain words, and why */
+  answer: string;
+  /** The best argument against the answer. */
+  against?: string;
+  /** How sure the answer is */
+  sureness: "settled" | "likely" | "open";
+  /** Who gave it: a party id, or a person or firm by name */
+  given_by: string;
+  /** True when a lawyer licensed to practice there gave it */
+  licensed_lawyer?: boolean;
+  /**
+   * The day it was given
+   * @format date
+   */
+  given_on: string;
+  /** True when it stays between lawyer and client, so it goes into nothing public */
+  privileged: boolean;
+  /** The earlier answer to the same question */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -16484,6 +16734,75 @@ export type NeedNowCondition = {
   at_most?: number;
 };
 
+/** On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept. At <business>/legal/obligation-assessments/<id>.json (ISO 37301:2021 clauses 4.5 and 4.6). */
+export type ObligationAssessment = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The rule judged, cited so a reader can find it */
+  rule: string;
+  /**
+   * The day it was judged
+   * @format date
+   */
+  assessed_on: string;
+  /** Who judged it: a people record id, or the adviser by name. */
+  assessed_by: string;
+  /** What the rule asks of the business, in a sentence */
+  asks: string;
+  /** Whether the rule holds the business, and why */
+  reach: {
+    /** Whether it holds the business. `not-yet` is a rule still to come, or one the business will meet when it grows */
+    holds: "yes" | "in-part" | "no" | "not-yet" | "not-settled";
+    /** Why: where the business sells, what it makes, whom it employs or what it signed */
+    why: string;
+    /** The day or the event from which a rule that reads `not-yet` will hold, such as 2027-08-01 or the first hire */
+    from?: string;
+  };
+  /** The most the rule lets anyone do about one breach */
+  largest_penalty?: {
+    /** The most the rule itself lets anyone charge for one breach, when it names a sum */
+    sum?: {
+      value: number;
+      currency: string;
+    };
+    /** What else the rule allows, such as an order to stop */
+    otherwise?: string;
+  };
+  /** The record that carries the duty once the rule holds the business */
+  held_in?: {
+    /** The duty, once it is in the register. A rule that does not hold the business has none */
+    obligation?: string;
+    /** The permit whose conditions set it */
+    permit?: string;
+    /** The contract that sets it */
+    contract?: string;
+  };
+  /** Each thing in the business the rule touches */
+  touches?: {
+    /** What sort of thing it touches */
+    kind: "system" | "data" | "people" | "product" | "supplier" | "substance" | "unit" | "policy" | "control";
+    /** The thing it touches, as a record route */
+    record?: string;
+    /** The thing in a few words, when no record holds it; people as a group, never by name */
+    what?: string;
+  }[];
+  /** What meeting it is expected to cost, before a budget line exists for it */
+  cost_to_meet?: {
+    value: number;
+    currency: string;
+  };
+  /** The earlier judgment of the same rule */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One entry of the venture's obligations register, its compliance calendar (ISO 37301:2021 clause 4.5, compliance obligations; APQC 11.2.2.2, identify applicable requirements), at legal/obligations/<id>.json (route legal/obligations/[id]): one duty the venture must meet by a date, such as a franchise tax, an annual report, a Form D, an 83(b) election, a licence renewal or a contract's notice date, with who imposes it, who owns it and what proves it was met. The agent prepares; a person files, signs and pays. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Obligation = {
   /** The obligation's id, the file name without .json */
@@ -18914,7 +19233,7 @@ export type Policy = {
   status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
   title: string;
   /** The one subject it governs, so a reader finds the rule by topic instead of reading every policy */
-  topic: "treasury" | "accounting" | "budget" | "pricing" | "risk" | "security" | "privacy" | "ethics" | "labour" | "partner" | "service-delivery" | "maintenance" | "knowledge" | "compliance" | "it" | "other";
+  topic: "treasury" | "accounting" | "budget" | "pricing" | "risk" | "security" | "privacy" | "ethics" | "labour" | "partner" | "service-delivery" | "maintenance" | "knowledge" | "compliance" | "it" | "quality" | "other";
   /** What it is for, in a sentence (ISO 37301 5.2: appropriate to the purpose of the organisation) */
   purpose: string;
   /** Who and what it binds, and what it leaves out */
@@ -18936,6 +19255,8 @@ export type Policy = {
   limits?: {
     id: string;
     name: string;
+    /** The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk */
+    kind?: "legal" | "regulatory" | "political" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
     amount?: {
       value: number;
       currency: string;
@@ -22906,6 +23227,70 @@ export type ReturnAuthorisation = {
   updated?: string;
 };
 
+/** On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once. At <business>/legal/risk-activity-reviews/<id>.json (ISO 31000:2018 clause 6.6, monitoring and review; NIST IR 8286A, inherent and residual risk). */
+export type RiskActivityReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The risk looked back on. How likely and how costly it is now stays on the risk */
+  risk: string;
+  /**
+   * The day of the review
+   * @format date
+   */
+  reviewed_on: string;
+  /** Who did it */
+  reviewed_by: string;
+  /** Each thing done about the risk, and whether to keep it */
+  activities: {
+    /** One thing done about the risk */
+    what: string;
+    /** The control, when it is a standing one. Its tests say whether it works */
+    control?: string;
+    /** Whether it is worth what it costs */
+    worth_it?: boolean;
+    /** Why it is or is not worth keeping */
+    why?: string;
+  }[];
+  /** How the risk would stand with none of the activities, as ranges */
+  untreated?: {
+    /** The chance it happens in the next 12 months with none of the activities, as a 90% range of probabilities */
+    likelihood?: {
+      /** The low end of the chance with none of the activities, as a probability */
+      low: number;
+      /** The high end */
+      high: number;
+    };
+    /** What it would cost with none of the activities, as a 90% range */
+    impact?: {
+      /** The low end of the cost with none of the activities */
+      low: number;
+      /** The high end */
+      high: number;
+      /** The three letter currency code */
+      currency: string;
+    };
+  };
+  /** What was added, changed or stopped because of this review. Empty when nothing was */
+  changes?: {
+    /** What kind of change it is */
+    act: "added" | "changed" | "stopped";
+    /** What was added, changed or stopped */
+    what: string;
+    /** Why */
+    why: string;
+  }[];
+  /** What the plan should say from now on */
+  conclusion: string;
+  /** Where a person settled the changes, when they needed one */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One entry of the venture's risk register (ISO 31000:2018 clauses 6.4 to 6.6: risk assessment, risk treatment, monitoring and review), at legal/risks/<id>.json (route legal/risks/[id]): what could happen, why, what it would cost, who owns it and what the venture does about it. Likelihood and impact are 90% ranges, not ordinal scores (Hubbard, The Failure of Risk Management; Cox 2008), so expected loss can be computed and compared. The impact cites a source or is marked an estimate, and expected loss carries the same label (EE-212). Every live risk has a person owner and a review date. The risk-and-compliance function owns it, and only the risk-and-compliance agent (role risk-and-compliance-agent) or a person writes it (writer function in packages/naive/src/records/data-model.json). */
 export type Risk = {
   /** The risk's id, the file name without .json */
@@ -22916,8 +23301,8 @@ export type Risk = {
   cause: string;
   /** What it would do to the venture */
   consequence: string;
-  /** The kind of risk. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
-  category: "legal" | "regulatory" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
+  /** The kind of risk. political is unrest, a change of government or an act of one that is not a rule the business has to meet; a rule is regulatory. hazard is harm from an accident or from nature, such as a fire, a storm or an injury */
+  category: "legal" | "regulatory" | "political" | "financial" | "operational" | "security" | "privacy" | "strategic" | "reputational" | "hazard";
   /** The person who owns the risk's treatment, by people record id or role */
   owner: string;
   /** The chance it happens in the next 12 months, as a 90% range of probabilities */
@@ -23227,6 +23612,50 @@ export type RouteAliases = {
     /** Why it moved, cited by decision id */
     note?: string;
   }[];
+};
+
+/** The business reads these sources for new rules on this subject, this often, and last did so on this day. It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline. At <business>/legal/rule-watches/<id>.json (ISO 37301:2021 clause 4.5). */
+export type RuleWatch = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The subject of law watched, in the business's own words */
+  subject: string;
+  /** The governments and agencies whose rules count for this subject */
+  rule_makers?: {
+    /** A government or agency whose rules count, by name */
+    name: string;
+    /** Where its rules reach, as an ISO 3166 code such as US or US-TX */
+    jurisdiction?: string;
+  }[];
+  /** Where new rules are read */
+  sources: {
+    /** Where its rules are read, by name */
+    name: string;
+    /** The address it is read at */
+    url: string;
+  }[];
+  /** The role that reads the sources */
+  reader?: string;
+  /** How often they are read */
+  how_often: "weekly" | "monthly" | "quarterly" | "annual";
+  /** The last time the sources were read, and what came of it */
+  last_read?: {
+    /**
+     * The day they were last read
+     * @format date
+     */
+    on: string;
+    /** The duties added or changed because of it. Empty when nothing new was found */
+    obligations: string[];
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One leave, given inside the business, to start one dangerous job at one place for a set number of hours: the dangers, how each machine is shut off and who holds the keys, who does the work, which tools were found sound, who said it may start and who may stop it, and that all was clear before the machine ran again. What an authority allows is a permit. What the job is and what it costs is on its work order. At <business>/assets/safe-work-permits/<id>.json (HSE HSG250 permit-to-work systems, Figure 1; 29 CFR 1910.147(d) to (f) lockout, release and group lockout; 29 CFR 1910.146(f) entry permit). */

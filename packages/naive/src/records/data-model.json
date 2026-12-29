@@ -5364,13 +5364,13 @@
     {
       "id": "legal-matter",
       "layer": "purpose",
-      "function": "external-relationships",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/legal-matter.schema.json",
       "generator": "packages/naive/src/engine/generators/legal-matter.ts",
       "route": "relationships/matters",
-      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/relationships/matters/*.json",
         "packages/naive/src/records/examples/**/relationships/matters/*.json"
@@ -5403,7 +5403,8 @@
         }
       ],
       "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
-      "decision_class": "legal-or-terms"
+      "decision_class": "legal-or-terms",
+      "source_role": "of-record"
     },
     {
       "id": "ip-asset",
@@ -12244,6 +12245,235 @@
         }
       ],
       "note": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "insurance-review",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/insurance-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/insurance-review.ts",
+      "writer": "function",
+      "route": "legal/insurance-reviews",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/insurance-reviews/*.json",
+        "packages/naive/src/records/examples/**/legal/insurance-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "previous",
+          "to": "insurance-review",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "losses[].risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "losses[].contracts[]",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "policies[].contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "damage-study",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/damage-study.schema.json",
+      "generator": "packages/naive/src/engine/generators/damage-study.ts",
+      "writer": "function",
+      "route": "legal/damage-studies",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/damage-studies/*.json",
+        "packages/naive/src/records/examples/**/legal/damage-studies/*.json"
+      ],
+      "refs": [
+        {
+          "field": "ordered_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "corrective_action",
+          "to": "corrective-action",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "risk-activity-review",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/risk-activity-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/risk-activity-review.ts",
+      "writer": "function",
+      "route": "legal/risk-activity-reviews",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/risk-activity-reviews/*.json",
+        "packages/naive/src/records/examples/**/legal/risk-activity-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "risk",
+          "to": "risk",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "reviewed_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "activities[].control",
+          "to": "control",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "obligation-assessment",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/obligation-assessment.schema.json",
+      "generator": "packages/naive/src/engine/generators/obligation-assessment.ts",
+      "writer": "function",
+      "route": "legal/obligation-assessments",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/obligation-assessments/*.json",
+        "packages/naive/src/records/examples/**/legal/obligation-assessments/*.json"
+      ],
+      "refs": [
+        {
+          "field": "held_in.obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "held_in.permit",
+          "to": "permit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "held_in.contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "obligation-assessment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "rule-watch",
+      "layer": "governance",
+      "function": "risk-and-compliance",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/rule-watch.schema.json",
+      "generator": "packages/naive/src/engine/generators/rule-watch.ts",
+      "writer": "function",
+      "route": "legal/rule-watches",
+      "catalog": "packages/naive/src/functions/risk-and-compliance/record-types.json",
+      "paths": [
+        "instance/**/legal/rule-watches/*.json",
+        "packages/naive/src/records/examples/**/legal/rule-watches/*.json"
+      ],
+      "refs": [
+        {
+          "field": "reader",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "last_read.obligations[]",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "The business reads these sources for new rules on this subject, this often, and last did so on this day. It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "legal-opinion",
+      "layer": "governance",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/legal-opinion.schema.json",
+      "generator": "packages/naive/src/engine/generators/legal-opinion.ts",
+      "route": "legal/legal-opinions",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/legal/legal-opinions/*.json",
+        "packages/naive/src/records/examples/**/legal/legal-opinions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "asked_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "laws[].obligation",
+          "to": "obligation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "liable[].party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "legal-opinion",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On this day, on these facts and these laws, this lawyer or adviser answered this legal question so. It is one answer, given on one day and never edited. A later answer is a new record that replaces it.",
       "source_role": "of-record"
     }
   ],

@@ -1,0 +1,52 @@
+{
+  "id": "risk-and-compliance-record-types",
+  "realizes": [
+    "C2.11"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-662",
+    "EE-679",
+    "EE-698",
+    "EE-740"
+  ],
+  "no_design": "It adds six record types, three fields and one topic as data the catalog generators read. The shape of each is the code this record freezes, and nothing in it runs for a business yet. Two cases that need a type of another function are in record-types-that-wait-test.ts, word for word, and land with those types (EE-740). The tests were first pushed on 2026-12-26 at a246b23e4, before the types were written, and without this record. The first commit named here was cut on 2026-12-28 with the tests as they stand now, after the types were written. It shows that the test fails without the types, and not that it came first (EE-698). One test that another build locks, program-draft-test.ts, takes a recall written by 6.4.2 as its example of a type with no proposed stage, where it took a legal matter written by 12.4.2, because a legal matter now belongs to the business. What it asks for is unchanged (EE-679).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts"
+    ],
+    "skeleton": "ed6709b5b0ae0467890d2701478c0297b5ee47b4",
+    "frozen": [
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-values.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-spec-test.ts",
+      "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts"
+    ],
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts",
+        "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
+        "what": "The crisis arrangement case lost its mark `todo`, because the type it waited for is there. It now has to pass, where a failure was allowed before. What it asks is unchanged.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
+        "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
+        "what": "Two comments. One said that the crisis arrangement still waits for its type, and one that no choice is built. Nothing the tests read is changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
+        "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
+        "what": "One comment, which said that the two moved cases land with the types they need. What it asks is unchanged.",
+        "agreed_by": "EE-689"
+      }
+    ],
+    "agreed_by": "EE-740"
+  }
+}

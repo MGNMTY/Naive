@@ -2460,6 +2460,8 @@ example : step copy_element "missing" "no-such-event" { principal := .system, sy
 
 /-! ## customs-declaration: the rows of contract, whose 154 cases are its own -/
 
+/-! ## damage-study: the rows of advice-given, whose 148 cases are its own -/
+
 /-! ## data-set: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## decision: 180 cases over 5 states and 8 events -/
@@ -3895,6 +3897,8 @@ example : step idea_slot "empty" "no-such-event" { principal := .system, system 
 
 /-! ## instruction-file: the rows of access-grant, whose 68 cases are its own -/
 
+/-! ## insurance-review: the rows of advocacy-position, whose 148 cases are its own -/
+
 /-! ## interest-declaration: the rows of advice-given, whose 148 cases are its own -/
 
 /-! ## inventory-item: the rows of access-grant, whose 68 cases are its own -/
@@ -4710,6 +4714,8 @@ example : step obligation "absent" "no-such-event" { principal := .person, syste
 example : step obligation "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step obligation "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step obligation "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
+/-! ## obligation-assessment: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## opportunity: 172 cases over 7 states and 6 events -/
 
@@ -6940,6 +6946,8 @@ example : step role "absent" "no-such-event" { principal := .person, system := "
 example : step role "absent" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step role "absent" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
 example : step role "absent" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noEvent } := by decide
+
+/-! ## rule-watch: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## safe-work-permit: the rows of asset-booking, whose 200 cases are its own -/
 
