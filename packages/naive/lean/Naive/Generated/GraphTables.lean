@@ -435,6 +435,8 @@ def copy_element : Table := {
 def corporate_transaction : Table := audit
 /-- The corrective-action kind's table, as describe in machine.ts gives it. -/
 def corrective_action : Table := audit
+/-- The crisis-arrangement kind's table, as describe in machine.ts gives it. -/
+def crisis_arrangement : Table := advocacy_position
 /-- The customer-journey kind's table, as describe in machine.ts gives it. -/
 def customer_journey : Table := advocacy_position
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
@@ -774,6 +776,10 @@ def inventory_item : Table := access_grant
 def invoice : Table := contract
 /-- The ip-asset kind's table, as describe in machine.ts gives it. -/
 def ip_asset : Table := access_grant
+/-- The it-calendar-entry kind's table, as describe in machine.ts gives it. -/
+def it_calendar_entry : Table := access_grant
+/-- The it-customer-need kind's table, as describe in machine.ts gives it. -/
+def it_customer_need : Table := audit_finding
 /-- The job-family kind's table, as describe in machine.ts gives it. -/
 def job_family : Table := access_grant
 /-- The job-requisition kind's table, as describe in machine.ts gives it. -/
@@ -1004,6 +1010,8 @@ def partner : Table := access_grant
 def pay_run : Table := exercise
 /-- The payment kind's table, as describe in machine.ts gives it. -/
 def payment : Table := background_check
+/-- The penetration-test kind's table, as describe in machine.ts gives it. -/
+def penetration_test : Table := audit
 /-- The performance-review kind's table, as describe in machine.ts gives it. -/
 def performance_review : Table := advocacy_position
 /-- The permission kind's table, as describe in machine.ts gives it. -/
@@ -1355,6 +1363,8 @@ def role : Table := {
 def rule_watch : Table := access_grant
 /-- The sales-order kind's table, as describe in machine.ts gives it. -/
 def sales_order : Table := contract
+/-- The security-alert kind's table, as describe in machine.ts gives it. -/
+def security_alert : Table := audit_finding
 /-- The segment kind's table, as describe in machine.ts gives it. -/
 def segment : Table := access_grant
 /-- The service kind's table, as describe in machine.ts gives it. -/
@@ -1588,6 +1598,8 @@ def support_case : Table := {
 }
 /-- The survey kind's table, as describe in machine.ts gives it. -/
 def survey : Table := audit
+/-- The system-test kind's table, as describe in machine.ts gives it. -/
+def system_test : Table := advocacy_position
 /-- The target-part kind's table, as describe in machine.ts gives it. -/
 def target_part : Table := {
   states := [
@@ -1616,6 +1628,8 @@ def tax_registration : Table := access_grant
 def timesheet : Table := background_check
 /-- The training-plan kind's table, as describe in machine.ts gives it. -/
 def training_plan : Table := advocacy_position
+/-- The user-account kind's table, as describe in machine.ts gives it. -/
+def user_account : Table := access_grant
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := advocacy_position
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/

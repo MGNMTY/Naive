@@ -1,4 +1,4 @@
-// The preflight (EE-339, D11): which changes are builds, and the state of a build from what main holds at the base.
+// The preflight (EE-339, D11): which changes are builds, and the state of a build from the plan it is given.
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";

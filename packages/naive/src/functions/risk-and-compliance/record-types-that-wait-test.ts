@@ -1,7 +1,7 @@
 // The two cases of the record types this function asks for (record-types-asked-for.ts) that need a type of another
 // function: a drill of an emergency plan, for Capabilities' emergency-plan, and who may declare a crisis, for IT's
-// crisis-arrangement. They ask, word for word, what they asked beside the others. Whoever adds one of the two types takes
-// the `todo` mark off its case in the same change (EE-740).
+// crisis-arrangement. They ask, word for word, what they asked beside the others. The first waits: whoever adds its type
+// takes the `todo` mark off it in the same change (EE-740). The type of the second is there, so its mark is off.
 //   node packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts
 
 import { test } from "node:test";
@@ -26,7 +26,7 @@ test(`exercise has to take a drill of an emergency plan: ${CHANGES.drills_of_an_
 });
 
 for (const c of CHOICES) if (c.holder === WAITS_FOR) {
-  test(`${c.holder} has to hold what this choice gives it: ${c.question}`, { todo: "needs the type crisis-arrangement" }, () => {
+  test(`${c.holder} has to hold what this choice gives it: ${c.question}`, () => {
     assert.ok(typeOf(c.holder!), `${c.holder} is a record type`);
     for (const at of c.contents) assert.equal(itemOf(register, at).holder, c.holder, `${named(at)}: ${itemOf(register, at).item}`);
   });

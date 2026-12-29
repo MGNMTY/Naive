@@ -8,11 +8,13 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { Service } from "../../../../../records/types/service.record.ts";
+import { Project } from "../../../../../records/types/project.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20679, name: "Define and implement IT service management"
 // APQC PCF 8.0, element 20679, definition: "Defining and implementing activities involved in designing, creating, delivering, supporting, and managing the lifecycle of information technology services within an organization."
 // Ours, printed from the slots below, name: "Make the decision about which IT processes the business runs and which it leaves off"
-// Ours, printed from the slots below, definition: "Make the decision about which IT processes the business runs and which it leaves off, so that the choice about which IT processes the business runs and which it leaves off is made once, by the one who may make it, for reasons that can be read later. The question is stated by the service management strategy decision. What could be chosen is stated by the process record. The options are judged by the goal record. What is known about each option is stated by the process record and the service record. Who may decide is stated by the decision rights record. What follows from it is stated by the service management strategy decision and the process record. It starts when the intake of a new business is finished or the services in the catalog change kind. It reads the process and service records. It is held to the decision rights and venture phase records. The founder performs it. It records the service management strategy decision."
+// Ours, printed from the slots below, definition: "Make the decision about which IT processes the business runs and which it leaves off, so that the choice about which IT processes the business runs and which it leaves off is made once, by the one who may make it, for reasons that can be read later. The question is stated by the service management strategy decision. What could be chosen is stated by the process record. The options are judged by the goal record. What is known about each option is stated by the process record and the service record. Who may decide is stated by the decision rights record. What follows from it is stated by the service management strategy decision and the process record. It starts when the service record is written or the goal record is written. It reads the process, service and goal records. It is held to the decision rights and venture phase records. The founder performs it. It writes the project and request records. It records the service management strategy decision."
 export const e8_2_4_5: Element = {
   id: "8.2.4.5", level: 4, parent: E8_2_4,
   pcf_id: 20679,
@@ -25,11 +27,16 @@ export const e8_2_4_5: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed([{ decision: ServiceManagementStrategyDecision }, { record: Process }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ServiceManagementStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ServiceManagementStrategyDecision, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Process, place: "inside" },
     { record: Service, place: "inside" },
+    { record: Goal, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: DecisionRights, source: E8_2_4 },

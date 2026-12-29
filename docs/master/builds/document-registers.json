@@ -33,7 +33,7 @@
     },
     {
       "function": "Customer Service",
-      "landed": false
+      "landed": true
     },
     {
       "function": "Capabilities",
@@ -61,7 +61,7 @@
     },
     {
       "function": "Information Technology",
-      "landed": false
+      "landed": true
     }
   ],
   "spec": {

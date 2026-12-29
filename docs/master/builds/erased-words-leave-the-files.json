@@ -1,0 +1,58 @@
+{
+  "id": "erased-words-leave-the-files",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-689",
+    "EE-778"
+  ],
+  "no_design": "A fault in what is built: after an erasing the tables were written anew at once, and Postgres keeps an old row while a transaction that might still read it is open, so the words could stay in the files and nothing said so. The erasing now counts as finished only when they are gone. No record type, state or event changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "a write is open in another database of the server: the erasing is refused as not finished, each time it is asked, until that write ends",
+        "test": "packages/naive/src/store/postgres/erased-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a read is open in the same database since before the erasing: refused as not finished until it ends",
+        "test": "packages/naive/src/store/postgres/erased-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "somebody keeps a table in use: refused as not finished, and nobody waits behind it for ever",
+        "test": "packages/naive/src/store/postgres/erased-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an erased word stands in what Postgres keeps about a table's values, or in a record type's own table: it leaves those files too",
+        "test": "packages/naive/src/store/postgres/erased-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a master record was written again on a later day: the period it held before loses the word too, and its days stay",
+        "test": "packages/naive/src/store/postgres/erased-files-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "nothing was erased: no table is written anew",
+        "test": "packages/naive/src/store/postgres/erased-files-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/erased-files-test.ts"
+    ],
+    "skeleton": "ffc10daf676679c88d811aa9503690a4468b504f",
+    "frozen": [
+      "packages/naive/src/store/postgres/erased-files-test.ts"
+    ],
+    "agreed_by": "EE-546"
+  }
+}

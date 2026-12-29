@@ -8,11 +8,15 @@ import { ServiceRequest } from "../../../../../records/types/service-request.rec
 import { Service } from "../../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
+import { Artifact } from "../../../../../records/types/artifact.record.ts";
+import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
+import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
+import { Incident } from "../../../../../records/types/incident.record.ts";
 
 // APQC PCF 8.0, element 20938, name: "Synthesize and distribute IT performance information"
 // APQC PCF 8.0, element 20938, definition: "Providing stakeholders with collected IT performance measures for further development based on evaluation."
 // Ours, printed from the slots below, name: "Send the report on each IT service beside its promised level"
-// Ours, printed from the slots below, definition: "Send the report on each IT service beside its promised level, so that its readers know how each IT service beside its promised level stands, and can trust the figures without asking again. Who reads it is stated by the service record. What they decide with it is stated by the breach action decision. The period it covers is stated by the IT performance report record. What it says is stated by the IT performance report record. Its figures come from it service performance, which activity 8.1.7.1 computes, the service request record, the support case record and the spend register record. When it is due is stated by the IT performance report record. Who stands behind it is stated by the service record. It starts when the it service performance record is written or the breach action decision is taken. It reads the it service performance, breach action, service request, support case and spend register records. The IT agent performs it. It compiles IT performance report."
+// Ours, printed from the slots below, definition: "Send the report on each IT service beside its promised level, so that its readers know how each IT service beside its promised level stands, and can trust the figures without asking again. Who reads it is stated by the service record. What they decide with it is stated by the breach action decision. The period it covers is stated by the IT performance report record. What it says is stated by the IT performance report record. Its figures come from it service performance, which activity 8.1.7.1 computes, the service request record, the support case record and the spend register record. When it is due is stated by the IT performance report record. Who stands behind it is stated by the service record. It starts when the it service performance record is written or the breach action decision is taken. It reads the it service performance, breach action, service request, support case, spend register, service, service level, metric reading and incident records. The IT agent performs it. It writes the artifact record. It compiles IT performance report."
 export const e8_1_7_4: Element = {
   id: "8.1.7.4", level: 4, parent: E8_1_7,
   pcf_id: 20938,
@@ -26,14 +30,21 @@ export const e8_1_7_4: Element = {
     due: proposed({ record: ItPerformanceReportDocument }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: Service }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItPerformanceReportDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItPerformanceReportDocument, type: "compiled", place: "inside" },
+    { record: Artifact, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["compiled", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ItServicePerformance, place: "inside" },
     { record: BreachActionDecision, place: "inside" },
     { record: ServiceRequest, place: "inside" },
     { record: SupportCase, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: ServiceLevel, place: "inside" },
+    { record: MetricReading, place: "inside" },
+    { record: Incident, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
