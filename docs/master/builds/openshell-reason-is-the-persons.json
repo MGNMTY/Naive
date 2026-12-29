@@ -5,10 +5,12 @@
   ],
   "five_step": "2026-12-15b",
   "decisions": [
+    "EE-748",
     "EE-300",
-    "EE-031"
+    "EE-031",
+    "EE-698"
   ],
-  "no_design": "a fix: a person's no to a sandbox's network rule is sent to OpenShell with the person's reason, and the bridge took the first reason against on the decision, an agent's too",
+  "no_design": "a fix: a person's no to a sandbox's network rule is sent to OpenShell with the person's reason, and the bridge took the first reason against on the decision, an agent's too. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -39,6 +41,6 @@
     "frozen": [
       "packages/naive/src/engine/agents/openshell-reason-test.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "EE-748"
   }
 }

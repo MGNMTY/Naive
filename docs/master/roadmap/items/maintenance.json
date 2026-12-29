@@ -102,6 +102,7 @@
     "watchdog-silent-stalls",
     "view-lost-sentences",
     "copy-reason-is-the-persons",
+    "openshell-reason-is-the-persons",
     "gap-reason-is-the-persons",
     "preflight-nothing-lost",
     "tlc-own-folder",
