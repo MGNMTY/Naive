@@ -43,7 +43,7 @@ export const use = {
     { _tag: "Type", says: "I put it live, and my decision is kept as a record of its own", at: ["harness", "decisions"], command: inside("process", "yes", "{live}", "--by", "Founder"), sees: { exit: 0, words: ["Should TEST system go live?"] } },
     { _tag: "Type", says: "I look at the system, and it is live since today", at: ["records", "state"], command: inside("service-delivery/service-systems/test-system", "read"), sees: { exit: 0, words: ['"status": "live"', '"live_since": "2026-12-26"'] } },
     { _tag: "Type", says: "A customer buys one session", at: ["harness", "records"], command: writeDown("sales/orders/test-order", ORDER), sees: written },
-    { _tag: "Type", says: "I run the service, which puts a question to me: the order does not say when", at: ["work-catalogue", "rules"], command: inside("process", "5.3.3"), sees: { exit: 0, not: ["is blocked"] } },
+    { _tag: "Type", says: "I run the service. It says there is nothing to do, and it left me a question: when the session starts", at: ["work-catalogue", "rules"], command: inside("process", "5.3.3"), sees: { exit: 0, not: ["is blocked"] } },
     { _tag: "Type", says: "I say when it starts", at: ["decisions"], command: inside("decide", RUNS, "--by", "Founder", "--answer", "2026-12-24T09:00:00Z", "--confirm", RUNS), sees: { exit: 0, words: ['"decided"'] } },
     {
       _tag: "Type", says: "The session is planned, its day is over, and Naive asks me whether it was held", at: ["harness", "work-catalogue"], command: inside("process", "5.3.3"),
@@ -52,8 +52,8 @@ export const use = {
     { _tag: "Type", says: "I say it was, by whom and from when to when", at: ["decisions"], command: inside("process", "yes", "{held}", "--by", "Founder", "--set", "started_at=2026-12-24T09:00:00Z", "--set", "ended_at=2026-12-24T10:00:00Z", "--set", 'performers=["founder"]'), sees: { words: ["Your yes is recorded, Founder."] } },
     { _tag: "Type", says: "I look at the session, and it is done", at: ["records", "state"], command: inside(RUN, "read"), sees: { exit: 0, words: ['"status": "done"', '"started_at": "2026-12-24T09:00:00Z"'] } },
     { _tag: "Type", says: "I write down a job whose report came two days late", at: ["harness", "records"], command: writeDown("service-delivery/engagements/test-job", JOB), sees: written },
-    { _tag: "Type", says: "Naive holds what I delivered against what I promised, and asks for the customer to be told", at: ["work-catalogue", "rules"], command: inside("process", "5.3.4"), sees: { exit: 0, words: ["wants-interaction--service-engagement--test-job-report"] } },
-    { _tag: "Type", says: "I read what is asked for", at: ["records"], command: inside("operations/requests/wants-interaction--service-engagement--test-job-report", "read"), sees: { exit: 0, words: ["was due on 2026-12-01 and came on 2026-12-03", '"status": "requested"'] } },
+    { _tag: "Type", says: "Naive holds what I delivered against what I promised, and asks for the customer to be told", at: ["work-catalogue", "rules"], command: inside("process", "5.3.4"), sees: { exit: 0, words: ["wants-interaction--service-engagement--test-job--report"] } },
+    { _tag: "Type", says: "I read what is asked for", at: ["records"], command: inside("operations/requests/wants-interaction--service-engagement--test-job--report", "read"), sees: { exit: 0, words: ["was due on 2026-12-01 and came on 2026-12-03", '"status": "requested"'] } },
     { _tag: "Type", says: "I run it again, and the customer is not asked for twice", at: ["rules"], command: inside("process", "5.3.4"), sees: { exit: 0, words: ["Done"], not: ["wants-interaction"] } },
   ],
 };

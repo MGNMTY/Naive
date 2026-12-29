@@ -8,6 +8,8 @@
 //   withdrawn that way, its cause is back   it is raised anew, as `<id>-again`, because the withdrawn one is closed
 //   answered by a person                   it is left as it stands
 //
+// What a person adds to an open decision stays on it: their own reasons are kept when ours are written again.
+//
 // A request is named by requestIdFor (../../engine/program/request-id.ts) after the record wanted and the record it is
 // about, never after the activity that asks, so two activities that want one thing join on one request.
 import { create, modify, placeOf } from "../../engine/program/acts.ts";
@@ -63,6 +65,13 @@ const subjectNow = (f: Facts, wants: RecordHandle, subject: Subject): string => 
 export const requestNow = (f: Facts, wants: RecordHandle, subject: Subject): string => requestIdFor(wants, { ...subject, id: subjectNow(f, wants, subject) });
 const cites = (r: Reason) => ({ claim: r.claim, kind: r.kind, ...(r.from.length ? { citations: r.from.map((x) => ({ ref: x })) } : {}) });
 
+type Stored = { readonly claim?: unknown; readonly given_by?: { readonly kind?: unknown } };
+const reasonsOf = (r: Rec): readonly Stored[] => r.value["reasons"] as readonly Stored[] | undefined ?? [];
+/** A field as an activity hands it over. The door writes on each reason who gave it, and no activity says that. */
+const handed = (r: Rec, k: string): unknown => k === "reasons" ? reasonsOf(r).map(({ given_by: _by, ...said }) => said) : r.value[k];
+/** The reasons a person added to an open decision. They stay on it, after the ones the records give. */
+const theirs = (r: Rec, ours: readonly Stored[]): readonly Stored[] => reasonsOf(r).filter((x) => x.given_by?.kind === "person" && !ours.some((o) => o.claim === x.claim)).map(({ given_by: _by, ...said }) => said);
+
 /** One part's records as the store holds them, how to tell an open one, and the fields an open one is rewritten in. */
 const kindOf = (at: string, p: Requests | Decisions) => p.raises === "requests"
   ? { type: Request, open: "requested", rewrites: ["about", "basis"] as const,
@@ -84,7 +93,11 @@ const tasksOf = (at: string, n: number, p: Requests | Decisions) => {
     missing: (f: Facts): readonly Rec[] => { const there = new Set(live(f).map((r) => r.id)); return records(f).filter((r) => !there.has(r.id)); },
     moved: (f: Facts): readonly Rec[] => { const want = new Map(records(f).map((r) => [r.id, r.value])); return live(f).flatMap((r) => {
       const w = want.get(r.id);
-      return w && mine(r) && r.value["status"] === open && rewrites.some((k) => !same(r.value[k], w[k])) ? [{ id: r.id, value: { ...r.value, ...Object.fromEntries(rewrites.map((k) => [k, w[k]])) } }] : [];
+      if (!w || !mine(r) || r.value["status"] !== open) return [];
+      const now = (k: string): unknown => k === "reasons" ? [...w["reasons"] as readonly Stored[], ...theirs(r, w["reasons"] as readonly Stored[])] : w[k];
+      // Its cause is there, so a person's no to withdrawing it is spent. A request keeps that no in its basis, which is written again here.
+      const { note, ...rest } = r.value, value = note === undefined || note === KEPT ? rest : r.value;
+      return note === KEPT || rewrites.some((k) => !same(handed(r, k), now(k))) ? [{ id: r.id, value: { ...value, ...Object.fromEntries(rewrites.map((k) => [k, now(k)])) } }] : [];
     }); },
   };
   const gone = (r: Rec, f: Facts): boolean => mine(r) && r.value["status"] === open && !marked(r, KEPT) && p.names.some((x) => r.id.startsWith(x)) && !records(f).some((w) => w.id === r.id);
@@ -97,7 +110,7 @@ const tasksOf = (at: string, n: number, p: Requests | Decisions) => {
         [`${at}.N${n + 2}`]: task.person({ title: "Withdraw a request nothing calls for any more", act: { ...modify(Request, ["status", "basis"], ids), raisedHere: true }, reads: [], mayRead: [...p.needs, ...mayRead], asks, only: gone, shows: says,
           confirm: (r) => ({ status: "withdrawn", basis: also(r, GONE) }), reject: (_why, r) => ({ basis: also(r, KEPT) }) }) }
     : { [`${at}.N${n}`]: task.code.compute({ title: p.title, act: create(DecisionRecord, "id", ids), ...common, compute: compute.missing }),
-        [`${at}.N${n + 1}`]: task.code.compute({ title: `${p.title}, again when a record it rests on changed`, act: modify(DecisionRecord, ["question", "options", "reasons"], ids), ...common, compute: compute.moved }),
+        [`${at}.N${n + 1}`]: task.code.compute({ title: `${p.title}, again when a record it rests on changed`, act: modify(DecisionRecord, ["question", "options", "reasons", "note"], ids), ...common, compute: compute.moved }),
         [`${at}.N${n + 2}`]: task.person({ title: "Withdraw a decision nothing calls for any more", act: modify(DecisionRecord, ["status", "note"], ids), reads: [], mayRead: [...p.needs, ...mayRead], asks, only: gone, shows: says,
           // Who withdrew it and when is written by the door.
           confirm: { status: "withdrawn", note: GONE }, reject: () => ({ note: KEPT }) }) };

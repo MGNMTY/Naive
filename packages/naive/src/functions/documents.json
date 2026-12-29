@@ -4712,6 +4712,10 @@
           "items": "constraints",
           "columns": [
             {
+              "title": "Offer",
+              "field": "^name"
+            },
+            {
               "title": "Kind",
               "field": "kind"
             },
@@ -4996,6 +5000,10 @@
           "items": "assignments",
           "columns": [
             {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
               "title": "Place",
               "field": "role"
             },
@@ -5026,6 +5034,10 @@
           "items": "readiness",
           "columns": [
             {
+              "title": "Engagement",
+              "field": "^title"
+            },
+            {
               "title": "What",
               "field": "what"
             },
@@ -5050,7 +5062,7 @@
         },
         {
           "id": "client-rules",
-          "title": "How we deal with each client",
+          "title": "How we deal with our clients",
           "from": "service-delivery/engagements/*.json",
           "field": "engagement_rules",
           "as": "list",
@@ -5064,12 +5076,28 @@
           "items": "targets",
           "columns": [
             {
+              "title": "Service level",
+              "field": "^name"
+            },
+            {
               "title": "What is measured",
               "field": "measures"
             },
             {
-              "title": "Promise",
+              "title": "Promise in words",
               "field": "target"
+            },
+            {
+              "title": "Promise in figures",
+              "field": "threshold.comparison"
+            },
+            {
+              "title": "Figure",
+              "field": "threshold.value"
+            },
+            {
+              "title": "Unit",
+              "field": "threshold.unit"
             },
             {
               "title": "Over",
@@ -5089,6 +5117,10 @@
           "as": "table",
           "items": "open_items",
           "columns": [
+            {
+              "title": "Engagement",
+              "field": "^title"
+            },
             {
               "title": "Item",
               "field": "item"
@@ -5250,6 +5282,10 @@
           "as": "table",
           "items": "constraints",
           "columns": [
+            {
+              "title": "Service",
+              "field": "^name"
+            },
             {
               "title": "Kind",
               "field": "kind"

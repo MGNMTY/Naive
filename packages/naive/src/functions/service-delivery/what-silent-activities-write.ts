@@ -48,7 +48,7 @@ export interface Write {
   readonly fields: Readonly<Record<string, string>>;
 }
 export type Row = { readonly activity: string; readonly name: string } & (
-  | { readonly writes: readonly Write[]; readonly inputs: readonly Input[]; readonly waits_too?: { readonly for: string; readonly what: string } }
+  | { readonly writes: readonly Write[]; readonly inputs: readonly Input[]; /** What it could read of a record type and does not read yet. */ readonly leaves_out?: { readonly of: string; readonly what: string } }
   | { readonly computed: string }
 );
 
@@ -91,7 +91,7 @@ export const ROWS: readonly Row[] = [
       input("service-offer", ["id", "name", "status", "review_due"], "an offer with no review_due is read at once, and the reasons say it had no date"),
       optional("goal", ["id", "statement", "status"], "the reasons say no goal was found to weigh the service against", "a goal that is not active is left out"),
       optional("survey", ["id", "name", "status", "closes"], "the reasons say no customer was asked", "a survey still open is left out"),
-    ], waits_too: { for: "service-run", what: "how well the service ran and what it earned, which are worked out from runs" } },
+    ], leaves_out: { of: "service-run", what: "how well the service ran and what it earned, which are worked out from runs" } },
   { activity: "5.1.1.4", name: "Solicit feedback from customer on service delivery satisfaction",
     writes: [ask("survey", { type: { id: "service-engagement" }, id: "<engagement id>" }, "an engagement has a closed_on day and no survey was asked for it", "how satisfied the customer of <engagement title> is with what was delivered", "service-engagement/<id>")],
     inputs: [input("service-engagement", ["id", "client", "title", "deliverables", "closed_on", "status"], "a closed engagement with no closed_on is read as closed today, and the request says so")] },
@@ -122,7 +122,7 @@ export const ROWS: readonly Row[] = [
     inputs: [
       input("forecast", ["id", "kind", "lines", "period_start", "period_end"], "a forecast with no demand line for the period is asked for as if it were missing"),
       input("service-engagement", ["id", "assignments", "status"], "an assignment with no hours_per_week is left out of the sum and named in the request"),
-    ], waits_too: { for: "service-run", what: "the hours really worked on a run, in place of the hours assigned" } },
+    ], leaves_out: { of: "service-run", what: "the hours really worked on a run, in place of the hours assigned" } },
   { activity: "5.2.1.7", name: "Evaluate and revise forecasting approach",
     writes: [decide("forecasting-method", "a forecast's period has ended and its demand line missed the hours assigned", "Should we change how we work out the demand for delivery?",
       "keep the method, change what it assumes, use another method", "the ended forecast, its assumptions and how far it missed", "set-priorities")],
@@ -199,16 +199,16 @@ export const ROWS: readonly Row[] = [
     inputs: [
       input("service-offer", ["id", "name", "equipment", "status"], "an offer that names no equipment asks for nothing, and the run says which offer named none"),
       optional("fixed-asset", ["id", "name", "status"], "all the equipment the offer names is asked for", "a disposed asset is left out; equipment is matched by name, so one kept under another name is asked for and the person who answers sees it"),
-    ], waits_too: { for: "service-system", what: "the system itself: its parts, its capacity and whether each part is in place. A program that writes it was drafted on December 23 and replaces this row once the type exists" } },
+    ] },
   { activity: "5.3.4", name: "Assure service delivery system service",
     writes: [
-      ask("invoice", { type: { id: "service-engagement" }, id: "<engagement id>-<deliverable id>" }, "a deliverable was delivered after its due day and the offer's service level states a remedy", "the remedy owed to the customer of <engagement title>: <remedy>", "service-engagement/<id> and service-level/<id>"),
-      ask("interaction", { type: { id: "service-engagement" }, id: "<engagement id>-<deliverable id>" }, "the same deliverable, remedy or not", "tell the customer of <engagement title> that <deliverable> was due on <due> and came on <delivered_on>", "service-engagement/<id>"),
+      ask("invoice", { type: { id: "service-engagement" }, id: "<engagement id>--<deliverable id>" }, "a deliverable was delivered after its due day and the offer's service level states a remedy", "the remedy owed to the customer of <engagement title>: <remedy>", "service-engagement/<id> and service-level/<id>"),
+      ask("interaction", { type: { id: "service-engagement" }, id: "<engagement id>--<deliverable id>" }, "the same deliverable, remedy or not", "tell the customer of <engagement title> that <deliverable> was due on <due> and came on <delivered_on>", "service-engagement/<id>"),
     ],
     inputs: [
       input("service-engagement", ["id", "title", "offer", "deliverables"], "a deliverable with no due day is not judged, and the run names it"),
       optional("service-level", ["id", "offer", "targets", "remedy", "status"], "the customer is told and no remedy is asked for", "a level that is not approved promises nothing, so no remedy is asked for"),
-    ], waits_too: { for: "service-run", what: "a missed promise on a service that runs every day, where there is no deliverable to be late" } },
+    ] },
 
   // 5.4.3 Finalize service delivery engagement
   { activity: "5.4.3.2", name: "Complete/finalize financial management activities",

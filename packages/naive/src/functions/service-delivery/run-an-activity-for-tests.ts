@@ -155,6 +155,8 @@ export const problemsOf = async (program: Program, activity: string, c: Case, re
   // The same records again: nothing is written and nobody is asked.
   const [first, second] = await runs(program, activity, [{ put: c.given }, {}]);
   hold("with every input in order", first!, given, c.leaves); hold("run again on the same records", second!, given, c.leaves);
+  // A record written again with what it already says leaves the same file, so only the run itself tells of it.
+  out.push(...second!.trace.lines.filter((l) => l.op === "write").map((l) => `run again on the same records: ${l.task} writes ${l.node} again`));
   const oneRun = async (when: string, records: Records, t: Pick<Turn, "leaves" | "said">, wants: string | null = null) => {
     const [got] = await runs(program, activity, [{ put: records }]);
     hold(when, got!, filed(records), t.leaves, [], wants);

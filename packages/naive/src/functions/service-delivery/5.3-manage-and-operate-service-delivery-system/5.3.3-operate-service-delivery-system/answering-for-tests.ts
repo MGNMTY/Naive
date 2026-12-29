@@ -1,6 +1,6 @@
 // Runs one activity on a practice business and answers it the way a person does: with values, with a no, or not at all.
-// The shared runner beside it (../../run-an-activity-for-tests.ts) says only yes or no and runs a process with no subject,
-// so what a person fills in, and the run each service run has of its own, are tried here. Real: the program, the runner, the
+// The shared runner beside it (../../run-an-activity-for-tests.ts) says only yes or no,
+// so what a person fills in is tried here. Real: the program, the runner, the
 // router with its gate, and the files. The model is a stand-in that fails the test when it is asked.
 import assert from "node:assert/strict";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";

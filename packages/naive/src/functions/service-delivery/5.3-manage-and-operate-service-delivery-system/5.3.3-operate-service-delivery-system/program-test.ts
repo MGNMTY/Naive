@@ -268,7 +268,7 @@ test("5.3.3.N2 writes nothing while nobody can say what happened, and the run is
   assert.deepEqual(b.touched(), []);
 }));
 
-test("5.3.3.N2 asks about no run before its day is over, by the time zone it was given in", async () => {
+test("5.3.3.N2 asks about no run before its day is over, on the clock a run of a program keeps", async () => {
   for (const [due, more, asked] of [["2026-12-01T08:00:00Z", {}, false], ["2026-12-05T09:00:00Z", {}, false], ["2026-11-30T23:30:00-06:00", {}, false], ["2026-12-01T01:00:00+06:00", {}, true], ["2026-11-30T09:00:00Z", { due_end: "2026-12-03T09:00:00Z" }, false]] as const) await on(about({ ...RUN, due, ...more }), async (b) => {
     const t = await b.run();
     assert.equal(b.asks().task === null, !asked, `${due}: ${t.why}`);

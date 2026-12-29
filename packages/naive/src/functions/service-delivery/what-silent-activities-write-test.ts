@@ -1,9 +1,11 @@
 // The specification of what each silent Service Delivery activity writes (what-silent-activities-write.ts): it is whole,
-// and true to the records and the elements. Whether each activity does it is held by the program-test.ts beside its program.
+// and true to the records and the elements. Whether each activity does it is held by the program-test.ts beside its program; one is run here, with its record missing.
 //   node packages/naive/src/functions/service-delivery/what-silent-activities-write-test.ts
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { elements } from "./elements.ts";
+import { runs } from "./run-an-activity-for-tests.ts";
+import { program as demand } from "./5.2-manage-service-delivery-resources/5.2.1-manage-service-delivery-resource-demand/program.ts";
 import { ROWS } from "./what-silent-activities-write.ts";
 
 let pass = 0, fail = 0;
@@ -47,6 +49,10 @@ ok("every decision names a class the business's decision rights hold", strange.l
 // A request is named after what is wanted, so two activities that want one thing join on one.
 const misnamed = rows.flatMap((r) => r.writes.filter((w) => w.record === "request" && !w.fields["id"]?.startsWith(`wants-${w.fields["wants"]?.replace("the record type ", "")}--`)).map((w) => `${r.activity} ${w.fields["id"]}`));
 ok("every request is named after the record it wants", misnamed.length === 0, misnamed);
+
+// One activity run for real with nothing on record: 5.2.1.3 cannot begin without an engagement.
+const [bare] = await runs(demand, "5.2.1.3", [{}]), left = [...bare!.files.values()];
+ok("an activity whose required record is missing asks for it once and writes nothing else", left.length === 1 && left[0]!["wants"] === "service-engagement" && left[0]!["status"] === "requested", [...bare!.files]);
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

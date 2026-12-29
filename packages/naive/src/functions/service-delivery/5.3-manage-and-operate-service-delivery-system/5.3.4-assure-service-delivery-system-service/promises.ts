@@ -41,9 +41,11 @@ const lateIn = (f: Facts) => engagementsIn(f).flatMap((e) => e.deliverables.flat
 const missedIn = (f: Facts): readonly ServiceRun[] => runsIn(f).filter((r) => r.status === "missed" && !closedWithItsOrder(r));
 const nameOf = (r: ServiceRun): string => `customer ${r.customer} for ${r.offer}, due at ${r.due} and missed`;
 
+/** A deliverable of a job, as a request names it. Two hyphens, so job a-b with deliverable c is never job a with deliverable b-c. */
+const partOf = (job: string, deliverable: string): string => `${job}--${deliverable}`;
 /** The remedies that are owed. A run waits for its cause, because a customer who was not there is owed nothing. */
 export const remediesWanted = (f: Facts): readonly AskFor[] => [
-  ...lateIn(f).flatMap(({ e, d, due, came }) => owed(promisesFor(f, e.offer, e.client, due), { type: ServiceEngagement, id: `${e.id}-${d.id}` }, `the customer of ${e.title} for ${d.description}, due on ${due} and delivered on ${came}`, ref(ServiceEngagement, e))),
+  ...lateIn(f).flatMap(({ e, d, due, came }) => owed(promisesFor(f, e.offer, e.client, due), { type: ServiceEngagement, id: partOf(e.id, d.id) }, `the customer of ${e.title} for ${d.description}, due on ${due} and delivered on ${came}`, ref(ServiceEngagement, e))),
   ...missedIn(f).flatMap((r) => {
     const s = r.shortfall;
     if (!s || s.caused_by === "customer") return [];
@@ -54,7 +56,7 @@ export const remediesWanted = (f: Facts): readonly AskFor[] => [
 ];
 /** The customers who have to be told, whether a remedy is owed or not. */
 export const tellingsWanted = (f: Facts): readonly AskFor[] => [
-  ...lateIn(f).map(({ e, d, due, came }) => ({ wants: Interaction, subject: { type: ServiceEngagement, id: `${e.id}-${d.id}` }, about: `tell the customer of ${e.title} that ${d.description} was due on ${due} and came on ${came}`, basis: [ref(ServiceEngagement, e)] })),
+  ...lateIn(f).map(({ e, d, due, came }) => ({ wants: Interaction, subject: { type: ServiceEngagement, id: partOf(e.id, d.id) }, about: `tell the customer of ${e.title} that ${d.description} was due on ${due} and came on ${came}`, basis: [ref(ServiceEngagement, e)] })),
   ...missedIn(f).map((r) => ({ wants: Interaction, subject: { type: ServiceRun, id: r.id }, about: `tell customer ${r.customer} that ${r.offer}, due at ${r.due}, was missed`, basis: [ref(ServiceRun, r)] })),
 ];
 

@@ -24,8 +24,8 @@ const { remedy: _claim, ...UNCLAIMED } = PROMISE, BARE = { ...UNCLAIMED, targets
 const job = (more: Rec, late: Rec = {}): Rec => ({ ...JOB, deliverables: [{ ...LATE, ...late }, IN_TIME, OPEN], ...more });
 
 const request = (wants: string, subject: string, basis: readonly string[], ...about: readonly string[]): Leaf => ({ record: "request", value: { id: `wants-${wants}--${subject}`, wants, from: "5.3.4", basis, raised: TODAY, status: "requested" }, says: { about } });
-const REMEDY = request("invoice", "service-engagement--practice-job-report", ["service-engagement/practice-job", "service-level/practice-promise"], "Practice job", "10 percent of the fee", "Reports on the day promised", "Claimed within 30 days");
-const TELL = request("interaction", "service-engagement--practice-job-report", ["service-engagement/practice-job"], "Practice job", "The report", "2026-11-10", "2026-11-12");
+const REMEDY = request("invoice", "service-engagement--practice-job--report", ["service-engagement/practice-job", "service-level/practice-promise"], "Practice job", "10 percent of the fee", "Reports on the day promised", "Claimed within 30 days");
+const TELL = request("interaction", "service-engagement--practice-job--report", ["service-engagement/practice-job"], "Practice job", "The report", "2026-11-10", "2026-11-12");
 /** Requests other processes raised. They have to stay as they stand. */
 const ELSEWHERE = [{ id: "wants-invoice--service-engagement--practice-job", wants: "invoice", about: "The final amount", from: "5.4.3.2", basis: ["service-engagement/practice-job"], raised: "2026-11-20", status: "requested" },
   { id: "wants-interaction-practice-news", wants: "interaction", about: "Practice news", from: "3.3.4", basis: [], raised: "2026-11-20", status: "requested" }];
@@ -55,11 +55,11 @@ holds("5.3.4.N1", ["service-engagement", "service-level"], {
   ],
   changed: [
     { record: "service-engagement", put: [job({ title: "Renamed job" })], leaves: [{ ...REMEDY, says: { about: ["Renamed job", "10 percent of the fee"] } }] },
-    { record: "service-engagement", put: [{ ...JOB, id: "second-job" }], leaves: [REMEDY, request("invoice", "service-engagement--second-job-report", ["service-engagement/second-job", "service-level/practice-promise"], "Practice job")] },
+    { record: "service-engagement", put: [{ ...JOB, id: "second-job" }], leaves: [REMEDY, request("invoice", "service-engagement--second-job--report", ["service-engagement/second-job", "service-level/practice-promise"], "Practice job")] },
     { record: "service-level", put: [{ ...UNCLAIMED, targets: [{ ...PROMISE.targets[0]!, remedy: { kind: "repeat" } }] }], leaves: [{ ...REMEDY, says: { about: ["done again"] }, never: { about: ["Claimed", "percent"] } }] },
     { record: "service-level", put: [{ ...PROMISE, exclusions: ["A page nobody can open"] }], leaves: [{ ...REMEDY, says: { about: ["A page nobody can open"] } }] },
     // A promise made to this customer stands in place of the one made to everybody.
-    { record: "service-level", put: [{ ...PROMISE, id: "own-promise", customer: "practice-customer", remedy: "Paid at once" }], leaves: [request("invoice", "service-engagement--practice-job-report", ["service-engagement/practice-job", "service-level/own-promise"], "Paid at once")] },
+    { record: "service-level", put: [{ ...PROMISE, id: "own-promise", customer: "practice-customer", remedy: "Paid at once" }], leaves: [request("invoice", "service-engagement--practice-job--report", ["service-engagement/practice-job", "service-level/own-promise"], "Paid at once")] },
   ],
   takenBack: [
     { record: "service-engagement", put: [job({}, { delivered_on: "2026-11-10" })], leaves: [REMEDY] },
@@ -186,7 +186,7 @@ test("5.3.4.N3 asks about no run that has its cause, was done or is only due, an
 test("5.3.4 as a whole: nothing that is known waits for the answer about one run", async () => on(business(program, null, { ...GIVEN, "service-run": [UNSAID] }), async (b) => {
   await b.run();
   const made = (...ids: string[]) => ids.map((id) => fileOf("request", id));
-  const KNOWN = made("wants-interaction--service-engagement--practice-job-report", "wants-interaction--service-run--practice-visit-1", "wants-invoice--service-engagement--practice-job-report");
+  const KNOWN = made("wants-interaction--service-engagement--practice-job--report", "wants-interaction--service-run--practice-visit-1", "wants-invoice--service-engagement--practice-job--report");
   assert.deepEqual(b.touched(), KNOWN.toSorted());
   assert.equal(b.asks().task, "5.3.4.N3.N1");
   assert.equal((await b.say(ID, yes({ shortfall: SHORT }))).outcome, "done");

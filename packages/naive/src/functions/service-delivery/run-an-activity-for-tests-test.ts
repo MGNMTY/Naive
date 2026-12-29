@@ -15,7 +15,7 @@ import { ServiceEngagement } from "../../records/types/service-engagement.record
 import { ServiceOffer } from "../../records/types/service-offer.record.ts";
 import { Survey } from "../../records/types/survey.record.ts";
 import { all, raising, ref } from "./raises.ts";
-import { problemsOf, type Case, type Leaf } from "./run-an-activity-for-tests.ts";
+import { fileOf, problemsOf, runs, type Case, type Leaf, type Rec as Fields } from "./run-an-activity-for-tests.ts";
 
 const ID = "5.1.1.4";
 const closed = (f: Facts) => all(f, ServiceEngagement).filter((e) => e.value["status"] === "closed");
@@ -67,6 +67,7 @@ const WRONG: readonly (readonly [string, Activity, RegExp])[] = [
   ["leaves out what it rests on", but({ N1: over({ basis: [] }), N2: null }), /basis is \[\]/],
   ["ignores a changed input", but({ N2: null }), /after a service-engagement changed: .*about does not say Practice second job/],
   ["draws an answered decision up again", but({ N5: always(DecisionRecord, "question") }), /after a person answered with rejected and a service-engagement changed: .*next-for-practice-job.*question is/],
+  ["writes an open decision again that says the same", but({ N5: (t) => ({ ...t, compute: (f: Facts) => (f.records.get(placeOf(DecisionRecord)) ?? []).filter((r) => r.value["status"] === "open") }) as Task }), /run again on the same records: 5\.1\.1\.4\.N5 writes decisions\/next-for-practice-job again/],
   ["changes an approved request", but({ N2: always(Request, "about") }), /after a person answered with approved and a service-engagement changed: .*writes over a record a person has approved/],
   ["never asks to withdraw", but({ N3: null }), /a person withdrew it: .*wants-survey--service-engagement--practice-job\.json: status is "requested" and not "withdrawn"/],
   ["withdraws by itself", but({ N3: null, N2: (t) => ({ ...t, compute: (f: Facts) => closed(f).length ? [] : (f.records.get(placeOf(Request)) ?? []).map((r) => ({ ...r, value: { ...r.value, about: "no longer wanted" } })) }) as Task }), /nobody answered: .*about/],
@@ -75,3 +76,21 @@ const WRONG: readonly (readonly [string, Activity, RegExp])[] = [
 
 test("an activity built as agreed has nothing said against it", async () => assert.deepEqual(await problems(RIGHT), []));
 for (const [name, wrong, says] of WRONG) test(`caught: an activity that ${name}`, async () => { const said = await problems(wrong); assert.ok(said.some((p) => says.test(p)), said.join("\n") || "nothing was said"); });
+
+// What raises.ts keeps of a person's on a decision that is still open.
+const NEXT = fileOf("decision-record", "next-for-practice-job");
+const CLOSED = { "service-engagement": [JOB], "service-offer": [OFFER] }, REOPENED = { "service-engagement": [{ ...JOB, status: "active" }] };
+test("a reason a person added to an open decision stays when a record the decision rests on changes", async () => {
+  const theirs = { claim: "The customer asked for more", kind: "for", given_by: { kind: "person", id: "practice-person" } }, claims = (r: Fields | undefined) => (r?.["reasons"] as readonly Fields[]).map((x) => x["claim"]);
+  const [first] = await runs(programOf(RIGHT), ID, [{ put: CLOSED }]), had = first!.files.get(NEXT)!["reasons"] as readonly Fields[];
+  const [, same, changed] = await runs(programOf(RIGHT), ID, [{ put: CLOSED }, { set: [[NEXT, { reasons: [...had, theirs] }]] }, { put: { "service-engagement": [{ ...JOB, title: "Practice second job" }] } }]);
+  assert.deepEqual(claims(same!.files.get(NEXT)), ["Practice job is closed", "Practice review is offered", theirs.claim]);
+  assert.deepEqual(claims(changed!.files.get(NEXT)), ["Practice second job is closed", "Practice review is offered", theirs.claim]);
+  assert.deepEqual((changed!.files.get(NEXT)!["reasons"] as readonly Fields[]).at(-1)!["given_by"], theirs.given_by);
+});
+test("a decision a person kept is asked about again once its cause came back and went once more", async () => {
+  const [, kept, back, gone] = await runs(programOf(RIGHT), ID, [{ put: CLOSED }, { put: REOPENED, answer: "no" }, { put: { "service-engagement": [JOB] } }, { put: REOPENED, answer: "yes" }]);
+  assert.equal(kept!.files.get(NEXT)!["note"], "kept by a person");
+  assert.equal(back!.files.get(NEXT)!["note"], undefined);
+  assert.ok(gone!.asked.includes("next-for-practice-job"), `asked about ${gone!.asked.join(", ") || "nothing"}`);
+});
