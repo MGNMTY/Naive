@@ -1,9 +1,9 @@
 -- A person's sign-in at an outside service, and every change Naive makes there for a business
 -- (docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md, EE-553).
--- Loaded after ./tables.sql, under the same rule: naive_app writes none of these tables itself, so what is said here
--- holds even when our own code is wrong. Proved in ../../engine/connections/connections-test.ts.
+-- Loaded after ./tables.sql, under the same rule: naive_app writes none of these tables itself. The functions here
+-- check who asks. Proved in ../../engine/connections/connections-test.ts.
 -- The status of a connection is in its record (`connection`) and nowhere else. Once a
--- person was asked to sign in, only the functions below move it.
+-- person was asked to sign in, only the functions below move it, and taking the record back ends it.
 
 -- Whose sign-in a connection is, and where. `ref` is the one word the vendor is told about it, so no business and no
 -- person is named there. The account itself, such as a mailbox's address, is kept only as a keyed hash.
@@ -11,7 +11,7 @@ create table account (
   business text not null references business, connection text not null, service text not null, person text not null references person,
   ref uuid not null unique default gen_random_uuid(),
   outside text unique, -- the vendor's own id of the sign-in; null before there is one, and once it was deleted there
-  failed_why text, -- why the service last refused the sign-in; null while it is taken
+  failed_why text, -- why it is failing; signing in clears it
   account_hash text, link_until timestamptz not null,
   primary key (business, connection)
 );
@@ -21,17 +21,17 @@ create table permit (
   person text not null references person, at timestamptz not null default clock_timestamp(),
   primary key (business, key, at), foreign key (business, connection) references account
 );
--- One try of one change, written before it leaves. `key` names the change for good, and `call` this try of it, which is also
--- the key the vendor drops a repeat by. `outcome` holds the tool's ids, never words or an address.
+-- One try of one change, written before it leaves. `key` names the change, and `call` this try of it, which is also
+-- the key that goes along to the vendor. `outcome` holds the tool's ids, never words or an address.
 create table call (
   call uuid primary key default gen_random_uuid(), business text not null references business, key text not null check (key <> ''), n int not null check (n > 0),
   connection text not null, job text not null, person text not null references person, via text,
   input text not null, covers text, -- hashes of what was asked for, and of what a person said yes to when it needed one
   at timestamptz not null default clock_timestamp(),
-  lands_by timestamptz not null, -- after this the vendor can no longer be working on it, so looking tells the truth
+  lands_by timestamptz not null, -- after this Naive takes it that the call can no longer land
   state text not null default 'calling' check (state in ('calling', 'unclear', 'done', 'failed')),
-  outcome jsonb, why text, again boolean not null default false, -- again: it certainly did not happen, and may be tried again
-  settled_by text references person, ended timestamptz, -- settled_by: the person who looked, when the tool could not be asked
+  outcome jsonb, why text, again boolean not null default false, -- again: it counts as not done, and may be tried again
+  settled_by text references person, ended timestamptz, -- settled_by: the person who looked
   unique (business, key, n), foreign key (business, connection) references account,
   check ((state in ('done', 'failed')) = (ended is not null)), check ((state = 'done') = (outcome is not null))
 );
@@ -197,8 +197,8 @@ create function call_stands(for_key text, asks text) returns jsonb language sql 
   select jsonb_build_object('call', c.call, 'connection', c.connection, 'job', c.job, 'state', c.state, 'over', c.lands_by <= clock_timestamp(), 'at', c.at, 'lands_by', c.lands_by, 'outcome', c.outcome, 'why', c.why, 'again', c.again, 'same', c.input = keyed(asks), 'outside', case when (connection_now(c.connection)).value ->> 'status' = 'connected' then a.outside end)
   from call c join account a using (business, connection) where c.business = here() and present() and c.person = me() and c.key = for_key order by c.n desc limit 1
 $$;
--- Writes the record of a change before it leaves, or says how the same change already stands. It is the only way out.
--- `lands_within` is the longest the vendor may still work on a call we no longer hear from.
+-- Writes the record of a change before it leaves, or says how the same change already stands.
+-- `lands_within` is how long a call is taken to be able to land.
 create function call_begin(for_key text, cid text, asked_job text, asks text, sees text, lands_within interval) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
   declare a account; last call; made call; yes permit; act json;
   begin
@@ -229,7 +229,7 @@ create function call_end(which uuid, to_state text, result jsonb, reason text, m
   update call set state = to_state, outcome = case when to_state = 'done' then coalesce(result, '{}') end, why = reason, again = may_again and to_state = 'failed', ended = case when to_state in ('done', 'failed') then clock_timestamp() end
   where call = which and business = here() and person = me() and present() and state in ('calling', 'unclear') and to_state in ('unclear', 'done', 'failed')
 $$;
--- A person looked, because the tool could not say. Taken only once the call can no longer land.
+-- A person says what they saw of a call that is still open. Taken only after `lands_by`.
 create function call_looked(which uuid, it_is_there boolean) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   declare c call;
   begin

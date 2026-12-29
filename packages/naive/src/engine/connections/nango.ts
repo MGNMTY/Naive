@@ -1,18 +1,15 @@
-// Nango behind the connection port (EE-362, EE-553): the only code that knows Nango. Nango keeps every sign-in and
-// refreshes it. Naive holds one key, NANGO_API_KEY, which goes to Nango's API and nowhere else, and never asks Nango for a
+// Nango behind the connection port (EE-362, EE-553): the only code that calls Nango. The sign-ins are left
+// to Nango. Naive holds one key, NANGO_API_KEY, which goes to Nango's API and nowhere else, and never asks Nango for a
 // sign-in's own tokens.
 //
 //   nangoOver   `Outside` over whichever HttpClient is in scope, so a test puts its own service there
 //   NangoLive   the same over fetch
 //
-// Each request is one span with Nango's status and its id for the call. It holds no address of a request, because one
+// Each request is one span with the status of the answer and Nango's id for the call, when there are any. It holds no address of a request, because one
 // names a sign-in, and none of what was sent. Our trace id is not sent.
 //
-// What this code expects, which no receipt of a real run shows yet (./README.md): when Gmail itself says no, a 424
-// `script_http_error` with Gmail's own status under `upstream`; and once a person took the access away at Google, the
-// same 424 with Nango's own `invalid_credentials` inside; and a 4xx of Nango's own only for a call that never
-// reached Gmail, so that one failed. Every other failure of a change does not say whether Gmail acted,
-// so it counts as no answer, and the change is looked up.
+// `send` and `whyNot` below decide what an answer that is no result counts as. One that says no, Gmail's or Nango's own, ends
+// the change as failed. When no answer settles it, the change is unclear.
 
 import { Config, DateTime, Effect, Layer, Redacted, Schedule, Schema } from "effect";
 import { FetchHttpClient, HttpClient, HttpClientRequest, type HttpClientResponse } from "effect/http";
@@ -24,12 +21,12 @@ const SignIns = Schema.Struct({ connections: Schema.Array(Schema.Struct({ connec
 const Problem = Schema.Struct({ error: Schema.Struct({ code: Schema.String, payload: Schema.optional(Schema.Unknown), upstream: Schema.optional(Schema.Struct({ status: Schema.Number, body: Schema.optional(Schema.Unknown) })), original: Schema.optional(Schema.Struct({ status: Schema.String, output: Schema.optional(Schema.Unknown) })) }) });
 type Problem = typeof Problem.Type["error"];
 
-/** What Nango calls a sign-in it no longer has or can no longer renew. Deleting and calling name it differently. */
+/** The codes that count as a lost sign-in. */
 const GONE: ReadonlySet<string> = new Set(["invalid_credentials", "connection_not_found", "unknown_connection"]);
 const Inside = Schema.Struct({ error: Schema.Struct({ code: Schema.String }) });
-/** Nango's own error inside a tool's. Its code is a word, and Gmail's is a number. Pure. */
+/** An error of Nango's own inside a tool's, which is one whose code is a word. Pure. */
 const insideOf = (payload: unknown): string | null => Schema.is(Inside)(payload) ? payload.error.code : null;
-/** "Too many" is expected as a 429, or as a 403 that names it in the reason. Pure. */
+/** A 429 counts as too many, and so does a 403 that names it in the reason. Pure. */
 const tooMany = (up: { readonly status: number; readonly body?: unknown }): boolean => up.status === 429 || up.status === 403 && /"reason":"(?:userRateLimitExceeded|rateLimitExceeded|dailyLimitExceeded|quotaExceeded)"/.test(JSON.stringify(up.body) ?? "");
 /** How long to wait, in milliseconds, as the answer says it. Pure. */
 const waitOf = (headers: Readonly<Record<string, string | undefined>>, now: number): number | null => {
@@ -71,7 +68,7 @@ export const nangoOver = Layer.effect(Outside, Effect.gen(function* () {
     return yield* whyNot(service, response.status, said, waitOf(response.headers, DateTime.toEpochMillis(yield* DateTime.now)));
   }).pipe(Effect.withSpan("naive.nango", { kind: "client" }));
 
-  /** A request that changes nothing outside is tried again when it was not taken or not answered. A long wait is told and not waited for. */
+  /** Tries a read, a link or deleting a sign-in again, up to three times, on `NoAnswer`, or when a short wait was named. */
   const again = <A>(work: Effect.Effect<A, OutsideError>) => work.pipe(Effect.retry({
     schedule: Schedule.exponential("200 millis"), times: 3, while: (e) => e instanceof NoAnswer || e instanceof NotTaken && e.wait !== null && e.wait < 2000 }));
   const shaped = <A, I>(service: string, shape: Schema.Codec<A, I>, work: Effect.Effect<unknown, OutsideError>) =>
@@ -82,7 +79,7 @@ export const nangoOver = Layer.effect(Outside, Effect.gen(function* () {
       HttpClientRequest.bodyJsonUnsafe({ tags: { connection: ref }, ...(outside === null ? { allowed_integrations: [service] } : { connection_id: outside, integration_id: service }) }))))).pipe(
       Effect.map(({ data }) => ({ url: Redacted.make(data.connect_link), until: DateTime.makeUnsafe(data.expires_at) }))),
     find: ({ service, ref }) => shaped(service, SignIns, again(send(service, HttpClientRequest.get("/connections").pipe(HttpClientRequest.setUrlParams({ "tags[connection]": ref }))))).pipe(
-      // Two sign-ins under one link are the same person trying twice. One that works goes before one that does not.
+      // There may be two sign-ins under one ref. One that works goes before one that does not.
       Effect.map(({ connections }) => connections.filter((c) => c.provider_config_key === service).map((c) => ({ outside: c.connection_id, works: !c.errors.some((e) => e.type === "auth") })).toSorted((a, b) => Number(b.works) - Number(a.works))[0] ?? null)),
     forget: ({ service, outside }) => Effect.asVoid(again(send(service, HttpClientRequest.delete(`/connections/${encodeURIComponent(outside)}`).pipe(HttpClientRequest.setUrlParams({ provider_config_key: service }))))).pipe(
       Effect.catchTag("SignInRefused", () => Effect.void)),

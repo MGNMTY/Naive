@@ -4,16 +4,16 @@ Up: [engine](../README.md)
 
 ## What this is
 
-The one way a step reaches a tool outside the business ([EE-553](../../../../../docs/decisions/EE-553.json), [EE-555](../../../../../docs/decisions/EE-555.json)). A step asks the connection port for a job by its name, such as sending a mail. The port checks that the tool is connected and that a person said yes, writes the call down in Postgres, and only then asks the vendor. Nango is the vendor and Gmail is the one tool. [The design](../../../../../docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md) says why.
+The one way a step reaches a tool outside the business ([EE-553](../../../../../docs/decisions/EE-553.json), [EE-555](../../../../../docs/decisions/EE-555.json)). A step asks the connection port for a job by its name, such as sending a mail. For a change the port checks that the tool is connected and that a person said yes where one is needed, and writes the call down in Postgres before the change goes to the vendor. Nango is the vendor and Gmail is the one tool. [The design](../../../../../docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md) says why.
 
-Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of them reaches the real Gmail, and [what the code expects of it](#what-it-expects-of-gmail-and-nango) is below.
+Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of them reaches the real Gmail, and [how the code reads an answer](#how-the-code-reads-an-answer) is below.
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
 | [`port.ts`](./port.ts) | The port, `Connections`, and the errors a call can end with. `Outside` is what a vendor must do, so another vendor is another adapter. |
-| [`nango.ts`](./nango.ts) | The Nango adapter, the only file that knows Nango. It reads `NANGO_API_KEY`. |
+| [`nango.ts`](./nango.ts) | The Nango adapter, the only file that calls Nango. It reads `NANGO_API_KEY`. |
 | [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail` and `sendMail`. |
 | [`reading-mail.ts`](./reading-mail.ts) | The parts, the headers and the one address of a mail as Gmail gives it. Pure. |
 | [`../../store/postgres/connections.sql`](../../store/postgres/connections.sql) | The tables, and the functions that decide who may connect, who said yes and whether a change may be made. The app cannot write these tables itself. |
@@ -21,13 +21,13 @@ Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of
 
 ## Signing in
 
-1. `askToSignIn(who, GMAIL)` gives a connection and a link, with the time until which Nango keeps the link open. The link holds a secret: give it to that person, and never store or log it.
+1. `askToSignIn(who, GMAIL)` gives a connection and a link, with the time that Nango gives as the link's end. Treat the link as a secret: give it to that person, and never store or log it.
 2. Ask `signedIn(who, GMAIL, connection)` every few seconds. It says `connected` with the address of the account, `waiting` or `expired`. While the sign-in is of another account than the connection was made with, it fails with `another-account`.
 3. Show the address. If it is the wrong account, call `end` and ask again. A connection that is connected gets no new link (`connected-already`), because the link could bring in another account behind it. A sign-in that turns out to be of another account makes the connection `failing`.
 
-The port asks Nango only whether there is a sign-in, so a person's no at Google looks like `waiting` until the link runs out. After `expired`, ask again: the connection stays the same and the link is new.
+The port asks Nango whether there is a sign-in, and is not told of a person's no. After `expired`, ask again: the connection stays the same and the link is new.
 
-When the service later refuses the sign-in, the connection becomes `failing` and `failed_why` on its row in `account` says why. Nothing leaves over it until the person signs in again, which clears the reason.
+When the service later refuses the sign-in, the connection becomes `failing` and `failed_why` on its row in `account` says why. No draft is made and no mail is sent over it until it is connected again, which clears the reason.
 
 ## Sending one mail
 
@@ -37,29 +37,21 @@ When the service later refuses the sign-in, the connection becomes `failing` and
 stateDiagram-v2
   [*] --> Calling: allowed, and written down
   Calling --> Done: Gmail answers
-  Calling --> Failed: Gmail turns it down
-  Calling --> Unclear: no answer in 60 seconds
+  Calling --> Failed: the answer says no
+  Calling --> Unclear: no answer settles it
   Unclear --> Done: looked, and it is there
   Unclear --> Failed: looked, and it is not
   Done --> [*]
   Failed --> [*]
 ```
 
-An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, or the connection is not connected any more, a person looks, and `looked` keeps what they saw.
+An unclear mail is looked for only three minutes after it left, when Naive takes it that it can no longer land. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, or the connection is not connected any more, a person looks, and `looked` keeps what they saw.
 
-A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. The code expects Gmail to drop that header once a person changes the draft, and to find every draft whose subject holds the same words. So one of those with no mark means a person has to look, and no second draft is made. A lost draft whose subject the person changed, or that they sent themselves, is not found, and a second one is made. It waits for a yes like any other.
+A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. When none it finds has our mark and one has no such header, that one may be ours and changed by a person. So a person has to look, and no second draft is made. A lost draft whose subject no longer holds those words, or that they sent themselves, is not found, and a second one can be made. It waits for a yes like any other.
 
-## What it expects of Gmail and Nango
+## How the code reads an answer
 
-These are expectations and not findings. The code rests on them, and the stand-in answers this way. No run on a real account has left a receipt, so this folder does not show that any of them is so.
-
-- Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
-- Gmail keeps a header of our own on a draft until a person changes the draft. Then it rewrites the mail without it. It has no search for such a header.
-- A search for words in the subject finds every draft whose subject holds them.
-- A sent mail is in its draft's own conversation, and the draft waits until the mail has left.
-- Too many calls are a 429, or a 403 whose reason says so.
-- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. When the person took the access away at Google, the same 424 holds Nango's own `invalid_credentials`. A 4xx of Nango's own is for a call that never reached Gmail.
-- Nango may still hold a sign-in that Gmail refuses, until the person signs in again.
+What an answer that is no result counts as is decided by `send` and `whyNot` in [`nango.ts`](./nango.ts). What a look at the mailbox counts as is decided by the two `look` functions in [`gmail.ts`](./gmail.ts). Which answers the real Gmail and Nango give is not shown here, and not claimed.
 
 ## Run and test
 

@@ -9,7 +9,7 @@
 // of the draft and the mail, and a keyed hash of what the founder said yes to. Right before a mail leaves, the draft is read again, and one
 // that changed waits for a new yes (EM-3). One whose address was changed is never sent, because it was made for one person.
 //
-// Of the mailbox Naive reads the drafts and conversations it made. When Gmail's answer to making a draft was lost, it also lists
+// Of the mailbox Naive reads the addresses it sends as, and the drafts and conversations Naive made. When Gmail's answer to making a draft was lost, it also lists
 // the drafts since then whose subject holds the same words, whoever wrote them, and reads one header of each.
 //
 // Not built: reading a reply, reminders, and a count of the mails a day.
@@ -24,7 +24,7 @@ import { type ChangeJob, type ConnectionError, Connections, type ReadJob, type R
 import { addressIn, headerOf, Listed, Part, partsOf } from "./reading-mail.ts";
 
 const service = "google-mail";
-/** A header of our own on every draft. It leaves with the mail, so it does not say whose it is. */
+/** A header of our own on every draft. It does not say whose it is, in case it leaves with the mail. */
 const MARK = "X-Draft-Mark", PAGE = 100;
 /** Drafts with these words in the subject since a minute before, because Gmail's clock is not ours. Null when it has no word. Pure. */
 const draftsLike = (subject: string, at: DateTime.Utc): string | null => {
@@ -45,16 +45,16 @@ const conversation = job("mail-replies", "get-thread", (id: string) => ({ id, fo
 const ifThere = <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A | null, E> => Effect.catchIf(work, (e) => e instanceof TurnedDown && e.missing === true, () => Effect.succeed(null));
 /** Whether a draft that Naive made still waits. */
 const waiting = (read: ReadOver, draft: string) => Effect.map(ifThere(read(readDraft, draft)), (d) => d !== null);
-/** The first mail that left in a draft's conversation, by Naive or by hand. Null when none did, or the conversation is gone. */
+/** The first mail listed as sent in a draft's conversation, by Naive or by hand. Null when none did, or the conversation is gone. */
 const leftIn = (read: ReadOver, thread: string) => Effect.map(ifThere(read(conversation, thread)), (t) => t?.messages?.find((m) => m.labelIds?.includes("SENT"))?.id ?? null);
 
 const DraftKept = Schema.Struct({ draft: Schema.String, thread: Schema.String });
 /**
- * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. The code expects Gmail to keep
- * it, to have no search for it, and to replace a Message-ID with its own (./README.md). So the drafts since then whose subject holds the same words are listed, and
- * that header of each is read. A longer subject with those words in it is found too, and no other draft is opened. The code expects Gmail to drop the
- * header once a person changes the draft, so one that is found and has no mark may be ours, and a person has to look. One whose subject the person changed, or that
- * they sent themselves, is not found, and a second draft is made. It leaves only with a yes of its own.
+ * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. The drafts since then whose
+ * subject holds the same words are asked for, and that header of each is read. No other draft is opened. When none has the
+ * mark and one has no such header, that one may be ours and changed by a person, so a person has to look. One whose subject no
+ * longer holds those words, or that they sent themselves, is not found, and a second draft can be made. It leaves only with a
+ * yes of its own.
  */
 const makeDraft: ChangeJob<{ readonly raw: string; readonly mark: string; readonly subject: Effect.Effect<string, ConnectionError> }, typeof Ids.Type, typeof DraftKept.Type> = {
   ...job("mail-draft", "create-draft", ({ raw }) => ({ raw }), Ids),
@@ -72,8 +72,8 @@ const SentKept = Schema.Struct({ mail: Schema.String, thread: Schema.String });
 const sendDraft: ChangeJob<typeof DraftKept.Type, typeof Ids.Type, typeof SentKept.Type> = {
   ...job("mail-send", "send-draft", ({ draft }) => ({ id: draft }), Ids),
   kept: SentKept, keep: (o) => ({ mail: o.id, thread: o.threadId }),
-  // Expected (./README.md): the mail is in the draft's own conversation once it left, and the draft waits until then. With
-  // neither, one of them was deleted, and this look cannot tell which.
+  // A sent mail in the draft's own conversation counts as this one, and a draft that still waits as not sent. With neither,
+  // this look cannot tell.
   look: Effect.fnUntraced(function* ({ draft, thread }, _at, read) {
     const mail = yield* leftIn(read, thread);
     return mail !== null ? { there: { mail, thread } } : (yield* waiting(read, draft)) ? "not-there" : "cannot-tell";
@@ -103,7 +103,7 @@ export const GMAIL: Service = {
 
 /** One mail to one person. */
 export type Mail = { readonly to: string; readonly subject: string; readonly words: string };
-/** A draft as it stands in the mailbox, for the person to see, and `covers`, the hash of all of it that they say yes to. */
+/** A draft as it stands in the mailbox, for the person to see, and `covers`, the hash of it that they say yes to. */
 export type Seen = { readonly from: string | null; readonly to: string; readonly copies: string | null; readonly subject: string; readonly words: string; readonly files: number; readonly covers: string };
 
 const ADDRESS = /^[^\s@<>,;:"()[\]\\]+@[^\s@<>,;:"()[\]\\]+\.[^\s@<>,;:"()[\]\\]+$/;
@@ -133,7 +133,7 @@ const seenOf = (payload: Part): Seen => {
 };
 
 const draftKey = (name: string) => `${name}/draft`, sendKey = (name: string) => `${name}/send`;
-/** The draft's own mark. It is worked out from the name, so a draft is found when nothing else is known of it. */
+/** The draft's own mark. It is worked out from the business, the person and the name. */
 const markOf = (who: Session, name: string) => sha(`${who.business}/${who.person}/${name}`).slice(0, 32);
 
 /** Writes the mail as a draft in the person's own mailbox, once for one name, and reads it back as they would see it. */

@@ -52,7 +52,7 @@ Three systems have a port of their own and do not go through this one: the model
 4. The record of this change does not already say it was made.
 5. What leaves is cleared for that tool ([what may leave the box](../B12-authority-and-threat-model/README.md#57-what-may-leave-the-box-outside-services-are-audiences)).
 
-The port writes the record of a change, with its key, before the call goes out. In Gmail today a send needs a person's yes to the exact draft each time, because a business cannot set its own limits yet. A change that check 1, 2 or 3 stops leaves a span and no record, since nothing was tried.
+The port writes the record of a change, with its key, before the call goes out. The record that a Gmail connection starts with asks for a person's yes to each mail, because a business cannot set its own limits yet. A change that check 1, 2 or 3 stops leaves a span and no record, since nothing was tried.
 
 ## 3. How a call can end
 
@@ -66,7 +66,7 @@ The port writes the record of a change, with its key, before the call goes out. 
 | Down before the call was taken | no | tried again, inside the step's time |
 | No answer | nobody knows | the change is unclear, and is looked up before anything else |
 
-A failure that Nango reports without saying whether the tool acted counts as no answer.
+An answer that says no, the tool's or Nango's own, ends the change as failed. A failure that does not settle it counts as no answer.
 
 An unclear change is never made again to be safe. When the longest time a call may take is over, Naive looks in the tool for what the step made. If the tool cannot be asked, a person looks. If the change is there, it is recorded as made. If it is not, the step may try again, and that try has a key of its own.
 

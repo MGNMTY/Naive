@@ -90,7 +90,7 @@ The weak place is the link. Whoever can read the invitation can answer it, and t
 ## 4. What Naive may read
 
 - Only conversations it started, found by the conversation's id. The mailbox's permission is wider than that, because Gmail has none so narrow. The page says this before the founder signs in, and the port refuses every other read.
-- One case goes further, and it is built. When Gmail's answer to making a draft was lost, Naive looks for that draft. It lists the drafts made since then whose subject holds the same words, whoever wrote them, and reads one header of each to find its own mark. It keeps nothing of the others.
+- Two reads go further, and both are built. At the sign-in Naive reads the addresses the mailbox can send as. And when Gmail's answer to making a draft was lost, Naive looks for that draft. It lists the drafts made since then whose subject holds the same words, whoever wrote them, and reads one header of each to find its own mark. It keeps nothing of the others.
 - A reply is kept as the guest's words, with who and when. Attachments stay in the mailbox, and Naive opens none.
 - A reply is information. If it asks for money, a password or a change, the founder sees it, and nothing is done because of it.
 

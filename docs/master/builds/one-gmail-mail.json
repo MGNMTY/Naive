@@ -32,7 +32,7 @@
       },
       {
         "source": "EE-553",
-        "case": "a draft whose answer was lost is found by its mark; one whose words the person changed, or that is not among the newest hundred, waits for a person, and no second one is made; one whose subject they changed is not found, and the second one leaves only with a yes of its own",
+        "case": "a draft whose answer was lost is found by its mark, also when the person changed it; when none found has the mark, and one has none at all or there are more than the newest hundred, a person looks and no second one is made; one whose subject no longer holds the words is not found, and the second one leaves only with a yes of its own",
         "test": "packages/naive/src/engine/connections/connections-test.ts"
       },
       {
@@ -64,10 +64,10 @@
     "acceptance": [
       "packages/naive/src/engine/connections/connections-test.ts"
     ],
-    "skeleton": "eb0c4f12134507c79db135645547e507c744ec3e",
+    "skeleton": "2fcd27cc85bcded679734822891239c27640caaf",
     "frozen": [
       "packages/naive/src/engine/connections/connections-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VQbemCFAaW38dX1XV43Yfe"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8DDu5YpfSnyCJt4PHrCsiMZ"
   }
 }
