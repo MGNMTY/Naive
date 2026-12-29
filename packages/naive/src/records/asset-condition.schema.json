@@ -1,0 +1,349 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "asset-condition.schema.json",
+  "title": "Asset condition",
+  "description": "One look at one asset on one day: why it was looked at, how well it works, what was measured or seen, how hard it is used, what follows if it fails, and whether it is sound. It is written once and never edited, so how an asset ages is read from its looks in order. The work that follows is a work order. A check that passes or fails goods, a new installation or a gauge is an inspection. At <business>/assets/conditions/<id>.json (ISO 17359:2018 condition monitoring and diagnostics of machines; ISO 55001:2024 asset management).",
+  "type": "object",
+  "required": [
+    "id",
+    "looked_on",
+    "reason",
+    "found"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "asset": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The register item that was looked at, by fixed asset id"
+    },
+    "site": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The building that was looked at or that the asset is built into, by the short name the business uses for it"
+    },
+    "lease": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The lease on that building, by lease id, where it is leased"
+    },
+    "part": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which part was looked at, where it was not the whole, such as the main bearing or the roof over the store"
+    },
+    "looked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was looked at"
+    },
+    "reason": {
+      "enum": [
+        "due-date",
+        "fault-reported",
+        "sign-of-wear",
+        "after-repair",
+        "before-purchase-or-sale",
+        "after-incident",
+        "change-of-use",
+        "count",
+        "other"
+      ],
+      "description": "Why it was looked at on that day"
+    },
+    "reason_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What set off the look, in a sentence"
+    },
+    "looked_by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Who looked, by people record id, where it was someone in the business"
+    },
+    "outside_party": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The party id of whoever looked, where it was someone from outside"
+    },
+    "found": {
+      "type": "boolean",
+      "description": "Whether it was there to be looked at. False when it was looked for and not found"
+    },
+    "where": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where it was found, by the short name the business uses for the place"
+    },
+    "with": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "Who had it, by people record id"
+    },
+    "work_order": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The work order the look was done under, by id, where there was one"
+    },
+    "works": {
+      "enum": [
+        "as-it-should",
+        "below-its-best",
+        "barely",
+        "not-at-all"
+      ],
+      "description": "How well it did its job on that day"
+    },
+    "works_note": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it can and cannot do now, in plain words"
+    },
+    "signs": {
+      "type": "array",
+      "description": "What was measured or seen, one line per sign",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "sign"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "A short name for the sign, unique in the record"
+          },
+          "sign": {
+            "enum": [
+              "wear",
+              "heat",
+              "noise",
+              "vibration",
+              "leak",
+              "corrosion",
+              "crack",
+              "error-count",
+              "output",
+              "pressure",
+              "electrical",
+              "other"
+            ],
+            "description": "What kind of sign it is"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where on the asset it was found"
+          },
+          "seen": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was seen, heard or smelled, in plain words"
+          },
+          "measured": {
+            "type": "object",
+            "required": [
+              "value",
+              "unit"
+            ],
+            "additionalProperties": false,
+            "description": "The figure that was read, where one was taken",
+            "properties": {
+              "value": {
+                "type": "number",
+                "description": "The figure"
+              },
+              "unit": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The unit it is in, such as C, mm, bar or errors per day"
+              }
+            }
+          },
+          "normal": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What is normal for this sign on this asset, in the unit of the reading",
+            "properties": {
+              "low": {
+                "type": "number",
+                "description": "The lowest normal figure"
+              },
+              "high": {
+                "type": "number",
+                "description": "The highest normal figure"
+              },
+              "source": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Where the normal figure comes from, such as the maker's manual or the asset's own first readings"
+              }
+            }
+          },
+          "taken_with": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The instrument the figure was read with, by fixed asset id"
+          },
+          "photo": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The artifact id of a photograph or recording of the sign"
+          }
+        }
+      }
+    },
+    "use": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How hard it is used, and in what surroundings",
+      "properties": {
+        "run_total": {
+          "type": "object",
+          "required": [
+            "value",
+            "unit"
+          ],
+          "additionalProperties": false,
+          "description": "How much it has run since new, as its counter or log shows",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0,
+              "description": "The figure"
+            },
+            "unit": {
+              "enum": [
+                "hours",
+                "km",
+                "miles",
+                "cycles",
+                "units-made"
+              ],
+              "description": "What is counted"
+            }
+          }
+        },
+        "hours_per_week": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 168,
+          "description": "The hours it runs in a normal week"
+        },
+        "load": {
+          "enum": [
+            "light",
+            "normal",
+            "heavy",
+            "beyond-its-rating"
+          ],
+          "description": "How hard it is worked beside what it was made for"
+        },
+        "surroundings": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          },
+          "description": "What the place does to it, such as flour dust, damp, salt air or frost"
+        },
+        "carries_the_work": {
+          "enum": [
+            "with-room-to-spare",
+            "just",
+            "not-now",
+            "not-the-work-to-come"
+          ],
+          "description": "Whether it can carry the work asked of it today and the work already planned"
+        }
+      }
+    },
+    "if_it_fails": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What follows if it fails, as judged on that day",
+      "properties": {
+        "stops": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The work that stops, and who waits for it"
+        },
+        "felt": {
+          "enum": [
+            "at-once",
+            "within-a-day",
+            "within-a-week",
+            "later",
+            "hardly"
+          ],
+          "description": "How soon the business would feel it"
+        },
+        "stand_in": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What could do its work until it is mended, where anything could"
+        },
+        "harm": {
+          "enum": [
+            "none",
+            "minor",
+            "serious",
+            "fatal"
+          ],
+          "description": "The worst harm to a person that is likely"
+        },
+        "who_is_hurt": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Who could be hurt and how, by where they stand or what they do and never by name"
+        },
+        "goals": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "The goals that would slip, by goal id"
+        },
+        "risk": {
+          "type": "string",
+          "pattern": "^[a-z][a-z0-9-]*$",
+          "description": "The risk record that holds the chance and the cost of the failure, by id"
+        }
+      }
+    },
+    "soundness": {
+      "enum": [
+        "sound",
+        "watch",
+        "needs-work"
+      ],
+      "description": "Whether it is sound, to be watched or in need of work"
+    },
+    "soundness_why": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What that judgment rests on"
+    },
+    "look_again_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day by which it must be looked at again"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

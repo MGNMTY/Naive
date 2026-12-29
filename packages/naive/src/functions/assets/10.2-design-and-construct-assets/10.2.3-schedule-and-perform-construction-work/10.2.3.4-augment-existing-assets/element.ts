@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ChangeTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { AssetsAgent, ConstructionPlan } from "../../../../shared/owed.ts";
+import { AssetsAgent } from "../../../../shared/owed.ts";
+import { ConstructionPlan } from "../../../../../records/types/construction-plan.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Permit } from "../../../../../records/types/permit.record.ts";

@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ScheduleTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { AssetsAgent, ConstructionPlan } from "../../../../shared/owed.ts";
+import { AssetsAgent } from "../../../../shared/owed.ts";
+import { ConstructionPlan } from "../../../../../records/types/construction-plan.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Permit } from "../../../../../records/types/permit.record.ts";
 
@@ -23,8 +24,8 @@ export const e10_2_3_1: Element = {
     clash: proposed({ none: "no record says which job gives way when two need the same day" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ConstructionPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [{ record: ConstructionPlan, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: ConstructionPlan, place: "inside" },
     { record: Permit, place: "inside" },
