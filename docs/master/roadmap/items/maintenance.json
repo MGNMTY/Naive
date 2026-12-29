@@ -166,6 +166,7 @@
     "runs-on-postgres",
     "runs-side-by-side",
     "empty-fields-on-postgres",
+    "column-names-on-postgres",
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
