@@ -1334,7 +1334,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before, c.again.has(aid) ? putBefore(t) : undefined); break;
       case "judge": yield* judge(aid, tid, t, records, c.again.has(aid)); break;
       case "label": yield* label(aid, tid, t, records, builtFrom(all, t), before); break;
-      case "compute": return yield* compute(aid, tid, t, records, builtFrom(all, t));
+      case "compute": { const why = yield* compute(aid, tid, t, records, builtFrom(all, t)); if (why !== null) return why; break; }
       case "rule": {
         const r = yield* Activity.make({
           name: `rule/${tid}/${rules++}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
