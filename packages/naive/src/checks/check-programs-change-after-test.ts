@@ -1,5 +1,5 @@
 // A type of which one process asks for changes after the hand-over has exactly one that closes those requests (EE-654, B15
-// condition AE-3): a later process, or the owner's question inside the process that asks.
+// condition AE-12): a later process, or the owner's question inside the process that asks.
 //   node packages/naive/src/checks/check-programs-change-after-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";

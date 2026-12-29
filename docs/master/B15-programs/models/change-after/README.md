@@ -16,7 +16,7 @@ Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-progr
 ## Where the code holds each action
 
 - `Raise` and `Reword`: [the two tasks of the process that made the record](../../../../../packages/naive/src/engine/program/change-after.ts#L57).
-- `Read` and `Close`: [the later process closes only what the task that did the work had read, as it read it](../../../../../packages/naive/src/engine/program/change-after.ts#L87), and [the door refuses the close when the words changed since](../../../../../packages/naive/src/engine/program/acts.ts#L115).
+- `Read` and `Close`: [the later process closes only what the task that did the work had read, as it read it](../../../../../packages/naive/src/engine/program/change-after.ts#L87), and [the program runner refuses the close when the words changed since](../../../../../packages/naive/src/engine/program/acts.ts#L115).
 - `Closer`: [the check on programs refuses a type nobody closes](../../../../../packages/naive/src/checks/check-programs.ts#L332).
 
 ## Runtime view: a requirement changes after its cost estimate was handed on
@@ -33,14 +33,13 @@ sequenceDiagram
   Note over A: a second requirement changed
   A->>D: say it in the same request (requested)
   B->>D: change the estimate
-  B->>D: close the request
-  D-->>B: refused, its words changed since they were read
-  D->>B: the changed request starts run B again
+  Note over B: the words it worked from are no longer the request's, so it closes nothing
+  D->>B: the request's newer words start the later process again
   B->>D: change the estimate
   B->>D: close the request (requested to answered)
 ```
 
-- **Person decisions.** None here. Where no later process changes such records, the owner is asked in place of run B, and their yes closes the request. A person may also reject or withdraw the request at any time.
+- **Person decisions.** None here. Where no later process changes such records, a person is asked in place of run B, and their yes closes the request. A person may also reject or withdraw the request at any time.
 - **Bug path `ca-older-words.cfg`.** Run B closes the request on the words it read. The second requirement is said in a closed request, and the estimate never meets it.
 - **Bug path `ca-asked-once.cfg`.** The founder turned the first request down. The next change finds a request by that name on record, and is asked for nowhere.
 - **Bug path `ca-nobody.cfg`.** No process and no owner's question closes the request, so it stays open whatever anyone does.

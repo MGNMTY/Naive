@@ -88,7 +88,7 @@ export const wantIn = (id: string): Want | null => {
 };
 
 /** Whether a new record of a type answers the request with this name: it asks for any record of the type, or for one about a record that this one names.
- * A want of a kind stays open until a person settles it: the record it is about was there when it was asked for, and one that is stated says nothing of whether the change was looked at. One that falls due again stays open too, because a record stated today does not say that the thing was done by its day. Pure. */
+ * A want of a kind stays open until it is settled: the record it is about was there when it was asked for, and one that is stated says nothing of whether the change was looked at. One that falls due again stays open too, because a record stated today does not say that the thing was done by its day. Pure. */
 export const isAnsweredBy = (request: string, type: Named, record: Rec): boolean => {
   const want = wantIn(request);
   return want?.wants === type.id && want.due === undefined && want.about?.for === undefined && (want.about === null || ownersOf({ id: want.about.type }, type.id, record).has(want.about.id));

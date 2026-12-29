@@ -1,0 +1,172 @@
+{
+  "kind": "limit",
+  "machine": {
+    "table": {
+      "states": [
+        {
+          "s": "in-force",
+          "stage": "done",
+          "absorbing": false
+        },
+        {
+          "s": "off",
+          "stage": "gone",
+          "absorbing": false
+        }
+      ],
+      "events": [
+        {
+          "kind": "turn-off",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person turns a limit off, and Naive then asks them each time"
+        },
+        {
+          "kind": "turn-on",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "hold",
+          "refuse_rule": null,
+          "overridable": false,
+          "why": "only a person turns a limit on, because it lets Naive decide by itself"
+        }
+      ],
+      "moves": [
+        {
+          "from": "in-force",
+          "on": "turn-off",
+          "to": "off",
+          "when": []
+        },
+        {
+          "from": "off",
+          "on": "turn-on",
+          "to": "in-force",
+          "when": []
+        }
+      ],
+      "guards": []
+    }
+  },
+  "events": [
+    {
+      "kind": "turn-off",
+      "payload": "LimitEvents.turn-off: nothing",
+      "sender": "person"
+    },
+    {
+      "kind": "turn-on",
+      "payload": "LimitEvents.turn-on: nothing",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "Naive approves only while the limit is on",
+      "tla": "OnlyWhileItIsOn",
+      "predicate": "approveAlone in packages/naive/src/engine/passage-limit.ts gives within-its-limit the limit as the settings hold it, and its stage is done only in force; turning it off takes back no yes already given, the property TurningOffKeepsAYes"
+    }
+  ],
+  "operations": [],
+  "services": [],
+  "records": [],
+  "derived": [
+    {
+      "value": "the state of a limit",
+      "formula": "limitAt(id, config): what limits.<id> says in the business's settings, in-force when it says nothing, off when it says anything else or the settings cannot be read",
+      "examples": [
+        {
+          "inputs": {
+            "config": {}
+          },
+          "output": "in-force"
+        },
+        {
+          "inputs": {
+            "config": {
+              "limits": {
+                "passages-that-only-repeat": "off"
+              }
+            }
+          },
+          "output": "off"
+        },
+        {
+          "inputs": {
+            "config": null
+          },
+          "output": "off"
+        }
+      ]
+    }
+  ],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/passage-limit-test.ts",
+      "scenario": "PassageLimitCannotBeTurnedOff.cfg: the founder turns the limit off, and the passage Naive approved a moment before goes to a person",
+      "end_state": "off"
+    },
+    {
+      "path": "packages/naive/src/engine/passage-limit-test.ts",
+      "scenario": "an agent writes the settings to turn the limit off: a draft, or a refusal for a function's agent",
+      "end_state": "in-force"
+    }
+  ],
+  "model_steps": [],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the sha256 of each bound record against the one in built_from, and of each record a yes names against the same",
+    "concurrent_writes": "the settings file is the router's to order: two people changing it at once are two writes of one record"
+  },
+  "terms": [
+    "limit",
+    "passage",
+    "node kind"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/engine/kinds/limit.ts",
+      "packages/naive/src/engine/passage-limit.ts"
+    ],
+    "non_goals": [
+      "any limit but passages-that-only-repeat: another one is a new name in the settings and a rule of its own",
+      "admitting a settings write through the kind at the door; the gate holds or refuses an agent's write of that file (not built)",
+      "storing the approval Naive gives, which waits for the door to admit a component write (not built)"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 4,
+      "reason": "no operation of its own: the settings are written through the router as one record"
+    },
+    {
+      "item": 5,
+      "reason": "the kind uses no service: its table is pure"
+    },
+    {
+      "item": 6,
+      "reason": "a limit has no record of its own: it is a field of naive-config"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: a person turns it and code reads it"
+    },
+    {
+      "item": 11,
+      "reason": "no record of its own, so no record version to migrate (item 6)"
+    },
+    {
+      "item": 15,
+      "reason": "no operation of its own, so there is no span to name (item 4); the change of the settings is the router's write and its span"
+    }
+  ]
+}

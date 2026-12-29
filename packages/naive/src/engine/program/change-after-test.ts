@@ -14,7 +14,8 @@ import { validateValue } from "../../records/validate.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { Service } from "../../records/types/service.record.ts";
 import { allows, modify, placeOf } from "./acts.ts";
-import { asksForChange, changeAsked, closesChange, closesChanges, openChanges, ownerLooks } from "./change-after.ts";
+import { due, type DueProgram } from "../due.ts";
+import { asksForChange, changeAsked, changeSaidAgain, closesChange, closesChanges, openChanges, ownerLooks } from "./change-after.ts";
 import { activity, process as program, task, type Program, type Rec, type Task } from "./program.ts";
 import { requestIdFor, wantIn } from "./request-id.ts";
 import { programLayer, runProgram, type RunTrace } from "./run.ts";
@@ -158,6 +159,17 @@ test("a request that was worded again while the work was under way is not closed
   assert.deepEqual([b.read(R, CHANGE)!["status"], b.read(R, CHANGE)!["about"]], ["requested", "TEST its name is aim three"]);
   await b.run(later(), words); b.yes(); await b.run(later(), words);
   assert.deepEqual([b.read(S, "p-1")!["description"], b.read(R, CHANGE)!["status"]], ["TEST made for aim three", "answered"]);
+});
+test("the later process starts when a change is asked for, and again when the open request says a further one", () => {
+  const start = (t: ReturnType<typeof changeAsked>): DueProgram["triggers"][number] => { assert.ok(t.kind === "record-state"); const { type, ...rest } = t; return { ...rest, type: placeOf(type) } as DueProgram["triggers"][number]; };
+  const key = "service-delivery/later", route = `${R}/${CHANGE}`, now = "2026-06-15T00:00:00.000Z";
+  const runs = [{ workflow: key, at: "2026-06-10T00:00:00.000Z", outcome: "done" as const, by: "TEST", run: "r1" }];
+  const status = (triggers: DueProgram["triggers"], write: { readonly reached: readonly string[]; readonly changed?: readonly string[] }) => due([{ key, function: "service-delivery", title: "TEST", triggers }], runs, [{ route, at: "2026-06-11T00:00:00.000Z", ...write }], now)[0]!.status;
+  const both = [start(changeAsked(Service)), start(changeSaidAgain(Service))], raised = { reached: ["created", "requested"] }, reworded = { reached: [], changed: ["about", "basis"] };
+  assert.equal(status(both, raised), "due");
+  assert.equal(status(both, reworded), "due");
+  assert.equal(status([both[0]!], reworded), "not-due", "the first start alone misses the further change");
+  assert.equal(status(both, { reached: ["answered"], changed: ["status"] }), "not-due", "its own answer starts nothing");
 });
 test("the write that closes it is refused when the words changed since they were read", () => {
   const was = { id: CHANGE, about: "TEST newer", basis: ["service/p-1"], status: "requested" }, read = { ...was, about: "TEST older" };

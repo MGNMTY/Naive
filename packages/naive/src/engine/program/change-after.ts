@@ -1,7 +1,7 @@
 // What happens when something a record rests on changes after the record was handed on (EE-654, docs/master/B15-programs/
 // what-an-action-sets-off.md, "When something changes after the hand-over"). The process that made the record leaves it
 // alone (EE-646) and asks for a change (`asksForChange`). The one later process that changes such records does the work
-// and closes the request itself (`closesChanges`), or, where no later process does, the record's owner is asked
+// and closes the request itself (`closesChanges`), or, where no later process does, a person is asked
 // (`ownerLooks`). The check on programs refuses records of which changes are asked for and nobody, or more than one, closes them.
 
 import { Request } from "../../records/types/request.record.ts";
@@ -36,6 +36,8 @@ export const asksChange = (type: { readonly id: string }, ids?: IdStarts): Creat
 export const closesChange = (type: { readonly id: string }, ids?: IdStarts): ModifyAct => ({ ...modify(Request, ["status"], { ids: namesOf(type, ids), while: { field: "status", is: ["requested"], leaves: ["answered"] } }), asRead: ["about", "basis"], closes: type.id });
 /** What starts the later process: a change to a record of this type is asked for. Requests about other types do not start it. */
 export const changeAsked = (type: { readonly id: string }, ids?: IdStarts): ProgramTrigger => reaches(Request, "requested", {}, namesOf(type, ids));
+/** What starts it again: an open request says a further change, so its words change and its status stays. A later process listens for both. */
+export const changeSaidAgain = (type: { readonly id: string }, ids?: IdStarts): ProgramTrigger => ({ kind: "record-state", type: Request, fields: ["about"], ids: namesOf(type, ids) });
 
 /** Every request for a change to a record of a type, whatever became of it, with the record it is about and its number, the first one first. */
 const changesOf = (type: { readonly id: string }, all: readonly Rec[]): readonly { readonly request: Rec; readonly about: string; readonly nth: number }[] => all.flatMap((request) => {
@@ -81,8 +83,8 @@ export const asksForChange = <T>(type: TypedHandle<T>, says: AsksForChange): Rea
 
 /**
  * The last task of the later process: it closes each request that the task `after` read and got through, as it read it. A
- * request that came or was worded again since then stays open, and so does every one while that task's work was refused or
- * waits for a person's yes. With `ids` it answers for those records alone, and another process may answer for others.
+ * request that came or was worded again since then stays open, and so does one while the change to its record waits for a
+ * person's yes, and every one when a write of that task was refused. With `ids` it answers for those records alone, and another process may answer for others.
  */
 export const closesChanges = <T>(type: TypedHandle<T>, after: string, ids?: IdStarts): Task => task.code.compute({
   title: `Close the requests for a change to a ${type.id}`, act: closesChange(type, ids), reads: [Request], mayRead: [type], after,
@@ -93,7 +95,7 @@ export const closesChanges = <T>(type: TypedHandle<T>, after: string, ids?: IdSt
   },
 });
 
-/** Where no later process changes the record, or none that looks at what changed, the process that asks puts the request to the record's owner, whose yes closes it. */
+/** Where no later process changes the record, or none that looks at what changed, the process that asks puts the request to a person, for the record's owner to answer, and their yes closes it. */
 export const ownerLooks = <T>(type: TypedHandle<T>, ids?: IdStarts): Task => task.person({
   title: `Ask the owner to look at a ${type.id} again`, act: closesChange(type, ids), reads: [Request],
   asks: { id: `change-after/${type.id}`, text: "Something this record rests on changed after it was handed on. Change the record if it has to change, or leave it as it is. Say yes once you have looked." },

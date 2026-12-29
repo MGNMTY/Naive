@@ -27,8 +27,8 @@
 // no person took that same version back. An agent's yes is held as a draft for a person. No event carries a name or
 // says that a limit covers it: the door knows who acts, and the timeline's line holds them.
 //
-// Not built. The door admits no component write through this kind. No node kind stores a limit, so nothing draws the
-// `naive:cites` edge `within-its-limit` reads, and until something does Naive approves nothing alone. Nothing sets a
+// Not built. The door admits no component write through this kind, so no approval is stored. Whether the one limit there
+// is covers a passage is ../passage-limit.ts, which gives `within-its-limit` its `naive:cites` edge. Nothing sets a
 // passage's definition, `made` and `only_a_person`, from its document. `void` has no event out of it: a component whose
 // binding changes is a change of its definition, which is a pull request and not a move of this machine.
 
