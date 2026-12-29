@@ -10,7 +10,7 @@
     "EE-679",
     "EE-698"
   ],
-  "no_design": "The record types are data that existing generators turn into schemas, modules, node kinds and routes. They add no lifecycle shape: ten of them use a shared shape whose model stands under the element and record type modules view, and four have no lifecycle. The failing test named as the skeleton was committed before the types, but it was corrected once after they were built, and this record was written after them too. EE-698 allows this.",
+  "no_design": "The record types are data that existing generators turn into schemas, modules, node kinds and routes. They add no lifecycle shape: ten of them use a shared shape whose model stands under the element and record type modules view, and four have no lifecycle. The failing test was committed before the types. It was corrected once after they were built, and this record was written after them and then laid on the test's commit, which is the skeleton named here. So the order of the commits does not show that this record came first; EE-698 allows this.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -19,12 +19,12 @@
     "acceptance": [
       "packages/naive/src/functions/assets/needed-types-test.ts"
     ],
-    "skeleton": "27feddd7bffd0f0a27784de2631139d51638ea39",
+    "skeleton": "82a21962b49dcf0e7690cf0782dba3d48662cd4a",
     "frozen": [
       "packages/naive/src/functions/assets/needed-types-test.ts",
       "packages/naive/src/functions/assets/needed-types-catalog.ts"
     ],
-    "agreed_by": "EE-679",
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
     "corrections": [
       {
         "file": "packages/naive/src/functions/assets/needed-types-test.ts",
