@@ -1,7 +1,7 @@
 {
   "id": "2026-12-29-support-policy-and-channels",
   "date": "2026-12-29",
-  "about": "Three more contact channels, and the support policy document shows what its record holds (EE-772). By its author's account the change was written before this plan, in the draft of Customer Service's register, and taken out because EE-706 does not cover it. The build waits for that register, which brings the fields the document reads. Not built on main: all of it.",
+  "about": "Three more contact channels, and the support policy document shows what its record holds (EE-772). A first version of the change was written before this plan, in the draft of Customer Service's register. EE-706 does not cover it, so it gets a pull request of its own. The build waits for that register, which brings the fields the document reads. Not built on main: all of it.",
   "lines": [
     {
       "paths": "packages/naive/src/records/support-case.schema.json",
