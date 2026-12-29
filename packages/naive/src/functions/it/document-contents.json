@@ -4,9 +4,9 @@
  "function": "it",
  "baseline": {
   "items": 1826,
-  "held": 340,
+  "held": 364,
   "partly": 77,
-  "absent": 1409,
+  "absent": 1385,
   "noHolder": 229,
   "uncovered": 0
  },
@@ -1685,7 +1685,7 @@
    "document": "IT service catalog",
    "alternative": "One request page per service, with an index",
    "basis": "sourced",
-   "source": "https://answers.illinois.edu/systemoffices/130696",
+   "source": "https://events.educause.edu/sites/default/files/library/presentations/EC151/SESS22/EDUCAUSE_service_offering_template.docx",
    "writes": [
     "service"
    ],
@@ -1714,7 +1714,7 @@
      "item": "Who may use it and who may not",
      "state": "held",
      "fix": null,
-     "note": "service.eligibility holds who may ask for the service and on what condition.",
+     "note": "service.eligibility holds who may ask for the service and on what condition. Part of this is not in the source of this row (who may not use it): our own addition.",
      "fields": [
       "service.eligibility",
       "service.users"
@@ -1724,7 +1724,7 @@
      "item": "How to ask for it and how long a request normally takes",
      "state": "held",
      "fix": null,
-     "note": "service.request_time holds how long an ordinary request takes to fulfil; support holds where the request goes but no time. Part of this is not in the source of this row (how long a request normally takes): our own addition.",
+     "note": "service.request_time holds how long an ordinary request takes to fulfil; support holds where the request goes but no time.",
      "fields": [
       "service.request_time",
       "service.support"
@@ -1742,7 +1742,7 @@
      "item": "The hours it is kept up and what happens outside them",
      "state": "held",
      "fix": null,
-     "note": "operating_schedule is defined as the hours the service is kept up and watched, and its note as what happens outside those hours. Part of this is not in the source of this row (what happens outside those hours): our own addition.",
+     "note": "operating_schedule is defined as the hours the service is kept up and watched, and its note as what happens outside those hours.",
      "fields": [
       "service.operating_schedule.days[]",
       "service.operating_schedule.from",
@@ -1754,7 +1754,7 @@
      "item": "The level of service a person can count on",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-level.targets[].target holds the promised line; the service schema itself says a target is the service delivery function's record. Not in the source of this row: our own addition.",
+     "note": "service-level.targets[].target holds the promised line; the service schema itself says a target is the service delivery function's record.",
      "fields": [],
      "holder": "service-level"
     },
@@ -5296,7 +5296,7 @@
    "document": "IT investment return worksheet",
    "alternative": "IT portfolio value analysis",
    "basis": "sourced",
-   "source": "https://webarchive.library.unt.edu/eot2008/20080916140836id_/http://www.ocio.usda.gov/cpic/doc/Appendix_E_COST_BENEFIT_ANALYSIS.pdf",
+   "source": "https://evaluation.treasury.gov.au/sites/evaluation.treasury.gov.au/files/2025-07/guide-cost-benefit-analysis.docx",
    "writes": [],
    "contents": [
     {
@@ -5335,7 +5335,7 @@
      "item": "The worked out result: worth in today's money and months until it pays for itself",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.measurement_function can hold the formula for each result, and one reading per project then holds its answer.",
+     "note": "metric.measurement_function can hold the formula for each result, and one reading per project then holds its answer. Part of this is not in the source of this row (months until it pays for itself): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -5351,7 +5351,7 @@
      "item": "How the projects stand against each other once valued",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted ranking would, in its items, with worth and payback time as criteria read from the figures above; project.portfolio names the group and not the order.",
+     "note": "no record type in the model holds it; drafted ranking would, in its items, with worth and payback time as criteria read from the figures above; project.portfolio names the group and not the order. Part of this is not in the source of this row (projects set against each other; it compares the options for one): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -5434,7 +5434,7 @@
    "document": "IT portfolio adjustment memo",
    "alternative": "Review outcome for a troubled project or service",
    "basis": "sourced",
-   "source": "https://webarchive.library.unt.edu/web/20120915082322id_/http://www.cio.gov/documents/H-Corrective-Action-Plan.docx",
+   "source": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Template_Shells/Corrective_Action_Plan_Template_Shell.docx",
    "writes": [
     "decision-record",
     "project"
@@ -5444,7 +5444,7 @@
      "item": "The warning that brought the project or service up for review",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.bands.warning is the line whose crossing opens the review, so a review starts from a figure and not from a mood. Part of this is not in the source of this row (that this is what triggered the review; services): our own addition.",
+     "note": "metric.bands.warning is the line whose crossing opens the review, so a review starts from a figure and not from a mood. Part of this is not in the source of this row (services, not only projects): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -5452,7 +5452,7 @@
      "item": "The facts read before deciding: value, cost, dates, new technology",
      "state": "held",
      "fix": null,
-     "note": "decision-record.candidates[].evidence[] lists the records each option rests on, and what is newly possible can be among them. Part of this is not in the source of this row (new technology): from APQC's definition of the activity.",
+     "note": "decision-record.candidates[].evidence[] lists the records each option rests on, and what is newly possible can be among them. Not in the source of this row: the new technology is from APQC's definition of the activity, and the rest is our own addition.",
      "fields": [
       "decision-record.candidates[].evidence[]"
      ]
@@ -5461,7 +5461,7 @@
      "item": "The ways open: go on, reshape, pause or stop",
      "state": "held",
      "fix": null,
-     "note": "decision-record.candidates[].why lets each way be argued in its proposer's words before one is taken. Not in the source of this row: our own addition.",
+     "note": "decision-record.candidates[].why lets each way be argued in its proposer's words before one is taken. Part of this is not in the source of this row (the four ways by name): our own addition.",
      "fields": [
       "decision-record.candidates[].why"
      ]
@@ -5479,7 +5479,7 @@
      "item": "Which budget lines and project dates change because of it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.candidates[].patch[].field names each field the option would set, so budget and project move with the answer.",
+     "note": "decision-record.candidates[].patch[].field names each field the option would set, so budget and project move with the answer. Part of this is not in the source of this row (budget lines): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -17524,7 +17524,7 @@
    "document": "Operational incident record",
    "alternative": "Incident report with a timeline",
    "basis": "sourced",
-   "source": "https://answers.illinois.edu/86165",
+   "source": "https://sre.google/sre-book/example-postmortem/",
    "writes": [
     "incident"
    ],
@@ -17533,7 +17533,7 @@
      "item": "What broke, which services and components it touched, and who felt it",
      "state": "held",
      "fix": null,
-     "note": "incident.title, impact, services and configuration_items each hold one part of this in their own description. Part of this is not in the source of this row (the components it touched): our own addition.",
+     "note": "incident.title, impact, services and configuration_items each hold one part of this in their own description.",
      "fields": [
       "incident.title",
       "incident.impact",
@@ -17556,7 +17556,7 @@
      "item": "How urgent it is, judged by its reach",
      "state": "held",
      "fix": null,
-     "note": "incident.priority runs from p1 to p4 and is described as how far it reaches and how fast it must be answered.",
+     "note": "incident.priority runs from p1 to p4 and is described as how far it reaches and how fast it must be answered. Not in the source of this row: our own addition.",
      "fields": [
       "incident.priority"
      ]
@@ -17565,7 +17565,7 @@
      "item": "Who is working on it now",
      "state": "held",
      "fix": null,
-     "note": "incident.assigned_to holds the person or agent working on it.",
+     "note": "incident.assigned_to holds the person or agent working on it. Not in the source of this row: our own addition.",
      "fields": [
       "incident.assigned_to"
      ]
@@ -17584,7 +17584,7 @@
      "item": "What the people affected were told, and when they will hear more",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds the words sent to people inside while a service is down, since incident.impact says only who was hurt; drafted internal-message would, in its text, which also says when they will hear more.",
+     "note": "no record type in the model holds the words sent to people inside while a service is down, since incident.impact says only who was hurt; drafted internal-message would, in its text, which also says when they will hear more. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -18469,7 +18469,7 @@
    "document": "IT user request log",
    "alternative": "Monthly report on requests and how they were met",
    "basis": "sourced",
-   "source": "https://answers.illinois.edu/116322",
+   "source": "https://it.ucf.edu/wp-content/uploads/sites/7/2020/04/UCF-IT-Service-Request-Fulfillment-Policy-Procedure_04_01_2020.pdf",
    "writes": [
     "service-request"
    ],
@@ -18478,7 +18478,7 @@
      "item": "Who asked, what they want and why, and by when",
      "state": "held",
      "fix": null,
-     "note": "requested_by, requested_at, description and needed_by hold the four facts in plain fields. Part of this is not in the source of this row (by when it is wanted): our own addition.",
+     "note": "requested_by, requested_at, description and needed_by hold the four facts in plain fields. Part of this is not in the source of this row (why, and by when it is wanted): our own addition.",
      "fields": [
       "service-request.requested_by",
       "service-request.requested_at",
@@ -18500,7 +18500,7 @@
      "item": "Whether somebody has to agree to it first, and who did, when",
      "state": "partly",
      "fix": "drop",
-     "note": "status shows submitted, then approved or rejected; the version history already keeps who moved it and when, so no field repeats that. Part of this is not in the source of this row (when approval was given): our own addition.",
+     "note": "status shows submitted, then approved or rejected; the version history already keeps who moved it and when, so no field repeats that. Part of this is not in the source of this row (who agreed, and when): our own addition.",
      "fields": [
       "service-request.status"
      ],
@@ -18510,7 +18510,7 @@
      "item": "Where each request stands, and when it was finished",
      "state": "held",
      "fix": null,
-     "note": "status runs from draft to fulfilled or cancelled, and fulfilled_at dates the end.",
+     "note": "status runs from draft to fulfilled or cancelled, and fulfilled_at dates the end. Part of this is not in the source of this row (the day it was finished): our own addition.",
      "fields": [
       "service-request.status",
       "service-request.fulfilled_at"

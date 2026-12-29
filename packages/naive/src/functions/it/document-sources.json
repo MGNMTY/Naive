@@ -312,16 +312,16 @@
   },
   {
    "activity": "8.1.5.3",
-   "url": "https://answers.illinois.edu/systemoffices/130696",
-   "opened": "2026-12-28",
+   "url": "https://events.educause.edu/sites/default/files/library/presentations/EC151/SESS22/EDUCAUSE_service_offering_template.docx",
+   "opened": "2026-12-29",
    "headings": [
-    "Service Description",
-    "Eligibility",
-    "Cost",
-    "How to Access",
-    "Support/Hours",
-    "Contact Point for support",
-    "Provided by (optional)"
+    "Service Offering Template",
+    "Service Owner",
+    "Audience",
+    "Service Levels",
+    "Service Cost",
+    "Requesting the Service",
+    "Support Contact"
    ]
   },
   {
@@ -957,16 +957,15 @@
   },
   {
    "activity": "8.2.6.2",
-   "url": "https://webarchive.library.unt.edu/eot2008/20080916140836id_/http://www.ocio.usda.gov/cpic/doc/Appendix_E_COST_BENEFIT_ANALYSIS.pdf",
-   "opened": "2026-12-28",
+   "url": "https://evaluation.treasury.gov.au/sites/evaluation.treasury.gov.au/files/2025-07/guide-cost-benefit-analysis.docx",
+   "opened": "2026-12-29",
    "headings": [
-    "Estimate Costs",
-    "Estimate Tangible Benefits",
-    "Quantify Intangible Benefits",
-    "Discount Costs and Benefits",
-    "Perform Sensitivity Analysis",
-    "Sample Payback Period",
-    "Compare Investments"
+    "The base case and options",
+    "Costs and benefits",
+    "The discount rate (r)",
+    "Result metrics",
+    "Interpreting results",
+    "Sensitivity analysis"
    ]
   },
   {
@@ -984,15 +983,17 @@
   },
   {
    "activity": "8.2.6.4",
-   "url": "https://webarchive.library.unt.edu/web/20120915082322id_/http://www.cio.gov/documents/H-Corrective-Action-Plan.docx",
-   "opened": "2026-12-28",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Template_Shells/Corrective_Action_Plan_Template_Shell.docx",
+   "opened": "2026-12-29",
    "headings": [
-    "Updated Project Description",
-    "Challenges and Variances",
-    "Updated Cost, Schedule and Performance",
-    "Risk Summary",
-    "Governance",
-    "Project Management"
+    "Associated Issue or Risk ID",
+    "Corrective Action Plan Owner",
+    "Project Change request Necessary",
+    "Expected Action Plan Implementation Date",
+    "Root Cause Evaluation",
+    "Action Steps",
+    "Alternatives Considered",
+    "Improvement Metric and Timeframe"
    ]
   },
   {
@@ -3211,17 +3212,16 @@
   },
   {
    "activity": "8.7.6.5",
-   "url": "https://answers.illinois.edu/86165",
-   "opened": "2026-12-28",
+   "url": "https://sre.google/sre-book/example-postmortem/",
+   "opened": "2026-12-29",
    "headings": [
-    "Incident Record Requirements",
-    "Affected Service",
-    "Start Timestamp",
-    "Discovery Timestamp",
-    "Incident Priority",
-    "Actions Taken",
-    "Incident Communications",
-    "Post-Incident Reviews (PIR)"
+    "Example Postmortem",
+    "Impact",
+    "Root Causes",
+    "Resolution",
+    "Detection",
+    "Action Items",
+    "Timeline"
    ]
   },
   {
@@ -3369,17 +3369,15 @@
   },
   {
    "activity": "8.7.8.3",
-   "url": "https://answers.illinois.edu/116322",
-   "opened": "2026-12-28",
+   "url": "https://it.ucf.edu/wp-content/uploads/sites/7/2020/04/UCF-IT-Service-Request-Fulfillment-Policy-Procedure_04_01_2020.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Service Request Record Requirements",
-    "User Provided Information",
-    "Associated Service Offering",
-    "Approval Status",
-    "Request Status",
-    "Closed Date/Time",
-    "SLA Compliance %",
-    "Customer Satisfaction (CSAT)"
+    "Requested For",
+    "Service Desk Ticket Registration",
+    "Requested Item States",
+    "Awaiting Requester Confirmation",
+    "Closed Complete",
+    "Service and Operational Level Targets"
    ]
   },
   {
