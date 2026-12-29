@@ -22,7 +22,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | purchase-order | 4.2.4.4, 4.2.4.5, 4.2.4.6, 4.2.4.7 | 4.2.4 | 4.2 (lifted) | procurement.json, one file per entry |
 | requisition | 4.2.4.1, 4.2.4.2, 4.2.4.3, 4.2.5.3 | 4.2 | 4.2 | procurement.json, one file per entry |
 | supplier | 4.2.3.1, 4.2.3.2, 4.2.5.1, 4.2.5.2 | 4.2 | 4.2 | procurement.json, section |
-| supplier-contract (schema not built) | 4.2.3.3, 4.2.3.4 | 4.2.3 | 4.2 (lifted) | procurement.json, one file per entry |
+| supplier-contract (read `contract`, EE-598) | 4.2.3.3, 4.2.3.4 | 4.2.3 | 4.2 (lifted) | procurement.json, one file per entry |
 | inspection | 4.3.3.1, 4.3.3.2, 4.3.3.3, 4.3.3.4 | 4.3.3 | 4.3 (lifted) | production.json, one file per entry |
 | lot | 4.3.1.4, 4.3.1.7, 4.3.2.1, 4.3.2.2, 4.3.3.4, 4.3.4.2 | 4.3 | 4.3 | production.json, one file per entry |
 | shipment | 4.4.2.1, 4.4.2.2, 4.4.2.4, 4.4.2.5, 4.4.3.2, 4.4.3.4, 4.4.3.8, 4.4.4.1, 4.4.5.1, 4.4.5.2, 4.4.5.3 | 4.4 | 4.4 | logistics-and-warehousing.json, one file per entry |

@@ -108,7 +108,7 @@ Definition: Carries legal and ethical work across the boundary. It writes every 
 | 12.4.6 Protect intellectual property | requests to Products and Risk and compliance to protect and license intellectual property |
 | 12.4.7 Resolve disputes and litigations | the decision to settle, defend or do nothing, with the matter requested from Risk and compliance |
 | 12.4.8 Provide legal advice/counseling | requests to Risk and compliance for each legal question |
-| 12.4.9 Negotiate and document agreements/contracts | the agreements with 12's counterparty roles, and requests to other functions for theirs |
+| 12.4.9 Negotiate and document agreements/contracts | the agreements with every party outside the business, each a `contract` (EE-598) |
 
 APQC note (verbatim): "Managing legal practices to abide by the law, as well as ethical practices."
 

@@ -30,8 +30,8 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | marketing-plan | 3.3.1, 3.3.2.3, 3.3.5.5, 3.3.8 | 3.3 | 3.3 | marketing-plans.json, section |
 | price-list | 3.3.3.2, 3.3.3.3, 3.3.3.4, 3.3.3.6, 3.3.3.7, 3.3.3.8, 3.3.3.12, 3.3.6.4 | 3.3 | 3.3 | marketing-plans.json, section |
 | public-assets | 3.3.9.1 | 3.3.9.1 | 3.3 (lifted) | marketing-plans.json, section |
-| partner-agreement (schema not built) | 3.4.2.8, 3.4.2.9 | 3.4.2 | 3.4 (lifted) | sales-strategy.json, one file per entry |
-| customer-contract (schema not built) | 3.5.3.12, 3.5.3.15 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
+| partner-agreement (read `contract`, EE-598) | 3.4.2.8, 3.4.2.9 | 3.4.2 | 3.4 (lifted) | sales-strategy.json, one file per entry |
+| customer-contract (read `contract`, EE-598) | 3.5.3.12, 3.5.3.15 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
 | opportunity | 3.5.1.2, 3.5.1.3, 3.5.1.4, 3.5.1.5, 3.5.1.6, 3.5.1.8, 3.5.3.1, 3.5.3.2, 3.5.3.6, 3.5.3.15, 3.5.7 | 3.5 | 3.5 | sales-plans.json, one file per entry |
 | quote | 3.5.3.9, 3.5.3.13, 3.5.3.14 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
 | sales-order | 3.5.4.1, 3.5.4.5, 3.5.4.6, 3.5.6, 3.5.8 | 3.5 | 3.5 | sales-plans.json, one file per entry |
@@ -132,8 +132,8 @@ Requests from other functions answered here:
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | customer-account | 3.2.7, 3.3.5, 3.4.2, 3.5.2, 3.5.4; read by Customer service, Finance and others that read customer today | 3.0 (T8 over 3.2.7.2, 3.3.5.5, 3.4.2.x, 3.5.2.x, 3.5.4.2) | rename customer to customer-account and narrow it: identity and state move to relationship (role customer); billing fields go to Finance (C6 gap 4) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | customer-contract | 3.5.3.12, 3.5.3.15; read by 3.5.4 | 3.5 | new record type, the customer part of the decided contract split | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | partner-agreement | 3.4.2.8, 3.4.2.9; read by 3.5.5 | 3.4 | new record type, the sales partner part of the decided contract split | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | customer-contract | 3.5.3.12, 3.5.3.15; read by 3.5.4 | 3.5 | replaced by `contract`, the one type for every party outside (EE-598). Where this view still says customer-contract, read contract | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N3 | partner-agreement | 3.4.2.8, 3.4.2.9; read by 3.5.5 | 3.4 | replaced by `contract`, the one type for every party outside (EE-598). Where this view still says partner-agreement, read contract | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 ## 8. Reads deleted (delete first, own what survives)
 

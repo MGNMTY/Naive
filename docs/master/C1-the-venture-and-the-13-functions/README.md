@@ -153,7 +153,7 @@ records no revisit at all.
 
 - **E1 The venture's own machinery.** `activity` and `activity-summary` are owned by the venture; `activity-summary` is derived. The `handoff` record type is deleted: its 439 writing steps become B8 requests (R4).
 - **E2 One promise, three homes** and **E3 Surveys.** Reopened by T8 ([B3](../B3-theorems-t1-to-t8/README.md)): split by service and by audience, each part owned where its writers' lowest common ancestor is. (Their first answers, one `service-level` owned by Service delivery and one `survey` owned by Customer service, are superseded.)
-- **E4 Legal.** Every outside contract is one type, `contract`, kept by External relationships (EE-598, not split by role); employee terms stay with Human capital; `legal-matter` goes to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture, and function 12 compiles.
+- **E4 Legal.** Every outside contract is one type, `contract`, kept by External relationships (EE-598, not split by role); employee terms stay with Human capital; `legal-matter` goes to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture, and function 12 compiles. The element files, and the process tables that repeat them, keep the names of the split (`customer-contract`, `partner-agreement`, `supplier-contract`, `stakeholder-agreement`); read each as `contract`.
 - **E5 Product registration has no record type.** 6.3.1 Register products records which customer holds which unit (an installed base). No schema holds it. Under [B5](../B5-needs-amendments-and-the-membership-test/README.md) this gap is a need when a business raises it.
 
 ## Runtime view
@@ -291,7 +291,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | Decision | What it says | Enforcer |
 |---|---|---|
 | R1 to R10 (2026-12-15) | One owner at LCA (T5, T8), boundary requests instead of handoffs, derived summaries, synced rail mirrors, membership test, and one combined cross-function table check. | Cross-function check (pending in-repository port) |
-| E1 to E5 (2026-12-15) | `handoff` deleted; `service-level` and `survey` split by T8; legal contracts split by counterparty role with `board-meeting` at level 0; product registration handled as a B5 need. | Function tables and `data-model.json` |
+| E1 to E5 (2026-12-15) | `handoff` deleted; `service-level` and `survey` split by T8; legal contracts split by counterparty role with `board-meeting` at level 0 (the split replaced by one type, EE-598); product registration handled as a B5 need. | Function tables and `data-model.json` |
 | EE-348 | Build contracts for level 0 kinds (`phase`, `start`, `board-meeting`). | the `phase` and `start` kind modules |
 | EE-350 | `start` scaffolds an offline business folder; a box exists only on the hosted Naive platform from the founding act. | `start.ts` and `check-folder.ts` |
 | Venture contract (2026-12-21 06:52Z, message cmsg_01TRojivaFzywKqAKrsycdv8FjUrPT7PwXNMq1b9XVCkpz) | Confirmed the venture's A-0 inputs, controls, outputs and mechanisms table and the rule that a record inside the box is state while outputs are only what leaves it. | `C1-OUT` (not built) |
