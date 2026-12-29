@@ -30,8 +30,13 @@
     },
     {
       "view": "C2.3",
-      "rule": "sales order, customer contract, price list",
+      "rule": "sales order, price list",
       "why": "Structure: named as a neighbour, its kinds are not read here."
+    },
+    {
+      "view": "C2.12",
+      "rule": "customer contract",
+      "why": "Structure: it keeps every contract with a party outside the business (EE-598)."
     },
     {
       "view": "C2.7",
