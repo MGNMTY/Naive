@@ -177,6 +177,7 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "compute-task-effect",
     "live-after-on-postgres",
     "lock-lost-twice",
     "postgres-18",

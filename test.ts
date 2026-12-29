@@ -124,6 +124,8 @@ export const steps: Step[] = [
   ["a program reads a view of venture.json (strategy/core) as one record with the view's own fields, an import finds the same one, and a business that has said none of it has no such record", "node", ["packages/naive/src/engine/program/venture-view-test.ts"]],
   ["program sources: a task that hashes what a record cites writes only the field it owns", "node", ["packages/naive/src/engine/program/sources-act-test.ts"]],
   ["program call: one task runs on its own for the record it creates, and nothing else of its process runs", "node", ["packages/naive/src/engine/program/call-test.ts"]],
+  ["program compute effects: a task whose rule is an Effect runs inside the run, and one that fails writes nothing and gives its reason (EE-542)", "node", ["packages/naive/src/engine/program/compute-effect-test.ts"]],
+  ["program compute effects, worked out again: a rule that is an Effect runs again when what it rests on changed, and one that fails then leaves nothing to say yes to (EE-542, EE-582)", "node", ["packages/naive/src/engine/program/compute-effect-again-test.ts"]],
   ["program ask first: a new record that lacks what only a person can say is asked about before it is written, and a no leaves none", "node", ["packages/naive/src/engine/program/ask-first-test.ts"]],
   ["program behind: a run is told which of its process's records rest on an older input, and nothing is written because of it (B15 8.2)", "node", ["packages/naive/src/engine/program/behind-test.ts"]],
   ["a question about a missing record names what the waiting work checks in it, and an answer that would leave the work waiting is sent back once with the reason (RL-15)", "node", ["packages/naive/src/engine/program/looked-at-test.ts"]],
