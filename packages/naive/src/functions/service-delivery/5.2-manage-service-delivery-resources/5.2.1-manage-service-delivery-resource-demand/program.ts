@@ -1,7 +1,6 @@
 // service-delivery 5.2.1 "Manage service delivery resource demand". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
-import { requestIdFor } from "../../../../engine/program/request-id.ts";
 import { e5_2_1 } from "./element.ts";
 import { activity, process, unchecked, unwritten, type Facts, type Rec } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
@@ -10,7 +9,7 @@ import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 import type * as T from "../../../../records/types/records.d.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
-import { decisionNow, raising, ref, type AskFor, type Decide, type Reason } from "../../raises.ts";
+import { decisionNow, raising, ref, requestNow, type AskFor, type Decide, type Reason } from "../../raises.ts";
 import { assignedIn, daysOf, hoursOf, inOrder, jobOf, jobsOf, placesIn, quarterAhead, running, sum, touches, type Hours, type Place } from "../hours.ts";
 
 /** The forecast of the delivery hours in a quarter. */
@@ -33,7 +32,7 @@ const agreed = (f: Facts): readonly Decide[] => {
   const q = quarterAhead(f.today), places = placesIn(f, q), { hours, leftOut } = hoursOf(places);
   if (!places.length) return [];
   // The request this activity raises rests on this decision, so only one that rests on engagements holds what customers expect.
-  const said = inOrder(f, Request).find((r) => { const v = r.value as unknown as T.Request; return r.id === requestIdFor(Forecast, expectedIn(q.id)) && ["requested", "approved"].includes(v.status) && (v.basis ?? []).some((b) => b.startsWith(`${ServiceEngagement.id}/`)); });
+  const asked = requestNow(f, Forecast, expectedIn(q.id)), said = inOrder(f, Request).find((r) => { const v = r.value as unknown as T.Request; return r.id === asked && ["requested", "approved"].includes(v.status) && (v.basis ?? []).some((b) => b.startsWith(`${ServiceEngagement.id}/`)); });
   const deals = inOrder(f, Opportunity).filter((o) => !["won", "lost"].includes(String(o.value["pipeline_stage"]))), on = (r: Rec) => (p: Place): boolean => p.job.id === r.id;
   const reasons: readonly Reason[] = [
     ...jobsOf(places).map((r): Reason => ({ claim: `${r.id} takes ${hoursOf(places.filter(on(r))).hours} hours a week in ${q.id}`, kind: "for", from: [job(r)] })),

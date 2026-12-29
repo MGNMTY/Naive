@@ -70,6 +70,8 @@ holds(program, "5.2.1.4", {
     { record: "service-engagement", put: [{ ...FIRST, assignments: [LEAD_NO_HOURS, HELPER, BEFORE] }], leaves: [agreed(18, true, "10 hours a week", "lead", "left out")] },
     { record: "opportunity", put: [{ ...OPEN, pipeline_stage: "won" }], leaves: [agreed(38, true, "running engagements alone")] },
     { record: "request", put: [{ ...CUSTOMERS, status: "rejected" }], leaves: [agreed(38, false)] },
+    // The request was withdrawn because nothing called for it, and asked again under a new id when something did.
+    { record: "request", put: [{ ...CUSTOMERS, status: "withdrawn", note: "withdrawn because nothing called for it" }, { ...CUSTOMERS, id: `${CUSTOMERS.id}-again` }], leaves: [agreed(38, true, `request/${CUSTOMERS.id}-again`)] },
   ],
   changed: [
     { record: "service-engagement", put: [{ ...FIRST, assignments: [{ ...LEAD, hours_per_week: 25 }, HELPER, BEFORE] }], leaves: [agreed(43, true, "35 hours a week")] },

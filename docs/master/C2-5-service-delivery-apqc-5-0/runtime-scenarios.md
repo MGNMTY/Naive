@@ -41,11 +41,11 @@ sequenceDiagram
   participant R as Workflow run of 5.3.2
   participant D as Door
   participant P as Person
+  R->>R: check that each part a record shows is in place
   R->>D: start (code)
   D-->>R: service-system starting
-  R->>R: check that each part is in place
-  P->>P: carry out one pretend job and write down what happened
-  alt a part fails or the trial fails
+  P->>D: carry out one pretend job and write down what happened
+  alt a part fails, or the trial names a part that failed
     R->>D: hold, with the reason (code)
     D-->>R: service-system held
     R->>D: restart, once the part is put right (code)
@@ -55,9 +55,9 @@ sequenceDiagram
   D-->>P: service-system live
 ```
 
-1. The run starts the system. Node `service-system`: planned to starting (`start`, code).
-2. Code checks each part, and a person carries out one pretend job. The result is written on the record.
-3. A part or the trial fails. Node `service-system`: starting to held (`hold`, code). It goes back only to starting (`restart`, code), so it is tried again before anyone relies on it.
+1. Code checks each part a record shows, and starts the system once all of them are in place. Node `service-system`: planned to starting (`start`, code).
+2. A person carries out one pretend job. The result is written on the record. A trial that failed and names no part leaves the system starting, and it is tried again.
+3. A part fails, or the trial names the part that failed. Node `service-system`: starting to held (`hold`, code). It goes back only to starting: code moves it once the records show the part is right (`restart`), and a person says so for what no record shows. So it is tried again before anyone relies on it.
 4. A person puts it live. Node `service-system`: starting to live (`go-live`, person).
 5. Failure, the bug path of System-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then draft with `by = agent`. Under the design (System-design.cfg) the agent's attempt is held and the node stays absent.
 6. End: the node is live, and it was tried first.
@@ -74,25 +74,24 @@ sequenceDiagram
   participant A as Workflow run of 5.3.4
   R->>D: create, one run for one delivery (code)
   D-->>R: service-run due
-  P->>R: it was not delivered, and why
-  R->>D: miss (code)
-  D-->>R: service-run missed
-  A->>D: write the shortfall: what fell short, who caused it, the target missed
-  D-->>A: service-run missed, with its cause
+  P->>R: it was not delivered, what fell short and who caused it
+  R->>D: miss, with the shortfall (code)
+  D-->>R: service-run missed, with its cause
+  A->>D: ask for the remedy, and for the customer to be told (requests)
   A->>D: finish (code)
   D-->>A: refused: missed is final
 ```
 
 1. Each delivery of a service the business sells is one run. Node `service-run`: absent to due (`create`, code).
-2. The performer says what happened. Node `service-run`: due to missed (`miss`, code), or to interrupted (`interrupt`, code) and from there to done or missed.
-3. 5.3.4 writes the shortfall on the run. The state stays missed. The cause is held here once, and an incident points at it.
+2. The performer says what happened. A run is marked missed only with its shortfall: what fell short and who caused it. Node `service-run`: due to missed (`miss`, code), or to interrupted (`interrupt`, code) and from there to done or missed.
+3. 5.3.4 asks for the remedy, unless the customer was the cause, and for the customer to be told. A run that fell short with no cause written on it, such as one stopped part way, is asked about first, and 5.3.4 writes the shortfall on it. The cause is held here once.
 4. Failure, someone tries to turn the missed run into a done one: the table has no row out of missed, so the door refuses it.
 5. Failure, the bug path of ServiceRun-anyone.cfg: an agent fires `create` itself, with no schema check and no person. TLC's path is two states long: absent, then due with `by = agent`. Under the design (ServiceRun-design.cfg) the agent's attempt is held and the node stays absent.
 6. End: the run is missed, and its cause is on it.
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table), for the four flows on this page. What concerns the function or one record type is answered in [the view's own tables](README.md#gap-table).
+The 12 questions of the [gap table](../README.md#gap-table), for the flows of the five scenarios. What concerns the function or one record type is answered in [the view's own tables](README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
@@ -106,5 +105,5 @@ The 12 questions of the [gap table](../README.md#gap-table), for the four flows 
 | 8 | answered | every run is bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | a delivery that was missed stays missed, with its cause written on it ([Scenario 5](#scenario-5-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 4) |
 | 10 | answered | planning and startup may change one service system at the same moment, and the later write reads the earlier one first; both orders are tested ([the test](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.2-perform-service-delivery-system-startup/program-test.ts)) |
-| 11 | open | not built (owner F-master): one of these four flows is stopped by a person part way, and what state its record is left in |
+| 11 | open | not built (owner F-master): one of these flows is stopped by a person part way, and what state its record is left in |
 | 12 | answered | each step says who acts: code, or a person by a signed act; an agent's own attempt is held ([Scenario 4](#scenario-4-a-service-system-is-started-and-put-live-532), step 5) |

@@ -1,4 +1,4 @@
-// What Service Delivery's own records must be able to hold, one case per thing its documents need.
+// What the fields added to Service Delivery's own records must be able to hold.
 //   node packages/naive/src/functions/service-delivery/records-test.ts
 //
 // Each case is an item of document-contents.json that no field held before. Every record here is practice text: the

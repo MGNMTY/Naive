@@ -25,7 +25,7 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document register: for each activity, and each process with no activities, the document it produces, the source its row cites, and for each content the record field that holds it or the record that should. `node packages/naive/src/checks/check-document-contents.ts` holds it to the schemas; the counts in its head may only improve. |
 | [document-sources.json](./document-sources.json) | For each row of the register that rests on a published document: its address, the day it was opened and headings found there, word for word. Where our own reading did not find a content there, its note in the register says so; no check decides that. |
-| [records-test.ts](./records-test.ts) | What this function's own records must be able to hold, one case per thing its documents need, with the shapes they must refuse |
+| [records-test.ts](./records-test.ts) | What the fields added to this function's own records must be able to hold, with the shapes they must refuse |
 | [what-silent-activities-write.ts](./what-silent-activities-write.ts) | A specification a person agreed on December 26: for each activity that names no record type that exists, the record it should write and from which fields, and what it does with an input that is missing, not good enough, changed or taken back |
 | [what-silent-activities-write-test.ts](./what-silent-activities-write-test.ts) | Whether that specification is whole and true to the records |
 | [raises.ts](./raises.ts) | How an activity raises a request or a decision, written once for all of them |
