@@ -50,6 +50,14 @@
     "frozen": [
       "packages/naive/src/engine/idea-race-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/idea-race-test.ts",
+        "at": "24d737306d81cfe401bff1c8ec0352ffbb0d8254",
+        "what": "A wrong example (EE-689): it confirmed a slot without naming the words the person was shown. It now names the reading the slot holds, because a person confirms an idea in exactly the words shown (EE-749). Every case and every assertion stays, so the test asks for as much as before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
