@@ -1,7 +1,7 @@
 {
   "id": "EE-646",
   "date": "2026-12-27",
-  "decision": "Once a process hands a record on, it no longer changes that record, and one later process takes it over. The agents added how it is held: each step says in which states of the record it writes, and the door refuses it in any other. The later process's first change may itself be the hand-over. The agents also conclude from the rule that when something the record rests on changes after the hand-over, the process that made it leaves the record alone and raises a request that says what changed. Who answers that request is not settled here. Not built on main.",
+  "decision": "Once a process hands a record on, it no longer changes that record, and one later process takes it over. The agents added how it is held: each step says in which states of the record it writes, and the program runner refuses it in any other. The later process's first change may itself be the hand-over. The agents also conclude from the rule that when something the record rests on changes after the hand-over, the process that made it leaves the record alone and raises a request that says what changed. Who answers that request is not settled here.",
   "why": "Torian was asked on 2026-12-27 as number 24 of a list: \"once a process hands a record on, may that process stop changing it, and one later process take over?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv889WLKonan36deuTgjPcqbW). At 02:09Z Torian answered \"Yes to all.\" (cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD). Without the rule the programs check names two processes that change one field of one record as a clash, also where the first is finished with the record before the second begins. The same message gave him the reason: \"In 48 test races, every change was kept when the first process stopped. When it kept writing, half of the later changes were lost without anyone noticing.\"",
   "status": "in-force",
   "related": [
@@ -16,8 +16,7 @@
     }
   ],
   "enforcer": {
-    "kind": "needs-judgment",
-    "breaks": "A process that changes a record after it has handed it on, or two later processes that both take it over.",
-    "owner": "F-master"
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/handed-on-test.ts"
   }
 }

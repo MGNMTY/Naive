@@ -8,7 +8,7 @@ Up: [the master design](../README.md)
 | Layer (MOF) | M2, metamodel |
 | Platform (MDA, relative) | Independent of the Effect platform, except the code shape in [grammar-and-packs.md](grammar-and-packs.md#4-the-code-shape-sketch-types-and-signatures-only-bodies-not-written), which binds to it ([D1](../D1-the-levels-in-effect/README.md)) |
 | Stage ([ISO/IEC/IEEE 15288](ref:iso-iec-ieee-15288)) | design definition |
-| Verification method | analysis: [TLA+](ref:tla-plus) models across 27 folders (150 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
+| Verification method | analysis: [TLA+](ref:tla-plus) models across 28 folders (154 TLC configs verified): [the models of this view](run-lifecycle.md#814-the-models-of-this-view) |
 | Evidence | [the models](run-lifecycle.md#814-the-models-of-this-view) and the kinds encoded below |
 | Encoded as schema | partly ([kinds/workflow-run.json](kinds/workflow-run.json), [kinds/loop-occurrence.json](kinds/loop-occurrence.json), [kinds/recipe.json](kinds/recipe.json)) |
 | Implemented | partly: [engine/program](../../../packages/naive/src/engine/program/README.md), 363 program modules and `check-programs` (B4), with the checks on trigger cycles (8.3), loops over the three causes, fan-out and unordered writers ([what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls)) |
@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-The 20 runtime scenarios, each with its sequence diagram:
+The 21 runtime scenarios, each with its sequence diagram:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -135,10 +135,10 @@ The 20 runtime scenarios, each with its sequence diagram:
 | 2. Unanswered person wait and retiring a record type in use | [run-lifecycle.md](run-lifecycle.md#88-runtime-views-a-wait-nobody-answers-and-retiring-a-record-type-in-use) | Person step deadline fires and climbs to delegate/CEO; retire act freezes new runs, drains live runs, and refuses early retirement |
 | 3. Program changes while a person is waiting | [run-lifecycle.md](run-lifecycle.md#89-runtime-view-a-person-is-waiting-when-the-program-changes) | In-flight run stays pinned to its start version; new runs start on the new version; old version stays loaded until the waiting run finishes |
 | 4. Loop tick starts a due program | [grammar-and-packs.md](grammar-and-packs.md#92-runtime-view-a-loop-tick-starts-a-due-program) | Engine reads programs as data, computes due/prerequisites/skipped, starts a claimed run; refused bug paths `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg`, `LoopRetriesKilled.cfg`, `WorkflowWaitSkip.cfg`, `WorkflowWaitOldReply.cfg` |
-| 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | Person approves v2; in-flight run finishes on pinned v1 while new runs read v2; bug paths `WorkInstruction-nopin.cfg` (unpinned mid-run text swap) and `WorkInstruction-agentapproves.cfg` (agent puts instruction in force) are refused |
-| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query reads the graph and writes nothing; bug paths ae-separate (a loop across causes), ae-reassemble (a document assembled twice), fo-direct (a chain past the cap), fo-noorder (two writers at once), ro-every and ro-race (every writer asked) and ro-silent (a request dropped) are refused, and so are a rule too strict (ae-strict) and one too loose (ae-loose) |
+| 5. Work instruction changes mid-run | [grammar-and-packs.md](grammar-and-packs.md#113-runtime-view-a-person-changes-a-work-instruction-while-a-run-is-mid-way) | A run under way finishes on v1, new runs read v2; bug paths WorkInstruction-nopin and WorkInstruction-agentapproves |
+| 6. A founder asks what starting a process sets off | [what-an-action-sets-off.md](what-an-action-sets-off.md#7-runtime-view-a-founder-asks-what-starting-a-process-will-do) | The query writes nothing; bug paths ae-separate, ae-reassemble, fo-direct, fo-noorder, ro-every, ro-race, ro-silent, ae-strict, ae-loose |
 | 7. Three customers write and one never answers | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-three-customers-one-silent) | Each case has its own run; bug paths sr-end, sr-onerun, sr-memory, sr-all, sr-second, sq-each, sq-joins, sq-unkeyed |
-| 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | One activity drafts a standard and has a person accept it, so it is split: the intake drafts, and each standard's own run asks; bug paths si-whole (one unanswered product holds up all), si-forgets, si-run, si-half, si-early and si-far, each said in [the model](models/split-intake/README.md), are refused |
+| 8. Two products need a quality standard and nobody answers about one | [one-run-per-subject.md](one-run-per-subject.md#runtime-view-two-products-one-unanswered) | The intake drafts, and each standard's own run asks; bug paths si-whole, si-forgets, si-run, si-half, si-early and si-far |
 | 9. A founder changes an answer | [answer-again](models/answer-again/README.md) | the old answer stands until the new one; bug paths aa-withdraws and aa-secondrun |
 | 10. A person writes what a run could not | [out-of-tries](models/out-of-tries/README.md) | only a person's write wakes it; bug paths oot-deaf and oot-echo |
 | 11. A run finds records missing | [missing-records](models/missing-records/README.md) | it waits, nothing failed; bug paths mr-failed, mr-deaf, mr-end and mr-echo |
@@ -151,6 +151,7 @@ The 20 runtime scenarios, each with its sequence diagram:
 | 18. Two processes ask about one field | [two-askers](models/two-askers/README.md) | the second question shows the first answer; bug paths ta-unseen and ta-dropped |
 | 19. A person runs a process again from a step | [run-again.md](run-again.md#runtime-view-a-founder-runs-a-process-again-after-a-record-changed) | a new run takes over what still passes; bug paths rr-late, rr-trusts, rr-order, rr-chain, rr-noclaim, rr-agent and rr-reopens |
 | 20. An approved record is worked out again | [run-again.md](run-again.md#runtime-view-an-approved-project-is-worked-out-again) | it stays in force until a yes to the new version; bug paths bs-overwrites, bs-forgets, bs-anybodys, bs-twice, bs-nags and bs-stuck |
+| 21. A change after the hand-over | [change-after](models/change-after/README.md) | the later process closes the request; bug paths ca-older-words, ca-asked-once and ca-nobody |
 
 ### 8.1 A run is pinned to the program version it started on
 
@@ -182,11 +183,11 @@ The 20 runtime scenarios, each with its sequence diagram:
 
 ### 8.12 One run per subject
 
-A program that names a `subject` runs once for each live record of that type, so a customer who never answers holds up nobody else. An activity that creates such a record and has a person accept it is split between the run that drafts and each record's own run. Rules PS-1 to PS-12, the models and the runtime views: [one-run-per-subject.md](one-run-per-subject.md).
+A program that names a `subject` runs once for each live record of that type, so a customer who never answers holds up nobody else. An activity that creates such a record and has a person accept it is split between the drafting run and the record's own. Rules PS-1 to PS-12, the models and the runtime views: [one-run-per-subject.md](one-run-per-subject.md).
 
 ### 8.13 What a run builds on its own held draft
 
-Later tasks of a run see the drafts it wrote, marked held. What they build on one waits with it, goes live with it, or is taken back with it, and a person answers once for the whole. Rules, statechart and model: [run-lifecycle.md](run-lifecycle.md#813-what-a-run-builds-on-its-own-held-draft).
+Later tasks of a run see its drafts, marked held. What they build on one waits, goes live or is taken back with it, and a person answers once. Rules, statechart and model: [run-lifecycle.md](run-lifecycle.md#813-what-a-run-builds-on-its-own-held-draft).
 
 ### Companion detail and open implementation lines
 
@@ -237,6 +238,7 @@ What each model checks: [the models of this view](run-lifecycle.md#814-the-model
 - out-of-tries: `oot-design.cfg` holds.
 - last-look: `ll-design.cfg` holds.
 - two-askers: `ta-design.cfg` holds.
+- change-after: `ca-design.cfg` holds.
 - answer-again: `aa-design.cfg` holds.
 - missing-records: `mr-design.cfg` holds.
 - retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
@@ -285,6 +287,9 @@ What each model checks: [the models of this view](run-lifecycle.md#814-the-model
 | EE-490 | What the loop check counts as a loop: not the two edges of one read, not one program feeding two others one record type, not a program's own write. | [what-an-action-sets-off.md](what-an-action-sets-off.md#4-the-controls) |
 | EE-346 | Loops that were skills become programs (part 10). | not built |
 | EE-348 | Each kind's build contract, here workflow-run, loop-occurrence and recipe. | `check-design-docs.ts` contract gates |
+| EE-654 | A change after the hand-over is asked for and answered. | `change-after-test.ts`, `check-programs-change-after-test.ts` |
+| EE-655 | A process may say which records it waits for. | `check-programs-named-waits-test.ts` |
+| EE-646 | A record handed on is changed by one later process only. | `handed-on-test.ts`, `check-programs-handed-on-test.ts` |
 | EE-617 | A process counts as a writer only where one of its steps writes. | `check-programs-listed-is-no-write-test.ts` |
 | EE-608 | Two programs one action starts may write one record type where they change different fields. | `check-programs-shared-record-test.ts` |
 | EE-618 | Two processes may ask a person about one field; the second question shows the first answer. | `two-askers-test.ts`, `check-programs-two-askers-test.ts` |

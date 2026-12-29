@@ -21,8 +21,14 @@ import { Effect, Graph, Schema } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
-import { causeEdges, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
+import type { While } from "./program/acts.ts";
+import type { ProgramTrigger } from "./program/program.ts";
+import { causeEdges, namedApart, overlap, startedBy, titleOf, type Action, type Cause, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
+/** One modify act as the check reads it (./program/acts.ts). */
+export interface WriteStep { readonly owns: readonly string[], readonly raised: boolean, readonly asked: boolean, readonly ids?: readonly string[], readonly notIds?: readonly string[], readonly while?: While }
+/** One record-state trigger as the controls read it (./program/program.ts): it waits for a state, or for one of its fields to change. */
+export type Wait = Pick<Extract<ProgramTrigger, { readonly kind: "record-state" }>, "state" | "fields" | "where" | "ids">;
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
   /** It has a step only a person takes, so it sends no edge. */
@@ -33,14 +39,14 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly after: ReadonlySet<string>,
   /** Per record type it writes, the keys of the record its tasks own, or null when it writes the whole record. */
   readonly keys: ReadonlyMap<string, readonly string[] | null>,
-  /** Per record type every one of its writes names records for (an act's `ids`), how their ids begin. The runner refuses any other. */
-  readonly ids?: ReadonlyMap<string, readonly string[]>,
+  /** Per record type it listens for, each wait: what the record has to reach or change, and the values it has to hold. None says nothing about them, so any write may start it. */
+  readonly waits?: ReadonlyMap<string, readonly Wait[]>,
   /** The record types it is listed to write and no task of it writes yet, so nothing says yet which records they will be. */
   readonly planned?: ReadonlySet<string>,
   /** The record types it only ever makes new records of (a create act), so no write of its lands on a record another holds. */
   readonly creates: ReadonlySet<string>,
-  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. `asked` are the ones of them that only a person's answer changes. */
-  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly asked?: readonly string[] }>,
+  /** The record types every write of which carries an act, each with the fields its modify acts change, of any record and of only the records it raised itself. None for a type it only makes new records of. `asked` are the ones of them that only a person's answer changes. `steps` are its modify acts one by one. */
+  readonly changes?: ReadonlyMap<string, { readonly any: readonly string[], readonly raised: readonly string[], readonly asked?: readonly string[], readonly steps?: readonly WriteStep[] }>,
 }
 export type AsWritten = ReadonlyMap<string, ProgramAsWritten>;
 
@@ -99,8 +105,35 @@ export const everyAction = (programs: AsWritten): Action[] => [
   ...[...new Set([...programs.values()].flatMap((p) => [...p.writes, ...p.reads, ...p.listens]))].sort(byString).map((record): Action => ({ kind: "write", record })),
 ];
 
-/** The programs reached from an action down every chain of edges of these causes, its own included, sorted. Pure. */
-const reachedBy = (causes: ReadonlySet<Cause>) => (programs: AsWritten): ((_action: Action) => readonly string[]) => {
+/** One write of a record: a new one or a change of one that stands, the state it takes it into, if any, and the id and values of the record. */
+interface OneWrite { readonly id?: string, readonly made: boolean, readonly state?: string, readonly holds: Readonly<Record<string, string>> }
+
+/** Whether one write is what a wait is for, as the runner reads it (`starts` in ./due.ts). A write may change every field at once. Pure. */
+const isFor = (w: Wait, write: OneWrite): boolean => Object.entries(w.where ?? {}).every(([field, values]) => values.includes(write.holds[field] ?? "")) && (!w.ids || w.ids.some((id) => write.id?.startsWith(id)))
+  && (w.fields ? !write.made : w.state === write.state || w.state === "created" && write.made);
+
+/** Every write that differs to some wait: each state a wait names or none, with each value the waits name in each field, of a record named each way they name one. Pure. */
+const writesOf = (waits: readonly Wait[]): readonly OneWrite[] => {
+  const named = new Map<string, Set<string>>();
+  for (const [field, values] of waits.flatMap((w) => Object.entries(w.where ?? {}))) named.set(field, new Set([...(named.get(field) ?? []), ...values]));
+  const held = [...named].reduce<readonly OneWrite["holds"][]>((all, [field, values]) => all.flatMap((h) => [...values].map((v) => ({ ...h, [field]: v }))), [{}]);
+  const states = [undefined, ...new Set(waits.flatMap((w) => (w.state === undefined || w.state === "created" ? [] : [w.state])))];
+  const starts = [...new Set(waits.flatMap((w) => w.ids ?? []))], ids = starts.length ? starts : [undefined];
+  return [true, false].flatMap((made) => states.flatMap((state) => held.flatMap((holds) => ids.map((id) => ({ made, holds, ...(id === undefined ? {} : { id }), ...(state === undefined ? {} : { state }) })))));
+};
+
+/** What each single write of a record type may start, of the programs that listen for it: the ones that differ, each once. A program that does not say what it waits for is started by any. Pure. */
+const startsOf = (programs: AsWritten, record: string, started: readonly string[]): readonly (readonly string[])[] => {
+  const waitsOf = (id: string): readonly Wait[] | undefined => programs.get(id)!.waits?.get(record);
+  const each = writesOf(started.flatMap((id) => waitsOf(id) ?? [])).map((write) => started.filter((id) => waitsOf(id)?.some((w) => isFor(w, write)) ?? true));
+  return [...new Map(each.map((ids) => [ids.join(" "), ids])).values()];
+};
+
+/**
+ * The programs reached from an action down every chain of edges of these causes, its own included, sorted. With
+ * `oneWrite`, a write counts as the one write it is, and the answer is what the write that starts the most of them starts. Pure.
+ */
+const reachedBy = (causes: ReadonlySet<Cause>, oneWrite: boolean) => (programs: AsWritten): ((_action: Action) => readonly string[]) => {
   // A chain is a walk over the edges, because what may follow an edge depends on the edge (`follows`), not only on where it arrives.
   const edges = startEdges(programs).filter((e) => causes.has(e.cause));
   const leaving = new Map<string, number[]>();
@@ -109,32 +142,48 @@ const reachedBy = (causes: ReadonlySet<Cause>) => (programs: AsWritten): ((_acti
   return (action) => {
     const first = action.kind === "start" ? [action.program].filter((p) => programs.has(p))
       : startedBy(programs, action.record).flatMap((s) => (!causes.has(s.cause) || programs.get(s.program)!.clocked ? [] : [s.program]));
-    const from = first.flatMap((p) => leaving.get(p) ?? []).map(String);
-    return [...new Set([...first, ...reached(from).map((i) => edges[Number(i)]!.to)])].sort(byString);
+    const all = (some: readonly string[]): readonly string[] => [...new Set([...some, ...reached(some.flatMap((p) => leaving.get(p) ?? []).map(String)).map((i) => edges[Number(i)]!.to)])].sort(byString);
+    return oneWrite && action.kind === "write" ? startsOf(programs, action.record, first).map(all).reduce((most, ids) => (ids.length > most.length ? ids : most), []) : all(first);
   };
 };
 
 /** The programs an action may start with no person in between, its own included, sorted: a new run, or a waiting one that goes on because a record it reads was written. Pure. */
-export const fanOut = reachedBy(new Set<Cause>(["record-state", "request", "stale"]));
-/** The ones it starts a new run of: each that listens for what was written, and the one writer a missing record is asked of. The cap counts these (EE-607). Pure. */
-export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]));
+export const fanOut = reachedBy(new Set<Cause>(["record-state", "request", "stale"]), false);
+/** The ones it starts a new run of: each that listens for what was written, and the one writer a missing record is asked of. The cap counts these (EE-607), and a write as one write. Pure. */
+export const newRuns = reachedBy(new Set<Cause>(["record-state", "request"]), true);
+
+/**
+ * Whether two steps never undo each other because the record is handed on between them (EE-646): both say in which states of
+ * one field they write, and either they share none, or one of them takes the record over, which is to say that its own change leaves it in
+ * a state the other does not write in. The runner holds each to what it says at the write itself. Two steps whose
+ * names fit no record of the other are apart as well, and so are two of which one changes only records the other leaves alone. Pure.
+ */
+const handsOn = (x: WriteStep, y: WriteStep): boolean => {
+  const spares = (one: WriteStep, other: WriteStep): boolean => other.ids !== undefined && other.ids.every((id) => one.notIds?.some((start) => id.startsWith(start)));
+  if (namedApart(x.ids, y.ids) || spares(x, y) || spares(y, x)) return true;
+  const v = x.while, w = y.while;
+  if (!v || !w || v.field !== w.field) return false;
+  const outOf = (states: readonly string[] | undefined, other: While): boolean => states !== undefined && !states.some((s) => other.is.includes(s));
+  return outOf(v.is, w) || outOf(v.leaves, w) || outOf(w.leaves, v);
+};
 
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
  * its tasks own and none is shared, or each says how its records are named and no name fits both, or
- * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or one only lists the type
+ * every write of both carries an act and they change no field both do except on the records each raised itself, whether or not one also makes new records (EE-608), and except a field only a person's answer changes in both, because the second question is put again by what stands then (EE-618), or step by step none of theirs meet in one state of the record, because one hands it on to the other (EE-646), or one only lists the type
  * and no task of it writes one (EE-617). A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
 const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): boolean => {
   if (a.planned?.has(record) || b.planned?.has(record)) return true;
   if (a.creates.has(record) && b.creates.has(record)) return true;
-  const m = a.ids?.get(record), n = b.ids?.get(record);
-  if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
+  if (namedApart(a.ids?.get(record), b.ids?.get(record))) return true;
   const p = a.changes?.get(record), q = b.changes?.get(record), bothAsk = (k: string, l: string) => Boolean(p?.asked?.includes(k) && q?.asked?.includes(l));
   // A record one makes while the other changes the type is not lost: before a run says done it looks once more for new ones (EE-606).
   const clash = (k: string, l: string) => overlap(k, l) && !bothAsk(k, l);
   if (p && q && !p.any.some((k) => [...q.any, ...q.raised].some((l) => clash(k, l))) && !p.raised.some((k) => q.any.some((l) => clash(k, l)))) return true;
+  // The same question step by step, for programs of which a step says in which states it writes (EE-646).
+  if (p?.steps && q?.steps && !p.steps.some((x) => q.steps!.some((y) => !(x.raised && y.raised) && !handsOn(x, y) && x.owns.some((k) => y.owns.some((l) => clash(k, l)))))) return true;
   const x = a.keys.get(record), y = b.keys.get(record);
   return Boolean(x && y && !x.some((k) => y.some((l) => overlap(k, l))));
 };
