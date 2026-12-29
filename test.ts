@@ -918,6 +918,7 @@ export const steps: Step[] = [
   ["the lock beside an item: a dead writer's is taken over at once, a living one's is not", "node", ["packages/naive/src/store/connectors/item-lock-test.ts"]],
   ["knowledge connectors through the router: router, catalog, matrix and attribute evals", "node", ["packages/naive/src/interfaces/tests/connectors-router-test.ts"]],
   ["writes that wait for a person do not land in another source: an agent's decided decision, approved requisition, settled goal and write under the business's own gate rule are refused there with nothing written, and a person's write lands (EE-300, EE-306)", "node", ["packages/naive/src/interfaces/tests/other-source-hold-test.ts"]],
+  ["an agent's write refused in another source names its own reason: the open decision that holds the record, or that only a person commits a version (EE-054, EE-264)", "node", ["packages/naive/src/interfaces/tests/other-source-reasons-test.ts"]],
   ["validation lint: claims, shelf life, agent grades, Discovery-grade decisions", "node", ["packages/naive/src/interfaces/tests/lint-validation-test.ts"]],
   ["validation: examples", "node", ["packages/naive/src/checks/check-validation.ts", "packages/naive/src/records/examples/workspace"]],
   ["problem trees: examples (parent, cause_of, one target, each profile's core problem, and no solution or offer before them)", "node", ["packages/naive/src/checks/check-problems.ts", "packages/naive/src/records/examples/workspace"]],

@@ -1079,11 +1079,16 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   }
   // The projector's write to a projection record is never a draft: no one but the projector could accept it.
   const mustWait = (!!gate?.drafts || !!held || !!configured || settles) && actor !== "person" && !(projector && r.writer === "projection");
+  // Why it waits, in the words both answers give: the draft's note at home and the refusal in another source.
+  const holdWhy = gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner})`
+    : held ? `decision ${held.id} ${held.why}`
+    : configured ? configured.why
+    : commitsVersion ? "only a person commits what a version ships"
+    : editHeld ?? (recordHeld ? `only a person moves a ${r.record} that way` : "only a person settles a decision");
   // A draft waits only in the business's own folder. A source written in place would take an agent's write at once, as
   // if a person had said yes, so what would wait at home is refused there. A pull-request source holds it itself.
   if (mustWait && remote && store.writes === "direct") {
-    const why = configured?.why ?? (gate?.drafts ? `${r.record} is a ${gate.class} decision (owner ${gate.owner})` : editHeld ?? `only a person moves a ${r.record} that way`);
-    return { ok: false, error: `${route} lives in ${src.id}, where a write lands at once and nothing waits for a person, and ${why}: a person writes it there`, gate_rule: "waits-for-a-person", ...deprecated };
+    return { ok: false, error: `${route} lives in ${src.id}, where a write lands at once and nothing waits for a person, and ${holdWhy}: a person writes it there`, gate_rule: "waits-for-a-person", ...deprecated };
   }
   const wouldDraft = !remote && mustWait;
   // The one write past a decision class (EE-531, packages/naive/src/engine/gate-program.ts): a program's own run keeps
@@ -1191,7 +1196,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     yield* writeItem(store, briefFile, briefText);
     briefOut = { brief: { written: briefFile, provenance: (yield* log(briefFile, provenance.activity ?? "write", { derived_from: [file] })).hash } };
   }
-  return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (!ruledDraft ? `built on ${builtOn}, which nobody has accepted yet: written as a draft that waits with it` : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner}): written as a draft for a person to accept${programHeld ? `, because ${programHeld}` : ""}` : held ? `decision ${held.id} ${held.why}: written as a draft for a person to accept` : configured ? configured.why : commitsVersion ? "only a person commits what a version ships: written as a draft for a person to accept" : editHeld ? `${editHeld}: written as a draft for a person to accept` : recordHeld ? `only a person moves a ${r.record} that way: written as a draft for a person to accept` : "only a person settles a decision: written as a draft for a person to accept") : "written", ...(held ? { held_by: held.id } : {}), ...(draft && !ruledDraft ? { gate_rule: BUILT_ON_DRAFT } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
+  return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (!ruledDraft ? `built on ${builtOn}, which nobody has accepted yet: written as a draft that waits with it` : configured && !gate?.drafts && !held ? holdWhy : `${holdWhy}: written as a draft for a person to accept${gate?.drafts && programHeld ? `, because ${programHeld}` : ""}`) : "written", ...(held ? { held_by: held.id } : {}), ...(draft && !ruledDraft ? { gate_rule: BUILT_ON_DRAFT } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
 });
 
 /** The record as its own source holds it, or null when there is none. */
