@@ -1,0 +1,262 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employee-suggestion.schema.json",
+  "title": "Employee suggestion",
+  "description": "One idea or opinion from someone who works on the business, in their own words: what it is about, how it came in, whether it carries a name, and the answer the business gave. It is resolved once it is answered, so a suggestion nobody answered shows as open. At <business>/people/suggestions/<id>.json (APQC PCF 8.0, 10530 Manage/Collect employee suggestions and perform employee research; ISO 10018:2020 people engagement; ISO 20252:2019 (who sees an answer is told)).",
+  "type": "object",
+  "required": [
+    "id",
+    "said",
+    "received_on",
+    "named"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "said": {
+      "type": "string",
+      "description": "What was said, in the person's own words",
+      "minLength": 1
+    },
+    "received_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it came in"
+    },
+    "named": {
+      "type": "boolean",
+      "description": "Whether it carries a name; when false, from is left out and nobody tries to find out who it was"
+    },
+    "from": {
+      "type": "string",
+      "description": "The person who made it, when it carries a name"
+    },
+    "way": {
+      "enum": [
+        "form",
+        "box",
+        "meeting",
+        "one-on-one",
+        "group-talk",
+        "message"
+      ],
+      "description": "How it came in"
+    },
+    "meeting": {
+      "type": "string",
+      "description": "The meeting it was said in, when it was"
+    },
+    "about": {
+      "enum": [
+        "process",
+        "product",
+        "working-conditions",
+        "pay-and-benefits",
+        "management",
+        "safety",
+        "tools",
+        "other"
+      ],
+      "description": "What it is about"
+    },
+    "element": {
+      "type": "string",
+      "description": "The APQC element id of the process it would improve",
+      "pattern": "^[0-9]+(\\.[0-9]+)*$"
+    },
+    "seen_by": {
+      "enum": [
+        "everyone",
+        "managers",
+        "people-function",
+        "founders"
+      ],
+      "description": "Who may read it, told to the person before they gave it"
+    },
+    "answer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "outcome",
+        "text"
+      ],
+      "description": "What the business answered",
+      "properties": {
+        "outcome": {
+          "enum": [
+            "adopted",
+            "adopted-in-part",
+            "tried-first",
+            "declined",
+            "already-done",
+            "passed-on"
+          ],
+          "description": "What came of it"
+        },
+        "text": {
+          "type": "string",
+          "description": "The answer given",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "description": "The person who answers for the answer"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was given"
+        },
+        "decision": {
+          "type": "string",
+          "description": "The decision a person took on it, when it took one"
+        },
+        "told": {
+          "type": "boolean",
+          "description": "Whether whoever made it, or everyone when it carries no name, has heard"
+        }
+      }
+    },
+    "led_to": {
+      "type": "array",
+      "description": "The routes of the records it led to: a project, a policy, a bug",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "expected_benefit": {
+      "type": "string",
+      "description": "What it would save or make better, as the one who says it sees it",
+      "minLength": 1
+    },
+    "earlier": {
+      "type": "string",
+      "description": "The suggestion it repeats, when it was put forward before; that record holds what came of it",
+      "minLength": 1
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Employee suggestion follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

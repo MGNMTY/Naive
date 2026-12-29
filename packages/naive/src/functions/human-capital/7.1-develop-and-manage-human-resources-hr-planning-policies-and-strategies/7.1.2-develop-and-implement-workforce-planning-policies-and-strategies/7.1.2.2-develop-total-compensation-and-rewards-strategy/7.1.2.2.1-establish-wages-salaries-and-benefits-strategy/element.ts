@@ -3,13 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CompensationPlan, Founder, PayComparisonComputation, WorkforceProgramsDecision } from "../../../../../shared/owed.ts";
+import { Founder, PayComparisonComputation, WorkforceProgramsDecision } from "../../../../../shared/owed.ts";
 import { Budget } from "../../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../../records/types/delegation.record.ts";
 import { Goal } from "../../../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../../../records/types/money-summary.record.ts";
 import { TeamPlan } from "../../../../../../records/types/team-plan.record.ts";
+import { CompensationPlan } from "../../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 21644, name: "Establish wages, salaries, and benefits strategy"
 // APQC PCF 8.0, element 21644, definition: "Defining the strategic approach for wages, salaries, and benefits to support workforce attraction, retention, performance, and alignment with organizational objectives and market conditions."
