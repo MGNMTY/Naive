@@ -15,8 +15,8 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { url: "https://democracy.cityoflondon.gov.uk/documents/s210600/Risk%20appendix%203.pdf", ref: main, machine: 1 }
-          - { url: "https://democracy.cityoflondon.gov.uk/documents/s210600/Risk%20appendix%203.pdf", ref: main, machine: 2 }
+          - { url: "https://np.edu/about/board-policy/documents/policy-template-npc.pdf", ref: main, machine: 1 }
+          - { url: "https://np.edu/about/board-policy/documents/policy-template-npc.pdf", ref: main, machine: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
