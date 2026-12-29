@@ -1948,7 +1948,7 @@
      "item": "What each tool, AI tools included, may read and change",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.access.reads and connection.access.writes hold the allowed scopes. Not in the source of this row: our own addition.",
+     "note": "connection.access.reads and connection.access.writes hold the allowed scopes. Our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -1956,7 +1956,7 @@
      "item": "Who looks after each tool, and the version in use",
      "state": "absent",
      "fix": "other-record",
-     "note": "configuration-item.owner and configuration-item.version, tied to the tool by configuration-item.connection; control.owner performs the control and need not run the tool. Not in the source of this row: see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+     "note": "configuration-item.owner and configuration-item.version, tied to the tool by configuration-item.connection; control.owner performs the control and need not run the tool. See https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -1964,7 +1964,7 @@
      "item": "Whether each tool is working now, and what stops when it is not",
      "state": "absent",
      "fix": "other-record",
-     "note": "connection.status is declared, connected, failing or revoked, and connection.failure lists what goes stale or is blocked. Not in the source of this row: our own addition.",
+     "note": "connection.status is declared, connected, failing or revoked, and connection.failure lists what goes stale or is blocked. Our own addition.",
      "fields": [],
      "holder": "connection"
     },
@@ -1981,7 +1981,7 @@
      "item": "The controls that need a tool and have none, and what was asked for",
      "state": "partly",
      "fix": "other-record",
-     "note": "the gap is computed from control.operation and an empty control.connection; the ask itself is request.about with request.status. Not in the source of this row: our own addition.",
+     "note": "the gap is computed from control.operation and an empty control.connection; the ask itself is request.about with request.status. Our own addition.",
      "fields": [
       "control.operation",
       "control.connection"
