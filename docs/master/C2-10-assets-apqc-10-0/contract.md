@@ -106,13 +106,13 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a record of its own: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a record of its own: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 (Torian): no type of its own, each need is a requirement and the choice is a decision |
 | N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a record of its own; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 (Torian): no type of its own, the lines stay in maintenance-plan |
 | N3 | construction-plan | 10.2.2 output | 10.2 (writers 10.2.2.1, .2, .4, .5 and 10.2.3.1) | new transactional record type, one file per build: strategy, milestones, design, resources, schedule | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built |
 | N4 | take-back-route | 10.4.4 output | 10.4 (writer 10.4.4) | new master type, a record of its own | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built |
 | N5 | part-disposition | 10.4.5 to 10.4.7 output; APQC 10.4.6 asks for an audit trail of every part | 10.4 (writers 10.4.5, 10.4.6, 10.4.7) | new transactional type, one file per part: source asset, reason, destination, evidence | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built |
 
-Each need but N2 is a new record type written by APQC elements, so no element is amended and no membership test runs. Each still goes to a person as a need (B5).
+Each need but N1 and N2 is a new record type written by APQC elements, so no element is amended and no membership test runs. Each still goes to a person as a need (B5).
 
 ## 8. Reads deleted (delete first, own what survives)
 

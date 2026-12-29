@@ -216,7 +216,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves a work order, a permit, an asset booking or a safe work permit; code drafts and submits | holds |
 | Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for property options, access grants, hazardous substances, take-back routes and waste streams | holds |
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for maintenance plans and procedures, cost estimates and workplace layouts | holds |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for maintenance plans and procedures and cost estimates; a workplace layout is put forward by a person | holds |
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | the same rule for waste manifests | holds |
 | Case, Case-design.cfg | the same rule for part dispositions | holds |
 | Program, Program-design.cfg | the same rule for construction plans and site closures | holds |
@@ -233,7 +233,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 |---|---|---|
 | One owner per record type | every record type of Assets has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists only `permit` and `waste-manifest` as having no settled writer in code yet |
 | No orphan read | every input has a writer, a computing element or a request | the same script |
-| A person commits | no agent signs a lease, approves a build, or disposes of an item | the design configs of the six shapes |
+| A person commits | no agent signs a lease, approves a build, or disposes of an item | the design configs of the six shapes, Lease and FixedAsset |
 | One fact, one place | cost sits on the work order, the lease and the capital plan line, each citing its spend line, and is never copied from the spend register | not measured yet |
 
 ### Conditions
@@ -385,7 +385,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - The re-derived contract of Assets.
-- A record of the business's position on property, with the day it is looked at again.
+- The day the business looks at its position on property again: the decision that holds the position has no field for it.
 - The access grant's contract brought to owner 10.0.
 - The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
 - The checker script and its rule tests brought into the repository.

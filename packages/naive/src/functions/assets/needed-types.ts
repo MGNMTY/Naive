@@ -34,7 +34,7 @@ export type Needed = {
 export const NEEDED: readonly Needed[] = [
   {
     type: "construction-plan", class: "transactional", fact: "what one build must do, what it takes, its pieces of work and what counts as finished",
-    leavesOut: "the designs compared and the one chosen (decision-record, which the plan names), the money (project.budget), the dates that matter to the business (project.milestones) and the risks (risk.related)",
+    leavesOut: "the designs compared and the one chosen (decision-record, which the plan names), the budget (project.budget), the project's own dates (project.milestones) and the risks (risk.related)",
     writers: ["10.2.2.1", "10.2.2.2", "10.2.2.4", "10.2.2.5", "10.2.3.1"], required: ["name", "builds", "site"], lifecycle: "program",
     adds: { fields: ["resources[].maker"], why: "the maker of a component has no field in the draft" },
     closes: [
@@ -47,7 +47,7 @@ export const NEEDED: readonly Needed[] = [
       { activity: "10.2.2.4", item: "Each main component chosen, its maker and the reason", fields: ["resources[].what", "resources[].maker", "resources[].supplier", "resources[].also_looked_at[].why_not"] },
       { activity: "10.2.2.5", item: "Each piece of work, when it runs, where on the site and who does it", fields: ["tasks[].name", "tasks[].starts", "tasks[].ends", "tasks[].builder", "resources[].uses[].where"] },
       { activity: "10.2.2.5", item: "How many people each piece of work needs a day", fields: ["resources[].kind", "resources[].amount", "resources[].uses[].task"] },
-      { activity: "10.2.2.5", item: "What each piece of work costs", fields: ["resources[].cost", "resources[].uses[].task"] },
+      { activity: "10.2.2.5", item: "What each piece of work costs", fields: ["resources[].cost", "resources[].uses[].task"], part: true },
       { activity: "10.2.2.5", item: "What the business supplies itself and what the builder brings", fields: ["resources[].source", "resources[].builder"] },
       { activity: "10.2.3.1", item: "Each piece of work with its planned start and finish", fields: ["tasks[].starts", "tasks[].ends"] },
       { activity: "10.2.3.1", item: "The order of the work and what must finish before each piece can start", fields: ["tasks[].waits_for"] },
@@ -184,7 +184,7 @@ export const NEEDED: readonly Needed[] = [
       { activity: "10.4.10.1", item: "Which hazardous materials are there, and where", fields: ["findings[].kind", "findings[].what", "findings[].where", "findings[].substance"] },
       { activity: "10.4.10.1", item: "Where the debris goes", fields: ["debris[].what", "debris[].size", "debris[].lies_at", "debris[].gone_on", "debris[].manifest"], part: true },
       { activity: "10.4.10.1", item: "The notice or permit the authority must have before work starts", fields: ["told[].who", "told[].about", "told[].due", "told[].told_on", "told[].document", "steps[].permit"] },
-      { activity: "10.4.10.4", item: "What was cleared out, and what stays with the place and for whom", fields: ["stays"] },
+      { activity: "10.4.10.4", item: "What was cleared out, and what stays with the place and for whom", fields: ["stays"], part: true },
     ],
   },
   {
@@ -222,7 +222,7 @@ export const NEEDED: readonly Needed[] = [
     closes: [
       { activity: "10.3.2.5", item: "Each step of the job, what could go wrong in it and who it would hurt", fields: ["dangers[].danger", "procedure"], part: true },
       { activity: "10.3.2.5", item: "What makes each step safe, including cutting and locking off the power first", fields: ["dangers[].guarded_by", "shut_offs"] },
-      { activity: "10.3.2.5", item: "A dated name for each person who has read it and understood it", fields: ["crew[].person", "crew[].told_at"] },
+      { activity: "10.3.2.5", item: "A dated name for each person who has read it and understood it", fields: ["crew[].person", "crew[].told_at"], part: true },
       { activity: "10.4.5", item: "The tools and the protective equipment the job needs", fields: ["tools[].name"] },
       { activity: "10.3.2.5", item: "The protective equipment to wear", fields: ["tools[].name", "tools[].sound"], part: true },
       { activity: "10.3.2.5", item: "The training a person must have before doing it", fields: ["crew[].training", "crew[].proof"], part: true },
@@ -258,7 +258,7 @@ export const NEEDED: readonly Needed[] = [
       { activity: "10.1.1.1", item: "The places held today and what each is used for", fields: ["areas[].use", "lease"] },
       { activity: "10.1.2.1", item: "Every room, workstation and storage area needed, with how many and how big, now and later", fields: ["areas[].use", "areas[].size", "areas[].seats", "growth.people"] },
       { activity: "10.1.2.1", item: "Which people and rooms must be close together and which must be kept apart", fields: ["keep[].areas", "keep[].relation"] },
-      { activity: "10.1.2.1", item: "The equipment the space must house and what each item needs from the building", fields: ["fitted[].what", "fitted[].kind", "fitted[].asset"] },
+      { activity: "10.1.2.1", item: "The equipment the space must house and what each item needs from the building", fields: ["fitted[].what", "fitted[].kind", "fitted[].asset"], part: true },
       { activity: "10.1.3.2", item: "Which space changes and what it is used for today", fields: ["areas[].use", "lease"] },
       { activity: "10.2.3.4", item: "The services the change needs: power, water, data or gas", fields: ["fitted[].kind", "fitted[].asset"] },
       { activity: "10.1.2.1", item: "Who will work there, now and as the team grows", fields: ["areas[].seats", "areas[].unit", "growth.people"], part: true },
@@ -305,13 +305,13 @@ export const NEEDED: readonly Needed[] = [
 ];
 
 /** Drafted types that get no type, and where their contents go. */
-export const NO_TYPE: readonly { readonly type: string; readonly why: "it is a document" | "types on main hold it" | "it becomes fields of a type on main"; readonly instead: string }[] = [
+export const NO_TYPE: readonly { readonly type: string; readonly why: "it is a document" | "other types hold it" | "it becomes fields of another type"; readonly instead: string }[] = [
   { type: "property-strategy", why: "it is a document", instead: "Each need is a requirement, the choice between an own place, a shared one or none is a decision-record, the market is a market-study, and how well today's place serves is a property-option for staying. One fact has no field: the day the position is looked at again, which belongs on the decision." },
   { type: "site-safety-plan", why: "it is a document", instead: "Who may enter is an access-grant, each safeguard and who answers for it is a control, each danger is a risk and each rule is a policy. Risk and Compliance owns the last three, so Assets asks for them." },
-  { type: "site-watch", why: "types on main hold it", instead: "The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation." },
-  { type: "waste-outcome", why: "it becomes fields of a type on main", instead: "What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type." },
-  { type: "asset-book-record", why: "it becomes fields of a type on main", instead: "Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out." },
-  { type: "capital-plan", why: "types on main hold it", instead: "The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both." },
+  { type: "site-watch", why: "other types hold it", instead: "The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation." },
+  { type: "waste-outcome", why: "it becomes fields of another type", instead: "What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type." },
+  { type: "asset-book-record", why: "it becomes fields of another type", instead: "Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out." },
+  { type: "capital-plan", why: "other types hold it", instead: "The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both." },
 ];
 
 /** What fixed-asset gains, so that Finance's drafted asset-book-record is not needed. Assets stays the only writer, and Finance asks with a request. */

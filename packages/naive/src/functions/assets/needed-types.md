@@ -9,12 +9,12 @@ A specification. Torian agreed it on December 26, 2026.
 | [`needed-types-faults-test.ts`](./needed-types-faults-test.ts) | The test above lets a right build pass and finds each of sixteen wrong ones, such as a type whose fields have the right names and take anything. | passes |
 | [`needed-types-specification-test.ts`](./needed-types-specification-test.ts) | The specification covers what the register found, and every type in it could be built as written. | passes |
 
-Four fields name a record of a type nobody has written yet: `workplace-layout.specification` for `design-specification`, `part-disposition.data_erasure` for `data-erasure`, `maintenance-procedure.maker_document` for `technical-document`, `construction-plan.builders[].supplier_contract` for `supplier-contract`. Each has to become a reference the day that type exists.
+Six fields name a record of a type nobody has written yet: `workplace-layout.specification` for `design-specification`, `part-disposition.data_erasure` for `data-erasure`, `maintenance-procedure.maker_document` for `technical-document`, `construction-plan.builders[].supplier_contract` for `supplier-contract`, `asset-booking.clashes[].agreement` for a unit agreement, `safe-work-permit.emergency.plan` for an emergency plan. Each has to become a reference the day that type exists.
 Added on December 27, 2026: `cost-estimate.replaces` names the estimate a new version takes the place of. The specification left it out, and the agreed rule on new versions (EE-633) needs it.
 A field that may name a person or an outside party cannot be one reference today, so it is kept as a name and nothing checks that the record is there.
 
 Eighteen types were drafted for Assets on December 23. One shared draft, the workplace layout, is added here because Supply Chain left it to Assets and nobody else specifies it. Finance's asset-book-record is weighed here too, because it describes an asset. Each of the twenty was held to today's rule: a record is a fact the business asserts, and a document, a section or a computed figure is not.
-14 hold up and would close 102 contents of [the register](./document-contents.json). 6 get no type.
+14 hold up and close 152 contents of [the register](./document-contents.json). 6 get no type.
 
 ## How they hang together
 
@@ -39,20 +39,20 @@ erDiagram
 
 | Type | Class | One record says | It leaves out | Written by | Closes |
 |---|---|---|---|---|---|
-| `construction-plan` | transactional | what one build must do, what it takes, its pieces of work and what counts as finished | the designs compared and the one chosen (decision-record, which the plan names), the money (project.budget), the dates that matter to the business (project.milestones) and the risks (risk.related) | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 20 |
-| `maintenance-procedure` | master | how one upkeep job is done on one kind of equipment, how long it takes and what makes it safe | what a business does again and again across its functions (process) | 10.3.1.7 | 14 |
-| `waste-stream` | master | one kind of waste the business makes, what is in it and how it was judged | the load that was shipped (waste-manifest) and the material before it was waste (hazardous-substance) | 10.4.11.3, 10.4.11.5, 10.4.11.6 | 10 |
+| `construction-plan` | transactional | what one build must do, what it takes, its pieces of work and what counts as finished | the designs compared and the one chosen (decision-record, which the plan names), the budget (project.budget), the project's own dates (project.milestones) and the risks (risk.related) | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 34 |
+| `maintenance-procedure` | master | how one upkeep job is done on one kind of equipment, how long it takes and what makes it safe | what a business does again and again across its functions (process) | 10.3.1.7 | 18 |
+| `waste-stream` | master | one kind of waste the business makes, what is in it and how it was judged | the load that was shipped (waste-manifest) and the material before it was waste (hazardous-substance) | 10.4.11.3, 10.4.11.5, 10.4.11.6 | 19 |
 | `asset-condition` | transactional | what one look at one asset found on one day | a pass or fail against a standard (inspection) and the work that follows (work-order) | 10.2.4.3, 10.3.3.1, 10.3.3.3 | 7 |
-| `part-disposition` | transactional | one part taken out of one asset, what was settled for it and who has it | the asset itself (fixed-asset.disposal) | 10.4.5, 10.4.6, 10.4.7 | 7 |
-| `site-closure` | transactional | what was found, shut off, put right and accepted when the business left one place | each job (work-order), each hazardous load (waste-manifest) and the money (cost of the work orders) | 10.4.10.1, 10.4.10.2, 10.4.10.4 | 6 |
+| `part-disposition` | transactional | one part taken out of one asset, what was settled for it and who has it | the asset itself (fixed-asset.disposal) | 10.4.5, 10.4.6, 10.4.7 | 16 |
+| `site-closure` | transactional | what was found, shut off, put right and accepted when the business left one place | each job (work-order), each hazardous load (waste-manifest) and the money (cost of the work orders) | 10.4.10.1, 10.4.10.2, 10.4.10.4 | 10 |
 | `site-diary` | transactional | what happened on one building site on one day | an accident (Capabilities' drafted ehs-event) | 10.2.3.3 | 5 |
-| `job-readiness` | transactional | whether one job could start on one day, and what it still waited for | the job (work-order) | 10.3.2.2 | 5 |
-| `safe-work-permit` | transactional | the leave given inside the business to start one dangerous job, and to whom | what an authority allows (permit) | 10.3.2.5, 10.4.5 | 5 |
-| `take-back-route` | master | one way old things are taken back, what it takes and what it costs | who runs it (party, supplier). The draft called it reference data; the business keeps this row itself, so it is master data | 10.4.4 | 4 |
+| `job-readiness` | transactional | whether one job could start on one day, and what it still waited for | the job (work-order) | 10.3.2.2 | 8 |
+| `safe-work-permit` | transactional | the leave given inside the business to start one dangerous job, and to whom | what an authority allows (permit) | 10.3.2.5, 10.4.5 | 6 |
+| `take-back-route` | master | one way old things are taken back, what it takes and what it costs | who runs it (party, supplier). The draft called it reference data; the business keeps this row itself, so it is master data | 10.4.4 | 5 |
 | `asset-booking` | transactional | one stretch of time in which one machine or place is set aside for one use | the hours of people (shift-schedule) | 10.3.2.1 | 2 |
-| `workplace-layout` | master | how one place of work is laid out: which area is for what, what stands in it and how people and things move through it | the rent and the address (lease), the design chosen and why (decision-record), and what a build costs | 10.1.2.1 | 6 |
-| `site-survey` | transactional | what one study of one place found before the business committed to it | the rent and the score of the place (property-option) | 10.1.2.3 | 1 |
-| `cost-estimate` | transactional | what one piece of work is expected to cost, line by line, on one day's prices, and how far it could run over | the purchase itself (maintenance-plan.capital_lines), the price of taking one place (property-option) and what was really spent (project.cost_to_date) | 10.1.2.2, 10.2.2.2 | 10 |
+| `workplace-layout` | master | how one place of work is laid out: which area is for what, what stands in it and how people and things move through it | the rent and the address (lease), the design chosen and why (decision-record), and what a build costs | 10.1.2.1 | 9 |
+| `site-survey` | transactional | what one study of one place found before the business committed to it | the rent and the score of the place (property-option) | 10.1.2.3 | 2 |
+| `cost-estimate` | transactional | what one piece of work is expected to cost, line by line, on one day's prices, and how far it could run over | the purchase itself (maintenance-plan.capital_lines), the price of taking one place (property-option) and what was really spent (project.cost_to_date) | 10.1.2.2, 10.2.2.2 | 11 |
 
 ## What the drafts lack
 
@@ -65,12 +65,12 @@ erDiagram
 
 ## What other functions need from them
 
-Finance writes `asset-condition` too, in 9.3.3.8, so its definition names no writer. Its documents need these from it:
+Finance is to write `asset-condition` too, in 9.3.3.8, so its definition names no writer. Its documents need these from it:
 
 - 9.3.3.8: For each one, whether it was seen, where, when and by whom (`found`, `where`, `with`, `looked_on`, `looked_by`)
 - 9.3.3.8: The state each one was in (`works`, `soundness`)
 
-Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names no writer. Its documents need these from it:
+Supply Chain is to write `workplace-layout` too, in 4.1.1.9, so its definition names no writer. Its documents need these from it:
 
 - 4.1.1.9: The floor area set aside for each use, such as receiving, making, storing, shipping and offices (`areas[].use`, `areas[].size`)
 - 4.1.1.9: The path that materials and people take between the areas (`flows[].who`, `flows[].through`)
@@ -84,10 +84,10 @@ Supply Chain writes `workplace-layout` too, in 4.1.1.9, so its definition names 
 |---|---|---|
 | `property-strategy` | it is a document | Each need is a requirement, the choice between an own place, a shared one or none is a decision-record, the market is a market-study, and how well today's place serves is a property-option for staying. One fact has no field: the day the position is looked at again, which belongs on the decision. |
 | `site-safety-plan` | it is a document | Who may enter is an access-grant, each safeguard and who answers for it is a control, each danger is a risk and each rule is a policy. Risk and Compliance owns the last three, so Assets asks for them. |
-| `site-watch` | types on main hold it | The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation. |
-| `waste-outcome` | it becomes fields of a type on main | What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type. The waste-manifest holds the day the facility received the load and any difference it found, and has no field for the treatment. |
-| `asset-book-record` | it becomes fields of a type on main | Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out. |
-| `capital-plan` | types on main hold it | The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both. |
+| `site-watch` | other types hold it | The duty is an obligation, each figure a metric-reading and each look at a fence a control-test. One fact has no field: what ends the duty, which belongs on Risk and Compliance's obligation. |
+| `waste-outcome` | it becomes fields of another type | What became of a load belongs on the line of the waste-manifest it went under, as one field for the treatment and its code. Assets owns that type. The waste-manifest holds the day the facility received the load and any difference it found, and has no field for the treatment. |
+| `asset-book-record` | it becomes fields of another type | Finance's draft. The day an asset was put to use, its moves, its worth and how its cost is spread are facts of the asset, so they become fields of fixed-asset, as Finance and Assets both propose. Depreciation and the value in the books stay worked out. |
+| `capital-plan` | other types hold it | The maintenance plan already lists each large thing to buy, with its cost, the day it is needed and how it is paid for. It lacked who guarantees a loan and which orders pay for a line, and gains both. |
 
 ## What fixed-asset gains instead of an asset-book-record
 
@@ -130,10 +130,10 @@ The large things the business plans to buy stay in the maintenance plan. Each li
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | a record keeps the version of the definition it was written under, and a new field is optional, so an older record still reads ([the register's fields](./README.md#where-things-are)) |
+| 1 | answered | a new field is optional, so an older record still reads ([the register's fields](./README.md#where-things-are)) |
 | 2 | open | not built: what a rerun does to a record a person approved is not settled, so no type here says it. It is one open choice for every process, under "Open: a record that a person already approved" in the page on running again ([pull request 1809](https://github.com/MGNMTY/Naive/pull/1809)) |
 | 3 | not applicable | a record type starts nothing. The activity that writes it is started by [its program](./programs.ts) |
-| 4 | answered | the schema refuses a record without a required field ([the test](./needed-types-test.ts)) |
+| 4 | answered | the schema refuses a record without a required field ([the test](./needed-types-specification-test.ts)) |
 | 5 | open | not built: a safe work permit or a booking that nobody answers, and how long the job waits for it |
 | 6 | answered | a second write of the same version is refused ([the tables test](./on-its-own-tables-test.ts)) |
 | 7 | answered | a field the schema does not name and a value of the wrong shape are refused ([the register test](./document-contents-test.ts)) |

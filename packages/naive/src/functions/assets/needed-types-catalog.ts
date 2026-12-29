@@ -7,7 +7,7 @@ export const ENTRIES: readonly CatalogEntry[] = [
   {
     id: "construction-plan",
     title: "Construction plan",
-    description: "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the money is on the project's budget and the maintenance plan's line, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary.",
+    description: "One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the budget is on the project, the planned purchase is a line of the maintenance plan, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary.",
     folder: "assets/construction-plans",
     data: "transactional",
     lifecycle: "program",
@@ -118,7 +118,7 @@ export const ENTRIES: readonly CatalogEntry[] = [
   {
     id: "waste-stream",
     title: "Waste stream",
-    description: "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. What became of a load once it had gone is on its waste manifest.",
+    description: "One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. Each load that has gone is on its waste manifest.",
     folder: "assets/waste-streams",
     data: "master",
     lifecycle: "register",
@@ -214,7 +214,7 @@ export const ENTRIES: readonly CatalogEntry[] = [
   {
     id: "part-disposition",
     title: "Part disposition",
-    description: "One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and what a recycler made of the part is on the waste manifest.",
+    description: "One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and a load that went to a recycler is on its waste manifest.",
     folder: "assets/part-dispositions",
     data: "transactional",
     lifecycle: "case",
@@ -480,7 +480,7 @@ export const ENTRIES: readonly CatalogEntry[] = [
   {
     id: "take-back-route",
     title: "Take-back route",
-    description: "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. An item that went by the route is on its own record, which names the route.",
+    description: "One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. A part that went by the route names it on its part disposition.",
     folder: "assets/take-back-routes",
     data: "master",
     lifecycle: "register",

@@ -3986,7 +3986,7 @@ export type Constraints = {
   updated?: string;
 };
 
-/** One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the money is on the project's budget and the maintenance plan's line, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary. At <business>/assets/construction-plans/<id>.json (ISO 21502:2020 planning, schedule, resource and quality management; IEC 60300-3-3:2017 life cycle costing; International Building Code 2024; 28 CFR 36.401 and 36.402 access for people with disabilities). */
+/** One plan for one build, whether a building, a fit-out, a machine or a tool: what it must do, the rules and permissions it needs, who builds it and how, what it takes, the dated pieces of work and the points at which it is judged. The designs compared are on the decision that chose one, the budget is on the project, the planned purchase is a line of the maintenance plan, each risk is on its risk, each permission is on its permit, and how far the work has come is worked out from the work orders and the site diary. At <business>/assets/construction-plans/<id>.json (ISO 21502:2020 planning, schedule, resource and quality management; IEC 60300-3-3:2017 life cycle costing; International Building Code 2024; 28 CFR 36.401 and 36.402 access for people with disabilities). */
 export type ConstructionPlan = {
   /** The business this record belongs to */
   venture?: string;
@@ -15809,7 +15809,7 @@ export type Ownership = {
   }[];
 };
 
-/** One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and what a recycler made of the part is on the waste manifest. At <business>/assets/part-dispositions/<id>.json (ISO 22095:2020 chain of custody; R2v3 tracking of parts and materials; 40 CFR 262.11 waste determination). */
+/** One part taken out of an asset at the end of its life, or one set of like parts that stay together: which asset it came out of, what was settled for it and why, who has had it since, and where it ended with the proof. The asset itself stays on the asset register, and a load that went to a recycler is on its waste manifest. At <business>/assets/part-dispositions/<id>.json (ISO 22095:2020 chain of custody; R2v3 tracking of parts and materials; 40 CFR 262.11 waste determination). */
 export type PartDisposition = {
   /** The business this record belongs to */
   venture?: string;
@@ -23296,7 +23296,7 @@ export type SystemsCatalog = {
   functions: { [K in "strategy" | "products" | "marketing-and-sales" | "supply-chain" | "service-delivery" | "customer-service" | "human-capital" | "it" | "finance" | "assets" | "risk-and-compliance" | "external-relationships" | "capabilities" | "legal"]?: string[] };
 };
 
-/** One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. An item that went by the route is on its own record, which names the route. At <business>/assets/take-back-routes/<id>.json (Directive 2012/19/EU Article 5 separate collection and take-back; R2v3 responsible reuse and recycling; 40 CFR 273.13 universal waste management). */
+/** One way by which things at the end of their use are taken back: a maker's or a shop's scheme, a recycler, a public collection point, or a center the business runs itself. It holds what the route takes, what it pays or charges, what it asks for first, how each thing is judged there and who takes it on. A part that went by the route names it on its part disposition. At <business>/assets/take-back-routes/<id>.json (Directive 2012/19/EU Article 5 separate collection and take-back; R2v3 responsible reuse and recycling; 40 CFR 273.13 universal waste management). */
 export type TakeBackRoute = {
   /** The business this record belongs to */
   venture?: string;
@@ -25692,7 +25692,7 @@ export type WasteManifest = {
   updated?: string;
 };
 
-/** One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. What became of a load once it had gone is on its waste manifest. At <business>/assets/waste-streams/<id>.json (40 CFR 262.11 hazardous waste determination; 40 CFR 262.16 marking and limits for waste held on site; Decision 2000/532/EC list of waste; ISO 14001:2026). */
+/** One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. Each load that has gone is on its waste manifest. At <business>/assets/waste-streams/<id>.json (40 CFR 262.11 hazardous waste determination; 40 CFR 262.16 marking and limits for waste held on site; Decision 2000/532/EC list of waste; ISO 14001:2026). */
 export type WasteStream = {
   /** The business this record belongs to */
   venture?: string;
