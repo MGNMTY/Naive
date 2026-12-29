@@ -58,7 +58,7 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 ### Authority
 
 - Only a person agrees a view, a decision or a build spec. A view, a five-step line or a decision may arrive in the pull request that carries its code (EE-777): a part the change touches is read as the change leaves it, and every other from the base commit.
-- The preflight does not judge whether a person agreed. The verifier reads such a decision, and the quotes check compares its words.
+- The preflight does not judge whether a person agreed. The verifier reads the decision, and the quotes check its words.
 - A build still needs its record, and correcting a locked test needs a decision that is on main already.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
@@ -235,7 +235,7 @@ sequenceDiagram
 
 1. Before work starts an author asks [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts) for the open pull requests on the same views: [the overlap list](gates-before-work.md#15-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run.
 2. Neither owes the other a line, and neither waits for the other (EE-777).
-3. Failure path: the two do not fit together. The merge queue tests the second joined with the first, and a failing test puts it out of the queue.
+3. Failure path: the two do not fit together. The merge queue tests the second joined with the first, and a failing test puts it out.
 
 ### Flow 5: the healer repairs a red check on a build's pull request
 
@@ -288,7 +288,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 - **EE-415 to EE-417:** context budgets for living docs and open-build context packs.
 - **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
-- **EE-485** (Torian, 2026-12-21): the gap table on every page, and the overlap list, on [their page](gates-before-work.md).
+- **EE-485** (Torian, 2026-12-21): every page's gap table, and the overlap list, on [their page](gates-before-work.md).
 - **EE-777** (Torian, 2026-12-29): no lines on other open pull requests, the plan may arrive with its code, and the verifier stops only for a fault it can name.
 
 ## Gap table
