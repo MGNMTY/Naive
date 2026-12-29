@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { MetricTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { EmployeeSuggestion, EmployeeSurveyResponse, EngagementAndRetentionIndicators, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { EmployeeSurveyResponse, EngagementAndRetentionIndicators, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { EmployeeSuggestion } from "../../../../../records/types/employee-suggestion.record.ts";
 
 // APQC PCF 8.0, element 10510, name: "Review engagement and retention indicators"
 // APQC PCF 8.0, element 10510, definition: "Reassessing the indicators for retention and motivation of employees. Monitor the indicators that signal the levels of motivation and retention. Regularly update and upgrade indicators to avoid depreciation and ensure high efficiency."

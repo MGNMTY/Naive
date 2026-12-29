@@ -95,7 +95,119 @@
         "questions": { "type": "array", "items": { "type": "string" }, "description": "The questions the role asks first" }
       }
     },
-    "level": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Optional: the role's default responsibility level on SFIA's scale of 1 to 7" }
+    "level": { "type": "integer", "minimum": 1, "maximum": 7, "description": "Optional: the role's default responsibility level on SFIA's scale of 1 to 7" },
+    "purpose": { "type": "string", "description": "What the job is for: what the business gets from it, in a sentence or two", "minLength": 1},
+    "answers_for": {
+      "type": "array",
+      "description": "The areas the job answers for, in words an outsider understands; the APQC elements behind them are in pcf",
+      "items": { "type": "string", "minLength": 1}
+    },
+    "tasks": {
+      "type": "array",
+      "description": "What the holder does, the tasks the job cannot be without marked as such",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "essential"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "text": { "type": "string", "description": "What is done", "minLength": 1},
+          "essential": { "type": "boolean", "description": "Whether the job would be a different job without it" },
+          "time_share": { "type": "number", "minimum": 0, "maximum": 1, "description": "About how much of the working time it takes, from 0 to 1" },
+          "examples": { "type": "array", "description": "One or two examples from the real work", "items": { "type": "string", "minLength": 1}},
+          "why_essential": { "type": "string", "description": "Why the job cannot be without it, such as that the job exists to do it or nobody else can take it" }
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "description": "The knowledge, skills and abilities the tasks take, and nothing they do not",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text", "essential"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "text": { "type": "string", "description": "What it takes, in plain words", "minLength": 1},
+          "kind": { "enum": ["knowledge", "skill", "ability"], "description": "Something known, something practised or something a person is able to do" },
+          "skill": { "type": "string", "description": "The skill id it is, when the register holds it; the level the role needs is kept there" },
+          "essential": { "type": "boolean", "description": "Whether the work cannot be done without it" },
+          "tasks": { "type": "array", "description": "The ids of the tasks that call for it", "items": { "type": "string", "minLength": 1}}
+        }
+      }
+    },
+    "schooling": {
+      "type": "array",
+      "description": "The schooling or certificates asked for, if any",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["text", "essential", "why"],
+        "properties": {
+          "text": { "type": "string", "description": "What is asked for", "minLength": 1},
+          "essential": { "type": "boolean", "description": "Whether someone without it is turned away" },
+          "or_else": { "type": "string", "description": "What counts in its place, such as years of the same work" },
+          "why": { "type": "string", "description": "The tasks that take it, and why less would not do", "minLength": 1}
+        }
+      }
+    },
+    "experience": {
+      "type": "array",
+      "description": "The experience asked for, if any",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["of", "essential", "why"],
+        "properties": {
+          "of": { "type": "string", "description": "In what work", "minLength": 1},
+          "years": { "type": "number", "minimum": 0, "description": "Years of it, when a length is asked for" },
+          "essential": { "type": "boolean", "description": "Whether someone without it is turned away" },
+          "why": { "type": "string", "description": "The tasks that take it, and why less would not do", "minLength": 1}
+        }
+      }
+    },
+    "body": {
+      "type": "array",
+      "description": "What the job asks of the body and the senses; about the job and never about its holder",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["id", "text"],
+        "properties": {
+          "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+          "text": { "type": "string", "description": "What is asked, such as lifting, standing, or hearing a caller", "minLength": 1},
+          "how_much": { "type": "string", "description": "How heavy, how long or how often" },
+          "tasks": { "type": "array", "description": "The ids of the tasks that ask it", "items": { "type": "string", "minLength": 1}},
+          "other_way": { "type": "string", "description": "Another way the same result can be reached, for a person who cannot do it this way" }
+        }
+      }
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind"],
+      "description": "Where the work is done, and in what conditions",
+      "properties": {
+        "kind": { "enum": ["on-site", "remote", "hybrid"], "description": "At a place, away from one, or some of each" },
+        "location": { "type": "string", "description": "The town or site, when there is one" },
+        "conditions": { "type": "array", "description": "What it is like there, such as noise, cold, night work or work alone", "items": { "type": "string", "minLength": 1}},
+        "travel": { "type": "string", "description": "How much travel it takes" }
+      }
+    },
+    "agreed": {
+      "type": "array",
+      "description": "Those who know the job and say what the role says of it is true",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["person", "as", "on"],
+        "properties": {
+          "person": { "type": "string", "description": "The person who says so", "minLength": 1},
+          "as": { "enum": ["holder", "manager", "former-holder", "knows-the-work"], "description": "How they know the job" },
+          "on": { "type": "string", "format": "date", "description": "The day they said so" }
+        }
+      }
+    }
   },
   "$defs": {
     "tool": {
