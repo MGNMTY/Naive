@@ -4,10 +4,10 @@
  "function": "risk-and-compliance",
  "baseline": {
   "items": 343,
-  "held": 122,
-  "partly": 36,
-  "absent": 185,
-  "noHolder": 35,
+  "held": 123,
+  "partly": 38,
+  "absent": 182,
+  "noHolder": 34,
   "uncovered": 0
  },
  "rows": [
@@ -1322,7 +1322,7 @@
      "item": "Whether the insurance held would pay for the loss, what it leaves out, and what cover should change",
      "state": "absent",
      "fix": "add-field",
-     "note": "risk.treatment can say transfer, and contract.contract_type has no insurance kind, so no record sets a policy against a loss; the designed type insurance-review holds it in losses, policies, required_cover and should_change. Part of this is not in the source of this row (a check whether the insurance already held would pay for the loss): see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
+     "note": "risk.treatment can say transfer, and contract.insurance.covers, limit and excess hold what a policy pays for and how far. No field sets a policy against one risk, says what the policy leaves out or says what cover should change; insurance-review holds that in losses, policies, required_cover and should_change (a record type that is not in the data model yet). Part of this is not in the source of this row (a check whether the insurance already held would pay for the loss): see https://DISB.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_consumer_guide-disaster_planning_for_small_businesses_2018.pdf",
      "fields": []
     }
    ]
@@ -2995,18 +2995,23 @@
    "contents": [
     {
      "item": "The facts the legal position turns on, in date order",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "legal-matter.name is only a label and it has no facts field; corrective-action.timeline[].at, what and source hold them, and the activity reads that record. Part of this is not in the source of this row (date order for all the facts; the source asks for it only for the cleanup work): our own addition.",
-     "fields": [],
+     "note": "legal-matter.facts holds each fact and the records that show it, with no day; corrective-action.timeline[].at, what and source hold the days, and the activity reads that record. Part of this is not in the source of this row (date order for all the facts; the source asks for it only for the cleanup work): our own addition.",
+     "fields": [
+      "legal-matter.facts[].fact",
+      "legal-matter.facts[].evidence"
+     ],
      "holder": "corrective-action"
     },
     {
      "item": "Each law, permit or contract term that applies, cited exactly",
-     "state": "absent",
+     "state": "partly",
      "fix": "other-record",
-     "note": "legal-matter links to a risk and to no duty; obligation.basis and authority cite the rule and who imposes it, and contract.terms[].text holds the agreed ones. Part of this is not in the source of this row (contract terms that apply, cited): our own addition.",
-     "fields": [],
+     "note": "legal-matter.turns_on lists the laws, duties and contracts, by route where the business holds a record; the exact citation is on that record: obligation.basis and authority for a rule, and contract.terms[].text for an agreed term. Part of this is not in the source of this row (contract terms that apply, cited): our own addition.",
+     "fields": [
+      "legal-matter.turns_on"
+     ],
      "holder": "obligation"
     },
     {
@@ -3027,10 +3032,14 @@
     },
     {
      "item": "The dates that cannot be missed, among them the last day a claim can be brought",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "legal-matter has only opened_on and closed_on, and authority-notice.respond_by is one answer owed; legal-brief.dates[] holds every day that cannot be missed (a record type that is not in the data model yet).",
-     "fields": []
+     "state": "held",
+     "fix": null,
+     "note": "dates[] holds each day that must not be missed, what is due on it and the notice or contract that sets it.",
+     "fields": [
+      "legal-matter.dates[].on",
+      "legal-matter.dates[].what",
+      "legal-matter.dates[].from"
+     ]
     },
     {
      "item": "What must be kept as evidence, who holds it, and which deletions stop",
@@ -3323,7 +3332,7 @@
      "item": "Which losses insurance would pay for, and which it leaves out",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.contract_type has no insurance value and contract.terms[] does not say what a policy covers; the designed insurance-review type holds losses[].cover and policies[].leaves_out",
+     "note": "contract.insurance.covers holds the kinds of loss a policy pays for, and this activity does not write that record. No field says what a policy leaves out or which of our losses it pays for; insurance-review holds that in losses[].cover and policies[].leaves_out (a record type that is not in the data model yet)",
      "fields": []
     }
    ]
