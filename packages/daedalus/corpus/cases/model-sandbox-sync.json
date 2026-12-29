@@ -45,5 +45,21 @@
     "about": "sandbox-sync/SyncLateLog.cfg breaks EveryLiveSandboxIsLogged, as its README says.",
     "expect": "fail",
     "says": "breaks EveryLiveSandboxIsLogged"
+  },
+  {
+    "id": "model-sandbox-sync-no-wait",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "sandbox-sync",
+      "cfg": "SyncNoWait.cfg"
+    },
+    "args": [
+      "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+      "SyncNoWait.cfg"
+    ],
+    "about": "sandbox-sync/SyncNoWait.cfg breaks EveryLiveSandboxIsLogged, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryLiveSandboxIsLogged"
   }
 ]

@@ -140,7 +140,7 @@
       "prompt": "the questions of packages/naive/src/engine/generators/material-topic.ts (describe), answered from what the person said",
       "output": "material-topic",
       "check": "catalogGenerator(\"material-topic\").draft validates the answer against packages/naive/src/records/material-topic.schema.json; code writes it only when valid",
-      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for material-topic"
+      "fixture": "packages/naive/src/engine/generators/generators-test.ts: an answer for material-topic that the schema passes, and one it refuses"
     }
   ],
   "time": {

@@ -6,20 +6,23 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { AssessmentTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_3_3, E5_4_2 } from "../../../service-delivery/handles.ts";
-import { HumanCapitalAgent, JobRequisition, SelectionDecision, SelectionToolsFixedBeforeTheFirstInterviewControl } from "../../../shared/owed.ts";
+import { HumanCapitalAgent, SelectionDecision, SelectionToolsFixedBeforeTheFirstInterviewControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Role } from "../../../../records/types/role.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
+import { AssessmentTool } from "../../../../records/types/assessment-tool.record.ts";
+import { CandidateAssessment } from "../../../../records/types/candidate-assessment.record.ts";
+import { JobRequisition } from "../../../../records/types/job-requisition.record.ts";
 
 const CandidateAcceptedIntoPool = owed("candidate-accepted-into-pool", "trigger", "an event with no module yet", "a candidate is accepted into the pool");
 
 // APQC PCF 8.0, element 20123, name: "Screen and select candidates"
 // APQC PCF 8.0, element 20123, definition: "Evaluating and selecting potential employees through interviews, tests, etc."
 // Ours, printed from the slots below, name: "Make the assessment of each candidate for an open role"
-// Ours, printed from the slots below, definition: "Make the assessment of each candidate for an open role, so that whether each candidate for an open role is good enough is known from evidence, and something is done about it. What is looked at is stated by the relationship record. It is held against the job requisition record, the role record and the skill record. The evidence is stated by the relationship record and the meeting record. What was found is stated by the relationship record. Who judges is stated by the decision rights record. What is done about it is stated by the selection decision. It starts when a candidate is accepted into the pool. It reads the job requisition, relationship, role, skill and meeting records. It is held to the rule that the selection tools are fixed before the first interview. The human capital agent performs it. It writes the relationship and job requisition records. It records the selection decision."
+// Ours, printed from the slots below, definition: "Make the assessment of each candidate for an open role, so that whether each candidate for an open role is good enough is known from evidence, and something is done about it. What is looked at is stated by the relationship record. It is held against the job requisition record, the role record and the skill record. The evidence is stated by the relationship record and the meeting record. What was found is stated by the relationship record. Who judges is stated by the decision rights record. What is done about it is stated by the selection decision. It starts when a candidate is accepted into the pool. It reads the job requisition, relationship, role, skill and meeting records. It is held to the rule that the selection tools are fixed before the first interview. The human capital agent performs it. It writes the relationship, job requisition, assessment tool and candidate assessment records. It records the selection decision."
 export const e7_2_3: Element = {
   id: "7.2.3", level: 3, parent: E7_2,
   pcf_id: 20123,
@@ -36,6 +39,8 @@ export const e7_2_3: Element = {
     { record: SelectionDecision, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
     { record: JobRequisition, type: "stored", place: "inside" },
+    { record: AssessmentTool, type: "stored", place: "inside" },
+    { record: CandidateAssessment, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

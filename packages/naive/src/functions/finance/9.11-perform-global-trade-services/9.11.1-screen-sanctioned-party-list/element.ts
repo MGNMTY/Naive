@@ -7,9 +7,10 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ControlTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_1_2 } from "../../../risk-and-compliance/handles.ts";
-import { CustomerAccount, FinanceAgent, ShipmentBooked, SupplierAdded } from "../../../shared/owed.ts";
+import { FinanceAgent, ShipmentBooked, SupplierAdded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Control } from "../../../../records/types/control.record.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";

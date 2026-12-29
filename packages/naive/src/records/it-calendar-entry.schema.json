@@ -1,0 +1,204 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "it-calendar-entry.schema.json",
+  "title": "IT calendar entry",
+  "description": "At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back. At <business>/it/calendar/<id>.json (RFC 5545 iCalendar (DTSTART, DURATION and RRULE, read in a named time zone); ISO/IEC 20000-1:2018 clause 8.1, operational planning and control).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "starts"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the entry is called on the calendar"
+    },
+    "kind": {
+      "enum": [
+        "job",
+        "backup",
+        "upkeep",
+        "open-window",
+        "closed-window"
+      ],
+      "description": "A job is work a system does by itself, a backup is a job that copies data, and upkeep is care that a person or an agent gives a system. In an open window services may be taken down or changed, and in a closed window nothing is changed. Where the two overlap, the closed one wins"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it is for, or why nothing may change in a closed window, such as a launch week"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The services it keeps up, or the ones the window is for. Left out when it holds for all of them"
+    },
+    "configuration_items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The systems, devices and data stores it uses, copies or cares for"
+    },
+    "data": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which data it reads or copies, and which data it changes"
+    },
+    "connection": {
+      "type": "string",
+      "description": "The connection it brings data in or sends it out through, when it is a feed"
+    },
+    "artifact": {
+      "type": "string",
+      "description": "The report or other copy it makes afresh, when it makes one"
+    },
+    "starts": {
+      "type": "string",
+      "format": "date-time",
+      "description": "The day and hour it first starts"
+    },
+    "repeats": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How often it comes back and until when, as an RFC 5545 recurrence rule such as FREQ=DAILY;BYHOUR=2. Left out when it happens once"
+    },
+    "timezone": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The IANA time zone its hours are read in, such as America/Chicago. Left out when it is the business's own"
+    },
+    "takes_minutes": {
+      "type": "number",
+      "minimum": 0,
+      "description": "How long it usually takes, or how long the window lasts"
+    },
+    "after": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The entries that must finish before it starts"
+    },
+    "copies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "place"
+        ],
+        "properties": {
+          "place": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where a backup puts a copy. It names the place and never what opens it"
+          },
+          "apart": {
+            "type": "boolean",
+            "description": "Whether that place stands apart from the systems it copies"
+          },
+          "kept_days": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many days a copy is kept there"
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "IT calendar entry follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

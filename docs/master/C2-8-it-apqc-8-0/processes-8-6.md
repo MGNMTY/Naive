@@ -26,8 +26,8 @@ Definition: Decides how the business deploys: its standards for change and relea
 | Trigger | the first deployment, or outcomes cross a line |
 | End state | standards decided; outcomes computed |
 | Primary output | decision: deployment standards |
-| Outputs | decision: deployment standards (Decision); policy (Stored, IT's own); deployment-outcomes (Computed) |
-| Inputs | process (boundary); team-plan (boundary); software-release (own); change-request (own) |
+| Outputs | decision: deployment standards (Decision); policy (Stored, IT's own); deployment-outcomes (Computed); it-calendar-entry (Stored); request (Request); decision-rights (Stored) |
+| Inputs | process (boundary); team-plan (boundary); software-release (own); change-request (own); connection (function); configuration-item (function); service (function); delegation (boundary) |
 | Controls | decision rights; delegation |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | failed deployments per period |
@@ -54,8 +54,8 @@ Definition: Plans each change: its risk, schedule, rollout sequence, testing and
 | Trigger | a change is raised |
 | End state | each change planned with a window and a rollback |
 | Primary output | change-request |
-| Outputs | change-request (Stored); employee-communication (Stored); request: training (Request); implementation-communications (Compiled) |
-| Inputs | product (boundary); team-plan (boundary); configuration-item (function); service (function) |
+| Outputs | change-request (Stored); employee-communication (Stored); request: training (Request); implementation-communications (Compiled); system-test (Stored); training-plan (Stored); request (Request) |
+| Inputs | product (boundary); team-plan (boundary); configuration-item (function); service (function); skill (boundary) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile) |
 | Measures | changes with a rollback |
@@ -82,7 +82,7 @@ Definition: Weighs every change for impact, compliance and risk, gathers them in
 | Trigger | a change is planned |
 | End state | each change approved or refused by a person, and closed with its outcome |
 | Primary output | change-request |
-| Outputs | change-request (Stored); deployment-schedule (Compiled) |
+| Outputs | change-request (Stored); deployment-schedule (Compiled); system-test (Stored); it-calendar-entry (Stored) |
 | Inputs | product (boundary); bug (boundary); obligation (boundary); configuration-item (function); service (function); connection (function) |
 | Controls | publication policy; delegation (who may approve) |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
@@ -112,7 +112,7 @@ Definition: Deploys approved changes as releases, verifies them and backs them o
 | Trigger | a change is approved and its window opens |
 | End state | the release deployed and verified, or rolled back |
 | Primary output | software-release |
-| Outputs | software-release (Stored); connection (Stored) |
+| Outputs | software-release (Stored); connection (Stored); system-test (Stored) |
 | Inputs | change-request (own); configuration-item (function); fixed-asset (boundary); product (boundary) |
 | Controls | irreversible-data-change approval class |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
@@ -140,8 +140,8 @@ Definition: Rolls a release out to the people and customers it affects, by group
 | Trigger | a release is verified |
 | End state | every group rolled out, issues recorded |
 | Primary output | software-release |
-| Outputs | software-release (Stored); request: communications (Request); request: training (Request) |
-| Inputs | change-request (own); support-policy (boundary); support-case (boundary); team-plan (boundary); service-request (function) |
+| Outputs | software-release (Stored); request: communications (Request); request: training (Request); training-record (Stored) |
+| Inputs | change-request (own); support-policy (boundary); support-case (boundary); team-plan (boundary); service-request (function); training-plan (boundary) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile) |
 | Measures | rollout issues per release |

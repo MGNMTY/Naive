@@ -8,6 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. The three points the draft left as
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. The names of the record files are not decided (EE-641); transactional types are one file per instance in a folder named after the type, under the owner's name.
 In a business folder each record is a file; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Where it lives (B7) |
 |---|---|---|---|---|
@@ -24,9 +25,25 @@ In a business folder each record is a file; on the hosted service it is a row in
 | instruction-file | 8.5.1.2, 8.5.3.7 | 8.5 | 8.5 | services-and-solutions.json, section |
 | service-level, naming the IT service (EE-614; not built) | 8.1.3.3, 8.1.5.4, 8.1.5.6, 8.1.5.7 here; 5.1 in Service delivery | 0 | Service delivery today (see findings) | service-delivery/service-levels/<id>.json |
 | knowledge-sources, one line per record type: the system that holds it and who keeps it right (EE-614; not built) | 8.4.2.3, 8.4.2.4, 8.4.2.5 | 8.4.2 | venture (0), whose map it is | knowledge/sources.json |
-| project (Capabilities' type) | 8.2.2.4, 8.2.2.6 here; 13.2.3 in Capabilities | 0 | venture (0) | the venture's master record (the placement rule across functions; the checker script of 2026-12-15 checked only this function's types) |
+| project (Capabilities' type) | 8.2.2.4, 8.2.2.6 here; 13.2.3 in Capabilities | 0 | venture (0) | a record of its own under the venture ([EE-675](../../decisions/EE-675.json); the placement rule across functions; the checker script of 2026-12-15 checked only this function's types) |
 
-Today's routes move with their owners: `it/changes` and `it/releases` go under `it/deployments/`, `it/service-requests` under `it/support-services/`, and `it/connections/<id>.json` becomes a section of `it.json` because connection is master data (a code change, not built).
+Today's routes move with their owners: `it/changes` and `it/releases` go under `it/deployments/`, and `it/service-requests` under `it/support-services/` (a code change, not built). `it/connections/<id>.json` stays as it is, because each connection is a record of its own (EE-675).
+
+### The nine record types of EE-690
+
+[EE-690](../../decisions/EE-690.json) gives IT nine more record types. The owner follows the same rule (T8). The seven with a lifecycle are node kinds, each generated from its record schema, with a contract in [`kinds/`](kinds/). The writers are the activities that are to write the type, as [its specification](../../../packages/naive/src/functions/it/record-types-asked-for/index.ts) names them.
+
+| Record type | Writers | Owner | Lifecycle model | Where it lives | Contract |
+|---|---|---|---|---|---|
+| `crisis-arrangement` | 8.3.4.3, 8.3.7.2 | 8.3 | Document | it/crisis-arrangements/<id>.json | [crisis-arrangement.json](kinds/crisis-arrangement.json) |
+| `data-source-check` | 8.4.2.3 | 8.4 (lifted) | none: a fact that does not change | it/data-source-checks/<id>.json | none, it is no kind |
+| `it-calendar-entry` | 8.5.3.3, 8.6.1.2, 8.6.3.5, 8.7.3.1, 8.7.6.6, 8.7.6.8 | 8.0 | Register | it/calendar/<id>.json | [it-calendar-entry.json](kinds/it-calendar-entry.json) |
+| `it-customer-need` | 8.1.1.1, 8.1.2.1, 8.1.4.2, 8.1.4.3, 8.1.5.1, 8.7.5.5 | 8.0 | Case | it/needs/<id>.json | [it-customer-need.json](kinds/it-customer-need.json) |
+| `job-run` | 8.7.6.2 | 8.7 (lifted) | none: a fact that does not change | it/job-runs/<id>.json | none, it is no kind |
+| `penetration-test` | 8.3.8.7 | 8.3 (lifted) | Program | it/penetration-tests/<id>.json | [penetration-test.json](kinds/penetration-test.json) |
+| `security-alert` | 8.3.5.7, 8.7.6.7 | 8.0 | Case | it/security-alerts/<id>.json | [security-alert.json](kinds/security-alert.json) |
+| `system-test` | 8.1.4.8, 8.6.2.4, 8.6.2.7, 8.6.3.4, 8.6.4.1, 8.6.4.2, 8.6.4.4, 8.6.4.6, 8.7.8.6 | 8.0 | Document | it/system-tests/<id>.json | [system-test.json](kinds/system-test.json) |
+| `user-account` | 8.3.8.2, 8.3.8.4, 8.3.8.5, 8.7.8.5 | 8.0 | Register | it/user-accounts/<id>.json | [user-account.json](kinds/user-account.json) |
 
 ## 5. The level 1 boundary
 
@@ -204,11 +221,11 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 |---|---|---|---|---|---|
 | 8.1.1 | the IT intake meeting, or a person or agent role joins or leaves | service | service, it-customer-capability | people, team-plan, connection, permission, service-request | 8.1 |
 | 8.1.2 | a goal or product changes, or the phase moves | decision: IT vision | decision: IT vision, it-landscape, service | goal, product, requirement, product-capability, connection, configuration-item, spend-register | B6 or B8 node |
-| 8.1.3 | the catalog or a service level changes | it-service-catalog | service, it-service-level, it-service-catalog, request: communicate IT services | service, goal, team-plan | compiled |
+| 8.1.3 | the catalog or a service level changes | it-service-catalog | service, service-level, it-service-catalog, request: communicate IT services | service, goal, team-plan | compiled |
 | 8.1.4 | a requirement or opportunity is raised | decision: IT business case | decision: IT business case, transformation roadmap | requirement, service-request, it-landscape, budget, spend-register, goal, project | B6 or B8 node |
-| 8.1.5 | a service becomes active, or a service level review falls due | it-service-level | it-service-level, service, it-demand-forecast, request: contract | service, spend-register, service-request, incident, obligation, supplier, team-plan | 8.1 |
+| 8.1.5 | a service becomes active, or a service level review falls due | service-level | service-level, service, it-demand-forecast, request: contract | service, spend-register, service-request, incident, obligation, supplier, team-plan | 8.1 |
 | 8.1.6 | a function's goals change, or the relationship review falls due | decision: relationship mechanism | decision: relationship mechanism, request: requirement | goal, it-landscape, service, it-service-catalog | B6 or B8 node |
-| 8.1.7 | a period ends, or a level is breached | it-service-performance | it-service-performance, decision: breach action, it-performance-report | it-service-level, incident, service-request, support-case, bug, spend-register | computed |
+| 8.1.7 | a period ends, or a level is breached | it-service-performance | it-service-performance, decision: breach action, it-performance-report | service-level, incident, service-request, support-case, bug, spend-register | computed |
 | 8.2.1 | goals or initiatives change, or the yearly review | decision: technology strategy | decision: technology strategy, architecture-principle, it-alignment | goal, strategic-initiative, constraints, industry-anatomy, connection, configuration-item | B6 or B8 node |
 | 8.2.2 | a business case is decided, a concept is promoted, or the budget changes | project | project, decision: IT value criteria, request: resources | goal, budget, spend-register, strategic-initiative, project | venture (0) |
 | 8.2.3 | a technology strategy is decided, or a design asks for an exception | architecture-principle | architecture-principle, request: policy exception | constraints, venture-data-model, configuration-item, connection | 8.2 |
@@ -217,17 +234,17 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 | 8.2.6 | a period ends, or a project closes | it-portfolio-value | it-portfolio-value, decision: portfolio adjustment | project, it-spend, budget, goal, service | computed |
 | 8.2.7 | the strategic intelligence names a concept, or a research review falls due | decision: promote concept | decision: promote concept | goal, bet, project, industry-anatomy | B6 or B8 node |
 | 8.3.1 | the IT intake, a new obligation, or a new connection | decision: IT risk tolerance | decision: IT risk tolerance, request: risk entry, control | obligation, risk, industry-anatomy, constraints, connection, configuration-item | B6 or B8 node |
-| 8.3.2 | risk tolerance decided, or a critical service is added | decision: IT resilience strategy | decision: IT resilience strategy, request: risk entry | risk, service, it-service-level, configuration-item, spend-register | B6 or B8 node |
+| 8.3.2 | risk tolerance decided, or a critical service is added | decision: IT resilience strategy | decision: IT resilience strategy, request: risk entry | risk, service, service-level, configuration-item, spend-register | B6 or B8 node |
 | 8.3.3 | a new obligation, threat or connection, or the quarterly review | it-threat-assessment | it-threat-assessment, policy, control, request: training, decision: risk reporting | obligation, risk, policy, control, connection, configuration-item, permission | computed |
-| 8.3.4 | a critical service changes, or the continuity review falls due | it-continuity-gaps | it-continuity-gaps, request: continuity plan | service, it-service-level, configuration-item, continuity-plan, risk | computed |
+| 8.3.4 | a critical service changes, or the continuity review falls due | it-continuity-gaps | it-continuity-gaps, request: continuity plan | service, service-level, configuration-item, continuity-plan, risk | computed |
 | 8.3.5 | a new obligation, a new connection, or the review falls due | it-security-review | it-security-review, decision: data protection governance, policy | obligation, policy, control, access-grant, permission, connection, configuration-item | computed |
 | 8.3.6 | a control test falls due, or an auditor asks | it-compliance-status | it-compliance-status, request: control test, request: corrective action | obligation, control, control-test, audit, connection, permission, change-request | computed |
 | 8.3.7 | a release is deployed, or an exercise falls due | change-control-conformance | change-control-conformance, request: continuity plan, request: training | change-request, software-release, continuity-plan, supplier, connection | computed |
 | 8.3.8 | a person or role joins, changes or leaves; a service request asks for access; the quarterly review | permission | permission, incident, access-review | people, team-plan, connection, service-request | 8.3 |
-| 8.4.1 | the IT intake, or a goal needs data the business does not hold | decision: data objectives and governance | decision: data objectives and governance, data-capability | goal, requirement, system-of-record, connection | B6 or B8 node |
-| 8.4.2 | onboarding asks whether the business runs on other systems; a connection is declared; a person asks to move a record type | system-of-record | system-of-record, venture-data-model | connection, goal, product, requirement, system-of-record recommendation | 8.4 |
-| 8.4.3 | a new obligation or record type, or the yearly review | data-lifecycle-conformance | data-lifecycle-conformance, policy | obligation, policy, system-of-record, venture-data-model | computed |
-| 8.4.4 | a sync cadence passes, or a connection fails | information-health | information-health | system-of-record, connection, permission | computed |
+| 8.4.1 | the IT intake, or a goal needs data the business does not hold | decision: data objectives and governance | decision: data objectives and governance, data-capability | goal, requirement, knowledge-sources, connection | B6 or B8 node |
+| 8.4.2 | onboarding asks whether the business runs on other systems; a connection is declared; a person asks to move a record type | knowledge-sources | knowledge-sources, venture-data-model | connection, goal, product, requirement, system-of-record recommendation | 8.4 |
+| 8.4.3 | a new obligation or record type, or the yearly review | data-lifecycle-conformance | data-lifecycle-conformance, policy | obligation, policy, knowledge-sources, venture-data-model | computed |
+| 8.4.4 | a sync cadence passes, or a connection fails | information-health | information-health | knowledge-sources, connection, permission | computed |
 | 8.5.1 | the IT intake, a decided business case, or a tool is asked for | connection | connection, instruction-file, decision: build or buy, request: policy exception | product, product-capability, requirement, constraints, spend-register, architecture-principle, configuration-item | 8.0 |
 | 8.5.2 | a solution is adopted, or a notice of end of life arrives | decision: solution lifecycle | decision: solution lifecycle, connection | product, product-capability, connection, spend-register | B6 or B8 node |
 | 8.5.3 | a solution is designed or changed | decision: solution architecture | decision: solution architecture, connection, instruction-file, architecture-conformance, request: policy exception | architecture-principle, configuration-item, constraints, product, requirement, budget, venture-data-model | B6 or B8 node |
@@ -240,7 +257,7 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 | 8.6.5 | a release is verified | software-release | software-release, request: communications, request: training | change-request, support-policy, support-case, team-plan, service-request | 8.6 |
 | 8.7.1 | the IT intake, or the catalog changes | decision: IT delivery model | decision: IT delivery model, request: supplier | goal, product, service, spend-register, budget, supplier | B6 or B8 node |
 | 8.7.2 | the first service request, or support load crosses a line | decision: IT support model | decision: IT support model, request: supplier | support-policy, support-case, product, service, team-plan, spend-register | B6 or B8 node |
-| 8.7.3 | a service becomes active | decision: operations plan | decision: operations plan | service, process, configuration-item, it-service-level | B6 or B8 node |
+| 8.7.3 | a service becomes active | decision: operations plan | decision: operations plan | service, process, configuration-item, service-level | B6 or B8 node |
 | 8.7.4 | capacity crosses a line, or the budget cycle | infrastructure-capacity | infrastructure-capacity, request: change, request: budget | goal, product, configuration-item, fixed-asset, spend-register, budget | computed |
 | 8.7.5 | a period ends, or a case could have run long since the last run | support-demand | support-demand, incident, decision: escalation, request: knowledge article | support-case, support-policy, bug, service-request, supplier, postmortem, team-plan | computed |
 | 8.7.6 | a probe or check fails, or a job misses | incident | incident, operations-health | connection, configuration-item, service, continuity-plan, fixed-asset, postmortem | 8.0 |
@@ -255,5 +272,5 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 - `functions/it/README.md` lists eight record types; `record-types.json` holds nine (it leaves out `instruction-file`), and `connection` and `permission` live in `records/` rather than the catalog. The README and the code disagree.
 - `data-model.json` gives `bug` to Products; the re-derived C2.1 table gives it to Customer service. One of them should change.
 - With 8.1 writing service-level beside Service delivery's 5.1, the placement rule puts it at the venture; C2.5 must agree.
-- Making project a venture-owned type (T8 over 13.2.3 and 8.2.2) moves its route from `capabilities/projects` to the venture's master record; C2.13 must agree.
+- Making project a venture-owned type (T8 over 13.2.3 and 8.2.2) moves its route from `capabilities/projects` to a record of its own under the venture (EE-675); C2.13 must agree.
 

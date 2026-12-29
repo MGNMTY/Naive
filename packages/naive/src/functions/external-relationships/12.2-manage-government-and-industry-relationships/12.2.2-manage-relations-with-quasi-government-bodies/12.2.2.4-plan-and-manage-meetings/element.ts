@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { EventTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { EngagementProgram, ExternalRelationshipsAgent } from "../../../../shared/owed.ts";
+import { ExternalRelationshipsAgent } from "../../../../shared/owed.ts";
+import { EngagementProgram } from "../../../../../records/types/engagement-program.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
@@ -22,10 +23,10 @@ export const e12_2_2_4: Element = {
     agenda: proposed({ record: Meeting }, TEMPLATE_DRAFT),
     outcome: proposed({ record: Meeting }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: Meeting, type: "stored", place: "inside" },
     { record: EngagementProgram, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Relationship, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

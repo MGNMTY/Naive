@@ -10,11 +10,18 @@
 //
 // The sandbox id and its generation are lines in .naive/sandboxes.jsonl. They are never fields of the
 // worker record. A rerun applies a provenance line once, because the log names that line.
-// One sync runs at a time (.naive/sandboxes.lock), and a sandbox's id is logged before its policy is applied, so a
-// sync that is killed in between leaves a sandbox the next one finds in the log and deletes.
+// One sync runs at a time (.naive/sandboxes.lock), and the bridge chooses a sandbox's name and logs it before it asks
+// OpenShell to make it, so a sync that is killed at any point leaves a sandbox the next one finds in the log and deletes.
+// The commands are the ones NVIDIA documents for OpenShell 0.1.11, the version runtime-policy.ts writes policies for.
+// openshell-for-tests.ts lists each with its page and refuses every other, and openshell-real.ts runs this bridge
+// against a real OpenShell.
 // Create runs policyFor first. A worker wider than its role is refused and no command runs.
 // When openshell-prover is on PATH, create runs `openshell-prover check <policy> --boundary <boundary>`
 // before the hook. A refusal creates nothing.
+// A running sandbox's policy is worked out again on every sync, and given to it when it changed: a connection a person
+// revoked is cut off, and one they connected is reached. What a sandbox was given is on its log lines, so a rerun does
+// nothing. When the new policy cannot be given and the old one names a tool the worker may no longer reach, the
+// sandbox is deleted, and the next sync that can makes a new one.
 // The naive-api provider's credential is the worker token a person already issued. This module never
 // issues one. Ending a worker revokes its tokens on the worker command, which is workers.ts, and a suspended worker's
 // tokens do not answer until it resumes (worker-tokens.ts).
@@ -23,9 +30,10 @@
 //
 // Proposals are decisions (step 4). syncProposals reads `openshell rule get <sandbox> --status pending`
 // and files one open decision per rule through propose, drafted by the framework. A person decides.
-// Allow runs `openshell rule approve` and appends the rule to .naive/sandbox-rules.jsonl for that worker.
+// Allow runs `openshell rule approve` and appends the rule to .naive/sandbox-rules.jsonl for that worker. It approves
+// only a rule that still reads as it did when the person was asked.
 // Deny runs `openshell rule reject --reason` with the person's reason. The worker record is not written,
-// so writes never change. A sandbox whose OpenShell approves rules by itself is not started.
+// so writes never change. A sandbox whose OpenShell approves rules by itself is deleted before anything runs in it.
 // The prover's verdict is the decision's evidence, or "not checked" when openshell-prover is not installed.
 //
 // A created sandbox's policy names the connected connections the worker's functions own as its tools (EE-310): its
@@ -36,16 +44,20 @@
 // A pending rule may be an MCP rule (openshell-proposals.ts): it carries its protocol, method and tool, and its
 // decision, its class and its candidate policy name the tool.
 //
-// Not built: finding a sandbox whose sync was killed while `sandbox create` was still running, because its id was never
-// printed. The commands here have run only against a stand-in, never a real OpenShell.
+// The host keeps each credential as a provider, under the name the policy binds: naive-api, and each connection's id. A
+// person makes those on the gateway. A create names them all, and a policy change attaches a new tool's provider before
+// the policy and detaches a closed tool's after it, because a provider left attached can bring rules of its own.
+// Not built: a provider for each worker. Every worker's policy binds naive-api, and a gateway keeps one provider by that
+// name, so two workers on one gateway would call Naive with one token.
 // Not built: a workspace sandbox, because a worker belongs to one business and no workspace-level worker exists.
 
 import { spawnSync } from "node:child_process";
+import { randomUUID } from "node:crypto";
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { Effect, Option, Schedule } from "effect";
-import { readBlobEffect } from "../../core/blobs.ts";
+import { blobHash, readBlobEffect } from "../../core/blobs.ts";
 import { NotFound, Refused } from "../../core/effect/errors.ts";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
@@ -57,13 +69,16 @@ import { nowIso } from "../../platform/clock.ts";
 import { decisionFile, propose } from "../decisions.ts";
 import { toolingOf } from "../permissions.ts";
 import { policyFor, policyYaml } from "../runtime-policy.ts";
-import type { Provider } from "../runtime-policy.ts";
-import type { ProfileConnection } from "../runtime-providers.ts";
+import type { Policy, Provider } from "../runtime-policy.ts";
+import { providerProfiles, type ProfileConnection } from "../runtime-providers.ts";
+import { isConnected } from "../kinds/connection.ts";
 import { WORKERS, roleReach, toolFunctionsOf } from "./reach.ts";
 import { STATUSES, eventBetween, worker } from "../kinds/worker.ts";
 import type { Phase, WorkerStatus } from "../kinds/worker.ts";
-import { applyChoice, automaticApprovalOn, candidateYaml, connectionFrom, decisionIdFor, parsePending, proposalClass, proposalNote, proverEvidence, ruleFromNote } from "./openshell-proposals.ts";
+import { ownReasons } from "../own-reasons.ts";
+import { applyChoice, approvalIsManual, candidateYaml, connectionFrom, decisionIdFor, parsePending, proposalClass, proposalNote, proverEvidence, ruleFromNote } from "./openshell-proposals.ts";
 import type { ConnectionForClass, PendingRule } from "./openshell-proposals.ts";
+import type { DecisionRecord } from "../../records/types/records.d.ts";
 
 /** Where a venture records sandbox ids. Not a record, and not a field of the worker. */
 export const SANDBOX_LOG = ".naive/sandboxes.jsonl";
@@ -72,16 +87,19 @@ export const SANDBOX_LOG = ".naive/sandboxes.jsonl";
 export const RULES_LOG = ".naive/sandbox-rules.jsonl";
 
 /**
- * `create` in two halves, which a host offers beside it when it can: `make` starts the sandbox and answers its id at
- * once, and `ready` gives it its policy and providers. The bridge logs the id between them, so a sandbox whose maker is
- * killed before `ready` is done is known and deleted. With `create` alone it cannot be.
+ * What a host offers beside create, stop and delete when it can. With `name` the bridge chooses the sandbox's id and logs
+ * it before `create` is asked for it, so a sandbox whose create is killed or fails is known and deleted. Without it, it
+ * cannot be.
  */
-export type StagedSandboxHook = AgentSandboxHook & {
-  make?(_spec: AgentSandboxSpec): AgentCreateResult | Promise<AgentCreateResult>;
-  ready?(_sandboxId: string, _spec: AgentSandboxSpec): AgentDone | Promise<AgentDone>;
+export type NamedSandboxHook = Omit<AgentSandboxHook, "create"> & {
+  name?(): string;
+  create(_spec: AgentSandboxSpec, _name?: string): AgentCreateResult | Promise<AgentCreateResult>;
+  /** Gives a running sandbox the spec's policy in place of the one it has. A host without it gets a new sandbox instead. */
+  policy?(_sandboxId: string, _spec: AgentSandboxSpec): AgentDone | Promise<AgentDone>;
 };
 
-export type SandboxAction = "create" | "stop" | "delete";
+/** `policy` is a running sandbox given a new policy. No status change asks for it: the business around the worker changed. */
+export type SandboxAction = "create" | "stop" | "delete" | "policy";
 export type SandboxState = "none" | "running" | "stopped" | "deleted";
 
 export type SandboxView = {
@@ -91,7 +109,10 @@ export type SandboxView = {
   readonly state: SandboxState;
 };
 
-export type SandboxLogLine = {
+/** What a sandbox was given: the hash of its policy, empty while a new one is on its way, and the connections it may reach. */
+type Held = { readonly policy: string; readonly tools: readonly string[] };
+
+export type SandboxLogLine = Partial<Held> & {
   readonly at: string;
   readonly worker: string;
   readonly action: SandboxAction;
@@ -134,7 +155,7 @@ export type SyncReport = {
   readonly errors: readonly { readonly worker: string; readonly error: string }[];
 };
 
-const ACTIONS: readonly SandboxAction[] = ["create", "stop", "delete"];
+const ACTIONS: readonly SandboxAction[] = ["create", "stop", "delete", "policy"];
 
 /** States a grants-reach event moves a worker into. Create is that arrival. Read from the table. */
 const REACHED: ReadonlySet<Phase> = new Set(worker.moves.flatMap((move) => {
@@ -245,6 +266,7 @@ function parseLine(value: unknown): SandboxLogLine | null {
     from: typeof value.from === "string" ? value.from : "",
     to: typeof value.to === "string" ? value.to : "",
     provenance: value.provenance,
+    ...(typeof value.policy === "string" && Array.isArray(value.tools) ? { policy: value.policy, tools: value.tools.filter((t) => typeof t === "string") } : {}),
   };
 }
 
@@ -280,6 +302,25 @@ function liveOf(lines: readonly SandboxLogLine[], id: string): string[] {
   }
   return [...live];
 }
+
+/** What the log says a sandbox was given last, or null for one an older bridge made. */
+function heldBy(lines: readonly SandboxLogLine[], sandboxId: string): Held | null {
+  const last = lines.findLast((line) => line.sandbox_id === sandboxId && line.policy !== undefined);
+  return last?.policy === undefined ? null : { policy: last.policy, tools: last.tools ?? [] };
+}
+
+/** The end of the log key of a sandbox whose create is not finished, and may not have begun. */
+const MADE = "#made";
+
+/** The sandboxes whose create began and never ended: the sync was killed, or could not delete what a failed create left. */
+const cutShort = (lines: readonly SandboxLogLine[]): SandboxLogLine[] => lines.filter((made) => made.provenance.endsWith(MADE)
+  && !lines.some((line) => line.sandbox_id === made.sandbox_id && (line.action === "delete" || (line.action === "create" && !line.provenance.endsWith(MADE)))));
+
+/**
+ * What a worker may do now, or why no policy says it. `open` is the connections it may reach, and `every` is those and
+ * the ones it could reach if they were connected.
+ */
+type Asked = { readonly open: readonly string[]; readonly every: readonly string[] } & ({ readonly ok: true; readonly spec: AgentSandboxSpec; readonly held: Held } | { readonly ok: false; readonly error: string });
 
 type WorkerFile = { readonly id: string; readonly status: WorkerStatus; readonly role: string; readonly writes: readonly string[] };
 
@@ -336,25 +377,15 @@ async function prove(policy: string, boundary: string, injected: CommandRunner |
   }
 }
 
-/** True only when the CLI says this OpenShell approves rules with no person. A missing CLI is off. */
-async function approvalIsAutomatic(run: CommandRunner): Promise<boolean> {
-  try {
-    const result = await run(["config", "get", "automatic-approval"]);
-    if (enoent(result.error) || result.status !== 0) return false;
-    return automaticApprovalOn(result.stdout);
-  } catch {
-    return false;
-  }
-}
-
 /** The prover's words, or "not checked" when it is not installed or there is no boundary. */
 async function verdictFor(rule: PendingRule, boundary: string | null, injected: CommandRunner | undefined): Promise<string> {
-  if (!boundary) return proverEvidence(null);
+  const candidate = candidateYaml(rule);
+  if (!boundary || !candidate) return proverEvidence(null);
   const dir = mkdtempSync(join(tmpdir(), "naive-sandbox-proposal-"));
   const policyPath = join(dir, "candidate.yaml");
   const boundaryPath = join(dir, "boundary.yaml");
   try {
-    writeTemp(policyPath, candidateYaml(rule));
+    writeTemp(policyPath, candidate);
     writeTemp(boundaryPath, boundary);
     let result: CommandResult | "skip";
     if (injected) result = await injected(["check", policyPath, "--boundary", boundaryPath]);
@@ -374,9 +405,6 @@ async function verdictFor(rule: PendingRule, boundary: string | null, injected: 
   }
 }
 
-/** How a host says that a sandbox it is asked to delete does not exist. Unproven against a real OpenShell. */
-const NOT_FOUND = /\bnot found\b|\bno such sandbox\b|\bdoes not exist\b/i;
-
 /** Runs `use` with the spec's policy in a temporary file, and removes the file however `use` ends. */
 async function withPolicyFile<T>(spec: AgentSandboxSpec, use: (_path: string) => Promise<T>): Promise<T> {
   const dir = mkdtempSync(join(tmpdir(), "naive-sandbox-"));
@@ -389,46 +417,57 @@ async function withPolicyFile<T>(spec: AgentSandboxSpec, use: (_path: string) =>
   }
 }
 
-/** What a failed half of a create is reported as, once the sandbox it left was deleted, or could not be. */
-const halfMade = (why: string, id: string, kept: string | null): string => (kept ? `${why}; and openshell sandbox delete ${id} failed too, so it is still there: ${kept}` : why);
+/** The names in `sandbox provider list --output json`. A list this cannot read, or one with a second page, is an error. */
+function attachedProviders(stdout: string): string[] {
+  let parsed: unknown;
+  try { parsed = JSON.parse(stdout); } catch { parsed = null; }
+  const rows = isRecord(parsed) && !parsed.next_page_token && Array.isArray(parsed.providers) ? parsed.providers : null;
+  const names = rows?.map((row) => (isRecord(row) && typeof row.name === "string" ? row.name : ""));
+  if (!names || names.includes("")) throw new Refused({ rule: "sandbox", message: "openshell sandbox provider list printed no list of providers" });
+  return names;
+}
 
 /**
  * The OpenShell implementation of the agent hook. `run` is the openshell CLI.
- * make writes the policy and runs `sandbox create`; ready runs `policy apply` and `provider attach`; create is both.
  * The credential argument is the provider's name (`worker-token`), never the token.
  */
-export function openShellAgent(run: CommandRunner): Required<StagedSandboxHook> {
-  const step = async (what: string, args: readonly string[], excuse?: RegExp): Promise<string> => {
+export function openShellAgent(run: CommandRunner): Required<NamedSandboxHook> {
+  const step = async (what: string, args: readonly string[]): Promise<string> => {
     const result = await run(args);
     const failed = commandError(result, `openshell ${what} failed`);
-    if (failed && !excuse?.test(failed)) throw new Error(failed);
+    if (failed) throw new Error(failed);
     return result.stdout;
   };
-  const agent: Required<StagedSandboxHook> = {
-    make: (spec) => withPolicyFile(spec, (path) => step("sandbox create", ["sandbox", "create", "--worker", spec.worker, "--generation", String(spec.generation), "--policy", path])
-      .then((out) => ({ sandbox_id: out.trim().split(/\s+/)[0] ?? "" }))),
-    ready: (id, spec) => withPolicyFile(spec, async (path) => {
-      await step("policy apply", ["policy", "apply", id, "--policy", path]);
-      for (const provider of spec.providers) await step(`provider attach ${provider.name}`, ["provider", "attach", id, "--name", provider.name, "--credential", provider.credential]);
+  const name = (): string => `nw-${randomUUID().replaceAll("-", "").slice(0, 12)}`;
+  return {
+    // OpenShell takes lower-case letters, digits and hyphens, and at most 19 of them, so a worker's id does not fit.
+    name,
+    async create(spec, id = name()) {
+      await withPolicyFile(spec, (path) => step("sandbox create", ["sandbox", "create", "--name", id, "--policy", path, ...spec.providers.flatMap((p) => ["--provider", p.name]),
+        "--annotation", `naive.worker=${spec.worker}`, "--annotation", `naive.generation=${spec.generation}`, "--approval-mode", "manual", "--detach"]));
+      // The gateway's own setting wins over --approval-mode, so what holds for this sandbox is read back.
+      if (!approvalIsManual(await step("settings get", ["settings", "get", id]))) throw new Refused({ rule: "sandbox", message: `openshell does not say that a person approves each network rule of ${spec.worker}, and automatic approval is not allowed` });
+      return { sandbox_id: id };
+    },
+    policy: (id, spec) => withPolicyFile(spec, async (path) => {
+      const had = attachedProviders(await step("sandbox provider list", ["sandbox", "provider", "list", id, "--output", "json"]));
+      const wanted = spec.providers.map((p) => p.name);
+      // Not waited for: OpenShell withholds a credential until a policy binds it. The policy's own wait covers both.
+      for (const provider of wanted.filter((p) => !had.includes(p))) await step(`sandbox provider attach ${provider}`, ["sandbox", "provider", "attach", id, provider]);
+      await step("policy set", ["policy", "set", id, "--policy", path, "--wait"]);
+      for (const provider of had.filter((p) => !wanted.includes(p))) await step(`sandbox provider detach ${provider}`, ["sandbox", "provider", "detach", id, provider, "--wait"]);
       return { ok: true };
     }),
-    async create(spec) {
-      const made = await agent.make(spec);
-      if (!made.sandbox_id) return made;
-      const { error } = await callHook(() => agent.ready(made.sandbox_id, spec));
-      if (!error) return made;
-      // The sandbox exists and only this call knows it, so it is deleted before the failure is reported.
-      throw new Error(halfMade(error, made.sandbox_id, (await callHook(() => agent.delete(made.sandbox_id))).error));
-    },
     stop: (id) => step("sandbox stop", ["sandbox", "stop", id]).then(() => ({ ok: true })),
-    // A delete whose process was killed before it was logged is asked for again, and then there is nothing to delete.
-    delete: (id) => step("sandbox delete", ["sandbox", "delete", id], NOT_FOUND).then(() => ({ ok: true })),
+    // A sandbox that is already gone is deleted without an error, so a delete that was not logged is asked for again.
+    delete: (id) => step("sandbox delete", ["sandbox", "delete", id]).then(() => ({ ok: true })),
   };
-  return agent;
 }
 
-function providerNames(providers: readonly Provider[]): { name: string; credential: string }[] {
-  return providers.map((provider) => ({ name: provider.name, credential: provider.credential }));
+/** The credentials a sandbox needs from its host: Naive's own, and one under the id of each connection its policy names. */
+function providersOf(own: readonly Provider[], policy: Policy): { name: string; credential: string }[] {
+  const tools = Object.values(policy.network_policies).flatMap((rule) => rule.endpoints.map((endpoint) => endpoint.credential_binding.provider));
+  return [...own.map((p) => ({ name: p.name, credential: p.credential })), ...[...new Set(tools)].filter((t) => !own.some((p) => p.name === t)).map((t) => ({ name: t, credential: t }))];
 }
 
 /** One call to the hook: its answer, or the error it threw. */
@@ -482,14 +521,21 @@ export const profileConnections = Effect.fnUntraced(function* (dir: string): Eff
 
 /** One sync at a time in a business. A second one waits, every 50 ms and up to ten minutes, because a create can pull an image. */
 export const SANDBOX_LOCK = ".naive/sandboxes.lock";
+/**
+ * How long after a killed sync its `openshell sandbox create`, which nobody killed, may still reach OpenShell. A delete
+ * before that finds nothing to delete, and the sandbox is made after it. The command asks as soon as it has started.
+ */
+const LATE_CREATE = "3 seconds";
 const UNTIL_FREE = Schedule.spaced("50 millis").pipe(Schedule.upTo({ duration: "10 minutes" }));
 
 /**
  * Applies every sandbox action the provenance log has not yet recorded.
  * One sync runs at a time, because two that read the log before either wrote to it would make two sandboxes for one worker.
- * A sandbox's id is logged as soon as the host gives it (key `<provenance>#made`), before its policy is applied, so a
- * sync killed in between leaves a sandbox the next one deletes. A worker that has ended gets no sandbox any more: what
+ * A sandbox's name is logged (key `<provenance>#made`) before the host is asked to make it, so a sync killed at any point
+ * leaves a sandbox the next one deletes, once what the killed one asked for has had time to arrive. A worker that has ended gets no sandbox any more: what
  * it still had to create or stop is passed over, and every sandbox the log names for it is deleted.
+ * Then every running sandbox whose policy is no longer what the business allows is given the new one (settlePolicy), and
+ * one whose worker is not active any more is deleted if it still reaches a closed tool (cutOff).
  * Dry-run returns the actions and writes nothing. A worker whose create is refused blocks its later actions.
  * Hosted, with no agent hook, this fails with the missingHook refusal.
  */
@@ -506,7 +552,7 @@ export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, 
   return yield* Effect.scoped(Effect.andThen(lock, syncOnce(dir, opts, hook)));
 });
 
-const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, hook: StagedSandboxHook): Effect.fn.Return<SyncReport, NaiveError, "kernel/Files"> {
+const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, hook: NamedSandboxHook): Effect.fn.Return<SyncReport, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const venturePath = ventureFile(dir, "venture.json");
   const venture = yield* readJson(venturePath);
@@ -530,6 +576,8 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
     if (!line) return yield* new Refused({ rule: "sandbox", message: `${SANDBOX_LOG} has a line this bridge cannot read` });
     lines.push(line);
   }
+  const unfinished = cutShort(lines);
+  if (!opts.dryRun && unfinished.length) yield* Effect.sleep(LATE_CREATE);
   const appliedKeys = new Set(lines.map((line) => line.provenance));
   const views = viewsOf(lines);
   const applied: SyncItem[] = [];
@@ -539,8 +587,8 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
   for (const id of missing) errors.push({ worker: id, error: `${id} has a provenance line whose record bytes are missing, so its sandbox was not changed` });
   const dry = opts.dryRun === true;
   const ended = new Set(transitions.filter((t) => worker.states[t.after].absorbing).map((t) => t.worker));
-  const log = Effect.fnUntraced(function* (transition: Transition, action: SandboxAction, sandboxId: string | null, generation: number, provenance: string) {
-    const line: SandboxLogLine = { at: nowIso(), worker: transition.worker, action, sandbox_id: sandboxId, generation, from: transition.before, to: transition.after, provenance };
+  const log = Effect.fnUntraced(function* (transition: Transition, action: SandboxAction, sandboxId: string | null, generation: number, provenance: string, held?: Held) {
+    const line: SandboxLogLine = { at: nowIso(), worker: transition.worker, action, sandbox_id: sandboxId, generation, from: transition.before, to: transition.after, provenance, ...held };
     yield* appendLog(logPath, line);
     lines.push(line);
     views.set(transition.worker, fold(views.get(transition.worker) ?? blank(transition.worker), line));
@@ -554,30 +602,65 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
     }
     return null;
   });
-  // Makes the sandbox, and logs its id before anything else can fail or be killed, when the host can say it that early.
+  // Logs the sandbox's name before the host is asked for it, when the host lets us choose one. A create that failed can
+  // still have left a sandbox, so what was named is deleted before the failure is reported.
   const create = Effect.fnUntraced(function* (transition: Transition, spec: AgentSandboxSpec) {
-    const { make, ready } = hook;
-    const made = yield* Effect.promise(() => callHook(() => (make && ready ? make.call(hook, spec) : hook.create(spec))));
-    if (made.error || !made.value) return { value: null, error: made.error };
-    const id = made.value.sandbox_id;
-    if (!id) return { value: null, error: "create returned no sandbox id" };
-    if (!make || !ready) return { value: id, error: null };
-    yield* log(transition, "create", id, spec.generation, `${transition.key}#made`);
-    const done = yield* Effect.promise(() => callHook(() => ready.call(hook, id, spec)));
-    if (!done.error) return { value: id, error: null };
-    return { value: null, error: halfMade(done.error, id, yield* remove(transition, [id], spec.generation)) };
+    const name = hook.name?.();
+    if (name) yield* log(transition, "create", name, spec.generation, `${transition.key}${MADE}`);
+    const made = yield* Effect.promise(() => callHook(() => hook.create(spec, name)));
+    if (made.value?.sandbox_id) return { value: made.value.sandbox_id, error: null };
+    const why = made.error ?? "create returned no sandbox id";
+    const kept = name ? yield* remove(transition, [name], spec.generation) : null;
+    return { value: null, error: kept ? `${why}; and sandbox ${name} could not be deleted, so it may still be there: ${kept}` : why };
   });
+  // What the worker may do now: its policy, the role's boundary, and the connections the policy names.
+  const specOf = Effect.fnUntraced(function* (id: string, generation: number): Effect.fn.Return<Asked, NaiveError, "kernel/Files"> {
+    const none = (error: string): Asked => ({ ok: false, error, open: [], every: [] });
+    const file = ventureFile(dir, `${WORKERS}/${id}.json`);
+    if (!(yield* fs.exists(file))) return none(`no worker ${id}`);
+    // The file may already have moved on. The transition is the moment it became active, and writes do not change, so the policy is asked as active.
+    const record = parseWorker(yield* readJson(file));
+    if (!record) return none(`${id} is not a worker record`);
+    const roleWrites = roleReach(record.role, dir);
+    if (!roleWrites) return none(`${record.role} is not a role an agent is deployed as`);
+    const functions = toolFunctionsOf(record.role, dir);
+    const connections = functions.length ? yield* profileConnections(dir) : [];
+    const tooling = (yield* toolingOf(dir, record.role)).connections;
+    const mapped = policyFor({
+      worker: { id: record.id, status: "active", role: record.role, writes: record.writes },
+      roleWrites, venture: venture.id as string, api: opts.api, ...(opts.model ? { model: opts.model } : {}), ...(opts.mcp ? { mcp: opts.mcp } : {}),
+      connections, functions, tooling,
+    });
+    const named = (from: readonly ProfileConnection[]) => [...new Set(functions.flatMap((fn) => providerProfiles(from, fn, { allowed: tooling })).map((t) => t.connection))].toSorted();
+    const reach = { open: named(connections), every: named(connections.map((c) => ({ ...c, status: "connected" }))) };
+    if (mapped.ok === false) return { ...reach, ok: false, error: mapped.error };
+    const yaml = policyYaml(mapped.policy);
+    return { ...reach, ok: true, held: { policy: blobHash(yaml), tools: reach.open },
+      spec: { worker: record.id, generation, policy: mapped.policy, boundary: mapped.boundary, policy_yaml: yaml, boundary_yaml: policyYaml(mapped.boundary), providers: providersOf(mapped.providers, mapped.policy) } };
+  });
+  const proved = (spec: AgentSandboxSpec) => Effect.promise(() => prove(spec.policy_yaml, spec.boundary_yaml, opts.prover));
   const apply = Effect.fnUntraced(function* (action: SandboxAction, id: string | null) {
     if (!id) return { value: null, error: null };
     const { error } = yield* Effect.promise(() => callHook<unknown>(() => (action === "stop" ? hook.stop(id) : hook.delete(id))));
     return { value: id, error };
   });
+  // A sandbox no create finished goes first, before anything is asked: a policy that is refused by now would leave it
+  // running, and nobody may have checked who approves its network rules. An ended worker's goes with its end, below.
+  for (const made of dry ? [] : unfinished) {
+    const began = transitions.find((t) => `${t.key}${MADE}` === made.provenance);
+    if (!began || !made.sandbox_id || blocked.has(made.worker) || ended.has(made.worker)) continue;
+    const kept = yield* remove(began, [made.sandbox_id], made.generation);
+    if (!kept) continue;
+    blocked.add(made.worker);
+    errors.push({ worker: made.worker, error: `sandbox ${made.sandbox_id}, whose create never finished, could not be deleted, so it may still be there: ${kept}` });
+  }
   for (const transition of transitions) {
     const action = sandboxActions(transition.before, transition.after);
     if (!action || appliedKeys.has(transition.key)) continue;
     if (action === "delete" ? missing.includes(transition.worker) : blocked.has(transition.worker) || ended.has(transition.worker)) continue;
     const view = views.get(transition.worker) ?? blank(transition.worker);
-    if (action === "delete" && !view.sandbox_id && liveOf(lines, transition.worker).length === 0) {
+    // Nothing to delete, or nothing to stop because a revoked tool already took the sandbox.
+    if (action === "delete" ? !view.sandbox_id && liveOf(lines, transition.worker).length === 0 : action === "stop" && view.state === "deleted") {
       if (!dry) yield* log(transition, action, null, view.generation, transition.key);
       appliedKeys.add(transition.key);
       continue;
@@ -587,7 +670,7 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
       errors.push({ worker: transition.worker, error: `${transition.worker} would stop a sandbox, and it has none` });
       continue;
     }
-    let spec: AgentSandboxSpec | null = null;
+    let spec: AgentSandboxSpec | null = null, held: Held | undefined;
     let generation = view.generation;
     if (action === "create") {
       generation = view.generation + 1;
@@ -596,62 +679,14 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
         errors.push({ worker: transition.worker, error: `only a person activates ${transition.worker}, so no sandbox is created` });
         continue;
       }
-      const file = ventureFile(dir, `${WORKERS}/${transition.worker}.json`);
-      if (!(yield* fs.exists(file))) {
+      const asked = yield* specOf(transition.worker, generation);
+      const refused = asked.ok === false ? asked.error : yield* proved(asked.spec);
+      if (asked.ok === false || refused) {
         blocked.add(transition.worker);
-        errors.push({ worker: transition.worker, error: `no worker ${transition.worker}` });
+        errors.push({ worker: transition.worker, error: refused ?? "" });
         continue;
       }
-      // The file may already have moved on. The transition is the moment it became active, and writes do not change, so the policy is asked as active.
-      const record = parseWorker(yield* readJson(file));
-      if (!record) {
-        blocked.add(transition.worker);
-        errors.push({ worker: transition.worker, error: `${transition.worker} is not a worker record` });
-        continue;
-      }
-      const roleWrites = roleReach(record.role, dir);
-      if (!roleWrites) {
-        blocked.add(transition.worker);
-        errors.push({ worker: transition.worker, error: `${record.role} is not a role an agent is deployed as` });
-        continue;
-      }
-      const functions = toolFunctionsOf(record.role, dir);
-      const mapped = policyFor({
-        worker: { id: record.id, status: "active", role: record.role, writes: record.writes },
-        roleWrites, venture: venture.id, api: opts.api, ...(opts.model ? { model: opts.model } : {}), ...(opts.mcp ? { mcp: opts.mcp } : {}),
-        connections: functions.length ? yield* profileConnections(dir) : [], functions,
-        tooling: (yield* toolingOf(dir, record.role)).connections,
-      });
-      if (!mapped.ok) {
-        blocked.add(transition.worker);
-        errors.push({ worker: transition.worker, error: mapped.error });
-        continue;
-      }
-      const yaml = policyYaml(mapped.policy);
-      const boundaryYaml = policyYaml(mapped.boundary);
-      const refused = yield* Effect.promise(() => prove(yaml, boundaryYaml, opts.prover));
-      if (refused) {
-        blocked.add(transition.worker);
-        errors.push({ worker: transition.worker, error: refused });
-        continue;
-      }
-      if (opts.run || !isHosted()) {
-        const automatic = yield* Effect.promise(() => approvalIsAutomatic(opts.run ?? spawnOpenShell));
-        if (automatic) {
-          blocked.add(transition.worker);
-          errors.push({ worker: transition.worker, error: `automatic approval is on, so ${transition.worker} is not started: a person decides every network rule` });
-          continue;
-        }
-      }
-      spec = {
-        worker: record.id,
-        generation,
-        policy: mapped.policy,
-        boundary: mapped.boundary,
-        policy_yaml: yaml,
-        boundary_yaml: boundaryYaml,
-        providers: providerNames(mapped.providers),
-      };
+      ({ spec, held } = asked);
     }
     if (dry) {
       const planned = item(transition, action, action === "create" ? null : view.sandbox_id, generation);
@@ -680,9 +715,81 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
       errors.push({ worker: transition.worker, error: ran.error });
       continue;
     }
-    yield* log(transition, action, ran.value, generation, transition.key);
+    yield* log(transition, action, ran.value, generation, transition.key, held);
     appliedKeys.add(transition.key);
     applied.push(item(transition, action, ran.value, generation));
+  }
+  // A network rule a person allowed on this sandbox, whose host is no tool the business has closed, is allowed again.
+  const allowAgain = Effect.fnUntraced(function* (id: string, sandboxId: string) {
+    if (!opts.run && isHosted()) return null;
+    const connections = yield* profileConnections(dir);
+    const hosts = (open: boolean) => new Set(connections.filter((c) => isConnected(c.status) === open).flatMap((c) => (c.endpoints ?? []).map((e) => e.host)));
+    const reached = hosts(true), closed = hosts(false);
+    for (const rule of yield* rulesFor(dir, id)) {
+      if (rule.answer !== "allow" || rule.sandbox_id !== sandboxId || (closed.has(rule.host) && !reached.has(rule.host))) continue;
+      const again = yield* approveRule(opts.run ?? spawnOpenShell, sandboxId, rule, true);
+      if (again.error) return again.error;
+    }
+    return null;
+  });
+  // The sandbox of an active worker, against what the business allows now. `since` is the create that made it.
+  const settlePolicy = Effect.fnUntraced(function* (since: Transition) {
+    const id = since.worker, view = views.get(id) ?? blank(id), live = view.state === "running" ? view.sandbox_id : null;
+    const finished = live !== null && lines.some((line) => line.sandbox_id === live && line.action === "create" && !line.provenance.endsWith(MADE));
+    const was = live === null ? null : heldBy(lines, live);
+    const asked = yield* specOf(id, finished ? view.generation : view.generation + 1);
+    if (asked.ok && finished && was?.policy === asked.held.policy) return;
+    const change = item(since, finished && hook.policy ? "policy" : "create", finished && hook.policy ? live : null, finished && !hook.policy ? view.generation + 1 : asked.ok ? asked.spec.generation : view.generation);
+    if (dry) { if (asked.ok === false) errors.push({ worker: id, error: asked.error }); else pending.push(change); return; }
+    const lost = (was?.tools ?? asked.every).filter((tool) => !asked.open.includes(tool));
+    let failed = asked.ok === false ? asked.error : yield* proved(asked.spec);
+    if (!failed && asked.ok && finished && live !== null && hook.policy) {
+      const give = hook.policy;
+      // Said before it is given, with every tool of both policies and no hash: a sync killed after the host took the new
+      // policy leaves a log that asks for it again, and that never says less than the sandbox may reach.
+      const tools = [...new Set([...(was?.tools ?? asked.every), ...asked.held.tools])].toSorted();
+      if (was?.policy !== "" || was.tools.join() !== tools.join()) yield* log(since, "policy", live, view.generation, `${since.key}#giving`, { policy: "", tools });
+      failed = (yield* Effect.promise(() => callHook(() => give.call(hook, live, asked.spec)))).error;
+      if (!failed) {
+        const kept = yield* allowAgain(id, live);
+        if (kept) { errors.push({ worker: id, error: kept }); return; }
+        yield* log(since, "policy", live, view.generation, `${since.key}#policy`, asked.held);
+        applied.push(change);
+        return;
+      }
+    }
+    if (failed || asked.ok === false) {
+      if (live === null || !lost.length) { errors.push({ worker: id, error: failed ?? "" }); return; }
+      const kept = yield* remove(since, [live], view.generation);
+      errors.push({ worker: id, error: `${failed}; ${kept ? `its sandbox ${live} could not be deleted and still reaches` : `its sandbox ${live} was deleted, because it still reached`} ${lost.join(", ")}${kept ? `: ${kept}` : ""}` });
+      return;
+    }
+    // No sandbox, an unfinished one, or a host that cannot change a policy: a new sandbox takes the old one's place.
+    const why = yield* remove(since, liveOf(lines, id), view.generation);
+    if (why) { errors.push({ worker: id, error: why }); return; }
+    const made = yield* create(since, { ...asked.spec, generation: change.generation });
+    if (made.error) { errors.push({ worker: id, error: made.error }); return; }
+    yield* log(since, "create", made.value, change.generation, `${since.key}#again`, asked.held);
+    applied.push({ ...change, sandbox_id: made.value });
+  });
+  // A sandbox still running for a worker that settlePolicy does not reach, such as one whose stop failed: it is deleted
+  // when it reaches a tool the business has closed, and a resume makes a new one.
+  const cutOff = Effect.fnUntraced(function* (since: Transition) {
+    const id = since.worker, view = views.get(id) ?? blank(id), live = view.state === "running" ? view.sandbox_id : null;
+    if (live === null) return;
+    const asked = yield* specOf(id, view.generation);
+    const lost = (heldBy(lines, live)?.tools ?? asked.every).filter((tool) => !asked.open.includes(tool));
+    if (!lost.length) return;
+    const gone = item(since, "delete", live, view.generation);
+    if (dry) { pending.push(gone); return; }
+    const kept = yield* remove(since, [live], view.generation);
+    errors.push({ worker: id, error: `its sandbox ${live} ${kept ? "could not be deleted and still reaches" : "was deleted, because it still reached"} ${lost.join(", ")}${kept ? `: ${kept}` : ""}` });
+    if (!kept) applied.push(gone);
+  });
+  const last = new Map(transitions.map((t) => [t.worker, t]));
+  for (const t of last.values()) {
+    if (applied.some((a) => a.worker === t.worker) || pending.some((a) => a.worker === t.worker)) continue;
+    yield* (sandboxActions(t.before, t.after) === "create" && appliedKeys.has(t.key) && !blocked.has(t.worker) ? settlePolicy(t) : cutOff(t));
   }
   return { ok: errors.length === 0, dry_run: dry, applied, pending, errors };
 });
@@ -858,6 +965,39 @@ async function runRule(run: CommandRunner, args: readonly string[]): Promise<{ e
   }
 }
 
+type RuleAnswered = { readonly error: string | null; readonly gone?: true };
+
+/**
+ * Approves a rule a person allowed, when OpenShell still lists it with the host, requests and programs that person was
+ * shown. `gone` is a sandbox that does not list it. One it lists and that cannot be read is an error, and the answer waits. OpenShell checks a rule again when something changed after it was
+ * listed, and asks for it to be read and approved again, so it is tried twice.
+ * `wiped`: the sandbox was given a new policy, which drops an approved rule and leaves its status, and an approved rule
+ * cannot be approved. It is rejected first.
+ */
+const approveRule = Effect.fnUntraced(function* (run: CommandRunner, sandboxId: string, rule: Pick<PendingRule, "hash" | "rule">, wiped = false): Effect.fn.Return<RuleAnswered> {
+  const said = (args: readonly string[]) => Effect.promise(() => runRule(run, args));
+  let refused = "";
+  for (let tries = 0; tries < 2; tries++) {
+    const listed = yield* said(["rule", "get", sandboxId]);
+    const read = listed.error ? { ok: false as const, error: listed.error } : parsePending(listed.stdout);
+    if (read.ok === false) return { error: read.error };
+    const now = read.rules.find((r) => r.hash === rule.hash);
+    const unread = read.unread.find((why) => why.startsWith(`network rule ${rule.hash} `));
+    if (unread) return { error: `${unread}. A person allowed it, and the answer waits until it reads as it did` };
+    if (!now) return { error: null, gone: true };
+    if (now.rule !== rule.rule) return { error: `the network rule ${rule.hash} now reads "${now.rule}" and a person allowed "${rule.rule}", so it is not approved` };
+    if (now.status === "approved") {
+      if (!wiped) return { error: null };
+      const undone = yield* said(["rule", "reject", sandboxId, "--chunk-id", rule.hash, "--reason", "The sandbox has a new policy, and this rule is approved again on it."]);
+      if (undone.error) return { error: undone.error };
+    }
+    const ran = yield* said(["rule", "approve", sandboxId, "--chunk-id", rule.hash]);
+    if (!ran.error) return { error: null };
+    refused = ran.error;
+  }
+  return { error: refused };
+});
+
 /**
  * Files one open decision per pending network rule, and applies the ones a person has decided.
  * A rerun files nothing already filed, in any status, and runs approve or reject only once.
@@ -894,6 +1034,7 @@ export const syncProposals = Effect.fn("syncProposals")(function* (dir: string, 
     if (listed.error) { errors.push({ worker: sandbox.worker, error: listed.error }); continue; }
     const pending = parsePending(listed.stdout);
     if (pending.ok === false) { errors.push({ worker: sandbox.worker, error: pending.error }); continue; }
+    for (const error of pending.unread) errors.push({ worker: sandbox.worker, error });
     let boundary: string | null = null;
     if (opts.api) {
       const file = ventureFile(dir, `${WORKERS}/${sandbox.worker}.json`);
@@ -946,28 +1087,32 @@ export const syncProposals = Effect.fn("syncProposals")(function* (dir: string, 
       recorded.add(line.decision);
     }
   }
+  const lines = yield* entriesEffect(dir);
   for (const name of yield* fs.list(ventureFile(dir, "decisions"))) {
     if (!name.startsWith("sandbox-") || !name.endsWith(".decision.json")) continue;
-    const decision = decisionOf(yield* readJson(ventureFile(dir, `decisions/${name}`)));
+    const file = `decisions/${name}`, stored = yield* readJson(ventureFile(dir, file));
+    const decision = decisionOf(isRecord(stored) ? yield* ownReasons(dir, file, stored as Partial<DecisionRecord>, lines) : null);
     if (!decision || !decision.worker) continue;
     const choice = applyChoice({ status: decision.status, answer: decision.answer, approvedBy: decision.approvedBy, recorded: recorded.has(decision.id), reasons: decision.reasons });
     if (choice.act === "wait" || choice.act === "skip") continue;
     const rule = ruleFromNote(decision.note);
     if (!rule) { errors.push({ worker: decision.worker, error: `${decision.id} has no rule to apply` }); continue; }
-    const sandboxId = sandboxOfWorker.get(decision.worker) ?? "";
-    const args = choice.act === "approve"
-      ? ["rule", "approve", rule.hash, "--sandbox", sandboxId]
-      : ["rule", "reject", rule.hash, "--sandbox", sandboxId, "--reason", choice.reason];
-    const ran = yield* Effect.promise(() => runRule(run, args));
+    const running = sandboxOfWorker.get(decision.worker);
+    const ran: RuleAnswered = running === undefined ? { error: null, gone: true } : choice.act === "approve"
+      ? yield* approveRule(run, running, rule)
+      : yield* Effect.promise(() => runRule(run, ["rule", "reject", running, "--chunk-id", rule.hash, "--reason", choice.reason]));
     if (ran.error) { errors.push({ worker: decision.worker, error: ran.error }); continue; }
+    // OpenShell keeps a rule on the sandbox that asked. When that one is gone the answer is kept, and nothing is sent.
+    const sandboxId = ran.gone || running === undefined ? null : running;
     const line: RuleLogLine = {
-      at: nowIso(), worker: decision.worker, sandbox_id: sandboxId || null, decision: decision.id, hash: rule.hash,
+      at: nowIso(), worker: decision.worker, sandbox_id: sandboxId, decision: decision.id, hash: rule.hash,
       host: rule.host, action: rule.action, rule: rule.rule, answer: choice.act === "approve" ? "allow" : "deny",
       by: decision.approvedBy ?? "", reason: choice.act === "reject" ? choice.reason : "",
     };
     yield* appendLog(rulesPath, line);
     recorded.add(decision.id);
-    applied.push({ worker: decision.worker, decision: decision.id, answer: line.answer });
+    if (sandboxId) applied.push({ worker: decision.worker, decision: decision.id, answer: line.answer });
+    else skipped.push(decision.id);
   }
   return { ok: errors.length === 0, filed, skipped, applied, errors };
 });

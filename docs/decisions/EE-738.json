@@ -1,0 +1,48 @@
+{
+  "id": "EE-738",
+  "date": "2026-12-28",
+  "decision": "What Torian agreed: seven new fields on Supply Chain's records are labels, without a lifecycle of their own. A procurement plan may count as sourcing, and a shipment between two of the business's own places as a transfer. The vendor list also shows how each supplier was judged, what went wrong on an order, and the contract and first promised date beside each order.\n\nWhat the agents added, and Torian has not answered by itself, because the question named only the first of the seven fields: the seven are the outcome and the stage of a supplier's evaluation, the stage of a procurement plan and the firmness of one line of its demand, the outcome of a requisition's review, what was decided about returned units on a shipment, and the stage of a reading in an inspection. Each is to be listed, with its reason, among the things that are not on the graph. A later field named like a state is not covered by this.",
+  "why": "On 2026-12-28 at 05:51Z Torian was asked, as number 42 of a list that says \"I recommend yes to everything below\": \"May seven new fields, such as the outcome of a supplier's evaluation, be simple labels on a record, without a lifecycle of their own? And may a procurement plan count as 'sourcing', and a shipment between two of your own places as a 'transfer'?\", and as number 43: \"May the vendor list also show how each supplier was judged, what went wrong on an order, and the contract and first promised date beside each order?\" (cmsg_01TRojivaFzywKqAKrsycdv864HGZzgWs8HMTMFUerUXBM). At 08:14Z a second message said that this list \"is still open, and I recommend yes to each. One answer here can cover them all.\" (cmsg_01TRojivaFzywKqAKrsycdv8KUR6z3XFqCofNibgnUwyj5). At 08:19Z Torian answered that message: \"Agreed. Continue as you recommended\" (cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow).\n\nEach of the seven says something once, when it is written, about a record that has its own status or needs none. A lifecycle beside it would be a second place that says where the same record stands.",
+  "status": "in-force",
+  "related": [
+    "EE-282",
+    "EE-300"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/procurement-plan.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/shipment.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/supplier.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/graph-coverage.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/documents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "One of the seven fields gets a lifecycle of its own or is listed without a reason, a sourcing plan or a transfer is refused, or the vendor list leaves out how a supplier was judged, what went wrong on an order, or its contract and first promised date.",
+    "owner": "F-master"
+  }
+}

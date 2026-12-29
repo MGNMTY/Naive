@@ -81,7 +81,7 @@ A person's input enters only as a signed act through the router, and becomes an 
 Some moves are a person's alone: decide a decision, accept a target part, register a bet or a pre-registration, settle a goal, activate a worker or a key.
 Agents do the rest under the gate, which refuses or holds as a draft a write that is not theirs.
 Contact details live only in the founder's own tools, reached through a connection.
-One relationship record type, for one party in one role, is built with its node kind ([`relationship.schema.json`](./src/records/relationship.schema.json)). Its stakeholder profiles are designed and not built, and each function still keeps its own relationship record beside it (account, customer, investor, supplier) pointing at one party.
+One relationship node kind per party and role, with its stakeholder profiles, is designed and not built; today each function keeps its own relationship record (account, customer, investor, supplier) pointing at one party.
 
 ### The graph machine and the one timeline
 
@@ -95,8 +95,8 @@ Business time comes from one clock, [`platform/clock.ts`](./src/platform/clock.t
 
 How much of that stands on main today:
 
-- **123 node kinds are registered** in [`engine/kinds/index.ts`](./src/engine/kinds/index.ts): 28 written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and 95 generated from the `transitions` blocks of the record schemas by `node packages/naive/importers/record-kinds.ts`.
-- **107 of 189 stateful things are on the graph.** The other 82 are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) with a reason, 52 of them not built, and the list may only shrink (`node packages/naive/src/checks/check-graph-coverage.ts`).
+- **The node kinds are registered** in [`engine/kinds/index.ts`](./src/engine/kinds/index.ts): some written by hand (among them the build, the claim, the decision, the worker, the role, the gap, the target part, the document rung, the connection, the extension install, the permission, the phase, the workflow run and the reasoning loop) and the rest generated from the `transitions` blocks of the record schemas by `node packages/naive/importers/record-kinds.ts`.
+- **Not every stateful thing is on the graph yet.** The others are listed in [`checks/graph-coverage.json`](./src/checks/graph-coverage.json) each with its reason, and the list may only shrink. `node packages/naive/src/checks/check-graph-coverage.ts` prints how many there are, how many are on the graph, and their kinds.
 - Lean proves the machine for every table ([`packages/naive/lean/Naive/Graph/Machine.lean`](./lean/README.md)), and `node packages/daedalus/scripts/graph-lean.ts` writes each registered table and its cases for `lake build` to check.
 - Propagation over edges and the checkpoint cache are built ([`propagate.ts`](../statechart/src/propagate.ts), [`checkpoints.ts`](./src/platform/graph/checkpoints.ts)). Nothing yet reads a business and emits its edges, so a read is handed them: not built.
 - The element graph keeps its own statechart, [`engine/element-state.ts`](./src/engine/element-state.ts), beside the machine; moving it onto the machine is not built.
@@ -141,8 +141,8 @@ node scripts/quick-check.ts
 |---|---|
 | `naive position` | Where the business is: its phase, the subphases running inside it, and what each checkpoint unlocks |
 | `naive need-now` | What the business needs now, the next unmet checkpoint's records first |
-| `naive due` | Which workflows are due now, and why |
-| `naive workflow run <function>/<workflow>` | Run a workflow step by step and record its proof |
+| `naive due` | Which processes are due now, and why |
+| `naive process <id>` | Start a process, or carry it on, and see what it asks you |
 | `naive runs verify <run>` | Check a run's proof against the provenance log |
 | `naive effects` | Each element's state and capability level |
 | `naive render` | A document's reading copy, every section citing the record it came from |

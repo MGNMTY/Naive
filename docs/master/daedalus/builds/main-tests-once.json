@@ -1,0 +1,49 @@
+{
+  "id": "main-tests-once",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-28-main-tests-once",
+  "decisions": [
+    "EE-759",
+    "EE-504",
+    "EE-515",
+    "EE-703"
+  ],
+  "no_design": "A change to how CI runs the suite. The merge queue runs every step on the commit that lands, and main then ran every step on that same commit again. Main now asks GitHub whether the queue passed each commit of the push, and runs the suite only when it did not or when there is no answer. The map of what each step reads, which came from main's run, comes from a timed run of every step on main. No test and no limit changes. No record, state or event of a business changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "a commit on main that the merge queue did not pass is tested on main",
+        "test": "packages/daedalus/scripts/ship/queue-passed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "a run on another commit, a pull request's partial run, an unfinished one or a failed one does not count as the queue's pass",
+        "test": "packages/daedalus/scripts/ship/queue-passed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "GitHub gives no answer, or one that cannot be read, and the suite runs",
+        "test": "packages/daedalus/scripts/ship/queue-passed-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "the map of what each step reads still comes from a run of every step",
+        "test": "packages/daedalus/scripts/ship/queue-passed-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/queue-passed-test.ts"
+    ],
+    "skeleton": "c4552a676cfbdbcbfd3d7bb22ba0c1d924ba96d2",
+    "frozen": [
+      "packages/daedalus/scripts/ship/queue-passed-test.ts"
+    ],
+    "agreed_by": "EE-759"
+  }
+}

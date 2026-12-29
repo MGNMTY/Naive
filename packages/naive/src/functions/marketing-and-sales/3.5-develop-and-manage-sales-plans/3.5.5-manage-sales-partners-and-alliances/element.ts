@@ -6,10 +6,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { MarketingAndSalesAgent, MarketingContent, PartnerAgreement, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
+import { MarketingAndSalesAgent, MarketingContent, PartnerResults, PartnerResultsComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { Opportunity } from "../../../../records/types/opportunity.record.ts";
+import { PartnerCourse } from "../../../../records/types/partner-course.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
@@ -23,7 +25,7 @@ const PartnerReviewDue = owed("partner-review-due", "trigger", "a schedule with 
 // APQC PCF 8.0, element 10187, name: "Manage sales partners and alliances"
 // APQC PCF 8.0, element 10187, definition: "Managing the organization's partners and alliances, with the objective of maximizing revenue. Train partners regarding the organization's portfolio of products/services. Craft sales forecasts. Examine their performance. Manage all data held by the organization on these partners."
 // Ours, printed from the slots below, name: "Manage the relationship with companies that already sell for the business"
-// Ours, printed from the slots below, definition: "Manage the relationship with companies that already sell for the business, so that companies that already sell for the business and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the sales order record and partner results, which activity 3.5.5.3 computes. What the business owes them is stated by the partner agreement record. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from partner results, which activity 3.5.5.3 computes and the relationship record. It starts when a partner agreement is signed or a partner's review falls due. It reads the partner agreement, relationship, marketing content, publish terms, opportunity and sales order records. It is held to the publication policy record. The marketing and sales agent performs it. It writes the relationship and interaction records. It computes partner results."
+// Ours, printed from the slots below, definition: "Manage the relationship with companies that already sell for the business, so that companies that already sell for the business and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the sales order record and partner results, which activity 3.5.5.3 computes. What the business owes them is stated by the contract record. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from partner results, which activity 3.5.5.3 computes and the relationship record. It starts when a partner agreement is signed or a partner's review falls due. It reads the contract, relationship, marketing content, publish terms, opportunity and sales order records. It is held to the publication policy record. The marketing and sales agent performs it. It writes the relationship, interaction, partner course and contract records. It computes partner results."
 export const e3_5_5: Element = {
   id: "3.5.5", level: 3, parent: E3_5,
   pcf_id: 10187,
@@ -31,7 +33,7 @@ export const e3_5_5: Element = {
   object: proposed(objectOf(RelationshipTemplate, { of: Relationship, words: "companies that already sell for the business" }, {
     party: proposed([{ record: Relationship }, { record: Party }], TEMPLATE_DRAFT),
     gives: proposed([{ record: SalesOrder }, { computed: PartnerResultsComputation, from: E3_5_5_3 }], TEMPLATE_DRAFT),
-    owed: proposed({ record: PartnerAgreement }, TEMPLATE_DRAFT),
+    owed: proposed({ record: Contract }, TEMPLATE_DRAFT),
     contact: proposed({ record: Partner }, TEMPLATE_DRAFT),
     history: proposed({ record: Interaction }, TEMPLATE_DRAFT),
     health: proposed([{ computed: PartnerResultsComputation, from: E3_5_5_3 }, { record: Relationship }], TEMPLATE_DRAFT),
@@ -40,10 +42,12 @@ export const e3_5_5: Element = {
     { record: Relationship, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
     { record: PartnerResults, type: "computed", place: "inside", by: PartnerResultsComputation },
+    { record: PartnerCourse, type: "stored", place: "inside" },
+    { record: Contract, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
-    { record: PartnerAgreement, place: "inside" },
+    { record: Contract, place: "inside" },
     { record: Relationship, place: "inside" },
     { record: MarketingContent, place: "inside" },
     { record: PublishTerms, place: "inside" },

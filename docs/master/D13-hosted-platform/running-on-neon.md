@@ -55,6 +55,7 @@ A step killed before its result was saved runs again, which is why the key is a 
 |---|---|---|
 | where the shared database runs: Cloudflare D1, agreed on 2026-12-23, or a small Neon project | not recommended yet | the choice was made before Neon held the boxes |
 | how a sleeping box's timers wake its database, and how a change to the tables reaches every one | not designed | they follow from one database for each box ([EE-559](../../decisions/EE-559.json)) |
+| making a business's database in the region its founder chose, the EU or the US | decided: chosen at sign-up, filled in from the time zone ([EE-625](../../decisions/EE-625.json)). Not built | moving it later means a new database |
 | where the screens run | not recommended yet | nothing depends on it before there is a web app |
 | where telemetry is viewed | not recommended yet | the traces are sent in one open format, so it can be changed |
 
@@ -73,6 +74,6 @@ The 12 questions of the [gap table](../README.md#gap-table), for a function that
 | 7 | answered | the database refuses another box's row whatever our code asks: HP-1 in [the rules](#1-rules) |
 | 8 | answered | the run's budget and each call's deadline, inside the provider's own limits: [section 5](README.md#5-limits-and-cost) |
 | 9 | answered | an outside act carries its step's key, so it is done once: HP-3 in [the rules](#1-rules) |
-| 10 | answered | two copies take one lock for each run, and one lock for each box's act: [section 1](README.md#1-tenancy-every-row-carries-its-box-pstack-architect) |
+| 10 | answered | two copies take one lock for each run ([side-by-side-on-postgres-test.ts](../../../packages/naive/src/interfaces/tests/side-by-side-on-postgres-test.ts)), and one lock for each box's act: [section 1](README.md#1-tenancy-every-row-carries-its-box-pstack-architect) |
 | 11 | answered | a copy stopped part way loses only the step it had not saved: [the runtime view](#2-runtime-view-a-function-is-stopped-in-the-middle-of-a-job) |
 | 12 | answered | Naive wakes and goes on by itself; opening an account or publishing needs Torian: [EE-546](../../decisions/EE-546.json) |

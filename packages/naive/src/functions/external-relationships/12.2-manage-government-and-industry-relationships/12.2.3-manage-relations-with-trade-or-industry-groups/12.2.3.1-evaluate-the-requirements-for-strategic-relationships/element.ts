@@ -9,12 +9,13 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../../records/types/industry-anatomy.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
+import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12879, name: "Evaluate the requirements for strategic relationships"
 // APQC PCF 8.0, element 12879, definition: "Determining the requirements to enter in to an agreement with trade or industry agencies. Discover what activities or processes can be conducted to provide the best mutual outcome."
 // Ours, printed from the slots below, name: "Make the decision about joining a trade or industry group"
-// Ours, printed from the slots below, definition: "Make the decision about joining a trade or industry group, so that the choice about joining a trade or industry group is made once, by the one who may make it, for reasons that can be read later. The question is stated by the join, keep or leave decision. What could be chosen is stated by the stakeholder profile record and the industry anatomy record. The options are judged by the goal record and the budget record. What is known about each option is stated by the relationship record and the money summary record. Who may decide is stated by the decision rights record. What follows from it is stated by the relationship record. It starts when a trade group is proposed, a membership's renewal falls due or a membership's review shows it no longer serves its purpose. It reads the industry anatomy, stakeholder profile, goal, budget and money summary records. It is held to the decision rights record. The external relationships agent performs it. It writes the relationship record. It records the join, keep or leave decision."
+// Ours, printed from the slots below, definition: "Make the decision about joining a trade or industry group, so that the choice about joining a trade or industry group is made once, by the one who may make it, for reasons that can be read later. The question is stated by the join, keep or leave decision. What could be chosen is stated by the stakeholder profile record and the industry anatomy record. The options are judged by the goal record and the budget record. What is known about each option is stated by the relationship record and the money summary record. Who may decide is stated by the decision rights record. What follows from it is stated by the relationship record. It starts when a trade group is proposed, a membership's renewal falls due or a membership's review shows it no longer serves its purpose. It reads the partner, industry anatomy, stakeholder profile, goal, budget and money summary records. It is held to the decision rights record. The external relationships agent performs it. It writes the relationship record. It records the join, keep or leave decision."
 export const e12_2_3_1: Element = {
   id: "12.2.3.1", level: 4, parent: E12_2_3,
   pcf_id: 12879,
@@ -33,6 +34,7 @@ export const e12_2_3_1: Element = {
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Partner, place: "inside" },
     { record: IndustryAnatomy, place: "inside" },
     { record: StakeholderProfile, place: "inside" },
     { record: Goal, place: "inside" },

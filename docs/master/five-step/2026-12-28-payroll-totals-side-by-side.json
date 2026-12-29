@@ -1,0 +1,72 @@
+{
+  "id": "2026-12-28-payroll-totals-side-by-side",
+  "date": "2026-12-28",
+  "about": "Two payroll totals held side by side tell nobody's pay (EE-697, question 22). Question: can somebody work out a person's pay by taking one open total from another? Yes, under EE-691 alone. Delete: nothing. Simplify: one comparison of what each person brings to a figure serves the pay, the tax, the benefits, the cost of an hour and the year ahead. Accelerate: none. Automate: the test plays made-up businesses over two years. It stands on Finance's activities, which are not on main yet. Not built: a check that a completed pay run was not changed by hand.",
+  "lines": [
+    {
+      "paths": "docs/master/builds/payroll-totals-side-by-side.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/9.5-process-payroll/9.5-programs-test.ts",
+      "verdict": "keep",
+      "why": "One made-up month that showed the pay of one person who joined now has three who did."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals-side-by-side-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/9.5.3.3-calculate-and-pay-applicable-payroll-taxes/payroll-totals.ts",
+      "verdict": "keep",
+      "why": "The rule: what each figure rests on, and whether it may stand beside the totals already shown."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/9.5-process-payroll/9.5.3-manage-and-process-payroll-taxes/tax-plan.ts",
+      "verdict": "keep",
+      "why": "The total of the year ahead is held to the same rule, and a saving that is left out is no longer said to be nothing."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/record-types.json",
+      "verdict": "keep",
+      "why": "The specification says the new field and the rule."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/silent-activities/9.5.ts",
+      "verdict": "keep",
+      "why": "The specification says the new field and the rule."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/silent-activities/examples/9.5.3.1.ts",
+      "verdict": "keep",
+      "why": "The specification says the new field and the rule."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Generated from the schema, or its description."
+    },
+    {
+      "paths": "packages/naive/src/records/payroll-total.schema.json",
+      "verdict": "keep",
+      "why": "One field keeps what everyone could already see of a total."
+    },
+    {
+      "paths": "packages/naive/src/records/types/payroll-total.record.ts",
+      "verdict": "keep",
+      "why": "Generated from the schema, or its description."
+    },
+    {
+      "paths": "packages/naive/src/records/types/records.d.ts",
+      "verdict": "keep",
+      "why": "Generated from the schema, or its description."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the test."
+    }
+  ]
+}

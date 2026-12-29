@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ChannelYield, ChannelYieldComputation, HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
+import { ChannelYield, ChannelYieldComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 17048, name: "Manage recruitment channels"

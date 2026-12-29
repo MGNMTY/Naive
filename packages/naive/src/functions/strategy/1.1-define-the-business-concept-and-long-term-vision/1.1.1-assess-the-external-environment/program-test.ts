@@ -7,13 +7,16 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { tmpdir } from "node:os";
-import { readFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { MemoryFs, VentureFs } from "../../../../core/effect/fs.ts";
 import { ModelFake } from "../../../../core/effect/model.ts";
-import { useRouter, type RouterArgs } from "../../../../core/effect/router-port.ts";
+import { asProgramRun } from "../../../../core/effect/program-run.ts";
+import { runPromise } from "../../../../core/effect/run.ts";
+import { theRouter, useRouter, type RouterArgs } from "../../../../core/effect/router-port.ts";
 import { has, process as programFor, type Program } from "../../../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace, type WaitAnswer } from "../../../../engine/program/run.ts";
 import { WebSearchFake } from "../../../../engine/program/search.ts";
@@ -260,4 +263,57 @@ test("an activity that needs an industry nobody has named asks for it at once, a
   assert.equal(asked.filter((p) => starts(p, "fillDoes")).length, 0);
   assert.equal(trace.outcome, "waiting");
   assert.ok(trace.lines.some((l) => l.activity === "1.1.1.2" && /industries/.test(l.note)), trace.lines.map((l) => `${l.activity} ${l.state} ${l.note}`).join("\n"));
+});
+
+// Who answers a request, and who makes a record only a person may make, through the real router on a business's files
+// (docs/master/B8-inputs-import-fail-request/kinds/request.json).
+/** A business on disk, and what the real router did with one write: landed, held as a draft, or refused. */
+const onDisk = async () => {
+  await import(join(new URL("../../../../", import.meta.url).pathname, "router/router.ts"));
+  const real = theRouter()!, ws = mkdtempSync(join(tmpdir(), "naive-request-")), at = join(ws, "ventures/kiln");
+  mkdirSync(at, { recursive: true });
+  writeFileSync(join(at, "venture.json"), JSON.stringify({ id: "kiln", name: "Kiln", parent: null, phase: "discovery", owner: "self", status: "active", layers: {} }));
+  const read = (rel: string): Record<string, unknown> | null => (existsSync(join(at, rel)) ? JSON.parse(readFileSync(join(at, rel), "utf8")) as Record<string, unknown> : null);
+  return {
+    read, drafts: () => (existsSync(join(at, "_drafts")) ? readdirSync(join(at, "_drafts")).filter((f) => f.endsWith(".draft")) : []),
+    write: async (route: string, input: object, by: Partial<RouterArgs>): Promise<string> => {
+      const a = await runPromise(real({ venture: "kiln", workspace: ws, route, action: "write", input, ...by }));
+      return !a.ok ? "refused" : (a.result as { draft?: boolean }).draft === true ? "held" : "landed";
+    },
+  };
+};
+const asAgent = { actor: "agent", actor_id: "risk-and-compliance-agent" }, asRun = asProgramRun({ actor: "agent", actor_id: "program:1.1.1" }, { run: "run-1", task: "1.1.1.5.N2" }), asMaya = { actor: "person", actor_id: "maya" };
+const permit = { id: "fire-permit", wants: "obligation", about: "A fire marshal's permit", from: "1.1.1.5", basis: ["industries/primary"], status: "requested" };
+
+test("PersonOnlyPerson: a run raises a request and no agent answers it, while a person's answer lands and stands", async () => {
+  for (const status of ["approved", "rejected", "withdrawn"]) {
+    const b = await onDisk(), route = "operations/requests/fire-permit", file = `${route}.json`, answer = { ...permit, status };
+    assert.equal(await b.write(route, answer, asRun), "held", `a run raises no request already ${status}`);
+    assert.equal(b.read(file), null);
+    assert.equal(await b.write(route, permit, asRun), "landed");
+    for (const by of [asAgent, asAgent, asRun]) assert.equal(await b.write(route, answer, by), "held", status);
+    process.env.MENTURA_ACTOR_ID = "risk-and-compliance-agent";
+    try { assert.equal(await b.write(route, answer, asMaya), "held", "an agent's process does not answer in a person's name"); } finally { Reflect.deleteProperty(process.env, "MENTURA_ACTOR_ID"); }
+    assert.equal(b.read(file)?.["status"], "requested");
+    assert.equal(b.drafts().length, 1);
+    assert.equal(await b.write(route, answer, asMaya), "landed");
+    assert.equal(b.read(file)?.["status"], status);
+    assert.equal(await b.write(route, permit, asRun), "refused", "an answered request is not asked again under its id");
+    assert.equal(b.read(file)?.["status"], status);
+  }
+});
+
+test("PersonOnlyPerson: what the business holds to and the time it commits are written by a person, never by an agent", async () => {
+  const b = await onDisk();
+  const values = { values: [{ name: "Plain dealing", meaning: "We say what a thing costs" }] };
+  const sprint = { id: "opening", kind: "sprint", title: "Opening", goal: "Open the studio", starts: "2026-12-26T00:00:00Z", ends: "2027-01-09T00:00:00Z", status: "active", functions: ["strategy"] };
+  for (const by of [{ actor: "agent", actor_id: "strategy-agent" }, asRun]) {
+    assert.equal(await b.write("strategy/values", values, by), "held");
+    assert.equal(await b.write("operations/time-box/opening", sprint, by), "refused");
+  }
+  assert.equal(b.read("strategy/values.json"), null);
+  assert.equal(b.read("operations/time-boxes/opening.json"), null);
+  assert.equal(await b.write("strategy/values", values, asMaya), "landed");
+  assert.equal(await b.write("operations/time-box/opening", sprint, asMaya), "landed");
+  assert.equal(b.read("operations/time-boxes/opening.json")?.["goal"], "Open the studio");
 });

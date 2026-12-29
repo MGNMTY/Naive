@@ -409,6 +409,146 @@
         "cancel": "Only a person cancels {id}."
       }
     },
+    "opening": {
+      "start": "opened",
+      "absorbing": [
+        "filled",
+        "closed"
+      ],
+      "rows": [
+        {
+          "event": "approve",
+          "from": "opened",
+          "to": "approved",
+          "who": "person"
+        },
+        {
+          "event": "post",
+          "from": "approved",
+          "to": "posted",
+          "who": "person"
+        },
+        {
+          "event": "revise",
+          "from": "approved",
+          "to": "opened",
+          "who": "person"
+        },
+        {
+          "event": "revise",
+          "from": "posted",
+          "to": "opened",
+          "who": "person"
+        },
+        {
+          "event": "fill",
+          "from": "approved",
+          "to": "filled",
+          "who": "person"
+        },
+        {
+          "event": "fill",
+          "from": "posted",
+          "to": "filled",
+          "who": "person"
+        },
+        {
+          "event": "close",
+          "from": "opened",
+          "to": "closed",
+          "who": "person"
+        },
+        {
+          "event": "close",
+          "from": "approved",
+          "to": "closed",
+          "who": "person"
+        },
+        {
+          "event": "close",
+          "from": "posted",
+          "to": "closed",
+          "who": "person"
+        }
+      ],
+      "stages": {
+        "opened": "proposed",
+        "approved": "open",
+        "posted": "open",
+        "filled": "done",
+        "closed": "gone"
+      },
+      "why": {
+        "approve": "Only a person approves {id}, because approving commits the business to hire.",
+        "post": "Only a person posts {id}, because posting speaks for the business outside the box.",
+        "revise": "Only a person sends {id} back to be approved again, because the notice no longer says what is true.",
+        "fill": "Only a person fills {id}, because a hire is a person's signed act.",
+        "close": "Only a person closes {id}, giving the reason."
+      }
+    },
+    "mirror": {
+      "start": "pending",
+      "absorbing": [
+        "ended"
+      ],
+      "rows": [
+        {
+          "event": "accept",
+          "from": "pending",
+          "to": "accepted",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "refuse",
+          "from": "pending",
+          "to": "refused",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "appeal",
+          "from": "refused",
+          "to": "pending",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "end",
+          "from": "accepted",
+          "to": "ended",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "end",
+          "from": "refused",
+          "to": "ended",
+          "who": "system",
+          "system": "sync"
+        },
+        {
+          "event": "end",
+          "from": "pending",
+          "to": "ended",
+          "who": "system",
+          "system": "sync"
+        }
+      ],
+      "stages": {
+        "pending": "open",
+        "accepted": "done",
+        "refused": "gone",
+        "ended": "gone"
+      },
+      "why": {
+        "create": "Only a report from the outside system of record writes {id} into the business: a person or Naive's code asks for a change with a request.",
+        "accept": "The connection reports that the outside system of record accepted {id}.",
+        "refuse": "The connection reports that the outside system of record refused {id}.",
+        "appeal": "The connection reports that a refused {id} is being looked at again.",
+        "end": "The connection reports that {id} is over in the outside system of record."
+      }
+    },
     "relationship": {
       "start": "proposed",
       "absorbing": [

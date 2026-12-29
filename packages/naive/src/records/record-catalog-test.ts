@@ -2,6 +2,7 @@
 // data-model entry, the merge that keeps hand entries and drops a type the catalog no longer lists, and each problem a
 // catalog is refused for.
 import { blockOf, catalogProblems, dataModelEntryOf, functionLayer, mergeDataModel, schemaOf, statesOf, type Catalog, type CatalogEntry, type Shapes } from "./record-catalog.ts";
+import { type Schema, Validator } from "./validate.ts";
 import { readFileSync } from "node:fs";
 
 let fails = 0;
@@ -25,6 +26,15 @@ const dm = dataModelEntryOf(entry, "customer-service", "operations");
 t("the entry routes at its folder and names its catalog", dm.route === "support/widgets" && dm.catalog === "packages/naive/src/functions/customer-service/record-types.json");
 
 
+const listed = dataModelEntryOf({ ...entry, refs: [{ field: "name", to: "customer", checked_by: "packages/naive/src/checks/check-people.ts" }, { field: "id", to: "customer" }] }, "customer-service", "operations").refs as { checked_by: string | null }[];
+t("a reference carries the check its catalog names, and none when it names none", listed[0]?.checked_by === "packages/naive/src/checks/check-people.ts" && listed[1]?.checked_by === null);
+const either: CatalogEntry = { ...entry, properties: { ...entry.properties, one: { type: "string" }, two: { type: "string" } }, at_least_one_of: ["one", "two"] };
+const takes = (v: Record<string, string>) => new Validator(new Map()).validate(v, schemaOf(either, shapes) as Schema, "widget.schema.json").length === 0;
+t("a record with either field, or both, is taken", takes({ id: "a", name: "n", one: "x" }) && takes({ id: "a", name: "n", two: "x" }) && takes({ id: "a", name: "n", one: "x", two: "x" }));
+t("a record with neither field is refused", !takes({ id: "a", name: "n" }));
+t("a record with one of them still needs the fields always required", !takes({ id: "a", one: "x" }));
+t("a schema with no such rule says nothing of it", !("anyOf" in schemaOf(entry, shapes)));
+
 const merged = mergeDataModel([{ id: "a" }, { id: "old", catalog: "x" }, { id: "widget", catalog: "x" }, { id: "b" }], [{ id: "widget", catalog: "y" }, { id: "new", catalog: "y" }]);
 t("the merge keeps hand entries in place, replaces, drops the unlisted and appends the new", merged.map((r) => r.id).join() === "a,widget,b,new" && merged[1]?.catalog === "y");
 
@@ -38,6 +48,9 @@ t("a ref to no record type is refused", problems([{ ...entry, refs: [{ field: "x
 t("a ref names the check that resolves it, and one no check resolves says null", JSON.stringify(dataModelEntryOf({ ...entry, refs: [{ field: "name", to: "customer", checked_by: "packages/naive/src/checks/check-ventures.ts" }, { field: "name", to: "customer" }] }, "customer-service", "operations").refs)
   === JSON.stringify([{ field: "name", to: "customer", checked_by: "packages/naive/src/checks/check-ventures.ts" }, { field: "name", to: "customer", checked_by: null }]));
 t("a required field that is no property is refused", problems([{ ...entry, required: ["missing"] }]).some((p) => p.includes("required missing")));
+t("a field of at_least_one_of that is no property is refused", problems([{ ...either, at_least_one_of: ["one", "missing"] }]).some((p) => p.includes("at_least_one_of missing")));
+t("a field that is always required is no choice", problems([{ ...either, at_least_one_of: ["one", "name"] }]).some((p) => p.includes("at_least_one_of name")));
+t("a sound choice has no problems", problems([either]).length === 0);
 t("a common field in the catalog is refused", problems([{ ...entry, properties: { status: {} } }]).some((p) => p.includes("status is a field")));
 t("a fact that is not transactional is refused", problems([{ ...entry, lifecycle: null, data: "master" }]).some((p) => p.includes("dated fact")));
 

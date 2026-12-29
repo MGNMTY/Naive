@@ -3,9 +3,10 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ConsentLimitsControl, HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
+import { ConsentLimitsControl, HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 10466, name: "Create applicant record"

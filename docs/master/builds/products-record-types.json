@@ -7,7 +7,7 @@
   "decisions": [
     "EE-184"
   ],
-  "no_design": "The specification and its failing tests were written first, the owner agreed them on 2026-12-26, and the one record type it asks for is built from it. What it must do is the register packages/naive/src/functions/products/document-contents.json and the rule for what a record is; packages/naive/src/functions/products/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It writes no kind, lifecycle or program by hand: warranty-claim-code takes the shared register lifecycle, whose model D2 holds, and the generators write the rest, so it has no design module.",
+  "no_design": "The specification and its failing tests were written first, the owner agreed them on 2026-12-26, and the one record type it asks for is built from it. What it must do is the register packages/naive/src/functions/products/document-contents.json and the rule for what a record is; packages/naive/src/functions/products/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It writes no program by hand. warranty-claim-code takes the shared register lifecycle, whose model D2 holds. The one thing written by hand is the hold EE-660 asks for: the transitions blocks of product.schema.json and product-capability.schema.json, which let only a person mark a product or a capability live or retired, with their model in docs/master/C2-2-products-apqc-2-0/models/product-status. The generators write the rest, so it has no design module.",
   "open_choices": [
     {
       "choice": "How the claim codes are kept",
@@ -129,8 +129,8 @@
       {
         "file": "packages/naive/src/checks/needed-record-types-spec-test.ts",
         "at": "f96c1fd6cdabb059e264b736e412a029772b4d6f",
-        "what": "The one case that said none of the four types is in the data model yet now says each is there with the class its specification gives, because the types are built; no other line changes. Torian said a function may correct its own locked test this way on 2026-12-26 (message cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf).",
-        "agreed_by": "EE-679"
+        "what": "A renamed question that asks for more: the one case that said none of the four types is in the data model yet now says each is there with the class its specification gives, because the types are built; no other line changes. Nothing agreed clashes with it.",
+        "agreed_by": "EE-689"
       }
     ]
   }

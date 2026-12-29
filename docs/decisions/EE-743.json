@@ -1,0 +1,31 @@
+{
+  "id": "EE-743",
+  "date": "2026-12-28",
+  "decision": "The independent reviewer may also see the commit history of merged pull requests that a record names.\n\nWhat Torian agreed: the reviewer sees that history, and the change that gives it arrives as a pull request that Torian approves personally.\n\nWhat the agents added, and Torian has not answered by itself: (1) A record here is a build record that the change adds or edits. The merged pull request is the one that holds the commit the record names as its skeleton. (2) What the reviewer gets is a file with each commit of that pull request, the first line of its message and both of its times. (3) The copy of the script on main writes the file, after the branch's own checks have run and in a job where the branch's code never runs. It only reads, and only this repository. (4) Nothing about how a verdict is reached changes. When GitHub does not answer, the file says so, and a claim it does not settle still stops the merge. (5) A commit's times come from the machine that made it. They show what git holds, and not when somebody first wrote a test.\n\nNot built.",
+  "why": "A merged branch may be gone, so the reviewer could not check a record that says which of its commits came first (EE-698). On 2026-12-28 at 08:21Z the agent asked Torian: \"May the independent reviewer also see the commit history of merged pull requests that a record names? I recommend yes. Without it, we can't correct the 92 records on main that don't say their test came late. If you agree, it still arrives as a pull request that you approve yourself.\" (question 49, cmsg_01TRojivaFzywKqAKrsycdv8YFNyqdyNQ7orz17MBmRJfD). At 08:35Z the agent asked again: \"may the independent reviewer see the history of merged work? I recommend yes.\" (cmsg_01TRojivaFzywKqAKrsycdv8MMfb2wPbGpqG4oEHox2NAa). At 08:35Z Torian answered: \"Agreed\" (cmsg_01TRojivaFzywKqAKrsycdv8Cu49YffDQEFi4fUgkd5bJb).",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-661",
+    "EE-698"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": ".github/workflows/verifier-agent.yml",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/ship/verifier.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The reviewer refuses a build record only because it cannot see the commits of the merged pull request that holds the record's skeleton, or a branch can write what the reviewer is told about that history.",
+    "owner": "F-master"
+  }
+}

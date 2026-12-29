@@ -28,9 +28,10 @@
           "standard": { "type": "string", "minLength": 1, "description": "The standard its fields follow" },
           "properties": { "type": "object", "description": "Its own fields as JSON Schema, beside venture, id, status and updated, which every catalog record carries" },
           "required": { "type": "array", "items": { "type": "string" } },
+          "at_least_one_of": { "type": "array", "minItems": 2, "uniqueItems": true, "items": { "type": "string" }, "description": "Fields of which a record needs at least one" },
           "refs": {
             "type": "array",
-            "items": { "type": "object", "required": ["field", "to"], "additionalProperties": false, "properties": { "field": { "type": "string" }, "to": { "type": "string" }, "checked_by": { "type": "string", "description": "The check that resolves this reference on a business's own records (EE-483); left out while none does" } } }
+            "items": { "type": "object", "required": ["field", "to"], "additionalProperties": false, "properties": { "field": { "type": "string" }, "to": { "type": "string" }, "checked_by": { "type": "string", "description": "A narrower check that already follows this field. Left out, the shared check does (packages/naive/src/checks/check-record-references.ts)" } } }
           },
           "decision_class": { "type": "string" },
           "writer": { "enum": ["function", "person"] },

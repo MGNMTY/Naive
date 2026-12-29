@@ -8,7 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. The four points the draft left as 
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository.
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -30,7 +30,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | product | Products (2.0) | 11 | 5.1.2 |
 | Input | opportunity | Marketing and sales (3.0) | 11 | 5.2.1 |
 | Input | sales-order | Marketing and sales (3.0), 3.5.4 | 5 | 5.3.3, 5.4.1 |
-| Input | customer-contract | Marketing and sales (3.0), the customer part of contract | 2 | 5.4.1, 5.4.3 |
+| Input | contract | External relationships (12.0), drafted by Marketing and sales (3.0) for a customer (EE-598) | 2 | 5.4.1, 5.4.3 |
 | Input | supplier | Supply chain (4.0) | 4 | 5.1.2, 5.2.2, 5.3.1 |
 | Input | purchase-order | Supply chain (4.0) | 4 | 5.4.3 |
 | Input | support-case | Customer service (6.0) | 20 | 5.3.4 |
@@ -73,8 +73,8 @@ Inbound: a process imports a record that no workflow produces today.
 | RQ8 | timesheet | 5.1.1 | Human capital (7.0) | 0 producers today; hours behind the engagement margin |
 | RQ9 | sales-order | 5.3.3 | Marketing and sales (3.0), 3.5.4 | 0 producers today; a run is for a sold service |
 | RQ10 | sales-order | 5.4.1 | Marketing and sales (3.0), 3.5.4 | joins RQ9 |
-| RQ11 | customer-contract | 5.4.1 | Marketing and sales (3.0), the customer agreement split from contract | 0 producers today; the signed terms an engagement opens from |
-| RQ12 | customer-contract | 5.4.3 | Marketing and sales (3.0) | joins RQ11 |
+| RQ11 | contract | 5.4.1 | External relationships (12.0), drafted by 3.5.3 (EE-598) | 0 producers today; the signed terms an engagement opens from |
+| RQ12 | contract | 5.4.3 | External relationships (12.0) | joins RQ11 |
 | RQ13 | forecast | 5.2.1 | Finance (9.0), 9.1.2 | 0 producers today; one forecast (C1 R7) |
 | RQ14 | invoice | 5.4.3 | Finance (9.0), 9.2.2 | 0 producers today; payments read back at close |
 | RQ15 | survey | 5.1.1 | Customer service (6.0), the customer part of survey | 0 producers today; results of RO1 |
@@ -166,9 +166,9 @@ Outbound: what a process asks of another function's owner when its result needs 
 | 5.3.2 | a planned service system is complete, or before an engagement's first deliverable on a new offer | service-system | service-system, decision: go live | service-system, service-offer, connection | 5.3 |
 | 5.3.3 | a scheduled run falls due under a live system and a sold service | service-run | service-run | service-system, service-offer, sales-order, relationship | 5.3 |
 | 5.3.4 | a review window of a service level closes, a run is missed, or a support case names a delivered service | service-performance | service-performance, service-run, request: remedy, request: tell the customer | service-run, service-engagement, service-level, support-case, obligation | computed |
-| 5.4.1 | a customer agreement is signed or a sales order for a service offer is recorded | service-engagement | service-engagement | customer-contract, sales-order, service-offer, service-level, service-system, people, obligation, relationship | 5.4 |
+| 5.4.1 | a customer agreement is signed or a sales order for a service offer is recorded | service-engagement | service-engagement | contract, sales-order, service-offer, service-level, service-system, people, obligation, relationship | 5.4 |
 | 5.4.2 | an engagement is active and a deliverable is due to start, or a change is raised | service-engagement | service-engagement, decision: proceed with change, request: buy solution part | service-engagement, service-offer | 5.4 |
-| 5.4.3 | every deliverable is accepted, or a person cancels the engagement | service-engagement | service-engagement, engagement close report, request: bill final amount, request: harvest knowledge, request: close subcontract orders, request: update customer | service-engagement, engagement-margin, invoice, purchase-order, customer-contract | 5.4 |
+| 5.4.3 | every deliverable is accepted, or a person cancels the engagement | service-engagement | service-engagement, engagement close report, request: bill final amount, request: harvest knowledge, request: close subcontract orders, request: update customer | service-engagement, engagement-margin, invoice, purchase-order, contract | 5.4 |
 
 ## Findings for other views (not changed here)
 

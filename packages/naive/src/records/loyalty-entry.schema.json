@@ -1,0 +1,82 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "loyalty-entry.schema.json",
+  "title": "Loyalty entry",
+  "description": "One dated change to the credit of one loyalty member: earned, given, redeemed, lapsed or corrected. It is appended once and never moved. What a member still has, and what the business owes all members, is worked out from the entries and is never stored: earned, given and corrected-up add, and redeemed, lapsed and corrected-down take away. The rules and the worth of one unit are on the loyalty program. At <business>/customers/loyalty-entries/<id>.json (Schema.org ProgramMembership (membershipPointsEarned); IFRS 15 B39 to B43 (credit a customer may use later is owed until it is used or lapses)).",
+  "type": "object",
+  "required": [
+    "id",
+    "program",
+    "member",
+    "happened_on",
+    "kind",
+    "units"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "program": {
+      "type": "string",
+      "description": "The loyalty program id, whose rules and unit the entry is in",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "member": {
+      "type": "string",
+      "description": "The customer account id of the member",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "happened_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the credit was earned, used, lapsed or put right"
+    },
+    "kind": {
+      "enum": [
+        "earned",
+        "given",
+        "redeemed",
+        "lapsed",
+        "corrected-up",
+        "corrected-down"
+      ],
+      "description": "What happened to the credit, and so whether it grew or shrank. given: a gift that no order earned. corrected-up and corrected-down put an earlier entry right"
+    },
+    "units": {
+      "type": "number",
+      "exclusiveMinimum": 0,
+      "description": "How many units of the program's credit it is about, always above zero. The kind says whether they are added or taken away"
+    },
+    "order": {
+      "type": "string",
+      "description": "The sales order id that earned the credit or on which it was used, when there is one. A lapse and a gift have none",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "reward": {
+      "type": "string",
+      "description": "What the member got for the credit, when it was redeemed",
+      "minLength": 1
+    },
+    "corrects": {
+      "type": "string",
+      "description": "The loyalty entry id that this one puts right",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why the entry was made, when no order shows it, such as a gift for a late delivery or credit missed at the till, with no personal details",
+      "minLength": 1
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

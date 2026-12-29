@@ -9,8 +9,8 @@
 //
 // What it reads. Whether a record type is stored, and whether its table is dated, come from the Postgres shape,
 // which works out every type's table from its schema. Nothing in the repository holds a retention period or the
-// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted
-// and printed, and they never fail this check, until a field exists to hold them.
+// owner of a reference list, so those two obligations are owed by every record type they apply to; they are counted,
+// not demanded, until a field exists to hold them.
 //
 // It fails when:
 //   - a transactional record type is dated, because an event does not get a later version of itself, which is a

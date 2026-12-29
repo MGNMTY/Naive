@@ -4,12 +4,13 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AuditEvidenceRequest, AuditInquiryResponseDocument, EngagementProgram, ExternalRelationshipsAgent, StakeholderProfile } from "../../../shared/owed.ts";
+import { AuditEvidenceRequest, AuditInquiryResponseDocument, ExternalRelationshipsAgent, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { Audit } from "../../../../records/types/audit.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Disclosure } from "../../../../records/types/disclosure.record.ts";
+import { EngagementProgram } from "../../../../records/types/engagement-program.record.ts";
 import { Filing } from "../../../../records/types/filing.record.ts";
 import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";

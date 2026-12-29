@@ -3,13 +3,14 @@ import { readersOfWhatItWrites } from "../metamodel/derivations.ts";
 import { type Element, derived, hole, objectOf, proposed } from "../metamodel/element.ts";
 import { WorkerTemplate } from "../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../metamodel/sources.ts";
-import { CompensationPlan, EmploymentContract } from "../shared/owed.ts";
 import { People } from "../../records/types/people.record.ts";
 import { Relationship } from "../../records/types/relationship.record.ts";
 import { Role } from "../../records/types/role.record.ts";
 import { Skill } from "../../records/types/skill.record.ts";
 import { TeamPlan } from "../../records/types/team-plan.record.ts";
 import { TrainingPlan } from "../../records/types/training-plan.record.ts";
+import { CompensationPlan } from "../../records/types/compensation-plan.record.ts";
+import { EmploymentContract } from "../../records/types/employment-contract.record.ts";
 
 // APQC PCF 8.0, element 10007, name: "Develop and Manage Human Resources"
 // APQC PCF 8.0, element 10007, definition: "Delivering processes traditionally defined as \"human resources\". Process groups include those related to developing and maintaining workforce strategy, recruiting employees, developing and counseling employees, managing employee relations, rewarding and retaining employees, redeploying and retiring employees, managing employee information, and managing employee communications."

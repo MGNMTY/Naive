@@ -16,7 +16,7 @@ import { actedTypes, functionOfAgent, functionWrites, reachRefusal } from "../..
 import type { ProgramFact } from "../../engine/program/facts.ts";
 import { kept, readProgramFacts } from "../../engine/program/read-facts.ts";
 import { functionAgent } from "../../engine/agents/function-spec.ts";
-import { catalog } from "../../engine/departments.ts";
+import { functionList } from "../../engine/function-list.ts";
 import { readDataModel } from "../../records/index.ts";
 
 const repo = new URL("../../../../../", import.meta.url).pathname;
@@ -58,7 +58,7 @@ try {
   for (const [type, fn, route] of [["metric-reading", "capabilities", "capabilities/metric-readings"], ["interaction", "marketing-and-sales", "customers/interactions"], ["forecast", "finance", "finance/forecasts"]] as const) {
     expect(`${type} is the business's own record type`, readDataModel().records.find((r) => r.id === type)?.function === null);
     expect(`${fn}-agent still may write ${type}`, reachRefusal({ role: `${fn}-agent`, route: `${route}/one`, table: `${route}/[id]` }) === null, functionWrites(fn).join(", "));
-    const others = catalog().map((d) => d.id).filter((id) => id !== fn && !actedTypes(kept.facts!, id).has(type) && functionWrites(id).includes(`${route}/*`));
+    const others = functionList().map((d) => d.id).filter((id) => id !== fn && !actedTypes(kept.facts!, id).has(type) && functionWrites(id).includes(`${route}/*`));
     expect(`the change of owner gives ${type} to no agent whose tasks do not act on it`, others.length === 0, others.join(", "));
   }
 

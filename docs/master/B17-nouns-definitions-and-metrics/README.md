@@ -139,7 +139,7 @@ APQC's tables say "Metric ID" and "KPI". The record type that followed ISO/IEC 1
 **On the graph:**
 
 - **A metric** is a stored definition with a lifecycle: proposed, active, superseded. A changed definition is a new metric dated from that day, so a break in the series is never read as a trend.
-- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. Code computes it. A model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
+- **A reading** is a Computed output ([B4](../B4-output-types-and-derivation/README.md)) appended once to the timeline. [Code computes it](../../../packages/naive/src/engine/README.md#a-metrics-figure). A model never does the arithmetic. It records the input versions it used, so the staleness rule of [B15](../B15-programs/README.md) applies.
 - **A metric's state is derived** on every read: no data, not enough data, stale, within, warning, breach. Too few records gives "not enough data", never a 0.
 - **Failures** are typed: source missing, stale input, too few records, definition changed.
 - **A KPI is an edge**: the `goal` record's `measures` already carry targets. Only a person chooses a KPI and sets its target.
@@ -287,7 +287,7 @@ Each condition this view states, with its test ([the conditions rule](../daedalu
 | NM-3 | If a noun is retired, then every use moved to a replacement that is admitted. | model invariant | [design.cfg](./models/noun/design.cfg) `ReplacementLive`, `DesignUsesLive` |
 | NM-4 | If a definition names a state, then that state is a declared state of its noun. | code predicate | `none: not built` |
 | NM-5 | If a child element needs a noun its parent did not declare, then it raises a request to the parent. | code predicate | `none: not built` |
-| NM-6 | If a source of a metric changed after its last reading, then its state reads stale until recomputed. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
+| NM-6 | If a source of a metric changed, was added or went away after its last reading, then its state reads stale until recomputed. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
 | NM-7 | If a metric has fewer readings than its minimum count, then its state reads insufficient and never a figure of 0. | code predicate | [the metric state kind](../../../packages/naive/src/engine/kinds/metric-state.ts) `metricState` |
 | NM-8 | If a metric is in breach, then exactly one request is open until it recovers or a person acknowledges it. | model invariant | [MetricBreach.cfg](./models/metric/MetricBreach.cfg) `OneRequest` |
 | NM-9 | If a customer interaction is raised, then exactly one element owns it. | model invariant | [CustomerInteractions.cfg](./models/customer-interactions/CustomerInteractions.cfg) `EveryInteractionOwned` |
@@ -341,7 +341,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 4 | answered | A source the compute names that is not there fails `SourceMissing` and writes nothing; the state reads stale, never a wrong band ([section 8](#8-runtime-view-a-metric-breaches-and-the-owner-is-asked)). |
 | 5 | answered | The state itself waits on nobody; a person's acknowledge clears the request the breach opened, and while the breach lasts no new one is raised ([section 7](#7-what-tlc-checked), `MetricBreach.cfg`). |
 | 6 | answered | The state is derived, never stored, so a repeated read changes nothing it rests on, and a reading is appended once to the timeline ([section 6](#6-business-performance-measurement)). |
-| 7 | answered | The figure is a pure function the caller passes, and the reading names every input's version, so a wrong answer names its inputs; a wrong definition is superseded, never edited (B17 [gap row 7](#9-gap-table)). |
+| 7 | answered | The metric names how code works its figure out, and the reading names every input's version, so a wrong answer names its inputs; a wrong definition is superseded, never edited (B17 [gap row 7](#9-gap-table)). |
 | 8 | answered | A derive reads three edges; the recompute is one pass over the source records, bounded by the run budget (B11) (B17 [gap row 8](#9-gap-table)). |
 | 9 | not applicable | The reading and its state stay in the box; what leaves is a snapshot another view owns (B17 [gap row 9](#9-gap-table)). |
 | 10 | answered | Two recomputes of one metric go through the door one at a time and readings append in order; a derive is a read ([section 6](#6-business-performance-measurement)). |

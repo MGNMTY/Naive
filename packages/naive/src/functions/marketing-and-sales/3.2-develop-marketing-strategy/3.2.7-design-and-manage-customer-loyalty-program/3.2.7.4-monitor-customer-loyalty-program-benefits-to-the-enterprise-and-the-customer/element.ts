@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { CustomerMeasures, LoyaltyPerformance, LoyaltyPerformanceComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { LoyaltyProgram } from "../../../../../records/types/loyalty-program.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
 import { Ranking } from "../../../../../records/types/ranking.record.ts";

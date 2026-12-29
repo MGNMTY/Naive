@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Role } from "../../../../../records/types/role.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 // APQC PCF 8.0, element 10446, name: "Open job requisitions"
 // APQC PCF 8.0, element 10446, definition: "Developing specific job requisitions, and ensuring their accessibility. Create and open a job requisition to fill the vacant positions within the organization. Clearly describe the job title, department, fill date, and the requisite skills and qualifications for the job."
@@ -24,7 +25,7 @@ export const e7_2_1_2: Element = {
     due: proposed({ record: JobRequisition }, TEMPLATE_DRAFT),
     answer: proposed({ none: "a request that was only just opened has no answer yet" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: JobRequisition, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: JobRequisition, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: TeamPlan, place: "inside" },

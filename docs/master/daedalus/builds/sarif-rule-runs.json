@@ -1,0 +1,54 @@
+{
+ "id": "sarif-rule-runs",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-sarif-rule-runs",
+ "no_design": "It adds one pure mapping from the rule registry and the dispatch's run reports to a SARIF log, in the shape the standard and the two adopted libraries give it. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+ "decisions": [
+  "EE-730",
+  "EE-734",
+  "EE-735",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-730",
+    "case": "every rule of the registry that is not retired is a rule of the log, and each rule run is one result that names its rule: kind pass at level none, or kind fail at error for an error rule and warning for an advisory one",
+    "test": "packages/daedalus/src/rules/sarif-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "a rule that did not run has no result, a rule that could not run is an error notification on the invocation and makes the run unsuccessful, and a report for an unknown or retired rule is refused by name",
+    "test": "packages/daedalus/src/rules/sarif-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "this build claims no conformance: it holds the log to the clauses its test names, and a result that stands for a whole run is marked as such so the per-finding builds can count what is left",
+    "test": "packages/daedalus/src/rules/sarif-test.ts"
+   },
+   {
+    "source": "EE-734",
+    "case": "the same reports give the same log byte for byte, with no time, machine, account, command line or absolute path in it, and no baseline state, suppressions or fingerprints",
+    "test": "packages/daedalus/src/rules/sarif-test.ts"
+   },
+   {
+    "source": "EE-735",
+    "case": "the log is typed by @types/sarif and built with node-sarif-builder, not with types or a writer of our own",
+    "test": "packages/daedalus/src/rules/sarif-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/rules/sarif-test.ts"
+  ],
+  "skeleton": "bbe7d835deedd95d51eeecb6143b870f33f15978",
+  "frozen": [
+   "packages/daedalus/src/rules/sarif-test.ts"
+  ],
+  "agreed_by": "EE-730"
+ }
+}

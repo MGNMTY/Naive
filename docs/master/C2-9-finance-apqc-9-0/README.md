@@ -121,16 +121,15 @@ Every contract declares a person as the sender of each act and code as the sende
 What the contracts declare and the code does not do yet:
 
 - The sync from each rail is declared as an operation that calls outside, through the one connection port. The sync is not built (owner F-master).
-- The guards that count approved payments against an invoice, which the NeverOverpaid invariant needs, are not built (owner F-master). Nothing refuses a second payment against a bill already paid.
-- The check that a ledger entry balances is not built (owner F-master). Nothing refuses an entry whose debits and credits differ.
+- On Postgres, the guard that a bill is never overpaid and the check that an entry balances are not built (owner F-master). A business kept in a folder has both.
 - The bank's own report as the record that a payment was made is not built (owner F-master). Once a bank is connected, its report marks the payment: money coming in is matched to its invoice, and a person is shown only what does not match ([EE-613](../../decisions/EE-613.json)). In the code, only a person records a payment as paid, and a person approves money coming in as well as money going out.
-- The tests each contract names as fixtures are not built (owner F-master).
+- The tests each contract names as fixtures are not built (owner F-master). The payment and the journal entry are the exceptions: their fixtures are built.
 
 The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
 
 Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, and the new `time-entry` (Open work).
 
-A person commits the budget. In the code, Finance's agent can change it with no person: holding that change for a person is not built (owner F-master).
+A person commits the budget. A change to it by Finance's agent waits for a person, and the budget stays as it was until then.
 
 ## Runtime view
 

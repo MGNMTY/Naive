@@ -1,0 +1,198 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "it-customer-need.schema.json",
+  "title": "IT customer need",
+  "description": "One group of the business's own people or agents needs something of its systems that it does not get today. At <business>/it/needs/<id>.json (ISO/IEC/IEEE 29148:2018 stakeholder needs; ISO/IEC 20000-1:2018 8.3.2 business relationship management).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "groups",
+    "wants"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The need or problem in one line, in the words of whoever raised it"
+    },
+    "raised_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role that raised it, by id. It is empty when nobody asked and the need was seen"
+    },
+    "groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Who has the need, one id each: a person, a role, an org unit or a function, so that the people behind it can be counted"
+    },
+    "wants": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What they want to be able to do, said as the result and not as a tool to buy"
+    },
+    "gets": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What they get today, with the figure where there is one. It says so when they get nothing"
+    },
+    "level": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The level that has to be reached for the need to count as met, such as an answer within one working day"
+    },
+    "service": {
+      "type": "string",
+      "description": "The service the business already runs that should cover the need. It is empty when none does"
+    },
+    "costs": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it costs the business, and those who have the need, while it goes unmet"
+    },
+    "costs_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day it costs them that, which can still be ahead"
+    },
+    "cause": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why what they get falls short of what they want"
+    },
+    "requirements": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The requirements written because of this need, so that each one can be followed back to whoever asked"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "IT customer need follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

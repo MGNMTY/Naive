@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ForecastTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CreditPolicyControl, CreditScore, CreditScoreComputation, CustomerAccount, FinanceAgent, Receivables, ReceivablesComputation } from "../../../../shared/owed.ts";
+import { CreditPolicyControl, CreditScore, CreditScoreComputation, FinanceAgent, Receivables, ReceivablesComputation } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 
 // APQC PCF 8.0, element 14188, name: "Forecast credit scoring requirement"

@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, CustomerAccount, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../../../records/types/interaction.record.ts";
 import { Relationship } from "../../../../../../records/types/relationship.record.ts";

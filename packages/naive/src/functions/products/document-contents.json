@@ -1,8 +1,15 @@
 {
  "version": "0.1.0",
- "note": "What each of Products' activities must produce, and whether a record it writes can hold it. The contents come from published templates and named methods, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. A process with no activity under it has a row of its own.",
+ "note": "What each of Products' activities must produce, and whether a record it writes can hold it. Each row names in source what it cites, and document-sources.json holds the headings found there for each row whose basis is sourced. A note may say that a content, or a part of it, is not in what its row cites, and whether it comes from APQC's definition, from another document or from us. That is our own reading, and no check decides it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. A process with no activity under it has a row of its own.",
  "function": "products",
- "items": 467,
+ "baseline": {
+  "items": 467,
+  "held": 68,
+  "partly": 34,
+  "absent": 365,
+  "noHolder": 0,
+  "uncovered": 0
+ },
  "rows": [
   {
    "activity": "2.1.1.1",
@@ -42,7 +49,7 @@
      "item": "The revenue and profitability of each line",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.entity can name a product and metric-reading.value holds the figure for a window, which is where a line's revenue and margin would be read.",
+     "note": "metric.entity can name a product and metric-reading.value holds the figure for a window, which is where a line's revenue and margin would be read. Part of this is not in the source of this row (the profitability of each line): from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -58,7 +65,7 @@
      "item": "The gaps between what the portfolio offers and what the market, the technology and customers now expect",
      "state": "absent",
      "fix": "other-record",
-     "note": "swot.weaknesses and swot.opportunities each hold an item with the records that show it and the action taken, which is the gap list this review owes.",
+     "note": "swot.weaknesses and swot.opportunities each hold an item with the records that show it and the action taken, which is the gap list this review owes. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "swot"
     }
@@ -78,7 +85,7 @@
      "item": "The concept under review and the product it would become",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; product.name and description with status set to idea is how a concept is written down before any money is committed.",
+     "note": "The activity writes no record; product.name and description with status set to idea is how a concept is written down before any money is committed. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "product"
     },
@@ -102,7 +109,7 @@
      "item": "The goals of the business strategy the concept serves",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.kind can be product and goal.parent names the goal it serves, which ties a concept to the strategy by record and not by assertion.",
+     "note": "goal.kind can be product and goal.parent names the goal it serves, which ties a concept to the strategy by record and not by assertion. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -110,7 +117,7 @@
      "item": "The verdict, go, hold, recycle or stop, with who gave it and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds what was decided and decided_by and decided_at the person and the time.",
+     "note": "decision-record.answer holds what was decided and decided_by and decided_at the person and the time. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -118,7 +125,7 @@
      "item": "The plan for taking the change into the organization's offerings",
      "state": "absent",
      "fix": "other-record",
-     "note": "strategic-initiative.why, owner and milestones hold a piece of committed work with its dated steps.",
+     "note": "strategic-initiative.why, owner and milestones hold a piece of committed work with its dated steps. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "strategic-initiative"
     }
@@ -141,7 +148,7 @@
      "item": "Each concept, named, with the product it belongs to",
      "state": "held",
      "fix": null,
-     "note": "product-capability.name is the capability as a customer would name it and product the product card it belongs to.",
+     "note": "product-capability.name is the capability as a customer would name it and product the product card it belongs to. Part of this is not in the source of this row (the product each concept belongs to): our own addition.",
      "fields": [
       "product-capability.name",
       "product-capability.product"
@@ -188,7 +195,7 @@
      "item": "Who set the estimates and when",
      "state": "held",
      "fix": null,
-     "note": "rice.set_by names the person who set the inputs and rice.at the time.",
+     "note": "rice.set_by names the person who set the inputs and rice.at the time. Not in the source of this row: our own addition.",
      "fields": [
       "product-capability.rice.set_by",
       "product-capability.rice.at"
@@ -198,7 +205,7 @@
      "item": "The cost and quality prerequisites each concept must meet",
      "state": "held",
      "fix": null,
-     "note": "product-capability.requirements lists the requirement ids the capability meets.",
+     "note": "product-capability.requirements lists the requirement ids the capability meets. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product-capability.requirements"
      ]
@@ -207,7 +214,7 @@
      "item": "Which concepts were selected into the portfolio, and why one was taken ahead of a higher score",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.status set to building and product.status show what was taken up, but no field holds the selection itself or its reason.",
+     "note": "product-capability.status set to building and product.status show what was taken up, but no field holds the selection itself or its reason. Part of this is not in the source of this row (which concepts were selected into the portfolio): from APQC's definition of the activity.",
      "fields": [
       "product-capability.status",
       "product.status"
@@ -304,7 +311,7 @@
      "item": "The version each timing target is for, and its product",
      "state": "held",
      "fix": null,
-     "note": "version-scope.version is the version as Semantic Versioning writes it and product the product card.",
+     "note": "version-scope.version is the version as Semantic Versioning writes it and product the product card. Part of this is not in the source of this row (the version each timing target is for): our own addition.",
      "fields": [
       "version-scope.version",
       "version-scope.product"
@@ -314,7 +321,7 @@
      "item": "What each version carries",
      "state": "held",
      "fix": null,
-     "note": "includes lists the capabilities and requirements the version ships, each by kind and id.",
+     "note": "includes lists the capabilities and requirements the version ships, each by kind and id. Not in the source of this row: our own addition.",
      "fields": [
       "version-scope.includes[].kind",
       "version-scope.includes[].id"
@@ -324,7 +331,7 @@
      "item": "The date each version is due to start and to finish",
      "state": "partly",
      "fix": "add-field",
-     "note": "committed_at and shipped_at say when a person committed the cut and when it actually shipped, and no field holds the planned date.",
+     "note": "committed_at and shipped_at say when a person committed the cut and when it actually shipped, and no field holds the planned date. Part of this is not in the source of this row (the date work on each version is due to start): our own addition.",
      "fields": [
       "version-scope.committed_at",
       "version-scope.shipped_at"
@@ -343,7 +350,7 @@
      "item": "What is left out, why, and the later version it is planned for",
      "state": "held",
      "fix": null,
-     "note": "excludes holds each item left out with why and planned_for.",
+     "note": "excludes holds each item left out with why and planned_for. Not in the source of this row: our own addition.",
      "fields": [
       "version-scope.excludes[].id",
       "version-scope.excludes[].why",
@@ -354,7 +361,7 @@
      "item": "Whether the timing is a proposal or a commitment, and who stands behind it",
      "state": "held",
      "fix": null,
-     "note": "status is proposed, committed, shipped or superseded and committed_by is the person who committed it.",
+     "note": "status is proposed, committed, shipped or superseded and committed_by is the person who committed it. Part of this is not in the source of this row (a mark on each initiative's quarters telling a proposal from a commitment): our own addition.",
      "fields": [
       "version-scope.status",
       "version-scope.committed_by"
@@ -388,7 +395,7 @@
      "item": "The offering being changed and where it stands today",
      "state": "held",
      "fix": null,
-     "note": "product.name and description say what it is and product.status whether it is an idea, building, live or retired.",
+     "note": "product.name and description say what it is and product.status whether it is an idea, building, live or retired. Part of this is not in the source of this row (the offering being changed, by name, and a description of it today): our own addition.",
      "fields": [
       "product.name",
       "product.description",
@@ -423,7 +430,7 @@
      "item": "The people responsible at each stage and the stakeholders the change touches",
      "state": "absent",
      "fix": "other-record",
-     "note": "project-stakeholder-register.role says what a person is to the work and engagement what the business owes them.",
+     "note": "project-stakeholder-register.role says what a person is to the work and engagement what the business owes them. Part of this is not in the source of this row (the stakeholders the change touches): from APQC's definition of the activity.",
      "fields": [],
      "holder": "project-stakeholder-register"
     },
@@ -431,7 +438,7 @@
      "item": "The flow of the work from design through processing to delivery",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps holds a working procedure in order, each step with the role that does it and whether it is a control point.",
+     "note": "process.steps holds a working procedure in order, each step with the role that does it and whether it is a control point. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "process"
     },
@@ -469,7 +476,7 @@
      "item": "The product and version being introduced, and what the version is for",
      "state": "held",
      "fix": null,
-     "note": "version-scope.product and version name it and summary says what the version is for.",
+     "note": "version-scope.product and version name it and summary says what the version is for. Not in the source of this row: our own addition.",
      "fields": [
       "version-scope.product",
       "version-scope.version",
@@ -480,7 +487,7 @@
      "item": "What the launch ships",
      "state": "held",
      "fix": null,
-     "note": "includes lists the capabilities and requirements the version carries.",
+     "note": "includes lists the capabilities and requirements the version carries. Not in the source of this row: our own addition.",
      "fields": [
       "version-scope.includes[].id"
      ]
@@ -545,7 +552,7 @@
      "item": "What is being launched: the product, the version and the capabilities in it",
      "state": "held",
      "fix": null,
-     "note": "version-scope.product and version name it and includes lists what it carries.",
+     "note": "version-scope.product and version name it and includes lists what it carries. Not in the source of this row: our own addition.",
      "fields": [
       "version-scope.product",
       "version-scope.version",
@@ -575,7 +582,7 @@
      "item": "The channels that carry the launch and what is promised on them",
      "state": "absent",
      "fix": "other-record",
-     "note": "campaign.kind can be launch, and campaign.channels and offer hold the channels and the words a buyer reads.",
+     "note": "campaign.kind can be launch, and campaign.channels and offer hold the channels and the words a buyer reads. Part of this is not in the source of this row (what is promised on each channel): our own addition.",
      "fields": [],
      "holder": "campaign"
     },
@@ -583,7 +590,7 @@
      "item": "The day the version shipped",
      "state": "held",
      "fix": null,
-     "note": "shipped_at is when it shipped and status moves to shipped.",
+     "note": "shipped_at is when it shipped and status moves to shipped. Not in the source of this row: our own addition.",
      "fields": [
       "version-scope.shipped_at",
       "version-scope.status"
@@ -593,7 +600,7 @@
      "item": "The product and each capability marked live from that day",
      "state": "held",
      "fix": null,
-     "note": "product.status and product-capability.status move to live, and product-capability.since dates the change.",
+     "note": "product.status and product-capability.status move to live, and product-capability.since dates the change. Not in the source of this row: our own addition.",
      "fields": [
       "product.status",
       "product-capability.status",
@@ -612,7 +619,7 @@
      "item": "How the product is delivered and serviced after the sale",
      "state": "absent",
      "fix": "other-record",
-     "note": "support-policy.channels says where customers reach the business and targets how fast it answers.",
+     "note": "support-policy.channels says where customers reach the business and targets how fast it answers. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "support-policy"
     }
@@ -635,7 +642,7 @@
      "item": "Which product and which capabilities are retired, and from when",
      "state": "held",
      "fix": null,
-     "note": "product.status and product-capability.status take the value retired and product-capability.since dates it.",
+     "note": "product.status and product-capability.status take the value retired and product-capability.since dates it. Part of this is not in the source of this row (the capabilities retired and the date it takes effect): our own addition.",
      "fields": [
       "product.status",
       "product-capability.status",
@@ -680,7 +687,7 @@
      "item": "How long after-sales service continues and through which channel",
      "state": "absent",
      "fix": "add-field",
-     "note": "support-policy.channels and targets hold where and how fast customers are answered, with no end date for one product's service.",
+     "note": "support-policy.channels and targets hold where and how fast customers are answered, with no end date for one product's service. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "support-policy"
     },
@@ -688,7 +695,7 @@
      "item": "The supply and delivery commitments to wind down, with their notice periods",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.ends and notice_days say when a supply agreement stops and how much notice ending it takes.",
+     "note": "contract.ends and notice_days say when a supply agreement stops and how much notice ending it takes. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "contract"
     }
@@ -710,7 +717,7 @@
      "item": "The products the indicators cover once the portfolio has changed",
      "state": "held",
      "fix": null,
-     "note": "product.name names each product and product.status says which are live and which retired, so the set to measure is known.",
+     "note": "product.name names each product and product.status says which are live and which retired, so the set to measure is known. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product.name",
       "product.status"
@@ -760,7 +767,7 @@
      "item": "Which indicators were revised or withdrawn after the portfolio changed, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "metric.defined_on dates a definition and metric.status retires one, but no field says why a definition was changed.",
+     "note": "metric.defined_on dates a definition and metric.status retires one, but no field says why a definition was changed. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric"
     }
@@ -780,7 +787,7 @@
      "item": "The scope of the review: which launch, a test or a full run, and over which period",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; version-scope.version and shipped_at say which launch is under review and from what day.",
+     "note": "The activity writes no record; version-scope.version and shipped_at say which launch is under review and from what day. Part of this is not in the source of this row (whether a test or a full run, and the period covered): our own addition.",
      "fields": [],
      "holder": "version-scope"
     },
@@ -796,7 +803,7 @@
      "item": "The money against the business case: spend and revenue as planned or not",
      "state": "absent",
      "fix": "other-record",
-     "note": "forecast.lines holds the planned figure per period and product, and forecast.budget the budget it is measured against.",
+     "note": "forecast.lines holds the planned figure per period and product, and forecast.budget the budget it is measured against. Part of this is not in the source of this row (revenue against the business case): from APQC's definition of the activity.",
      "fields": [],
      "holder": "forecast"
     },
@@ -804,7 +811,7 @@
      "item": "What customers did and said in the first weeks, and how that compares with similar products",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.findings holds a statement with its confidence and the evidence behind it.",
+     "note": "market-study.findings holds a statement with its confidence and the evidence behind it. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "market-study"
     },
@@ -812,7 +819,7 @@
      "item": "How the supply chain performed during the launch",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.promised_on against arrived_on, and shipment.outcome, say whether what was ordered arrived when promised.",
+     "note": "shipment.promised_on against arrived_on, and shipment.outcome, say whether what was ordered arrived when promised. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "shipment"
     },
@@ -828,7 +835,7 @@
      "item": "The conclusion: continue, change or stop",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds what was decided and reasons the claims for and against it.",
+     "note": "decision-record.answer holds what was decided and reasons the claims for and against it. Part of this is not in the source of this row (the verdict: continue, change or stop): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -836,7 +843,7 @@
      "item": "The recommendations, each with a priority and an owner",
      "state": "absent",
      "fix": "add-field",
-     "note": "postmortem.actions holds each action with its kind, owner, due date and status, but no priority.",
+     "note": "postmortem.actions holds each action with its kind, owner, due date and status, but no priority. Part of this is not in the source of this row (an owner for each recommendation): our own addition.",
      "fields": [],
      "holder": "postmortem"
     }
@@ -869,7 +876,7 @@
      "item": "Whether each registered right is still in force and when its renewal falls due",
      "state": "held",
      "fix": null,
-     "note": "ip-asset.status, expiry_date and renewal_due hold these, and renewal_due is the mandatory review date.",
+     "note": "ip-asset.status, expiry_date and renewal_due hold these, and renewal_due is the mandatory review date. Part of this is not in the source of this row (the date each renewal falls due): our own addition.",
      "fields": [
       "ip-asset.status",
       "ip-asset.expiry_date",
@@ -880,7 +887,7 @@
      "item": "Proof of ownership: who holds each right on paper and whether its creators assigned it",
      "state": "held",
      "fix": null,
-     "note": "ip-asset.holder is the party on paper, creators the inventors or authors and assignment where the assignment sits or that none was signed.",
+     "note": "ip-asset.holder is the party on paper, creators the inventors or authors and assignment where the assignment sits or that none was signed. Part of this is not in the source of this row (whether the creators assigned it): our own addition.",
      "fields": [
       "ip-asset.holder",
       "ip-asset.creators",
@@ -916,7 +923,7 @@
      "item": "Which reviews are mandatory and which elective, and the rule that sets their timing",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules holds each rule with its basis and policy.review_date when the owner next reads it; ip-asset holds dates, not the rule.",
+     "note": "policy.rules holds each rule with its basis and policy.review_date when the owner next reads it; ip-asset holds dates, not the rule. Part of this is not in the source of this row (which reviews are mandatory and which elective): from APQC's definition of the activity.",
      "fields": [],
      "holder": "policy"
     },
@@ -960,7 +967,7 @@
      "item": "The obligations each licence imposes, such as attribution or a source offer, and whether each is met",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.basis cites the clause a duty comes from and obligation.evidence what proves it was met.",
+     "note": "obligation.basis cites the clause a duty comes from and obligation.evidence what proves it was met. Part of this is not in the source of this row (whether each obligation is met): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -968,7 +975,7 @@
      "item": "The components whose licence conflicts with the licence the product is offered under",
      "state": "absent",
      "fix": "other-record",
-     "note": "audit-finding.criterion and condition hold what was measured against and what was found; product.license is the licence it would be read against.",
+     "note": "audit-finding.criterion and condition hold what was measured against and what was found; product.license is the licence it would be read against. Part of this is not in the source of this row (conflict with the licence the product is offered under): our own addition.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -976,7 +983,7 @@
      "item": "The patents and copyrights of others the product might infringe, with the search behind each",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.cause and consequence hold what would make a claim arise and what it would cost, with category set to legal.",
+     "note": "risk.cause and consequence hold what would make a claim arise and what it would cost, with category set to legal. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -984,7 +991,7 @@
      "item": "The reviewer's approval of each component, and when it was given",
      "state": "absent",
      "fix": "add-field",
-     "note": "configuration-item.status is proposed, active or retired and owner answers for the item, but no field holds who approved its licence or when.",
+     "note": "configuration-item.status is proposed, active or retired and owner answers for the item, but no field holds who approved its licence or when. Part of this is not in the source of this row (when the approval was given): our own addition.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -992,7 +999,7 @@
      "item": "The compliance artifacts prepared for distribution and where the copies are archived",
      "state": "absent",
      "fix": "other-record",
-     "note": "artifact.license holds the licence an artifact is offered under and output.path where the built file sits.",
+     "note": "artifact.license holds the licence an artifact is offered under and output.path where the built file sits. Part of this is not in the source of this row (where the copies are archived): our own addition.",
      "fields": [],
      "holder": "artifact"
     },
@@ -1074,7 +1081,7 @@
      "item": "The commercial interest: the products it would protect",
      "state": "held",
      "fix": null,
-     "note": "ip-asset.products lists the product ids it protects.",
+     "note": "ip-asset.products lists the product ids it protects. Part of this is not in the source of this row (the products it would protect): our own addition.",
      "fields": [
       "ip-asset.products"
      ]
@@ -1083,7 +1090,7 @@
      "item": "The protection decided on: the office, the application and where it stands",
      "state": "held",
      "fix": null,
-     "note": "ip-asset.jurisdiction is the office it is filed in, application_number the filing and status whether it is proposed, active or retired.",
+     "note": "ip-asset.jurisdiction is the office it is filed in, application_number the filing and status whether it is proposed, active or retired. Not in the source of this row: our own addition.",
      "fields": [
       "ip-asset.jurisdiction",
       "ip-asset.application_number",
@@ -1126,7 +1133,7 @@
      "item": "The deliverables: each document, its type and the reader it is for",
      "state": "absent",
      "fix": "other-record",
-     "note": "artifact.kind and document_kind say what a document is and artifact.audience who it is written for.",
+     "note": "artifact.kind and document_kind say what a document is and artifact.audience who it is written for. Part of this is not in the source of this row (the reader each document is for): our own addition.",
      "fields": [],
      "holder": "artifact"
     },
@@ -1166,7 +1173,7 @@
      "item": "How the documentation is kept true after the product enters service: its owner and its review date",
      "state": "absent",
      "fix": "other-record",
-     "note": "knowledge-article.owner answers for an article, reviewed says when it was last read against what is true and review_due when it must be read again.",
+     "note": "knowledge-article.owner answers for an article, reviewed says when it was last read against what is true and review_due when it must be read again. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "knowledge-article"
     }
@@ -1186,7 +1193,7 @@
      "item": "Each requirement in scope: the regulation, the clause and the agency behind it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; obligation.authority says who imposes a duty and obligation.basis cites the law or rule it comes from.",
+     "note": "The activity writes no record; obligation.authority says who imposes a duty and obligation.basis cites the law or rule it comes from. Part of this is not in the source of this row (the agency behind each requirement): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -1202,7 +1209,7 @@
      "item": "Each submission made: the agency, the form, the period, the date filed and the proof it was received",
      "state": "absent",
      "fix": "other-record",
-     "note": "filing.authority, form, period_start, filed_on and confirmation hold these, and filing.obligation the duty it discharges.",
+     "note": "filing.authority, form, period_start, filed_on and confirmation hold these, and filing.obligation the duty it discharges. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "filing"
     },
@@ -1210,7 +1217,7 @@
      "item": "The agency's approval of the new product process before it is released to the organization",
      "state": "absent",
      "fix": "add-field",
-     "note": "filing.confirmation proves a submission was received and filing.status that it settled, but no field holds the authority's approval or its conditions.",
+     "note": "filing.confirmation proves a submission was received and filing.status that it settled, but no field holds the authority's approval or its conditions. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "filing"
     },
@@ -1218,7 +1225,7 @@
      "item": "Which employees were trained on which requirement, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "training-record.person, title and completed_on hold who was trained on what and on which day.",
+     "note": "training-record.person, title and completed_on hold who was trained on what and on which day. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "training-record"
     },
@@ -1256,7 +1263,7 @@
      "item": "Each material, with its number, name and type",
      "state": "partly",
      "fix": "other-record",
-     "note": "bill-of-materials.lines[].item holds only the id of the item consumed; its name, sku and kind sit on the item's own record.",
+     "note": "bill-of-materials.lines[].item holds only the id of the item consumed; its name, sku and kind sit on the item's own record. Part of this is not in the source of this row (the name of the material): our own addition.",
      "fields": [
       "bill-of-materials.lines[].item"
      ],
@@ -1266,7 +1273,7 @@
      "item": "The unit each material is measured in",
      "state": "held",
      "fix": null,
-     "note": "lines[].unit holds the unit beside the quantity.",
+     "note": "lines[].unit holds the unit beside the quantity. Not in the source of this row: our own addition.",
      "fields": [
       "bill-of-materials.lines[].unit"
      ]
@@ -1293,7 +1300,7 @@
      "item": "Where each material is stored and how many are held",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.locations holds a place with a quantity and on_hand the count the last stock count left.",
+     "note": "inventory-item.locations holds a place with a quantity and on_hand the count the last stock count left. Part of this is not in the source of this row (where each material is stored): from APQC's definition of the activity.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -1301,7 +1308,7 @@
      "item": "How each material is replenished: bought or made, and the point at which more is ordered",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.reorder_point holds the free stock at which more is ordered, and no field says whether the item is bought or made.",
+     "note": "inventory-item.reorder_point holds the free stock at which more is ordered, and no field says whether the item is bought or made. Part of this is not in the source of this row (the point at which more is ordered): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -1317,7 +1324,7 @@
      "item": "Who may change the list, and when it was last changed",
      "state": "partly",
      "fix": "other-record",
-     "note": "approved_by names who approved a revision and updated when it last changed, but who is permitted to change it is not on the bill.",
+     "note": "approved_by names who approved a revision and updated when it last changed, but who is permitted to change it is not on the bill. Not in the source of this row: our own addition.",
      "fields": [
       "bill-of-materials.approved_by",
       "bill-of-materials.updated"
@@ -1342,7 +1349,7 @@
      "item": "The product the bill builds, and its revision",
      "state": "held",
      "fix": null,
-     "note": "bill-of-materials.product is the product id and revision the revision as marked on the drawing.",
+     "note": "bill-of-materials.product is the product id and revision the revision as marked on the drawing. Part of this is not in the source of this row (the revision of the product or bill): our own addition.",
      "fields": [
       "bill-of-materials.product",
       "bill-of-materials.revision"
@@ -1408,7 +1415,7 @@
      "item": "Which revision this one replaces and where it stands",
      "state": "held",
      "fix": null,
-     "note": "supersedes names the bill it replaces and status says draft, in-review, approved, superseded or retired.",
+     "note": "supersedes names the bill it replaces and status says draft, in-review, approved, superseded or retired. Not in the source of this row: our own addition.",
      "fields": [
       "bill-of-materials.supersedes",
       "bill-of-materials.status"
@@ -1732,7 +1739,7 @@
      "item": "Each assurance activity: the check to be carried out, how often and by whom",
      "state": "absent",
      "fix": "other-record",
-     "note": "product holds no check; control.name, frequency and owner hold a thing the business does, how often and who performs it.",
+     "note": "product holds no check; control.name, frequency and owner hold a thing the business does, how often and who performs it. Part of this is not in the source of this row (how often the check is carried out): our own addition.",
      "fields": [],
      "holder": "control"
     },
@@ -1772,7 +1779,7 @@
      "item": "The results of each inspection, kept for later review",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.verdict, defects and certificate hold what one check found and where its report sits.",
+     "note": "inspection.verdict, defects and certificate hold what one check found and where its report sits. Part of this is not in the source of this row (the outcome or readings of each inspection): from APQC's definition of the activity.",
      "fields": [],
      "holder": "inspection"
     }
@@ -1908,7 +1915,7 @@
      "item": "Who may see the data, inside the business and among its trading partners",
      "state": "absent",
      "fix": "other-record",
-     "note": "permission.writes governs what a role may write, not what it may read; policy.rules and scope hold a rule on who is bound and what is left out.",
+     "note": "permission.writes governs what a role may write, not what it may read; policy.rules and scope hold a rule on who is bound and what is left out. Part of this is not in the source of this row (which people or roles inside the business may see the data): from APQC's definition of the activity.",
      "fields": [],
      "holder": "policy"
     }
@@ -1936,7 +1943,7 @@
      "item": "The data asked for, the system it sits in and the date it is needed by",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-request.kind can be access, description says what is wanted and why, connection names the system and needed_by the date.",
+     "note": "service-request.kind can be access, description says what is wanted and why, connection names the system and needed_by the date. Part of this is not in the source of this row (the system the data sits in): our own addition.",
      "fields": [],
      "holder": "service-request"
     },
@@ -2004,7 +2011,7 @@
      "item": "The scope of the scan: which technology field, over which period, and who it is for",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; research-synthesis.question holds what a scan set out to answer and fieldwork the dates that place its findings.",
+     "note": "The activity writes no record; research-synthesis.question holds what a scan set out to answer and fieldwork the dates that place its findings. Part of this is not in the source of this row (which technology field is scanned): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -2012,7 +2019,7 @@
      "item": "Each technology found, named, with what it does and how mature it is",
      "state": "absent",
      "fix": "add-field",
-     "note": "research-synthesis.findings[].statement could carry the technology, but no field on it grades how mature the technology is.",
+     "note": "research-synthesis.findings[].statement could carry the technology, but no field on it grades how mature the technology is. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -2020,7 +2027,7 @@
      "item": "The evidence behind each technology, with its source and the date it was read",
      "state": "absent",
      "fix": "other-record",
-     "note": "research-synthesis.searches records where a search was run and on what date, and sources the raw sources behind a finding.",
+     "note": "research-synthesis.searches records where a search was run and on what date, and sources the raw sources behind a finding. Part of this is not in the source of this row (that it is asked of a technology, not of a market trend): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -2028,7 +2035,7 @@
      "item": "The signals too young to call a technology, and what would promote one",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.trends holds a statement with its direction and the horizon over which it is said to hold, which is the watchlist line.",
+     "note": "market-study.trends holds a statement with its direction and the horizon over which it is said to hold, which is the watchlist line. Part of this is not in the source of this row (that it is asked of a technology, not of a market trend): our own addition.",
      "fields": [],
      "holder": "market-study"
     },
@@ -2036,7 +2043,7 @@
      "item": "What each technology would mean for the portfolio of products and services",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.environment records a technological factor with the effect it would have on the business, which is the implication the scan owes.",
+     "note": "market-study.environment records a technological factor with the effect it would have on the business, which is the implication the scan owes. Part of this is not in the source of this row (what it means for the portfolio of products and services): from APQC's definition of the activity.",
      "fields": [],
      "holder": "market-study"
     }
@@ -2056,7 +2063,7 @@
      "item": "The technology to be built and the capability it would give the product",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; product-capability.name and summary are where the capability a technology gives the product is written down.",
+     "note": "The activity writes no record; product-capability.name and summary are where the capability a technology gives the product is written down. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "product-capability"
     },
@@ -2064,7 +2071,7 @@
      "item": "Why the business builds it rather than buying or licensing it",
      "state": "absent",
      "fix": "other-record",
-     "note": "bet.statement holds the claim the build rests on and rivals the readings that compete with it, which is the build-or-buy argument.",
+     "note": "bet.statement holds the claim the build rests on and rivals the readings that compete with it, which is the build-or-buy argument. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "bet"
     },
@@ -2072,7 +2079,7 @@
      "item": "The method and the milestones of the work, each with an owner",
      "state": "absent",
      "fix": "other-record",
-     "note": "strategic-initiative.milestones holds dated milestones with the record that shows each reached, and owner the person who answers for the work.",
+     "note": "strategic-initiative.milestones holds dated milestones with the record that shows each reached, and owner the person who answers for the work. Part of this is not in the source of this row (an owner for each milestone): our own addition.",
      "fields": [],
      "holder": "strategic-initiative"
     },
@@ -2088,7 +2095,7 @@
      "item": "The kill criteria: the result that would stop the work",
      "state": "absent",
      "fix": "other-record",
-     "note": "bet.falsified_by is the observation that would show the claim wrong, which is the no-go line this plan owes before any data comes in.",
+     "note": "bet.falsified_by is the observation that would show the claim wrong, which is the no-go line this plan owes before any data comes in. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "bet"
     },
@@ -2096,7 +2103,7 @@
      "item": "What the business owns at the end of the work and how it is protected",
      "state": "absent",
      "fix": "other-record",
-     "note": "ip-asset.right_type and products say what right is held and over which product; nothing this activity writes could hold it.",
+     "note": "ip-asset.right_type and products say what right is held and over which product; nothing this activity writes could hold it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "ip-asset"
     }
@@ -2118,7 +2125,7 @@
      "item": "The technology under assessment and the product capability it would enter",
      "state": "held",
      "fix": null,
-     "note": "product-capability.name is the capability as a customer would name it and product the product card it belongs to.",
+     "note": "product-capability.name is the capability as a customer would name it and product the product card it belongs to. Part of this is not in the source of this row (the product capability the technology would enter): our own addition.",
      "fields": [
       "product-capability.name",
       "product-capability.product"
@@ -2146,7 +2153,7 @@
      "item": "The verdict, go, conditional go or no-go, with who gave it and when",
      "state": "partly",
      "fix": "add-field",
-     "note": "status says live, building or retired, which stands in for a go, and rice.set_by and rice.at name who set the estimates and when, but no field holds the verdict itself.",
+     "note": "status says proposed, building, live or retired, which stands in for a go, and rice.set_by and rice.at name who set the estimates and when, but no field holds the verdict itself.",
      "fields": [
       "product-capability.status",
       "product-capability.rice.set_by"
@@ -2157,7 +2164,7 @@
      "item": "The conditions attached to a conditional go",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability.note is free prose that nothing checks; requirement.statement with verified_by is a condition something verifies.",
+     "note": "product-capability.note is free prose that nothing checks; requirement.statement with verified_by is a condition something verifies. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "requirement"
     },
@@ -2195,7 +2202,7 @@
      "item": "Each idea as it arrived, in the words of whoever raised it",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.name and summary hold the idea once it is written up as a capability, which is already an edit of the words it came in; founder-idea keeps a person's text verbatim.",
+     "note": "product-capability.name and summary hold the idea once it is written up as a capability, which is already an edit of the words it came in; founder-idea keeps a person's text verbatim. Not in the source of this row: our own addition.",
      "fields": [
       "product-capability.name",
       "product-capability.summary"
@@ -2214,7 +2221,7 @@
      "item": "The regulatory requirements an idea must meet",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.requirements points at requirement ids, which carry no issuing authority and no date; obligation.authority, basis and due_date hold a regulatory duty.",
+     "note": "product-capability.requirements points at requirement ids, which carry no issuing authority and no date; obligation.authority, basis and due_date hold a regulatory duty. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product-capability.requirements"
      ],
@@ -2224,7 +2231,7 @@
      "item": "Who raised each idea and when it came in",
      "state": "absent",
      "fix": "add-field",
-     "note": "rice.set_by and rice.at name who scored it and when, and since is the date it reached its status; no field records who raised it or the day it arrived.",
+     "note": "rice.set_by and rice.at name who scored it and when, and since is the date it reached its status; no field records who raised it or the day it arrived. Part of this is not in the source of this row (the name of the person who raised each idea): our own addition.",
      "fields": [],
      "holder": "product-capability"
     },
@@ -2275,7 +2282,7 @@
      "item": "The effort each idea would take, in person-months",
      "state": "held",
      "fix": null,
-     "note": "rice.effort is the work to build it in person-months, which is the effort band the matrix scores.",
+     "note": "rice.effort is the work to build it in person-months, which is the effort band the matrix scores. Part of this is not in the source of this row (person-months as the unit; the source uses person-weeks): our own addition.",
      "fields": [
       "product-capability.rice.effort"
      ]
@@ -2284,7 +2291,7 @@
      "item": "How sure the scores are, and who set them",
      "state": "held",
      "fix": null,
-     "note": "rice.confidence is the share the estimates are trusted at, and rice.set_by with rice.at the person who set them and the date.",
+     "note": "rice.confidence is the share the estimates are trusted at, and rice.set_by with rice.at the person who set them and the date. Part of this is not in the source of this row (how sure each scorer is of a score): our own addition.",
      "fields": [
       "product-capability.rice.confidence",
       "product-capability.rice.set_by",
@@ -2303,7 +2310,7 @@
      "item": "Which ideas were dropped, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "status offers live, building and retired, and retired is a capability that once shipped, so a screened-out idea has no state; note is free prose.",
+     "note": "status offers proposed, building, live and retired, and a capability is retired only from live, so a screened-out idea has no state; note is free prose. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "product-capability"
     }
@@ -2325,7 +2332,7 @@
      "item": "Each input the product needs, named, with what it is for",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability has no field for a part or an input of any kind; bill-of-materials.lines holds what goes into a product and how much of each.",
+     "note": "product-capability has no field for a part or an input of any kind; bill-of-materials.lines holds what goes into a product and how much of each. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "bill-of-materials"
     },
@@ -2333,7 +2340,7 @@
      "item": "The automation, hardware and systems the product would run on",
      "state": "absent",
      "fix": "other-record",
-     "note": "Nothing on product-capability names a system; configuration-item holds an application, a device or an environment with where it runs and what it rests on.",
+     "note": "Nothing on product-capability names a system; configuration-item holds an application, a device or an environment with where it runs and what it rests on. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "configuration-item"
     },
@@ -2341,7 +2348,7 @@
      "item": "Whether each input is in place today, and the size of the gap to what is needed",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability.status is the capability's own state, not a reading of an input, so the current and target values belong on metric with its target.",
+     "note": "product-capability.status is the capability's own state, not a reading of an input, so the current and target values belong on metric with its target. Part of this is not in the source of this row (that it is asked of each input the product needs): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -2349,7 +2356,7 @@
      "item": "The regulatory requirements and certifications the product must carry",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.requirements lists requirement ids it meets, which name no certifying authority and no renewal date; obligation holds a duty with its authority and date.",
+     "note": "product-capability.requirements lists requirement ids it meets, which name no certifying authority and no renewal date; obligation holds a duty with its authority and date. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product-capability.requirements"
      ],
@@ -2367,7 +2374,7 @@
      "item": "Which gaps must close before the product can go out",
      "state": "absent",
      "fix": "other-record",
-     "note": "No field of product-capability carries a condition tied to a phase; requirement.must_hold_by names the phase by which something must hold.",
+     "note": "No field of product-capability carries a condition tied to a phase; requirement.must_hold_by names the phase by which something must hold. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "requirement"
     }
@@ -2389,7 +2396,7 @@
      "item": "The concept in one or two plain sentences: what it is and what it does",
      "state": "held",
      "fix": null,
-     "note": "product-capability.summary is what it does in one or two plain sentences and name is the concept as a customer would name it.",
+     "note": "product-capability.summary is what it does in one or two plain sentences and name is the concept as a customer would name it. Part of this is not in the source of this row (one statement of the whole concept in a sentence or two): our own addition.",
      "fields": [
       "product-capability.summary",
       "product-capability.name"
@@ -2426,7 +2433,7 @@
      "item": "Where the concept sits in the product and which version would carry it",
      "state": "partly",
      "fix": "other-record",
-     "note": "parent places it under a category and product names the product, but no field says which version ships it; version-scope.includes does.",
+     "note": "parent places it under a category and product names the product, but no field says which version ships it; version-scope.includes does. Not in the source of this row: our own addition.",
      "fields": [
       "product-capability.parent",
       "product-capability.product"
@@ -2459,7 +2466,7 @@
      "item": "The existing capability being improved, and where it stands today",
      "state": "held",
      "fix": null,
-     "note": "status says live, building or retired, since the date it reached that status, and product the product it belongs to.",
+     "note": "status says proposed, building, live or retired, since the date it reached that status, and product the product it belongs to.",
      "fields": [
       "product-capability.status",
       "product-capability.since",
@@ -2529,7 +2536,7 @@
      "item": "Each requirement as one statement of something that must hold",
      "state": "held",
      "fix": null,
-     "note": "requirement.statement is the single statement, and the record's rule is that it is singular and unambiguous.",
+     "note": "requirement.statement is the single statement, and the record's rule is that it is singular and unambiguous. Not in the source of this row: our own addition.",
      "fields": [
       "requirement.statement"
      ]
@@ -2538,7 +2545,7 @@
      "item": "Where each requirement comes from: the goal or the measure it serves",
      "state": "held",
      "fix": null,
-     "note": "requirement.derives_from takes at least one goal id or measure id, so a requirement with no parent cannot be written.",
+     "note": "requirement.derives_from takes at least one goal id or measure id, so a requirement with no parent cannot be written. Part of this is not in the source of this row (the product objective or measure each requirement serves): our own addition.",
      "fields": [
       "requirement.derives_from"
      ]
@@ -2547,7 +2554,7 @@
      "item": "Who answers for it and by when it must hold",
      "state": "held",
      "fix": null,
-     "note": "requirement.owner is one named person, never a team, and must_hold_by the phase by which it has to hold.",
+     "note": "requirement.owner is one named person, never a team, and must_hold_by the phase by which it has to hold. Not in the source of this row: our own addition.",
      "fields": [
       "requirement.owner",
       "requirement.must_hold_by"
@@ -2557,7 +2564,7 @@
      "item": "How each requirement is verified, and by what",
      "state": "held",
      "fix": null,
-     "note": "requirement.verified_by.kind is a check, evidence or a person and verified_by.ref names the thing that does the verifying.",
+     "note": "requirement.verified_by.kind is a check, evidence or a person and verified_by.ref names the thing that does the verifying. Not in the source of this row: our own addition.",
      "fields": [
       "requirement.verified_by.kind",
       "requirement.verified_by.ref"
@@ -2575,7 +2582,7 @@
      "item": "Whether a requirement is functional or non-functional",
      "state": "absent",
      "fix": "add-field",
-     "note": "constrains names the functions a requirement binds and framework the method it was written under; neither classes the requirement itself.",
+     "note": "constrains names the functions a requirement binds and framework the method it was written under; neither classes the requirement itself. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "requirement"
     },
@@ -2632,7 +2639,7 @@
      "item": "The hours the targets hold in, with the time zone",
      "state": "absent",
      "fix": "other-record",
-     "note": "Nothing on requirement holds an hour or a time zone; service-level.service_hours is written for exactly that.",
+     "note": "Nothing on requirement holds an hour or a time zone; service-level.service_hours is written for exactly that. Part of this is not in the source of this row (the time zone): our own addition.",
      "fields": [],
      "holder": "service-level"
     },
@@ -2648,7 +2655,7 @@
      "item": "What the customer gets when a target is missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "No remedy can be written on a requirement; service-level.remedy holds the credit or the free month the customer is owed.",
+     "note": "No remedy can be written on a requirement; service-level.remedy holds the credit or the free month the customer is owed. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "service-level"
     },
@@ -2656,7 +2663,7 @@
      "item": "The channels a customer reaches support through",
      "state": "absent",
      "fix": "other-record",
-     "note": "requirement.statement would have to carry the channel list as prose; support-policy.channels is the list, with the hours beside it.",
+     "note": "requirement.statement would have to carry the channel list as prose; support-policy.channels is the list, with the hours beside it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "support-policy"
     },
@@ -2664,7 +2671,7 @@
      "item": "Who answers for the service, and when a case goes to a person",
      "state": "partly",
      "fix": "other-record",
-     "note": "requirement.owner is the one person who answers for the requirement, but nothing says when a case is escalated; support-policy.escalate_when does.",
+     "note": "requirement.owner is the one person who answers for the requirement, but nothing says when a case is escalated; support-policy.escalate_when does. Part of this is not in the source of this row (when a case goes to a person): our own addition.",
      "fields": [
       "requirement.owner"
      ],
@@ -2686,7 +2693,7 @@
      "item": "Which products and services could be sold together, and to which buyer",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; price-list.lines[].includes is what a package line holds and segment the group it is priced for.",
+     "note": "The activity writes no record; price-list.lines[].includes is what a package line holds and segment the group it is priced for. Part of this is not in the source of this row (which products are sold together): from APQC's definition of the activity.",
      "fields": [],
      "holder": "price-list"
     },
@@ -2694,7 +2701,7 @@
      "item": "What each bundle is priced at, and what the price is per",
      "state": "absent",
      "fix": "other-record",
-     "note": "price-list.lines[].price.value with unit holds the price of a package line; nothing this activity writes could carry it.",
+     "note": "price-list.lines[].price.value with unit holds the price of a package line; nothing this activity writes could carry it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "price-list"
     },
@@ -2702,7 +2709,7 @@
      "item": "Which combinations are already sold and which are open ground",
      "state": "absent",
      "fix": "other-record",
-     "note": "product.part_of names the kits a product is already bundled into, which is what tells a sold combination from an open one.",
+     "note": "product.part_of names the kits a product is already bundled into, which is what tells a sold combination from an open one. Part of this is not in the source of this row (combinations of products with one another): our own addition.",
      "fields": [],
      "holder": "product"
     },
@@ -2710,7 +2717,7 @@
      "item": "The customer need a bundle answers that its parts do not",
      "state": "absent",
      "fix": "other-record",
-     "note": "value-proposition.statement with proof_points holds why a customer chooses the whole over the parts; no record of this activity exists.",
+     "note": "value-proposition.statement with proof_points holds why a customer chooses the whole over the parts; no record of this activity exists. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "value-proposition"
     },
@@ -2726,7 +2733,7 @@
      "item": "The call on each opportunity, pursue, park or pass, and who made it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record holds the question, the options and who decided, which is where a pursue or pass belongs since only a person decides.",
+     "note": "decision-record holds the question, the options and who decided, which is where a pursue or pass belongs since only a person decides. Part of this is not in the source of this row (who made the call): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -2778,7 +2785,7 @@
      "item": "The people assigned to the project, each with a role and the time they give to it",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record; project.sponsor and project.manager name two people; no field lists the rest of the team, their roles or the hours each is allotted.",
+     "note": "The activity writes no record; project.sponsor and project.manager name two people; no field lists the rest of the team, their roles or the hours each is allotted. Part of this is not in the source of this row (the time each person gives): our own addition.",
      "fields": [],
      "holder": "project"
     },
@@ -2856,7 +2863,7 @@
      "item": "The financial reading: net present value, payback and how both move with the least certain assumption",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field of product-capability holds money over time; forecast.scenario and lines[].amount carry cash by period under a case, but no field holds a present value or a payback period.",
+     "note": "No field of product-capability holds money over time; forecast.scenario and lines[].amount carry cash by period under a case, but no field holds a present value or a payback period. Part of this is not in the source of this row (how the payback moves with the least certain assumption): our own addition.",
      "fields": [],
      "holder": "forecast"
     },
@@ -2864,7 +2871,7 @@
      "item": "The technical appraisal: the know-how and resources the build needs set against what the business holds",
      "state": "absent",
      "fix": "add-field",
-     "note": "product-capability.rice.confidence is one share over all the estimates together, so no field says what know-how the build needs or whether it is held.",
+     "note": "product-capability.rice.confidence is one share over all the estimates together, so no field says what know-how the build needs or whether it is held. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "product-capability"
     },
@@ -2880,7 +2887,7 @@
      "item": "The decision asked for, the conditions attached and who approved it",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.status says live, building or retired and rice.set_by who set the estimates, but the approval itself is decision-record.answer with decided_by.",
+     "note": "product-capability.status says proposed, building, live or retired and rice.set_by who set the estimates, but the approval itself is decision-record.answer with decided_by.",
      "fields": [
       "product-capability.status",
       "product-capability.rice.set_by"
@@ -2949,7 +2956,7 @@
      "item": "The competing products already on the market and how this design differs",
      "state": "absent",
      "fix": "other-record",
-     "note": "No field of product-capability names a rival; competitor.does and competitor.does_not set a rival's features beside ours.",
+     "note": "No field of product-capability names a rival; competitor.does and competitor.does_not set a rival's features beside ours. Part of this is not in the source of this row (how the design differs from competing products in anything but cost): our own addition.",
      "fields": [],
      "holder": "competitor"
     },
@@ -3116,7 +3123,7 @@
      "item": "What is being specified and the product it belongs to",
      "state": "held",
      "fix": null,
-     "note": "product-capability.name names the capability and product-capability.product the product card it belongs to.",
+     "note": "product-capability.name names the capability and product-capability.product the product card it belongs to. Not in the source of this row: our own addition.",
      "fields": [
       "product-capability.name",
       "product-capability.product"
@@ -3176,7 +3183,7 @@
      "item": "The examples and illustrations that let whoever executes the design understand it",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability.note is free prose and holds no drawing; artifact.kind with artifact.url is a design file and where it is kept.",
+     "note": "product-capability.note is free prose and holds no drawing; artifact.kind with artifact.url is a design file and where it is kept. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "artifact"
     }
@@ -3208,7 +3215,7 @@
      "item": "Each review held, mandatory or elective, with its date and the people who performed it, one of them independent of the design",
      "state": "absent",
      "fix": "other-record",
-     "note": "No field of product-capability records a review; audit.kind, audit.auditor and audit.reported_on hold who examined it and when.",
+     "note": "No field of product-capability records a review; audit.kind, audit.auditor and audit.reported_on hold who examined it and when. Part of this is not in the source of this row (whether each review is mandatory or elective): from APQC's definition of the activity.",
      "fields": [],
      "holder": "audit"
     },
@@ -3216,7 +3223,7 @@
      "item": "The external standard, law or industry benchmark the specification was read against",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability.requirements points at our own requirements, not an outside standard; audit.criteria holds what an audit was against.",
+     "note": "product-capability.requirements points at our own requirements, not an outside standard; audit.criteria holds what an audit was against. Part of this is not in the source of this row (a law or industry benchmark the specification is read against): from APQC's definition of the activity.",
      "fields": [],
      "holder": "audit"
     },
@@ -3224,7 +3231,7 @@
      "item": "The concerns the reviewers raised, each against the clause it falls short of",
      "state": "absent",
      "fix": "other-record",
-     "note": "No field of product-capability holds a reviewer's concern; audit-finding.criterion, condition and grade are the clause, what was found and how serious it is.",
+     "note": "No field of product-capability holds a reviewer's concern; audit-finding.criterion, condition and grade are the clause, what was found and how serious it is. Part of this is not in the source of this row (the clause each concern falls short of): our own addition.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -3240,7 +3247,7 @@
      "item": "The approvals, registrations or certificates the reviews produced",
      "state": "absent",
      "fix": "other-record",
-     "note": "No field of product-capability names an authority; obligation.authority and basis say who requires it and under what rule, and obligation.evidence what proves it was met.",
+     "note": "No field of product-capability names an authority; obligation.authority and basis say who requires it and under what rule, and obligation.evidence what proves it was met. Part of this is not in the source of this row (the registrations or certificates the reviews produced): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -3286,7 +3293,7 @@
      "item": "The interfaces between the parts and with the outside world, the user included",
      "state": "absent",
      "fix": "add-field",
-     "note": "The activity writes no record; target-architecture.parts[].slot is one place a part fills, and no field describes how two parts, or a part and its user, meet.",
+     "note": "The activity writes no record; target-architecture.parts[].slot is one place a part fills, and no field describes how two parts, or a part and its user, meet. Part of this is not in the source of this row (interfaces between the parts themselves): our own addition.",
      "fields": [],
      "holder": "target-architecture"
     },
@@ -3294,7 +3301,7 @@
      "item": "The build-to particulars: the materials and the quantity of each",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; bill-of-materials.lines[].item and lines[].quantity list what goes into one product, under bill-of-materials.revision.",
+     "note": "The activity writes no record; bill-of-materials.lines[].item and lines[].quantity list what goes into one product, under bill-of-materials.revision. Part of this is not in the source of this row (the quantity of each material): our own addition.",
      "fields": [],
      "holder": "bill-of-materials"
     },
@@ -3394,7 +3401,7 @@
      "item": "The results and what they prove about the concept and the processes behind it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; pre-registration.results[].observed holds what was seen per measure and verdict.outcome the reading over the whole test.",
+     "note": "The activity writes no record; pre-registration.results[].observed holds what was seen per measure and verdict.outcome the reading over the whole test. Part of this is not in the source of this row (the results themselves and what they prove about concept and processes): our own addition.",
      "fields": [],
      "holder": "pre-registration"
     }
@@ -3578,7 +3585,7 @@
      "item": "The summary assessment: each test with whether it passed against its design or usability standard",
      "state": "absent",
      "fix": "other-record",
-     "note": "bug records only failures; evidence.results[].criterion and results[].passed hold every test run with its outcome.",
+     "note": "bug records only failures; evidence.results[].criterion and results[].passed hold every test run with its outcome. Part of this is not in the source of this row (the design or usability standard each test is judged against): from APQC's definition of the activity.",
      "fields": [],
      "holder": "evidence"
     },
@@ -3616,7 +3623,7 @@
      "item": "The feasibility reading: whether the design can be produced as it stands",
      "state": "absent",
      "fix": "add-field",
-     "note": "bug.capability points at the capability, and product-capability.status says building or live without a verdict on whether it can be made.",
+     "note": "bug.capability points at the capability, and product-capability.status says building or live without a verdict on whether it can be made. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "product-capability"
     },
@@ -3714,7 +3721,7 @@
      "item": "The suppliers and partners brought into the design and what each would supply",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; supplier.name, supplier.kind and supplier.supplies say who it is, what sort of supplier and what it may supply.",
+     "note": "The activity writes no record; supplier.name, supplier.kind and supplier.supplies say who it is, what sort of supplier and what it may supply. Part of this is not in the source of this row (the suppliers and partners brought into the design): our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -3722,7 +3729,7 @@
      "item": "The specification handed over: the parts, quantities and revision each supplier is asked to work to",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; bill-of-materials.lines[].item and lines[].quantity under bill-of-materials.revision are the parts and the revision a supplier is asked about.",
+     "note": "The activity writes no record; bill-of-materials.lines[].item and lines[].quantity under bill-of-materials.revision are the parts and the revision a supplier is asked about. Part of this is not in the source of this row (the quantities): our own addition.",
      "fields": [],
      "holder": "bill-of-materials"
     },
@@ -3738,7 +3745,7 @@
      "item": "The tooling, capacity and lead time each supplier commits",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; supplier.lead_time_days and supplier.moq hold the quoted lead time and minimum order; tooling is not held.",
+     "note": "The activity writes no record; supplier.lead_time_days and supplier.moq hold the quoted lead time and minimum order; tooling is not held. Part of this is not in the source of this row (the lead time committed): our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -3746,7 +3753,7 @@
      "item": "The design decisions taken with the suppliers and the reason for each",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; decision-record.question, answer and candidates[].why hold what was decided and why.",
+     "note": "The activity writes no record; decision-record.question, answer and candidates[].why hold what was decided and why. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -3762,7 +3769,7 @@
      "item": "Who does what when the product is manufactured, produced and packaged",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; contract.terms[].text with terms[].on and terms[].owner says what each side must do and which role must meet it.",
+     "note": "The activity writes no record; contract.terms[].text with terms[].on and terms[].owner says what each side must do and which role must meet it. Part of this is not in the source of this row (the split of work for making and packing the finished product): from APQC's definition of the activity.",
      "fields": [],
      "holder": "contract"
     }
@@ -3798,7 +3805,7 @@
      "item": "The size of the market and its rate of growth, each figure dated and sourced",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; market-study.counts[].measure, value, as_of and source hold each number with its date and where it came from.",
+     "note": "The activity writes no record; market-study.counts[].measure, value, as_of and source hold each number with its date and where it came from. Part of this is not in the source of this row (rate of growth, and date and source of each figure): from APQC's definition of the activity.",
      "fields": [],
      "holder": "market-study"
     },
@@ -3838,7 +3845,7 @@
      "item": "The distribution channels and the people who influence the purchase",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; channel.kind and channel.reaches say what sort of route it is and whom it reaches.",
+     "note": "The activity writes no record; channel.kind and channel.reaches say what sort of route it is and whom it reaches. Part of this is not in the source of this row (the people who influence the purchase): from APQC's definition of the activity.",
      "fields": [],
      "holder": "channel"
     }
@@ -3906,7 +3913,7 @@
      "item": "The findings: what worked, what did not, and how strongly each is held",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; research-synthesis.findings[].statement with findings[].confidence and findings[].supported_by holds each finding and what is behind it.",
+     "note": "The activity writes no record; research-synthesis.findings[].statement with findings[].confidence and findings[].supported_by holds each finding and what is behind it. Part of this is not in the source of this row (how strongly each finding is held): our own addition.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -3914,7 +3921,7 @@
      "item": "The changes to the product the findings call for, each against the capability it concerns",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; validation-feedback.capability names the capability a tester's answers concern and routed_to where the feedback was sent.",
+     "note": "The activity writes no record; validation-feedback.capability names the capability a tester's answers concern and routed_to where the feedback was sent. Part of this is not in the source of this row (the changes themselves, each set against the capability it concerns): our own addition.",
      "fields": [],
      "holder": "validation-feedback"
     }
@@ -3936,7 +3943,7 @@
      "item": "The final characteristics of the product or service",
      "state": "held",
      "fix": null,
-     "note": "product-capability.name and summary state each characteristic as the customer would name it and what it does.",
+     "note": "product-capability.name and summary state each characteristic as the customer would name it and what it does. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product-capability.name",
       "product-capability.summary"
@@ -3946,7 +3953,7 @@
      "item": "The customer feedback each characteristic was weighed against",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability has no field pointing at a test or an interview; research-synthesis.findings[].statement holds what the customer tests concluded.",
+     "note": "product-capability has no field pointing at a test or an interview; research-synthesis.findings[].statement holds what the customer tests concluded. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "research-synthesis"
     },
@@ -3964,7 +3971,7 @@
      "item": "Market attractiveness: how many customers it reaches and how much it matters to them",
      "state": "held",
      "fix": null,
-     "note": "product-capability.rice.reach with reach_unit counts who it reaches in a period and rice.impact grades how much it matters.",
+     "note": "product-capability.rice.reach with reach_unit counts who it reaches in a period and rice.impact grades how much it matters. Part of this is not in the source of this row (how many customers it reaches and how much it matters to them): our own addition.",
      "fields": [
       "product-capability.rice.reach",
       "product-capability.rice.reach_unit",
@@ -3983,7 +3990,7 @@
      "item": "The resources assigned to the project against the benefits expected of it",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.rice.effort is the work in person-months; the money assigned and spent is project.budget.value and cost_to_date.value, and the benefits project.benefits[].target.",
+     "note": "product-capability.rice.effort is the work in person-months; the money assigned and spent is project.budget.value and cost_to_date.value, and the benefits project.benefits[].target. Part of this is not in the source of this row (the resources assigned to the project): from APQC's definition of the activity.",
      "fields": [
       "product-capability.rice.effort"
      ],
@@ -4001,7 +4008,7 @@
      "item": "The decision at the gate, to continue, change or stop, with its conditions and who took it",
      "state": "partly",
      "fix": "other-record",
-     "note": "product-capability.status building or retired shows the result and rice.set_by who set the inputs; the decision and its reasons are decision-record.answer, decided_by and provenance.reasons[].claim.",
+     "note": "product-capability.status building or retired shows the result and rice.set_by who set the inputs; the decision and its reasons are decision-record.answer, decided_by and provenance.reasons[].claim. Not in the source of this row: our own addition.",
      "fields": [
       "product-capability.status",
       "product-capability.rice.set_by"
@@ -4026,7 +4033,7 @@
      "item": "The final product or service attributes the requirements are reassessed against",
      "state": "held",
      "fix": null,
-     "note": "product-capability.name and summary carry the attributes as finalised.",
+     "note": "product-capability.name and summary carry the attributes as finalised. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product-capability.name",
       "product-capability.summary"
@@ -4062,7 +4069,7 @@
      "item": "How each requirement will be verified",
      "state": "absent",
      "fix": "other-record",
-     "note": "product-capability has no field for verification; requirement.verified_by.kind and verified_by.ref name the check, evidence or person.",
+     "note": "product-capability has no field for verification; requirement.verified_by.kind and verified_by.ref name the check, evidence or person. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "requirement"
     },
@@ -4070,7 +4077,7 @@
      "item": "The capacity to build to the revised requirements: the effort it takes now and how sure that estimate is",
      "state": "partly",
      "fix": "add-field",
-     "note": "product-capability.rice.effort and rice.confidence hold the effort and the sureness of the estimate, but no field says whether the know-how and resources it needs are held.",
+     "note": "product-capability.rice.effort and rice.confidence hold the effort and the sureness of the estimate, but no field says whether the know-how and resources it needs are held. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "product-capability.rice.effort",
       "product-capability.rice.confidence"
@@ -4253,7 +4260,7 @@
      "item": "The problem in the production run that prompted it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; inspection.defects and inspection.verdict record what a check of a lot found, and production-order.scrapped the units lost.",
+     "note": "The activity writes no record; inspection.defects and inspection.verdict record what a check of a lot found, and production-order.scrapped the units lost. Part of this is not in the source of this row (that the problem came up in a production run): from APQC's definition of the activity.",
      "fields": [],
      "holder": "inspection"
     },
@@ -4298,7 +4305,7 @@
    "document": "Process validation report",
    "alternative": "Installation, operational and performance qualification protocols",
    "basis": "sourced",
-   "source": "https://gmp-compliance.org/files/guidemgr/ghtf-sg3-n99-10-2004-qms-process-guidance-04010.pdf",
+   "source": "https://www.gmp-compliance.org/files/guidemgr/ghtf-sg3-n99-10-2004-qms-process-guidance-04010.pdf",
    "writes": [],
    "contents": [
     {
@@ -4397,7 +4404,7 @@
      "item": "What happens when a part fails: how it is detected, who acts and how service is restored",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; continuity-plan.steps[].step with steps[].who is the runbook, and dependencies[].single_point marks the only way in.",
+     "note": "The activity writes no record; continuity-plan.steps[].step with steps[].who is the runbook, and dependencies[].single_point marks the only way in. Part of this is not in the source of this row (who acts): our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -4405,7 +4412,7 @@
      "item": "The monitoring in place and the reading that raises an alert",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; metric.bands.warning and bands.breach say where a reading turns warning and breach, read with metric.target.direction.",
+     "note": "The activity writes no record; metric.bands.warning and bands.breach say where a reading turns warning and breach, read with metric.target.direction. Part of this is not in the source of this row (the reading that raises an alert): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -4413,7 +4420,7 @@
      "item": "The security review of the launch and what it concluded",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; audit.scope and audit.conclusion hold what a review covered and what it found, with audit.findings the items raised.",
+     "note": "The activity writes no record; audit.scope and audit.conclusion hold what a review covered and what it found, with audit.findings the items raised. Part of this is not in the source of this row (what the review concluded): our own addition.",
      "fields": [],
      "holder": "audit"
     },
@@ -4421,7 +4428,7 @@
      "item": "The rollout: the groups reached in turn, what would halt it at each and how it is undone",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; change-request.rollout_groups[].who and rollout_groups[].hold_if name each group and what stops the rollout there, and change-request.rollback how it is undone.",
+     "note": "The activity writes no record; change-request.rollout_groups[].who and rollout_groups[].hold_if name each group and what stops the rollout there, and change-request.rollback how it is undone. Part of this is not in the source of this row (what would halt it at each stage and how it is undone): our own addition.",
      "fields": [],
      "holder": "change-request"
     },
@@ -4437,7 +4444,7 @@
      "item": "The decision that the launch procedures are verified and the launch may go",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; decision-record.question, answer and decided_by hold a person's decision, with decision-record.due for one with a real deadline.",
+     "note": "The activity writes no record; decision-record.question, answer and decided_by hold a person's decision, with decision-record.due for one with a real deadline. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -4505,7 +4512,7 @@
      "item": "The decision of the person who set the promise",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; decision-record.answer and decided_by hold what a person settled, and policy.decision would point at it.",
+     "note": "The activity writes no record; decision-record.answer and decided_by hold what a person settled, and policy.decision would point at it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -4535,7 +4542,7 @@
      "item": "The coverage list, and the fault, repair and trouble codes with the repair time allowed for each",
      "state": "held",
      "fix": null,
-     "note": "One record a code: kind says whether it names a fault, a repair or a trouble, means what it stands for, cover the cover it falls under and repair_minutes the repair time allowed.",
+     "note": "One record a code: kind says whether it names a fault, a repair or a trouble, means what it stands for, cover the cover it falls under and repair_minutes the repair time allowed. Part of this is not in the source of this row (the fault, repair and trouble codes): from APQC's definition of the activity.",
      "fields": [
       "warranty-claim-code.code",
       "warranty-claim-code.kind",
@@ -4556,7 +4563,7 @@
      "item": "The routing rules: who handles which claim and what sends one to a person",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes only warranty-claim-code; support-policy.escalate_when says what sends a case to a person at once and targets[].resolution_hours how fast it must be settled.",
+     "note": "The activity writes only warranty-claim-code; support-policy.escalate_when says what sends a case to a person at once and targets[].resolution_hours how fast it must be settled. Part of this is not in the source of this row (a general rule for when a claim is handed from the system to a person): our own addition.",
      "fields": [],
      "holder": "support-policy"
     },
@@ -4580,7 +4587,7 @@
      "item": "How a change to the rules and codes is rolled out, and when they were last reviewed",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes only warranty-claim-code; knowledge-article.reviewed and review_due date the last and next reading of a written procedure, and knowledge-article.status moves it through approval.",
+     "note": "The activity writes only warranty-claim-code; knowledge-article.reviewed and review_due date the last and next reading of a written procedure, and knowledge-article.status moves it through approval. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "knowledge-article"
     }
@@ -4600,7 +4607,7 @@
      "item": "The parties and the supplied products the agreement covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; contract.counterparty names the other side and contract.contract_type has the value supply, with contract.our_role buyer.",
+     "note": "The activity writes no record; contract.counterparty names the other side and contract.contract_type has the value supply, with contract.our_role buyer. Part of this is not in the source of this row (which supplied products the agreement covers, and the supplier named as a party): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -4640,7 +4647,7 @@
      "item": "The complaint procedure and the root-cause report the supplier owes on each",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; corrective-action.trigger has the value complaint, and corrective-action.root_cause and steps[].step hold the cause and what puts it right.",
+     "note": "The activity writes no record; corrective-action.trigger has the value complaint, and corrective-action.root_cause and steps[].step hold the cause and what puts it right. Part of this is not in the source of this row (a report on each complaint): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -4668,7 +4675,7 @@
      "item": "The service contract offered for an extra fee: what it includes and leaves out",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; service-offer.includes and service-offer.excludes list what an offer covers and does not, with service-offer.product the product it belongs to.",
+     "note": "The activity writes no record; service-offer.includes and service-offer.excludes list what an offer covers and does not, with service-offer.product the product it belongs to. Part of this is not in the source of this row (what it includes and leaves out): our own addition.",
      "fields": [],
      "holder": "service-offer"
     },
@@ -4676,7 +4683,7 @@
      "item": "Its price and how long it runs",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; price-list.lines[].price.value with lines[].unit prices a line, and service-offer.duration_days holds how long the offer runs.",
+     "note": "The activity writes no record; price-list.lines[].price.value with lines[].unit prices a line, and service-offer.duration_days holds how long the offer runs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "price-list"
     },
@@ -4684,7 +4691,7 @@
      "item": "The promoted products each warranty or contract applies to",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; campaign.offer says what a promotion offers and campaign.audience whom it goes to.",
+     "note": "The activity writes no record; campaign.offer says what a promotion offers and campaign.audience whom it goes to. Part of this is not in the source of this row (the products a service contract applies to): our own addition.",
      "fields": [],
      "holder": "campaign"
     },
@@ -4736,7 +4743,7 @@
      "item": "The sellers and service partners who receive the materials",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; partner.kind tells a reseller from another partner and partner.contacts[].role names the people dealt with there.",
+     "note": "The activity writes no record; partner.kind tells a reseller from another partner and partner.contacts[].role names the people dealt with there. Part of this is not in the source of this row (service partners): our own addition.",
      "fields": [],
      "holder": "partner"
     },
@@ -4744,7 +4751,7 @@
      "item": "The training material for each new product: the rules, in the order a person applies them",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; knowledge-article.resolution holds the steps in order and knowledge-article.product the product it is about, for the readers knowledge-article.audience names.",
+     "note": "The activity writes no record; knowledge-article.resolution holds the steps in order and knowledge-article.product the product it is about, for the readers knowledge-article.audience names. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "knowledge-article"
     },
@@ -4752,7 +4759,7 @@
      "item": "Who was trained on the rules, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; training-record.person, title and completed_on say who was trained on what and on which day.",
+     "note": "The activity writes no record; training-record.person, title and completed_on say who was trained on what and on which day. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "training-record"
     },
@@ -4760,7 +4767,7 @@
      "item": "Each update to the rules: what it replaces and the day it takes force",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; policy.supersedes names the policy an update replaces and policy.effective_from the day it takes force.",
+     "note": "The activity writes no record; policy.supersedes names the policy an update replaces and policy.effective_from the day it takes force. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "policy"
     }
@@ -4820,7 +4827,7 @@
      "item": "The procedure once a hazard is found: stop production and sale, notify, and who does each step",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record; process.trigger says what starts a run and process.steps[].do with steps[].by the steps and who does them.",
+     "note": "The activity writes no record; process.trigger says what starts a run and process.steps[].do with steps[].by the steps and who does them. Part of this is not in the source of this row (who carries out stopping production and stopping sale): our own addition.",
      "fields": [],
      "holder": "process"
     },

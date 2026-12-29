@@ -3,8 +3,9 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
@@ -12,7 +13,7 @@ import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 // APQC PCF 8.0, element 11466, name: "Conduct planning activities for major trade customers"
 // APQC PCF 8.0, element 11466, definition: "Arranging meetings with trade partners to coordinate logistics, manage critical resources, resolve bottlenecks, and schedule urgent or time-sensitive matters."
 // Ours, printed from the slots below, name: "Agree the plan for supply and promotion with each major reseller"
-// Ours, printed from the slots below, definition: "Agree the plan for supply and promotion with each major reseller, so that those who work on supply and promotion with each major reseller reach one result by a date, and each knows their part. The result it is meant to reach is stated by the customer account record. The work that gets there is stated by the customer account record and the campaign record. Who does each part is stated by nothing, because no record says which side does each part of a reseller's plan. By when each part is done is stated by the customer account record and the campaign record. The money and hours it may use are stated by the campaign record. What it takes for granted is stated by nothing, because no record says what a reseller's plan takes for granted. Whether it is on course is seen from the sales order record. It is approved only by the decision rights record. It starts when the relationship record is written or the campaign record is written. It reads the customer account, relationship and campaign records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the customer account record."
+// Ours, printed from the slots below, definition: "Agree the plan for supply and promotion with each major reseller, so that those who work on supply and promotion with each major reseller reach one result by a date, and each knows their part. The result it is meant to reach is stated by the customer account record. The work that gets there is stated by the customer account record and the campaign record. Who does each part is stated by the customer account record. By when each part is done is stated by the customer account record and the campaign record. The money and hours it may use are stated by the campaign record. What it takes for granted is stated by nothing, because no record says what a reseller's plan takes for granted. Whether it is on course is seen from the sales order record. It is approved only by the decision rights record. It starts when the relationship record is written or the campaign record is written. It reads the customer account, relationship and campaign records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the customer account record."
 export const e3_4_2_6: Element = {
   id: "3.4.2.6", level: 4, parent: E3_4_2,
   pcf_id: 11466,
@@ -20,7 +21,7 @@ export const e3_4_2_6: Element = {
   object: proposed(objectOf(PlanTemplate, { of: CustomerAccount, words: "supply and promotion with each major reseller" }, {
     result: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
     work: proposed([{ record: CustomerAccount }, { record: Campaign }], TEMPLATE_DRAFT),
-    who: proposed({ none: "no record says which side does each part of a reseller's plan" }, TEMPLATE_DRAFT),
+    who: proposed({ record: CustomerAccount }, TEMPLATE_DRAFT),
     dates: proposed([{ record: CustomerAccount }, { record: Campaign }], TEMPLATE_DRAFT),
     cost: proposed({ record: Campaign }, TEMPLATE_DRAFT),
     assumptions: proposed({ none: "no record says what a reseller's plan takes for granted" }, TEMPLATE_DRAFT),

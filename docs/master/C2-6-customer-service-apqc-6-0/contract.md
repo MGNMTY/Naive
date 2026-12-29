@@ -8,7 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. Four points the draft left as choi
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Master data is a record of its own under its owner; transactional data is one file per instance in its owner's folder (B7). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Data | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|---|
@@ -28,7 +28,7 @@ The file named for a process group in the table is gone ([EE-641](../../decision
 
 The six rows marked not built are the records agreed on 2026-12-26 (EE-615). The process tables and the contract table of section 13 follow the code, so they do not show them yet. Those tables also still say `help-article`, which means a knowledge-article marked for customers or the public (EE-611).
 
-Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so the owner at level 1 holds a folder, not a master record. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
+Four types land at 6.0 because their writers span process groups: support-case (6.2, 6.3 and 6.5.4.5), survey and survey-response (6.3.4.4.3 and 6.5), and returned-item (6.2.4 and 6.3.2.3). All four are transactional, so each is one file per instance in a folder named after the type. T8 does not place the help article, because EE-611 keeps every knowledge article with Capabilities. The evolve loop decides and 6.2.2.4 writes.
 
 ## 5. The level 1 boundary
 
@@ -229,7 +229,7 @@ Failure path (from `QuestionClusterBugStaleAnswer.cfg`): if the old round's appr
 | 6.2.3 | a request node the judge classes as a complaint, or a case reclassed as one | support-case | support-case, decision: redress, reply, help-article, complaint-analysis, request: pay redress, request: file bug | request, activity, support-policy, product, bug, obligation, risk, help-article, relationship | 6.0 |
 | 6.2.4 | a customer asks to return goods (a case of kind request) | return-authorisation | return-authorisation, decision: refund, request: refund payment, request: receive stock | support-case, support-policy, sales-order, product, relationship | 6.2 |
 | 6.2.5 | a case or recall meets an obligation to report | incident report | incident report, request: file report, request: notify stakeholders | support-case, recall, obligation, risk, product | compiled |
-| 6.3.1 | a registrable unit is sold, or a customer registers one | product-registration | product-registration | product, sales-order, relationship | 6.3 |
+| 6.3.1 | a registrable unit is sold, or a customer registers one | product-registration | product-registration, customer-account | product, sales-order, relationship | 6.3 |
 | 6.3.2 | a warranty claim arrives on a support channel | support-case | support-case, decision: approve or reject claim, decision: authorize payment, reply, request: pay claim, request: field service and part, request: corrective action | support-policy, product, sales-order, product-registration, supplier, obligation, bug, payment, relationship | 6.0 |
 | 6.3.3 | a claim's investigation names a supplier as responsible | request: recover cost | decision: pursue recovery, request: recover cost | support-case, supplier, purchase-order, recall | B6 or B8 node |
 | 6.3.4 | a customer asks for service on a product | support-case | support-case, service schedule, service-quality, survey, survey-response, request: service resources | support-policy, product, service-offer, service-engagement, team-plan, relationship | 6.0 |

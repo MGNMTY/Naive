@@ -8,6 +8,7 @@ A page of the Products view. It holds where each record type of Products is owne
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by a checker script that ran outside the repository on 2026-12-15; that check in the repository is not built.
 In a business folder each record is a file, placed as the last column says; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -124,7 +125,7 @@ Requests from other functions that Products answers are listed in each asking fu
 | N1 | work-item | decided: a work item is a need and 2.3.1 writes it; read by 2.1.2, 2.3.3 and Capabilities 13.2.3 | 2.3 (writers 2.3.1.1, .8, .9, .12) | new record type, transactional, one file per item in product-development/work-items/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms); replaced 2026-12-26: build work goes on the project record (EE-615) |
 | N2 | warranty-policy | 2.3.4 output; read by Customer service 6.3.2 and 6.5.4 | 2.3 (writers 2.3.1.5, 2.3.4.1, .2, .4) | new record type, a record of its own, a keyed map per product | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N3 | technology-assessment | 2.2.1 output; read by 2.2.2 | 2.2 (writers 2.2.1.1 to 2.2.1.3) | new record type, a record of its own, a keyed map per technology; replaces the unowned knowledge-sources read | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | product-capability | read 25 times across Naive, produced 0 times | 2.0 (17 writers in all three groups) | B5 step 5 quick path: the activities that create, design, finalize, launch and retire a capability declare the write; status needs a proposed value (schema change, not built) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N4 | product-capability | read 25 times across Naive, produced 0 times | 2.0 (17 writers in all three groups) | B5 step 5 quick path: the activities that create, design, finalize, launch and retire a capability declare the write; status has a proposed value | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); the proposed value is in the schema and the writes are drafted (person confirms) |
 | N5 | version-scope | record type with no writer and no reader today | 2.1 (writers 2.1.1.5, 2.1.2.1, 2.1.2.2) | B5 step 5 quick path: launch planning declares the write; 2.3.3 and IT's software-release read it | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
@@ -188,7 +189,6 @@ The light fold had one To re-derive item (row 1). Rows 2 to 7 settle its table o
 
 - C2.1's boundary table names bug as Customer service's with 3 producers. The data model says products, and all three writers today are Products steps; by T8 bug is owned by 2.3. Customer service raises support cases and asks 2.3 to log a bug; it must not write bug, or T8 moves it to the venture.
 - APQC 2.1.3.3 says patents and copyrights "are managed by Manage copyrights and patents [11062]", which is 12.4.6.1 in External relationships. With ip-asset decided for Products, 12.4.6.1 reads ip-asset and raises requests to 2.1; if it writes ip-asset, T8 moves it to the venture.
-- product-capability's status has no proposed value (live, building, retired). 2.2.2 writes proposals, so the schema needs a proposed state (not built).
 - requirement is read by IT (8.1.2, 8.1.4, 8.4.1, 8.5.1, 8.5.3 to 8.5.5) and Capabilities (13.2.3, 13.3.1). If 13.3.1 (establish quality requirements) writes requirement when C2.13 is re-derived, T8 moves requirement to the venture.
 - work-item: no longer a record type of its own. Build work is kept on the project record, which Capabilities (13.2.3) writes, and a new type is added only if something does not fit (EE-615).
 - B7 names one folder per function; transactional types here sit in product-development/bugs/ and product-development-program/anatomy-answers/. Today's routes are product/bugs and product/anatomy (a code change, not built).

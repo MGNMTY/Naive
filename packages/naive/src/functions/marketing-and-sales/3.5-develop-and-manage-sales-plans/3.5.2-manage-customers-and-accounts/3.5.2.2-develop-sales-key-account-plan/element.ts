@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PlanTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent, SalesResourceAllocationDecision } from "../../../../shared/owed.ts";
+import { CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent, SalesResourceAllocationDecision } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
@@ -27,7 +28,7 @@ export const e3_5_2_2: Element = {
     progress: proposed([{ record: SalesOrder }, { computed: CustomerMeasuresComputation, from: E3_3_5 }], TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerAccount, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: CustomerAccount, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },

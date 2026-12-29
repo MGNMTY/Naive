@@ -3,13 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { EngagementAndRetentionIndicatorsComputation, Founder, PerformanceReview, WorkforceProgramsDecision } from "../../../../shared/owed.ts";
+import { EngagementAndRetentionIndicatorsComputation, Founder, WorkforceProgramsDecision } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { PeopleProgram } from "../../../../../records/types/people-program.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 16938, name: "Develop high performers/leadership programs"
 // APQC PCF 8.0, element 16938, definition: "Creating a program that incorporates incentives and compensation put forth by the organization to recognize high performing workers and excellence in leadership."

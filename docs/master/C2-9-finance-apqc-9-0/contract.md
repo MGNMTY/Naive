@@ -7,6 +7,7 @@ Re-derived on 2026-12-15 under the metamodel, with the three choices Torian sett
 ## 4. Owners placed by T5 and T8
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under its owner's name. In a business folder each of these is a file; on the hosted service it is a row in the business's own database ([EE-546](../../decisions/EE-546.json), [EE-559](../../decisions/EE-559.json)). System of record follows A3 and was proposed here and accepted by Torian on 2026-12-21 (decision FND-3).
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) | System of record (A3, accepted as decision FND-3) |
 |---|---|---|---|---|---|
@@ -85,7 +86,7 @@ A person signs every instrument. Human capital never writes a grant: it raises a
 | Input | process | Capabilities (13.0) | 10 | 9.8.1 |
 | Input | project | 0 | 9 | 9.4.1, 9.4.2, 9.5.1 |
 | Input | board | venture (0) | 1 | 9.3.4, 9.8.1, 9.8.3 |
-| Input | customer-account | 3.0 | 10 | 9.1.3, 9.1.5, 9.2.1, 9.2.2, 9.2.3, 9.2.4, 9.2.5, 9.7.6, 9.9.1, 9.11.1, 9.11.2, 9.11.6, 9.11.10 |
+| Input | customer-account | the business | 10 | 9.1.3, 9.1.5, 9.2.1, 9.2.2, 9.2.3, 9.2.4, 9.2.5, 9.7.6, 9.9.1, 9.11.1, 9.11.2, 9.11.6, 9.11.10 |
 | Control | decision rights, delegation (approval limits), founder agreement, publication policy, venture phase | venture (0) | 0 for the first four | see the process contracts |
 | Output | budget, forecast, money-summary (computed), invoice, payment, journal-entry, financial-statement, financial-instrument, ownership (cap table), raise, pay-run, tax-registration | Finance | | read by every function that plans or spends |
 | Output (key documents, Compiled at 9.0) | budget, financial-projections, cap-table, bank-accounts, spend-vs-budget (functions/documents.json) | Finance | | B9 |

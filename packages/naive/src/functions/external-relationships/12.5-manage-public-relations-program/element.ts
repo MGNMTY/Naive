@@ -3,10 +3,11 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { ProgramTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { BrandPerformanceComputation, EngagementProgram } from "../../shared/owed.ts";
+import { BrandPerformanceComputation } from "../../shared/owed.ts";
 import { AdvocacyPosition } from "../../../records/types/advocacy-position.record.ts";
 import { Budget } from "../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../records/types/decision-rights.record.ts";
+import { EngagementProgram } from "../../../records/types/engagement-program.record.ts";
 import { Goal } from "../../../records/types/goal.record.ts";
 import { PressRelease } from "../../../records/types/press-release.record.ts";
 import { PublicationPolicy } from "../../../records/types/publication-policy.record.ts";

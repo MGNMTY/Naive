@@ -6,6 +6,7 @@ import { RelationshipTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, RecordTheObligationRequest, RelationshipReview, RelationshipReviewComputation, ResponsibleExecutiveDecision, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { AdviceGiven } from "../../../../records/types/advice-given.record.ts";
 import { AdvocacyPosition } from "../../../../records/types/advocacy-position.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
@@ -16,6 +17,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { RelationshipAssessment } from "../../../../records/types/relationship-assessment.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
@@ -26,7 +28,7 @@ const RelationshipReviewDue = owed("relationship-review-due", "trigger", "a sche
 // APQC PCF 8.0, element 11038, name: "Manage government relations"
 // APQC PCF 8.0, element 11038, definition: "Persuading public and government policy at the local, regional, national, and global level (subject to government regulations)."
 // Ours, printed from the slots below, name: "Manage the relationship with government at every level"
-// Ours, printed from the slots below, definition: "Manage the relationship with government at every level, so that government at every level and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the stakeholder profile record. What the business owes them is stated by the obligation record. Who speaks to them, and how often, is stated by the relationship record and the responsible executive decision. What has passed between them is stated by the meeting record and the interaction record. How it stands now is seen from relationship review, which activity 12.2.1.3 computes. It starts when a rule that affects the business is named by an obligation or a risk, an authority that affects the business is named by an obligation or a risk or a relationship's review falls due. It reads the obligation, risk, industry anatomy, stakeholder profile, people and advocacy position records. It is held to the delegation, decision rights and publication policy records. The external relationships agent performs it. It writes the relationship and meeting records. It records the responsible executive decision. It raises a request to record the obligation. It computes relationship review."
+// Ours, printed from the slots below, definition: "Manage the relationship with government at every level, so that government at every level and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the stakeholder profile record. What the business owes them is stated by the obligation record. Who speaks to them, and how often, is stated by the relationship record and the responsible executive decision. What has passed between them is stated by the meeting record and the interaction record. How it stands now is seen from relationship review, which activity 12.2.1.3 computes. It starts when a rule that affects the business is named by an obligation or a risk, an authority that affects the business is named by an obligation or a risk or a relationship's review falls due. It reads the obligation, risk, industry anatomy, stakeholder profile, people and advocacy position records. It is held to the delegation, decision rights and publication policy records. The external relationships agent performs it. It writes the relationship, meeting, relationship assessment and advice given records. It records the responsible executive decision. It raises a request to record the obligation. It computes relationship review."
 export const e12_2_1: Element = {
   id: "12.2.1", level: 3, parent: E12_2,
   pcf_id: 11038,
@@ -45,6 +47,8 @@ export const e12_2_1: Element = {
     { record: RelationshipReview, type: "computed", place: "inside", by: RelationshipReviewComputation },
     { record: ResponsibleExecutiveDecision, type: "stored", place: "inside" },
     { record: RecordTheObligationRequest, type: "stored", place: "inside" },
+    { record: RelationshipAssessment, type: "stored", place: "inside" },
+    { record: AdviceGiven, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

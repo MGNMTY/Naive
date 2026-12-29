@@ -19,11 +19,14 @@ import { Product } from "../../../../records/types/product.record.ts";
 import { Requirement } from "../../../../records/types/requirement.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { SpendRegister } from "../../../../records/types/spend-register.record.ts";
+import { ItCustomerNeed } from "../../../../records/types/it-customer-need.record.ts";
+import { Vision } from "../../../../records/types/vision.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20612, name: "Identify IT customer transformation needs"
 // APQC PCF 8.0, element 20612, definition: "Identifying changing needs of staff dependent on information technology based on continuous improvement to deliver results according to organizational goals. This is inclusive of all forms of new and evolving technology such as artificial intelligence (AI)."
 // Ours, printed from the slots below, name: "Identify each need of the business for IT as it grows"
-// Ours, printed from the slots below, definition: "Identify each need of the business for IT as it grows, so that the business can tell which needs of the business for IT as it grows are worth meeting, and when one has been met. Who has it is stated by the goal record and the product record. What is lacking is stated by the requirement record. Whether it is needed or wanted is stated by nothing, because no record says whether the business must have a new system or only wants it. How often it is felt, and what it costs, is stated by nothing, because no record counts how often a missing system is felt or what the lack of it costs. How it is met today is stated by it landscape, which activity 8.1.2.2 computes. That it is real is shown by the goal record and the requirement record. What would count as met is stated by the requirement record. It starts when a goal changes, a product changes or the venture phase moves. It reads the goal, product, requirement, product capability, connection, configuration item and spend register records. It is held to the venture phase and decision rights records. The IT agent performs it. It writes the service record. It records the IT vision decision. It computes it landscape."
+// Ours, printed from the slots below, definition: "Identify each need of the business for IT as it grows, so that the business can tell which needs of the business for IT as it grows are worth meeting, and when one has been met. Who has it is stated by the goal record and the product record. What is lacking is stated by the requirement record. Whether it is needed or wanted is stated by nothing, because no record says whether the business must have a new system or only wants it. How often it is felt, and what it costs, is stated by nothing, because no record counts how often a missing system is felt or what the lack of it costs. How it is met today is stated by it landscape, which activity 8.1.2.2 computes. That it is real is shown by the goal record and the requirement record. What would count as met is stated by the requirement record. It starts when a goal changes, a product changes or the venture phase moves. It reads the goal, product, requirement, product capability, connection, configuration item, spend register and vision records. It is held to the venture phase and decision rights records. The IT agent performs it. It writes the service, it customer need, requirement, goal and request records. It records the IT vision decision. It computes it landscape."
 export const e8_1_2: Element = {
   id: "8.1.2", level: 3, parent: E8_1,
   pcf_id: 20612,
@@ -41,6 +44,10 @@ export const e8_1_2: Element = {
     { record: ItVisionDecision, type: "stored", place: "inside" },
     { record: ItLandscape, type: "computed", place: "inside", by: ItLandscapeComputation },
     { record: Service, type: "stored", place: "inside" },
+    { record: ItCustomerNeed, type: "stored", place: "inside" },
+    { record: Requirement, type: "stored", place: "inside" },
+    { record: Goal, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -51,6 +58,7 @@ export const e8_1_2: Element = {
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: SpendRegister, place: "inside" },
+    { record: Vision, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: VenturePhaseControl, source: BUSINESS },

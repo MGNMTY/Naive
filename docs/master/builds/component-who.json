@@ -6,9 +6,10 @@
   "five_step": "2026-12-23-first-functions",
   "decisions": [
     "EE-542",
-    "EE-312"
+    "EE-312",
+    "EE-698"
   ],
-  "no_design": "Its design is the component's part of the Documents and snapshots view and its two TLC models: who may fill, approve, take back and compute a passage of a document. It adds two events to a kind that is there and no part of its own.",
+  "no_design": "Its design is the component's part of the Documents and snapshots view and its two TLC models: who may fill, approve, take back and compute a passage of a document. It adds two events to a kind that is there and no part of its own. Of what this change also carries, the document component, the documents made from the business's own tables and what a business holds were each committed together with their tests on 2026-12-26, so the order of the commits does not show that those tests failed first; EE-698 allows this for work that existed before 2026-12-28 04:38Z. The test of who may fill, approve and compute a passage was committed failing first, as the skeleton shows.",
   "spec": {
     "version": 1,
     "kinds": [

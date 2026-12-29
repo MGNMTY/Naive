@@ -18,8 +18,8 @@
 //     `hole`, which a person fills in. They are the places a document still holds something the database does not.
 //
 // What it does not check. Whether a document's contents are the right contents is the register's question, held by
-// check-document-contents.ts against the records each activity writes. Whether what a business holds renders is
-// document-records-test.ts, on a real database. This check is the wiring between them: that every passage of every
+// check-document-contents.ts against the records each activity writes. Nor does it check
+// that a document renders from what a business holds. This check is the wiring between them: that every passage of every
 // document names where it fetches from, and that the reverse index is complete.
 
 import { Effect } from "effect";
@@ -31,7 +31,7 @@ import { recordPaths, recordTypesOf, sourceOf, type RecordPaths, type Section } 
 import { readDataModel, readSchema } from "../records/index.ts";
 
 /** Today's handwritten sections, which may only shrink (EE-409). Lower it when one is bound to a record. */
-export const BASELINE = { sections: 448, bound: 360, handwritten: 88, holes: 40, written: 48 };
+export const BASELINE = { sections: 464, bound: 378, handwritten: 86, holes: 38, written: 48 };
 
 /** What one section of a document fetches. */
 export type Fetch = {

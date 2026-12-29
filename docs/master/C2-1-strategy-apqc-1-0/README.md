@@ -24,7 +24,7 @@ This view replaces the light-folded C2.1. Every authored item is marked (drafted
 |---|---|
 | Founders and leadership | Setting vision, mission, values, bets, goals, strategic initiatives, and business models with person-signed commitments and no agent-initiated state transitions. |
 | Downstream function owners (2.0 to 13.0) | Clean, single-owner Strategy records and explicit B8 boundary requests (RO1 to RO9) rather than undocumented handoffs. |
-| Builders of Naive | Concrete build contracts (`corporate-transaction`, `goal`, `research-synthesis`, `material-topic`, `prioritization-model`), T8 ownership routes, and schema work for N1 to N4. |
+| Builders of Naive | The five build contracts (Behavior), T8 ownership routes, and schema work for N1 to N4. |
 | Auditors | Traceable APQC PCF 8.0 mapping, verified Goal/Document/Program sender restrictions, and explicit person confirmation on drafted items. |
 
 ## Context
@@ -57,7 +57,7 @@ What this view provides and requires, one row per aspect. Required graph members
 | Function | 4 process groups (1.1 to 1.4), 24 processes, 83 activities, and boundary outputs (including `Compiled<key-document, strategic-plan>`). | Single-owner routes: `B7:route`. Boundary requests (RO1 to RO9): `B8:request`. |
 | Authority | Code submits schema-checked drafts (`create`, `revise`, `submit`); persons own every lifecycle transition (`activate`, `pause`, `complete`, `propose`). Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Door signature and sender checks: `B12:permission`. |
 | Behavior | Five node-kind contracts (`corporate-transaction`, `goal`, `research-synthesis`, `material-topic`, `prioritization-model`) whose lifecycle models hold `AgentNeverMoves`, `PersonOnly`, `SystemOnly`, and `AbsorbingStays`. | Version-pinned workflow runs and escalation rules: `B15:workflow-run`. |
-| Structure | 25 owned Strategy record types placed by T5 and T8 under the four process groups and the function (EE-641). | None. |
+| Structure | 26 owned record types and two documents placed by T5 and T8 under the four process groups and the function (EE-641). | None. |
 | Derivation | `strategic-plan` compiled at 1.0 from mission, values, vision, value-proposition, long-term-strategy, goals, and initiatives. | Computed and compiled output rules (B4) and snapshot rules (B9). |
 | Effects | Writes only to Strategy-owned routes; cross-function effects emit B8 requests (RO1 to RO9). | None. |
 | Observation | High-level strategic measures (1.3.4), initiative execution reviews (1.3.6), and bet reviews (1.2.2.2). | Cost and outcome metering rules (B11). |
@@ -108,7 +108,7 @@ How Strategy meets each aspect, one row per aspect, with concrete bindings.
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker.
 
-The file named for a process group in the table is gone ([EE-641](../../decisions/EE-641.json)): each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -138,8 +138,8 @@ The file named for a process group in the table is gone ([EE-641](../../decision
 | business-model | 1.4.1.1, 1.4.1.4, 1.4.2.4 | 1.4 | 1.4 | business-models.json, section |
 | exit | 1.2.3.3 | 1.2.3.3 | 1.2 (lifted) | business-strategy.json, section |
 | stakeholder-profile (schema not built) | 1.1.4.2 | 1.1.4.2 | 1.1 (lifted) | concept-and-vision.json, section |
-| customer-experience-strategy (schema not built) | 1.2.8.2, 1.2.8.3, 1.2.8.4 | 1.2.8 | 1.2 (lifted) | business-strategy.json, section |
-| long-term-strategy (schema not built) | 1.2.3.1, 1.2.3.2, 1.2.3.4, 1.2.3.5, 1.2.3.6, 1.2.3.7 | 1.2.3 | 1.2 (lifted) | business-strategy.json, section |
+| customer-experience-strategy (document) | 1.2.8.2, 1.2.8.3, 1.2.8.4 | 1.2.8 | 1.2 (lifted) | business-strategy.json, section |
+| long-term-strategy (document) | 1.2.3.1, 1.2.3.2, 1.2.3.4, 1.2.3.5, 1.2.3.6, 1.2.3.7 | 1.2.3 | 1.2 (lifted) | business-strategy.json, section |
 
 The checker test confirms the 04:43Z point: if 1.2.8 also wrote the stakeholder profile, T8 would put the owner at 1.0. In this draft it does not.
 
@@ -158,12 +158,13 @@ Each kind below is generated from its record schema's transitions block; its mac
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`complete`, `pause`, `propose`) is a person's.
+- Naive's own code proposes a goal (`propose` on `goal`), and a person adopts it (EE-701). The sender is code.
+- Every other act (`complete`, `pause`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542). A goal's `propose` is code's as well as a person's (EE-701).
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -235,7 +236,7 @@ caught | amendment without a membership-test status | ['R6 1.2.1.4: amendment wi
 | The venture view ([C1](../C1-the-venture-and-the-13-functions/README.md)) | Enforces R1 to R10 across Strategy and level 0. |
 | The programs view ([B15](../B15-programs/README.md)) | Runs Strategy workflows, bounds retries, and enforces escalation rules (Gap rows 1, 2, 5, 8, 11). |
 | The inputs and requests view ([B8](../B8-inputs-import-fail-request/README.md)) | Carries Strategy boundary requests RO1 to RO9 to peer functions. |
-| The ownership view ([B7](../B7-ownership-and-master-records/README.md)) | Defines master-record file layout for 1.1 to 1.4 and `strategy.json`. |
+| The ownership view ([B7](../B7-ownership-and-master-records/README.md)) | Defines where Strategy's records live. |
 | The needs and amendments view ([B5](../B5-needs-amendments-and-the-membership-test/README.md)) | Governs N1 to N4 new record types and amendment 1.2.1.N1 (values). |
 | The authority view ([B12](../B12-authority-and-threat-model/README.md)) | Enforces signed person acts on Strategy transitions. |
 
@@ -355,8 +356,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 6 | answered | [row 6](gaps.md#topic) |
 | 7 | answered | [row 7](gaps.md#topic) |
 | 8 | answered | [row 8](gaps.md#topic) |
-| 9 | not applicable | it never leaves the box |
-| 10 | answered | rule 1, same topic ([rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 9 | not applicable | stays in the box |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing) |
 | 11 | answered | [row 11](gaps.md#topic) |
 | 12 | answered | [row 12](gaps.md#topic) |
 
@@ -372,8 +373,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 6 | answered | [row 6](gaps.md#model) |
 | 7 | answered | [row 7](gaps.md#model) |
 | 8 | answered | [row 8](gaps.md#model) |
-| 9 | not applicable | it never leaves the box |
-| 10 | answered | rule 1, two models ([rules](../README.md#rules-for-two-records-about-the-same-thing)) |
+| 9 | not applicable | stays in the box |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing) |
 | 11 | answered | [row 11](gaps.md#model) |
 | 12 | answered | [row 12](gaps.md#model) |
 
@@ -382,10 +383,9 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Resolve person choices P1 to P6 with Torian.
 - Add a schema for `stakeholder-profile`.
 - Not built (owner F-master): the records market-anatomy and market-analysis become one, called market analysis ([EE-640](../../decisions/EE-640.json)). A migration joins them, and until then both stay as they are. Not decided: which function owns the joined record, and how a business with several markets keeps one for each.
-- Narrow `by: anyone` across Strategy kind schemas (EE-348) so code enforces `Goal-design.cfg`, `Document-design.cfg`, and `Program-design.cfg`.
 - Port the review C Strategy derivation checker into the repository and implement Gap rows 5 and 11 escalation and mid-flight initiative stop paths.
 
 ## Folded out of this view
-- The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 here. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except the owner named (1.1) and the mission route (a section of business-strategy.json).
+- The light fold's sections: [contract-details.md](contract-details.md#the-light-folds-sections).
 - Moved level 2 definitions, level 3 process contracts, and the generated contract table word for word to [processes.md](processes.md).
 - Moved `## 1. The tree` and `## 6. Requests (B8), replacing every handoff` word for word to [contract-details.md](contract-details.md) to keep this view README under the 32 KB budget.

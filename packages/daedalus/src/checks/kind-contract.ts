@@ -57,7 +57,11 @@ export const KindContract = Schema.Struct({
     /** The decision that lets the model send an event the code opens to anyone (unagreedOpening). */
     decision: Schema.optionalKey(Schema.String),
   })),
-  invariants: Schema.Array(Schema.Struct({ name: Schema.String, tla: Schema.String, predicate: Schema.String })),
+  invariants: Schema.Array(Schema.Struct({
+    name: Schema.String, tla: Schema.String, predicate: Schema.String,
+    /** The outside service the rule's tests met only a stand-in of. The live state then never says passing (EE-558). */
+    stands_in_for: Schema.optionalKey(Schema.NonEmptyString),
+  })),
   operations: Schema.Array(Schema.Struct({
     name: Schema.String,
     effect: Schema.Literals(["read", "write", "outside"]),

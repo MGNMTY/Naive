@@ -3,8 +3,9 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { RelationshipTemplate } from "../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { EngagementProgram, MeetingObligation, StakeholderAgreement, StakeholderProfile } from "../../shared/owed.ts";
+import { MeetingObligation, StakeholderAgreement, StakeholderProfile } from "../../shared/owed.ts";
 import { Disclosure } from "../../../records/types/disclosure.record.ts";
+import { EngagementProgram } from "../../../records/types/engagement-program.record.ts";
 import { Meeting } from "../../../records/types/meeting.record.ts";
 import { Party } from "../../../records/types/party.record.ts";
 import { Relationship } from "../../../records/types/relationship.record.ts";

@@ -1,0 +1,164 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "relationship-assessment.schema.json",
+  "title": "Relationship assessment",
+  "description": "One judgement, on one day, of the business's tie with one outside body: how much the body can help or harm the business, how good the tie is and what shows it, where it is weak, and what it would take to better it. A later judgement is a new record. Who holds the tie is on the relationship. At <business>/relationships/assessments/<id>.json (AA1000 Stakeholder Engagement Standard 2015, map stakeholders).",
+  "type": "object",
+  "required": [
+    "id",
+    "relationship",
+    "assessed_on",
+    "assessed_by",
+    "influence",
+    "standing",
+    "shown_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "relationship": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The relationship id: one party in one role"
+    },
+    "assessed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was judged"
+    },
+    "assessed_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id of whoever judged it, because a judgement nobody owns is no fact"
+    },
+    "influence": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "How much the body can help or harm the business"
+    },
+    "can_help": {
+      "type": "string",
+      "description": "How it can help"
+    },
+    "can_harm": {
+      "type": "string",
+      "description": "How it can harm"
+    },
+    "standing": {
+      "enum": [
+        "none",
+        "weak",
+        "sound",
+        "strong"
+      ],
+      "description": "How good the tie is"
+    },
+    "shown_by": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The routes of the meetings, interactions or other records that show it, or that no record does"
+    },
+    "meets_purpose": {
+      "enum": [
+        "yes",
+        "partly",
+        "no"
+      ],
+      "description": "Whether the relationship does what it is for"
+    },
+    "works": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What is good about it"
+    },
+    "gaps": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "Where the tie is weak or missing"
+    },
+    "signs": {
+      "type": "array",
+      "description": "Each sign the engagement program set, and whether it was seen",
+      "items": {
+        "type": "object",
+        "required": [
+          "sign",
+          "seen"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "sign": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The sign, as the program words it"
+          },
+          "seen": {
+            "type": "boolean",
+            "description": "Whether it was seen"
+          }
+        }
+      }
+    },
+    "takes": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "description": "What it would take to better it",
+      "properties": {
+        "people": {
+          "type": "string",
+          "description": "Who it would take"
+        },
+        "hours": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The working time it would take"
+        },
+        "cost": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "description": "The money it would take",
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

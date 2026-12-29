@@ -4,6 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { FeedbackTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, RelationshipReviewComputation } from "../../../../shared/owed.ts";
+import { AdviceGiven } from "../../../../../records/types/advice-given.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
@@ -11,7 +12,7 @@ import { Relationship } from "../../../../../records/types/relationship.record.t
 // APQC PCF 8.0, element 12873, name: "Receive input from external advisors"
 // APQC PCF 8.0, element 12873, definition: "Garnering third party advice from an informal group in order to successfully maintain and advance relationships."
 // Ours, printed from the slots below, name: "Gather the feedback on the government relationships that people outside the business advise on"
-// Ours, printed from the slots below, definition: "Gather the feedback on the government relationships that people outside the business advise on, so that what people think of the government relationships that people outside the business advise on changes what the business does next. Who gave it is stated by the party record. What it is about is stated by the relationship record. What they said is stated by the interaction record. What it adds up to is stated by relationship review, which activity 12.2.1.3 computes. What was done with it is stated by the relationship record. It starts when a rule that affects the business is named by an obligation or a risk, an authority that affects the business is named by an obligation or a risk or a relationship's review falls due. It reads the relationship record. It is held to the delegation, decision rights and publication policy records. The external relationships agent performs it. It writes the relationship record."
+// Ours, printed from the slots below, definition: "Gather the feedback on the government relationships that people outside the business advise on, so that what people think of the government relationships that people outside the business advise on changes what the business does next. Who gave it is stated by the party record. What it is about is stated by the relationship record. What they said is stated by the interaction record. What it adds up to is stated by relationship review, which activity 12.2.1.3 computes. What was done with it is stated by the relationship record. It starts when a rule that affects the business is named by an obligation or a risk, an authority that affects the business is named by an obligation or a risk or a relationship's review falls due. It reads the relationship record. It is held to the delegation, decision rights and publication policy records. The external relationships agent performs it. It writes the relationship and advice given records."
 export const e12_2_1_5: Element = {
   id: "12.2.1.5", level: 4, parent: E12_2_1,
   pcf_id: 12873,
@@ -23,7 +24,10 @@ export const e12_2_1_5: Element = {
     means: proposed({ computed: RelationshipReviewComputation, from: E12_2_1_3 }, TEMPLATE_DRAFT),
     answer: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: AdviceGiven, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: Relationship, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

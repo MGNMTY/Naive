@@ -3,8 +3,9 @@ import { heldLikeItsParent, readersOfWhatItWrites, readsAndWritesExist, servesIt
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 const JobRequisitionChangedState = owed("job-requisition-changed-state", "trigger", "an event with no module yet", "a job requisition changes state");
@@ -25,10 +26,7 @@ export const e7_2_1_6: Element = {
     effect: proposed({ record: JobRequisition }, TEMPLATE_DRAFT),
     approved_by: proposed({ none: "the notice goes out by itself as soon as the request changes" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
-    { record: JobRequisition, type: "stored", place: "inside" },
-    { record: Relationship, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
+  outputs: [{ record: JobRequisition, type: "stored", place: "inside" }, { record: Relationship, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: JobRequisition, place: "inside" }], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),

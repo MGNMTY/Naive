@@ -21,8 +21,8 @@ const git = (...args: string[]) => sh("git", "-c", "user.name=t", "-c", "user.em
 const put = (path: string, text = "export {};\n") => { mkdirSync(join(dir, dirname(path)), { recursive: true }); writeFileSync(join(dir, path), text); };
 
 const scripts = [...new Set([...cheap, ...steps].flatMap((s) => s[2]).filter((a) => /\.(ts|mjs)$/.test(a) && existsSync(join(root, a))))];
-// test.ts imports the build kit's shard seconds and its pin module, and the quick check the step reads map's pure part, which are no step's script, so the copy needs them by name.
-for (const f of ["packages/daedalus/scripts/quick-check.ts", "test.ts", "packages/daedalus/src/testing/shard-seconds.ts", "packages/daedalus/src/testing/kit.ts", "packages/daedalus/src/testing/step-reads-map.ts", ...scripts]) cpSync(join(root, f), join(dir, f), { recursive: true });
+// test.ts imports the build kit's shard seconds and its pin module, and the quick check its failed lines and the step reads map's pure part, which are no step's script, so the copy needs them by name.
+for (const f of ["packages/daedalus/scripts/quick-check.ts", "packages/daedalus/scripts/failed-lines.ts", "test.ts", "packages/daedalus/src/testing/shard-seconds.ts", "packages/daedalus/src/testing/kit.ts", "packages/daedalus/src/testing/step-reads-map.ts", ...scripts]) cpSync(join(root, f), join(dir, f), { recursive: true });
 git("init", "-q", "-b", "main");
 git("add", "-A");
 git("commit", "-q", "-m", "base");
@@ -49,6 +49,33 @@ test("an untracked new checker runs every test that lists the checkers", () => p
 test("a staged new lint in platform runs them", () => { put("packages/naive/src/platform/lint-quick-fixture.ts"); git("add", "-A"); }, true);
 test("a new gate committed on the branch runs them", () => { put("packages/naive/src/engine/quick-fixture-gate.ts"); git("add", "-A"); git("commit", "-q", "-m", "gate"); }, true);
 test("a new helper beside the checkers runs none of them", () => put("packages/naive/src/checks/quick-fixture-helper.ts"), false);
+
+// A step node test.ts runs alone runs alone in the quick check too. The steps are read from test.ts's `exclusive`, so a
+// step added there is held here with no second list. --list prints the order the run follows.
+const HEADER = "alone, after the others:";
+const scriptOf = (name: string) => (steps.find(([n]) => n === name) ?? ["", "", []])[2].find((a) => /\.(ts|mjs)$/.test(a)) ?? "";
+const bump = (path: string) => writeFileSync(join(dir, path), `${readFileSync(join(dir, path), "utf8")}\n// changed\n`);
+{
+  reset();
+  const beside = steps.find(([name, , a]) => !exclusive.has(name) && a.length === 1 && a[0].endsWith("-test.ts") && existsSync(join(root, a[0])));
+  assert.ok(beside, "a step that runs beside others");
+  assert.ok(exclusive.size > 0, "test.ts names steps that run alone");
+  for (const name of exclusive) { assert.ok(existsSync(join(dir, scriptOf(name))), `${name}: its script is in the copy`); bump(scriptOf(name)); }
+  bump(beside[2][0]);
+  const plan = planned();
+  const at = plan.indexOf(HEADER);
+  assert.ok(at >= 0, `the list marks the steps that run alone\n${plan.join("\n")}`);
+  for (const name of exclusive) {
+    assert.equal(plan.filter((l) => l === name).length, 1, `${name}: planned once`);
+    assert.ok(plan.indexOf(name) > at, `${name}: runs beside other steps`);
+  }
+  assert.ok(plan.indexOf(beside[0]) >= 0 && plan.indexOf(beside[0]) < at, `${beside[0]}: held back to run alone`);
+  reset();
+  bump(beside[2][0]);
+  assert.ok(!planned().includes(HEADER), "a change that touches no such step lists none as alone");
+  passed++;
+  console.log("ok a step test.ts runs alone runs alone, after the others, and a step beside it does not");
+}
 
 // CI's plan for a pull request (EE-515). The reads map stands in for the one main publishes, and is as large as the real one.
 const check = (name: string, body: () => void) => { reset(); body(); passed++; console.log(`ok ${name}`); };
@@ -106,6 +133,27 @@ check("a pull request runs the plan, and the merge queue and main run every step
   assert.match(workflow, /node test\.ts --shard \$\{\{ matrix\.shard \}\}\/\$\{\{ needs\.classify\.outputs\.shard_count \}\} \$\{\{ github\.event_name == 'pull_request' && format\('--plan /);
   assert.match(workflow, /shards=\[1,2,3,4,5,6,7,8\]/);
 });
+
+// The groundwork check (EE-557) reads every view and every design under packages/ and names none of them: on 2026-12-26
+// fifteen views it refuses were added, and the quick check said "all passing".
+const groundwork = [...cheap, ...steps].filter((s) => s[2][0] === "packages/daedalus/src/checks/check-groundwork.ts").map((s) => s[0]);
+assert.equal(groundwork.length, 1, "the groundwork check is one step of test.ts");
+for (const [what, path, selected] of [
+  ["a new view", "docs/master/Z9-quick-fixture/README.md", true],
+  ["a new view of the build kit", "docs/master/daedalus/quick-fixture/README.md", true],
+  ["a design", "packages/naive/src/quick/quick.design.ts", true],
+  ["what a design's look back found", "packages/naive/src/quick/quick.before.json", true],
+  ["the steps of a use", "packages/naive/src/quick/quick.use.ts", true],
+  ["a decision, which a design may rest on", "docs/decisions/EE-99999.json", true],
+  ["code a design may stand on", "packages/naive/src/quick/quick.ts", true],
+  ["a note on the site", "company/site/quick-fixture.md", false],
+  ["a note beside the docs", "docs/quick-fixture.md", false],
+] as const) {
+  check(`${what} ${selected ? "runs" : "does not run"} the groundwork check`, () => {
+    put(path, "{}\n");
+    assert.equal(planned().includes(groundwork[0]!), selected, planned().join("\n"));
+  });
+}
 
 rmSync(planFile, { force: true });
 rmSync(dir, { recursive: true, force: true });

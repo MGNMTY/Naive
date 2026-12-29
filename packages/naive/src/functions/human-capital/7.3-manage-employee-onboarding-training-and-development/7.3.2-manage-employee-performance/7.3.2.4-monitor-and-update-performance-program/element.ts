@@ -3,11 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, MeetingObligation, PerformanceReview } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent, MeetingObligation } from "../../../../shared/owed.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Meeting } from "../../../../../records/types/meeting.record.ts";
 import { OrgUnit } from "../../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 10481, name: "Monitor and update performance program"
 // APQC PCF 8.0, element 10481, definition: "Assessing and revamping performance programs, including the instruments used to measure employee performance standards. Review and upgrade these performance programs to avoid any deprivations and ensure effectiveness."

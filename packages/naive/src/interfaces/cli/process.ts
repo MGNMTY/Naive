@@ -5,6 +5,7 @@
 //   naive process yes <question> --by <you> [--set <field>=<value>]...
 //   naive process no <question> --by <you> [--why "<your words>"]
 //   naive process retry|end <question> --by <you>
+//   naive process rerun <run> [--from <step> --by <you>]   run a finished run again from one of its steps
 //
 // A process is named by its id, such as 6.2.2. One that runs once for each record of a type is started for every record
 // that is due, or for the one `--for` names by its name or id. A question is named by the code printed beside it. The code
@@ -18,12 +19,10 @@
 // or another process holds the run. --json prints the questions and the traces with every id. --fixtures <file> answers
 // in place of the model from saved answers, for a rehearsal.
 
-import { createInterface } from "node:readline/promises";
 import { Console, Effect } from "effect";
 import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
 import { readJson } from "../../core/effect/fs.ts";
 import { err, out } from "../../core/effect/print.ts";
-import { runMain } from "../../core/effect/run.ts";
 import type { VentureServices } from "../../core/effect/runtime.ts";
 import { actingAgent } from "../../core/provenance.ts";
 import { dueAmong } from "../../engine/due.ts";
@@ -34,9 +33,9 @@ import { activitiesOf } from "../../engine/program/intake.ts";
 import { meaningOf } from "../../engine/program/lacks.ts";
 import { typesOf, unwritten, type Program } from "../../engine/program/program.ts";
 import { answerTo, fillOf, linesOf, missing, openQuestions, questionOf, type Change, type OpenQuestion } from "../../engine/program/questions.ts";
-import { routeOf, typeAt } from "../../engine/program/records.ts";
-import { onlyIdOf } from "../../engine/program/records.ts";
-import { versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
+import { onlyIdOf, routeOf, typeAt } from "../../engine/program/records.ts";
+import { programKey, versionOf, type RunTrace, type Said } from "../../engine/program/run.ts";
+import { usedText } from "../../engine/program/run-total.ts";
 import { codeOf, INCOMPLETE, startRun, UNDER_WAY, type SavedAnswers, type Started } from "../../engine/program/start.ts";
 import { isLive } from "../../engine/program/subject.ts";
 import { programFacts } from "../../engine/agents/function-spec.ts";
@@ -46,19 +45,19 @@ import { readSchema } from "../../records/index.ts";
 import { Request } from "../../records/types/request.record.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import "../../router/router.ts";
+import { atTerminal, type Prompt, sentence } from "./at-terminal.ts";
 
 const USAGE = `usage: naive process                              every question that waits on you
        naive process <id> [--for <record>]        start a process, such as 6.2.2, or see where it stands
        naive process yes <question> --by <you> [--set <field>=<value>]...
        naive process no <question> --by <you> [--why "<your words>"]
        naive process retry|end <question> --by <you>
+       naive process rerun <run> [--from <step> --by <you>]   run a finished run again from one of its steps, or see its steps
        naive process now                          only what cannot wait, such as a system that is down
        naive process answers [<id>]               what you answered before and may change
        naive process change <answer>              be asked one of those again; the old answer stands until you give a new one
        with any of them: [--venture <dir>] [--json] [--fixtures <saved answers.json>]`;
 
-/** Puts one line to the person at the terminal, and answers what they typed, or null once they close it. */
-export type Prompt = (_line: string) => Effect.Effect<string | null>;
 /** What one call was given: where, by whom, with which saved answers, and the terminal when a person sits at it. */
 type Call = { readonly dir: string; readonly by: string | undefined; readonly saved: SavedAnswers | undefined; readonly json: boolean; readonly prompt: Prompt | null };
 
@@ -127,8 +126,8 @@ const questionText = (q: OpenQuestion, subject: Readonly<Record<string, unknown>
     const put = q.lacks.later === null ? [] : [`You said not yet on ${dayOf(q.lacks.later)}, so this is not put to you again. It stays open here.`, ""];
     return [head, "", ...put.map((l) => indent(l)), indent(a.text), "", indent(`Waiting for it: ${q.lacks.waits.join("; ")}.`),
       ...(a.record.back ? ["", indent(`The last answer was not taken: ${a.record.back}.`)] : []),
-      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held === undefined ? " (needed)" : ""}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (you gave: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
-      ...(how ? ["", `${line("yes <question>")}${missing(a).map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
+      ...(a.fill.length ? ["", "  What it needs:", ...a.fill.map((k) => { const held = a.record.value[k], means = meaningOf(a.schema, k); return `    ${k}${held !== undefined ? "" : a.mayFill?.includes(k) && !q.lacks?.tool ? " (the waiting work checks it)" : " (needed)"}${means === null ? "" : `: ${means}`}${held === undefined ? "" : ` (${q.lacks?.there ? "now" : "you gave"}: ${typeof held === "string" ? held : JSON.stringify(held)})`}`; })] : []),
+      ...(how ? ["", `${line("yes <question>")}${[...missing(a), ...(q.lacks.tool ? [] : (a.mayFill ?? []).filter((k) => q.lacks?.there || a.record.value[k] === undefined))].map((k) => ` --set ${k}="..."`).join("")}`, `${line("no <question>")}   ${q.lacks.tool ? "to leave it for later" : "if you do not have it yet"}`] : [])].join("\n");
   }
   return [head, "", indent(a.text), "", indent(`${named(a.type, a.record.id, a.record.value).replace(/^./, (c) => c.toUpperCase())}`),
     ...(a.record.shows ? [indent(a.record.shows, "    ")] : []),
@@ -178,18 +177,23 @@ const stoppedText = (p: Program, t: RunTrace, what: string): string => {
 };
 
 /** What a run came to, in words, or null when all it did was ask. */
-const outcomeText = (p: Program, s: Started, about: string): string | null => {
+export const outcomeText = (p: Program, s: Started, about: string): string | null => {
   const what = `${p.title} (${p.id})${about}`;
   if (s.kind === "under-way") return `${what} is being run by another process just now, so nothing was started.`;
   const t = s.trace;
   if (t.waitsOn && t.version !== versionOf(p)) return `Naive has changed ${what} since it asked this, so your answer was not taken and the run cannot go on. End it, then start the process again.`;
   if (t.waitsOn) return null;
   if (t.subjectEnded) return `Closed: ${what}. The record it was for has ended, so nobody is asked any more.`;
-  if (t.outcome === "ended") return `Ended: ${what}. Start it again with naive process ${p.id}.`;
+  if (t.outcome === "ended") return `Ended: ${what}. Start it again with naive process ${p.id}${t.run ? `, or from one of its steps with naive process rerun ${t.run}` : ""}.`;
   if (!Object.keys(p.activities).length) return `${what} did nothing, because its steps are not written yet.`;
   if (t.outcome === "waiting") return stoppedText(p, t, what);
-  return [`Done: ${what}.`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
+  return [`Done: ${what}.${t.run ? ` To run it again from one of its steps: naive process rerun ${t.run}` : ""}`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
 };
+
+/** What a run that finished, ended or stopped used of the model, or null when it asked none or only asks a person something. */
+const totalText = Effect.fnUntraced(function* (dir: string, s: Started) {
+  return s.kind === "under-way" || s.trace.run === undefined ? null : usedText(yield* (yield* Keeper)(dir).runs.costs(s.trace.run));
+});
 
 /** How many records a finished run names before it says how many more there are. */
 const NAMED = 12;
@@ -252,6 +256,8 @@ const give = Effect.fnUntraced(function* (c: Call, q: OpenQuestion, said: Said |
   if (told) yield* out(told);
   const made = yield* madeText(c.dir, p, ran);
   if (made) yield* out(made);
+  const used = told ? yield* totalText(c.dir, ran) : null;
+  if (used) yield* out(`  ${used}`);
   return ran;
 });
 
@@ -396,6 +402,8 @@ const start = Effect.fnUntraced(function* (c: Call, id: string, about: string | 
       yield* quiet(told);
       const made = yield* madeText(c.dir, p, started);
       if (made) yield* quiet(made);
+      const used = yield* totalText(c.dir, started);
+      if (used) yield* quiet(`  ${used}`);
     }
   });
   let only: string | undefined;
@@ -445,6 +453,35 @@ const change = Effect.fnUntraced(function* (c: Call, code: string): Effect.fn.Re
   return codeOf(ran);
 });
 
+/** Runs a finished run again from the step a person names, or lists its steps when they name none. */
+const rerun = Effect.fnUntraced(function* (c: Call, run: string, step: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
+  const line = yield* (yield* Keeper)(c.dir).runs.ran(run);
+  if (!line) return yield* new CannotRun({ message: `there is no finished run ${run} here` });
+  const p = line.program ? allPrograms.find((x) => programKey(x) === line.workflow) : undefined;
+  if (!p) return yield* new CannotRun({ message: `run ${run} is a run of ${line.workflow}, which is no process of this version of Naive` });
+  if (step === undefined) {
+    const steps = activitiesOf(p, line.for ? "subject" : "intake"), done = new Set(line.steps);
+    if (c.json) yield* out(JSON.stringify({ run, process: p.id, steps: steps.map((s) => ({ step: s, title: p.activities[s]!.title, met: done.has(s) })) }, null, 2));
+    else yield* out([`${p.title} (${p.id}). Name the step to run it again from:`, ...steps.map((s) => `  ${s}  ${p.activities[s]!.title}${done.has(s) ? "" : ", which that run did not finish"}`), "", `  naive process rerun ${run} --from <step> --by <you>`].join("\n"));
+    return 0;
+  }
+  const who = yield* personOf(c.dir, c.by);
+  if ("why" in who) return yield* new CannotRun({ message: `not run again: ${who.why.replace("only a person answers a process", "only a person runs one again").replace("who is answering", "who asks")}` });
+  const ran = yield* startRun(p, c.dir, { rerun: { run, step, by: who.by }, saved: c.saved }), about = { process: p.id, subject: line.for };
+  const questions = yield* openQuestions(c.dir, about);
+  if (c.json) { yield* out(JSON.stringify({ runs: [{ subject: line.for ?? null, started: ran }], questions }, null, 2)); return codeOf(ran); }
+  if (ran.kind === "ran") {
+    const kept = [...new Set(ran.trace.lines.filter((l) => l.carried).map((l) => l.activity))];
+    yield* out(`Running it again from "${p.activities[step]!.title}", ${who.by}. ${kept.length ? `Taken over as they stand: ${kept.map((s) => `"${p.activities[s]!.title}"`).join(", ")}.` : "Nothing before it could be taken over, so every step runs again."}`);
+  }
+  yield* sayFirst(c, p, questions);
+  const told = outcomeText(p, ran, ""), made = yield* madeText(c.dir, p, ran);
+  if (told) yield* out(told);
+  if (made) yield* out(made);
+  yield* show(c, questions, true);
+  return codeOf(ran);
+});
+
 /** Gives one answer from the flags. */
 const answer = Effect.fnUntraced(function* (c: Call, word: Answer, code: string, changes: readonly Change[], why: string | undefined): Effect.fn.Return<number, NaiveError, VentureServices> {
   const q = questionOf(yield* openQuestions(c.dir), code);
@@ -472,7 +509,7 @@ export const processCommand = Effect.fn("processCommand")(function* (dir: string
   for (let i = 0; i < args.length; i++) {
     const a = args[i]!;
     if (a === "--json" || a === "--quiet") values.set(a, []);
-    else if (["--for", "--by", "--why", "--set", "--fixtures"].includes(a)) {
+    else if (["--for", "--from", "--by", "--why", "--set", "--fixtures"].includes(a)) {
       const v = args[++i];
       if (v === undefined) return yield* usage(`${a} needs something after it.`);
       values.set(a, [...(values.get(a) ?? []), v]);
@@ -482,6 +519,11 @@ export const processCommand = Effect.fn("processCommand")(function* (dir: string
   const one = (k: string): string | undefined => values.get(k)?.at(-1), [first, second, ...more] = words;
   const file = one("--fixtures"), saved = file === undefined ? undefined : (yield* readJson(file)) as SavedAnswers;
   const json = values.has("--json"), c: Call = { dir, by: one("--by") ?? process.env.MENTURA_PERSON, saved, json, prompt: json ? null : prompt };
+  if (first === "rerun") {
+    if (!second || more.length || ["--set", "--why", "--for"].some((k) => values.has(k))) return yield* usage("rerun takes one finished run, named by its id.");
+    return yield* rerun(c, second, one("--from"));
+  }
+  if (values.has("--from")) return yield* usage("--from goes with rerun.");
   if (isAnswer(first)) {
     if (!second || more.length || values.has("--for")) return yield* usage(`${first} answers one question, named by its code.`);
     const typed = values.get("--set") ?? [], changes = typed.map(changeOf), bad = typed.find((_, i) => changes[i] === null);
@@ -519,26 +561,7 @@ export const processForAssistant = Effect.fn("processForAssistant")(function* (d
   return [lines.join("\n").trim(), ...(code === UNDER_WAY ? [LEAVE_IT] : [])].join("\n\n");
 });
 
-const sentence = (text: string): string => `${text.replace(/^[a-z](?=[a-z]* )/, (c) => c.toUpperCase())}${/[.\n\]]$/.test(text) ? "" : "."}`;
-
-/** The terminal this process runs at, or null when nobody sits at one or an agent is acting. */
-const terminal = (): { readonly prompt: Prompt; readonly close: () => void } | null => {
-  if (!process.stdin.isTTY || !process.stdout.isTTY || actingAgent() !== null) return null;
-  const rl = createInterface({ input: process.stdin, output: process.stdout });
-  const closed = new Promise<null>((settle) => rl.once("close", () => settle(null)));
-  return { prompt: (line) => Effect.promise(() => Promise.race([rl.question(line).catch(() => null), closed])), close: () => rl.close() };
-};
-
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const [dir = ".", ...args] = process.argv.slice(2), at = terminal();
-  // A refusal is printed as it is said, with no word before it for the kind of error it is.
-  const put = (where: string) => processCommand(where, args, at?.prompt ?? null);
-  const { isOnPostgres, signedIn, signOut } = await import("../signed-in.ts");
-  const code = await runMain((isOnPostgres() ? signedIn(put) : put(dir)).pipe(Effect.catchTags({
-    CannotRun: (e) => Effect.as(err(sentence(e.message)), 2),
-    Refused: (e) => Effect.as(err(sentence(e.message)), 1),
-  })));
-  at?.close();
-  await signOut();
-  if (code !== undefined) process.exitCode = code;
+  const [dir = ".", ...args] = process.argv.slice(2);
+  await atTerminal(dir, (where, prompt) => processCommand(where, args, prompt));
 }
