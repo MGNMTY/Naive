@@ -9,6 +9,8 @@ import {
 import { kindProblems } from "../src/platform/graph/naive-words.ts";
 import { type Actor, type KindId } from "../../statechart/src/machine.ts";
 import { blocksFrom, readBlocks, renderBlocks, shapeProblems, statusEnum, withCoverage } from "./record-kinds.ts";
+import { draftStates, proposedStates } from "../src/engine/record-draft.ts";
+import { kindViews } from "../src/checks/check-folder.ts";
 import { runPromise } from "../src/core/effect/run.ts";
 import { registryOf, Validator } from "../src/records/validate.ts";
 import { RECORDS, readSchema } from "../src/records/index.ts";
@@ -190,6 +192,13 @@ expect("a field with two lists in it is an error", "error" in resolve({ field: "
     const values = statusEnum(schema, b.field);
     return values !== null && values.every((v) => v in b.states) && Object.keys(b.states).every((s) => values.includes(s));
   }));
+  const seconds = blocks.filter((b) => b.own_field_only);
+  expect("a record with a second lifecycle keeps the draft states of its first, at the door and in the folder check", seconds.length > 0 && seconds.every((b) => {
+    const first = blocks.find((x) => x.record === b.record && x.list === null && !x.own_field_only);
+    const want = first ? proposedStates(first.states).join(",") : "";
+    const folder = kindViews().find((k) => k.record === b.record && !k.parts)?.draft;
+    return want !== "" && draftStates().get(b.record)?.join(",") === want && folder?.join(",") === want;
+  }), seconds.map((b) => `${b.record}: ${draftStates().get(b.record)}`).join("; "));
   expect("blocks.ts matches a fresh run", readFileSync(join(root, "packages/naive/src/engine/kinds/blocks.ts"), "utf8") === renderBlocks(blocks));
   const coverage = JSON.parse(readFileSync(join(root, "packages/naive/src/checks/graph-coverage.json"), "utf8")) as { covered: Record<string, string>; exceptions: Record<string, string> };
   const next = withCoverage(coverage, blocks);
