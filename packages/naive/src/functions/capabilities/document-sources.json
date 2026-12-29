@@ -254,7 +254,8 @@
     "Logging an issue or area for improvement",
     "Remedial actions",
     "Monitoring and evaluation"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.1.5.3",
@@ -2877,7 +2878,8 @@
     "Responsible",
     "Costs",
     "Benefits and savings"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.10.2.1",
