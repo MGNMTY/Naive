@@ -59,7 +59,7 @@ import { now } from "../../platform/clock.ts";
 import { judgeEffect } from "../caching.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
-import { allows, allowsHeld, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
+import { allows, allowsHeld, keepingOthers, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
 import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Proposal } from "./ask-first.ts";
 import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
@@ -405,6 +405,8 @@ const hasWorkOn = (t: Task, r: Rec, f: Facts): boolean =>
   t.kind === "person" ? (t.only ? t.only(r, f) : true) && !hasYes(t, r) : t.kind === "label" ? t.only(r, f) : t.kind === "generate" && t.each ? t.each(f).some((b) => b.about === undefined || b.about === r.id) : true;
 /** The ids of the records at one place. Pure. */
 const idsAt = (all: ReadonlyMap<string, readonly Rec[]>, place: string): ReadonlySet<string> => new Set((all.get(place) ?? []).map((r) => r.id));
+/** Whether a person step remembers which live records it put to the person: every one that may change such a record, also when it names no act. Pure. */
+const showsLive = (t: PersonTask): boolean => t.act?.act !== "create";
 /** Why an activity goes back to its tasks when records came after they read. Pure. */
 const cameSince = (news: readonly string[]): string => `${news.join(", ")} appeared since this was read`;
 /** The act a task's records are changed by: its own, or for a judge the act of the task beside it that changes what it judges. Pure. */
@@ -694,7 +696,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const base = yield* keeper.version(type, rec.id);
         const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
-        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null;
+        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null, kept: Rec["value"] | null = null;
         // Asked about a record that did not exist, a person said nothing about a draft somebody wrote of it since.
         if (draft && read.some((r: Open) => r.id === rec.id && r.kept)) return { ok: true, there: true };
         if (draft) {
@@ -720,7 +722,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             // A request another element raised is not made twice: this ask joins it, so the owner answers both at once (EE-345).
             joined = person === undefined && was?.held === undefined ? joinedAsk(act, was, rec, run) : null;
             corrected = person === undefined ? correctedAsk(act, was, rec) : null;
-            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, corrected ?? rec.value, asked ?? null);
+            // Another process may have changed a field of its own since the task read the record, and that stays (EE-608).
+            if (person === undefined && !joined && !corrected && was && asked) kept = keepingOthers(act, asked, was.value, rec.value);
+            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, corrected ?? kept ?? rec.value, asked ?? null);
             const elsewhere = raisedElsewhere(act, was?.value, task);
             if (elsewhere) return { ok: false, error: elsewhere };
             if (answer.go === "refuse") return { ok: false, error: answer.why };
@@ -730,7 +734,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           }
         }
         // A decision a person's answer changes carries who said it, a no too, and the name is checked here, never taken from the record.
-        let last = joined ?? corrected ?? rec.value;
+        let last = joined ?? corrected ?? kept ?? rec.value;
         if (person !== undefined && typeAt(type) === DecisionRecord.id) {
           const sign = yield* keeper.signed(read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person);
           if (sign.ok === false) return { ok: false, error: sign.error };
@@ -750,13 +754,13 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         // A person's write is live, so the draft it answers is settled and nobody is asked for it again.
         if (got.ok && !got.held && person !== undefined) yield* keeper.settle(type, rec.id, person);
-        return got;
+        return kept === null ? got : { ...got, value: { ...last } };
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
     if (w.ok && !w.there && !read.some((r) => r.id === rec.id)) c.made.add(`${type}/${rec.id}`);
     if (person === undefined && w.draft !== undefined) {
       const old = renamed(type, rec.id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
-      c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: rec.value, asks: w.waits !== true,
+      c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: w.value ?? rec.value, asks: w.waits !== true,
         from: [...new Set([...basedOn, ...had?.from ?? []])].filter((f) => !itself(f)), on: new Set([...had?.on ?? [], ...on].filter((f) => !itself(f))) });
     }
     return w;
@@ -1052,7 +1056,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     /** What waits by the records as they are now, with whatever is kept for this person worked out again where it has to be. */
     const fresh = Effect.fnUntraced(function* () { return yield* standing(seenBy(yield* rework(aid, t.writes, yield* readAll()), [])); });
     let at = keeps() ? yield* fresh() : yield* standing(records), left: readonly Open[] = at.open;
-    if (changesAny(t)) c.shown.set(tid, idsAt(at.now, t.writes));
+    if (showsLive(t)) c.shown.set(tid, idsAt(at.now, t.writes));
     for (const [id, first] of at.later) c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `${id} is not asked about yet: it was built on ${first.map(nameOfDraft).join(", ")}, which waits for a person first`));
     if (!left.length) { c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `nothing of ${t.writes} to confirm, so no one is asked`)); return; }
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${left.map((r) => r.id).join(", ")}`));
@@ -1094,7 +1098,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `the records changed while this question stood, so it is worked out again${gone.length ? `; ${gone.join(", ")} no longer waits for an answer` : ""}`));
         // News is no failed try, so the tries start again. The records changed first, so this ends when they stop changing.
         c.tries.set(aid, 0);
-        if (changesAny(t)) c.shown.set(tid, idsAt(at.now, t.writes));
+        if (showsLive(t)) c.shown.set(tid, idsAt(at.now, t.writes));
         left = at.open;
         continue;
       }
@@ -1196,6 +1200,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           if (barred !== null) { again(barred); continue; }
         }
         const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
+        // A no may write too, and is not written over what somebody else gave that field while the person answered.
+        const over = one.answer === "confirm" ? [] : Object.keys(value).filter((k) => !same(r.value[k], was.value[k]) && !same(r.value[k], value[k]));
+        if (over.length) { crossed.add(was.id); again(`${over.join(" and ")} changed after it was asked about, so see what stands now and answer again`); continue; }
         const lacks = one.answer === "confirm" ? (t.fill ?? []).filter((k) => value[k] === undefined || value[k] === null) : [];
         if (lacks.length) { again(`it still has no ${lacks.join(" and no ")}`); continue; }
         if (one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held)) {
