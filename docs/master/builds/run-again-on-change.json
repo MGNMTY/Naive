@@ -145,7 +145,7 @@
       },
       {
         "source": "RecordChanged.cfg",
-        "case": "an input that says run-again asks the run mechanism for one run, keyed by element, record type and version",
+        "case": "an input that says run-again asks the run mechanism for one run, keyed by element, record type, the record's id and version",
         "test": "packages/naive/src/functions/metamodel/record-changed-test.ts"
       },
       {

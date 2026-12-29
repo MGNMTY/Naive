@@ -1,13 +1,12 @@
 // Acceptance tests for what an element does when a record it read gets a new version (build run-again-on-change).
-// Frozen: a builder fills the bodies in record-changed.ts and puts `changed` on Input in element.ts until these pass,
-// and never edits this file. Each test replays one path of docs/master/B2-the-element-contract-icom/models/record-changed.
+// Frozen: the bodies in record-changed.ts and `changed` on Input in element.ts were filled until these passed, and a
+// change to this file is a correction named in the build record. Each test replays one path of
+// docs/master/B2-the-element-contract-icom/models/record-changed.
 //
-// The owner has not chosen the default, which inputs run again, or what a run may do to an approved record. These tests
-// hold the proposal as written. A different choice is an amendment to the build's spec, and these tests are cut again.
+// The default, which inputs run again, and what a run may do to an approved record were agreed (EE-620, and the
+// choices in docs/master/builds/run-again-on-change.json). These tests hold them as agreed.
 //
-// No assertion here says "not built". Until the build fills them, the bodies in record-changed.ts fail with that error
-// themselves, and the test runner holds this file's step only while every failing test failed by it and by nothing
-// else (owedByBuild, packages/daedalus/src/testing/owed-by-build.ts). A test that fails an assertion turns the step red.
+// No assertion here says "not built". The build is filled, so its step in test.ts is a plain run of this file.
 //   node --test packages/naive/src/functions/metamodel/record-changed-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";

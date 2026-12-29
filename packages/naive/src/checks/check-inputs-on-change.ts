@@ -17,10 +17,11 @@
 import { Effect } from "effect";
 import { CannotRun } from "../core/effect/errors.ts";
 import { runMain } from "../core/effect/run.ts";
+import recorded from "./inputs-on-change.json" with { type: "json" };
 import { Input, ON_CHANGE, valueOf, type Element, type InputOnChange, type OnChange } from "../functions/metamodel/element.ts";
 
-/** The inputs that stated nothing when this check started (2026-12-26). It may only shrink. */
-export const BASELINE = 6276;
+/** The inputs that stated nothing when this check started (2026-12-26), held in inputs-on-change.json. It may only shrink. */
+export const BASELINE: number = recorded.unstated;
 
 /** The inputs an element's own inputs slot states: declared, proposed or verified. A hole or a rule states none. Pure. */
 export const statedInputs = (e: Element): readonly InputOnChange[] => valueOf(e.inputs) ?? [];
