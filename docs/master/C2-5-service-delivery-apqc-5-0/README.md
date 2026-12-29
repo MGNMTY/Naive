@@ -25,7 +25,7 @@ The function is a switch. It runs only while a person has switched it on, and a 
 This view is the function's contract. The detail sits on four pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups and 12 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 5 record types is owned, the inputs, the inbound and outbound requests, the 5 needs, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 7 record types is owned, the inputs, the inbound and outbound requests, the 5 needs, the reads deleted, and one contract row per process.
 - [The moves and scenarios of an offer and an engagement](scenarios.md): the moves each may make and who makes them, with the engagement's changes of scope and deliverables, and two people acting on one at once.
 - [Runtime scenarios](runtime-scenarios.md): a service level, a service system and a run.
 
@@ -92,7 +92,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Function | 12 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | The lifecycle of each kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 5 record types: the business owns `service-level`, a process group each other one (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
+| Structure | 7 record types: the business owns `service-level`, `customer-requirement` and `service-solution`, a process group the rest. | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
 | Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
 | Effects | A delivery and a message to a customer leave the box; a person or a signed agreement stands behind each. | The outside boundary view's rule for effects. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
