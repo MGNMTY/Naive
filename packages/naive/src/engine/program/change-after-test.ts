@@ -42,11 +42,11 @@ const business = () => {
     /** A person's yes to the change of a service in use, which the door holds for them: the draft goes live. */
     yes: (): void => { const held = join(dir, `_drafts/${S.replaceAll("/", "__")}__p-1.json.draft`); writeFileSync(at(S, "p-1"), readFileSync(held, "utf8")); rmSync(held); },
     requests: () => existsSync(join(dir, R)) ? readdirSync(join(dir, R)).map((f) => f.replace(".json", "")).sort() : [],
-    run: async (p: Program, answer: (_asked: string) => unknown = () => assert.fail("no model is asked"), opts: { readonly answer?: { readonly answer: "confirm" | "reject"; readonly by: string } } = {}): Promise<RunTrace> => {
+    run: async (p: Program, answer: (_asked: string) => unknown = () => assert.fail("no model is asked"), opts: { readonly subject?: string; readonly answer?: { readonly answer: "confirm" | "reject"; readonly by: string } } = {}): Promise<RunTrace> => {
       const model = ModelFake((a: { messages: readonly { content: string }[] }) => ({ text: JSON.stringify(answer(a.messages.map((m) => m.content).join("\n"))), calls: [], usage: null, model: "stand-in" }));
       const rt = ManagedRuntime.make(programLayer(p, dir, { model }, layerMemory));
       try {
-        const first = await rt.runPromise(runProgram(p, dir, {}));
+        const first = await rt.runPromise(runProgram(p, dir, opts.subject ? { subject: opts.subject } : {}));
         return opts.answer ? await rt.runPromise(runProgram(p, dir, { answer: { ...opts.answer, run: first.run!, wait: first.waitsOn! } })) : first;
       } finally { await rt.dispose(); }
     },
@@ -202,6 +202,27 @@ test("a request stays open when the model leaves its record out of the answer, a
     await b.run(once(false), () => [one]);
     assert.equal(b.read(R, CHANGE)!["status"], "answered");
   }
+});
+test("a request stays open when the work passes its record over", async () => {
+  const b = business(), judge = (only: boolean): Task => task.worker.label({
+    title: "Look at it again", reads: [Service], mayRead: [Request], act: modify(Service, ["description"], { while: { field: "status", is: ["active"] } }), site: { site: "test-look-again", line: { yes: 0.7 }, questions: {} } as unknown as QuestionFile, owns: ["description"], only: () => only,
+    ask: () => ({ state: {}, questions: {} }), settle: (r) => ({ value: r.value, verdict: "settled", why: "TEST" }), decide: (r) => ({ value: r.value, verdict: "settled", why: "TEST" }),
+  });
+  const does = (t: Task): Program => only("8.2.3", { "8.2.3.N1.N1": t, "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  for (const t of [{ ...work(), each: () => [] }, judge(false)]) { await b.run(does(t)); assert.equal(b.read(R, CHANGE)!["status"], "requested"); }
+  await b.run(does(judge(true)));
+  assert.equal(b.read(R, CHANGE)!["status"], "answered");
+});
+test("a run for one record closes no request about another", async () => {
+  const b = business(), OTHER = CHANGE.replace("p-1", "p-3"), about: string[] = [];
+  b.service("p-3", { description: "TEST made for aim one" });
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  const r = b.read(R, CHANGE)!;
+  b.put(R, CHANGE, { ...r, basis: ["service/p-1", "service/p-3"] }); b.put(R, OTHER, { ...r, id: OTHER, basis: ["service/p-3"] });
+  const each = program({ id: "8.2.3", level: 3 }, { subject: Service, activities: { "8.2.3.N1": activity({ title: "Work", entry: always, exit: looked, tasks: { "8.2.3.N1.N1": work(), "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") } }) } });
+  await b.run(each, (asked) => { const id = /whose id is "([^"]+)"/.exec(asked)![1]!; about.push(id); return [{ id, description: "TEST made for aim one" }]; }, { subject: "p-3" });
+  assert.deepEqual([about, b.read(R, OTHER)!["status"], b.read(R, CHANGE)!["status"]], [["p-3"], "answered", "requested"]);
 });
 test("a request stays open while the judge its work asks gave no answer", async () => {
   const b = business();

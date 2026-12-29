@@ -83,15 +83,15 @@ export const asksForChange = <T>(type: TypedHandle<T>, says: AsksForChange): Rea
 
 /**
  * The last task of the later process: it closes each request that the task `after` read and got through, as it read it. A
- * request that came or was worded again since then stays open, and so does one while the change to its record waits for a
- * person's yes or the work gave no answer about that record, and every one when the door refused a write of that task. With `ids` it answers for those records alone, and another process may answer for others.
+ * request that came or was worded again since then stays open. So does one whose record waits for a person's yes, got no
+ * answer or is another run's, and every one when the door refused a write of that task. With `ids` it answers for those records alone.
  */
 export const closesChanges = <T>(type: TypedHandle<T>, after: string, ids?: IdStarts): Task => task.code.compute({
   title: `Close the requests for a change to a ${type.id}`, act: closesChange(type, ids), reads: [Request], mayRead: [type], after,
   compute: (f) => {
     const read = f.workedFrom?.get(placeOf(Request)) ?? [];
-    const waits = (id: string): boolean => (f.records.get(placeOf(type)) ?? []).some((r) => r.id === id && r.held !== undefined);
-    return openChanges(type, f, ids).flatMap(({ request, about }) => !waits(about) && !f.undone?.has(about) && read.some((r) => r.id === request.id && JSON.stringify(r.value) === JSON.stringify(request.value)) ? [{ id: request.id, value: { ...request.value, status: "answered" } }] : []);
+    const shown = (id: string): readonly Rec[] => (f.records.get(placeOf(type)) ?? []).filter((r) => r.id === id), looked = (id: string): boolean => shown(id).length > 0 && shown(id).every((r) => r.held === undefined) && !f.undone?.has(id);
+    return openChanges(type, f, ids).flatMap(({ request, about }) => looked(about) && read.some((r) => r.id === request.id && JSON.stringify(r.value) === JSON.stringify(request.value)) ? [{ id: request.id, value: { ...request.value, status: "answered" } }] : []);
   },
 });
 

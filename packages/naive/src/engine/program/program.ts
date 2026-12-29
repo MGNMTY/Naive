@@ -74,7 +74,7 @@ export type Facts = {
   readonly searched?: readonly Searched[];
   /** By place, the records that the task named in `after` read in this run, as they stood then. Empty until that task got through its work. Only for a task that names one (./change-after.ts). */
   readonly workedFrom?: ReadonlyMap<string, readonly Rec[]>;
-  /** The ids of the records that task was to look at and got no answer about. Only for a task that names one in `after`. */
+  /** The ids of the records that task got no answer about, when a model or a judge answers it. Only for a task that names one in `after`. */
   readonly undone?: ReadonlySet<string>;
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];

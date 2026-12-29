@@ -13,6 +13,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { MarketAnalysis } from "../../../../records/types/market-analysis.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Mission } from "../../../../records/types/mission.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
@@ -28,7 +29,7 @@ const BetReviewDue = owed("bet-review-due", "trigger", "a schedule with no modul
 // APQC PCF 8.0, element 10038, name: "Define and evaluate strategic options to achieve the mission"
 // APQC PCF 8.0, element 10038, definition: "Assessing sets of strategic decisions designed to drive the organization's long-term objectives. Identify various strategies concerning core functional areas. Appraise strategic options in light of auxiliary decision frameworks that ensure smooth functioning, the advancement of functional efficiencies, and vitality. Involve senior management executives, especially strategy and/or business unit personnel, with need-based consultative assistance from professional services providers."
 // Ours, printed from the slots below, name: "Prepare the decision about which way to reach the mission"
-// Ours, printed from the slots below, definition: "Prepare the decision about which way to reach the mission, so that the choice about which way to reach the mission is made once, by the one who may make it, for reasons that can be read later. The question is stated by the mission record. What could be chosen is stated by the value proposition record. The options are judged by the goal record and the constraints record. What is known about each option is stated by the swot record and the bet record. Who may decide is stated by the decision rights record. What follows from it is stated by the long term strategy record. It starts when the mission is accepted or a bet review falls due. It reads the mission, validation problem, stakeholder profile, constraints, goal, market analysis, industry anatomy, competitor, money summary, product, research synthesis, validation pricing and validation solution records. It is held to the venture phase record. The strategy agent performs it. It writes the value proposition, swot and bet records."
+// Ours, printed from the slots below, definition: "Prepare the decision about which way to reach the mission, so that the choice about which way to reach the mission is made once, by the one who may make it, for reasons that can be read later. The question is stated by the mission record. What could be chosen is stated by the value proposition record. The options are judged by the goal record and the constraints record. What is known about each option is stated by the swot record and the bet record. Who may decide is stated by the decision rights record. What follows from it is stated by the long term strategy record. It starts when the mission is accepted or a bet review falls due. It reads the mission, validation problem, stakeholder profile, constraints, goal, market analysis, industry anatomy, competitor, money summary, product, research synthesis, validation pricing and validation solution records. It is held to the venture phase record. The strategy agent performs it. It writes the value proposition, material topic, swot and bet records."
 export const e1_2_2: Element = {
   id: "1.2.2", level: 3, parent: E1_2,
   pcf_id: 10038,
@@ -43,6 +44,7 @@ export const e1_2_2: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: ValueProposition, type: "stored", place: "inside" },
+    { record: MaterialTopic, type: "stored", place: "inside" },
     { record: Swot, type: "stored", place: "inside" },
     { record: Bet, type: "stored", place: "inside" },
   ], VIEW_DRAFT),

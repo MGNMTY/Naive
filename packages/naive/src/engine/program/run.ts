@@ -366,7 +366,7 @@ type Carried = {
   shown: Map<string, ReadonlySet<string>>;
   /** The records each task that got through all its work had read, by task and place. A run that goes back for new records passes over the others, so what the task read before that stands. */
   workedFrom: Map<string, ReadonlyMap<string, readonly Rec[]>>;
-  /** By task, the records it was to look at and got no answer about when it last ran: the model left one out, its draft was refused, or the judge said nothing. */
+  /** By task a model answers, the records it got no answer about when it last ran: it passed one over, the model left it out, its draft was refused, or the judge said nothing. */
   undone: Map<string, Set<string>>;
   /** What each judge task last asked about each record, as task and id, so the same question is not put twice. */
   posed: Map<string, string>;
@@ -913,8 +913,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
     const seen = handedTo(tid, t, records), looksFor = t.search?.(factsOf(seen, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
     // Code can't tell whether a record the model says nothing about was looked at, so it counts as one that was not.
-    const standing = (records.get(t.writes) ?? []).map((r) => r.id);
-    if (!t.each) owes(tid, standing);
+    // Each draft that comes through takes its record off (`draft`).
+    owes(tid, records.get(t.writes) ?? [], before);
     if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, put, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (seen.get(r) ?? []).map((x) => x.value)])) });
     const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(seen, c)) ?? [];
     if (wanted.length) c.texts = yield* textsOf(wanted);
@@ -922,8 +922,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       && !(b.about !== undefined && before?.has(b.about) && current.find((r) => r.id === b.about)?.held === undefined)
       && !(b.about !== undefined && put.has(b.about))
       && whose(c, t.writes, { id: b.about ?? "", value: { ...current.find((r) => r.id === b.about)?.value, ...b.fixed } }) !== "another");
+    // Without a brief nobody is asked, so every record is still owed an answer.
     if (!briefs.length) c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `no ${t.writes} to write, so no model is asked`));
-    owes(tid, briefs.flatMap((b) => b.about ?? c.about ?? standing));
     for (const b of briefs) yield* draft(aid, tid, t, records, from, reason, pages, put, { ...b, about: b.about ?? c.about });
   });
 
@@ -948,8 +948,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     return new Map(got);
   });
 
-  /** Notes records a task has to get an answer about. */
-  const owes = (tid: string, ids: readonly string[]): void => { c.undone.set(tid, new Set([...(c.undone.get(tid) ?? []), ...ids])); };
+  /** Notes every record a task has to get an answer about, before it gets any. A run that goes back owes none about what it was shown before. */
+  const owes = (tid: string, all: readonly Rec[], before?: ReadonlySet<string>): void => { c.undone.set(tid, new Set([...(c.undone.get(tid) ?? []), ...all.map((r) => r.id).filter((id) => !before?.has(id))])); };
 
   /** Asks the model for one brief, checks what it wrote and writes it through the door. */
   const draft = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, pages: Found["pages"] | null, put: ReadonlySet<string>, brief: Omit<Brief, "about"> & { readonly about: string | undefined }) {
@@ -1056,7 +1056,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const all = records.get(t.writes) ?? [], picked = all.filter((r) => t.only(r, facts) && asked(c, t.writes, t.act, r) && !(before?.has(r.id) && r.held === undefined));
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}, ${picked.length} to label`));
     // What an earlier try of this run settled stands, so a person is not asked the same thing twice.
-    const verdicts = new Map(c.verdicts.get(tid) ?? []);
+    const verdicts = new Map(c.verdicts.get(tid) ?? []); owes(tid, all, before);
     for (const r of picked) {
       const known = t.settle?.(r, facts) ?? null;
       const got = known ? { answers: {}, note: "settled by code, so the judge was not asked" } : yield* Activity.make({
@@ -1070,7 +1070,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           Effect.mapError((e) => e.message)),
       });
       c.lines.push(lineOf(aid, tid, stepAt(t, "judge"), `${r.id}: ${got.note}`));
-      if (!known && !Object.keys(got.answers as object).length) owes(tid, [r.id]);
+      if (known || Object.keys(got.answers as object).length) c.undone.get(tid)?.delete(r.id);
       const d = known ?? t.decide(r, got.answers as Readonly<Record<string, JudgeAnswer>>, facts);
       verdicts.set(r.id, d.verdict);
       judgedAt(tid, r.id, r.held);
