@@ -30,8 +30,8 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | marketing-plan | 3.3.1, 3.3.2.3, 3.3.5.5, 3.3.8 | 3.3 | 3.3 | marketing-plans.json, section |
 | price-list | 3.3.3.2, 3.3.3.3, 3.3.3.4, 3.3.3.6, 3.3.3.7, 3.3.3.8, 3.3.3.12, 3.3.6.4 | 3.3 | 3.3 | marketing-plans.json, section |
 | public-assets | 3.3.9.1 | 3.3.9.1 | 3.3 (lifted) | marketing-plans.json, section |
-| partner-agreement (read `contract`, EE-598) | 3.4.2.8, 3.4.2.9 | 3.4.2 | 3.4 (lifted) | sales-strategy.json, one file per entry |
-| customer-contract (read `contract`, EE-598) | 3.5.3.12, 3.5.3.15 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
+| partner-agreement (read `contract`, EE-598) | 3.4.2.8, 3.4.2.9 | 3.4.2 | 12.4 | relationships/contracts, one file per contract |
+| customer-contract (read `contract`, EE-598) | 3.5.3.12, 3.5.3.15 | 3.5.3 | 12.4 | relationships/contracts, one file per contract |
 | opportunity | 3.5.1.2, 3.5.1.3, 3.5.1.4, 3.5.1.5, 3.5.1.6, 3.5.1.8, 3.5.3.1, 3.5.3.2, 3.5.3.6, 3.5.3.15, 3.5.7 | 3.5 | 3.5 | sales-plans.json, one file per entry |
 | quote | 3.5.3.9, 3.5.3.13, 3.5.3.14 | 3.5.3 | 3.5 (lifted) | sales-plans.json, one file per entry |
 | sales-order | 3.5.4.1, 3.5.4.5, 3.5.4.6, 3.5.6, 3.5.8 | 3.5 | 3.5 | sales-plans.json, one file per entry |

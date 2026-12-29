@@ -22,7 +22,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | purchase-order | 4.2.4.4, 4.2.4.5, 4.2.4.6, 4.2.4.7 | 4.2.4 | 4.2 (lifted) | procurement.json, one file per entry |
 | requisition | 4.2.4.1, 4.2.4.2, 4.2.4.3, 4.2.5.3 | 4.2 | 4.2 | procurement.json, one file per entry |
 | supplier | 4.2.3.1, 4.2.3.2, 4.2.5.1, 4.2.5.2 | 4.2 | 4.2 | procurement.json, section |
-| supplier-contract (read `contract`, EE-598) | 4.2.3.3, 4.2.3.4 | 4.2.3 | 4.2 (lifted) | procurement.json, one file per entry |
+| supplier-contract (read `contract`, EE-598) | 4.2.3.3, 4.2.3.4 | 4.2.3 | 12.4 | relationships/contracts, one file per contract |
 | inspection | 4.3.3.1, 4.3.3.2, 4.3.3.3, 4.3.3.4 | 4.3.3 | 4.3 (lifted) | production.json, one file per entry |
 | lot | 4.3.1.4, 4.3.1.7, 4.3.2.1, 4.3.2.2, 4.3.3.4, 4.3.4.2 | 4.3 | 4.3 | production.json, one file per entry |
 | shipment | 4.4.2.1, 4.4.2.2, 4.4.2.4, 4.4.2.5, 4.4.3.2, 4.4.3.4, 4.4.3.8, 4.4.4.1, 4.4.5.1, 4.4.5.2, 4.4.5.3 | 4.4 | 4.4 | logistics-and-warehousing.json, one file per entry |
@@ -50,6 +50,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Input | support-policy | Customer Service (6.0) | 6 | 4.4.1 |
 | Input | return-authorisation | Customer Service (6.0) | 2 | 4.4.2 |
 | Input | recall | Customer Service (6.0) | 5 | 4.3.4 |
+| Input | contract (a supplier's, EE-598) | External relationships (12.0) | 12.4.9 | 4.1.3, 4.2.4, 4.4.2 |
 | Input | risk | Risk and compliance (11.0) | 8 | 4.2.3 |
 | Input | obligation | Risk and compliance (11.0) | 2 | 4.1.8, 4.3.4 |
 | Input | relationship | 0 | 30 | 4.1.2, 4.1.5, 4.4.1, 4.4.4, 4.4.5 |
@@ -57,7 +58,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Control | the switch-on decision (a person's, on code's proposal) | venture (0), a B6 decision | 0 | every process of 4.0 |
 | Control | decision rights, the spend-money decision class; regulatory obligations | venture (0); Risk and compliance (11.0) | 0 for decision rights | see the process contracts |
 | Control | Supply chain's own policies (sourcing, outsourcing, labor and materials, capital expense, deployment, delivery service) and the sourcing controls | venture (0) owns the record types; Supply chain writes these | written here (section 4) | see the process contracts |
-| Output | supplier, supplier-contract, purchase-order, requisition, shipment, inventory-item, lot, inspection, production-order, procurement-plan, production-strategy, quality-standard, stock-count; Supply chain's policies and controls | Supply chain | | read by Finance (purchase orders, receipts, landed cost), Products (quality standards and item specifications), Customer service (shipments, lots for recalls), Risk and compliance (contracts, inspections), External relationships (compiles supplier contracts) |
+| Output | supplier, purchase-order, requisition, shipment, inventory-item, lot, inspection, production-order, procurement-plan, production-strategy, quality-standard, stock-count; Supply chain's policies and controls | Supply chain | | read by Finance (purchase orders, receipts, landed cost), Products (quality standards and item specifications), Customer service (shipments, lots for recalls), Risk and compliance (inspections) |
 | Output (Computed) | supply-chain-switch, stock-position, product-availability, available-to-promise, supplier-performance, landed-cost and the others in section 13 | Supply chain | | computed on read, never stored (C1 R6) |
 | Output (Compiled) | master-production-schedule, quality-specification | Supply chain | | B9 |
 | Mechanism | supply chain agent, code, the founder or a delegated person, people on the floor, partner feeds imported through the door | | | |

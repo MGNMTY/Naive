@@ -29,9 +29,9 @@ Notes on each owned type:
 - advocacy-position: kept (R5); its spend and registration fields become references to Finance and Risk and compliance records.
 - relationship: one kind with a role field, owned by the venture (decided). 12 writes the instances in its roles only: lender, analyst, shareholder, investor, board member, government, agency, trade group, community and press.
 - No update is stored. No fact is stored twice and 12 is a compiler that cites other functions' records, so the rule gives: both stored update types, `stakeholder-update` and `press-release`, are retired, and the updates are compiled documents (board-update, press-release), each sent copy a disclosure.
-- stakeholder-agreement: replaced by `contract`, one type for every party outside (EE-598). Where this view still says stakeholder-agreement, read contract.
+- stakeholder-agreement: replaced by `contract`, one type for every party outside (EE-598). Where this view still says stakeholder-agreement, read contract. Where it says "request: contract for another role", read a request to Human capital for an employee's terms.
 
-The checker test confirms the placement of contracts: if 12.1.1 also wrote a loan contract, T8 would move contract to 12.0. In this draft only 12.4.9 writes it.
+The owner of `contract` is set by decision (EE-598) and not by T8: it is 12.4, whichever function's activity asks for the agreement.
 
 ## 4a. Widenings in place of added elements
 
@@ -142,7 +142,7 @@ Outbound: what a process asks of another owner when its work produces that owner
 | RO11 | 12.4.3 | run a preventive program; train for it | Risk and compliance (11.0); Human capital (7.0) |
 | RO12 | 12.4.4 | plan the compliance program; close each gap | Risk and compliance (11.0) |
 | RO13 | 12.4.5 | open the legal matter; budget and pay counsel | Risk and compliance (11.0); Finance (9.0) |
-| RO14 | 12.4.6 | file, renew or defend a right; rules on its use; licence contracts | Products (2.0); Risk and compliance (11.0); the function of the licensee's role |
+| RO14 | 12.4.6 | file, renew or defend a right; rules on its use | Products (2.0); Risk and compliance (11.0) |
 | RO15 | 12.4.7 | open the dispute matter | Risk and compliance (11.0) |
 | RO16 | 12.4.8 | answer a legal question | Risk and compliance (11.0) |
 | RO17 | 12.4.9 | document an employee's terms, which are no `contract` (EE-598) | Human capital (7.0) |

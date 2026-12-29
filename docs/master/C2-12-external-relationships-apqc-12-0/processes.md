@@ -46,7 +46,7 @@ flowchart TB
 
 ### 12.0 Manage External Relationships (APQC 10012)
 
-Definition: External relationships is the business's port to the stakeholders outside it who are not customers: investors and lenders, analysts, government and industry bodies, the board, the community and the press. It owns only boundary state: the relationships in its roles, their meetings and engagement programs, the obligations owed to investors and lenders, its agreements with those parties, and the log of what went out. Everything it sends is compiled from other functions' records and adds no facts; everything that comes in is routed to the function that owns the answer. (drafted, person confirms)
+Definition: External relationships is the business's port to the stakeholders outside it who are not customers: investors and lenders, analysts, government and industry bodies, the board, the community and the press. It owns only boundary state: the relationships in its roles, their meetings and engagement programs, the obligations owed to investors and lenders, every agreement with a party outside the business, customers and suppliers included (EE-598), and the log of what went out. Everything it sends is compiled from other functions' records and adds no facts; everything that comes in is routed to the function that owns the answer. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

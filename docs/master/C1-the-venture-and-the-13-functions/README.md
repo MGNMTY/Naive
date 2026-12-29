@@ -62,7 +62,7 @@ What this view provides to views written against it, and what it requires, one r
 | Authority | Only founders, board members (person acts), and the door (code) write at level 0; phase advances and recycles require a person act and a decided recycle decision on rewind. | Signed person acts and door authority checks: `B12:permission`. |
 | Behavior | Three level 0 node kinds: `phase` (ordered five-phase progression and gated recycle under compare-and-write lock), `start` (exclusive folder scaffold claim with re-check and safe stale-lock takeover), and `board-meeting`. | Pinned program versions and bounded runs below level 0: `B15:workflow-run`. |
 | Structure | Level 0 ownership of cross-function records (`relationship`, `project`, `policy`, `control`, `control-test`, `activity`, `board-meeting`) and the 13-function partition. | None. |
-| Derivation | Level 0 computed views: `activity-summary`, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts` (union of each function's contract class), all computed on read (R6). | Computed output rules from [B4](../B4-output-types-and-derivation/README.md). |
+| Derivation | Level 0 computed views: `activity-summary`, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts` (over the one `contract` type), all computed on read (R6). | Computed output rules from [B4](../B4-output-types-and-derivation/README.md). |
 | Effects | `start` claims and writes an empty local business folder; level 0 door writes append to the box graph; external rails sync only through R8 mirrors. | None. |
 | Observation | Cross-function table consistency (R10) and phase/start state transitions recorded on the box timeline. | None. |
 
@@ -105,7 +105,7 @@ The venture is level 0, the box itself. It has no APQC element. Only person acts
 
 Owned at level 0 by T8, because writers sit in two or more functions: relationship (3, 7, 12), project (13, 8), policy, control and control-test (9, 11). Their writers stay in the function tables.
 
-Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts`, the union of each function's contract class.
+Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts`, over the one `contract` type.
 
 R10 **One table set, checked together.** The 13 function tables and the venture table are checked as one: a record type has one function and one kind everywhere, an owner equal to T8 over every writer in every table, and every read has a writer, a computing element, a request or a need somewhere. A count of producers is computed, never typed into a table.
 
