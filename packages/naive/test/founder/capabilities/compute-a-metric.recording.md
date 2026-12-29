@@ -1,6 +1,6 @@
 # I pick how the number is worked out, and Naive does the arithmetic from my records
 
-Who: a founder who wants one number they can trust. Code at `843d825974`, with changes not committed, on 2026-12-26. Every step went as it should.
+Who: a founder who wants one number they can trust. Code at `f0ed76c894`, on 2026-12-29. Every step went as it should.
 
 ## 1. I start my business
 
@@ -44,7 +44,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"test-1","sta
   "written": "finance/invoices/test-1.json",
   "draft": false,
   "gate": null,
-  "provenance": "0d931f35a741c6302e9531554a4164000a939b3cf4103abef55fadbeccbdf224",
+  "provenance": "0ed651d81114183f3fde0eec560341372a6572dbd5c3047c272c89a4f49a06e3",
   "note": "written",
   "changed": {
     "record": {
@@ -85,7 +85,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"test-2","sta
   "written": "finance/invoices/test-2.json",
   "draft": false,
   "gate": null,
-  "provenance": "f0b19af893b69a9b6c35c396cfe7a22401a3a02c3834e552f7e5f8165b68b5b7",
+  "provenance": "30d23a15813a300a64a0ce16ce760a2a0700cf376e739645bfe0ecd36520b508",
   "note": "written",
   "changed": {
     "record": {
@@ -120,7 +120,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"bills-receiv
   "written": "capabilities/metrics/bills-received.json",
   "draft": false,
   "gate": null,
-  "provenance": "0887b72afe566681ee19eed8d29347f4e507ed4108a97d2e83bb67c66d8ebed1",
+  "provenance": "116926c4754dac3189e37453dc76300736cee1e88193653a79f24a936c5ac6c7",
   "note": "written",
   "changed": {
     "record": {
@@ -171,7 +171,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"bills-receiv
   "written": "capabilities/metrics/bills-received.json",
   "draft": false,
   "gate": null,
-  "provenance": "d8b3e08cf93ad902f001fd27dd0135a9d8dcc7e99d234cac3d539ba0ab78ea9d",
+  "provenance": "6b65085355016390316de3c3d53abfbe4258ed5a00c0d2b9fdb964d08d4a068b",
   "note": "written",
   "changed": {
     "record": {
@@ -202,8 +202,8 @@ Layers: harness, records. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts metrics compute bills-received
-TEST bills received: 0.3 USD on 2026-12-26, from 2 records
-kept as capabilities/metric-readings/bills-received-2026-12-26-e03bb5adaddb
+TEST bills received: 0.3 USD on 2026-12-29, from 2 records
+kept as capabilities/metric-readings/bills-received-2026-12-29-e03bb5adaddb
 (exit 0)
 ```
 
@@ -217,7 +217,7 @@ $ sh -c 'record=$1; shift; printf "%s" "$record" | "$@"' sh '{"id":"test-3","sta
   "written": "finance/invoices/test-3.json",
   "draft": false,
   "gate": null,
-  "provenance": "649d1a8df68976f6e055000ae1bf51ac6cdba670d24721edca9039cd2a0cb431",
+  "provenance": "4e28a93f3862c22ea3d4fea6a4d770bbe6334b1190a1e4abd6aeb14fbb32f039",
   "note": "written",
   "changed": {
     "record": {
