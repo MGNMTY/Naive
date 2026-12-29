@@ -18,6 +18,10 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { ChangeRequest } from "../../../../records/types/change-request.record.ts";
+import { Project } from "../../../../records/types/project.record.ts";
 
 const TechnologyStrategyDecided = owed("technology-strategy-decided", "trigger", "an event with no module yet", "a technology strategy is decided");
 const ArchitectureExceptionRequested = owed("architecture-exception-requested", "trigger", "a request with no module yet", "a design asks for an exception to the architecture principles");
@@ -25,7 +29,7 @@ const ArchitectureExceptionRequested = owed("architecture-exception-requested", 
 // APQC PCF 8.0, element 20668, name: "Define and maintain enterprise architecture"
 // APQC PCF 8.0, element 20668, definition: "Outlining and maintaining the organization's IT architecture. Establish the IT architecture definition and framework. Ensure the relevance of IT. Create and confirm the approach for IT maintenance. Create rules and regulations to guide IT architecture. Authenticate and finalize all IT related research and innovation that takes place within the organization."
 // Ours, printed from the slots below, name: "Set and keep the design of the business's systems as a whole"
-// Ours, printed from the slots below, definition: "Set and keep the design of the business's systems as a whole, so that whoever makes the business's systems as a whole knows what to make, and it does what it is for once made. What it must do is stated by the goal record and the service record. Its parts, and how they fit, are stated by the configuration item record, the connection record and the venture data model record. How it behaves in use is stated by the service record. What it must stay within is stated by the architecture principle record and the constraints record. Why this was chosen is stated by the architecture principle record. That it works is shown by architecture conformance, which activity 8.5.3.7 computes. It is approved only by the decision rights record. It starts when a technology strategy is decided or a design asks for an exception to the architecture principles. It reads the constraints, venture data model, configuration item and connection records. It is held to the decision rights record. The IT agent performs it. It writes the architecture principle record. It raises a policy exception request."
+// Ours, printed from the slots below, definition: "Set and keep the design of the business's systems as a whole, so that whoever makes the business's systems as a whole knows what to make, and it does what it is for once made. What it must do is stated by the goal record and the service record. Its parts, and how they fit, are stated by the configuration item record, the connection record and the venture data model record. How it behaves in use is stated by the service record. What it must stay within is stated by the architecture principle record and the constraints record. Why this was chosen is stated by the architecture principle record. That it works is shown by architecture conformance, which activity 8.5.3.7 computes. It is approved only by the decision rights record. It starts when a technology strategy is decided or a design asks for an exception to the architecture principles. It reads the constraints, venture data model, configuration item, connection, change request and project records. It is held to the decision rights record. The IT agent performs it. It writes the architecture principle, decision rights, request and decision record records. It raises a policy exception request."
 export const e8_2_3: Element = {
   id: "8.2.3", level: 3, parent: E8_2,
   pcf_id: 20668,
@@ -42,6 +46,9 @@ export const e8_2_3: Element = {
   outputs: proposed([
     { record: ArchitecturePrinciple, type: "stored", place: "inside" },
     { record: PolicyExceptionRequest, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -49,6 +56,8 @@ export const e8_2_3: Element = {
     { record: VentureDataModel, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Connection, place: "inside" },
+    { record: ChangeRequest, place: "inside" },
+    { record: Project, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ItAgent, place: "inside" }, VIEW_DRAFT),
