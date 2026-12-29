@@ -163,7 +163,7 @@
    "document": "Customer service channel strategy",
    "alternative": null,
    "basis": "sourced",
-   "source": "https://southampton.gov.uk/modernGov/%28S%2830n4owbuda0mqe55vsynzn55%29%29/documents/s34539/Appendix%201.pdf",
+   "source": "https://committees.bolsover.gov.uk/Data/Executive/20111212/Agenda/$report11769.doc.pdf",
    "writes": [
     "support-policy"
    ],
@@ -219,7 +219,7 @@
      "item": "What will change in the channels, by when and who owns it",
      "state": "absent",
      "fix": "other-record",
-     "note": "strategic-initiative.milestones[] holds name, due and status, and owner is beside them; support-policy states today's rules and holds no plan. Part of this is not in the source of this row (a date and an owner for each change): our own addition.",
+     "note": "strategic-initiative.milestones[] holds name, due and status, and owner is beside them; support-policy states today's rules and holds no plan",
      "fields": [],
      "holder": "strategic-initiative"
     },
@@ -227,7 +227,7 @@
      "item": "How success is measured for each change",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.target holds the value and which way is better, and metric.decision_criteria what reading would change the plan",
+     "note": "metric.target holds the value and which way is better, and metric.decision_criteria what reading would change the plan. Part of this is not in the source of this row (a measure for each change; the source sets one for each channel): our own addition.",
      "fields": [],
      "holder": "metric"
     }
