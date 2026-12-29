@@ -114,8 +114,8 @@ export type Pass = typeof Pass.Type;
 const sha = (text: string): string => createHash("sha256").update(text).digest("hex");
 const lines = (text: string): string[] => text.split("\n").filter(Boolean);
 
-/** The hash of a pull request's text. GitHub ends its lines its own way, which makes no other text. Pure. */
-export const textHash = (text: string): string => sha(text.replaceAll("\r\n", "\n").trim());
+/** The hash of a pull request's text. GitHub ends its lines its own way, and a text can come back with more blank lines in one place: neither makes another text. Pure. */
+export const textHash = (text: string): string => sha(text.replaceAll("\r\n", "\n").replace(/\n{3,}/g, "\n\n").trim());
 
 /** Whether git may push `head` to a branch with this pull request. Pure. */
 export function mayGoUp({ head, pass, pull, now }: { readonly head: string; readonly pass: Pass | null; readonly pull: { readonly draft: boolean; readonly body: string } | null; readonly now: string }): { readonly ok: boolean; readonly why: string } {
