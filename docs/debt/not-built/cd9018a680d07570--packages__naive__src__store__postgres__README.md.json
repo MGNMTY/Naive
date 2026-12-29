@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/README.md",
+  "anchor": "cd9018a680d07570",
+  "owner": "L4",
+  "text": "| [`begin.ts`](./begin.ts) | `beginBusiness` begins a business in one write or not at all: its row, its founder with their keys, and its own `venture` record, in Discovery, with the functions it starts with. It runs as `naive_begin`, a role that of its own can only begin a business ([`begin.sql`](./begin.sql)). It takes the app's role to write the record, signed in as the founder. Sign-up does not call it yet: not built. |"
+}
