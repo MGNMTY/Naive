@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { BudgetTemplate, ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CustomerAccount, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
+import { MarketingAndSalesAgent } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 

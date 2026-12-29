@@ -23,12 +23,14 @@ Marketing and sales is function 3.0 of the 13. It finds who will buy, decides ho
 This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 5 process groups, 31 processes and 149 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 23 record types is owned, the level 1 boundary, 5 inbound and 13 outbound requests, the 3 needs, the reads deleted, today's workflows mapped to elements, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 24 record types is owned, the level 1 boundary, 5 inbound and 13 outbound requests, the 3 needs, the reads deleted, today's workflows mapped to elements, and one contract row per process.
 - [The moves and scenarios of an opportunity](scenarios.md): the moves it may make and who makes each, and two people acting on one at once.
 
 No element is added to APQC's tree. Site copy failed the membership test and sits in an existing element (Decisions). A deal is an opportunity with a side field, and no deal type is kept. Money is never written here: a sales order crosses the boundary and Finance imports it to invoice.
 
 Not built; owner F-master: the re-derived contract of Marketing and sales. The code today holds the eleven kinds listed under Build contracts, and four record types of the re-derivation have no schema yet.
+
+Since 2026-12-29 the numbers in the line above are other ones: thirteen kinds are listed under Build contracts, and of the four record types only marketing-content is owed a schema.
 
 ## Stakeholders and concerns
 
@@ -79,8 +81,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows who buys, reaches them in its own words at its own prices, and turns their interest into accepted orders. | Goals, the value proposition and the customer profile from Strategy, read as records. |
 | Function | 31 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person accepts segments, approves words and price lists, activates campaigns, issues quotes and orders, and commits or ends a relationship. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the eleven kinds under Build contracts: ten in four shared shapes, and the opportunity's own. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 23 record types owned at 3.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The tool that runs a channel: `C5:connection`. |
+| Behavior | Lifecycles of the thirteen kinds under Build contracts: twelve in four shared shapes, and the opportunity's own. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | 24 record types: customer-account belongs to the whole business, the others are owned at 3.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. The tool that runs a channel: `C5:connection`. |
 | Derivation | Computed: market share, channel and site performance, pricing and promotion performance, customer measures and insight, the sales forecast, the sales budget proposal, profitability. Compiled: the marketing plan, the go-to-market plan, the proposal, the site reading copy and the communication calendar. | The money summary, Finance's. |
 | Effects | None of its own. The founder sends quotes and contacts buyers from their own tools; publishing passes the venture's publish gate. | None. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -117,6 +119,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `quote` | Commitment | writer 3.5.3, owner 3.5 | [quote.json](kinds/quote.json) |
 | `sales-order` | Commitment | 3.5 (3.5.4 and 3.5.6 to 3.5.8) | [sales-order.json](kinds/sales-order.json) |
 | `opportunity` | Opportunity | 3.5 (3.5.1, 3.5.3 and 3.5.7) | [opportunity.json](kinds/opportunity.json) |
+| `customer-account` | Register | the business (3.2.7, 3.3.5, 3.4.2, 3.5.2 to 3.5.4 and 6.3.1) | [customer-account.json](kinds/customer-account.json) |
+| `partner-course` | Program | writer 3.5.5, owner 3.5 | [partner-course.json](kinds/partner-course.json) |
 
 An opportunity has a lifecycle of its own, on its `pipeline_stage` field: [how each moves](scenarios.md#the-moves).
 
@@ -133,7 +137,7 @@ The code holds this too: none of these kinds has an event open to `anyone` in th
 
 A quote and a sales order each compute two values in code: a line amount is the quantity times the unit price, and the total is the sum of the line amounts in one currency. Item 7 of each contract gives the worked examples.
 
-The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `customer-account`, `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
+The re-derivation changes four owners in the table above, each by the placement rule over its writers on [the contract page](contract.md#4-owners-placed-by-t5-and-t8): `price-list` 3.3 (3.2.3 writes a pricing decision, not the list), `marketing-plan` 3.3 (3.2.6 no longer writes it), `campaign` 3.0 (trade programs in 3.4.2 also write it) and `customer-journey` 3.2 (its writer is 3.2.4.7). Record types the re-derivation binds and no contract holds yet: `interaction`, `marketing-message`, `marketing-brand`, `marketing-content` and the other types of the contract page (Open work).
 
 ## Runtime view
 
@@ -174,43 +178,7 @@ sequenceDiagram
 
 The re-derivation reads step 5 this way: the sales order is a stored output of 3.5.4 that crosses the level 1 boundary, and Finance's 9.2.2 imports it. No handoff and no request goes from Marketing to Finance (the contract page, section 10, item 1).
 
-### Scenario 2: a new price list replaces the old one (3.3.3, then 3.5.3)
-
-Trigger: the founder takes the pricing strategy decision of 3.2.3. Where: the hosted working copy. Nodes: `decision:PS`, `price-list:PL1` (approved), `price-list:PL2`, `quote:Q` (route sales/quotes).
-
-```mermaid
-sequenceDiagram
-  box Outside
-    participant F as Founder
-  end
-  box Hosted
-    participant R as Workflow run of 3.3.3
-    participant D as Door
-    participant S as Step of 3.5.1
-  end
-  R->>D: create price-list PL2 (code, after the schema check)
-  Note over D: price-list PL2: absent to draft
-  R->>D: submit PL2 (code)
-  Note over D: price-list PL2: draft to in-review
-  F->>D: approve PL2 (a signed act)
-  Note over D: price-list PL2: in-review to approved
-  F->>D: supersede PL1 (a signed act)
-  Note over D: price-list PL1: approved to superseded
-  alt a pipeline review changes a price itself
-    S->>D: revise PL2
-    D-->>S: refused: only elements of 3.3 write the price list
-  end
-```
-
-1. 3.3.3 runs as a workflow run, opened by the decision `decision:PS` (drafted by 3.2.3, decided by the founder). Its model step answers the price list generator's questions from the decision, the products, the offers and the competitors. Code validates the answer against the price-list schema. Node `price-list:PL2`: absent to draft (`create`, code).
-2. Code puts it forward. Node `price-list:PL2`: draft to in-review (`submit`, code).
-3. The founder reads it and approves it. Node `price-list:PL2`: in-review to approved (`approve`, person). A price is a public commitment, so only a person approves it.
-4. The founder retires the old list. Node `price-list:PL1`: approved to superseded (`supersede`, person). Superseded is absorbing.
-5. The next quote of 3.5.3 draws every line from PL2, or marks a line off-list with a reason. Node `quote:Q`: absent to draft (`create`, code). Its issue then follows Scenario 1.
-6. Failure: the weekly pipeline review (a run of 3.5.1.6) finds a competitor's lower price and revises PL2 itself. The door refuses the write, because every writer of the price list is under 3.3; the review raises its finding for 3.3.3.11 instead. Were the write allowed, the price list's owner would rise from 3.3 to 3.0, which is the case the checker's rule test catches. The refusal waits on condition MS-5.
-7. Failure: two runs of 3.3.3 revise PL2 at once. Each write carries the version it read; the second fails with `VersionConflict`, and its run reads again. A write that fails the schema ends with nothing appended.
-8. A quote issued from PL1 before step 4 is not checked again against PL2 (gap table, row 2).
-9. End: PL2 is approved, PL1 is superseded, and new quotes cite PL2.
+On the same page as the next one: [Scenario 2, a new price list replaces the old one (3.3.3, then 3.5.3)](scenarios.md#scenario-2-a-new-price-list-replaces-the-old-one-333-then-353).
 
 On [a page of its own](scenarios.md): [two people act on one opportunity, and a process dies (3.5.3)](scenarios.md#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353). The last one fails when an agent acts (Opportunity-anyone), nothing is compared (Opportunity-norecheck) or the timeline is written first (Opportunity-logfirst).
 
@@ -230,7 +198,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The relationships view and the stakeholder list | The relationship kind with its role field, owned by the venture; the engagement program. |
 | The membership test view | The test that site copy failed. |
 | The venture view | Rules R1 to R10. |
-| The ownership view | Where the records live for the 23 record types. |
+| The ownership view | Where the records live for the 24 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -247,7 +215,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Register-anyone.cfg | an agent may fire the draft events | breaks AgentNeverMoves |
 | [Opportunity](../D2-element-and-record-type-modules-in-effect/models/record-types/Opportunity.tla), Opportunity-design.cfg | only a person offers, negotiates, wins or loses an opportunity; code captures and qualifies | holds; Opportunity-anyone.cfg breaks AgentNeverMoves, Opportunity-norecheck.cfg breaks EveryMoveHasARow, Opportunity-logfirst.cfg breaks LineIsNeverAhead |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly. The customer account and the other unbound types have no model (Open work).
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly. The unbound types have no model, and the customer account, which has its contract, has none either (Open work).
 
 ## Quality
 
@@ -285,11 +253,12 @@ Four points the December draft left as choices, and the owners of its record typ
 | Site copy as a new element 3.3.9.3 | The rule gives: no new element; site copy sits in 3.3.4.2 Develop marketing messages, the existing element the draft names as the nearest, and copy that describes a product stays in 3.3.9.2. | the membership test, which fails for 3.3.9.3 on its noun and on APQC's definition of 3.3.9 |
 | Who owns the relationship record | The rule gives: the venture owns it. 3.4.2, 3.5.1, 3.5.2, 3.5.4 and 3.5.5 write customer and partner relationships directly, and only a person commits or ends one. | one relationship kind with a role field is decided, and the placement rule puts it where its writers meet, in six functions |
 | Deal | The rule gives: a deal folds into opportunity with a side field, sell, or buy for an investment the business makes; no deal type. | the opportunity type is kept for the concept, and deal is retired |
-| Owners of the 23 record types | The rule gives each owner from its writers: campaign, customer-account, interaction and marketing-message sit at 3.0 because their writers span process groups; the rest sit at their process group. | the placement rule: the lowest common ancestor of the writers, raised to the process group, and 3.0 across groups |
+| Owners of the 24 record types | The rule gives each owner from its writers: campaign, interaction, loyalty-entry and marketing-message sit at 3.0 because their writers span process groups; customer-account belongs to the whole business, because Customer service writes its contact points; the rest sit at their process group. | the placement rule: the lowest common ancestor of the writers, raised to the process group, and 3.0 across groups |
 
 | Id | Decision | Agreed |
 |---|---|---|
 | | Needs N1 to N3 (customer-account, customer-contract, partner-agreement) are accepted as design. EE-598 replaces the last two by `contract`. | Torian, 2026-12-15 08:40Z |
+| EE-679 | The four record types this function asked for: customer-account, customer-merge, loyalty-entry and partner-course. [record-types-to-come](../../../packages/naive/src/functions/marketing-and-sales/record-types-to-come/index.ts) writes them down. After the answer the agents gave customer-account to the whole business, by the rule of [EE-675](../../decisions/EE-675.json) for a record written across functions, and let Customer service's product registration (6.3.1) write it too. | Torian, 2026-12-26 15:52Z |
 | | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
 
@@ -304,7 +273,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
 | 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ5](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | a quote nobody answers is the expiry failure of [section 3](#3-runtime-view-a-quote-becomes-an-order-353-then-354), step 7, which is not built |
-| 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 2](#scenario-2-a-new-price-list-replaces-the-old-one-333-then-353), step 7) |
+| 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 2](scenarios.md#scenario-2-a-new-price-list-replaces-the-old-one-333-then-353), step 7) |
 | 7 | answered | code checks a model's draft against the record schema and computes amounts and totals, and a person issues every commitment ([Scenario 1](#scenario-1-a-quote-becomes-an-order-353-then-354), steps 2 and 3) |
 | 8 | answered | one model step per draft, inside its workflow run's budget ([the programs view](../B15-programs/README.md)) |
 | 9 | answered | an issued quote and an issued sales order commit the business outside the box, so only a person issues them, and the founder sends them from their own tools ([Scenario 1](#scenario-1-a-quote-becomes-an-order-353-then-354), steps 3 to 5) |
@@ -329,13 +298,27 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | answered | only a person marks one lost, lost and won are final, and new interest is a new opportunity ([the moves](scenarios.md#the-moves)) |
 | 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
 
+### Gap table for the `customer-account` kind
+
+The [shared gap table](../README.md#shared-gap-table-for-record-types) answers the rest of this kind and the next.
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same relationship; a `customer-merge` says which of two accounts stays |
+
+### Gap table for the `partner-course` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 2](../README.md#rules-for-two-records-about-the-same-thing); `replaces` names the course it takes the place of |
+
 ## Open work
 
 - Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
-- Since EE-598 two of the schemas in the line above, customer-contract and partner-agreement, are no longer owed: each is a `contract`.
+- Since EE-598 two of the schemas in the line above, customer-contract and partner-agreement, are no longer owed: each is a `contract`. `customer-account` has its schema since 2026-12-29, so of the four only marketing-content is owed one.
 - Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-593).
-- One build contract each for the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
-- The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
+- One build contract each for the other bound types, with lifecycle models, a lifecycle model for the customer account, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
+- The writers of all 24 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions MS-4 to MS-8.
 - market-anatomy and Strategy's market-analysis become one record, called market analysis ([EE-640](../../decisions/EE-640.json)); the Strategy view lists what is left, and until then both are kept as they are.
