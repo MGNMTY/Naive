@@ -79,3 +79,14 @@ test("a record that changed since it was judged is judged again beside the one t
   assert.deepEqual(about, ["p-1", "p-1", "p-2"]);
   await b.end();
 });
+
+test("a record that a label task does not pick is no reason to go back", async () => {
+  const b = business(program({ id: "13.2.2", level: 3 }, { maxTries: 1, activities: { "13.2.2.1": activity({ title: "Name a manager", entry: always, exit: anything, tasks: { "13.2.2.1.N1": task.worker.label({
+    title: "Name one", reads: [Project], act: modify(Project, ["manager"]), site: QUESTIONS, owns: ["manager"], only: (r) => r.id === "p-1",
+    ask: () => { b.appears("p-2"); return { state: {}, questions: {} }; },
+    decide: (r) => ({ value: { ...r.value, manager: "Test Manager" }, verdict: "settled", why: "TEST" }),
+  }) } }) } }));
+  assert.equal((await b.run()).outcome, "done", "with one try, a run that goes back for nothing asks a person");
+  assert.equal(b.manager("p-2"), "nobody yet");
+  await b.end();
+});
