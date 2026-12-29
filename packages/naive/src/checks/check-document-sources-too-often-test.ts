@@ -128,6 +128,10 @@ const half = await site((path, _, res) => { if (path === "/down") res.writeHead(
 const mixed = await read([entry("1.1", `${half.at}/down`), entry("1.2", `${half.at}/up`)]);
 ok("a server error for one address is an answer, so the site's other addresses are asked for", mixed[0]?.silent === true && mixed[1]?.problem === null, mixed);
 half.close();
+const stuck = await site((path, _, res) => { if (path !== "/stuck") res.end(PAGE); });
+const beside = await runPromise(readEntries(["stuck", "1", "2", "3"].map((path, i) => entry(`1.${i}`, `${stuck.at}/${path}`)), 80, 80).pipe(Effect.timeoutOrElse({ duration: "10 seconds", orElse: () => Effect.succeed([]) }), Effect.provide(openerThatWaits({ first: 40, most: 5_000, answer: 150, quiet: 50 }))));
+ok("one address that hangs does not keep the site's other addresses from being opened: the next time those are asked for first", beside.length === 4 && beside[0]?.silent === true && beside.slice(1).every((r) => r.problem === null), beside);
+stuck.close();
 ok("what is said of a source that was not opened holds for one the change does not touch too", dead.came !== undefined && !sayRead(dead.came).includes("same head"), dead.came && sayRead(dead.came));
 
 console.log(`\n${pass} pass, ${fail} fail`);

@@ -89,12 +89,17 @@
    },
    {
     "source": "C1",
-    "case": "a site that takes the question and never answers costs its time once, and not once for each of its addresses",
+    "case": "a site that takes the question and never answers costs its time once each time round, and not once for each of its addresses",
     "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
    },
    {
     "source": "C1",
     "case": "a server error for one address does not stop the site's other addresses from being asked for",
+    "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
+   },
+   {
+    "source": "C1",
+    "case": "one address that hangs does not keep the site's other addresses from being opened",
     "test": "packages/naive/src/checks/check-document-sources-too-often-test.ts"
    }
   ],
