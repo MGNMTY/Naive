@@ -110,10 +110,8 @@ Gates are read in order, and the item is in the state of the first gate that fai
 | 5 | every decision it lists is in force | `requires` (`decision/`) | undecided |
 | 6 | every covered view has its gap table | `requires` (`view/`) | gapped |
 | 7 | every listed build is merged, one of them has acceptance tests, and every covered view reads Implemented: yes | `requires` (`build/`, `tested/`, `view/`) | building |
-| 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", every output it names is accepted, and the recorded use of every listed build goes as it should ([EE-589](../../decisions/EE-589.json)) | `requires` (`view/`, `acceptance/`, `used/`) | built |
+| 8 | the covered views' not-built ledger entries are closed, their stage reads "implemented and verified", every output it names is accepted, and the recorded use of every listed build goes as it should (EE-589) | `requires` (`view/`, `acceptance/`, `used/`) | built |
 | none fail | | | done |
-
-A recorded use is somebody doing, step by step, what the thing is for, as the person it is for ([groundwork](../../../packages/daedalus/src/groundwork/README.md)). It is recorded before the build and fails then, so a build merges while its use fails, and no pull request is refused for it. `usesAt` in [`roadmap-state.ts`](../../../packages/daedalus/scripts/roadmap-state.ts) reads every `*.recording.json` in the folder of the design a build names. A design with no recording beside it counts as failing, because nobody has shown it is used. A build that names no design is not held.
 
 A covered view's own state is the level it has reached (undesigned, gapped, building, built, done), and the item takes the lowest level among its views. An item that lists nothing is unplanned, never done, whatever it follows; a `milestone` lists nothing of its own and is done when everything it comes after is done.
 
@@ -121,7 +119,7 @@ A phase is done when all its items are done, and otherwise it takes the earliest
 
 ## Command and doc
 
-- [`node packages/daedalus/scripts/roadmap-state.ts`](../../../packages/daedalus/scripts/roadmap-state.ts) prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. `--plan <ref>` reads the plan at one commit and the records at another, so today's plan replays against the history. The script refuses a plan with a duplicate item, an unknown item in `after`, a cycle, an item after the standing item, a build listed by two items or an `agreed_by` that names no person's message or EE id (`Refused`). It stops with `CannotRun` when git cannot read the ref or `plan.json` is missing.
+- `node packages/daedalus/scripts/roadmap-state.ts` prints each phase, its items and their states, at `HEAD` or `--ref <ref>`. For an item that is not done, it shows the failing gate and what fails it, and for a waiting item its own views' levels. `--json` gives the same output for tools. `--plan <ref>` reads the plan at one commit and the records at another, so today's plan replays against the history. The script refuses a plan with a duplicate item, an unknown item in `after`, a cycle, an item after the standing item, a build listed by two items or an `agreed_by` that names no person's message or EE id (`Refused`). It stops with `CannotRun` when git cannot read the ref or `plan.json` is missing.
 - `--mermaid` prints the plan as a flowchart coloured by state, and with `--since <ref>` the items whose state changed, regressions first. The preflight workflow writes both to every pull request's job summary.
 - `--check-plan --base <ref> --head <ref>` checks a change to the plan (EE-360) against the commit where it left `--base`; preflight runs it on every pull request: a build record the change adds is listed by an item; no listed build is unlisted, only moved (to the standing item when no other fits); an item removed has its followers rewired onto what it came after, or a follower that loses an earlier item cites the change; any other change to an item's intent gives it a new `agreed_by`, and an item added or removed, or a phase changed, gives `plan.json` a new one. Listing builds and recording a person's answer need no citation.
 - `--plan-chart` prints the plan as a chart without states. Nothing is committed: states are printed on read, and a committed chart would go stale on every merge and conflict between pull requests (EE-361). `test.ts` runs `--plan-chart --check`, which renders the page to a temporary file, so a chart that stops rendering from the plan fails the suite.
@@ -150,7 +148,7 @@ Bug path ([`stored.cfg`](../daedalus/models/roadmap/stored.cfg), each item's sta
 
 ## What TLC checked when the plan changes
 
-[`RoadmapPlan.tla`](../daedalus/models/roadmap-plan/RoadmapPlan.tla) models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules (done means something was built and tested) and each bug config's shortest path are in [its README](../daedalus/models/roadmap-plan/README.md).
+`RoadmapPlan.tla` models items added, removed and rescoped midway, builds opened, merged and reverted, a person gate and the standing item. Its rules (done means something was built and tested) and each bug config's shortest path are in [its README](../daedalus/models/roadmap-plan/README.md).
 
 | Config | Result |
 |---|---|
@@ -251,7 +249,7 @@ The code changes after a proof passes ([drawn](requirements.md)). Each broken [m
 
 ## Runtime view: a plan change the preflight refuses
 
-This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg`, `plan-counts.cfg` and `use-ignored.cfg` get wrong. Each failure is a seeded bad input in the plan, accept, tested or used test of [`packages/daedalus/scripts/`](../../../packages/daedalus/scripts/).
+This scenario walks the bug paths of `no-list-check.cfg`, `cycle-allowed.cfg`, `follow-standing.cfg` and `uncited.cfg`, and the derived states `gate-ignored.cfg`, `vacuous-done.cfg`, `accept-unanswered.cfg`, `plan-counts.cfg` and `use-ignored.cfg` get wrong. Each failure is a seeded bad input in the plan, accept, tested or used test of `packages/daedalus/scripts/`.
 
 ```mermaid
 sequenceDiagram
@@ -312,7 +310,7 @@ End state: item 2 shows `waiting` until item 1 is `done`, however far item 2's o
 
 ## Models
 
-[Roadmap.tla](../daedalus/models/roadmap/Roadmap.tla) (derived states), [RoadmapPlan.tla](../daedalus/models/roadmap-plan/RoadmapPlan.tla) (the plan while it changes) and [PhaseExit.tla](../daedalus/models/roadmap-exit/PhaseExit.tla) (a phase's exit and order). Each bug config is walked in What TLC checked and the runtime views.
+`Roadmap.tla` (derived states), [RoadmapPlan.tla](../daedalus/models/roadmap-plan/RoadmapPlan.tla) (the plan while it changes) and [PhaseExit.tla](../daedalus/models/roadmap-exit/PhaseExit.tla) (a phase's exit and order). Each bug config is walked in What TLC checked and the runtime views.
 
 ## Quality
 

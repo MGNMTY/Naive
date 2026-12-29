@@ -28,6 +28,9 @@ flowchart LR
 
 A use is recorded before the build and fails then, so a failing recording refuses no pull request.
 What it stops is the word finished: on the roadmap, no item is done while the recorded use of a build it lists fails ([EE-589](../../../../docs/decisions/EE-589.json), [the Roadmap state view](../../../../docs/master/D12-roadmap-state/README.md)).
+A recorded use is somebody doing, step by step, what the thing is for, as the person it is for.
+`usesAt` in [`roadmap-state.ts`](../../scripts/roadmap-state.ts) reads every `*.recording.json` in the folder of the design a build names.
+A design with no recording beside it counts as failing, because nobody has shown it is used, and a build that names no design is not held.
 Play the use again with `run-use.ts --write` once the thing is built, and commit the recording.
 It reads what the recording says, so it can't tell a recording played before a later change from a fresh one: the commit it was played at is in it.
 
