@@ -22,8 +22,8 @@ type HeldRequest = { dir: string; draft: string; input: Request; run: ProgramRun
 type Refused = { ok: false; error: string; record?: undefined };
 type Ruled = Refused | { ok: true; record: Request; base: string | null };
 
-/** What an ask leaves when a request is there: the process that raised it corrects it, and every other ask joins it. */
-const askedAgain = (first: Request, ask: Request, run: ProgramRun | null): Request => (run?.corrects ? correctRequest(first, ask) : joinRequest(first, ask, run?.run ?? null));
+/** What an ask leaves when a request is there: the process that raised it corrects it, also when its step runs again (./README.md), and every other ask joins it. */
+const askedAgain = (first: Request, ask: Request, run: ProgramRun | null): Request => (run?.corrects || (run?.beside && ask.from === first.from) ? correctRequest(first, ask) : joinRequest(first, ask, run?.run ?? null));
 
 const anotherRecord = (first: Request, ask: Request): Refused => ({ ok: false, error: `${first.id} already asks for ${first.wants}, raised by ${first.from}, and this asks for ${ask.wants}: raise it under another id` });
 
@@ -31,6 +31,7 @@ const anotherRecord = (first: Request, ask: Request): Refused => ({ ok: false, e
  * The rule for one router write of a request: the record to write and the version it was worked out from (null for a new
  * one), or why it is refused. A person's write is taken as it is, because a person edits a request's words and answers
  * it. So is a write that asks for nothing, or that asks for what is already answered: the request lifecycle judges both.
+ * A step that runs again writes the new version of the request it raised itself.
  */
 export const requestWriteRuleEffect = Effect.fnUntraced(function* ({ store, file, input, person, run }: RequestWrite): Effect.fn.Return<Ruled> {
   const id = basename(file, ".json");

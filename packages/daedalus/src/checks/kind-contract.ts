@@ -10,6 +10,10 @@
 // code opens to `anyone` counts under contract-2 whether or not a contract exists, so writing or filling a contract
 // only ever lowers a count: no pull request raises design-docs.json by hand.
 //
+// One open event does not count: the kind's contract names the model as its sender and cites in the event's `decision`
+// a decision in force whose `affects` names that event as `<contract file>#<event>` (unagreedOpening). The decision
+// names the event itself, so a contract cannot stretch a decision to an event nobody agreed.
+//
 //   node packages/daedalus/src/checks/kind-contract.ts --new <kind> <view folder>   write a skeleton contract
 //
 // The skeleton holds the kind's machine (its table, or the record schema a generated kind comes from) and an open
@@ -48,7 +52,11 @@ export const KindContract = Schema.Struct({
   /** A build record id when the kind is not registered yet. */
   planned: Schema.optional(Schema.String),
   machine: Schema.Union([Schema.Struct({ from_schema: Schema.String }), Schema.Struct({ table: Schema.Unknown })]),
-  events: Schema.Array(Schema.Struct({ kind: Schema.String, payload: Schema.String, sender: Who })),
+  events: Schema.Array(Schema.Struct({
+    kind: Schema.String, payload: Schema.String, sender: Who,
+    /** The decision that lets the model send an event the code opens to anyone (unagreedOpening). */
+    decision: Schema.optionalKey(Schema.String),
+  })),
   invariants: Schema.Array(Schema.Struct({
     name: Schema.String, tla: Schema.String, predicate: Schema.String,
     /** The outside service the rule's tests met only a stand-in of. The live state then never says passing (EE-558). */
@@ -97,12 +105,24 @@ export interface Located {
   readonly problem: string | null;
 }
 
+/** A decision as the open-event rule reads it (docs/decisions/<id>.json, decision.schema.json). */
+export const DecisionRead = Schema.Struct({
+  id: Schema.String,
+  status: Schema.String,
+  supersedes: Schema.optionalKey(Schema.Array(Schema.String)),
+  affects: Schema.optionalKey(Schema.Array(Schema.Struct({
+    kind: Schema.String, target: Schema.String, root: Schema.optionalKey(Schema.String), expect: Schema.String,
+  }))),
+});
+export type DecisionRead = typeof DecisionRead.Type;
+
 /** What the rules read besides the contracts. */
 export interface World {
   readonly kinds: ReadonlyMap<string, Pick<RegisteredKind, "id" | "machine" | "table">>;
   readonly schemaKinds: ReadonlySet<string>;
   readonly invariants: ReadonlySet<string>;
   readonly builds: ReadonlySet<string>;
+  readonly decisions: ReadonlyMap<string, DecisionRead>;
 }
 
 /** The registry's machine sha, recomputed for a declared table: sha256 of canonical JSON with sorted keys. */
@@ -137,6 +157,35 @@ const filled = (c: KindContract, item: Item): boolean => {
   }
 };
 
+/** Whether a decision in force takes the place of decision `id`. */
+const replaces = (d: DecisionRead, id: string): boolean => d.status === "in-force"
+  && ((d.supersedes ?? []).includes(id) || (d.affects ?? []).some((a) => a.kind === "decision" && a.target === id && a.expect === "superseded"));
+
+/**
+ * Why nobody agreed that `event`, which the code opens to anyone, may be sent by the model, or null when a decision in
+ * force agreed it. `located` is every contract of the event's kind. Pure.
+ */
+export function unagreedOpening(event: string, located: readonly Located[], decisions: World["decisions"]): string | null {
+  const only = located[0];
+  if (!only?.contract) return "the kind has no contract";
+  if (located.length > 1) return `the kind has ${located.length} contracts`;
+  const declared = only.contract.events.filter((e) => e.kind === event);
+  const line = declared[0];
+  if (!line) return `${only.file} does not declare it`;
+  if (declared.length > 1) return `${only.file} declares it ${declared.length} times`;
+  if (line.sender !== "model") return `${only.file} names ${line.sender} as its sender`;
+  if (line.decision === undefined) return `${only.file} cites no decision for it`;
+  const cited = `${only.file} cites ${line.decision}`;
+  const decision = decisions.get(line.decision);
+  if (!decision) return `${cited}, which is not in docs/decisions/`;
+  if (decision.status !== "in-force") return `${cited}, which is ${decision.status}`;
+  const later = [...decisions.values()].find((d) => replaces(d, decision.id));
+  if (later) return `${cited}, which ${later.id} replaces`;
+  const target = `${only.file}#${event}`;
+  const covers = (decision.affects ?? []).some((a) => a.kind === "path" && a.root === "repo" && a.expect === "exists" && a.target === target);
+  return covers ? null : `${cited}, whose affects does not name ${target}`;
+}
+
 /** Every finding for the contracts against the registry. Pure. */
 export function contractFindings(located: readonly Located[], world: World): Finding[] {
   const out: Finding[] = [];
@@ -148,8 +197,11 @@ export function contractFindings(located: readonly Located[], world: World): Fin
   }
   for (const [id, k] of world.kinds) {
     const ls = byKind.get(id) ?? [];
-    // What the code says, whether or not a contract exists, so writing a contract never moves these counts.
-    for (const e of k.table.events) if (e.by.who === "anyone") add("contract-2", id, `event ${e.kind} of kind ${id} is open to anyone in the code`);
+    // What the code says, whether or not a contract exists. Only a decision that names the event takes one away.
+    for (const e of k.table.events) {
+      const why = e.by.who === "anyone" ? unagreedOpening(e.kind, ls, world.decisions) : null;
+      if (why !== null) add("contract-2", id, `event ${e.kind} of kind ${id} is open to anyone in the code: ${why}`);
+    }
     if (ls.length === 0) {
       add("contract-14", id, `kind ${id} is registered and has no contract in docs/master/<view>/kinds/${id}.json`);
       // A missing contract counts as every item its skeleton would leave open, so the skeleton moves no count up.

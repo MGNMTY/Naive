@@ -4,11 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { AssessmentTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
-import { ExecutionReviewComputation, InitiativePerformance, InitiativePerformanceComputation, KeepChangeOrStopDecision, StrategyAgent } from "../../../shared/owed.ts";
+import { ExecutionReviewComputation, InitiativePerformanceComputation, KeepChangeOrStopDecision, StrategyAgent } from "../../../shared/owed.ts";
 import { E1_2_3, E1_2_7, E1_3, E1_3_4_3, E1_3_6, E1_3_7, E1_4_2 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bet } from "../../../../records/types/bet.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { InitiativePerformance } from "../../../../records/types/initiative-performance.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
 
 const ExecutionReview = owed("execution-review", "record-type", "a derived record type with no module yet");

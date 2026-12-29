@@ -1,0 +1,193 @@
+{
+  "kind": "safe-work-permit",
+  "machine": {
+    "from_schema": "safe-work-permit"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "safe-work-permit",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "safe-work-permit",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "safe-work-permit",
+      "sender": "person"
+    },
+    {
+      "kind": "reject",
+      "payload": "safe-work-permit",
+      "sender": "person"
+    },
+    {
+      "kind": "fulfil",
+      "payload": "safe-work-permit",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel",
+      "payload": "safe-work-permit",
+      "sender": "person"
+    },
+    {
+      "kind": "cancel-draft",
+      "payload": "safe-work-permit",
+      "sender": "code"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/safe-work-permit.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "a code state is reached by code",
+      "tla": "SystemOnly",
+      "predicate": "mayFire: an event by system fires only for that system actor"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft safe-work-permit",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write safe-work-permit",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "safe-work-permit",
+      "route": "<business>/assets/safe-work-permits/<id>.json",
+      "writer": "10.0",
+      "owner": "10.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Request-anyone.cfg: an agent fires create on a safe-work-permit itself, with no program check and no person",
+      "end_state": "absent"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft safe-work-permit",
+      "prompt": "the questions of packages/naive/src/engine/generators/safe-work-permit.ts (describe), answered from what the person said",
+      "output": "safe-work-permit",
+      "check": "catalogGenerator(\"safe-work-permit\").draft validates the answer against packages/naive/src/records/safe-work-permit.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for safe-work-permit"
+    }
+  ],
+  "time": {
+    "clock_reads": [
+      "updated: stamped from packages/naive/src/platform/clock.ts on every write"
+    ],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second finds no row from the new state and is refused; two edits of one draft are a VersionConflict, retried after a fresh read; two drafts of one thing are two records with two ids"
+  },
+  "terms": [
+    "safe-work-permit",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/safe-work-permit.schema.json",
+      "packages/naive/src/engine/generators/safe-work-permit.ts"
+    ],
+    "non_goals": [
+      "permit, which an authority outside the business grants",
+      "the timers the clock reads would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of safe-work-permit is computed from its other fields; every field is written"
+    }
+  ]
+}
