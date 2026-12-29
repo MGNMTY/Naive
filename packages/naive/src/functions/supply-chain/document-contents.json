@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Supply Chain's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Where a content, or a part of it, is not in the document its row cites, its note says so and says where it comes from. No check compares the two. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
+ "note": "What each of Supply Chain's activities must produce, and whether a record it writes can hold it. The contents were taken from published templates and named methods, named per row in source. Where a content, or a part of it, is not in the document its row cites, its note says so and says where it comes from. No check compares the two. A note names what holds the content, what it is computed from, or the type or field it needs. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
  "function": "supply-chain",
  "baseline": {
   "items": 890,
@@ -25,7 +25,7 @@
      "item": "The product line each set of goals is for",
      "state": "absent",
      "fix": "add-field",
-     "note": "goal.kind can say product, but goal has no field naming which product, so goals for two lines cannot be told apart",
+     "note": "goal.kind can say product; it needs a field on goal",
      "fields": [],
      "holder": "goal"
     },
@@ -57,7 +57,7 @@
      "item": "Which of the four comes first when two pull against each other",
      "state": "absent",
      "fix": "add-field",
-     "note": "goal.measures[].primary marks one measure in one goal and cannot rank cost, quality, lead time and flexibility for a product line; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -65,7 +65,7 @@
      "item": "Whether each product line is made to stock or made to order",
      "state": "absent",
      "fix": "add-field",
-     "note": "neither product nor inventory-item has a field for how demand for it is met; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -126,7 +126,7 @@
      "item": "The most hours one person may work in a week, as a number a schedule can be checked against",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.limits[].text can state it in words only; limits has money amounts and no number with a unit. Part of this is not in the source of this row (that the limit is per week): our own addition.",
+     "note": "it needs a field on policy. Part of this is not in the source of this row (that the limit is per week): our own addition.",
      "fields": [
       "policy.limits[].text"
      ],
@@ -136,7 +136,7 @@
      "item": "Which materials each buying, keeping and scrap rule covers",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.rules[].text can state the rule, but a rule has no field that names an item or a kind of item. Not in the source of this row: our own addition.",
+     "note": "policy.rules[].text can state the rule; it needs a field on policy. Not in the source of this row: our own addition.",
      "fields": [
       "policy.rules[].text"
      ],
@@ -154,7 +154,7 @@
      "item": "How a worker raises a complaint, step by step, and who answers it",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].do and process.steps[].by hold the path; the policy only states the right to use it",
+     "note": "process.steps[].do and process.steps[].by hold the path",
      "fields": [],
      "holder": "process"
     },
@@ -196,7 +196,7 @@
      "item": "The class each product, part or step falls in, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item, bill-of-materials and process have no field that says made here or bought, and the policy holds rules and not a list of parts; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -220,7 +220,7 @@
      "item": "The largest share of any one part that a single outside maker may hold",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.limits[].text can state a share in words; limits has no number with a unit that could be checked",
+     "note": "policy.limits[].text can state a share in words; it needs a field on policy",
      "fields": [
       "policy.limits[].text"
      ],
@@ -241,7 +241,7 @@
      "item": "The subject it is filed under, so a reader looking for outsourcing finds it",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.topic lists no value for sourcing or supply chain, so it can only be filed as partner or other",
+     "note": "it needs a field on policy",
      "fields": [
       "policy.topic"
      ],
@@ -295,7 +295,7 @@
      "item": "How many years each class of equipment is written off over",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.limits[].text can state it in words; limits has no number of months and no asset class, and fixed-asset.useful_life_months is one item only. Part of this is not in the source of this row (the number of years for each class of equipment): our own addition.",
+     "note": "policy.limits[].text can state it in words; it needs a field on policy. Part of this is not in the source of this row (the number of years for each class of equipment): our own addition.",
      "fields": [
       "policy.limits[].text"
      ],
@@ -362,7 +362,7 @@
      "item": "The most each line or workplace can make in a period",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset, shift-schedule and bill-of-materials have no field for output per period; new type: production-strategy. Part of this is not in the source of this row (the figure for each line or workplace): our own addition.",
+     "note": "new type: production-strategy. Part of this is not in the source of this row (the figure for each line or workplace): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -370,7 +370,7 @@
      "item": "The shifts, stoppages and share of good units that figure assumes",
      "state": "absent",
      "fix": "add-field",
-     "note": "shift-schedule holds the hours of one period and nothing holds the standing assumptions behind a capacity figure; new type: production-strategy. Part of this is not in the source of this row (the shifts and the stoppages): our own addition.",
+     "note": "new type: production-strategy. Part of this is not in the source of this row (the shifts and the stoppages): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -378,7 +378,7 @@
      "item": "The rate each machine runs at",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has category, location and cost, and no field for output per hour. Part of this is not in the source of this row (the rate machine by machine): our own addition.",
+     "note": "fixed-asset has category, location and cost; it needs a field on fixed-asset. Part of this is not in the source of this row (the rate machine by machine): our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -438,7 +438,7 @@
      "item": "Every place and outside maker that takes part in production, and what each one does",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier lists outside makers only and no record type describes a place, so the whole network is written nowhere; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -446,7 +446,7 @@
      "item": "What moves from one of them to the next, and how it travels",
      "state": "absent",
      "fix": "add-field",
-     "note": "shipment records one move already planned and nothing holds the standing flows between makers; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -470,7 +470,7 @@
      "item": "The most each supplier can provide in a period, and what caps it",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.moq is a smallest order and lead_time_days a wait; no field holds the most it can supply; the drafted type covers it, new type: supplier-capacity",
+     "note": "new type: supplier-capacity",
      "fields": [],
      "holder": null
     },
@@ -494,7 +494,7 @@
      "item": "Who in the business looks after each outside relationship",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.owner and partner.contacts[] hold it; supplier has a party but no owner",
+     "note": "partner.owner and partner.contacts[] hold it",
      "fields": [],
      "holder": "partner"
     }
@@ -514,7 +514,7 @@
      "item": "The product and revision the plan makes",
      "state": "absent",
      "fix": "add-field",
-     "note": "process has functions[] and outputs[] but no field that names a product or a bill of materials; the drafted type covers it, new type: production-strategy. Part of this is not in the source of this row (the revision of the product): our own addition.",
+     "note": "new type: production-strategy. Part of this is not in the source of this row (the revision of the product): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -538,7 +538,7 @@
      "item": "The machine and tools each operation uses",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] has do, by and control_point, and no field that names a fixed asset; the drafted type covers it, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -546,7 +546,7 @@
      "item": "How long each operation takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] has no time, and bill-of-materials.assembly_minutes is one figure for the whole unit; the drafted type covers it, new type: production-strategy. Part of this is not in the source of this row (the time operation by operation): our own addition.",
+     "note": "new type: production-strategy. Part of this is not in the source of this row (the time operation by operation): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -562,7 +562,7 @@
      "item": "What is checked at each operation and the line it must pass",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[].control_point only marks that a check happens, and inspection.acceptance is text about a check already made; new type: quality-standard. Part of this is not in the source of this row (the line each check must pass, and checks at every operation): our own addition.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (the line each check must pass, and checks at every operation): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -598,7 +598,7 @@
      "item": "Its version, its date of issue and who approved it",
      "state": "absent",
      "fix": "add-field",
-     "note": "process has status and last_reviewed, and no version, issue date or approver",
+     "note": "process has status and last_reviewed; it needs a field on process",
      "fields": [],
      "holder": "process"
     },
@@ -606,7 +606,7 @@
      "item": "The steps in order, each with who does it",
      "state": "absent",
      "fix": "other-record",
-     "note": "process.steps[].do and process.steps[].by hold the instruction and the role.",
+     "note": "process.steps[].do and process.steps[].by hold the instruction and the role",
      "fields": [],
      "holder": "process"
     },
@@ -614,7 +614,7 @@
      "item": "The safety warning at the step where the danger is",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] has no warning field; hazardous-substance.protection covers a substance and not a step",
+     "note": "it needs a field on process",
      "fields": [],
      "holder": "process"
     },
@@ -622,7 +622,7 @@
      "item": "The equipment and supplies needed before starting",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.inputs[] is what the process works on; nothing names the assets or consumable items to have ready",
+     "note": "process.inputs[] is what the process works on; it needs a field on process",
      "fields": [],
      "holder": "process"
     },
@@ -638,7 +638,7 @@
      "item": "What to do when a check fails",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[].control_point marks the check, and no field says where the work goes when it fails",
+     "note": "process.steps[].control_point marks the check; it needs a field on process",
      "fields": [],
      "holder": "process"
     },
@@ -666,7 +666,7 @@
      "item": "The floor area set aside for each use, such as receiving, making, storing, shipping and offices",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease and fixed-asset describe a contract and one thing, and no record type divides a workplace into areas; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -674,7 +674,7 @@
      "item": "The path that materials and people take between the areas",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] gives the order of work and not the place, so no field says which area feeds which; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -690,7 +690,7 @@
      "item": "The floor space, weight and power each machine needs",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has no size, weight or power field, so a machine cannot be fitted to a space. Not in the source of this row: our own addition.",
+     "note": "it needs a field on fixed-asset. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -698,7 +698,7 @@
      "item": "The floor area, ceiling height, doors and floor strength of the building",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease holds rent, dates and notice only; property-option.area is for a place not yet taken; the drafted type covers it, new type: distribution-limit. Part of this is not in the source of this row (how much weight the floor can carry): our own addition.",
+     "note": "new type: distribution-limit. Part of this is not in the source of this row (how much weight the floor can carry): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -706,7 +706,7 @@
      "item": "The power, water, drainage and data the building can supply",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease has no field for a utility or how much of it the building can give; the drafted type covers it, new type: workplace-layout. Part of this is not in the source of this row (the data connection): our own addition.",
+     "note": "new type: workplace-layout. Part of this is not in the source of this row (the data connection): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -758,7 +758,7 @@
      "item": "What was corrected in the past figures and why, such as weeks with no stock to sell",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.assumptions[] holds what must be true from now on, not a correction to history; forecast gains history_adjustments (product, period, quantity, reason)",
+     "note": "forecast.assumptions[] holds what must be true from now on; forecast gains history_adjustments (product, period, quantity, reason)",
      "fields": [],
      "holder": "forecast"
     },
@@ -766,7 +766,7 @@
      "item": "The method used to turn past demand into the forecast",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.scenario names the case the figures assume and no field names a method; forecast gains method",
+     "note": "forecast gains method",
      "fields": [],
      "holder": "forecast"
     },
@@ -790,7 +790,7 @@
      "item": "How far each figure could be out, as a low and a high",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.lines[] carries a single quantity and no range; each line gains low and high. Not in the source of this row: our own addition.",
+     "note": "each line gains low and high. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "forecast"
     }
@@ -810,7 +810,7 @@
      "item": "Which customer the figures come from",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.owner is who answers for the figures inside the business and no field names an outside party; forecast gains customer",
+     "note": "forecast gains customer",
      "fields": [],
      "holder": "forecast"
     },
@@ -834,7 +834,7 @@
      "item": "Whether each quantity is everyday demand, a promotion or a seasonal peak",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.lines[].measure says what is counted, such as units, not the sort of demand; each line gains demand_type (base, promotional, seasonal, total, as UBL lists them)",
+     "note": "forecast.lines[].measure says what is counted, such as units; each line gains demand_type (base, promotional, seasonal, total, as UBL lists them)",
      "fields": [],
      "holder": "forecast"
     },
@@ -842,7 +842,7 @@
      "item": "Which quantities are settled and which the customer may still change",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.status covers the whole forecast and no line says whether it is frozen; each line gains frozen",
+     "note": "each line gains frozen",
      "fields": [],
      "holder": "forecast"
     },
@@ -870,7 +870,7 @@
      "item": "Each forecast on the table side by side: the baseline, the customers' and the sales team's",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.candidates[] holds each idea with its label and body; the activity's own output is a decision not yet declared, so it writes nothing. Part of this is not in the source of this row (the customers' forecast and the sales team's): from APQC's definition of the activity.",
+     "note": "decision-record.candidates[] holds each idea with its label and body; the activity's own output is a decision not yet declared. Part of this is not in the source of this row (the customers' forecast and the sales team's): from APQC's definition of the activity.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -910,7 +910,7 @@
      "item": "Who took part, sales and marketing leaders included",
      "state": "absent",
      "fix": "other-record",
-     "note": "meeting.attendees[].id names who was there; decision-record.provenance.approved_by names only the one who approved. Part of this is not in the source of this row (sales and marketing leaders): from APQC's definition of the activity.",
+     "note": "meeting.attendees[].id names who was there. Part of this is not in the source of this row (sales and marketing leaders): from APQC's definition of the activity.",
      "fields": [],
      "holder": "meeting"
     }
@@ -938,7 +938,7 @@
      "item": "The minimum stock kept back and never promised",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.reorder_point is the level at which more is ordered, not a floor kept in reserve; the drafted type covers it, new type: distribution-limit. Part of this is not in the source of this row (that it is never promised): our own addition.",
+     "note": "new type: distribution-limit. Part of this is not in the source of this row (that it is never promised): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -946,7 +946,7 @@
      "item": "What will be finished in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: production-order.quantity and scheduled_start exist, but nothing says when the units will be ready; production-order.scheduled_finish now holds it, on a record this activity does not write",
+     "note": "production-order.scheduled_finish holds it, on a record this activity does not write",
      "fields": [],
      "holder": "production-order"
     },
@@ -970,7 +970,7 @@
      "item": "What is still free to promise in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
+     "note": "computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; production-order.scheduled_finish holds a raw fact it needs",
      "fields": [],
      "holder": "production-order"
     },
@@ -978,7 +978,7 @@
      "item": "The date inside which no more orders are taken",
      "state": "absent",
      "fix": "add-field",
-     "note": "production-order and sales-order carry dates for single orders, not a rule for all of them; the cut-off sits with the capacity and control rules, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     }
@@ -998,7 +998,7 @@
      "item": "Which forecast is being changed and when it was issued",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.status can say superseded, but no field names the forecast replaced or the day it was issued; forecast gains supersedes and issued_on",
+     "note": "forecast.status can say superseded; forecast gains supersedes and issued_on",
      "fields": [],
      "holder": "forecast"
     },
@@ -1022,7 +1022,7 @@
      "item": "The reason for each change, such as a promotion nobody told the planner about",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.assumptions[] speaks for the whole forecast and no line carries a reason; each line gains adjustment_reason",
+     "note": "each line gains adjustment_reason",
      "fields": [],
      "holder": "forecast"
     },
@@ -1058,7 +1058,7 @@
      "item": "The method in use and the others tried against it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.candidates[].label and candidates[].why hold each method put forward; the activity's own output is a decision not yet declared, so it writes nothing",
+     "note": "decision-record.candidates[].label and candidates[].why hold each method put forward; the activity's own output is a decision not yet declared",
      "fields": [],
      "holder": "decision-record"
     },
@@ -1074,7 +1074,7 @@
      "item": "How wrong each method was over the same held-back months",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from forecast.lines[].quantity and sales-order.lines[].quantity, never stored; the missing raw fact is which method made each forecast, so forecast gains method",
+     "note": "computed from forecast.lines[].quantity and sales-order.lines[].quantity, never stored; it needs a field on forecast",
      "fields": [],
      "holder": "forecast"
     },
@@ -1126,7 +1126,7 @@
      "item": "The forecast as it stood before the period began",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.lines[].quantity holds the figure, but forecast.updated only says when the record last changed; forecast gains issued_on so the right version is scored. Part of this is not in the source of this row (that it is the forecast as it stood before the period began): our own addition.",
+     "note": "forecast.lines[].quantity holds the figure; forecast gains issued_on so the right version is scored. Part of this is not in the source of this row (that it is the forecast as it stood before the period began): our own addition.",
      "fields": [],
      "holder": "forecast"
     },
@@ -1333,7 +1333,7 @@
      "item": "Which materials stop the work when they run out",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.reorder_point and kind say nothing about what happens without the item; inventory-item.criticality now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "inventory-item.criticality holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -1360,7 +1360,7 @@
      "item": "What each supplier can make of it in a normal, a lean and a peak period",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.moq is the least it will sell and lead_time_days how long it takes, neither of them how much it can make; the drafted type covers it, new type: supplier-capacity. Part of this is not in the source of this row (the lean period): from APQC's definition of the activity.",
+     "note": "new type: supplier-capacity. Part of this is not in the source of this row (the lean period): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -1368,7 +1368,7 @@
      "item": "How much of that is already taken by other customers",
      "state": "absent",
      "fix": "add-field",
-     "note": "no field on supplier says what share is open to this business; the drafted type covers it, new type: supplier-capacity",
+     "note": "new type: supplier-capacity",
      "fields": [],
      "holder": null
     },
@@ -1376,7 +1376,7 @@
      "item": "The step at the supplier that limits its output",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.risk_class can say bottleneck but means the Kraljic class of what is bought, not a slow step in the factory; the drafted type covers it, new type: supplier-capacity",
+     "note": "new type: supplier-capacity",
      "fields": [],
      "holder": null
     },
@@ -1384,7 +1384,7 @@
      "item": "Where the need is more than the supplier can make",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from procurement-plan.demand[].quantity and the supplier's capacity, never stored; the missing raw fact is that capacity; the drafted type covers it, new type: supplier-capacity",
+     "note": "computed from procurement-plan.demand[].quantity and the supplier's capacity, never stored; new type: supplier-capacity",
      "fields": [],
      "holder": null
     }
@@ -1418,7 +1418,7 @@
      "item": "Its properties, such as density, volume and size, each with a value and unit",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.unit is the unit it is counted in and no field holds a property; the drafted type covers it, new type: quality-standard. Part of this is not in the source of this row (density and volume, and a value with its unit for each property): see https://www.iopp.org/files/public/Data_Sheet_Template_Guidelines_draft_22.pdf.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (density and volume, and a value with its unit for each property): see https://www.iopp.org/files/public/Data_Sheet_Template_Guidelines_draft_22.pdf.",
      "fields": [],
      "holder": null
     },
@@ -1426,7 +1426,7 @@
      "item": "The range each property may fall in and the test that proves it",
      "state": "absent",
      "fix": "add-field",
-     "note": "inspection.acceptance and inspection.procedure hold it only as text on one finished check, not as the lasting rule for the item, new type: quality-standard. Part of this is not in the source of this row (the test that proves each property): see https://www.iopp.org/files/public/Data_Sheet_Template_Guidelines_draft_22.pdf.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (the test that proves each property): see https://www.iopp.org/files/public/Data_Sheet_Template_Guidelines_draft_22.pdf.",
      "fields": [],
      "holder": null
     },
@@ -1434,7 +1434,7 @@
      "item": "How long it keeps, and how it must be stored and handled",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.hazard_class covers dangerous goods only and lot.expires_on is one batch's date; the drafted type covers it, new type: quality-standard",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -1452,7 +1452,7 @@
      "item": "What was measured at the last check, and on what date",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inspection.inspected_at and verdict hold the date and the result, but inspection.defects is a count and no field holds a measured value; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the date of the last check, and measured results for anything but packaging): our own addition.",
+     "note": "inspection.readings holds it, on a record this activity does not write. Part of this is not in the source of this row (the date of the last check, and measured results for anything but packaging): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -1460,7 +1460,7 @@
      "item": "The change asked for when the material no longer fits the bill of materials",
      "state": "absent",
      "fix": "other-record",
-     "note": "request.wants can name bill-of-materials and request.about says what is asked; the request kind this activity owes is not declared, so it is not written. Not in the source of this row: our own addition.",
+     "note": "request.wants can name bill-of-materials and request.about says what is asked; the request kind this activity owes is not declared. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "request"
     }
@@ -1537,7 +1537,7 @@
      "item": "What will still be short or left over in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from procurement-plan.demand[].quantity and what suppliers will deliver, never stored; the raw fact is now on procurement-plan.commitments",
+     "note": "computed from procurement-plan.demand[].quantity and what suppliers will deliver, never stored; procurement-plan.commitments holds a raw fact it needs",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -1565,7 +1565,7 @@
      "item": "The steady quantity to make each week for each product family",
      "state": "absent",
      "fix": "add-field",
-     "note": "production-order.quantity is one batch, not a level rate the plant is balanced to, new type: production-strategy. Part of this is not in the source of this row (A steady quantity to make, set for each family): from APQC's definition of the activity.",
+     "note": "new type: production-strategy. Part of this is not in the source of this row (A steady quantity to make, set for each family): from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -1573,7 +1573,7 @@
      "item": "The slowest step, and the weekly load planned through it",
      "state": "absent",
      "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes is one total per unit and names no step, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1581,7 +1581,7 @@
      "item": "The most work allowed in progress, and where it may wait",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.kind can mark work in progress and on_hand counts it, but nothing sets a ceiling, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1589,7 +1589,7 @@
      "item": "What tells a step to start and in which order it takes the work",
      "state": "absent",
      "fix": "add-field",
-     "note": "production-order.status shows an order was released, not the rule that releases it, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1641,7 +1641,7 @@
      "item": "The steps in order, with the time each takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes is one total for hands-on work with no steps or order, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1665,7 +1665,7 @@
      "item": "The time lost changing a machine from one product to another",
      "state": "absent",
      "fix": "add-field",
-     "note": "production-order.started_at and finished_at give the length of a run, with no time for the change before it, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1751,7 +1751,7 @@
      "item": "The stock expected at the end of each week",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from inventory-item.on_hand, production-order.quantity and forecast.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
+     "note": "computed from inventory-item.on_hand, production-order.quantity and forecast.lines[].quantity, never stored; production-order.scheduled_finish holds a raw fact it needs",
      "fields": [],
      "holder": "production-order"
     },
@@ -1759,7 +1759,7 @@
      "item": "Whether the plant can carry the load each week",
      "state": "absent",
      "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes gives the load, but no record says how much the plant can do in a week, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1812,7 +1812,7 @@
      "item": "The weeks in which the schedule may not be changed",
      "state": "absent",
      "fix": "add-field",
-     "note": "production-order.status locks one order at a time and no record holds a span of days, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -1830,7 +1830,7 @@
      "item": "Which orders are late",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from the due date and production-order.finished_at, never stored; the raw fact is now on production-order.needed_by",
+     "note": "computed from the due date and production-order.finished_at, never stored; production-order.needed_by holds a raw fact it needs",
      "fields": [
       "production-order.scheduled_start",
       "production-order.finished_at"
@@ -1841,7 +1841,7 @@
      "item": "What is still free to promise after the change",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
+     "note": "computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; production-order.scheduled_finish holds a raw fact it needs",
      "fields": [],
      "holder": "production-order"
     },
@@ -1903,7 +1903,7 @@
      "item": "How the item must be stored: temperature range, instructions and shelf life",
      "state": "absent",
      "fix": "add-field",
-     "note": "hazard_class covers dangerous goods only and lot.expires_on is one batch's date, not the item's shelf life; the drafted type covers it, new type: quality-standard",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -1921,7 +1921,7 @@
      "item": "Each place stock is held or sent, under one fixed name",
      "state": "partly",
      "fix": "add-field",
-     "note": "locations[].place is free text, so two spellings read as two places, and no record type describes a place; it belongs in the business's network of places, new type: production-strategy. Not in the source of this row: our own addition.",
+     "note": "new type: production-strategy. Not in the source of this row: our own addition.",
      "fields": [
       "inventory-item.locations[].place"
      ],
@@ -1931,7 +1931,7 @@
      "item": "The rules for adding, changing and retiring an entry, and who answers for them",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.status only shows where one entry stands; policy.rules[].text and policy.owner hold the rule and who keeps it, and this activity writes no policy. Part of this is not in the source of this row (rules for changing and retiring an entry, and who answers for them): our own addition.",
+     "note": "policy.rules[].text and policy.owner hold the rule and who keeps it, and this activity writes no policy. Part of this is not in the source of this row (rules for changing and retiring an entry, and who answers for them): our own addition.",
      "fields": [],
      "holder": "policy"
     }
@@ -1964,7 +1964,7 @@
      "item": "Usable stock counted at the destination at the end of the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of the plan holds a count; stock-count.place, item, quantity and counted_at hold it, and method partner-report covers a partner's own figure",
+     "note": "stock-count.place, item, quantity and counted_at hold it, and method partner-report covers a partner's own figure",
      "fields": [],
      "holder": "stock-count"
     },
@@ -1980,7 +1980,7 @@
      "item": "Stock lost, damaged or expired there",
      "state": "absent",
      "fix": "other-record",
-     "note": "stock-count.disposition marks counted units damaged, expired or scrapped at a named place; the plan has no such field",
+     "note": "stock-count.disposition marks counted units damaged, expired or scrapped at a named place",
      "fields": [],
      "holder": "stock-count"
     },
@@ -1988,7 +1988,7 @@
      "item": "The highest stock the destination should be filled up to, item by item",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.reorder_point is one figure for the whole business and is a low mark, not a ceiling; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "inventory-item.locations[].replenishment holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2016,7 +2016,7 @@
      "item": "Who at the destination confirmed the need, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "procurement-plan.owner answers for the plan, not for the destination; interaction.party, happened_at and outcome hold the confirmation",
+     "note": "procurement-plan.owner answers for the plan; interaction.party, happened_at and outcome hold the confirmation",
      "fields": [],
      "holder": "interaction"
     }
@@ -2036,7 +2036,7 @@
      "item": "Each item to be stored and the stock level it is planned to be held at",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.on_hand is today's stock, not the planned level; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "inventory-item.locations[].replenishment holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2044,7 +2044,7 @@
      "item": "The size of a carton of each item and how many units it holds, which give the pallets and volume to house",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: the space figure is computed and never stored, but inventory-item has no carton size or count to compute it from; the raw fact is now on inventory-item.packaging",
+     "note": "the space figure is computed and never stored; inventory-item.packaging holds a raw fact it needs",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2052,7 +2052,7 @@
      "item": "How each item is to be stored: on the floor, a shelf or a rack, and at what temperature",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item has no storage field; hazard_class covers only dangerous goods; the drafted type covers it, new type: quality-standard",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -2068,7 +2068,7 @@
      "item": "Allowance for receiving, staging, aisles and expected growth",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type states a planning allowance for a workplace; procurement-plan.approach is one free sentence; new type: production-strategy, which holds the network and the workplace",
+     "note": "new type: production-strategy, which holds the network and the workplace",
      "fields": [],
      "holder": null
     },
@@ -2076,7 +2076,7 @@
      "item": "The space already held at each site",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease has kind, term and rent and no area, and property-option.area describes only a place being considered; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2084,7 +2084,7 @@
      "item": "Where the space is needed, from when and for how long",
      "state": "absent",
      "fix": "add-field",
-     "note": "request.about could say it only in prose and request has no date it is needed by; request gains needed_from and needed_until. Not in the source of this row: our own addition.",
+     "note": "request gains needed_from and needed_until. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "request"
     }
@@ -2106,7 +2106,7 @@
      "item": "Units on hand at the destination on a stated date",
      "state": "absent",
      "fix": "other-record",
-     "note": "stock-count.quantity, place and counted_at hold it; the plan's demand[] has no opening stock field",
+     "note": "stock-count.quantity, place and counted_at hold it",
      "fields": [],
      "holder": "stock-count"
     },
@@ -2114,7 +2114,7 @@
      "item": "What is already ordered or on its way there, with arrival dates",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.lines[].quantity, to_place, promised_on and status hold it; the plan has no field for goods in transit",
+     "note": "shipment.lines[].quantity, to_place, promised_on and status hold it",
      "fields": [],
      "holder": "shipment"
     },
@@ -2122,7 +2122,7 @@
      "item": "Expected use at that destination in the period",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.lines[] has product, period and quantity and no place, so demand cannot be read per destination; lines[] gains place. Part of this is not in the source of this row (the expected use itself, as a quantity for the period): our own addition.",
+     "note": "lines[] gains place. Part of this is not in the source of this row (the expected use itself, as a quantity for the period): our own addition.",
      "fields": [],
      "holder": "forecast"
     },
@@ -2130,7 +2130,7 @@
      "item": "The stock level wanted there, lowest and highest",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.reorder_point is one low mark for the whole business; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "inventory-item.locations[].replenishment holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2189,7 +2189,7 @@
      "item": "The date each batch still being made will be ready",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: production-order has scheduled_start and finished_at and no planned finish, so goods not yet made have no ready date; production-order.scheduled_finish now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "production-order.scheduled_finish holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -2210,7 +2210,7 @@
      "item": "The weight, dimensions and volume of each consignment and of the whole",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: totals are computed and never stored, but inventory-item has no weight or size to compute them from; the raw fact is now on inventory-item.packaging. Part of this is not in the source of this row (the weight, dimensions and volume of the whole load): our own addition.",
+     "note": "totals are computed and never stored; inventory-item.packaging holds a raw fact it needs. Part of this is not in the source of this row (the weight, dimensions and volume of the whole load): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2218,7 +2218,7 @@
      "item": "Goods that may not travel together",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.un_number, hazard_classes and storage say what is incompatible; the plan has no compatibility field",
+     "note": "hazardous-substance.un_number, hazard_classes and storage say what is incompatible",
      "fields": [],
      "holder": "hazardous-substance"
     },
@@ -2268,7 +2268,7 @@
      "item": "For each item and place, the minimum and target stock, the order multiple and the days between orders",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: supplier.moq and supplier.lead_time_days are one figure per supplier and reorder_point one per item; inventory-item.locations[].replenishment now holds it, on a record this activity does not write",
+     "note": "inventory-item.locations[].replenishment holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2276,7 +2276,7 @@
      "item": "The forecast both sides work from",
      "state": "absent",
      "fix": "other-record",
-     "note": "forecast.lines[] and assumptions[] hold it; the plan has no field that points to a forecast",
+     "note": "forecast.lines[] and assumptions[] hold it; procurement-plan.basis[] names it as a record the plan was worked out from",
      "fields": [],
      "holder": "forecast"
     },
@@ -2284,7 +2284,7 @@
      "item": "Events that change supply or demand, such as a failed batch",
      "state": "absent",
      "fix": "other-record",
-     "note": "production-order.status failed and production-order.scrapped record faulty production; the plan has no events field",
+     "note": "production-order.status failed and production-order.scrapped record faulty production",
      "fields": [],
      "holder": "production-order"
     },
@@ -2292,7 +2292,7 @@
      "item": "The limits past which the two sides must talk",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.bands.warning and metric.bands.breach hold the lines on a named measure, and the plan has none",
+     "note": "metric.bands.warning and metric.bands.breach hold the lines on a named measure",
      "fields": [],
      "holder": "metric"
     },
@@ -2380,7 +2380,7 @@
      "item": "How much each vehicle can carry",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has category vehicle and no capacity field; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2388,7 +2388,7 @@
      "item": "What each way of sending it would cost",
      "state": "absent",
      "fix": "other-record",
-     "note": "quote.supplier, lines[] and total hold a carrier's price when direction is received; the plan has only annual_spend. Part of this is not in the source of this row (what a given delivery would cost by each way of sending it): our own addition.",
+     "note": "quote.supplier, lines[] and total hold a carrier's price when direction is received. Part of this is not in the source of this row (what a given delivery would cost by each way of sending it): our own addition.",
      "fields": [],
      "holder": "quote"
     }
@@ -2408,7 +2408,7 @@
      "item": "Every planned dispatch beside the shipment that carried it out",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment has no field naming the plan or the dispatch it fulfils, so a match has to be guessed from item, place and date; shipment.planned_in now holds it, on a record this activity does not write. Part of this is not in the source of this row (the list of every planned dispatch, each set beside its shipment): our own addition.",
+     "note": "shipment.planned_in holds it, on a record this activity does not write. Part of this is not in the source of this row (the list of every planned dispatch, each set beside its shipment): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -2424,7 +2424,7 @@
      "item": "The share of shipments that arrived complete",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: the share is computed and never stored, but lines[].quantity holds what was sent and outcome short gives no number; the raw fact is now on shipment.lines[].received",
+     "note": "the share is computed and never stored; shipment.lines[].received holds a raw fact it needs",
      "fields": [],
      "holder": "shipment"
     },
@@ -2440,7 +2440,7 @@
      "item": "Why each late or short shipment missed",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.outcome says delivered-late, short or refused and not why; shipment.outcome_reason now holds it, on a record this activity does not write",
+     "note": "shipment.outcome_reason holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -2500,7 +2500,7 @@
      "item": "The weight and volume of the load, by area and in total",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: the totals are computed and never stored, but inventory-item has no weight or size to compute them from; the raw fact is now on inventory-item.packaging. Part of this is not in the source of this row (the volume of the load): our own addition.",
+     "note": "the totals are computed and never stored; inventory-item.packaging holds a raw fact it needs. Part of this is not in the source of this row (the volume of the load): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2508,7 +2508,7 @@
      "item": "The vehicle's own weight and the most each axle group and the whole vehicle may carry",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has category, cost and custodian and no weights; the drafted type covers it, new type: load-check",
+     "note": "new type: load-check",
      "fields": [],
      "holder": null
     },
@@ -2516,7 +2516,7 @@
      "item": "Goods that may not be loaded side by side",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.hazard_classes and un_number say what must be kept apart; the plan has no such field. Not in the source of this row: our own addition.",
+     "note": "hazardous-substance.hazard_classes and un_number say what must be kept apart. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "hazardous-substance"
     }
@@ -2559,7 +2559,7 @@
      "item": "How goods must be palletised, wrapped and braced for that partner",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text holds each packing duty and terms[].on the side it binds; the plan has no handling field",
+     "note": "contract.terms[].text holds each packing duty and terms[].on the side it binds",
      "fields": [],
      "holder": "contract"
     },
@@ -2576,7 +2576,7 @@
      "item": "The seal numbers fixed to the doors, and again after each drop",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.tracking is the carrier's reference and nothing holds a seal; shipment.seals now holds it, on a record this activity does not write",
+     "note": "shipment.seals holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -2584,7 +2584,7 @@
      "item": "The advance notice sent to the partner before arrival",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction with direction outbound holds about, party and happened_at; no field of the plan holds a notice",
+     "note": "interaction with direction outbound holds about, party and happened_at",
      "fields": [],
      "holder": "interaction"
     }
@@ -2620,7 +2620,7 @@
      "item": "Insurance, broker, port and handling charges",
      "state": "absent",
      "fix": "add-field",
-     "note": "invoice.lines[] holds each charge on a received bill, but invoice.order points only to a purchase order, so a charge cannot be tied to the shipment it was for; invoice gains shipment",
+     "note": "invoice.lines[] holds each charge on a received bill; invoice gains shipment",
      "fields": [],
      "holder": "invoice"
     },
@@ -2652,7 +2652,7 @@
      "item": "The total cost of one unit delivered to each destination",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from purchase-order.lines[].unit_price, shipment.freight_cost and customs-declaration.duty_total, never stored; the bills between them cannot be joined until invoice gains shipment. Part of this is not in the source of this row (the cost per unit, and per destination): our own addition.",
+     "note": "computed from purchase-order.lines[].unit_price, shipment.freight_cost and customs-declaration.duty_total, never stored; it needs a field on invoice. Part of this is not in the source of this row (the cost per unit, and per destination): our own addition.",
      "fields": [],
      "holder": "invoice"
     },
@@ -2696,7 +2696,7 @@
      "item": "Full output in the period under normal shifts, normal downtime and the same product mix",
      "state": "absent",
      "fix": "add-field",
-     "note": "bill-of-materials.assembly_minutes is the time one unit takes and no record states what a line could make in a period; new type: production-strategy, which holds capacities",
+     "note": "new type: production-strategy, which holds capacities",
      "fields": [],
      "holder": null
     },
@@ -2704,7 +2704,7 @@
      "item": "Actual output as a share of full output",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from production-order.produced and a stated capacity, never stored; the capacity has no record; new type: production-strategy",
+     "note": "computed from production-order.produced and a stated capacity, never stored; new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -2728,7 +2728,7 @@
      "item": "Why output was below full: orders, materials, labour, equipment or storage",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric-reading.note is defined as what changed in the business before the figure moved; production-order.note covers one batch only",
+     "note": "metric-reading.note is defined as what changed in the business before the figure moved",
      "fields": [],
      "holder": "metric-reading"
     }
@@ -2762,7 +2762,7 @@
      "item": "The floor area, ceiling height, columns and doors of the building",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan has no field about a building and lease holds dates and money only, so the building facts are written nowhere; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2770,7 +2770,7 @@
      "item": "The space that must stay free for aisles, loading, sorting and fire exits",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan has scope and approach as sentences and no field for a limit; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2778,7 +2778,7 @@
      "item": "How many vehicles can load or unload at once",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan has no field for a limit at a place; the drafted type covers it, new type: distribution-limit.",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2786,7 +2786,7 @@
      "item": "The size and weight of each packed item, and how high it can be stacked",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item has unit and quantities and no size, weight or stacking field; inventory-item.packaging now holds it, on a record this activity does not write",
+     "note": "inventory-item.packaging holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2794,7 +2794,7 @@
      "item": "The conditions each product group must be kept in, and what must be kept apart",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.hazard_class covers dangerous goods only; no field holds temperature or storage method; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2810,7 +2810,7 @@
      "item": "The aisle width and height the lifting equipment needs to work",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has category and location, and no field for the space a machine needs around it; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     }
@@ -2844,7 +2844,7 @@
      "item": "The lowest and highest stock to hold of each item at each place",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.reorder_point is one figure for all places together; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2868,7 +2868,7 @@
      "item": "How long each item keeps before it expires",
      "state": "absent",
      "fix": "add-field",
-     "note": "lot.expires_on is the date of one batch; inventory-item has no shelf life; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2876,7 +2876,7 @@
      "item": "The most money that stock may tie up",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan.annual_spend is what is bought in a year and budget.lines[] is planned spending; neither caps the stock held; the drafted type covers it, new type: distribution-limit. Not in the source of this row: our own addition.",
+     "note": "new type: distribution-limit. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -2884,7 +2884,7 @@
      "item": "Which items must never run out and which can wait",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item has no field that ranks items; inventory-item.criticality now holds it, on a record this activity does not write",
+     "note": "inventory-item.criticality holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2937,7 +2937,7 @@
      "item": "The size and weight of vehicle each route can take",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan has no field for a limit on a route; the new limits list names the lane, the figure and its unit; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -2945,7 +2945,7 @@
      "item": "When a route slows or closes, and the route used instead",
      "state": "partly",
      "fix": "add-field",
-     "note": "procurement-plan.lanes[].fallback names the route used instead; the months in which a route slows or closes are a limit on it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [
       "procurement-plan.lanes[].fallback"
      ],
@@ -2964,7 +2964,7 @@
      "item": "What each carrier can move: kinds of transport, heaviest load and goods it refuses",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: supplier.supplies[] can only say freight; supplier has no field for a load or a refused class; supplier.carriage now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "supplier.carriage holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -2972,7 +2972,7 @@
      "item": "The packed size and weight of what is sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item has no size or weight field, so a load cannot be matched to a vehicle; inventory-item.packaging now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "inventory-item.packaging holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3014,7 +3014,7 @@
      "item": "The shape, height, doors and floor strength of the building",
      "state": "absent",
      "fix": "add-field",
-     "note": "lease has no field about the building itself, and property-option.area is for a place not yet taken; the drafted type covers it, new type: distribution-limit. Part of this is not in the source of this row: the height is from APQC's definition of the activity, and the floor strength is our own addition.",
+     "note": "new type: distribution-limit. Part of this is not in the source of this row: the height is from APQC's definition of the activity, and the floor strength is our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3022,7 +3022,7 @@
      "item": "The lifting equipment on site, the weight it lifts and how high it reaches",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.name can say forklift, but it has no field for a load or a reach; the drafted type covers it, new type: distribution-limit. Part of this is not in the source of this row (the weight it lifts and how high it reaches): our own addition.",
+     "note": "new type: distribution-limit. Part of this is not in the source of this row (the weight it lifts and how high it reaches): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3030,7 +3030,7 @@
      "item": "The racks, shelves and cold rooms in place and how many positions each has",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.category has no value for storage equipment and no field counts positions. Part of this is not in the source of this row (how many positions each has): our own addition.",
+     "note": "it needs a field on fixed-asset. Part of this is not in the source of this row (how many positions each has): our own addition.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -3038,7 +3038,7 @@
      "item": "The most that can be stored at each place by kind of storage",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan.demand[] says what is needed and no field says what fits; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -3046,7 +3046,7 @@
      "item": "How quickly goods must be put away and picked",
      "state": "absent",
      "fix": "add-field",
-     "note": "procurement-plan has no field for a time limit at a place; the drafted type covers it, new type: distribution-limit. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "new type: distribution-limit. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": null
     },
@@ -3054,7 +3054,7 @@
      "item": "The temperature and handling each item needs in store",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.hazard_class covers dangerous goods only; no field holds temperature or handling; the drafted type covers it, new type: distribution-limit. Part of this is not in the source of this row (these asked for each item and not for the whole warehouse): our own addition.",
+     "note": "new type: distribution-limit. Part of this is not in the source of this row (these asked for each item and not for the whole warehouse): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3084,7 +3084,7 @@
      "item": "The network as it stands: each center and the customers it serves",
      "state": "absent",
      "fix": "add-field",
-     "note": "shipment and inventory-item name places in free text and no record type lists the centers or whom each serves; new type: production-strategy. Part of this is not in the source of this row (each center listed with the customers it serves): our own addition.",
+     "note": "new type: production-strategy. Part of this is not in the source of this row (each center listed with the customers it serves): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3160,7 +3160,7 @@
      "item": "What each candidate is judged on, and how much each point counts",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: procurement-plan.approach is one sentence and no field lists criteria or weights; procurement-plan.selection now holds it, on a record this activity does not write",
+     "note": "procurement-plan.selection holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -3176,7 +3176,7 @@
      "item": "Whether each one is licensed, insured, sound and honest, and the proof",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.certifications[] lists names of certificates only; no field holds a check, a finding or its proof; the drafted type covers it, new type: supplier-check. Not in the source of this row: for licensed, sound and honest see https://log.logcluster.org/en/managing-transport-service-providers, and insured and the proof are our own addition.",
+     "note": "new type: supplier-check. Not in the source of this row: for licensed, sound and honest see https://log.logcluster.org/en/managing-transport-service-providers, and insured and the proof are our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3184,7 +3184,7 @@
      "item": "The score each one got on each point, and why any was turned down",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: supplier.risk_class says how critical it is and not how well it scored; the new evaluations list holds results and a reason; supplier.evaluations now holds it, on a record this activity does not write. Part of this is not in the source of this row (the score on each point; it sits in a separate attached table): our own addition.",
+     "note": "supplier.evaluations holds it, on a record this activity does not write. Part of this is not in the source of this row (the score on each point; it sits in a separate attached table): our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -3192,7 +3192,7 @@
      "item": "What each one can carry or refuses to carry",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: supplier.supplies[] can only say freight or warehousing; supplier.carriage now holds it, on a record this activity does not write. Not in the source of this row: for what each can carry see https://log.logcluster.org/en/managing-transport-service-providers, and what it refuses is our own addition.",
+     "note": "supplier.carriage holds it, on a record this activity does not write. Not in the source of this row: for what each can carry see https://log.logcluster.org/en/managing-transport-service-providers, and what it refuses is our own addition.",
      "fields": [],
      "holder": "supplier"
     },
@@ -3257,7 +3257,7 @@
      "item": "How available each product must be at each center, as a figure",
      "state": "partly",
      "fix": "add-field",
-     "note": "policy.limits[].text can state it in words; limits has no number, no unit, no item and no place, so nothing can check it. Not in the source of this row: our own addition.",
+     "note": "policy.limits[].text can state it in words; it needs a field on policy. Not in the source of this row: our own addition.",
      "fields": [
       "policy.limits[].text"
      ],
@@ -3267,7 +3267,7 @@
      "item": "The stock level at each center below which more is sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.reorder_point is one figure for all places; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the stock level, as a figure, that counts as a deficit): our own addition.",
+     "note": "inventory-item.locations[].replenishment holds it, on a record this activity does not write. Part of this is not in the source of this row (the stock level, as a figure, that counts as a deficit): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3291,7 +3291,7 @@
      "item": "A record of each move, marked as a move between our own centers",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.from_place and to_place hold the two ends, but shipment.direction has only inbound and outbound; shipment.direction now holds it, on a record this activity does not write. Part of this is not in the source of this row (the mark that it is a move between own centers): our own addition.",
+     "note": "shipment.direction holds it, on a record this activity does not write. Part of this is not in the source of this row (the mark that it is a move between own centers): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -3320,7 +3320,7 @@
      "item": "Each characteristic that matters and the need it serves",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance is free text about one check after the fact, and no record lists what an item must do before anything is made.",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3328,7 +3328,7 @@
      "item": "The figure or yes-or-no condition that passes for each, with its unit and tolerance",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.lines[] holds quantities of parts and product.description is prose, so no field holds a limit for a characteristic",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3336,7 +3336,7 @@
      "item": "How serious a miss is: critical, major or minor",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bug.severity grades software faults P0 to P3 and nothing grades a miss on a physical characteristic. Part of this is not in the source of this row (a class between critical and not critical): our own addition.",
+     "note": "new type: quality-standard. Our own addition: a class between critical and not critical.",
      "fields": [],
      "holder": null
     },
@@ -3344,7 +3344,7 @@
      "item": "The highest share of faulty units accepted for each class of miss",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance mentions the acceptance quality limit as words on one check, not as a target set in advance",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3352,7 +3352,7 @@
      "item": "The law or outside standard that sets the lowest level allowed",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.basis cites the law, rule or clause and obligation.authority says who imposes it; this activity reads obligation and does not write it.",
+     "note": "obligation.basis cites the law, rule or clause and obligation.authority says who imposes it; this activity reads obligation and does not write it",
      "fields": [],
      "holder": "obligation"
     },
@@ -3360,7 +3360,7 @@
      "item": "What the supplier owes when a lot misses the target",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text with terms[].on set to them holds the penalty or replacement term, and terms[].measured_by names the record its figure comes from. Not in the source of this row: our own addition.",
+     "note": "contract.terms[].text with terms[].on set to them holds the penalty or replacement term, and terms[].measured_by names the record its figure comes from. Our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -3368,7 +3368,7 @@
      "item": "Who approved the targets and from which date this version holds",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.approved_by and effective_from do this for a bill, and no record does it for a quality target. Part of this is not in the source of this row (the date from which it holds): our own addition.",
+     "note": "new type: quality-standard. Our own addition: the date from which it holds.",
      "fields": [],
      "holder": null
     }
@@ -3388,7 +3388,7 @@
      "item": "What the test proves, on which item, and where it does not apply",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.procedure names a procedure somebody followed and holds nothing about its purpose or limits",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3396,7 +3396,7 @@
      "item": "The equipment and materials the test needs, and how accurate each must be",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; fixed-asset.category marks lab equipment the business has, and no field says which test calls for it or at what accuracy. Part of this is not in the source of this row (how accurate each piece of equipment must be): our own addition.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (how accurate each piece of equipment must be): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3404,7 +3404,7 @@
      "item": "How many units to take from a lot and how to choose them",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.sample_size records how many were tested once and sets no rule for the next lot. Part of this is not in the source of this row (how to choose the units from the lot): our own addition.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (how to choose the units from the lot): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3412,7 +3412,7 @@
      "item": "The steps in order, written so that someone new to the test can follow them",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; process.steps[] holds the working procedure of a recurring business process, not a test tied to one item and one target",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3420,7 +3420,7 @@
      "item": "How the reading is worked out and what counts as a pass",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; metric.measurement_function computes a business figure and inspection.acceptance is text on one finished check. Part of this is not in the source of this row (what counts as a pass): our own addition.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (what counts as a pass): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3428,7 +3428,7 @@
      "item": "How long the test takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.assembly_minutes counts time to make a unit and no field counts time to test one",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3464,7 +3464,7 @@
      "item": "Every requirement the item must meet, with its tolerance",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; the document must copy these from the approved targets, and no record type holds them",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3472,7 +3472,7 @@
      "item": "How the item will be tested and how many units are sampled per lot",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.procedure and sample_size describe a check already made, not the one the maker is being told to expect",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3480,7 +3480,7 @@
      "item": "How it must be packed, labelled and marked",
      "state": "absent",
      "fix": "add-field",
-     "note": "new type: quality-standard; bill-of-materials.lines[] can list a packaging item and lot.marking says where one lot was marked, but no field states the requirement",
+     "note": "new type: quality-standard",
      "fields": [],
      "holder": null
     },
@@ -3644,7 +3644,7 @@
      "item": "Where and by when each is to be delivered",
      "state": "held",
      "fix": null,
-     "note": "by holds the date and place holds where it is needed; the description of place mentions distribution plans, but nothing stops a purchase plan using it",
+     "note": "by holds the date and place holds where it is needed",
      "fields": [
       "procurement-plan.demand[].by",
       "procurement-plan.demand[].place"
@@ -3654,7 +3654,7 @@
      "item": "The quality it must meet and how it will be accepted",
      "state": "absent",
      "fix": "add-field",
-     "note": "inspection.acceptance records the line one past check was read against, not the standard set before buying; new type: quality-standard holds the targets, test procedure, sample and acceptance line for the item. Part of this is not in the source of this row (how it will be accepted): our own addition.",
+     "note": "new type: quality-standard holds the targets, test procedure, sample and acceptance line for the item. Part of this is not in the source of this row (how it will be accepted): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3678,7 +3678,7 @@
      "item": "The buying rules that apply, such as the approval limit and how many quotes are needed",
      "state": "held",
      "fix": null,
-     "note": "policy.limits[] holds the money or count each rule fixes and control.objective says what enforces it; policy.topic has no value for sourcing, so the policy is filed under other. Part of this is not in the source of this row (the approval limit and how many quotes are needed): our own addition.",
+     "note": "policy.limits[] holds the money or count each rule fixes and control.objective says what enforces it; the policy is filed under the topic other. Part of this is not in the source of this row (the approval limit and how many quotes are needed): our own addition.",
      "fields": [
       "policy.rules[].text",
       "policy.limits[].amount",
@@ -3702,7 +3702,7 @@
      "item": "The materials and suppliers the business cannot do without, and what stops if one fails",
      "state": "absent",
      "fix": "other-record",
-     "note": "continuity-plan.activity names what cannot stop and dependencies[] marks a supplier as the single way in; this activity only asks for one through a request. Part of this is not in the source of this row (picking out which materials and which direct suppliers the business cannot do without): our own addition.",
+     "note": "continuity-plan.activity names what has to go on and continuity-plan.dependencies[] marks a supplier as the single way in; this activity asks for one through a request. Part of this is not in the source of this row (picking out which materials and which direct suppliers the business cannot do without): our own addition.",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -3710,7 +3710,7 @@
      "item": "The signs that set the plan in motion, and who watches for them",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan has steps[] and dependencies[] but no trigger, such as a missed delivery date or days of stock left; it gains triggers",
+     "note": "it gains triggers",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -3726,7 +3726,7 @@
      "item": "The other suppliers who can take over each critical item",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.supplier names one approved supplier and supplier.single_source only says whether anyone else exists; no field names who the others are; inventory-item.alternate_suppliers now holds it, on a record this activity does not write",
+     "note": "inventory-item.alternate_suppliers holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -3734,7 +3734,7 @@
      "item": "The extra stock held in case, for each critical item",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.reorder_point is the level that triggers an order; how much of it is a buffer against a late or failed supplier is not recorded; the drafted type covers it, new type: distribution-limit. Not in the source of this row: our own addition.",
+     "note": "new type: distribution-limit. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3750,7 +3750,7 @@
      "item": "What each fallback would cost and who pays for it",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan names no money at all, only rto_hours, rpo_hours and steps[]; it gains a cost and the budget it is paid from",
+     "note": "it gains a cost and the budget it is paid from",
      "fields": [],
      "holder": "continuity-plan"
     },
@@ -3786,7 +3786,7 @@
      "item": "How much each supplier can make in a period, and how much of that is free",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.moq is the least it will sell and lead_time_days how long it takes; no field holds the most it can supply; the drafted type covers it, new type: supplier-capacity. Part of this is not in the source of this row (the most the supplier can make in a period, and how many units are free): our own addition.",
+     "note": "new type: supplier-capacity. Part of this is not in the source of this row (the most the supplier can make in a period, and how many units are free): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3794,7 +3794,7 @@
      "item": "What limits each supplier: equipment, tooling, people or a slow material",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.note could mention it in passing; no field says what caps the output; the drafted type covers it, new type: supplier-capacity",
+     "note": "new type: supplier-capacity",
      "fields": [],
      "holder": null
     },
@@ -3810,7 +3810,7 @@
      "item": "The shortfall left on each need",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from procurement-plan.demand[].quantity less what suppliers can provide; the second figure is the missing fact, because supplier has no capacity; the drafted type covers it, new type: supplier-capacity. Part of this is not in the source of this row (the shortfall in the goods to be bought, as distinct from equipment and staff): our own addition.",
+     "note": "computed from procurement-plan.demand[].quantity less what suppliers can provide; new type: supplier-capacity. Part of this is not in the source of this row (the shortfall in the goods to be bought, as distinct from equipment and staff): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -3854,7 +3854,7 @@
      "item": "What was spent in each category, and the share of each",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: purchase-order.lines[].item is a part number or words and spend-register.purpose is a sentence; no field classifies a purchase, so spend cannot be added up by category; purchase-order.lines[].category now holds it, on a record this activity does not write. Part of this is not in the source of this row (the share of each category): our own addition.",
+     "note": "purchase-order.lines[].category holds it, on a record this activity does not write. Part of this is not in the source of this row (the share of each category): our own addition.",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -3862,7 +3862,7 @@
      "item": "How much was bought under a contract and how much outside one",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: purchase-order names a supplier but not the agreement it was placed under, so an order outside a contract cannot be told from one inside it; purchase-order.contract now holds it, on a record this activity does not write",
+     "note": "purchase-order.contract holds it, on a record this activity does not write",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -3878,7 +3878,7 @@
      "item": "Which part of the business spent it",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from spend-register.function and spend-register.amount, never stored; purchase-order carries no function",
+     "note": "computed from spend-register.function and spend-register.amount, never stored",
      "fields": [],
      "holder": "spend-register"
     },
@@ -4091,7 +4091,7 @@
      "item": "Who supplies it, the share each holds and how far the business depends on one",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: suppliers[] names who supplies it; the share is computed from purchase-order.supplier and total; the raw fact is now on purchase-order.lines[].category. Part of this is not in the source of this row (who supplies the category and the share each supplier holds): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
+     "note": "the share is computed from purchase-order.supplier and total; purchase-order.lines[].category holds a raw fact it needs. Part of this is not in the source of this row (who supplies the category and the share each supplier holds): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
      "fields": [
       "procurement-plan.suppliers[]"
      ],
@@ -4101,7 +4101,7 @@
      "item": "The state of the supply market: capacity, prices, substitutes and new entrants",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.trends[], environment[] and findings[] hold each with its evidence; no field of the plan does. Part of this is not in the source of this row (capacity, prices and new entrants): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
+     "note": "market-study.trends[], environment[] and findings[] hold each with its evidence. Part of this is not in the source of this row (capacity, prices and new entrants): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
      "fields": [],
      "holder": "market-study"
     },
@@ -4139,7 +4139,7 @@
      "item": "How much of the category each market will need in each period",
      "state": "partly",
      "fix": "add-field",
-     "note": "demand[] on the plan holds item, quantity, by and place, with no market; forecast.lines[] holds period, quantity and product and gains a market and a category",
+     "note": "demand[] on the plan holds item, quantity, by and place; forecast.lines[] holds period, quantity and product and gains a market and a category",
      "fields": [
       "procurement-plan.demand[].quantity",
       "procurement-plan.demand[].by"
@@ -4160,7 +4160,7 @@
      "item": "What was used before, which the forecast starts from",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from purchase-order.lines[].quantity and ordered_on, but an order line names no category, so past use cannot be added up for one; the raw fact is now on purchase-order.lines[].category",
+     "note": "computed from purchase-order.lines[].quantity and ordered_on; purchase-order.lines[].category holds a raw fact it needs",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -4168,7 +4168,7 @@
      "item": "How each figure was worked out",
      "state": "absent",
      "fix": "add-field",
-     "note": "forecast.assumptions[] says what has to hold, not whether past use, orders in hand or a judgment was the method; it gains method",
+     "note": "forecast.assumptions[] says what has to hold; it gains method",
      "fields": [],
      "holder": "forecast"
     },
@@ -4176,7 +4176,7 @@
      "item": "What was assumed, and where each assumption came from",
      "state": "absent",
      "fix": "other-record",
-     "note": "forecast.assumptions[] holds one plain sentence each; the plan has no field for them",
+     "note": "forecast.assumptions[] holds one plain sentence each",
      "fields": [],
      "holder": "forecast"
     },
@@ -4192,7 +4192,7 @@
      "item": "Whether suppliers can meet the demand",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from the forecast quantity against what each supplier can provide; the second figure is missing, because supplier has no capacity; the drafted type covers it, new type: supplier-capacity",
+     "note": "computed from the forecast quantity against what each supplier can provide; new type: supplier-capacity",
      "fields": [],
      "holder": null
     }
@@ -4222,7 +4222,7 @@
      "item": "What each category may cost",
      "state": "partly",
      "fix": "other-record",
-     "note": "savings_target says how much less to spend, not how much may be spent; budget.lines[] with kind spend holds the amount per category and month",
+     "note": "savings_target says how much less to spend; budget.lines[] with kind spend holds the amount per category and month",
      "fields": [
       "procurement-plan.savings_target.value"
      ],
@@ -4232,7 +4232,7 @@
      "item": "The margin each category is to earn",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.measures[] holds a target and its unit, such as percent; the plan holds no percentage at all",
+     "note": "goal.measures[] holds a target and its unit, such as percent",
      "fields": [],
      "holder": "goal"
     },
@@ -4240,7 +4240,7 @@
      "item": "What each category earned and cost before, as the starting point",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from invoice.lines[].line_amount for what was sold and purchase-order.lines[] for what was bought; the order line has no category to group by; the raw fact is now on purchase-order.lines[].category",
+     "note": "computed from invoice.lines[].line_amount for what was sold and purchase-order.lines[] for what was bought; purchase-order.lines[].category holds a raw fact it needs",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -4288,7 +4288,7 @@
      "item": "The criteria, their weights and what a supplier must meet before it is scored",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: supplier holds facts about one supplier, not the rules of one choice; the plan this activity reads has only approach, one sentence; procurement-plan.selection now holds it, on a record this activity does not write",
+     "note": "procurement-plan.selection holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -4322,7 +4322,7 @@
      "item": "What each would cost in full, freight and duty included",
      "state": "absent",
      "fix": "add-field",
-     "note": "quote.total is the sum the seller asks; quote names no freight or duty, so the full cost cannot be computed, and it gains both. Part of this is not in the source of this row (duty, and the full cost of suppliers not recommended): our own addition.",
+     "note": "quote.total is the sum the seller asks; it needs a field on quote. Part of this is not in the source of this row (duty, and the full cost of suppliers not recommended): our own addition.",
      "fields": [],
      "holder": "quote"
     },
@@ -4373,7 +4373,7 @@
      "item": "Each certificate it holds: who issued it, what it covers and when it lapses",
      "state": "partly",
      "fix": "add-field",
-     "note": "certifications[] is a list of names such as ISO 9001:2015, with no number, issuer, scope or end date; the drafted type covers it, new type: supplier-check. Part of this is not in the source of this row (who issued each certificate, what it covers and when it lapses): our own addition.",
+     "note": "new type: supplier-check. Part of this is not in the source of this row (who issued each certificate, what it covers and when it lapses): our own addition.",
      "fields": [
       "supplier.certifications[]"
      ],
@@ -4383,7 +4383,7 @@
      "item": "Whether it is financially sound and insured",
      "state": "absent",
      "fix": "add-field",
-     "note": "no field holds what an accounts, credit or insurance check found; risk_class grades the supply, not the money behind it; the drafted type covers it, new type: supplier-check",
+     "note": "new type: supplier-check",
      "fields": [],
      "holder": null
     },
@@ -4391,7 +4391,7 @@
      "item": "What a visit or audit found about its quality and delivery",
      "state": "absent",
      "fix": "add-field",
-     "note": "audit records an audit of the business itself and names no supplier audited; supplier has no field for a finding; the drafted type covers it, new type: supplier-check",
+     "note": "new type: supplier-check",
      "fields": [],
      "holder": null
     },
@@ -4399,7 +4399,7 @@
      "item": "What its other customers say",
      "state": "absent",
      "fix": "add-field",
-     "note": "supplier.note is the only place it could go; no field holds a reference check and its result; the drafted type covers it, new type: supplier-check",
+     "note": "new type: supplier-check",
      "fields": [],
      "holder": null
     },
@@ -4407,7 +4407,7 @@
      "item": "That it is clear of restricted party lists",
      "state": "absent",
      "fix": "other-record",
-     "note": "trade-screening.party, lists_checked[], result and screened_at hold the check; supplier does not point at one. Not in the source of this row: our own addition.",
+     "note": "trade-screening.party, lists_checked[], result and screened_at hold the check. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "trade-screening"
     },
@@ -4448,7 +4448,7 @@
      "item": "The two parties and who signed for each",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.counterparty names the other side and signed_on the date; no field says who signed for either side; the drafted type covers it, new type: supplier-contract",
+     "note": "new type: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -4464,7 +4464,7 @@
      "item": "What is to be supplied, item by item, with quantities",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.terms[] is a list of sentences and contract.title a name; no line says which item or how many; the drafted type covers it, new type: supplier-contract. Part of this is not in the source of this row (the quantities): our own addition.",
+     "note": "new type: supplier-contract. Part of this is not in the source of this row (the quantities): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4480,7 +4480,7 @@
      "item": "The price of each item and how it is paid",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.amount is the worth over the whole term; no field holds a unit price or payment terms, which lines and payment_terms would; the drafted type covers it, new type: supplier-contract",
+     "note": "new type: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -4532,7 +4532,7 @@
      "item": "Every change since it was signed, with its date and who agreed it",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.updated says when the record changed, not what the parties amended; the drafted type covers it, new type: supplier-contract. Part of this is not in the source of this row (the date of each change and who agreed it): our own addition.",
+     "note": "new type: supplier-contract. Part of this is not in the source of this row (the date of each change and who agreed it): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4540,7 +4540,7 @@
      "item": "Who manages it on each side",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.terms[].owner names who meets one term; nobody is named for the contract as a whole; the drafted type covers it, new type: supplier-contract",
+     "note": "new type: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -4564,7 +4564,7 @@
      "item": "When the contract is next reviewed",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract has starts, ends and notice_days but no review date; supplier.review_due is about the supplier, not one agreement; the drafted type covers it, new type: supplier-contract",
+     "note": "new type: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -4645,7 +4645,7 @@
      "item": "Whether the item is already in stock and need not be bought",
      "state": "absent",
      "fix": "other-record",
-     "note": "Free stock is computed from inventory-item.on_hand and inventory-item.committed, never stored; the requisition only names the item. Not in the source of this row: our own addition.",
+     "note": "Free stock is computed from inventory-item.on_hand and inventory-item.committed, never stored. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -4717,7 +4717,7 @@
      "item": "The budget line that pays and whether money is left in it",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: What is left is computed from budget.lines[].amount and the spend, never stored, but the requisition names no budget category so the right line cannot be found; the raw fact is now on requisition.budget_category",
+     "note": "What is left is computed from budget.lines[].amount and the spend, never stored; requisition.budget_category holds a raw fact it needs",
      "fields": [
       "requisition.budget"
      ],
@@ -4727,7 +4727,7 @@
      "item": "Who approved it and on what date",
      "state": "partly",
      "fix": "other-record",
-     "note": "approved_by names the person; the date is decision-record.provenance.approved_at, which this activity does not write.",
+     "note": "approved_by names the person; the date is decision-record.provenance.approved_at, which this activity does not write",
      "fields": [
       "requisition.approved_by"
      ],
@@ -4737,7 +4737,7 @@
      "item": "Whether it was refused, and the reason for the answer",
      "state": "partly",
      "fix": "other-record",
-     "note": "status can say rejected but no field holds why; decision-record.reasons[] holds the claims for and against. Not in the source of this row: our own addition.",
+     "note": "decision-record.reasons[] holds the claims for and against. Not in the source of this row: our own addition.",
      "fields": [
       "requisition.status"
      ],
@@ -4747,7 +4747,7 @@
      "item": "That the approver holds the right to commit this kind of spend",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-rights.classes[] gives each class its owner and level; requisition.approved_by is a name with no right behind it. Not in the source of this row: our own addition.",
+     "note": "decision-rights.classes[] gives each class its owner and level. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "decision-rights"
     }
@@ -4780,7 +4780,7 @@
      "item": "The specification each item must meet",
      "state": "partly",
      "fix": "add-field",
-     "note": "lines[].description is a free line that may mention a requirement; targets and the test they are read against belong to new type: quality-standard.",
+     "note": "new type: quality-standard",
      "fields": [
       "requisition.lines[].description"
      ],
@@ -4800,7 +4800,7 @@
      "item": "Which suppliers are asked to quote",
      "state": "absent",
      "fix": "add-field",
-     "note": "requisition.suggested_supplier names one proposal, not the list asked; quote has direction requested and supplier but no field naming the requisition it is for; the drafted type covers it, new type: request-for-quotation. Part of this is not in the source of this row (the list of everyone asked): our own addition.",
+     "note": "new type: request-for-quotation. Part of this is not in the source of this row (the list of everyone asked): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4808,7 +4808,7 @@
      "item": "The closing date for quotes",
      "state": "absent",
      "fix": "add-field",
-     "note": "requisition.needed_by is the delivery date and quote.valid_until is the last day a price holds; no field holds the date answers are due; the drafted type covers it, new type: request-for-quotation.",
+     "note": "new type: request-for-quotation",
      "fields": [],
      "holder": null
     },
@@ -4816,7 +4816,7 @@
      "item": "How the quotes will be judged",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field of requisition or quote lists criteria; requisition.note is free text; the drafted type covers it, new type: request-for-quotation.",
+     "note": "new type: request-for-quotation",
      "fields": [],
      "holder": null
     },
@@ -4824,7 +4824,7 @@
      "item": "The payment, delivery and contract terms a supplier must accept",
      "state": "absent",
      "fix": "other-record",
-     "note": "quote.terms holds the payment and delivery terms of a requested quote; requisition has no terms field.",
+     "note": "quote.terms holds the payment and delivery terms of a requested quote",
      "fields": [],
      "holder": "quote"
     }
@@ -4846,7 +4846,7 @@
      "item": "The order number, the date, and the supplier with the address it goes to",
      "state": "partly",
      "fix": "add-field",
-     "note": "id, ordered_on and supplier are held; no address is, and party, which supplier.party points to, has a country and a website but no address.",
+     "note": "id, ordered_on and supplier are held; it needs a field on party",
      "fields": [
       "purchase-order.id",
       "purchase-order.ordered_on",
@@ -4872,7 +4872,7 @@
      "item": "The approved requisition it answers",
      "state": "absent",
      "fix": "other-record",
-     "note": "requisition.purchase_order points to the order raised to fulfil it; purchase-order has no field pointing back.",
+     "note": "requisition.purchase_order points to the order raised to fulfil it",
      "fields": [],
      "holder": "requisition"
     },
@@ -4944,7 +4944,7 @@
      "item": "Each order line still open, and the quantity still to come",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: The open quantity is computed from purchase-order.lines[].quantity less what arrived, never stored, but shipment.lines[].quantity does not say whether it is the count sent or received; the raw fact is now on shipment.lines[].received",
+     "note": "The open quantity is computed from purchase-order.lines[].quantity less what arrived, never stored; shipment.lines[].received holds a raw fact it needs",
      "fields": [
       "purchase-order.lines[].quantity",
       "purchase-order.status"
@@ -4965,7 +4965,7 @@
      "item": "Who inside is waiting for it, and by when they need it",
      "state": "absent",
      "fix": "other-record",
-     "note": "requisition.requested_by, requisition.needed_by and requisition.purchase_order hold this; purchase-order names no person who waits. Not in the source of this row: our own addition.",
+     "note": "requisition.requested_by, requisition.needed_by and requisition.purchase_order hold this. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "requisition"
     },
@@ -4973,7 +4973,7 @@
      "item": "How much free stock is left to cover the wait",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from inventory-item.on_hand and inventory-item.committed, never stored; no purchase-order field holds stock.",
+     "note": "Computed from inventory-item.on_hand and inventory-item.committed, never stored",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -4981,7 +4981,7 @@
      "item": "What the supplier said when chased, and on what date",
      "state": "absent",
      "fix": "add-field",
-     "note": "interaction.happened_at and interaction.outcome hold the exchange, but interaction has no field naming the purchase order it was about. Not in the source of this row: our own addition.",
+     "note": "interaction.happened_at and interaction.outcome hold the exchange; it needs a field on interaction. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "interaction"
     },
@@ -4998,7 +4998,7 @@
      "item": "The question each waiting person asked, and the answer given",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: requisition has a free note only; support-case is for a customer, so no field holds a question from inside the business; requisition.inquiries now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "requisition.inquiries holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "requisition"
     }
@@ -5031,7 +5031,7 @@
      "item": "What arrived in good condition on each line, and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.arrived_on holds the date, but shipment.lines[] has one quantity and does not separate received or rejected units from those sent; shipment.lines[].received and shipment.lines[].rejected now hold it, on a record this activity does not write",
+     "note": "shipment.lines[].received and shipment.lines[].rejected hold it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -5039,7 +5039,7 @@
      "item": "What the supplier billed for on each line",
      "state": "absent",
      "fix": "other-record",
-     "note": "invoice.order names the purchase order, and invoice.lines[].quantity and invoice.lines[].unit_price hold the billed figures.",
+     "note": "invoice.order names the purchase order, and invoice.lines[].quantity and invoice.lines[].unit_price hold the billed figures",
      "fields": [],
      "holder": "invoice"
     },
@@ -5047,7 +5047,7 @@
      "item": "Each difference in quantity or price, and the reason for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: The size of a difference is computed from the order, the receipt and the invoice, never stored; purchase-order has no field for the reason, only a free note; the raw fact is now on purchase-order.exceptions",
+     "note": "The size of a difference is computed from the order, the receipt and the invoice, never stored; purchase-order.exceptions holds a raw fact it needs",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5055,7 +5055,7 @@
      "item": "The largest difference that may pass without a question",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.limits[] holds a named limit in money or as text; purchase-order holds no tolerance.",
+     "note": "policy.limits[] holds a named limit in money or as text",
      "fields": [],
      "holder": "policy"
     },
@@ -5063,7 +5063,7 @@
      "item": "Who inspected the goods and accepted them",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.inspected_by, inspection.inspected_at and inspection.verdict hold this for an incoming check; purchase-order.status only says received.",
+     "note": "inspection.inspected_by, inspection.inspected_at and inspection.verdict hold this for an incoming check",
      "fields": [],
      "holder": "inspection"
     },
@@ -5071,7 +5071,7 @@
      "item": "Whether the order matches and the bill may be paid",
      "state": "partly",
      "fix": "other-record",
-     "note": "status closed means paid and matched, which comes after; the release to pay is a request with request.wants set to payment.",
+     "note": "status closed means paid and matched, which comes after; the release to pay is a request with request.wants set to payment",
      "fields": [
       "purchase-order.status"
      ],
@@ -5115,7 +5115,7 @@
      "item": "The quantity and value affected",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: The value is computed from purchase-order.lines[].unit_price and the affected quantity, never stored, and no field holds that quantity; the raw fact is now on purchase-order.exceptions",
+     "note": "The value is computed from purchase-order.lines[].unit_price and the affected quantity, never stored; purchase-order.exceptions holds a raw fact it needs",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5123,7 +5123,7 @@
      "item": "The delivery it came on, with its carrier and tracking reference",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.purchase_order, shipment.carrier and shipment.tracking hold this; purchase-order names no shipment. Part of this is not in the source of this row (the carrier): our own addition.",
+     "note": "shipment.purchase_order, shipment.carrier and shipment.tracking hold this. Part of this is not in the source of this row (the carrier): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -5131,7 +5131,7 @@
      "item": "What caused it",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.root_cause holds the cause, and this activity raises a request for one; purchase-order has no cause field. Not in the source of this row: our own addition.",
+     "note": "corrective-action.root_cause holds the cause, and this activity raises a request for one. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -5148,7 +5148,7 @@
      "item": "How the waiting need is met meanwhile",
      "state": "absent",
      "fix": "other-record",
-     "note": "A second requisition carries the item in requisition.lines[].item, its needed_by and the replacement purchase_order; purchase-order holds none of these. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "A second requisition carries the item in requisition.lines[].item, its needed_by and the replacement purchase_order. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "requisition"
     },
@@ -5190,7 +5190,7 @@
      "item": "The orders the report covers, with date and amount",
      "state": "absent",
      "fix": "other-record",
-     "note": "purchase-order.supplier, purchase-order.ordered_on and purchase-order.total hold them; supplier lists no orders.",
+     "note": "purchase-order.supplier, purchase-order.ordered_on and purchase-order.total hold them",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5206,7 +5206,7 @@
      "item": "The quality of what each delivery brought",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inspection.verdict and inspection.defects hold the result, but inspection names only an item and a lot, so it cannot be tied to a delivery or a supplier; inspection.shipment now holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "inspection.shipment holds it, on a record this activity does not write. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5214,7 +5214,7 @@
      "item": "What went wrong on an order, and whether it was put right",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: supplier.note is free text and purchase-order has no field for a problem or how it was settled; purchase-order.exceptions now holds it, on a record this activity does not write",
+     "note": "purchase-order.exceptions holds it, on a record this activity does not write",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5232,7 +5232,7 @@
      "item": "The certificates it holds and when each lapses",
      "state": "partly",
      "fix": "add-field",
-     "note": "certifications is a list of names with no number, issuer or expiry date; the drafted type covers it, new type: supplier-check. Not in the source of this row: our own addition.",
+     "note": "new type: supplier-check. Not in the source of this row: our own addition.",
      "fields": [
       "supplier.certifications"
      ],
@@ -5242,7 +5242,7 @@
      "item": "When it was last reviewed and when the next review is due",
      "state": "partly",
      "fix": "add-field",
-     "note": "review_due holds the next date; approved_on is the approval, and no field holds the last review; the drafted type covers it, new type: supplier-check. Part of this is not in the source of this row (a field for the date of the next review): our own addition.",
+     "note": "new type: supplier-check. Part of this is not in the source of this row (a field for the date of the next review): our own addition.",
      "fields": [
       "supplier.review_due"
      ],
@@ -5277,7 +5277,7 @@
      "item": "The share of deliveries that came on time",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: Computed from the promise and shipment.arrived_on, never stored; purchase-order.delivery_date is overwritten when a supplier moves it, so the first promise is missing; purchase-order.first_promised_on now holds it, on a record this activity does not write",
+     "note": "purchase-order.first_promised_on holds it, on a record this activity does not write",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5285,7 +5285,7 @@
      "item": "The share of material accepted out of all received",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: Computed from received and rejected units, never stored; shipment.lines[].quantity is one figure that separates neither; shipment.lines[].received and shipment.lines[].rejected now hold it, on a record this activity does not write",
+     "note": "shipment.lines[].received and shipment.lines[].rejected hold it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -5293,7 +5293,7 @@
      "item": "The price billed against the price ordered",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from purchase-order.lines[].unit_price and invoice.lines[].unit_price, never stored; supplier holds no price. Not in the source of this row: our own addition.",
+     "note": "Computed from purchase-order.lines[].unit_price and invoice.lines[].unit_price, never stored. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5301,7 +5301,7 @@
      "item": "Corrective actions asked of the supplier, and how fast it answered",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.steps[] and target_date hold the work and its dates, but no field names the supplier or order it concerns.",
+     "note": "corrective-action.steps[] and target_date hold the work and its dates; it needs a field on corrective-action",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -5309,7 +5309,7 @@
      "item": "The target for each measure, and the bands that turn it to a warning",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.target and metric.bands hold these; supplier holds no target. Part of this is not in the source of this row (A target for each measure): our own addition.",
+     "note": "metric.target and metric.bands hold these. Part of this is not in the source of this row (A target for each measure): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -5351,7 +5351,7 @@
      "item": "The minimum order quantity, and how many days of use it covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from supplier.moq and the need in procurement-plan.demand[], never stored; requisition has no minimum.",
+     "note": "Computed from supplier.moq and the need in procurement-plan.demand[], never stored",
      "fields": [],
      "holder": "supplier"
     },
@@ -5375,7 +5375,7 @@
      "item": "Which production batches started late",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from production-order.scheduled_start and production-order.started_at, never stored; requisition names no batch. Not in the source of this row: our own addition.",
+     "note": "Computed from production-order.scheduled_start and production-order.started_at, never stored. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -5383,7 +5383,7 @@
      "item": "The change in terms to ask the supplier for, and what was agreed",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: procurement-plan.approach is one free sentence and requisition has no terms field, so no field holds a term, its value now and the value asked for; procurement-plan.term_changes now holds it, on a record this activity does not write. Part of this is not in the source of this row (what was agreed): our own addition.",
+     "note": "procurement-plan.term_changes holds it, on a record this activity does not write. Part of this is not in the source of this row (what was agreed): our own addition.",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -5414,7 +5414,7 @@
      "item": "Which supplier and delivery each inspected lot came from",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inspection names an item and a lot; lot.purchase_orders leads to a supplier only when a lot was recorded, and no field names the delivery; inspection.shipment now holds it, on a record this activity does not write. Part of this is not in the source of this row (the delivery each inspected lot came from): our own addition.",
+     "note": "inspection.shipment holds it, on a record this activity does not write. Part of this is not in the source of this row (the delivery each inspected lot came from): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5422,7 +5422,7 @@
      "item": "What was inspected, the sample taken and the verdict",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.item, inspection.sample_size and inspection.verdict hold these, but this activity writes no record. Not in the source of this row: our own addition.",
+     "note": "inspection.item, inspection.sample_size and inspection.verdict hold these. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5430,7 +5430,7 @@
      "item": "The defect rate of each supplier over the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from inspection.defects and inspection.sample_size, never stored.",
+     "note": "Computed from inspection.defects and inspection.sample_size, never stored",
      "fields": [],
      "holder": "inspection"
     },
@@ -5438,7 +5438,7 @@
      "item": "What the defects were and how serious each kind is",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inspection.defects is only a count of failed units; no field describes a defect or grades it; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (what the defects were): our own addition.",
+     "note": "inspection.readings holds it, on a record this activity does not write. Part of this is not in the source of this row (what the defects were): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -5446,7 +5446,7 @@
      "item": "The acceptance line each item is held to",
      "state": "absent",
      "fix": "add-field",
-     "note": "inspection.acceptance repeats the line as text on every check; the lasting target, test and sample per item belong to new type: quality-standard. Not in the source of this row: our own addition.",
+     "note": "new type: quality-standard. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5454,7 +5454,7 @@
      "item": "Corrective actions raised with the supplier, and the days it took to answer",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.containment[] and steps[] hold due and done dates, but no field names the supplier.",
+     "note": "corrective-action.containment[] and steps[] hold due and done dates; it needs a field on corrective-action",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -5462,7 +5462,7 @@
      "item": "Faults customers found after delivery that trace back to a supplier",
      "state": "absent",
      "fix": "add-field",
-     "note": "support-case.root_cause and support-case.capability exist, but no field names the item or lot at fault, so the supplier cannot be reached. Not in the source of this row: our own addition.",
+     "note": "support-case.root_cause and support-case.capability exist; it needs a field on support-case. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "support-case"
     }
@@ -5498,7 +5498,7 @@
      "item": "Where each station stands and the path material takes between them",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.location is one place name and shift-schedule.workplaces[] names sites, so neither holds a layout or a flow; new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -5506,7 +5506,7 @@
      "item": "The route of each product: its operations in order with the time each takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "process.steps[] holds the order of the work and who does it, with no minutes on a step; bill-of-materials.assembly_minutes is one figure for the whole unit; the drafted type covers it, new type: production-strategy",
+     "note": "new type: production-strategy",
      "fields": [],
      "holder": null
     },
@@ -5514,7 +5514,7 @@
      "item": "How fast each machine runs and how long it takes to change over",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset holds what the machine is, cost and where it stands; no field holds a rate or a changeover time",
+     "note": "fixed-asset holds what the machine is, cost and where it stands; it needs a field on fixed-asset",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -5538,7 +5538,7 @@
      "item": "What each alternative gives in output, waiting and use of each line",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from shift-schedule.shifts[], production-order.quantity and the rate of each machine, never stored; the rate is the raw fact missing, and fixed-asset should carry it",
+     "note": "computed from shift-schedule.shifts[], production-order.quantity and the rate of each machine, never stored; it needs a field on fixed-asset",
      "fields": [],
      "holder": "fixed-asset"
     }
@@ -5613,7 +5613,7 @@
      "item": "What each line is to achieve in the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.entity, target.value and frequency hold a target per thing measured; production-order holds a quantity for one order only. Part of this is not in the source of this row (one overall target for each line in the period, beyond the orders loaded): from APQC's definition of the activity.",
+     "note": "metric.entity, target.value and frequency hold a target per thing measured. Part of this is not in the source of this row (one overall target for each line in the period, beyond the orders loaded): from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric"
     },
@@ -5690,7 +5690,7 @@
      "item": "The hours kept free on each machine for maintenance",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.asset, kind preventive and due hold the planned job; production-order holds no maintenance time. Not in the source of this row: our own addition.",
+     "note": "work-order.asset, kind preventive and due hold the planned job. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -5698,7 +5698,7 @@
      "item": "How far each operation has moved off the plan",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from actual less planned times, never stored; started_at and finished_at hold the actual times of the whole order and nothing holds them per operation; the raw fact is now on production-order.operations. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "computed from actual less planned times, never stored; production-order.operations holds a raw fact it needs. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "production-order.started_at",
       "production-order.finished_at"
@@ -5761,7 +5761,7 @@
      "item": "The date it starts and how long the batch runs",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: scheduled_start holds the date; the length of the run is computed from the planned times of its operations, which no field holds; the raw fact is now on production-order.operations",
+     "note": "the length of the run is computed from the planned times of its operations; production-order.operations holds a raw fact it needs",
      "fields": [
       "production-order.scheduled_start"
      ],
@@ -5843,7 +5843,7 @@
      "item": "A time when the machine is free of production orders",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from the machine and planned times on production orders, never stored; production-order names no machine and only a start date; the raw fact is now on production-order.operations. Not in the source of this row: our own addition.",
+     "note": "computed from the machine and planned times on production orders, never stored; production-order.operations holds a raw fact it needs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -5851,7 +5851,7 @@
      "item": "Who is to do each job",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.performed.by is written after the work and supplier covers outside firms only; no field names the person assigned beforehand. Part of this is not in the source of this row (who does each separate job): our own addition.",
+     "note": "production-order.operations[].person names who does one operation of an order, on a record this activity does not write; it needs a field on work-order. Part of this is not in the source of this row (who does each separate job): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -5859,7 +5859,7 @@
      "item": "Why a job was missed and when it will be made up",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.status can read cancelled and performed.next_due gives a date; no field holds the reason a planned job was not done. Part of this is not in the source of this row (the date it will be made up): our own addition.",
+     "note": "work-order.status can read cancelled and performed.next_due gives a date; it needs a field on work-order. Part of this is not in the source of this row (the date it will be made up): our own addition.",
      "fields": [],
      "holder": "work-order"
     }
@@ -5879,7 +5879,7 @@
      "item": "The machine that failed and where it stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.asset names the register item, whose fixed-asset.location gives the place; this activity writes nothing stored.",
+     "note": "work-order.asset names the register item, whose fixed-asset.location gives the place; this activity writes nothing stored",
      "fields": [],
      "holder": "work-order"
     },
@@ -5887,7 +5887,7 @@
      "item": "What is wrong, as the person who saw it describes it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.failure.mode holds how the item failed to do its job.",
+     "note": "work-order.failure.mode holds how the item failed to do its job",
      "fields": [],
      "holder": "work-order"
     },
@@ -5895,7 +5895,7 @@
      "item": "When it was noticed and who reported it",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.failure.detected and requested_by hold the date and the person.",
+     "note": "work-order.failure.detected and requested_by hold the date and the person",
      "fields": [],
      "holder": "work-order"
     },
@@ -5903,7 +5903,7 @@
      "item": "How urgent it is, judged by what the failure puts at stake",
      "state": "absent",
      "fix": "other-record",
-     "note": "work-order.priority runs from immediate, where work stops until it is done, down to low.",
+     "note": "work-order.priority runs from immediate, where work stops until it is done, down to low",
      "fields": [],
      "holder": "work-order"
     },
@@ -5919,7 +5919,7 @@
      "item": "The production orders that stand still until it is fixed",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from the failed work-order.asset and the line of each open order, never stored; production-order names no line; the raw fact is now on production-order.line. Part of this is not in the source of this row (which production orders stand still): our own addition.",
+     "note": "computed from the failed work-order.asset and the line of each open order, never stored; production-order.line holds a raw fact it needs. Part of this is not in the source of this row (which production orders stand still): our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -6041,7 +6041,7 @@
      "item": "The material, its unit and whether it goes into the product or is used up making it",
      "state": "partly",
      "fix": "other-record",
-     "note": "lot.item is the id only; inventory-item.name, unit and kind say what it is and tell a part or material from a consumable. Part of this is not in the source of this row: whether it goes into the product or is used up is from APQC's definition of the activity, and the unit is our own addition.",
+     "note": "inventory-item.name, unit and kind say what it is and tell a part or material from a consumable. Part of this is not in the source of this row: whether it goes into the product or is used up is from APQC's definition of the activity, and the unit is our own addition.",
      "fields": [
       "lot.item"
      ],
@@ -6083,7 +6083,7 @@
      "item": "The balance left of each lot",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from lot.quantity less the quantities issued, never stored; the raw fact is now on lot.consumption",
+     "note": "computed from lot.quantity less the quantities issued, never stored; lot.consumption holds a raw fact it needs",
      "fields": [],
      "holder": "lot"
     },
@@ -6191,7 +6191,7 @@
      "item": "Every stop, shortfall or departure from the bill, with its reason and who allowed it",
      "state": "partly",
      "fix": "add-field",
-     "note": "production-order.deviations holds a shortfall or a permitted departure with its reason and who allowed it; a stop is an event of the machine with a start and an end, new type: plant-event",
+     "note": "new type: plant-event",
      "fields": [
       "production-order.deviations"
      ],
@@ -6221,7 +6221,7 @@
      "item": "Which planned job was missed or late, and the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "late is computed from work-order.due and performed.finished; no field of work-order holds the reason. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "late is computed from work-order.due and performed.finished; it needs a field on work-order. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6237,7 +6237,7 @@
      "item": "How long production stood still for each fault and the units lost",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.performed.downtime_days counts whole days the item was out; no field of production-order holds a stop with its start, end and units lost; the drafted type covers it, new type: plant-event.",
+     "note": "new type: plant-event",
      "fields": [],
      "holder": null
     },
@@ -6253,7 +6253,7 @@
      "item": "Follow-up work still to be done and its date",
      "state": "absent",
      "fix": "other-record",
-     "note": "a further work-order with summary and due holds it; performed.next_due covers only the same work repeated. Part of this is not in the source of this row (repair work still open and its date): our own addition.",
+     "note": "a further work-order with summary and due holds it. Part of this is not in the source of this row (repair work still open and its date): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -6261,7 +6261,7 @@
      "item": "Faults that keep coming back on one machine",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from work-order.asset and failure.mode over the past work orders, never stored.",
+     "note": "computed from work-order.asset and failure.mode over the past work orders, never stored",
      "fields": [],
      "holder": "work-order"
     }
@@ -6292,7 +6292,7 @@
      "item": "What was wrong, against which requirement, on how many units",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inspection.acceptance states the whole standard and defects is one count; no field says which requirement failed or what was found; inspection.readings now holds it, on a record this activity does not write. Part of this is not in the source of this row (the requirement it fails): our own addition.",
+     "note": "inspection.readings holds it, on a record this activity does not write. Part of this is not in the source of this row (the requirement it fails): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -6389,7 +6389,7 @@
      "item": "What the product itself must meet at each step, and the sample taken to show it",
      "state": "absent",
      "fix": "add-field",
-     "note": "inspection.acceptance and sample_size record one check already made and cannot hold the standing requirement for an item; new type: quality-standard. Part of this is not in the source of this row (that it is set for each step): our own addition.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (that it is set for each step): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -6405,7 +6405,7 @@
      "item": "Each alarm with its priority and the response the operator must give",
      "state": "absent",
      "fix": "add-field",
-     "note": "metric.bands.breach can hold the limit that sets an alarm off; no field of metric holds a priority or an operator response; the drafted type covers it, new type: plant-alarm. Part of this is not in the source of this row (the alarm list with each alarm's priority): see https://www.hse.gov.uk/pubns/chis6.pdf.",
+     "note": "new type: plant-alarm. Part of this is not in the source of this row (the alarm list with each alarm's priority): see https://www.hse.gov.uk/pubns/chis6.pdf.",
      "fields": [],
      "holder": null
     },
@@ -6413,7 +6413,7 @@
      "item": "The readings as they come in, with the time of each",
      "state": "absent",
      "fix": "add-field",
-     "note": "metric-reading.value holds the reading, and as_of is a date with no time of day, so two readings in one shift cannot be told apart. Part of this is not in the source of this row (the time of each reading): our own addition.",
+     "note": "metric-reading.value holds the reading; it needs a field on metric-reading. Part of this is not in the source of this row (the time of each reading): our own addition.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -6441,7 +6441,7 @@
      "item": "Time the line ran out of the time it was planned to run",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from shift-schedule.shifts[] and the stops on each order, never stored; production-order holds no stop with a start and an end; the drafted type covers it, new type: plant-event",
+     "note": "computed from shift-schedule.shifts[] and the stops on each order, never stored; new type: plant-event",
      "fields": [],
      "holder": null
     },
@@ -6449,7 +6449,7 @@
      "item": "The pace it ran at against the best it can hold",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed from production-order.produced, started_at and finished_at and the rate of the machine, never stored; no field of fixed-asset holds a rate",
+     "note": "computed from production-order.produced, started_at and finished_at and the rate of the machine, never stored; it needs a field on fixed-asset",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -6465,7 +6465,7 @@
      "item": "The losses ranked by cause",
      "state": "absent",
      "fix": "add-field",
-     "note": "computed by adding up the stops and lost units under each cause, never stored; no field of production-order holds a cause; the drafted type covers it, new type: plant-event",
+     "note": "computed by adding up the stops and lost units under each cause, never stored; new type: plant-event",
      "fields": [],
      "holder": null
     },
@@ -6473,7 +6473,7 @@
      "item": "Orders finished by the date they were due",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from production-order.finished_at and a due date, never stored; the due date is the raw fact missing; the raw fact is now on production-order.needed_by. Not in the source of this row: our own addition.",
+     "note": "computed from production-order.finished_at and a due date, never stored; production-order.needed_by holds a raw fact it needs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -6611,7 +6611,7 @@
      "item": "The procedure and the version of the quality standard it was tested to",
      "state": "partly",
      "fix": "add-field",
-     "note": "inspection.procedure and acceptance are words, so nothing says which quality standard or which version of it was used; the drafted type covers it, new type: quality-standard",
+     "note": "new type: quality-standard",
      "fields": [
       "inspection.procedure",
       "inspection.acceptance"
@@ -6701,7 +6701,7 @@
      "item": "The sampling plan behind that number: inspection level, and how many faults accept or reject the lot",
      "state": "partly",
      "fix": "add-field",
-     "note": "new type: quality-standard; inspection.acceptance can mention the acceptance quality limit in words, and the plan belongs to the standard for the item so every lot is sampled alike. Part of this is not in the source of this row (the actual number of faults that accepts or rejects the lot): our own addition.",
+     "note": "new type: quality-standard. Part of this is not in the source of this row (the actual number of faults that accepts or rejects the lot): our own addition.",
      "fields": [
       "inspection.acceptance"
      ],
@@ -6711,7 +6711,7 @@
      "item": "Where and when the sample was drawn, by whom, and how the units were chosen",
      "state": "absent",
      "fix": "add-field",
-     "note": "inspection.inspected_at and inspected_by describe the test and not the drawing of the sample, and no field says whether units were chosen at random; the drafted type covers it, new type: quality-sample",
+     "note": "new type: quality-sample",
      "fields": [],
      "holder": null
     },
@@ -6719,7 +6719,7 @@
      "item": "The mark that ties the sample to its lot, and its condition when taken",
      "state": "absent",
      "fix": "add-field",
-     "note": "lot.marking says where the lot number is on the goods, and nothing marks or describes the sample itself; the drafted type covers it, new type: quality-sample",
+     "note": "new type: quality-sample",
      "fields": [],
      "holder": null
     },
@@ -6727,7 +6727,7 @@
      "item": "Where the sample is kept and until when",
      "state": "absent",
      "fix": "add-field",
-     "note": "inventory-item.locations[] holds stock and inspection.next_due is the next check, so no field holds a kept sample or its end date; the drafted type covers it, new type: quality-sample. Part of this is not in the source of this row (until when it is kept): our own addition.",
+     "note": "new type: quality-sample. Part of this is not in the source of this row (until when it is kept): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -6847,7 +6847,7 @@
      "item": "Which kinds of fault make up most of the failures",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inspection.defects is one total, so faults cannot be ranked by kind until each reading names its characteristic and the units that failed it; inspection.readings now holds it, on a record this activity does not write",
+     "note": "inspection.readings holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inspection"
     },
@@ -6863,7 +6863,7 @@
      "item": "What customers reported, by product and lot",
      "state": "absent",
      "fix": "add-field",
-     "note": "support-case.reason and root_cause say what went wrong, and bug and capability point only to software, so no field names the physical product or its lot. Not in the source of this row: our own addition.",
+     "note": "support-case.reason and root_cause say what went wrong; it needs a field on support-case. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "support-case"
     },
@@ -6887,7 +6887,7 @@
      "item": "What was opened for each adverse trend, its cause and whether it is still open",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.title, root_cause, status and target_date hold this; its trigger list has no value for a nonconformance trend, so other would be used. Part of this is not in the source of this row (the cause of each adverse trend): our own addition.",
+     "note": "corrective-action.title, root_cause, status and target_date hold this. Part of this is not in the source of this row (the cause of each adverse trend): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -6931,7 +6931,7 @@
      "item": "How far the problem reaches and whether it has happened before",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.finding and risk each point to one record, and no field lists the other lots, items or earlier cases affected",
+     "note": "corrective-action.finding and risk each point to one record; it needs a field on corrective-action",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -6939,7 +6939,7 @@
      "item": "The method used, and the chain from the direct cause through contributing causes",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.root_cause is one sentence for the last step; postmortem.contributing_causes[] lists causes with no method and no order, and this activity writes neither record",
+     "note": "corrective-action.root_cause is one sentence for the last step; it needs a field on corrective-action",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -6947,7 +6947,7 @@
      "item": "The root cause, named as a condition that can be fixed",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.root_cause is defined as the condition that let it happen, and never a person",
+     "note": "corrective-action.root_cause is defined as the condition that let it happen",
      "fields": [],
      "holder": "corrective-action"
     },
@@ -6983,7 +6983,7 @@
      "item": "The pattern of the number, what each part stands for, and a worked example",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.question and answer hold the pattern a person settled, and lot.lot_number shows only the finished number",
+     "note": "decision-record.question and answer hold the pattern a person settled",
      "fields": [],
      "holder": "decision-record"
     },
@@ -6991,7 +6991,7 @@
      "item": "What starts a new lot: a run, a day, a change of material or a delivery",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds the settled rule; lot.production_order and purchase_orders show what fed one lot and not the rule that split it from the next. Part of this is not in the source of this row (whether a change of material starts a new lot): from APQC's definition of the activity.",
+     "note": "decision-record.answer holds the settled rule. Part of this is not in the source of this row (whether a change of material starts a new lot): from APQC's definition of the activity.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -6999,7 +6999,7 @@
      "item": "What number a delivery gets when it arrives without one",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer holds the rule; lot.lot_number is required, so a delivery with no number cannot be recorded until this is settled",
+     "note": "decision-record.answer holds the rule; lot.lot_number is required",
      "fields": [],
      "holder": "decision-record"
     },
@@ -7007,7 +7007,7 @@
      "item": "Which items are traced by lot",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.kind and gtin say what an item is, and no field says whether it is traced by lot, by serial number or not at all; inventory-item.traced_by now holds it, on a record this activity does not write",
+     "note": "inventory-item.traced_by holds it, on a record this activity does not write",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -7134,7 +7134,7 @@
      "item": "Each delivery promise made to customers, and where it was made",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-level.targets[] holds a promise with an id, what is measured and the line to meet; procurement-plan has no field for a promise and support-policy.targets[] holds reply and resolution hours only. Part of this is not in the source of this row (that the requirement is a delivery promise made to customers): our own addition.",
+     "note": "service-level.targets[] holds a promise with an id, what is measured and the line to meet. Part of this is not in the source of this row (that the requirement is a delivery promise made to customers): our own addition.",
      "fields": [],
      "holder": "service-level"
     },
@@ -7191,7 +7191,7 @@
      "item": "How far today's service falls short of each figure",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from shipment.arrived_on, shipment.promised_on and shipment.outcome, never stored; procurement-plan has no such field and needs none",
+     "note": "computed from shipment.arrived_on, shipment.promised_on and shipment.outcome, never stored",
      "fields": [],
      "holder": "shipment"
     }
@@ -7224,7 +7224,7 @@
      "item": "Every place in the network and what it is for: store, staging point, pick-up point",
      "state": "partly",
      "fix": "add-field",
-     "note": "demand[].place names destinations only, as free text with no role; places are one lasting list for the business, not one per plan; new type: production-strategy, which holds the network",
+     "note": "new type: production-strategy, which holds the network",
      "fields": [
       "procurement-plan.demand[].place"
      ],
@@ -7234,7 +7234,7 @@
      "item": "Who runs each place",
      "state": "partly",
      "fix": "add-field",
-     "note": "suppliers[] names partners in scope without saying which place each one runs; it belongs beside the place itself; new type: production-strategy, which holds the network",
+     "note": "new type: production-strategy, which holds the network",
      "fields": [
       "procurement-plan.suppliers[]"
      ],
@@ -7306,7 +7306,7 @@
      "item": "Which logistics work goes to an outside firm",
      "state": "absent",
      "fix": "other-record",
-     "note": "request.about states what is asked for and request.wants would name supplier; the activity raises a request, but its element lists that output as owed, so it writes nothing yet",
+     "note": "request.about states what is asked for and request.wants would name supplier; the activity raises a request",
      "fields": [],
      "holder": "request"
     },
@@ -7314,7 +7314,7 @@
      "item": "Why it should go outside: the gap in capacity, skill or cost",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons[] holds claims for and against with citations; request.basis[] only lists the records the request came from. Part of this is not in the source of this row (the gap in own capacity, skill or cost): our own addition.",
+     "note": "decision-record.reasons[] holds claims for and against with citations. Part of this is not in the source of this row (the gap in own capacity, skill or cost): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -7330,7 +7330,7 @@
      "item": "How often each destination has to be served and by what kind of transport",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: procurement-plan has demand dates and no frequency or mode; procurement-plan.lanes now holds it, on a record this activity does not write",
+     "note": "procurement-plan.lanes holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -7362,7 +7362,7 @@
      "item": "Who has to decide, and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.assigned_to names who is asked and decision-record.due the date; request holds neither. Part of this is not in the source of this row (a date set for the award decision itself): our own addition.",
+     "note": "decision-record.assigned_to names who is asked and decision-record.due the date. Part of this is not in the source of this row (a date set for the award decision itself): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -7393,7 +7393,7 @@
      "item": "The delivery methods offered and how long each takes",
      "state": "partly",
      "fix": "other-record",
-     "note": "limits[] can fix a figure that is not money, but a promised time per method with its hours and its way of measuring is service-level.targets[] and service_hours",
+     "note": "service-level.targets[] and service_hours hold a promised time for each method",
      "fields": [
       "policy.limits[].name",
       "policy.limits[].text"
@@ -7404,7 +7404,7 @@
      "item": "What each delivery method costs the customer",
      "state": "absent",
      "fix": "other-record",
-     "note": "price-list.lines[].price is where a customer price lives; policy.limits[].amount is a ceiling the policy sets, not a charge",
+     "note": "price-list.lines[].price is where a customer price lives; policy.limits[].amount is a ceiling the policy sets",
      "fields": [],
      "holder": "price-list"
     },
@@ -7421,7 +7421,7 @@
      "item": "How soon loss or damage must be reported and what the customer then gets",
      "state": "partly",
      "fix": "other-record",
-     "note": "the time limit to report is a rule, but what is refunded is already support-policy.refunds.rule and refunds.limit and must not be written twice",
+     "note": "the time limit to report is a rule",
      "fields": [
       "policy.rules[].text"
      ],
@@ -7464,7 +7464,7 @@
      "item": "What each vehicle can carry and how long it may be out in a day",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.category has vehicle but no field for load weight or volume; the legal hours are shift-schedule.rules[]; the drafted type covers it, new type: distribution-limit",
+     "note": "new type: distribution-limit",
      "fields": [],
      "holder": null
     },
@@ -7472,7 +7472,7 @@
      "item": "What each stop needs, with its size and weight",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.lines[] has a quantity and no weight or volume, so loads cannot be combined; shipment.packages now holds it, on a record this activity does not write",
+     "note": "shipment.packages holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -7480,7 +7480,7 @@
      "item": "The routes, with the stops in order and the time to leave each",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.from_place and to_place are two ends of one consignment and no record holds an ordered run; procurement-plan.dispatches now holds it, on a record this activity does not write",
+     "note": "procurement-plan.dispatches holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -7504,7 +7504,7 @@
      "item": "The saving the change is meant to bring",
      "state": "absent",
      "fix": "other-record",
-     "note": "procurement-plan.savings_target exists on a distribution plan; the optimisation activity itself only computes transport cost and stores no plan",
+     "note": "procurement-plan.savings_target exists on a distribution plan",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -7564,7 +7564,7 @@
      "item": "The target, and the lines for a warning and a breach",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric.target.value and metric.bands hold them, and only a person sets the bands. Part of this is not in the source of this row (lines for a warning and a breach, and targets for delivery measures): our own addition.",
+     "note": "metric.target.value and metric.bands hold them. Part of this is not in the source of this row (lines for a warning and a breach, and targets for delivery measures): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -7580,7 +7580,7 @@
      "item": "How many units arrived in good order, without which delivery in full cannot be measured",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.lines[].quantity is what was sent and outcome short gives no number; shipment.lines[].received now holds it, on a record this activity does not write. Part of this is not in the source of this row (the count in units; it counts shipments): our own addition.",
+     "note": "shipment.lines[].received holds it, on a record this activity does not write. Part of this is not in the source of this row (the count in units; it counts shipments): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -7620,7 +7620,7 @@
      "item": "Who has to authorise a return before anything is sent back",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules[] holds a rule with its basis and return-authorisation.status records each answer; procurement-plan holds no rules",
+     "note": "policy.rules[] holds a rule with its basis and return-authorisation.status records each answer",
      "fields": [],
      "holder": "policy"
     },
@@ -7661,7 +7661,7 @@
      "item": "What the warranty covers and who bears its cost, the business or the supplier",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[] holds each obligation and on says whether it binds us or them; procurement-plan holds no terms. Part of this is not in the source of this row (the warranty terms: what is covered and when the supplier pays): our own addition.",
+     "note": "contract.terms[] holds each obligation and on says whether it binds us or them. Part of this is not in the source of this row (the warranty terms: what is covered and when the supplier pays): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -7749,7 +7749,7 @@
      "item": "What needs special handling when it lands, such as dangerous goods",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.hazardous and inventory-item.hazard_class hold it for each item; shipment only names the item",
+     "note": "inventory-item.hazardous and inventory-item.hazard_class hold it for each item",
      "fields": [],
      "holder": "inventory-item"
     }
@@ -7830,7 +7830,7 @@
      "item": "Which papers travel with it and whether each has been received",
      "state": "absent",
      "fix": "add-field",
-     "note": "shipment.tracking is one carrier reference and no field lists an invoice, packing list or certificate; the drafted type covers it, new type: freight-document",
+     "note": "new type: freight-document",
      "fields": [],
      "holder": null
     },
@@ -7875,7 +7875,7 @@
      "item": "The share that came in full",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from purchase-order.lines[].quantity and what was received, never stored; shipment.lines[].quantity is one figure for sent and received; the raw fact is now on shipment.lines[].received",
+     "note": "computed from purchase-order.lines[].quantity and what was received, never stored; shipment.lines[].received holds a raw fact it needs",
      "fields": [],
      "holder": "shipment"
     },
@@ -7883,7 +7883,7 @@
      "item": "The days spent in customs",
      "state": "absent",
      "fix": "add-field",
-     "note": "customs-declaration.declared_on gives the start; no field holds the day customs released the goods, so customs-declaration gains released_on",
+     "note": "customs-declaration.declared_on gives the start; it needs a field on customs-declaration",
      "fields": [],
      "holder": "customs-declaration"
     },
@@ -7949,7 +7949,7 @@
      "item": "Who sent it back and from where",
      "state": "partly",
      "fix": "other-record",
-     "note": "from_place holds where it left; shipment.customer is defined for outbound only, and return-authorisation.customer names who is returning",
+     "note": "from_place holds where it left",
      "fields": [
       "shipment.from_place"
      ],
@@ -7959,7 +7959,7 @@
      "item": "Why it came back: faulty, damaged on the way, wrong item or not needed",
      "state": "absent",
      "fix": "other-record",
-     "note": "return-authorisation.reason holds it; shipment has no reason field",
+     "note": "return-authorisation.reason holds it; the reasons on shipment.lines[] say why units were refused or what becomes of them",
      "fields": [],
      "holder": "return-authorisation"
     },
@@ -7994,7 +7994,7 @@
      "item": "What the customer is owed for it: refund, replacement, repair or credit",
      "state": "absent",
      "fix": "other-record",
-     "note": "return-authorisation.resolution and return-authorisation.amount hold it; shipment holds nothing of the settlement. Part of this is not in the source of this row (a field for the refund or credit owed): our own addition.",
+     "note": "return-authorisation.resolution and return-authorisation.amount hold it. Part of this is not in the source of this row (a field for the refund or credit owed): our own addition.",
      "fields": [],
      "holder": "return-authorisation"
     }
@@ -8079,7 +8079,7 @@
      "item": "Proof that a repaired unit was tested before it went back to stock",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.verdict, inspected_by and certificate hold the retest; shipment cannot",
+     "note": "inspection.verdict, inspected_by and certificate hold the retest",
      "fields": [],
      "holder": "inspection"
     }
@@ -8139,7 +8139,7 @@
      "item": "How much of it is already promised to orders",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from sales-order.lines[].quantity less what has shipped against each order; no field ties a shipment to its order; the raw fact is now on shipment.sales_order. Not in the source of this row: our own addition.",
+     "note": "computed from sales-order.lines[].quantity less what has shipped against each order; shipment.sales_order holds a raw fact it needs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8147,7 +8147,7 @@
      "item": "The level each place is meant to keep, so a short place shows",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.reorder_point is one figure for all places and locations[] holds only a place and a quantity; inventory-item.locations[].replenishment now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "inventory-item.locations[].replenishment holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     }
@@ -8169,7 +8169,7 @@
      "item": "The purchase order, waybill and delivery note it came against",
      "state": "partly",
      "fix": "add-field",
-     "note": "purchase_order and tracking hold the order and the carrier reference; the number of the delivery note has no field; the drafted type covers it, new type: freight-document. Part of this is not in the source of this row (the delivery note): our own addition.",
+     "note": "new type: freight-document. Part of this is not in the source of this row (the delivery note): our own addition.",
      "fields": [
       "shipment.purchase_order",
       "shipment.tracking"
@@ -8223,7 +8223,7 @@
      "item": "The result of the check before the goods may be used",
      "state": "absent",
      "fix": "other-record",
-     "note": "inspection.verdict under kind incoming, with item and lot, holds it; shipment has no verdict. Part of this is not in the source of this row (the decision that the goods may be used): our own addition.",
+     "note": "inspection.verdict under kind incoming, with item and lot, holds it. Part of this is not in the source of this row (the decision that the goods may be used): our own addition.",
      "fields": [],
      "holder": "inspection"
     },
@@ -8239,7 +8239,7 @@
      "item": "Where each line was put away",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.locations[].place and quantity hold where units sit; shipment.to_place is the site, not the shelf. Not in the source of this row: our own addition.",
+     "note": "inventory-item.locations[].place and quantity hold where units sit; shipment.to_place is the site. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     }
@@ -8267,7 +8267,7 @@
      "item": "How many are free to sell now",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from stock-count.quantity less what sales-order.lines[].quantity still promises, never stored; what has already shipped for an order cannot be told; the raw fact is now on shipment.sales_order. Part of this is not in the source of this row (stock promised or held taken off, so what is free): our own addition.",
+     "note": "computed from stock-count.quantity less what sales-order.lines[].quantity still promises, never stored; shipment.sales_order holds a raw fact it needs. Part of this is not in the source of this row (stock promised or held taken off, so what is free): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8377,7 +8377,7 @@
      "item": "The hazard class to mark on the package",
      "state": "absent",
      "fix": "other-record",
-     "note": "inventory-item.hazard_class holds it for each item; shipment has no hazard field. Not in the source of this row: our own addition.",
+     "note": "inventory-item.hazard_class holds it for each item. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -8469,7 +8469,7 @@
      "item": "The correction made in the books for the difference",
      "state": "absent",
      "fix": "other-record",
-     "note": "journal-entry.source adjustment, source_record and lines[] hold it; stock-count carries units and no money. Not in the source of this row: our own addition.",
+     "note": "journal-entry.source adjustment, source_record and lines[] hold it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "journal-entry"
     },
@@ -8477,7 +8477,7 @@
      "item": "How often each item is counted and which are due",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: inventory-item.counted_on holds the last count, and no field holds the interval; inventory-item.count_every_days now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "inventory-item.count_every_days holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "inventory-item"
     }
@@ -8534,7 +8534,7 @@
      "item": "The share of its deliveries where what arrived matched what was sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: computed from sent and received units, never stored; shipment.lines[].quantity is one figure for both; the raw fact is now on shipment.lines[].received",
+     "note": "computed from sent and received units, never stored; shipment.lines[].received holds a raw fact it needs",
      "fields": [],
      "holder": "shipment"
     },
@@ -8600,7 +8600,7 @@
      "item": "Every movement in and out, with the day and where it came from or went",
      "state": "absent",
      "fix": "other-record",
-     "note": "shipment.lines[].quantity, from_place, to_place, despatched_on and arrived_on hold each movement; stock-count is a count, not a movement",
+     "note": "shipment.lines[].quantity, from_place, to_place, despatched_on and arrived_on hold each movement; stock-count is a count",
      "fields": [],
      "holder": "shipment"
     },
@@ -8636,7 +8636,7 @@
      "item": "How full the place is against what it can hold",
      "state": "partly",
      "fix": "add-field",
-     "note": "stock-count.place and quantity say what is there; no record type holds what a warehouse can take, and the capacities of the network are the job of new type: production-strategy. Not in the source of this row: our own addition.",
+     "note": "new type: production-strategy. Not in the source of this row: our own addition.",
      "fields": [
       "stock-count.place",
       "stock-count.quantity"
@@ -8683,7 +8683,7 @@
      "item": "Why the stock is being moved, such as the shortage it fills",
      "state": "absent",
      "fix": "other-record",
-     "note": "procurement-plan.demand[] of a distribution plan holds the item, quantity, place and date the move answers; shipment has no reason field",
+     "note": "procurement-plan.demand[] of a distribution plan holds the item, quantity, place and date the move answers",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -8691,7 +8691,7 @@
      "item": "Who approved the move",
      "state": "partly",
      "fix": "other-record",
-     "note": "status approved says that a person approved it, not who; decision-record.decided_by and decided_at name the person and the day",
+     "note": "status approved says that a person approved it; decision-record.decided_by and decided_at name the person and the day",
      "fields": [
       "shipment.status"
      ],
@@ -8773,7 +8773,7 @@
      "item": "When it is to be collected and when it is to arrive",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: promised_on is a day with no time and despatched_on is when it really left; the planned departure and arrival belong to the run, in procurement-plan dispatches; procurement-plan.dispatches now holds it, on a record this activity does not write",
+     "note": "procurement-plan.dispatches holds it, on a record this activity does not write",
      "fields": [
       "shipment.promised_on"
      ],
@@ -8833,7 +8833,7 @@
      "item": "Which carrier and which kind of service is being scored",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.carrier names the firm, but no field says what service it was booked for, so a two day parcel and a pallet would be scored as one; shipment.service now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "shipment.service holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8857,7 +8857,7 @@
      "item": "The share of deliveries for which a signed proof came back",
      "state": "absent",
      "fix": "add-field",
-     "note": "no field of shipment says that a proof exists, so it cannot be counted; the drafted type covers it, new type: freight-document",
+     "note": "new type: freight-document",
      "fields": [],
      "holder": null
     },
@@ -8881,7 +8881,7 @@
      "item": "Failures that were not the carrier's doing, such as nobody in to receive",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.outcome says refused or late and never why, so blame cannot be set apart; shipment.outcome_reason now holds it, on a record this activity does not write",
+     "note": "shipment.outcome_reason holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -8909,7 +8909,7 @@
      "item": "Each vehicle with its registration plate, identification number and load limit",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.serial can carry the identification number and category has vehicle, but there is no field for a plate or for the weight it may carry",
+     "note": "fixed-asset.serial can carry the identification number and category has vehicle; it needs a field on fixed-asset",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -8949,7 +8949,7 @@
      "item": "When insurance, registration and inspection fall due for each vehicle",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.kind has renewal, with due_date, authority and owner; fixed-asset has a warranty date and no insurance date. Part of this is not in the source of this row (the insurance due date, and due dates for each vehicle): our own addition.",
+     "note": "obligation.kind has renewal, with due_date, authority and owner. Part of this is not in the source of this row (the insurance due date, and due dates for each vehicle): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -8957,7 +8957,7 @@
      "item": "The rules for use, speed, fuel and what to do after an accident",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules[] holds each rule with its basis; fixed-asset and maintenance-plan hold no rule for drivers. Part of this is not in the source of this row (rules on speed): from APQC's definition of the activity.",
+     "note": "policy.rules[] holds each rule with its basis. Part of this is not in the source of this row (rules on speed): from APQC's definition of the activity.",
      "fields": [],
      "holder": "policy"
     },
@@ -8993,7 +8993,7 @@
      "item": "Which shipments the bill covers",
      "state": "absent",
      "fix": "add-field",
-     "note": "invoice.order names a purchase order and invoice.lines[] has a description only, so a charge cannot be matched to a consignment; invoice lines need the shipment id",
+     "note": "invoice lines need the shipment id",
      "fields": [],
      "holder": "invoice"
     },
@@ -9001,7 +9001,7 @@
      "item": "The agreed rate the bill is checked against",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: quote.lines[].unit_price holds a rate and contract.terms[] a term, but shipment names neither; shipment.freight_quote now holds it, on a record this activity does not write",
+     "note": "shipment.freight_quote holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -9009,7 +9009,7 @@
      "item": "The weight and packages really shipped, against those billed",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment holds units and no weight, so a billed weight cannot be tested; shipment.packages now holds it, on a record this activity does not write",
+     "note": "shipment.packages holds it, on a record this activity does not write",
      "fields": [],
      "holder": "shipment"
     },
@@ -9017,7 +9017,7 @@
      "item": "Proof that the goods were delivered",
      "state": "absent",
      "fix": "add-field",
-     "note": "shipment.arrived_on and outcome state it with nothing behind them; the drafted type covers it, new type: freight-document",
+     "note": "new type: freight-document",
      "fields": [],
      "holder": null
     },
@@ -9041,7 +9041,7 @@
      "item": "When the bill was approved and how much was paid",
      "state": "absent",
      "fix": "other-record",
-     "note": "payment.status, amount, value_date and invoice hold it, and only a person approves one",
+     "note": "payment.status, amount, value_date and invoice hold it",
      "fields": [],
      "holder": "payment"
     }
@@ -9120,7 +9120,7 @@
      "item": "How to reach the customer on the day, in which language, or through a carer",
      "state": "absent",
      "fix": "add-field",
-     "note": "the customer schema defines only id, name, summary and party, so language and contact preference have no field, and that is a lasting fact about the person, not about one shipment",
+     "note": "it needs a field on customer",
      "fields": [],
      "holder": "customer"
     },
@@ -9161,7 +9161,7 @@
      "item": "The stops in order, each with its time",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment is one consignment with one destination, so it cannot hold an order of stops; the run is held once, in procurement-plan dispatches; procurement-plan.dispatches now holds it, on a record this activity does not write",
+     "note": "procurement-plan.dispatches holds it, on a record this activity does not write",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -9169,7 +9169,7 @@
      "item": "The driver and the vehicle for each run",
      "state": "partly",
      "fix": "other-record",
-     "note": "Before these fields were added: carrier names an outside firm and nothing names our own driver or vehicle; procurement-plan.dispatches now holds it, on a record this activity does not write. Part of this is not in the source of this row (the vehicle): our own addition.",
+     "note": "procurement-plan.dispatches holds it, on a record this activity does not write. Part of this is not in the source of this row (the vehicle): our own addition.",
      "fields": [
       "shipment.carrier"
      ],
@@ -9207,7 +9207,7 @@
      "item": "Drivers or vehicles the day is short of, and what was asked for",
      "state": "absent",
      "fix": "other-record",
-     "note": "request.wants and request.about hold an ask for shifts or for a vehicle; how many are missing is computed from shift-schedule.shifts[] and fixed-asset.status. Not in the source of this row: our own addition.",
+     "note": "request.wants and request.about hold an ask for shifts or for a vehicle. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "request"
     }
@@ -9239,7 +9239,7 @@
      "item": "The day it left, and the day and time it was handed over",
      "state": "partly",
      "fix": "add-field",
-     "note": "both are dates with no time, so a delivery inside a two hour window cannot be shown; the drafted type covers it, new type: service-order",
+     "note": "new type: service-order",
      "fields": [
       "shipment.despatched_on",
       "shipment.arrived_on"
@@ -9262,7 +9262,7 @@
      "item": "Who took it, with a signature or a photo",
      "state": "absent",
      "fix": "add-field",
-     "note": "no field of shipment names the person who received it or where the signed note is kept; the drafted type covers it, new type: service-order",
+     "note": "new type: service-order",
      "fields": [],
      "holder": null
     },
@@ -9280,7 +9280,7 @@
      "item": "Each try that failed, why, and when the next one is",
      "state": "absent",
      "fix": "add-field",
-     "note": "outcome is one value for the whole consignment, so a second try overwrites the first; attempts[] keeps each one; the drafted type covers it, new type: service-order. Not in the source of this row: our own addition.",
+     "note": "new type: service-order. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9288,7 +9288,7 @@
      "item": "That the customer's order is complete",
      "state": "partly",
      "fix": "other-record",
-     "note": "status closes the consignment and not the order; sales-order.delivery.delivered_on is where the order says it was delivered. Part of this is not in the source of this row (a statement on the proof of delivery that the customer's order is complete): from APQC's definition of the activity.",
+     "note": "sales-order.delivery.delivered_on is where the order says it was delivered. Part of this is not in the source of this row (a statement on the proof of delivery that the customer's order is complete): from APQC's definition of the activity.",
      "fields": [
       "shipment.status"
      ],
@@ -9318,7 +9318,7 @@
      "item": "How many succeeded at the first try",
      "state": "absent",
      "fix": "add-field",
-     "note": "shipment.outcome keeps only the end result, so the number of tries is lost; the drafted type covers it, new type: service-order. Not in the source of this row: our own addition.",
+     "note": "new type: service-order. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -9326,7 +9326,7 @@
      "item": "Why the others failed",
      "state": "absent",
      "fix": "other-record",
-     "note": "Before these fields were added: shipment.outcome says that it failed and not why; shipment.outcome_reason now holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
+     "note": "shipment.outcome_reason holds it, on a record this activity does not write. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -9350,7 +9350,7 @@
      "item": "Which delivery each answer is about",
      "state": "absent",
      "fix": "add-field",
-     "note": "survey-response names a survey, a customer and a case; praise after a good delivery has no case, so it cannot be tied to a shipment. Not in the source of this row: our own addition.",
+     "note": "survey-response names a survey, a customer and a case; it needs a field on survey-response. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "survey-response"
     },
