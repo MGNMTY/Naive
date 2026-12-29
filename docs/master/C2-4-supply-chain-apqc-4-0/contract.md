@@ -17,8 +17,8 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | inventory-item | 4.1.3.4, 4.1.5.1 | 4.1 | 4.1 | supply-chain-plan.json, section |
 | policy | in Supply chain: 4.1.1.2, 4.1.1.3, 4.1.1.4, 4.1.7.3, 4.2.1.2, 4.4.1.4; also writers in every other function | 0 | venture (0) | the venture's policies, one file per policy |
 | control | in Supply chain: 4.2.1.2; also writers in every other function | 0 | venture (0) | the venture's controls, one file per control |
-| production-strategy (schema not built) | 4.1.1.1, 4.1.1.3, 4.1.1.5, 4.1.1.6, 4.1.1.7, 4.1.1.9, 4.1.3.6 | 4.1 | 4.1 | supply-chain-plan.json, section |
-| quality-standard (schema not built) | 4.1.8.1, 4.1.8.2 | 4.1.8 | 4.1 (lifted) | supply-chain-plan.json, section |
+| production-strategy | 4.1.1.1, 4.1.1.3, 4.1.1.5, 4.1.1.6, 4.1.1.7, 4.1.1.9, 4.1.3.6 | 4.1 | 4.1 | supply-chain-plan.json, section |
+| quality-standard | 4.1.8.1, 4.1.8.2 | 4.1.8 | 4.1 (lifted) | supply-chain-plan.json, section |
 | purchase-order | 4.2.4.4, 4.2.4.5, 4.2.4.6, 4.2.4.7 | 4.2.4 | 4.2 (lifted) | procurement.json, one file per entry |
 | requisition | 4.2.4.1, 4.2.4.2, 4.2.4.3, 4.2.5.3 | 4.2 | 4.2 | procurement.json, one file per entry |
 | supplier | 4.2.3.1, 4.2.3.2, 4.2.5.1, 4.2.5.2 | 4.2 | 4.2 | procurement.json, section |
@@ -122,8 +122,8 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | production-strategy | 4.1.1 output; read by 4.1.3, 4.1.4, 4.2.1, 4.3.1, 4.4.1 and the switch | 4.1 (writers 4.1.1.1, .3, .5, .6, .7, .9 and 4.1.3.6) | new record type, a record of its own; it holds the fulfilment model the switch reads. The elements are APQC, so no membership test on an element. Today's fold target (procurement-plan) does not fit: a plan for buying is not a strategy for making | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | quality-standard | 4.1.8 output; read by 4.2.3, 4.3.2, 4.3.3 and the switch | 4.1 (writers 4.1.8.1, 4.1.8.2) | new record type, a keyed map per product or material in supply-chain-plan.json. The fold target (inspection criteria) does not fit: inspection is one check appended once and never edited, while a standard is master data edited in place | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | production-strategy | 4.1.1 output; read by 4.1.3, 4.1.4, 4.2.1, 4.3.1, 4.4.1 and the switch | 4.1 (writers 4.1.1.1, .3, .5, .6, .7, .9 and 4.1.3.6) | new record type, a record of its own; it holds the fulfilment model the switch reads. The elements are APQC, so no membership test on an element. Today's fold target (procurement-plan) does not fit: a plan for buying is not a strategy for making | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as a record type of its own (EE-679) |
+| N2 | quality-standard | 4.1.8 output; read by 4.2.3, 4.3.2, 4.3.3 and the switch | 4.1 (writers 4.1.8.1, 4.1.8.2) | new record type, a keyed map per product or material in supply-chain-plan.json. The fold target (inspection criteria) does not fit: inspection is one check appended once and never edited, while a standard is master data edited in place | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as a record type of its own (EE-679) |
 | N3 | supplier-contract | 4.2.3 output; read by 4.1.3, 4.2.4, 4.4.2; compiled by External relationships (12.0) | 4.2 (writers 4.2.3.3, 4.2.3.4) | the supplier part of today's contract type (E4: contracts split by counterparty role), keeping contract's fields (terms, obligations, renewal, notice) with the counterparty a supplier id. Transactional: one file per contract under procurement/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 No element is added: every need is a record type written by an APQC activity, so there is no amendment and no membership test to run.
