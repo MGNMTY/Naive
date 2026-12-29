@@ -27,7 +27,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 
 The checker test confirms that if 2.3.2.4 also wrote requirement, T8 would put its owner at 2.0. In this draft 2.3.2.4 finalizes criteria on the capability instead.
 
-Only a person marks a product or a capability live or retired, or Naive within a limit the business has set. An agent may propose the step, and its attempt is held (EE-610). The code does not hold this yet: any write may set either status.
+Only a person marks a product or a capability live or retired, or Naive within a limit the business has set. An agent may propose the step, and its attempt is held (EE-610). The code holds this for a product, because what an agent writes of one waits for a person. It does not hold it yet for a capability, whose status any write may set.
 
 ## 5. The level 1 boundary
 

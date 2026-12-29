@@ -191,7 +191,7 @@
     "schema:pre-registration.schema.json#status": "not-built: its rules are a refusal function in engine/pre-registration.ts (audit rank 5)",
     "schema:pre-registration.schema.json#verdict.outcome": "payload: what a person's act on another node carries, not a state of its own",
     "schema:product-capability.schema.json#status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
-    "schema:product.schema.json#status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
+    "schema:product.schema.json#status": "not-built: a record status with no order drawn, where only an agent's write waits for a person; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:provenance-entry.schema.json#judgment.verdict": "event: the result of one event, which belongs on that event and not on a node",
     "schema:raise.schema.json#materials[].status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
     "schema:raise.schema.json#status": "not-built: a record status any write may set to any value; it needs a transitions block and a generated kind (audit rank 11)",
