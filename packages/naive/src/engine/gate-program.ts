@@ -66,6 +66,18 @@ export function heldFromProgram({ file, judged, after, proposed, lines, waiting 
   return last.sha256 === createHash("sha256").update(judged).digest("hex") ? null : "the record's file was changed outside the door";
 }
 
+/**
+ * Whether a person stands behind a record: anybody but a program's run wrote a version of it or said yes to one, or its file
+ * was changed outside the door. What was put to a person and refused does not count, because it became no version. Pure.
+ */
+export const personStands = (file: string, text: string, lines: readonly Pick<Entry, "entity" | "agent" | "sha256">[]): boolean =>
+  !lines.filter((l) => pathOf(l.entity) === file).every(byProgram) || !lastByProgram(file, text, lines);
+
+/** personStands over the venture's own log. A log that cannot be read holds the write. */
+export const personStandsEffect = Effect.fnUntraced(function* (dir: string, file: string, text: string | null): Effect.fn.Return<boolean, never, "kernel/Files"> {
+  return text !== null && (yield* entriesEffect(dir).pipe(Effect.map((lines) => personStands(file, text, lines)), Effect.orElseSucceed(() => true)));
+});
+
 /** heldFromProgram over the venture's own log and drafts. What cannot be read holds the write. */
 export const programHeldEffect = Effect.fnUntraced(function* (dir: string, file: string, write: Pick<ProgramDraft, "judged" | "after" | "proposed">): Effect.fn.Return<string | null, never, "kernel/Files"> {
   const fs = yield* VentureFs;
