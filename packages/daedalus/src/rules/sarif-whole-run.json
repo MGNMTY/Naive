@@ -16,6 +16,7 @@
     "daedalus:design-grid",
     "daedalus:docs-claims",
     "daedalus:document-contents",
+    "daedalus:document-exposure",
     "daedalus:document-fetching",
     "daedalus:document-sources",
     "daedalus:done",
