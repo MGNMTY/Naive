@@ -181,3 +181,50 @@ Outbound: what a process asks of another function's owner when its result needs 
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.
 
+## Relationships
+
+Views this one names in plain text have no kind on the graph to point at, or are named only as neighbours.
+
+| View | Relationship |
+|---|---|
+| The inputs and requests view | Every handoff of Service delivery is a request (`B8:request`). |
+| The decisions view | The switch, a go-live and a change of scope are decisions or signed acts (`B6:decision`). |
+| The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
+| The connections view | A service system's parts cite connections (`C5:connection`). |
+| The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
+| The Marketing and sales view | Owner of sales orders, customer contracts and the price list; the port to the customer. |
+| The Human capital view | Owner of people, the team plan, skills, shifts and training. |
+| The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
+| The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
+| The Customer service view | Owner of the support policy, with its own response targets, and of surveys. |
+| The IT view | Owner of connections and of IT's own service levels. |
+| The venture view | Rules R1 to R10; rule R7 keeps one price and one forecast; owner of the function switch, of activity and of policy. |
+| The ownership view | Where the records live for the record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind model instances. |
+
+## Decisions
+
+Three points the December draft left as choices are settled by rules already decided, and two decisions of Torian's are applied.
+
+| Point | Result | What gives it |
+|---|---|---|
+| Whether the resource plan is a record | the rule gives: computed, so the process group 5.2 stores nothing | no fact is stored twice: the plan is computed from demand, people, the team plan and assignments |
+| Where one delivery of an operated service is recorded | the rule gives: a service run, a new type owned by 5.3 | need N2, accepted 2026-12-15; the placement rule over writers 5.3.3 and 5.3.4 |
+| Who writes a customer's own service level | the rule gives: 5.4.1.1 records it as a term on the engagement, owner 5.4; the standard service level stays with 5.1.1.2 and 5.1.2.1, owner 5.1 | APQC's wording for 5.4.1.1, then the placement rule; no fact is stored twice |
+| Who switches the function on | code computes that the function is needed and raises a decision card; only a person switches it on | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv82a4phDAtuqZXcSjD1V31MM |
+| Who writes the labor policy for delivery | 5.1.2.2 writes it as Service delivery's own policy; the placement rule puts policy at the venture. One outbound request is retired | Torian, 2026-12-21 08:22Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst |
+
+| Id | Decision | Agreed |
+|---|---|---|
+| | Needs N1 to N5 are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | The engagement record type is renamed service-engagement. | Torian, 2026-12-14 05:09Z |
+| | A question a decided rule settles is not put to a person; the rule is applied and reported. | Torian, 2026-12-21 07:27Z, message cmsg_01TRojivaFzywKqAKrsycdv8TfcDbXrG7UfFj1WFLAYDpB |
+| EE-348 | Every kind has a build contract. | the kind contract in [`kinds/`](kinds/) |
+
+## Folded out of this view
+
+- The light fold's target-output table is replaced by the processes page and the contract page.
+- The "To re-derive" item is closed. No step of Service delivery writes a handoff: each is replaced by the precise record, a computed output or a request (the contract page, section 10).
+- The draft's four person choices are replaced by the table under Decisions.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
+- Earlier folds: the section 6 reference replaced by the decision time; E1 linked to the venture view.
