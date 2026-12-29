@@ -331,7 +331,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 2 | open | not built (owner F-master): a duty is not looked at again when the law or the contract it rests on changes |
 | 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
-| 5 | answered | the weekly compliance check (`find-due.ts`) lists every upcoming duty whose alert date has passed, twice its preparation days before it is due; one whose due date has passed stays on that list until its state changes |
+| 5 | answered | the weekly compliance check ([`find-due.ts`](../../../packages/naive/src/functions/risk-and-compliance/find-due.ts)) lists every upcoming duty whose alert date has passed, twice its preparation days before it is due; one whose due date has passed stays on that list until its state changes |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
 | 7 | open | not built (owner F-master): a duty recorded as met without its evidence; a person can still record it as missed or as not applying only from upcoming or missed |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
