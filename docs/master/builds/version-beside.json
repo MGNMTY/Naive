@@ -109,6 +109,24 @@
         "at": "68a65f67f36a1cbaf03138571302b566b336e3d4",
         "what": "Extra cases. One was added: a version somebody's assistant wrote outside a run waits to be replaced too, as in a folder. No case that was there has changed.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-test.ts",
+        "at": "2cbc443deaec6be695705c73aa49f8be360dd7bc",
+        "what": "Extra cases. Four were added: a step that changes a record keeps a person's words when its work comes out as before, it does not write over somebody else's draft, a no ends a version that an earlier rerun left waiting, and somebody else's draft still counts after the record itself was changed. The process of one step that a case used has moved to beside-for-tests.ts, and the helper that reads a draft takes the record's name. No case that was there checks less.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/interfaces/tests/beside-on-postgres-test.ts",
+        "at": "2cbc443deaec6be695705c73aa49f8be360dd7bc",
+        "what": "Extra cases. One was added: a step that changes a record keeps a person's words, and its newer version takes the place of its older one. The helper that makes a business takes the supplier to begin with. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/beside-for-tests.ts",
+        "at": "2cbc443deaec6be695705c73aa49f8be360dd7bc",
+        "what": "Extra cases. The process of one step, which beside-test.ts held itself, stands here so that both tests can use it. The process that was there has not changed.",
+        "agreed_by": "EE-689"
       }
     ],
     "frozen": [
