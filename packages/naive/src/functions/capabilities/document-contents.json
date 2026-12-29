@@ -3946,7 +3946,7 @@
    "document": "Quality culture and capability plan",
    "alternative": "Training and communication sections inside the quality improvement workplan",
    "basis": "sourced",
-   "source": "https://www.naccho.org/uploads/downloadable-resources/Scott-County-Health-Department-Quality-Improvement-Plan-with-Attachments.pdf",
+   "source": "https://dpbh.nv.gov/uploadedFiles/dpbhnvgov/content/About/Quality-Improvement-Plan.pdf",
    "writes": [],
    "contents": [
     {
@@ -4009,7 +4009,7 @@
      "item": "The outside bodies that help with quality and what each is for",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.party, kind, purpose and topics hold it.",
+     "note": "partner.party, kind, purpose and topics hold it. Part of this is not in the source of this row (what each outside body is for): our own addition.",
      "fields": [],
      "holder": "partner"
     }

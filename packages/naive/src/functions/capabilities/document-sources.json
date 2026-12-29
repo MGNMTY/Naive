@@ -710,20 +710,20 @@
   },
   {
    "activity": "13.3.4.6",
-   "url": "https://www.naccho.org/uploads/downloadable-resources/Scott-County-Health-Department-Quality-Improvement-Plan-with-Attachments.pdf",
-   "opened": "2026-12-28",
+   "url": "https://dpbh.nv.gov/uploadedFiles/dpbhnvgov/content/About/Quality-Improvement-Plan.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Description of Current State of Quality",
-    "Description of Future State of Quality",
-    "Leadership Roles and Responsibilities",
-    "Staff Roles and Responsibilities",
-    "Quality Improvement Council Operations",
-    "Monitoring and Evaluation",
-    "Communication",
-    "Public Health Community of Practice",
-    "Training",
+    "Measuring the Culture of Quality Improvement",
+    "Phases of a Culture of Quality",
+    "Roadmap to Culture of Quality Improvement",
+    "Quality Improvement Structure, Roles, and Responsibilities",
+    "Quality Improvement Goals",
+    "Training and Resources",
+    "QI Communications",
+    "Communication Strategies",
     "Sustainability",
-    "Attachment 2-QI Workplan"
+    "QI Council Charter",
+    "QI Work Plan"
    ]
   },
   {
@@ -1302,7 +1302,8 @@
     "Professional licensures fees",
     "Montana Land Information Act Recordation (MLIA) Fee",
     "General Fund"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.5.1.4",
@@ -1316,7 +1317,8 @@
     "Action area 3",
     "Action Area 5",
     "Strategy and Action Plan on Environment and Climate Change 2019-2025"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.5.1.5",
@@ -1457,7 +1459,8 @@
     "KM area",
     "Risk",
     "Impact"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.5.3.1",
@@ -1736,7 +1739,8 @@
     "Calculation Type",
     "New Measure",
     "Target Attainment"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.6.2.1",
@@ -2171,7 +2175,8 @@
     "Transfer of custody agreement",
     "Signature of Agency Official",
     "Texas Public Information Act section(s) or other laws and statutes that apply"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.6.7.3",
@@ -2186,7 +2191,8 @@
     "Retention Period",
     "Date of approval",
     "Sign or type name of Department Head or Authorized Signatory"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.7.1.1",
@@ -2513,7 +2519,8 @@
     "Person Responsible for Data Collection",
     "Collection Timeline and Frequency",
     "Data Management Plan"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.8.5",
