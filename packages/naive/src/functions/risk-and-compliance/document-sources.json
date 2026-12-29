@@ -1,6 +1,6 @@
 {
  "version": "1.0.0",
- "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. An entry marked by_hand names a site that refuses some programs: where it does, a person has to open it. Checked by packages/naive/src/checks/check-document-sources.ts.",
  "function": "risk-and-compliance",
  "entries": [
   {
@@ -214,6 +214,7 @@
    "activity": "11.1.3.1",
    "url": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Template.xlsx",
    "opened": "2026-12-28",
+   "by_hand": "refuses programs",
    "headings": [
     "CONSOLIDATED ACTIVITIES",
     "Risk Assessment Pre-Controls",
@@ -288,6 +289,7 @@
    "activity": "11.1.3.6",
    "url": "https://sao.texas.gov/Documents/Resources/IntAud/RA_Example.xlsx",
    "opened": "2026-12-28",
+   "by_hand": "refuses programs",
    "headings": [
     "REVISIONS or DELETIONS in Activities, Risks, and/or Controls",
     "Significant Changes in Risk Assessment",
