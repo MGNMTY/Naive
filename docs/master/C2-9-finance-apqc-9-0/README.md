@@ -27,7 +27,9 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. The equity element that an earlier draft added under 9.7.4 is replaced by two widenings: 9.7.4.5 also processes equity issuances, grants, SAFEs and notes, and 9.7.4.7 also produces the capitalization table, which cites every instrument by id.
 
-Not built; owner F-master: the re-derived contract of Finance. The code today runs the twenty kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667).
+Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667).
+
+It also runs the eight kinds listed under Build contracts of the record types agreed on 2026-12-26.
 
 ## Stakeholders and concerns
 
@@ -76,7 +78,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows its money, stays able to pay, and its ownership record is true. | Goals and weights from Strategy, read as records. |
 | Function | 47 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each payment and records it as paid until the business has connected its bank ([EE-613](../../decisions/EE-613.json)). A person also commits the budget, issues each invoice, signs each instrument, accepts each cap table change and files each return. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Approval limits from the venture. |
-| Behavior | Lifecycles of the twenty kinds under Build contracts, in seven shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. Lifecycles of the eight kinds agreed on 2026-12-26, in the shapes document, register and mirror. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 33 record types, 13 owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the money summary, budget variance, profitability, exposures. Compiled: five key documents (budget, financial projections, cap table, bank accounts, spend against budget). | None. |
 | Effects | A sync from each rail, inward only. No payment, transfer or filing leaves through Naive. | Connections: `C5:connection`. |
@@ -99,7 +101,7 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each Finance node kind has a build contract in [kinds/](kinds/), one file per kind, read by the D11 contract gates ([D11](../D11-build-readiness/README.md), "Build contracts"). All twenty kinds come from their record schemas, so each contract names its schema in place of a machine table.
+Each Finance node kind has a build contract in [kinds/](kinds/), one file per kind, read by the D11 contract gates ([D11](../D11-build-readiness/README.md), "Build contracts"). All twelve kinds come from their record schemas, so each contract names its schema in place of a machine table.
 
 | Kind | Lifecycle shape | Writer | Owner | Mirrors a rail |
 |---|---|---|---|---|
@@ -115,14 +117,6 @@ Each Finance node kind has a build contract in [kinds/](kinds/), one file per ki
 | [fraud-case](kinds/fraud-case.json) | case | 9.7.6 | 9.7 | no |
 | [tax-registration](kinds/tax-registration.json) | register | 9.9.1 | 9.9 | no |
 | [customs-declaration](kinds/customs-declaration.json) | commitment | 9.11.6 | 9.11 | no |
-| [account-reconciliation](kinds/account-reconciliation.json) | document | 9.3.2 | 9.0 | no |
-| [credit-review](kinds/credit-review.json) | document | 9.2.1 | 9.0 | no |
-| [group-company](kinds/group-company.json) | register | 9.3.4 | 9.3 | no |
-| [hedge-designation](kinds/hedge-designation.json) | register | 9.7.5 | 9.7 | no |
-| [origin-certificate](kinds/origin-certificate.json) | document | 9.11.8 | 9.11 | no |
-| [pay-deduction](kinds/pay-deduction.json) | mirror | 9.5.2 | 9.5 | payroll |
-| [variance-explanation](kinds/variance-explanation.json) | document | 9.1.2 | 9.0 | no |
-| [withholding-statement](kinds/withholding-statement.json) | mirror | 9.5.2 | 9.5 | payroll |
 
 Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
@@ -138,6 +132,21 @@ The Owner column follows the re-derivation: a record type with writers in more t
 Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, `payment-application`, `payee-account-check`, `market-rate`, and the new `time-entry` (Open work).
 
 A person commits the budget. A change to it by Finance's agent waits for a person, and the budget stays as it was until then.
+
+### Build contracts of the record types agreed on 2026-12-26
+
+Eight kinds that came with the document register. What is said above of every contract holds for these too.
+
+| Kind | Lifecycle shape | Writer | Owner | Mirrors a rail |
+|---|---|---|---|---|
+| [account-reconciliation](kinds/account-reconciliation.json) | document | 9.3.2 | 9.0 | no |
+| [credit-review](kinds/credit-review.json) | document | 9.2.1 | 9.0 | no |
+| [group-company](kinds/group-company.json) | register | 9.3.4 | 9.3 | no |
+| [hedge-designation](kinds/hedge-designation.json) | register | 9.7.5 | 9.7 | no |
+| [origin-certificate](kinds/origin-certificate.json) | document | 9.11.8 | 9.11 | no |
+| [pay-deduction](kinds/pay-deduction.json) | mirror | 9.5.2 | 9.5 | payroll |
+| [variance-explanation](kinds/variance-explanation.json) | document | 9.1.2 | 9.0 | no |
+| [withholding-statement](kinds/withholding-statement.json) | mirror | 9.5.2 | 9.5 | payroll |
 
 ## Runtime view
 
