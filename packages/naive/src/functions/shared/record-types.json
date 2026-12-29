@@ -750,6 +750,10 @@
         {
           "field": "memberships[].joined_through",
           "to": "channel"
+        },
+        {
+          "field": "relationship",
+          "to": "relationship"
         }
       ],
       "still_open": {

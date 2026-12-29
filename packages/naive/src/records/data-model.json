@@ -11216,6 +11216,11 @@
           "field": "replaces",
           "to": "partner-course",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "relationships[]",
+          "to": "relationship",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One course the business gives to people at its sales partners: the topics they are to learn, which of them are required, what a person must show to have finished, the sessions it was given in and who finished. Each session is an interaction, which holds its day, its place, who held it, who came and what was handed out.",
@@ -11289,6 +11294,11 @@
         {
           "field": "memberships[].joined_through",
           "to": "channel",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "relationship",
+          "to": "relationship",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
