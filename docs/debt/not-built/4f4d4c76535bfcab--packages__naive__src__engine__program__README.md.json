@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/engine/program/README.md",
+  "anchor": "4f4d4c76535bfcab",
+  "owner": "L4",
+  "text": "- On Postgres a rule about the businesses a business owns is refused, because keeping those there is not built. Two `when` rules ask for them: 1.2.3.6 and 1.2.7.1."
+}
