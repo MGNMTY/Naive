@@ -279,25 +279,6 @@ const firstMakers = (programs: readonly Program[], typeOf: TypeOf): ((p: Program
 };
 
 /**
- * The places a program works from, so that another program's record there gives it something new to do. Two reads are left
- * out, because they see only what the program wrote itself: a task, a guard or a check that reads back its own process's
- * records (`own` and `ownRaised` in ../engine/program/acts.ts, which `ofOwn` and the runner hold it to), and an exit check that looks whether the records its own
- * activity's tasks write stand. Pure.
- */
-const worksFrom = (p: Program): readonly string[] => {
-  // A guard that names another process as its own is counted in full, because what it sees is not this program's.
-  const others = (g: Guard | Check): readonly string[] => (g.ownOf?.process === p.id ? g.reads.filter((place) => !g.ownOf?.places.has(place)) : g.reads);
-  const activities = Object.fromEntries(Object.entries(p.activities).map(([id, a]) => {
-    const written = new Set(Object.values(a.tasks).flatMap(writesOfTask));
-    return [id, {
-      ...a, entry: { ...a.entry, reads: others(a.entry) }, exit: { ...a.exit, reads: others(a.exit).filter((place) => !written.has(place)) },
-      tasks: Object.fromEntries(Object.entries(a.tasks).map(([tid, t]) => [tid, (t.kind === "compute" || t.kind === "generate") && t.ownOf ? { ...t, reads: t.reads.filter((place) => !t.ownOf?.has(place)) } : t])),
-    }];
-  }));
-  return placesOf({ ...p, activities }).reads;
-};
-
-/**
  * Every program as the controls over what one action sets off read it (../engine/action-controls.ts): the record types it
  * writes (by a task or carried), reads and listens for, whether a person or only a clock breaks a chain at it, the
  * programs it requires, by name or because only they can write the first of a record it has to have, the keys it owns, how its records are named, and the record types it only ever creates. `typeOf` names the record type at a place. Pure.
