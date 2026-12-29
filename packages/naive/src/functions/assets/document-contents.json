@@ -567,7 +567,7 @@
    "document": "Project execution plan for the fit-out or building work",
    "alternative": "Construction management plan written by the contractor",
    "basis": "sourced",
-   "source": "https://fourmarksparishcouncil.gov.uk/wp-content/uploads/2025/07/ONGOING-PROJECT-EXECUTION-PLAN-DRAFT-WORKING-DOCUMENT.pdf",
+   "source": "https://media.cwmf.gov.ie/media/documents/GN_1.1_Project_Management_v1.0_28-07-2009.pdf",
    "writes": [
     "work-order"
    ],
@@ -576,7 +576,7 @@
      "item": "What the work covers and what it leaves out",
      "state": "partly",
      "fix": "add-field",
-     "note": "work-order.summary says what one job does and project.deliverables[] what the whole will produce; neither says what is left out. The drafted construction-plan holds it in builds, left_out; candidate: construction-plan",
+     "note": "work-order.summary says what one job does and project.deliverables[] what the whole will produce; neither says what is left out. Part of this is not in the source of this row (what the work leaves out): our own addition. The drafted construction-plan holds it in builds, left_out; candidate: construction-plan",
      "fields": [
       "work-order.summary"
      ],
@@ -606,7 +606,7 @@
      "item": "The budget, and how far cost and time may slip before the founder is asked",
      "state": "partly",
      "fix": "add-field",
-     "note": "work-order.cost holds one job's cost and project.budget the whole; no field holds the slip allowed.",
+     "note": "work-order.cost holds one job's cost and project.budget the whole; no field holds the slip allowed. Part of this is not in the source of this row (a limit, set beforehand, on how far cost and time may slip): our own addition.",
      "fields": [
       "work-order.cost.value"
      ],
@@ -632,7 +632,7 @@
      "item": "Each change agreed after the work began, with its cost, its time and who agreed",
      "state": "absent",
      "fix": "add-field",
-     "note": "work-order.status records one approval, and change-request is for changes to running systems with rollback and release fields, so neither holds a building variation. Part of this is not in the source of this row (the cost and the time of each agreed change, change by change): our own addition. The drafted construction-plan holds it in changes; candidate: construction-plan",
+     "note": "work-order.status records one approval, and change-request is for changes to running systems with rollback and release fields, so neither holds a building variation. Part of this is not in the source of this row (the cost, the time and who agreed, change by change): our own addition. The drafted construction-plan holds it in changes; candidate: construction-plan",
      "fields": [],
      "holder": null
     },
@@ -4487,7 +4487,7 @@
    "document": "Dismantling sheet",
    "alternative": "Teardown record, with the weight of each fraction recovered",
    "basis": "sourced",
-   "source": "https://downloads.unido.org/ot/51/05/5105914/Adapon_EFR_RPF_OD_CMB_2015_%20120011_%20Dismantle%20guide.pdf",
+   "source": "https://www.maktaba.org/download/file/1760/E-waste_training_manual_Katharina_lenz_richard_afoblikame_susanne_yvonne_karcher_lawrence_kotoe_mathias_schluep_elisabeth_smith_patricia_schroder_sonia_valdivia.pdf",
    "writes": [
     "fixed-asset"
    ],
@@ -4539,7 +4539,7 @@
      "item": "That stored data was destroyed before the storage came apart",
      "state": "held",
      "fix": null,
-     "note": "holds_data says whether it applies, disposal.wiped that it was done and disposal.evidence where the proof is; the guide is silent on data, and NIST SP 800-88 is the rule the record cites. Not in the source of this row: our own addition.",
+     "note": "holds_data says whether it applies, disposal.wiped that it was done and disposal.evidence where the proof is; the manual does not speak of the data on it, and NIST SP 800-88 is the rule the record cites. Not in the source of this row: our own addition.",
      "fields": [
       "fixed-asset.holds_data",
       "fixed-asset.disposal.wiped",
@@ -4550,7 +4550,7 @@
      "item": "What came out: each part or material, with its weight",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset has no list of parts, inventory-item is stock the business keeps, and work-order.performed.parts is parts fitted, not parts removed. Part of this is not in the source of this row (the weight of each part that came out; the source gives average shares and says to weigh): our own addition. The drafted part-disposition holds it in name, count, made_of, proofs[].weight; candidate: part-disposition",
+     "note": "fixed-asset has no list of parts, inventory-item is stock the business keeps, and work-order.performed.parts is parts fitted, not parts removed. The drafted part-disposition holds it in name, count, made_of, proofs[].weight; candidate: part-disposition",
      "fields": [],
      "holder": null
     },
