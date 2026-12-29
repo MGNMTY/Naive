@@ -1,0 +1,44 @@
+{
+  "id": "external-relationships-relationship-owners",
+  "realizes": [
+    "C2.12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-708",
+    "EE-698"
+  ],
+  "no_design": "It adds no part of its own: one section of the Relationships register that said no record holds who looks after a relationship now reads the partner records, which hold it, and two sections of the referral partners' document say more exactly why they cannot be filled yet. This record and its test came after the change: the change was written on 2026-12-26 at 11:18Z in pull request #1833 with no test. It was taken out, the test was written on 2026-12-28 and committed with this record while it failed, and then the change was put back, so the order of the commits does not show that the test came first; EE-698 allows this. Torian agreed the section on 2026-12-28 at 08:19Z (EE-708).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Schema.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "C2.12",
+        "case": "each relationship is shown with who looks after it, since when, and when it is next reviewed",
+        "test": "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "a relationship nobody looks after yet is still listed",
+        "test": "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
+      },
+      {
+        "source": "C2.12",
+        "case": "with no relationship on record, the section still reads the records and is no gap in the design",
+        "test": "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
+    ],
+    "skeleton": "456540b283de5545c82b8bc3ee6daae4aa0ec785",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/relationships-register-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv86FaEqXP2NHGWpRbGkSf9ow"
+  }
+}
