@@ -48,6 +48,12 @@
         "agreed_by": "EE-689"
       },
       {
+        "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
+        "at": "12000f7cbc66e30daa14118a5b7b3ff7b77f5b5f",
+        "what": "The name of each expected request comes from requestIdFor, as the check of request names asks, and is the same as before. This is housekeeping, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
         "file": "packages/naive/src/functions/assets/silent-activities-test.ts",
         "at": "f55207b418f33645cc61b25e118fcc62a70672d0",
         "what": "The test reads what a contract declares whether it is proposed or agreed, and finds the one activity of a process that has none under it by the number the runner gives it. This is housekeeping, one of the kinds EE-689 names.",
