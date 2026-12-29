@@ -9,20 +9,20 @@
     "expect": "pass"
   },
   {
-    "id": "inputs-on-change-one-more-unstated",
+    "id": "inputs-on-change-over-baseline",
     "check": "daedalus:inputs-on-change",
     "source": {
       "_tag": "seed"
     },
-    "about": "The baseline is one lower than the inputs that state nothing, which is what one new input with no answer looks like once the count is at its baseline.",
+    "about": "The check holds the count to a baseline of none, which is what any input with no answer looks like once the count is at its baseline.",
     "edits": [
       {
-        "replace": "packages/naive/src/checks/inputs-on-change.json",
-        "from": "\"unstated\": 6276",
-        "to": "\"unstated\": 6275"
+        "replace": "packages/naive/src/checks/check-inputs-on-change.ts",
+        "from": "export const BASELINE: number = recorded.unstated;",
+        "to": "export const BASELINE: number = 0;"
       }
     ],
     "expect": "fail",
-    "says": "6276 inputs state nothing about a changed record, over the baseline of 6275"
+    "says": "inputs state nothing about a changed record, over the baseline of 0"
   }
 ]
