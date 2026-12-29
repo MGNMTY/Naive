@@ -3,11 +3,14 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, EmploymentContract, HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
+import { EmploymentContract } from "../../../../../records/types/employment-contract.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
@@ -27,7 +30,7 @@ export const e7_2_4_1: Element = {
     kept: proposed({ none: "an offer has nothing to keep to until both sides sign it" }, TEMPLATE_DRAFT),
     broken: proposed({ none: "an offer that was not signed cannot be broken" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EmploymentContract, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: EmploymentContract, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },
