@@ -65,8 +65,8 @@ export const specification: Specification = {
   })],
   stillNeeds: [
     { type: "marketing-content.partner_use", says: "The ready made pieces with their form, how to use each one and what the partner may change in it." },
-    { type: "relationship", says: "That the partner has what it needs to sell, as part of how the relationship stands." },
   ],
+  toBeBuilt: [{ record: Relationship, says: "That the partner has what it needs to sell, as part of how the relationship stands." }],
   closes: ["Which pieces each partner was sent and when"],
   example: {
     now: "2026-05-04T09:00:00Z",

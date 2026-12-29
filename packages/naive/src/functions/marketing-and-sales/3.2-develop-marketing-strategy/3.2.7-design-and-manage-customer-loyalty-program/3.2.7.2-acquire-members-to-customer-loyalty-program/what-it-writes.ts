@@ -50,7 +50,7 @@ export const specification: Specification = {
   ],
   notYet: [
     { input: CustomerAccount, meanwhile: "It does not read yet who is a member already, so the invitation goes to the whole group." },
-    { input: Consent, meanwhile: "What a member agreed to about the use of their details belongs there, and this activity never writes it." },
+    { input: Consent, meanwhile: "What a member agreed to about the use of their details belongs there, and nothing is kept of it until this activity writes it." },
     { input: Relationship, meanwhile: "The group of buyers stands in for the customers the business already has." },
   ],
   writes: [writes(create(Campaign, "id", { ids: ["join-"] }), Campaign, {
@@ -70,6 +70,7 @@ export const specification: Specification = {
     fields: ["name", "audience", "channels", "offer", "owner", "starts", "ends", "targets", "budget"], until: "a person has started it",
     after: { beside: "A new campaign with the day it is drafted in its id, so the one that runs keeps its promise." },
   })],
+  toBeBuilt: [{ record: Consent, says: "What a member answered when asked whether the loyalty program may hold and use their details, in a record of its own for each answer." }],
   closes: [
     "How many members to enroll and by when",
     "The invitation: why join now, where it is made and when",
