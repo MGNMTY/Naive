@@ -7,20 +7,22 @@
 //   toolsOf(task)                           the tools a task calls, in the order it calls them
 //   toolText(lack)                          a tool's reason in words, with what to do about it
 //
-// Every part here is pure except `suppliers`, which reads the facts and the folder.
+// Every part here is pure except `suppliers`, which reads the facts and asks the run's keeper for the records.
 //
 // Not built: starting the maker itself (RL-2), the static check that a rule's code declares its tool (RL-9), and the
 // reminder of a question a person put off.
 
 import { Effect } from "effect";
+import type { NaiveError } from "../../core/effect/errors.ts";
 import { DEFAULT_KEY_ENV, NO_MODEL, type ToolLack } from "../../core/effect/model.ts";
 import { readSchema } from "../../records/index.ts";
 import { resolve as resolveRoute } from "../../records/routes/routes.ts";
 import type { ProgramFacts } from "./facts.ts";
-import type { Task } from "./program.ts";
+import type { Checked, Fields } from "./looked-at.ts";
+import type { Rec, Task } from "./program.ts";
 import { DEFAULT_SERVICE, SERVICES } from "./search.ts";
 import { readProgramFacts } from "./read-facts.ts";
-import { readType, typeAt } from "./records.ts";
+import { typeAt } from "./records.ts";
 
 /** A schema's property, as far as a question needs it. */
 type Prop = { readonly type?: string; readonly description?: string; readonly minItems?: number; readonly minLength?: number; readonly required?: readonly string[]; readonly pattern?: string };
@@ -32,6 +34,8 @@ export type StateAsk = {
   readonly value: Readonly<Record<string, unknown>>; readonly waits: readonly string[];
   /** Whether the record names its business, which the door fills in, so nobody is asked for it. */
   readonly names: boolean;
+  /** The fields the waiting work checks besides those, and what it waits for in its own words (./looked-at.ts). */
+  readonly checks?: readonly Checked[]; readonly until?: readonly string[];
   /** The day the person said they do not have it yet. */
   readonly later?: string;
   /** Why their last answer was not taken. */
@@ -62,9 +66,9 @@ const reachable = (facts: ProgramFacts, places: readonly string[]): ReadonlySet<
 };
 
 /** The process that can make each of these missing records, or null for one a person has to state. */
-export const suppliers = Effect.fnUntraced(function* (dir: string, asker: string, places: readonly string[]) {
+export const suppliers = Effect.fnUntraced(function* <R>(read: (_type: string) => Effect.Effect<readonly Rec[], NaiveError, R>, asker: string, places: readonly string[]) {
   const facts = yield* readProgramFacts(), live = new Set<string>();
-  for (const place of reachable(facts, places)) if ((yield* readType(dir, place)).length) live.add(place);
+  for (const place of reachable(facts, places)) if ((yield* read(place)).length) live.add(place);
   return new Map(places.map((place) => [place, makerOf(facts, asker, place, live)] as const));
 });
 
@@ -82,6 +86,9 @@ export const stateOf = (place: string): Pick<StateAsk, "place" | "type" | "schem
   const said = (s.required ?? []).filter((f) => f !== "venture" && f !== "id"), of = (f: string): unknown => empty(s.properties?.[f]);
   return { place, type: typeAt(place), schema, names: s.required?.includes("venture") === true, fill: said.filter((f) => of(f) === undefined), value: Object.fromEntries(said.flatMap((f) => { const v = of(f); return v === undefined ? [] : [[f, v]]; })) };
 };
+
+/** The fields of a record, by its schema. */
+export const fieldsOf = (schema: string | null): Fields => (schema === null ? {} : (readSchema(schema) as { readonly properties?: Fields }).properties ?? {});
 
 /** What one field means, in the words of the record's own schema, or null. */
 export const meaningOf = (schema: string | null, field: string): string | null => (schema === null ? null : (readSchema(schema) as Shape).properties?.[field]?.description ?? null);

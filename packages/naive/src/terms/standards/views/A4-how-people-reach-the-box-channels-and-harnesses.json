@@ -1,6 +1,8 @@
 {
   "view": "A4-how-people-reach-the-box-channels-and-harnesses",
   "standards": [
+    "bpmn",
+    "dmn",
     "iso-iec-25010",
     "iso-iec-ieee-15288",
     "iso-iec-ieee-42010",

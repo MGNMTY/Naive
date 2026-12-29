@@ -523,21 +523,21 @@ const UNTIL_FREE = Schedule.spaced("50 millis").pipe(Schedule.upTo({ duration: "
  * Hosted, with no agent hook, this fails with the missingHook refusal.
  */
 export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
-  if (opts.dryRun) return yield* syncOnce(dir, opts);
+  // Settled before the lock, which makes its folder: a sync that is refused, or names no business, writes nothing.
+  // The sandbox half of the agent hook: a host that registered the reasoning loop alone creates no sandbox.
+  const hook = isHosted() ? sandboxHook(hostHook("agent")) : openShellAgent(opts.run ?? spawnOpenShell);
+  if (!hook) return yield* Effect.fail(missingHook("syncing a worker sandbox", "agent", "it creates, stops and deletes a worker sandbox"));
+  if (!(yield* (yield* VentureFs).exists(ventureFile(dir, "venture.json")))) return yield* new NotFound({ what: "venture.json", path: "venture.json" });
+  if (opts.dryRun) return yield* syncOnce(dir, opts, hook);
   const lock = lockFile(ventureFile(dir, SANDBOX_LOCK), 0).pipe(
     Effect.retry({ schedule: UNTIL_FREE, while: (e) => e.op === "lock" }),
     Effect.mapError((e): NaiveError => (e.op === "lock" ? new Refused({ rule: "sandbox-sync", message: "another sandbox sync of this business is still running" }) : e)));
-  return yield* Effect.scoped(Effect.andThen(lock, syncOnce(dir, opts)));
+  return yield* Effect.scoped(Effect.andThen(lock, syncOnce(dir, opts, hook)));
 });
 
-const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
-  // The sandbox half of the agent hook: a host that registered the reasoning loop alone creates no sandbox.
-  const found = isHosted() ? sandboxHook(hostHook("agent")) : openShellAgent(opts.run ?? spawnOpenShell);
-  if (!found) return yield* Effect.fail(missingHook("syncing a worker sandbox", "agent", "it creates, stops and deletes a worker sandbox"));
-  const hook: StagedSandboxHook = found;
+const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, hook: StagedSandboxHook): Effect.fn.Return<SyncReport, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const venturePath = ventureFile(dir, "venture.json");
-  if (!(yield* fs.exists(venturePath))) return yield* new NotFound({ what: "venture.json", path: "venture.json" });
   const venture = yield* readJson(venturePath);
   if (!isRecord(venture) || typeof venture.id !== "string") return yield* new Refused({ rule: "sandbox", message: "venture.json has no id" });
   const entries = (yield* fs.exists(ventureFile(dir, "provenance.jsonl"))) ? yield* entriesEffect(dir) : [];

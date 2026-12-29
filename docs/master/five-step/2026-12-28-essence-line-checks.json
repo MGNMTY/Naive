@@ -1,0 +1,27 @@
+{
+  "id": "2026-12-28-essence-line-checks",
+  "date": "2026-12-28",
+  "about": "Ready in the waiting line means ready to merge (EE-744): the required checks passed on the pushed head, the verifier passed it, and it is not a draft. Question: of the pull requests that wait on no decision, plan line or base, which can really merge? Delete: nothing. Simplify: only those are asked for their checks. Accelerate: fewer reads of GitHub. Automate: the command says which check each one waits on. Not built: nothing gives a turn from the line, and it does not read merge conflicts.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "add",
+      "why": "The rule, the two reads, their test and the README's lines."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the test."
+    },
+    {
+      "paths": "docs/debt/not-built/*--packages__daedalus__src__essence__README.md.json",
+      "verdict": "add",
+      "why": "The owners of the README's not-built lines."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-line-checks.json",
+      "verdict": "add",
+      "why": "The build's record."
+    }
+  ]
+}

@@ -102,6 +102,9 @@ function required(pr: PullFacts): [string, Result, number | null, Run | undefine
   ];
   return raw.map(([check, r, since]) => {
     const run = newest(pr.runs, (x) => x.name, WORKFLOW_OF[check] ?? check);
+    // GitHub makes the `test` check only once every shard has ended, and the verifier's status only with its verdict. While
+    // the workflow is queued or running, a result that isn't there yet is at work.
+    if (r === "missing" && run && run.status !== "completed") return [check, "running", since, run];
     return [check, r === "red" && run?.cancelled_only ? "stopped" : r, since, run];
   });
 }

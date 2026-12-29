@@ -20,7 +20,7 @@ Up: [the master design](../README.md)
 
 | Stakeholder | Concern |
 |---|---|
-| Founders and function leads | Recording every inbound and outbound communication across email, Slack, SMS, and social channels without leaking raw contact details into the box, never treating harness relays as facts, and gating all outbound sends and connections on signed person acts. |
+| Founders and function leads | Recording every inbound and outbound communication across email, Slack, SMS, and social channels without leaking raw contact details into a record, never treating harness relays as facts, and gating all outbound sends and connections on signed person acts. |
 | Customer service and External relationships owners | Routing inbound messages by relationship or channel policy, surfacing asks and obligations with deadlines, and keeping frequent-questions loops owned in [C2.6](../C2-6-customer-service-apqc-6-0/README.md). |
 | Builders of Naive | Implementing the connection port, Nango token vault, bridge, probe, and sweep on the Naive platform, plus graph kinds for `delivery`, `ask`, `obligation`, `handle-link`, `channel-policy`, and `consent`. |
 | Auditors | Proving with [TLA+](ref:tla-plus) that relayed text never upgrades to original without a fetch, cross-party conversation joins require a person, consent is rechecked at delivery, and revoking a connection writes the box before deleting tokens. |
@@ -44,7 +44,7 @@ The entity of interest is the venture's communication, identity-linking, and ext
 | Function | Ingest immutable inbound activities (`original`, `relayed`, `stated`), derive conversations across legs, link handles via HMAC hashes, apply per-function channel policies, manage `delivery`, `ask`, `obligation`, `handle-link`, `consent`, and `connection` lifecycles. |
 | Authority | Only a person approves outbound deliveries, joins conversations across different parties, confirms probabilistic handle links, moves obligation due dates, and declares, connects, or revokes a connection. Only the external party grants consent. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). Connecting a tool stays a person's ([reaching an outside tool](reaching-an-outside-tool.md)). |
 | Behavior | Inbound activities are immutable; grade improves only via corroboration. Deliveries move `drafted -> approved -> sending -> sent|delivered|failed|withdrawn` (with `stale` on input change). Connections move `declared -> connected <-> failing -> revoked` (absorbing, box-first revoke). |
-| Structure | One connection per business per system; HMAC link nodes keep zero raw addresses in the box; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
+| Structure | One connection per business per system; HMAC link nodes keep zero raw addresses; outbound delivery is one shared kind (including [C4](../C4-meetings-and-scheduling/README.md) pre-meeting sends); inbound requests are named `ask` to stay distinct from [B8](../B8-inputs-import-fail-request/README.md) requests. |
 | Derivation | Conversations (`waiting on us`, `waiting on them`, `active`, `dormant`, `closed`) and question clusters are Computed ([B4](../B4-output-types-and-derivation/README.md)) on read and stored nowhere, so they carry no T8 owner conflict. |
 | Effects | Inbound asks above the judge's yes line open immediately and trigger [B8](../B8-inputs-import-fail-request/README.md) requests to owning functions; overdue causes propagate from asks to conversations and relationships; revoked connections trigger Naive platform token deletion and sweep. |
 | Observation | Verified by nine [TLA+](ref:tla-plus) models across 43 configs (`OutsideTool.tla`, `FounderEmail.tla`, `Channels.tla`, `Connection.tla`, `Cut.tla`, `Obligation.tla`, `HandleLink.tla`, `Consent.tla`, and `QuestionCluster.tla`), plus [kinds/connection.json](kinds/connection.json). |
@@ -239,31 +239,8 @@ The four bug configs of the connection model each drop one guard (section 7.5). 
 
 ### 6.7 A person revokes a connection while a worker's sandbox is running
 
-```mermaid
-sequenceDiagram
-  actor P as Maya
-  participant C as Connection record
-  participant B as Sandbox bridge
-  participant O as OpenShell
-  P->>C: revoke the bank
-  Note over C: connection: connected to revoked
-  B->>C: sync: read which connections are connected
-  B->>B: work the worker's policy out again, without the bank
-  B->>B: log that a policy is on its way
-  B->>O: give the running sandbox the new policy
-  alt OpenShell takes it
-    B->>B: log the policy's hash and its tools
-  else it is refused
-    B->>O: delete the sandbox, which still reaches the bank
-    Note over B: the next sync that can makes a new one
-  end
-```
+[The next sync cuts it off](a-revoke-and-a-running-sandbox.md#1-runtime-view). `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` break the rule, and `Cut.cfg` holds ([the model](a-revoke-and-a-running-sandbox.md#2-model)).
 
-- **Where each step runs:** the record and the bridge on the Naive platform; Maya and OpenShell outside.
-- **Reads and writes:** each log line of a sandbox carries the hash of its policy and the connections it may reach, in the bridge's own log. A sync whose hash is the same does nothing.
-- **Person decisions:** the revoke. A network rule a person allowed on that sandbox is allowed again after the new policy, unless its host is the revoked tool's.
-- **Failure paths:** `CutNoRecheck.cfg`, `CutStaysOpen.cfg` and `CutLateLog.cfg` ([the model](models/plugin-setup/running-sandbox/README.md)). [`connection-revoked-test.ts`](../../../packages/naive/src/interfaces/tests/connection-revoked-test.ts) walks them over a stand-in for OpenShell.
-- **End state:** the worker still runs, or waits for a new sandbox, and nothing it runs in reaches the bank.
 - **Not built:** a revoke that starts the sync itself. Until someone runs `naive workers sandbox sync`, a running sandbox still reaches the tool.
 
 ## Models
@@ -309,12 +286,6 @@ The design config, Connection.cfg, holds four invariants with no error, 11 disti
 
 [6.4](#64-a-person-revokes-a-connection-and-a-crash-comes-between) walks each bug path.
 
-### 7.6 Model check: a sandbox that already runs
-
-Model: models/plugin-setup/running-sandbox/Cut.tla. Its rule is UsedOnlyWhenConnected for a sandbox, which reads the policy it was given and not the connection.
-
-Cut.cfg holds in 66 distinct states. CutNoRecheck.cfg, CutStaysOpen.cfg and CutLateLog.cfg each break it. [6.7](#67-a-person-revokes-a-connection-while-a-workers-sandbox-is-running) walks each path.
-
 ### 9. Model check: obligations, handle links and consent
 
 Models are in `models/channel-kinds/`. Each has a `Done` step for its end states, so pstack's statechart runs them with the deadlock check on.
@@ -340,7 +311,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 
 | Property | Target | How enforced |
 |---|---|---|
-| Zero raw contact details in the box | Raw addresses never persist past the door | Door resolves handles against HMAC link nodes and strips raw addresses; token vault stays on the Naive platform. |
+| No raw contact detail in a record | A raw address that comes in never persists past the door, and one that a business writes to is only in the table `contact_detail` (EE-563) | Door resolves handles against HMAC link nodes and strips raw addresses; token vault stays on the Naive platform. |
 | Provenance integrity | Harness relays never count as facts | `grade` field ([W3C PROV](ref:prov-o)) and pointer-then-fetch (`OriginalOnlyIfFetched`). |
 | Crash-safe revocation | Box never shows connected when token is gone, and bridge never uses a revoked token | Box-first revoke write, bridge box-status check, and background sweep (`Connection.tla`). |
 | Consent and delivery safety | Outbound sends never fire without valid consent and target approval | Recheck consent and target binding at both intent and delivery (`Consent.tla`, [C4](../C4-meetings-and-scheduling/README.md)). |
@@ -352,7 +323,7 @@ The bug configs are guards that were left out on purpose, so each rule is shown 
 | C5-1 | Only a person may grant or revoke consent, verify a handle link, or renegotiate an obligation. | model invariant | `Consent.cfg`, `HandleLink.cfg`, `Obligation.cfg` |
 | C5-2 | If an outbound delivery is queued, then consent is rechecked at delivery time, not only at intent time, and no revoked consent may be silently re-granted by an agent. | model invariant | `Consent.cfg` |
 | C5-3 | If a handle link maps an external handle to a party, then each handle maps to at most one party and no guessed link is auto-verified without a person's act. | model invariant | `HandleLink.cfg` |
-| C5-4 | If an inbound activity enters the box, then raw email addresses, phone numbers, and provider credentials are stripped at the door and only keyed hashes and connection pointers enter the box. | code predicate | contact-details check (D5) |
+| C5-4 | If an inbound activity enters the box, then raw email addresses, phone numbers, and provider credentials are stripped at the door and only keyed hashes and connection pointers enter its records. | code predicate | contact-details check (D5) |
 
 ## Standards
 

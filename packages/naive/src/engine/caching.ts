@@ -55,8 +55,8 @@ export type LifeInput = string | { stale?: number; revalidate?: number; expire?:
 export type Life = { name: string; stale: number; revalidate: number; expire: number | null };
 type Profile = { stale: number; revalidate: number; expire: number | null };
 
-// The cache section of naive.config.json and a package's use_cache. Neither has a JSON Schema yet, so
-// their shapes are written here.
+// The cache section of naive.config.json, which has no JSON Schema yet, and a package's use_cache
+// (venture-packages.schema.json), as this module reads them.
 /** One use_cache declaration: the route, its level, its life and what it varies on. */
 export type UseCache = { route: string; level: string; life?: LifeInput; vary?: string[]; private?: boolean };
 /** A declaration and who made it: framework, a package, or naive.config.json. */
@@ -360,6 +360,12 @@ export class JudgeWithheld extends Data.TaggedError("JudgeWithheld")<{ reason: "
 
 /** The judge was asked and failed: the request was malformed, the command could not run or stopped, or its answer was not JSON. */
 export class JudgeFailed extends Data.TaggedError("JudgeFailed")<{ message: string }> {}
+
+/** Why the judge was not asked or failed, in words a result carries. Pure. */
+export function withheldWhy(e: unknown): string {
+  if (e instanceof JudgeWithheld) return e.reason === "no-judge" ? "there is no judge (NAIVE_JUDGE_CMD on a laptop, the host's judge hook when hosted)" : "no person has let a judgment's state leave the machine (judge.send with judge.set_by in naive.config.json)";
+  return `the judge failed: ${e instanceof Error ? e.message : String(e)}`;
+}
 
 /** Every way the judge seam fails: it asked no judge, the judge failed, hosting refused the command, or the answer log could not be written. */
 export type JudgeError = JudgeWithheld | JudgeFailed | HostedRefusal | Effect.Error<ReturnType<typeof appendAnswer>>;

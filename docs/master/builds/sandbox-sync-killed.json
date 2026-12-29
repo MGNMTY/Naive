@@ -9,6 +9,7 @@
     "EE-305"
   ],
   "no_design": "a fix: the three sandbox rules are on main for the worker kind (docs/master/D4-durability-cluster-and-workers/models/hosted-worker/Worker.tla), whose model took a create and its log line as one step and one sync at a time",
+  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
   "spec": {
     "version": 1,
     "kinds": [
@@ -55,6 +56,6 @@
       "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
       "packages/naive/src/interfaces/tests/openshell-stand-in.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
