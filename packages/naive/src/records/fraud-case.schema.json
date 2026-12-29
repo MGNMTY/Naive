@@ -161,14 +161,6 @@
             "type": "string",
             "format": "date",
             "description": "When it was raised with the bank or the other side"
-          },
-          "outcome": {
-            "enum": [
-              "refunded",
-              "refused",
-              "withdrawn"
-            ],
-            "description": "How the dispute ended; absent while it is still open"
           }
         },
         "description": "One disputed item"

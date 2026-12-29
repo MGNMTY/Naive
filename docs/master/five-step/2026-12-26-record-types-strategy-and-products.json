@@ -62,6 +62,146 @@
       "paths": "docs/master/builds/*-record-types.json",
       "verdict": "add",
       "why": "The two build records."
+    },
+    {
+      "paths": "packages/naive/src/functions/**/element.ts",
+      "verdict": "keep",
+      "why": "An element that named the owed work item names the project record (EE-615), the elements of the customer experience strategy name it as a compiled document, and Strategy's elements take the reading of an initiative from its record type."
+    },
+    {
+      "paths": "packages/naive/src/functions/capabilities/record-types.json",
+      "verdict": "keep",
+      "why": "The project record type leaves Capabilities' catalog, because Products' build work is kept on it too (EE-615)."
+    },
+    {
+      "paths": "packages/naive/src/functions/shared/record-types.json",
+      "verdict": "keep",
+      "why": "The project record type is listed here, with the initiative it carries out."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/our-definitions.ts",
+      "verdict": "keep",
+      "why": "Our definitions say project where they said work item, and say the customer experience strategy is compiled."
+    },
+    {
+      "paths": "packages/naive/src/functions/tools.json",
+      "verdict": "keep",
+      "why": "The product anatomy tool no longer names the dropped record of the core product (EE-615)."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/venture-anatomy.json",
+      "verdict": "keep",
+      "why": "The product part no longer names the dropped record of the core product (EE-615)."
+    },
+    {
+      "paths": "packages/naive/src/functions/strategy/level-1-contract.ts",
+      "verdict": "keep",
+      "why": "The customer experience strategy is owed as a document kind, not as a record type."
+    },
+    {
+      "paths": "packages/naive/src/engine/generators/*",
+      "verdict": "keep",
+      "why": "The generators write one module for each new record type and for project, and the gaps list loses the types that now exist."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/blocks.ts",
+      "verdict": "keep",
+      "why": "Generated: the node kinds of the new record types."
+    },
+    {
+      "paths": "packages/naive/src/engine/freshness.json",
+      "verdict": "keep",
+      "why": "Generated beside each new record type."
+    },
+    {
+      "paths": "packages/naive/src/engine/need-now.json",
+      "verdict": "keep",
+      "why": "Generated beside each new record type."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-ventures.ts",
+      "verdict": "keep",
+      "why": "A reading of an initiative names an initiative and a metric the business holds."
+    },
+    {
+      "paths": "packages/naive/src/checks/test.ts",
+      "verdict": "keep",
+      "why": "The case for that rule of check-ventures.ts."
+    },
+    {
+      "paths": "packages/naive/src/checks/graph-coverage.json",
+      "verdict": "keep",
+      "why": "The new record types are on the graph."
+    },
+    {
+      "paths": "packages/naive/src/checks/owed-names.json",
+      "verdict": "keep",
+      "why": "The names that are no longer owed leave the list."
+    },
+    {
+      "paths": "packages/naive/src/checks/record-placement.json",
+      "verdict": "keep",
+      "why": "Where the records of the new types are kept."
+    },
+    {
+      "paths": "packages/naive/src/checks/source-roles.json",
+      "verdict": "keep",
+      "why": "The role of each new source file."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/*",
+      "verdict": "keep",
+      "why": "Generated from the graph tables and the record placement, which the new types change."
+    },
+    {
+      "paths": "packages/naive/library/packages/*/package.json",
+      "verdict": "keep",
+      "why": "The product and strategy packages list the new record types."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/product-status-test.ts",
+      "verdict": "add",
+      "why": "The acceptance test of the hold on a product's or a capability's status (EE-660)."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/view-draft-test.ts",
+      "verdict": "keep",
+      "why": "A product's status now starts at proposed, so the list of options the test reads has four."
+    },
+    {
+      "paths": "packages/naive/src/router/orchestration/migrate-venture.ts",
+      "verdict": "keep",
+      "why": "Records brought in from files are written as the agent that planned them, so a live product stays a draft until a person accepts it (EE-660)."
+    },
+    {
+      "paths": "packages/daedalus/corpus/cases/model-product-status.json",
+      "verdict": "add",
+      "why": "The model of the status of a product and a capability, as a case of the corpus."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/kind-contract*.ts",
+      "verdict": "keep",
+      "why": "An event open to anyone passes only when a decision in force names that event (EE-348, EE-660), with its test."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-design-docs-contracts.ts",
+      "verdict": "keep",
+      "why": "The design check reads the decisions, which that rule needs."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Names the view the product-status model sits in."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/person-moves.json",
+      "verdict": "keep",
+      "why": "Generated by packages/naive/importers/person-moves.ts: it gains the moves of the new record types that wait for a person."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "Holds the record schemas step under its name. That name counts the types allowed no schema, and anatomy-input is one of the types taken out (EE-573)."
     }
   ]
 }

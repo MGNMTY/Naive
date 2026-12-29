@@ -18,11 +18,12 @@ import { versionOf } from "../../store/records.ts";
 import { engine as jobsEngine, JobsDatabase } from "../../store/postgres/jobs.ts";
 import { type Read, Records, type RecordsShape, type Session, sha256, type Value } from "../../store/postgres/records.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
+import { namedGivers } from "../../records/reason-givers.ts";
 import type { DecisionRecord as Decision, Venture } from "../../records/types/records.d.ts";
 import { signedAs } from "../decisions.ts";
 import { decisionAdmission } from "../kinds/decision.ts";
 import { RecordMissing, requestFor } from "./import.ts";
-import { Keeper, type KeeperShape, type Writer, type Written, type Wrote } from "./keeper.ts";
+import { type CostEntry, Keeper, type KeeperShape, type Rested, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { onlyIdOf, recordInFile, typeAt } from "./records.ts";
@@ -45,7 +46,7 @@ const asFile = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 const isFile = (ref: string): boolean => /\.[a-z0-9]+$/i.test(ref) && !ref.includes("..") && !ref.startsWith("/") && !ref.includes("://");
 
 /** The record a run names, `strategy/swot` or `strategy/icp/acme`, by its type and id. Pure. */
-const namedBy = (route: string): Omit<Read, "n"> => {
+export const namedBy = (route: string): Omit<Read, "n"> => {
   const only = onlyIdOf(route), cut = route.lastIndexOf("/");
   return only === null ? { type: typeAt(route.slice(0, cut)), id: route.slice(cut + 1) } : { type: typeAt(route), id: only };
 };
@@ -71,18 +72,20 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     return true;
   }).pipe(Effect.mapError(told));
 
-  /** What a write was worked out from: the exact versions its names stand for, and the drafts. One that is no version here is an error, never left out. */
+  /** What a write was worked out from: the exact versions its names stand for, and the drafts. A draft that is live by now stands for the record it became. One that is no version here is an error, never left out. */
   const restsOn = Effect.fnUntraced(function* (from: readonly string[]) {
     const reads: Read[] = [], builtOn: Omit<Read, "n">[] = [], open = from.some((f) => !f.includes("@")) ? yield* records.waiting(run) : [];
     for (const f of new Set(from)) {
       const cut = f.lastIndexOf("@");
-      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); continue; }
+      if (cut < 0) { const d = open.find((x) => x.draft === f); if (d) builtOn.push({ type: d.type, id: d.id }); else reads.push(...yield* became(f)); continue; }
       const { type, id } = namedBy(f.slice(0, cut)), was = (yield* records.history(run, type, id)).findLast((k) => versionOf(k.value) === f.slice(cut + 1));
       if (!was) return yield* new Refused({ rule: "not-read", message: `${f} is no version of a record here, so nothing is written from it` });
       reads.push({ type, id, n: was.n });
     }
     return { reads, builtOn };
   });
+  /** The version of the record a draft became: the one a yes to it made, else the newest, for a draft that waited only for others. None for a draft that became no record, or that this person may not see. */
+  const became = (draft: string) => records.as(run, sql<Read>`select d.type, d.id, v.n from draft d join version v on v.business = d.business and v.type = d.type and v.id = d.id where d.draft::text = ${draft} and d.verdict <> 'no' order by (v.draft = d.draft) desc nulls last, v.n desc limit 1`);
   const newest = (type: string, id: string) => records.as(run, sql<{ n: number }>`select newest(${type}, ${id}) as n`).pipe(Effect.map((rows) => rows[0]?.n ?? 0));
 
   const newestOf = (who: Session, type: string, id: string) => Effect.map(records.list(who, type), (rs) => rs.find((r) => r.id === id)?.value);
@@ -114,11 +117,14 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   });
 
   const write = (by: Writer, place: string, rec: Rec, from: readonly string[], answers: readonly string[]): Effect.Effect<Wrote> => Effect.gen(function* () {
-    const type = typeAt(place), value = rec.value as Value, theirs = by.person !== undefined;
+    const type = typeAt(place), theirs = by.person !== undefined;
     if (theirs && (by.person !== person.person || person.via !== null)) return { ok: false, error: `${by.person} is not who is signed in here, so the answer is not theirs` };
     const who = theirs ? person : speaking(by.actor), why = yield* cannot(type, rec, theirs);
     if (why !== null) return { ok: false, error: why };
     const draft = theirs && answers.length ? (yield* records.waiting(person)).find((d) => answers.includes(d.draft)) : undefined;
+    // Each reason on a decision says who gave it, and that is written here, whatever the writer sent (EE-031, EE-683).
+    const stands = type === DecisionRecord.id ? [yield* newestOf(who, type, rec.id), draft?.value].filter((v) => v !== undefined) : null;
+    const value = (stands ? namedGivers(rec.value, stands, theirs ? { kind: "person", id: person.person } : { kind: "agent", id: by.actor }) : rec.value) as Value;
     if (draft) {
       yield* records.decide(person, draft.draft, true, undefined, JSON.stringify(draft.value) === JSON.stringify(value) ? undefined : value, draft.rev, `run:${by.run}/${by.task}`);
       return { ok: true };
@@ -145,8 +151,27 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
         const by = /^run:([^/]+)\/(.+)$/.exec(r.task), place = places.find((p) => typeAt(p) === r.type);
         return by === null || place === undefined ? [] : [{ place, id: r.id, run: by[1]!, task: by[2]!, by: r.via ?? r.person, person: r.via === null, at: r.at.toISOString(), hash: versionOf(r.value) }];
       }))),
-    // Nobody types a name here: whoever holds the key is who answers.
-    meant: (name) => Effect.succeed(person.via !== null ? { why: `an assistant is signed in here for ${person.person}` } : name === person.person ? { by: name } : { why: `${name} is not who is signed in here` }),
+    // The last draft counts with everything its version rests on, which also holds what the drafts it was built on became.
+    rests: (places, tasks) => asRun(Effect.gen(function* () {
+      const placeOf = new Map(places.map((p) => [typeAt(p), p])), kinds = [...placeOf.keys()];
+      const rows = yield* sql<{ type: string; id: string; task: string; reads: readonly Read[] }>`select v.type, v.id, substring(w.task from '^run:[^/]+/(.+)$') as task, w.reads
+        from version v cross join lateral (select coalesce(jsonb_agg(jsonb_build_object('type', r.on_type, 'id', r.on_id, 'n', r.on_n)), '[]') as reads from rests_on r where r.business = v.business and r.type = v.type and r.id = v.id and r.n = v.n) o
+        cross join lateral (select v.task, v.at, o.reads
+          union all select d.task, d.at, case when d.draft = v.draft then o.reads else draft_reads(d.draft) end from draft d
+            where d.business = v.business and d.type = v.type and d.id = v.id and (d.draft = v.draft or d.verdict = 'withdrawn' and d.at <= v.at and split_part(d.task, '/', 1) = split_part(v.task, '/', 1))) w
+        where v.type in ${sql.in(kinds)} and v.task like 'run:%' and substring(w.task from '^run:[^/]+/(.+)$') in ${sql.in(tasks)} order by w.at, v.n`;
+      const last = new Map<string, (typeof rows)[number]>();
+      for (const r of rows) { const key = `${r.type}/${r.id} ${r.task}`; last.delete(key); last.set(key, r); }
+      const wanted = [...last.values()].flatMap((r) => r.reads);
+      const values = wanted.length ? yield* sql<Read & { readonly value: Value }>`select v.type, v.id, v.n, v.value from version v join (select distinct x.type, x.id, x.n from jsonb_to_recordset(${JSON.stringify(wanted)}::text::jsonb) x(type text, id text, n int)) x on x.type = v.type and x.id = v.id and x.n = v.n` : [];
+      const read = new Map(values.map((v) => [`${v.type}/${v.id} ${v.n}`, versionOf(v.value)]));
+      return [...last.values()].map((r): Rested => ({ place: placeOf.get(r.type)!, id: r.id, task: r.task, on: r.reads.flatMap((x) => { const place = placeOf.get(x.type), was = read.get(`${x.type}/${x.id} ${x.n}`); return place === undefined || was === undefined ? [] : [{ place, id: x.id, read: was }]; }) }));
+    })),
+    // Whoever holds the key is who answers. The name typed only has to be theirs, said as in a folder (`personMeant` in ../decisions.ts): by id, by name, or by first name.
+    meant: (said) => person.via !== null ? Effect.succeed({ why: `an assistant is signed in here for ${person.person}` }) : asRun(sql<{ name: string }>`select name from person where id = ${person.person}`).pipe(Effect.map((rows) => {
+      const low = said.trim().toLowerCase(), theirs = rows[0]?.name ?? person.person, name = theirs.toLowerCase();
+      return [person.person.toLowerCase(), name, name.split(/\s+/)[0]].includes(low) && low !== "" ? { by: person.person } : { why: `${said} is not who is signed in here. That is ${theirs} (${person.person})` };
+    })),
     held: (place, by) => Effect.map(waiting(place), (ds) => ds.filter((d) => by === undefined || d.task?.startsWith(`run:${by}/`) === true).map((d): Rec => ({ id: d.id, value: d.value, held: d.draft }))),
     // The database compares by the versions a write names in `from` (restsOn).
     version: () => Effect.succeed(undefined),
@@ -200,6 +225,14 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       // Every business here runs every function: which ones it has switched off is not built.
       may: () => Effect.void,
       ended: (line) => Effect.as(asRun(sql`select run_ended(${line.run ?? null}::uuid, ${JSON.stringify(line)}::json)`), line),
+      spent: (what) => Effect.asVoid(asRun(sql`insert into cost_entry (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request)
+        select ${person.business}, ${what.run}::uuid, ${what.step}, 1 + count(*), ${what.process}, ${what.engine}, ${what.model}, ${what.tokens_in ?? null}::bigint, ${what.tokens_out ?? null}::bigint, ${what.estimate ?? false}::boolean, ${what.request ?? null}::text
+        from cost_entry where run = ${what.run}::uuid and step = ${what.step}`)),
+      costs: (of) => asRun(sql<Pick<CostEntry, "run" | "process" | "step" | "attempt" | "engine" | "model"> & { at: Date; estimate: boolean; request: string | null; tokens_in: string | null; tokens_out: string | null }>`
+        select run::text as run, process, step, attempt, engine, model, tokens_in, tokens_out, estimate, request, at from cost_entry where ${of ?? null}::uuid is null or run = ${of ?? null}::uuid order by at, step, attempt`).pipe(
+        Effect.map((rows) => rows.map(({ at, estimate, request, tokens_in, tokens_out, ...r }): CostEntry => ({
+          ...r, at: at.toISOString(),
+          ...(tokens_in === null || tokens_out === null ? { unanswered: true } : { tokens_in: Number(tokens_in), tokens_out: Number(tokens_out), ...(estimate ? { estimate } : {}), ...(request === null ? {} : { request }) }) })))),
       scheduled: false,
       engine,
       claim: (name) => Effect.flatMap(lock(`run ${name}`, false), (held) => held ? Effect.void : Effect.fail(new Refused({ rule: "one-run", message: `another process is running ${name}`, hint: "Wait for it to finish, then run it again." }))),
@@ -233,8 +266,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   };
 };
 
-/** The engine that remembers what a run has finished, in the same database under a role of its own. */
-const onJobs = jobsEngine().pipe(Layer.provide(JobsDatabase), Layer.orDie);
+/** The engine that remembers what one run has finished, in the same database under a role of its own. */
+const onJobs = (run: string) => jobsEngine(run).pipe(Layer.provide(JobsDatabase), Layer.orDie);
 
 /** Runs work with one signed-in person's records on Postgres as its keeper, for the business their key opens. */
 export const onPostgres = Effect.fnUntraced(function* <A, E, R>(token: string, work: (_who: Session) => Effect.Effect<A, E, R>) {

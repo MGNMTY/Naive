@@ -2243,31 +2243,34 @@
     },
     {
       "activity": "9.7.4.1",
-      "url": "https://www.mtas.tennessee.edu/system/files/mrln/books/main/GFOA_sample_investment_policy.pdf",
-      "opened": "2026-12-26",
+      "url": "https://www.brisbaneca.gov/DocumentCenter/View/1099/Citys-Investment-Policy-PDF",
+      "opened": "2026-12-28",
       "headings": [
         "Scope",
-        "General Objectives",
+        "Safety of Principal",
+        "Liquidity",
+        "Return on Investment",
         "Delegation of Authority",
-        "Suitable and Authorized Investments",
-        "Diversification",
-        "Maximum Maturities",
+        "Authorized Investments",
+        "Ineligible investments",
+        "Suggested Percentage",
         "Reporting",
-        "Approval of Investment Policy"
+        "Policy Review"
       ]
     },
     {
       "activity": "9.7.4.2",
-      "url": "https://static.spokanecity.org/documents/administrative/treasurer/broker-questionnaire-2020-12-01.pdf",
-      "opened": "2026-12-26",
+      "url": "https://octreasurer.gov/sites/ttc/files/2024-09/Broker%20Dealer%20Application%202024.pdf",
+      "opened": "2026-12-28",
       "headings": [
-        "Firm Information",
-        "Account Representatives",
-        "Investment Information",
-        "Business Activities",
-        "Compliance Information",
-        "Business Support",
-        "Certification"
+        "Name of Firm",
+        "Primary Representative",
+        "Primary Dealer in U.S. Government Securities",
+        "capital adequacy and financial solvency",
+        "subject to any litigation, arbitration, or regulatory proceedings",
+        "responsible for any investment losses",
+        "Investment Policy Statement",
+        "CERTIFICATION"
       ]
     },
     {
@@ -2299,18 +2302,16 @@
     },
     {
       "activity": "9.7.4.5",
-      "url": "https://ftp.dot.state.tx.us/pub/txdot-info/fin/investor/policies/derivative_management.pdf",
-      "opened": "2026-12-26",
+      "url": "https://www.tdhca.texas.gov/sites/default/files/bond-finance/docs/24-SwapPolicy.pdf",
+      "opened": "2026-12-28",
       "headings": [
-        "Amount",
-        "Use of Proceeds",
-        "Transaction Structure",
-        "Amortization",
-        "Early Termination Provisions",
-        "Upfront Costs",
-        "On-going Costs",
-        "Proposed Counterparties and Current Credit Rating",
-        "Method of Selection of Counterparties"
+        "its purpose",
+        "the notional amount, amortization, and average life",
+        "any floating indices",
+        "its effective date and duration",
+        "the identity and credit rating of the counterparties",
+        "early termination provisions",
+        "the financial advisors and the legal advisors and their fees"
       ]
     },
     {
@@ -2359,17 +2360,16 @@
     },
     {
       "activity": "9.7.5.1",
-      "url": "https://ftp.dot.state.tx.us/pub/txdot-info/fin/investor/policies/derivative_management.pdf",
-      "opened": "2026-12-26",
+      "url": "https://www.tdhca.texas.gov/sites/default/files/bond-finance/docs/24-SwapPolicy.pdf",
+      "opened": "2026-12-28",
       "headings": [
-        "Policy Objectives and Philosophy",
-        "Management and Oversight",
-        "Approved Purposes for Transactions",
-        "Counterparty Exposure Limitation",
-        "Approval of Transactions",
-        "Restrictions",
-        "Early Warning Monitoring and Reporting for Existing Transactions",
-        "Exit Strategies"
+        "Evaluation of Risks Associated with Swaps",
+        "Purpose",
+        "Authority",
+        "Qualified Swap Counterparties",
+        "Termination Provisions",
+        "Collateral Requirements",
+        "Ongoing Monitoring and Reporting Requirements"
       ]
     },
     {
@@ -2512,16 +2512,17 @@
     },
     {
       "activity": "9.8.1.5",
-      "url": "https://sath.nhs.uk/wp-content/uploads/2024/09/141.24-Risk-Appetite-Statement-24-25.pdf",
-      "opened": "2026-12-26",
+      "url": "https://www.leedsbeckett.ac.uk/-/media/files/policies/governance-and-compliance/upgc_risk_appetite.pdf",
+      "opened": "2026-12-28",
       "headings": [
-        "Purpose",
-        "Risk appetite levels and descriptions",
-        "Risk Category",
-        "Risk Appetite Level",
-        "Risk appetite statement",
-        "Upper tolerance level",
-        "Recommendation"
+        "Risk Appetite Statement",
+        "Risk Appetite",
+        "Within tolerance",
+        "Approaching tolerance",
+        "Above tolerance",
+        "Document Control",
+        "Approved by",
+        "Next review"
       ]
     },
     {
@@ -2801,17 +2802,17 @@
     },
     {
       "activity": "9.11.2",
-      "url": "https://www.utep.edu/research/international-shipping/_Files/docs/International%20Shipment%20Form.pdf",
-      "opened": "2026-12-26",
+      "url": "https://www.uh.edu/research/_downloads/forms/uh-export-control-internationl-shipment-form.pdf",
+      "opened": "2026-12-29",
       "headings": [
-        "Recipient Information",
-        "Destination Country",
-        "List of all End User(s) Full Name",
-        "Intended End Use",
-        "Complete Item(s) Description",
-        "Export Control Classification Number (ECCN)",
-        "Export Control Office Certification",
-        "Screening Results Clear?"
+        "CONTACT INFORMATION",
+        "METHOD OF SHIPMENT",
+        "RECIPIENT AND DESTINATION",
+        "EQUIPMENT/MATERIAL",
+        "COMPLIANCE QUESTIONS",
+        "EXPORT CONTROL OFFICE USE ONLY",
+        "Export License Required",
+        "Approved by"
       ]
     },
     {
@@ -2923,19 +2924,17 @@
     },
     {
       "activity": "9.11.10",
-      "url": "https://www.idfcfirstbank.com/content/dam/IDFCFirstBank/form-center/trade-and-forex/Letter-of-Credit-Application-new.pdf",
+      "url": "https://www.bk.mufg.jp/global/globalnetwork/asiaoceania/pdf/iform_lc_application.pdf",
       "opened": "2026-12-28",
       "headings": [
-        "Applicant Name",
-        "Beneficiary Name",
-        "Currency",
-        "Amount",
-        "Expiry date",
-        "Latest shipment date",
-        "Available By",
-        "Description of Goods / Services",
-        "Purchase order/Proforma invoice number",
-        "Documents Required"
+        "Date of Expiry",
+        "Name & Address of the Applicant",
+        "Name & Address of the Beneficiary",
+        "Currency & Amount of Credit",
+        "Shipment not later than",
+        "Description of Goods and relevant Inco Terms",
+        "Confirmation",
+        "LC Documents required"
       ]
     }
   ]

@@ -15,8 +15,10 @@
 // A line describing something not built says "not built", or carries <!-- claim-ok: reason -->.
 //
 //   node packages/daedalus/src/checks/check-docs-claims.ts [--root <dir>] [files...]
-//   node packages/daedalus/src/checks/check-docs-claims.ts --fix-pins --by <who>   records new pins, repins moved ones,
-//                                                         drops retracted ones
+//   node packages/daedalus/src/checks/check-docs-claims.ts --fix-pins --by <who>   records new pins, drops retracted
+//                                                         ones, and leaves moved ones alone
+//   node packages/daedalus/src/checks/check-docs-claims.ts --renumber-pins --by <who>   renumbers every moved pin. A moved
+//                                                         pin passes, so do this in a change of its own (EE-771)
 //   node packages/daedalus/src/checks/check-docs-claims.ts --confirm <doc>[:<line>] --by <who>   the claim still holds for
 //                                                         its lines as they are now
 //   node packages/daedalus/src/checks/check-docs-claims.ts --scanned < paths   prints the repo-relative paths this linter scans
@@ -35,7 +37,7 @@ const argv = process.argv.slice(2);
 const valued = ["--root", "--by", "--confirm", "--lock", "--pin-root"];
 const opt = (k: string) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
 const repo = opt("--root") ?? new URL("../../../..", import.meta.url).pathname;
-const only = argv.filter((a, i) => !valued.includes(a) && !valued.includes(argv[i - 1]) && a !== "--fix-pins");
+const only = argv.filter((a, i) => !valued.includes(a) && !valued.includes(argv[i - 1]) && a !== "--fix-pins" && a !== "--renumber-pins");
 const read = (p: string) => readFileSync(join(repo, p), "utf8");
 
 const walk = (d: string): string[] => !existsSync(d) ? [] : readdirSync(d, { withFileTypes: true }).flatMap((e) =>
@@ -182,10 +184,12 @@ const lockFile = opt("--lock") ?? join(pinRoot, LOCK);
 const lock: LockEntry[] = existsSync(lockFile) ? JSON.parse(readFileSync(lockFile, "utf8")) : [];
 const confirmAt = opt("--confirm");
 const fixing = argv.includes("--fix-pins");
+// Renumbering is a flag of its own: a change that records one pin must not rewrite every moved one (EE-771).
+const renumbering = argv.includes("--renumber-pins");
 // Every write to the lock names who stands behind it.
 const byArg = opt("--by");
-if ((fixing || confirmAt) && (!byArg || byArg.startsWith("--"))) {
-  console.error(`${fixing ? "--fix-pins" : "--confirm"} needs --by <who>: the lock records who confirmed each claim`);
+if ((fixing || renumbering || confirmAt) && (!byArg || byArg.startsWith("--"))) {
+  console.error(`${fixing ? "--fix-pins" : renumbering ? "--renumber-pins" : "--confirm"} needs --by <who>: the lock records who confirmed each claim`);
   process.exit(2);
 }
 const by = byArg ?? "";
@@ -226,11 +230,11 @@ for (const p of pins) {
   const st = stateOf(p, entry, file);
   if (st.kind === "fresh") { fresh++; continue; }
   if (st.kind === "moved") {
-    if (fixing && entry) {
+    if (renumbering && entry) {
       repins.push({ pin: p, lines: st.lines });
       next.set(entry, { ...entry, claim: p.claim, lines: st.lines });
       console.log(`repinned ${at} to ${p.target}#L${st.lines[0]}-L${st.lines[1]}`);
-    } else warnings.push(`${at}: moved ${name} is now at lines ${st.lines[0]}-${st.lines[1]}; run with --fix-pins`);
+    } else warnings.push(`${at}: moved ${name} is now at lines ${st.lines[0]}-${st.lines[1]}; the claim holds, and --renumber-pins renumbers every moved pin`);
     continue;
   }
   if (st.kind === "unlocked" && fixing && file && p.lines[1] <= file.length) {
@@ -256,7 +260,7 @@ for (const { pin, lines } of repins.sort((a, b) => b.pin.col - a.pin.col)) {
   const text = texts.get(pin.doc)!;
   text[pin.docLine - 1] = repin(text[pin.docLine - 1], pin, lines);
 }
-if (fixing || confirmAt) {
+if (fixing || renumbering || confirmAt) {
   for (const [doc, lines] of texts) { const f = join(pinRoot, doc); const text = lines.join("\n"); if (text !== readFileSync(f, "utf8")) writeFileSync(f, text); }
   writeFileSync(lockFile, formatLock([...[...next.values()].filter((e): e is LockEntry => e !== null), ...added]));
 }

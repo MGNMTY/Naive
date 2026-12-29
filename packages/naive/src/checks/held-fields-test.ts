@@ -164,6 +164,8 @@ const recordWith = (type: string, path: readonly string[]): { readonly value: Re
   const file = fileOf.get(type) as string, schema = registry.get(file) as Schema;
   const value = make(schema as unknown as Node, file, path) as Record<string, Json>;
   if (asksForVenture(schema)) value["venture"] = "magnanimity";
+  // The people list is refused when nobody on it could approve everything, so a founder stands behind the person tried.
+  if (type === "people" && Array.isArray(value["people"])) value["people"] = [...value["people"], { id: "test-founder", name: "Test Founder", role: "founder" }];
   return { value, wrong: validator.validate(value as Json, schema, file).map((w) => `${w.path}: ${w.message}`) };
 };
 
@@ -224,6 +226,12 @@ const tryField = async (field: string, n: number): Promise<Found> => {
   if (out._tag === "Failure") return lost(JSON.stringify(out.failure).slice(0, 300));
   return sent !== undefined && same(out.success, sent) ? { kept: true, computed: false, why: "" } : lost(`sent ${JSON.stringify(sent)}, came back ${JSON.stringify(out.success)}`);
 };
+
+// A test plan is there, so no strategy document waits for one: that rule is live-after-test.ts's to try, not this one's.
+await app.runPromise(Effect.gen(function* () {
+  const r = yield* Records;
+  yield* r.change(yield* r.connect(KEY), { type: "pre-registration", id: "test-plan", base: 0, value: { ...recordWith("pre-registration", ["id"]).value, id: "test-plan" }, reads: [], task: "held-fields-test" });
+}));
 
 const results = new Map<string, Found>();
 for (const [n, field] of fields.entries()) results.set(field, await tryField(field, n));

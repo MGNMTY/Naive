@@ -27,7 +27,7 @@ import { isVentureDir, ventureFile } from "../core/venture-paths.ts";
 import { now as clockNow } from "../platform/clock.ts";
 
 /** What changed, as a notification or a caller named it. */
-export type Because = { source: string, paths: string[], version?: string, at: string, via: string };
+export type Because = { source: string, paths: string[], version?: string, decision?: string, at: string, via: string };
 /** One stale mark: a file, what it reads, and the change that made it stale. */
 export type Mark = { file: string, via: string, reads: string | null, fact?: string, because: Because, marked_at: string };
 /** The venture's marks, .naive/stale.json. */
@@ -49,20 +49,13 @@ function lastWrites(dir: string) {
 
 const covers = (d: string, item: string) => d === item || (d.endsWith("/") ? item.startsWith(d) : item.startsWith(`${d}/`));
 
-/**
- * A system of record says items changed. Marks every summary that reads them stale and returns what it
- * marked. source: a source id from knowledge/sources.json (venture for the venture's own folder);
- * paths: the changed items, as paths inside that source.
- */
-export function notify(dir: string, { source, paths, version, at = now(), via = "framework" }: { source?: string, paths?: string | string[], version?: string, at?: string, via?: string }) {
-  const map = sourcesOf(dir);
-  if (!source || !map.sources.some((s: { id: string }) => s.id === source)) throw new Error(`no source ${source} in ${dir}'s knowledge/sources.json: one of ${map.sources.map((s: { id: string }) => s.id).join(", ")}`);
-  paths = [paths].flat().filter((p): p is string => Boolean(p));
-  if (!paths.length) throw new Error("a notification names at least one changed path");
+type Reader = { via: string, reads: string, fact?: string };
+/** What reads the changed items now, by provenance and the where-used list, and how each one reads them. Marks nothing. */
+export function readersOf(dir: string, source: string, paths: readonly string[]): Map<string, Reader> {
   // The changed items as the venture refers to them: the address always, and the bare path for its own folder
   // or for a source whose records the venture keeps a local copy of at the same path.
   const items = paths.flatMap((p) => [address(source, p), ...(source === LOCAL || existsSync(ventureFile(dir, p)) ? [p] : [])]);
-  const readers = new Map<string, { via: string, reads: string, fact?: string }>();
+  const readers = new Map<string, Reader>();
   for (const [file, e] of lastWrites(dir)) {
     if (items.includes(file)) continue;
     const hit = (e.derived_from ?? []).map(withoutVersion).find((d) => items.some((i) => covers(d, i)));
@@ -78,8 +71,32 @@ export function notify(dir: string, { source, paths, version, at = now(), via = 
       for (const c of fact.children) readers.set(c.source === LOCAL ? c.path : address(c.source, c.path), { via: "where-used", reads: fact.parent.route, fact: fact.id });
     }
   }
+  return readers;
+}
+
+/** The files the follow-up of one decision's merged version marked, or null when that version was never followed up. */
+export function markedBy(dir: string, decision: string, version: string): string[] | null {
+  const { marks, notifications = [] } = readMarks(dir);
+  const mine = (b: Because): boolean => b.decision === decision && b.version === version;
+  const files = marks.filter((m) => mine(m.because)).map((m) => m.file);
+  return files.length || notifications.some(mine) ? [...new Set(files)].sort() : null;
+}
+
+/**
+ * A system of record says items changed. Marks every summary that reads them stale and returns what it
+ * marked. source: a source id from knowledge/sources.json (venture for the venture's own folder);
+ * paths: the changed items, as paths inside that source. also: files the caller already worked out read them too, and why,
+ * marked in the same write (a merged decision's follow-up, packages/naive/src/engine/impact.ts).
+ */
+export function notify(dir: string, { source, paths, version, decision, also, at = now(), via = "framework" }: { source?: string, paths?: string | string[], version?: string, decision?: string, also?: { files: readonly string[], reads: string }, at?: string, via?: string }) {
+  const map = sourcesOf(dir);
+  if (!source || !map.sources.some((s: { id: string }) => s.id === source)) throw new Error(`no source ${source} in ${dir}'s knowledge/sources.json: one of ${map.sources.map((s: { id: string }) => s.id).join(", ")}`);
+  paths = [paths].flat().filter((p): p is string => Boolean(p));
+  if (!paths.length) throw new Error("a notification names at least one changed path");
+  const readers = readersOf(dir, source, paths);
+  for (const f of also?.files ?? []) if (!readers.has(f)) readers.set(f, { via: "decision", reads: also?.reads ?? "" });
   const state = readMarks(dir);
-  const because = { source, paths, ...(version ? { version } : {}), at, via };
+  const because = { source, paths, ...(version ? { version } : {}), ...(decision ? { decision } : {}), at, via };
   for (const [file, how] of readers) state.marks.push({ file, ...how, because, marked_at: now() });
   state.notifications = [...(state.notifications ?? []), { ...because, marked: readers.size, received_at: now() }].slice(-100);
   mkdirSync(join(dir, ".naive"), { recursive: true });
@@ -88,8 +105,8 @@ export function notify(dir: string, { source, paths, version, at = now(), via = 
 }
 
 /**
- *  Marks named files stale for a reason the caller already worked out (a merged decision's impact map,
- *  packages/naive/src/engine/impact.ts), through the same marks notify() writes; returns the files marked.
+ *  Marks named files stale for a reason the caller already worked out (a page worded from a merged decision's old
+ *  version, packages/naive/src/engine/decisions.ts), through the same marks notify() writes; returns the files marked.
  */
 export function mark(dir: string, files: string[], { source = LOCAL, paths = [], version, reads, via = "framework", at = now() }: { source?: string, paths?: string[], version?: string, reads?: string, via?: string, at?: string } = {}) {
   files = [...new Set(files)].filter(Boolean);

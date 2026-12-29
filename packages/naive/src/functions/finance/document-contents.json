@@ -1,12 +1,12 @@
 {
  "version": "0.1.0",
- "note": "What each of Finance's activities must produce, and whether a record it writes can hold it. The 16 processes with no activity under them have a row of their own. The contents were taken from published templates, official forms and named standards, named per row in source. Every content of a row that cites a published document was compared with that document: where it, or a part of it, is not there, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks, or a record type that does not exist yet where no holder is named) or drop (not ours to hold).",
+ "note": "What each of Finance's activities must produce, and whether a record it writes can hold it. The 16 processes with no activity under them have a row of their own. The contents were taken from published templates, official forms and named standards, named per row in source. Where a content, or a part of it, is not in that document, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks, or a record type that does not exist yet where no holder is named) or drop (not ours to hold).",
  "function": "finance",
  "baseline": {
   "items": 1517,
-  "held": 538,
-  "partly": 116,
-  "absent": 863,
+  "held": 535,
+  "partly": 118,
+  "absent": 864,
   "noHolder": 9,
   "uncovered": 0
  },
@@ -221,7 +221,7 @@
      "item": "Planned sales by month for each product, as units and price",
      "state": "partly",
      "fix": "other-record",
-     "note": "A revenue line holds a category, a month and an amount, with no product and no units. `forecast.lines[].product` and `forecast.lines[].quantity` hold them on a sales forecast.",
+     "note": "A revenue line holds a category, a month and an amount, with no product and no units. `forecast.lines[].product` and `forecast.lines[].quantity` hold them on a sales forecast. Part of this is not in the source of this row (sales month by month, and split by product when there are several): our own addition, because a quarter hides a weak month until it is over, and a total hides which product fell short.",
      "fields": [
       "budget.lines[].kind",
       "budget.lines[].category",
@@ -234,7 +234,7 @@
      "item": "Planned costs by month and category",
      "state": "held",
      "fix": null,
-     "note": "One spend line per category and month holds this.",
+     "note": "One spend line per category and month holds this. Part of this is not in the source of this row (costs month by month rather than by quarter): our own addition, because most bills and pay fall due monthly, so an overspend shows while there is still time to act.",
      "fields": [
       "budget.lines[].kind",
       "budget.lines[].category",
@@ -267,7 +267,7 @@
      "item": "Planned surplus and closing cash for each month",
      "state": "partly",
      "fix": "other-record",
-     "note": "Computed, so stored nowhere: `budget.opening_cash.amount` plus the revenue lines less the spend lines in `budget.lines[].amount`, month by month. Profit differs from cash and also needs each line's account.",
+     "note": "Computed, so stored nowhere: `budget.opening_cash.amount` plus the revenue lines less the spend lines in `budget.lines[].amount`, month by month. Profit differs from cash and also needs each line's account. Part of this is not in the source of this row (the surplus and closing cash for each month rather than each quarter): our own addition, because cash can run out in the middle of a quarter that looks healthy at its end.",
      "fields": [
       "budget.opening_cash.amount",
       "budget.lines[].kind",
@@ -455,7 +455,7 @@
      "item": "The month cash is lowest, and how low it gets",
      "state": "partly",
      "fix": "other-record",
-     "note": "Computed from the closing balances in `forecast.lines[].amount.value` by `forecast.lines[].period`; not to be stored. Not in the source of this row: our own addition, because the lowest month tells a founder when money must be raised or spending cut.",
+     "note": "Computed from the closing balances in `forecast.lines[].amount.value` by `forecast.lines[].period`; not to be stored. Part of this is not in the source of this row (the lowest month picked out from the twelve closing cash balances): our own addition, because the lowest month tells a founder when money must be raised or spending cut.",
      "fields": [
       "forecast.lines[].period",
       "forecast.lines[].amount.value"
@@ -1096,7 +1096,7 @@
      "item": "The planned count beside the actual one",
      "state": "absent",
      "fix": "other-record",
-     "note": "Two readings of the same metric, told apart by `metric-reading.scenario`, which has values for actual, budget and forecast. Part of this is not in the source of this row (a count that really happened; the example sets both counts equal): our own addition, because the difference between the two shows whether the rate was right.",
+     "note": "Two readings of the same metric, told apart by `metric-reading.scenario`, which has values for actual, budget and forecast. Part of this is not in the source of this row (an actual count that differs from the planned one, for the same period): our own addition, because the difference between the two shows whether the rate was right.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -1302,7 +1302,7 @@
      "item": "The direct costs of each product, and the profit left after them",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed, never stored: `journal-entry.lines[].debit.value` and `journal-entry.lines[].credit.value`, gathered by `journal-entry.lines[].product`. Not in the source of this row: from APQC's definition of the activity, which names product profitability beside customer profitability.",
+     "note": "Computed, never stored: `journal-entry.lines[].debit.value` and `journal-entry.lines[].credit.value`, gathered by `journal-entry.lines[].product`. Not in the source of this row: our own addition, because a founder has to know which products earn money, not only which customers.",
      "fields": [],
      "holder": "journal-entry"
     },
@@ -1429,8 +1429,8 @@
     {
      "item": "The cost at each stage: development, launch, running and retirement",
      "state": "absent",
-     "fix": "other-record",
-     "note": "This activity does not write forecast. It is read through `forecast.lines[].life_stage` there: the stage of the product's life the amount falls in",
+     "fix": "add-field",
+     "note": "This activity does not write forecast. No line there says which stage of the product's life its amount falls in. forecast gains that on each line.",
      "fields": [],
      "holder": "forecast"
     },
@@ -1446,7 +1446,7 @@
      "item": "The income expected over the same span",
      "state": "absent",
      "fix": "other-record",
-     "note": "A sales forecast holds it in `forecast.lines[].amount.value` by `forecast.lines[].product`. Not in the source of this row: from APQC's definition of the activity, which asks how much revenue will come in at every stage.",
+     "note": "A sales forecast holds it in `forecast.lines[].amount.value` by `forecast.lines[].product`. Part of this is not in the source of this row (income from sales; the guide only weighs the benefits of each alternative): from APQC's definition of the activity, which asks how much revenue will come in at every stage.",
      "fields": [],
      "holder": "forecast"
     },
@@ -1478,7 +1478,7 @@
      "item": "The choice the estimate was made for, and who made it",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.answer` and `decision-record.decision_maker` hold it, and `decision-record.reasons[].citations[].ref` can cite the estimate. Part of this is not in the source of this row (who made the choice; the guide records who approved the estimate, not who took the decision it served): our own addition, because an estimate nobody ties to a choice and a person is never checked against what was decided.",
+     "note": "`decision-record.answer` and `decision-record.decision_maker` hold it, and `decision-record.reasons[].citations[].ref` can cite the estimate. Part of this is not in the source of this row (the name of whoever made the choice, written on the estimate itself): our own addition, because an estimate nobody ties to a choice and a person is never checked against what was decided.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1582,7 +1582,7 @@
      "item": "How many of them stayed, grew or left",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed from each customer's `invoice.payable_amount.value` in one period against the same period before. `account.closed` holds the date a relationship ended. Part of this is not in the source of this row (the number of customers who stayed, grew or left; the filing counts the money kept and lost, not the customers): our own addition, because a young business has too few customers for money alone to show how many are leaving.",
+     "note": "Computed from each customer's `invoice.payable_amount.value` in one period against the same period before. `account.closed` holds the date a relationship ended. Part of this is not in the source of this row (how many customers stayed or left; only growth in the total count is given): our own addition, because a young business has too few customers for money alone to show how many are leaving.",
      "fields": [],
      "holder": "invoice"
     },
@@ -1642,7 +1642,7 @@
      "item": "Each activity measured, and the question its measure answers",
      "state": "absent",
      "fix": "other-record",
-     "note": "The activity writes no record. `metric.entity` names the process measured and `metric.information_need` the question. Part of this is not in the source of this row (the question each activity's measure answers): our own addition, because a measure that answers no question gets collected and never used.",
+     "note": "The activity writes no record. `metric.entity` names the process measured and `metric.information_need` the question. Part of this is not in the source of this row (the question behind each activity's measure; only the use of throughput is explained): our own addition, because a measure that answers no question gets collected and never used.",
      "fields": [],
      "holder": "metric"
     },
@@ -1846,7 +1846,7 @@
      "item": "Who may approve credit, and up to what amount",
      "state": "partly",
      "fix": "other-record",
-     "note": "A rule can name one approver. The ladder of people belongs in `decision-rights.classes[].owner` with `decision-rights.classes[].condition` for the amount, which is what stops a write.",
+     "note": "A rule can name one approver. The ladder of people belongs in `decision-rights.classes[].owner` with `decision-rights.classes[].condition` for the amount, which is what stops a write. Part of this is not in the source of this row (the most credit each approver may agree to): our own addition, because without a ceiling one person could agree to more credit than the business can afford to lose.",
      "fields": [
       "policy.rules[].text"
      ],
@@ -2177,7 +2177,7 @@
      "item": "The choice to keep, raise, lower or stop their credit, and why",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the choice and `decision-record.reasons[].claim` the reasons. Not in the source of this row: our own addition, because a review that ends without a choice leaves the old limit standing by accident.",
+     "note": "`decision-record.answer` holds the choice and `decision-record.reasons[].claim` the reasons. Part of this is not in the source of this row (the decision made on their credit, and the reason for it): our own addition, because a review that ends without a choice leaves the old limit standing by accident.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -2565,13 +2565,13 @@
     },
     {
      "item": "Whether the customer has it, accepts it or questions it, and why",
-     "state": "held",
-     "fix": null,
-     "note": "`invoice.customer_response`: what the customer answered about the bill, oldest first (Peppol Invoice Response)",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "`invoice.status` says when a bill is disputed. No field holds what the customer answered, on which day and why. invoice gains a list of the customer's answers (Peppol Invoice Response).",
      "fields": [
-      "invoice.status",
-      "invoice.customer_response"
-     ]
+      "invoice.status"
+     ],
+     "holder": "invoice"
     }
    ]
   },
@@ -2681,7 +2681,7 @@
      "item": "What the customer says is wrong with it",
      "state": "partly",
      "fix": "add-field",
-     "note": "`invoice.status` can say disputed. `support-case.summary` holds what the customer said, but no field ties the case to the bill. support-case gains invoice. Not in the source of this row: from APQC's definition of the activity, which is about billing queries raised by customers.",
+     "note": "`invoice.status` can say disputed. `support-case.summary` holds what the customer said, but no field ties the case to the bill. support-case gains invoice. Part of this is not in the source of this row (the complaint as the customer put it; the form holds only the sender's reason): from APQC's definition of the activity, which is about billing queries raised by customers.",
      "fields": [
       "invoice.status"
      ],
@@ -2729,7 +2729,7 @@
      "item": "What the customer was told, and the day it was settled",
      "state": "absent",
      "fix": "other-record",
-     "note": "`support-case.resolution` and `support-case.resolved` hold it. Not in the source of this row: our own addition, because a query is only closed once the customer has heard the answer.",
+     "note": "`support-case.resolution` and `support-case.resolved` hold it. Part of this is not in the source of this row (the day it was settled, and any reply beyond the wording on the credit memo): our own addition, because a query is only closed once the customer has heard the answer.",
      "fields": [],
      "holder": "support-case"
     }
@@ -2894,7 +2894,7 @@
      "item": "The bill it pays",
      "state": "held",
      "fix": null,
-     "note": "The payment names the invoice it settles. Money for several bills is shared out in the next step. Not in the source of this row: our own addition, because a payment not tied to its bill leaves that bill looking unpaid.",
+     "note": "The payment names the invoice it settles. Money for several bills is shared out in the next step. Part of this is not in the source of this row (the number of the bill the payment is for): our own addition, because a payment not tied to its bill leaves that bill looking unpaid.",
      "fields": [
       "payment.invoice"
      ]
@@ -3067,7 +3067,7 @@
      "item": "Every receivable entry posted in the period, and what caused it",
      "state": "held",
      "fix": null,
-     "note": "The entry holds the account, the period and the invoice or payment behind it. Part of this is not in the source of this row (what caused each entry): our own addition, from what the element reads, the invoices and payments behind the entries.",
+     "note": "The entry holds the account, the period and the invoice or payment behind it. Part of this is not in the source of this row (a stated cause for each entry; only a document number and description are asked for): our own addition, from what the element reads, the invoices and payments behind the entries.",
      "fields": [
       "journal-entry.lines[].account",
       "journal-entry.period",
@@ -3745,7 +3745,7 @@
      "item": "Every adjustment made in the period, with its bill and amount",
      "state": "absent",
      "fix": "other-record",
-     "note": "`journal-entry.source` has an adjustment value, with `journal-entry.source_record`, `journal-entry.entry_date` and `journal-entry.lines[].credit.value` for the bill, date and amount. Part of this is not in the source of this row (the bill each adjustment changes): our own addition, from what the element reads, the invoices.",
+     "note": "`journal-entry.source` has an adjustment value, with `journal-entry.source_record`, `journal-entry.entry_date` and `journal-entry.lines[].credit.value` for the bill, date and amount. Part of this is not in the source of this row (the bill number beside each adjustment on the report that is reviewed): our own addition, from what the element reads, the invoices.",
      "fields": [],
      "holder": "journal-entry"
     },
@@ -4413,7 +4413,7 @@
      "item": "How each limit is enforced, by a person or by the payment tool",
      "state": "absent",
      "fix": "other-record",
-     "note": "`control.operation` says whether a person or a tool performs the check, `control.connection` names the tool and `control.evidence` what it leaves behind. Not in the source of this row: our own addition, because a limit only works if something stops the payment.",
+     "note": "`control.operation` says whether a person or a tool performs the check, `control.connection` names the tool and `control.evidence` what it leaves behind. Part of this is not in the source of this row (how each limit is enforced; only expense claims name a tool and an approver): our own addition, because a limit only works if something stops the payment.",
      "fields": [],
      "holder": "control"
     },
@@ -4549,7 +4549,7 @@
      "item": "Which line of the financial statements it feeds",
      "state": "held",
      "fix": null,
-     "note": "The reporting element ties the account to a statement line. `financial-statement.figures[].taxonomy_element` carries the same name on the statement side. Not in the source of this row: our own addition, because the statements can only be drawn up when each account points at one line of them.",
+     "note": "The reporting element ties the account to a statement line. `financial-statement.figures[].taxonomy_element` carries the same name on the statement side. Part of this is not in the source of this row (the exact line of the statements each account feeds; only the funds are coded): our own addition, because the statements can only be drawn up when each account points at one line of them.",
      "fields": [
       "ledger-account.taxonomy_element"
      ]
@@ -4623,7 +4623,7 @@
      "item": "What it records, in words a stranger could follow",
      "state": "held",
      "fix": null,
-     "note": "The memo is defined as what the entry is for, and each line can add its own.",
+     "note": "The memo is defined as what the entry is for, and each line can add its own. Part of this is not in the source of this row (wording plain enough for a stranger to follow): our own addition, because whoever checks the books later was not there and cannot ask what a short label meant.",
      "fields": [
       "journal-entry.memo",
       "journal-entry.lines[].memo"
@@ -5292,7 +5292,7 @@
      "item": "Who may approve buying, moving and disposing of an asset",
      "state": "partly",
      "fix": "other-record",
-     "note": "`policy.rules[].text` can say that approval is needed, but who holds it is set in `decision-rights.classes[].owner` and `decision-rights.classes[].level`, and a copy in the policy would drift. Not in the source of this row: our own addition, because without a named approver anyone could buy, move or give away what the business owns.",
+     "note": "`policy.rules[].text` can say that approval is needed, but who holds it is set in `decision-rights.classes[].owner` and `decision-rights.classes[].level`, and a copy in the policy would drift. Part of this is not in the source of this row (the name of who approves buying or disposal, and any approval for moves): our own addition, because without a named approver anyone could buy, move or give away what the business owns.",
      "fields": [
       "policy.rules[].text"
      ],
@@ -5362,7 +5362,7 @@
      "item": "Whether it is owned, leased or borrowed, and the lease it is held under",
      "state": "absent",
      "fix": "other-record",
-     "note": "`fixed-asset.ownership` and `fixed-asset.lease` hold both, and the terms are read from the lease record. Part of this is not in the source of this row (whether it is borrowed, and which lease it is held under): our own addition, because a thing leased or borrowed must not be counted as owned.",
+     "note": "`fixed-asset.ownership` and `fixed-asset.lease` hold both, and the terms are read from the lease record. Part of this is not in the source of this row (whether it is borrowed, and the number of the lease it is held under): our own addition, because a thing leased or borrowed must not be counted as owned.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -5603,7 +5603,7 @@
      "item": "The choice made, expense or asset, and the reason",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the choice and `decision-record.reasons[].claim` the reason; a routine cost under the limit needs none",
+     "note": "`decision-record.answer` holds the choice and `decision-record.reasons[].claim` the reason; a routine cost under the limit needs none. Part of this is not in the source of this row (a written note of the choice made for each job, and the reason): our own addition, because months later nobody remembers why a bill was treated as a repair, and the owner has to defend it.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -5759,7 +5759,7 @@
      "item": "The total of the asset register, against the ledger",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed as the sum of `fixed-asset.cost` where `fixed-asset.capitalized` is true and `fixed-asset.status` is not disposed. Not in the source of this row: our own addition, from what the element reads, its fixed asset register and its ledger accounts.",
+     "note": "Computed as the sum of `fixed-asset.cost` where `fixed-asset.capitalized` is true and `fixed-asset.status` is not disposed. Part of this is not in the source of this row (the total of the asset register; only the ledger's balance is there): our own addition, from what the element reads, its fixed asset register and its ledger accounts.",
      "fields": [],
      "holder": "fixed-asset"
     },
@@ -6027,7 +6027,7 @@
      "item": "What it owes, is owed by and trades with the rest of the group, shown apart",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity does not write journal-entry. It is read through `journal-entry.counterparty_entity` there: the other company of the group on the far side of the entry, named as the ledger accounts name it, for a transaction between two companies of one group. Part of this is not in the source of this row (the unit's trade with the rest of the group; the form asks only for the sales to the unit that count towards one tax deduction): our own addition, because trade inside the group is taken out when the companies are added together, so it has to be visible in each unit first.",
+     "note": "This activity does not write journal-entry. It is read through `journal-entry.counterparty_entity` there: the other company of the group on the far side of the entry, named as the ledger accounts name it, for a transaction between two companies of one group. Part of this is not in the source of this row (the total of the unit's sales to and purchases from the rest of the group): our own addition, because trade inside the group is taken out when the companies are added together, so it has to be visible in each unit first.",
      "fields": [],
      "holder": "journal-entry"
     },
@@ -6035,7 +6035,7 @@
      "item": "How the owners' stake in the unit changed, part by part",
      "state": "held",
      "fix": null,
-     "note": "`financial-statement.figures[].component`: the part of equity the figure belongs to, such as share capital, retained earnings, translation reserve or outside owners. Part of this is not in the source of this row (what moved each part between the two dates, such as profit kept and dividends paid; the form gives the opening and closing balance): from APQC's definition of the activity, which lists statements of shareholders' equity among the statements of a unit.",
+     "note": "`financial-statement.figures[].component`: the part of equity the figure belongs to, such as share capital, retained earnings, translation reserve or outside owners. Part of this is not in the source of this row (what moved retained earnings between the two dates, such as dividends paid): from APQC's definition of the activity, which lists statements of shareholders' equity among the statements of a unit.",
      "fields": [
       "financial-statement.kind",
       "financial-statement.figures[].line",
@@ -6821,7 +6821,7 @@
      "item": "The financial case that was weighed",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.reasons[].claim` with `decision-record.reasons[].citations[].ref` points at the case that was read, on both sides. Not in the source of this row: our own addition, because the approver has to see what the money should bring back before saying yes, and the form asks only what the project costs and why it is wanted.",
+     "note": "`decision-record.reasons[].claim` with `decision-record.reasons[].citations[].ref` points at the case that was read, on both sides. Part of this is not in the source of this row (the money it should bring in or save, set against its cost): our own addition, because the approver has to see what the money should bring back before saying yes, and the form asks only what the project costs and why it is wanted.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -6857,7 +6857,7 @@
      "item": "All costs over its life, one time and running, year by year",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity does not write forecast. It is read through `forecast.project` there: the project id the forecast is for; left out when it covers the whole business. Part of this is not in the source of this row (the split of the costs by year): our own addition, because a founder has to know which year each cost falls in to see if there is cash for it.",
+     "note": "This activity does not write forecast. It is read through `forecast.project` there: the project id the forecast is for; left out when it covers the whole business. Part of this is not in the source of this row (a total of the costs for each year): our own addition, because a founder has to know which year each cost falls in to see if there is cash for it.",
      "fields": [],
      "holder": "forecast"
     },
@@ -6865,7 +6865,7 @@
      "item": "The money it should bring in or save, year by year",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity does not write forecast. It is read through `forecast.project` there: the project id the forecast is for; left out when it covers the whole business. Part of this is not in the source of this row (the split of the money by year): our own addition, because money that comes in late helps less than money that comes in early.",
+     "note": "This activity does not write forecast. It is read through `forecast.project` there: the project id the forecast is for; left out when it covers the whole business. Part of this is not in the source of this row (a separate figure for each year; the guide works with one yearly saving): our own addition, because money that comes in late helps less than money that comes in early.",
      "fields": [],
      "holder": "forecast"
     },
@@ -7228,7 +7228,7 @@
      "item": "What it has earned or saved since, against what was forecast",
      "state": "absent",
      "fix": "other-record",
-     "note": "The expected amounts are lines of the forecast that names the project in `forecast.project`; the actual ones are computed from the ledger by `journal-entry.lines[].project`. Not in the source of this row: from APQC's definition of the activity, which compares a finished project's profitability with forecasted returns.",
+     "note": "The expected amounts are lines of the forecast that names the project in `forecast.project`; the actual ones are computed from the ledger by `journal-entry.lines[].project`. Part of this is not in the source of this row (the money earned or saved; benefits are set against targets, not in money): from APQC's definition of the activity, which compares a finished project's profitability with forecasted returns.",
      "fields": [],
      "holder": "forecast"
     },
@@ -7581,7 +7581,7 @@
      "item": "The hours each person could have worked",
      "state": "absent",
      "fix": "other-record",
-     "note": "worked out from `people.people[].hours_per_week` over the weeks in the period. Part of this is not in the source of this row (the hours for each person, because the report counts the whole staff together): from APQC's definition of the activity, which monitors the productive hours for employees, and a line for each person is our own addition.",
+     "note": "worked out from `people.people[].hours_per_week` over the weeks in the period. Part of this is not in the source of this row (a line for each person; the report gives one standard figure for everybody): from APQC's definition of the activity, which monitors the productive hours for employees, and a line for each person is our own addition.",
      "fields": [],
      "holder": "people"
     },
@@ -7662,7 +7662,7 @@
      "item": "Each person in the run and the hours paid",
      "state": "held",
      "fix": null,
-     "note": "one line per person, with the hours paid where pay is by the hour. Not in the source of this row: from APQC's definition of the activity, which registers the number of hours worked by an employee into the payroll system.",
+     "note": "one line per person, with the hours paid where pay is by the hour. Part of this is not in the source of this row (each person by name, with the hours of each): from APQC's definition of the activity, which registers the number of hours worked by an employee into the payroll system.",
      "fields": [
       "pay-run.lines[].person",
       "pay-run.lines[].hours"
@@ -8125,7 +8125,7 @@
      "item": "The date the bank paid it",
      "state": "held",
      "fix": null,
-     "note": "the date the bank reports it settled. Not in the source of this row: our own addition, because a check can sit uncashed for weeks and the money still has to be there.",
+     "note": "the date the bank reports it settled. Part of this is not in the source of this row (the date the bank paid it, apart from the payroll office's own payment date): our own addition, because a check can sit uncashed for weeks and the money still has to be there.",
      "fields": [
       "payment.value_date"
      ]
@@ -8179,7 +8179,7 @@
      "item": "Each change to a person's pay or tax, with the reason",
      "state": "held",
      "fix": null,
-     "note": "`pay-run.corrects`: the earlier run this one puts right, and why; absent on a regular run. Part of this is not in the source of this row (the change set out person by person; the source asks for a statement on each adjustment to the return): our own addition, from what the element reads, where a pay run that corrects an earlier one names the people paid and gives the reason.",
+     "note": "`pay-run.corrects`: the earlier run this one puts right, and why; absent on a regular run. Part of this is not in the source of this row (the reason for each person's change, set beside that person's name): our own addition, from what the element reads, where a pay run that corrects an earlier one names the people paid and gives the reason.",
      "fields": [
       "pay-run.lines[].person",
       "pay-run.lines[].items[].amount",
@@ -8345,7 +8345,7 @@
      "item": "Any election or claim to file and its deadline",
      "state": "absent",
      "fix": "other-record",
-     "note": "`obligation.kind` includes an election and `obligation.due_date` holds the date. Part of this is not in the source of this row (a claim or election filed with the tax authority, and its deadline; the source has a notice to the employee): our own addition, from what the element reads, where each obligation carries the next date it must be met.",
+     "note": "`obligation.kind` includes an election and `obligation.due_date` holds the date. Part of this is not in the source of this row (the deadline for a claim to the tax authority; only the employee notice has one): our own addition, from what the element reads, where each obligation carries the next date it must be met.",
      "fields": [],
      "holder": "obligation"
     },
@@ -8413,7 +8413,7 @@
      "item": "What was saved against what the plan expected",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.outcomes[].actual` and `decision-record.outcomes[].result` sit beside the outcome projected. Not in the source of this row: our own addition, because the plan is only worth keeping if it saves what was expected.",
+     "note": "`decision-record.outcomes[].actual` and `decision-record.outcomes[].result` sit beside the outcome projected. Part of this is not in the source of this row (what the plan expected to save, and the comparison with it): our own addition, because the plan is only worth keeping if it saves what was expected.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -8766,7 +8766,7 @@
      "item": "The outside system each transaction passes through, and what it is allowed to do",
      "state": "absent",
      "fix": "other-record",
-     "note": "`connection.system` names it, and `connection.actions[].kind` with `connection.actions[].approval` say what it may do and who approves. Part of this is not in the source of this row (what the outside system is allowed to do): our own addition, from what the element reads, where a connection lists what it may read, write and do.",
+     "note": "`connection.system` names it, and `connection.actions[].kind` with `connection.actions[].approval` say what it may do and who approves. Part of this is not in the source of this row (what the outside system may read, change or do inside the business's own books): our own addition, from what the element reads, where a connection lists what it may read, write and do.",
      "fields": [],
      "holder": "connection"
     },
@@ -9189,7 +9189,7 @@
      "item": "What was ordered and what arrived",
      "state": "absent",
      "fix": "other-record",
-     "note": "`shipment.lines[].quantity` and `shipment.outcome` say what arrived, against the order named in `shipment.purchase_order`. Not in the source of this row: our own addition, from what the element reads, where the purchase order lists what was ordered; what arrived is our own addition, set beside it so the gap shows.",
+     "note": "`shipment.lines[].quantity` and `shipment.outcome` say what arrived, against the order named in `shipment.purchase_order`. Part of this is not in the source of this row (what was ordered, and exactly which goods arrived): our own addition, from what the element reads, where the purchase order lists what was ordered; what arrived is our own addition, set beside it so the gap shows.",
      "fields": [],
      "holder": "shipment"
     },
@@ -9738,7 +9738,7 @@
      "item": "Whether it is an advance or money already spent",
      "state": "held",
      "fix": null,
-     "note": "`expense-claim.kind`: money back for a cost already paid, or money given before the cost; card lines are already told apart by paid_with. Not in the source of this row: from APQC's definition of the activity, which covers both reimbursements and advances in its title.",
+     "note": "`expense-claim.kind`: money back for a cost already paid, or money given before the cost; card lines are already told apart by paid_with. Part of this is not in the source of this row (a choice between an advance and money already spent; the form covers advances only): from APQC's definition of the activity, which covers both reimbursements and advances in its title.",
      "fields": [
       "expense-claim.kind"
      ]
@@ -10180,7 +10180,7 @@
      "item": "The bank that issues it, and the account it is paid from",
      "state": "held",
      "fix": null,
-     "note": "the counterparty is the issuer and the money account is where it settles. Not in the source of this row: our own addition, from what the element reads, which include the business's connections and its money accounts.",
+     "note": "the counterparty is the issuer and the money account is where it settles. Part of this is not in the source of this row (the name of the bank, and the bank account the card is paid from): our own addition, from what the element reads, which include the business's connections and its money accounts.",
      "fields": [
       "financial-instrument.counterparty",
       "financial-instrument.money_account"
@@ -10666,7 +10666,7 @@
      "item": "The steps of each treasury task, in order, and who does each",
      "state": "absent",
      "fix": "other-record",
-     "note": "`policy.rules[].text` states what must hold, not the order of work; `process.steps[].do` and `process.steps[].by` hold the working steps and the role that does each. Part of this is not in the source of this row (the steps, and who does each, for tasks other than payments): from APQC's definition of the activity, which asks for processes and steps for investing.",
+     "note": "`policy.rules[].text` states what must hold, not the order of work; `process.steps[].do` and `process.steps[].by` hold the working steps and the role that does each. Part of this is not in the source of this row (the steps, and who does each, for the cash forecast and the bank reconciliation): our own addition, because a task nobody has written down stops when the person who knows it is away.",
      "fields": [],
      "holder": "process"
     },
@@ -10772,7 +10772,7 @@
      "item": "The share held with each bank or issuer, and the longest term, beside its limit",
      "state": "absent",
      "fix": "other-record",
-     "note": "Computed, so stored nowhere: from `financial-instrument.principal.value`, `financial-instrument.counterparty` and `financial-instrument.maturity_date`, read against `policy.limits[].text`. Not in the source of this row: our own addition, from what the element reads, which include the policy and the money accounts.",
+     "note": "Computed, so stored nowhere: from `financial-instrument.principal.value`, `financial-instrument.counterparty` and `financial-instrument.maturity_date`, read against `policy.limits[].text`. Part of this is not in the source of this row (the actual share with each bank or issuer, the longest term, and the limits' figures): our own addition, from what the element reads, which include the policy and the money accounts.",
      "fields": [],
      "holder": "financial-instrument"
     },
@@ -11014,7 +11014,7 @@
      "item": "Whether a person or a system does it, and which system",
      "state": "held",
      "fix": null,
-     "note": "`control.operation` tells manual from automated and `control.connection` names the tool that enforces it. Part of this is not in the source of this row (which system does it; the sheet has only a yes or no for whether the control depends on IT): our own addition, because a safeguard inside a system stops working when that system is changed or replaced.",
+     "note": "`control.operation` tells manual from automated and `control.connection` names the tool that enforces it. Part of this is not in the source of this row (the system's name beside each safeguard; only the bank portal is mentioned): our own addition, because a safeguard inside a system stops working when that system is changed or replaced.",
      "fields": [
       "control.operation",
       "control.connection"
@@ -11207,7 +11207,7 @@
      "item": "How much of it is already spoken for in the coming days, and how much is free",
      "state": "partly",
      "fix": "other-record",
-     "note": "Computed from `money-summary.cash.amount` less the approved payments still to leave, by `payment.requested_execution_date` and `payment.amount.value`. Not in the source of this row: our own addition, because money already promised to the coming bills cannot be spent twice.",
+     "note": "Computed from `money-summary.cash.amount` less the approved payments still to leave, by `payment.requested_execution_date` and `payment.amount.value`. Part of this is not in the source of this row (bills due soon but not yet paid, and how much cash is free): our own addition, because money already promised to the coming bills cannot be spent twice.",
      "fields": [
       "money-summary.cash.amount"
      ],
@@ -11390,7 +11390,7 @@
      "item": "Whether it has settled, on what date and under what reference, and the entry in the books",
      "state": "held",
      "fix": null,
-     "note": "`payment.value_date` is the date the bank reports it settled, `payment.end_to_end_id` follows it to the statement and `payment.journal_entry` is the posting. Part of this is not in the source of this row (whether and when it settled, and the reference it settled under): our own addition, because a payment sent is not a payment made until the bank shows it as settled.",
+     "note": "`payment.value_date` is the date the bank reports it settled, `payment.end_to_end_id` follows it to the statement and `payment.journal_entry` is the posting. Part of this is not in the source of this row (whether the payment settled, and when): our own addition, because a payment sent is not a payment made until the bank shows it as settled.",
      "fields": [
       "payment.status",
       "payment.value_date",
@@ -11699,7 +11699,7 @@
      "item": "Whether each account is being opened, in use or closed",
      "state": "absent",
      "fix": "add-field",
-     "note": "A money account has no state, and an unused one can be spotted only from the last `payment.value_date` on it. money-account gains status. Not in the source of this row: our own addition, because an account that is half opened or nearly closed is easily forgotten.",
+     "note": "A money account has no state, and an unused one can be spotted only from the last `payment.value_date` on it. money-account gains status. Part of this is not in the source of this row (which accounts are being opened or closed; the list only names existing ones): our own addition, because an account that is half opened or nearly closed is easily forgotten.",
      "fields": [],
      "holder": "money-account"
     },
@@ -11707,7 +11707,7 @@
      "item": "Who is on the mandate for each account, and what each may do",
      "state": "absent",
      "fix": "add-field",
-     "note": "A money account holds no people. money-account gains signatories. Part of this is not in the source of this row (what each person may do; the policy speaks only of who may sign): our own addition, because looking at an account, preparing a payment and releasing it are different powers.",
+     "note": "A money account holds no people. money-account gains signatories. Part of this is not in the source of this row (who may only look at, prepare or release payments on each account): our own addition, because looking at an account, preparing a payment and releasing it are different powers.",
      "fields": [],
      "holder": "money-account"
     },
@@ -11992,7 +11992,7 @@
      "item": "Who is paid",
      "state": "held",
      "fix": null,
-     "note": "counterparty is the party id paid. Not in the source of this row: our own addition, because the form moves money between two agencies, while here an outside supplier is paid and has to be named.",
+     "note": "counterparty is the party id paid. Part of this is not in the source of this row (an outside supplier as the one paid; the form names only the billing agency): our own addition, because the form moves money between two agencies, while here an outside supplier is paid and has to be named.",
      "fields": [
       "payment.counterparty"
      ]
@@ -12075,7 +12075,7 @@
      "item": "Who paid",
      "state": "held",
      "fix": null,
-     "note": "counterparty is the party paying when direction is incoming. Not in the source of this row: our own addition, because the subsidiary has to know which customer has paid; the form names only the county that passes the money on.",
+     "note": "counterparty is the party paying when direction is incoming. Part of this is not in the source of this row (the customer who first paid; the form names only the county passing it on): our own addition, because the subsidiary has to know which customer has paid; the form names only the county that passes the money on.",
      "fields": [
       "payment.counterparty",
       "payment.direction"
@@ -12167,7 +12167,7 @@
      "item": "Every bill included, and which company owes which",
      "state": "absent",
      "fix": "other-record",
-     "note": "Each bill names our own company in `invoice.entity` and the other side in `invoice.customer` or `invoice.supplier`. Part of this is not in the source of this row (the bills one by one; the agreement lists the contracts they arise under): our own addition, because a net figure can only be checked against the bills inside it.",
+     "note": "Each bill names our own company in `invoice.entity` and the other side in `invoice.customer` or `invoice.supplier`. Part of this is not in the source of this row (one list of the bills netted, showing which company owes each): our own addition, because a net figure can only be checked against the bills inside it.",
      "fields": [],
      "holder": "invoice"
     },
@@ -12364,7 +12364,7 @@
    "document": "Investment policy",
    "alternative": "Investment thesis, where the business is a fund",
    "basis": "sourced",
-   "source": "https://www.mtas.tennessee.edu/system/files/mrln/books/main/GFOA_sample_investment_policy.pdf",
+   "source": "https://www.brisbaneca.gov/DocumentCenter/View/1099/Citys-Investment-Policy-PDF",
    "writes": [
     "policy",
     "fund-thesis"
@@ -12459,7 +12459,7 @@
    "document": "Bank and broker questionnaire, with the approved list it feeds",
    "alternative": "Relationship review for one bank",
    "basis": "sourced",
-   "source": "https://static.spokanecity.org/documents/administrative/treasurer/broker-questionnaire-2020-12-01.pdf",
+   "source": "https://octreasurer.gov/sites/ttc/files/2024-09/Broker%20Dealer%20Application%202024.pdf",
    "writes": [
     "credit-review"
    ],
@@ -12529,7 +12529,7 @@
      "item": "When we next review it",
      "state": "absent",
      "fix": "add-field",
-     "note": "`partner.renews_on` is a renewal date; `supplier.review_due` is the same need on another record. partner gains review_due. Not in the source of this row: our own addition, because a firm that was sound when it was approved may not stay so.",
+     "note": "`partner.renews_on` is a renewal date; `supplier.review_due` is the same need on another record. partner gains review_due. Part of this is not in the source of this row (the day this firm is next reviewed; it only says that firms are reviewed every year): our own addition, because a firm that was sound when it was approved may not stay so.",
      "fields": [],
      "holder": "partner"
     }
@@ -12641,7 +12641,7 @@
      "item": "The most we allow with one issuer, and whether it is passed",
      "state": "absent",
      "fix": "other-record",
-     "note": "`policy.limits[].name`, `policy.limits[].amount.value` and `policy.limits[].text` hold the limit; the comparison is worked out. Not in the source of this row: our own addition, because a share only tells a founder something when it stands next to the most they agreed to allow.",
+     "note": "`policy.limits[].name`, `policy.limits[].amount.value` and `policy.limits[].text` hold the limit; the comparison is worked out. Part of this is not in the source of this row (the most allowed with any one issuer): our own addition, because a share only tells a founder something when it stands next to the most they agreed to allow.",
      "fields": [],
      "holder": "policy"
     },
@@ -12678,7 +12678,7 @@
    "document": "Term sheet and approval for a loan or an investment",
    "alternative": "Order and confirmation record",
    "basis": "sourced",
-   "source": "https://ftp.dot.state.tx.us/pub/txdot-info/fin/investor/policies/derivative_management.pdf",
+   "source": "https://www.tdhca.texas.gov/sites/default/files/bond-finance/docs/24-SwapPolicy.pdf",
    "writes": [
     "financial-instrument",
     "raise",
@@ -12710,7 +12710,7 @@
      "item": "The rate, whether it can change, and the start and end dates",
      "state": "held",
      "fix": null,
-     "note": "the rate, its basis and both dates are separate fields on the instrument. Part of this is not in the source of this row (the start date): our own addition, because interest and repayments are counted from the day the deal starts.",
+     "note": "the rate, its basis and both dates are separate fields on the instrument",
      "fields": [
       "financial-instrument.rate_percent",
       "financial-instrument.rate_basis",
@@ -12742,7 +12742,7 @@
      "item": "The costs at the start and along the way",
      "state": "held",
      "fix": null,
-     "note": "`financial-instrument.costs`: what it costs to enter, keep and leave the deal, beyond the rate",
+     "note": "`financial-instrument.costs`: what it costs to enter, keep and leave the deal, beyond the rate. Part of this is not in the source of this row (the costs that come back while the deal runs): our own addition, because a cheap start can hide a dear loan.",
      "fields": [
       "financial-instrument.costs"
      ]
@@ -12761,7 +12761,7 @@
      "item": "Which offers were compared, why this one, and who approved",
      "state": "partly",
      "fix": "other-record",
-     "note": "a raise points at its decision; `decision-record.options[]`, `decision-record.answer` and `decision-record.decided_by` hold the rest",
+     "note": "a raise points at its decision; `decision-record.options[]`, `decision-record.answer` and `decision-record.decided_by` hold the rest. Part of this is not in the source of this row (the offers that were compared, and the name of who approved the deal): our own addition, because a founder can only see that the chosen offer was the best one when the others are written next to it.",
      "fields": [
       "raise.decision"
      ],
@@ -13043,7 +13043,7 @@
    "document": "Hedging policy",
    "alternative": "Risk management strategy for currency, interest and price risk",
    "basis": "sourced",
-   "source": "https://ftp.dot.state.tx.us/pub/txdot-info/fin/investor/policies/derivative_management.pdf",
+   "source": "https://www.tdhca.texas.gov/sites/default/files/bond-finance/docs/24-SwapPolicy.pdf",
    "writes": [
     "policy"
    ],
@@ -13052,7 +13052,7 @@
      "item": "The risks it answers, and what each could cost",
      "state": "partly",
      "fix": "other-record",
-     "note": "purpose and scope describe them in prose; the register holds each as `risk.title`, `risk.impact.high` and `risk.treatment`. Part of this is not in the source of this row (what each risk could cost): our own addition, from what the element reads, because each risk record holds what it would cost if it happens.",
+     "note": "purpose and scope describe them in prose; the register holds each as `risk.title`, `risk.impact.high` and `risk.treatment`. Part of this is not in the source of this row (what each risk could cost, other than ending a hedge early): our own addition, because a founder can only choose which risks to cover when the possible loss stands beside each.",
      "fields": [
       "policy.purpose",
       "policy.scope"
@@ -13093,7 +13093,7 @@
      "item": "Who may decide, who may deal and who checks",
      "state": "held",
      "fix": null,
-     "note": "the owner, and the split of duties as rules",
+     "note": "the owner, and the split of duties as rules. Part of this is not in the source of this row (who checks a deal, apart from the people who made it): our own addition, because nobody finds their own mistake as easily as somebody else does.",
      "fields": [
       "policy.owner",
       "policy.rules[].text"
@@ -13192,7 +13192,7 @@
      "item": "The limit we set, and what is left to hedge",
      "state": "absent",
      "fix": "other-record",
-     "note": "`policy.limits[].amount.value` and `policy.limits[].text` hold the limit; the gap is worked out. Not in the source of this row: our own addition, from what the element reads, because one of its tasks is to work out what to hedge under the risk policy.",
+     "note": "`policy.limits[].amount.value` and `policy.limits[].text` hold the limit; the gap is worked out. Not in the source of this row: our own addition, because without a limit nobody can say how much of the risk still needs a hedge.",
      "fields": [],
      "holder": "policy"
     },
@@ -13268,7 +13268,7 @@
      "item": "The limit we set, and what is left to hedge",
      "state": "absent",
      "fix": "other-record",
-     "note": "`policy.limits[].text` and `policy.limits[].amount.value` hold the limit; the gap is worked out. Not in the source of this row: our own addition, from what the element reads, because one of its tasks is to work out what to hedge under the risk policy.",
+     "note": "`policy.limits[].text` and `policy.limits[].amount.value` hold the limit; the gap is worked out. Not in the source of this row: our own addition, because a founder can only tell whether a position is too large when it stands beside a limit.",
      "fields": [],
      "holder": "policy"
     }
@@ -13320,7 +13320,7 @@
      "item": "The security we hold from them",
      "state": "absent",
      "fix": "other-record",
-     "note": "`financial-instrument.kind` guarantee or letter-of-credit, with `financial-instrument.counterparty` and `financial-instrument.principal.value`; `financial-instrument.collateral` is for our own assets only. Part of this is not in the source of this row (security for bills that are not yet overdue): our own addition, because security matters most before a customer stops paying.",
+     "note": "`financial-instrument.kind` guarantee or letter-of-credit, with `financial-instrument.counterparty` and `financial-instrument.principal.value`; `financial-instrument.collateral` is for our own assets only. Part of this is not in the source of this row (security other than a guarantor or a down payment, for bills not yet overdue): our own addition, because security matters most before a customer stops paying.",
      "fields": [],
      "holder": "financial-instrument"
     },
@@ -13336,7 +13336,7 @@
      "item": "What was decided where they are over the limit, and by whom",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.answer`, `decision-record.decided_by` and `decision-record.decided_at` hold it. Not in the source of this row: our own addition, from what the element reads, because one of its tasks is to resolve customers who are over their limit.",
+     "note": "`decision-record.answer`, `decision-record.decided_by` and `decision-record.decided_at` hold it. Not in the source of this row: our own addition, because selling past a limit should be somebody's choice and not an oversight.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -13344,7 +13344,7 @@
      "item": "When the limit is next reviewed",
      "state": "absent",
      "fix": "add-field",
-     "note": "the review date belongs with the limit it questions; `customer.summary` cannot hold a date. customer gains credit_limit. Not in the source of this row: our own addition, from what the element reads, because one of its tasks is to review each customer's credit every year.",
+     "note": "the review date belongs with the limit it questions; `customer.summary` cannot hold a date. customer gains credit_limit. Not in the source of this row: our own addition, because a customer who was safe when the limit was set may not stay so.",
      "fields": [],
      "holder": "customer"
     }
@@ -13438,7 +13438,7 @@
      "item": "Whether it was closed early, why and who decided",
      "state": "partly",
      "fix": "other-record",
-     "note": "status shows it is retired; `decision-record.answer`, `decision-record.decided_by` and `decision-record.decided_at` hold the choice. Not in the source of this row: our own addition, from what the element reads, because one of its tasks is to unwind hedges, and the reason and the name are our own addition.",
+     "note": "status shows it is retired; `decision-record.answer`, `decision-record.decided_by` and `decision-record.decided_at` hold the choice. Not in the source of this row: our own addition, because a hedge that ends early leaves the risk open again, and somebody has to answer for that.",
      "fields": [
       "financial-instrument.status"
      ],
@@ -13547,7 +13547,7 @@
      "item": "What happened, the kind of fraud and how it came to light",
      "state": "held",
      "fix": null,
-     "note": "the account in words, the scheme, the date found and the way it was found are separate fields",
+     "note": "the account in words, the scheme, the date found and the way it was found are separate fields. Part of this is not in the source of this row (how the fraud first came to light): our own addition, because knowing whether a tip, a check or plain luck found it shows a founder which warning signs work.",
      "fields": [
       "fraud-case.summary",
       "fraud-case.scheme",
@@ -13568,13 +13568,14 @@
     },
     {
      "item": "Each payment or bill in dispute, and how the dispute ended",
-     "state": "held",
-     "fix": null,
-     "note": "`fraud-case.disputed`: each payment or invoice in dispute. Not in the source of this row: our own addition, from what the element reads, because two of them are the payments and the invoices.",
+     "state": "partly",
+     "fix": "add-field",
+     "note": "`fraud-case.disputed`: each payment or invoice in dispute, with its amount and day. No field holds how a dispute ended. fraud-case gains that on each disputed item. Not in the source of this row: our own addition, from what the element reads, because two of them are the payments and the invoices.",
      "fields": [
       "fraud-case.accounts[]",
       "fraud-case.disputed"
-     ]
+     ],
+     "holder": "fraud-case"
     },
     {
      "item": "The evidence gathered, by whom and where it is kept",
@@ -13915,7 +13916,7 @@
    "document": "Risk tolerance statement",
    "alternative": "Table of limits in the risk policy",
    "basis": "sourced",
-   "source": "https://sath.nhs.uk/wp-content/uploads/2024/09/141.24-Risk-Appetite-Statement-24-25.pdf",
+   "source": "https://www.leedsbeckett.ac.uk/-/media/files/policies/governance-and-compliance/upgc_risk_appetite.pdf",
    "writes": [],
    "contents": [
     {
@@ -13946,7 +13947,7 @@
      "item": "The stance on each kind of risk in a sentence, zero tolerance included",
      "state": "absent",
      "fix": "other-record",
-     "note": "`policy.rules[].text` holds a stance someone could follow or break, such as none for fraud.",
+     "note": "`policy.rules[].text` holds a stance someone could follow or break, such as none for fraud. Part of this is not in the source of this row (that some risks are not accepted at all): our own addition, because a founder has to know which risks are never worth taking.",
      "fields": [],
      "holder": "policy"
     },
@@ -13962,7 +13963,7 @@
      "item": "What must happen when a limit is passed",
      "state": "absent",
      "fix": "other-record",
-     "note": "`policy.rules[].text` holds who is told and what stops; the breach itself is computed by comparing the register with the limits.",
+     "note": "`policy.rules[].text` holds who is told and what stops; the breach itself is computed by comparing the register with the limits. Not in the source of this row: our own addition, because a limit nobody acts on when it is passed is no limit.",
      "fields": [],
      "holder": "policy"
     },
@@ -14263,7 +14264,7 @@
      "item": "Where and when it was filed, and the proof it arrived",
      "state": "absent",
      "fix": "other-record",
-     "note": "`filing.authority`, `filing.filed_on` and `filing.confirmation` hold it for a regulator; a copy to a lender or shareholder is a disclosure. Not in the source of this row: our own addition, because a founder may have to show that the report went in and went in on time.",
+     "note": "`filing.authority`, `filing.filed_on` and `filing.confirmation` hold it for a regulator; a copy to a lender or shareholder is a disclosure. Part of this is not in the source of this row (the date it was filed, and the proof it arrived): our own addition, because a founder may have to show that the report went in and went in on time.",
      "fields": [],
      "holder": "filing"
     }
@@ -14703,7 +14704,7 @@
      "item": "The conclusion, and the reasoning for and against it",
      "state": "absent",
      "fix": "other-record",
-     "note": "`decision-record.answer` holds the conclusion and `decision-record.reasons[].kind` marks each reason as for or against. Part of this is not in the source of this row (the reasoning against the conclusion): our own addition, because the weak side of a plan has to be seen before it is relied on.",
+     "note": "`decision-record.answer` holds the conclusion and `decision-record.reasons[].kind` marks each reason as for or against. Part of this is not in the source of this row (a place in this memo for the reasoning against the conclusion): our own addition, because the weak side of a plan has to be seen before it is relied on.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -14763,7 +14764,7 @@
      "item": "What each employee was paid and what was held back",
      "state": "absent",
      "fix": "other-record",
-     "note": "`pay-run.lines[].gross.value` holds the pay and `pay-run.lines[].items[].amount.value` each deduction, person by person. Not in the source of this row: from APQC's definition of the activity, which asks for a report for every employee of the tax paid and deducted from their salary.",
+     "note": "`pay-run.lines[].gross.value` holds the pay and `pay-run.lines[].items[].amount.value` each deduction, person by person. Part of this is not in the source of this row (what each single employee was paid and had held back; only totals are asked): from APQC's definition of the activity, which asks for a report for every employee of the tax paid and deducted from their salary.",
      "fields": [],
      "holder": "pay-run"
     },
@@ -15012,7 +15013,7 @@
      "item": "Corrections to earlier returns, each on its own line",
      "state": "held",
      "fix": null,
-     "note": "`journal-entry.evidence`: what proves the entry and its amounts, each as a record route, a path or an artifact id: the calculation behind an estimate, the decision it rests on or the earlier return it corrects",
+     "note": "`journal-entry.evidence`: what proves the entry and its amounts, each as a record route, a path or an artifact id: the calculation behind an estimate, the decision it rests on or the earlier return it corrects. Part of this is not in the source of this row (a separate line for each single correction, not one total per type): our own addition, because a founder who is asked about one old mistake must be able to find it without unpicking a total.",
      "fields": [
       "journal-entry.source",
       "journal-entry.reverses",
@@ -15068,7 +15069,7 @@
      "item": "Each return due, its deadline and the day it was filed",
      "state": "absent",
      "fix": "other-record",
-     "note": "`filing.due` beside `filing.filed_on` shows what was on time, late or still open; `obligation.status` marks a missed duty. Part of this is not in the source of this row (the day it was filed, written beside its deadline): our own addition, because the date is what shows a return was on time if anyone asks later.",
+     "note": "`filing.due` beside `filing.filed_on` shows what was on time, late or still open; `obligation.status` marks a missed duty. Part of this is not in the source of this row (a line that sets the day of filing beside the deadline): our own addition, because the date is what shows a return was on time if anyone asks later.",
      "fields": [],
      "holder": "filing"
     },
@@ -15092,7 +15093,7 @@
      "item": "The checks run, how much was tested and what failed",
      "state": "absent",
      "fix": "other-record",
-     "note": "`control-test.method`, `control-test.sample`, `control-test.exceptions` and `control-test.result` hold one dated test of one check. Part of this is not in the source of this row (how much was tested, and a list of what failed): our own addition, because a list of checks says little until you know how much they covered and what they caught.",
+     "note": "`control-test.method`, `control-test.sample`, `control-test.exceptions` and `control-test.result` hold one dated test of one check. Part of this is not in the source of this row (how much was tested): our own addition, because a list of checks says little until you know how much they covered and what they caught.",
      "fields": [],
      "holder": "control-test"
     },
@@ -15108,7 +15109,7 @@
      "item": "Errors found, and what is being done about each",
      "state": "absent",
      "fix": "other-record",
-     "note": "`audit-finding.condition` holds what was wrong, `audit-finding.corrective_action` the plan that answers it and `audit-finding.due` by when. Part of this is not in the source of this row (what is being done about each error): our own addition, because an error that is only logged comes back.",
+     "note": "`audit-finding.condition` holds what was wrong, `audit-finding.corrective_action` the plan that answers it and `audit-finding.due` by when. Part of this is not in the source of this row (what is still to be done about an error not yet corrected): our own addition, because an error that is only logged comes back.",
      "fields": [],
      "holder": "audit-finding"
     },
@@ -15262,7 +15263,7 @@
      "item": "How far each rate has moved since the last reading",
      "state": "partly",
      "fix": "other-record",
-     "note": "Computed and never stored: the change is worked out from `exchange-rate.rate` on two records of the same pair with different `exchange-rate.rate_date`. Not in the source of this row: from APQC's definition of the activity, which asks for changes in foreign currency value to be monitored.",
+     "note": "Computed and never stored: the change is worked out from `exchange-rate.rate` on two records of the same pair with different `exchange-rate.rate_date`. Part of this is not in the source of this row (how far each rate has moved, when the move is under ten percent): from APQC's definition of the activity, which asks for changes in foreign currency value to be monitored.",
      "fields": [
       "exchange-rate.rate",
       "exchange-rate.rate_date"
@@ -15345,7 +15346,7 @@
      "item": "The bill it settles",
      "state": "held",
      "fix": null,
-     "note": "`payment.invoice` is the invoice id settled in part or full, and `payment.remittance_information` is what the other side sees. Not in the source of this row: our own addition, from what the element reads, which include the invoice.",
+     "note": "`payment.invoice` is the invoice id settled in part or full, and `payment.remittance_information` is what the other side sees. Part of this is not in the source of this row (the bill it settles by name, since only a reason and a reference are asked): our own addition, from what the element reads, which include the invoice.",
      "fields": [
       "payment.invoice",
       "payment.remittance_information"
@@ -15355,7 +15356,7 @@
      "item": "What the bank charges to send it, and which side bears the charge",
      "state": "held",
      "fix": null,
-     "note": "`payment.bank_charges`: what the banks charged to move this payment and who bears it. Not in the source of this row: our own addition, because the charge adds to what the payment costs, or leaves the payee short.",
+     "note": "`payment.bank_charges`: what the banks charged to move this payment and who bears it. Part of this is not in the source of this row (the amount the bank charges, and whether the payee bears any of it): our own addition, because the charge adds to what the payment costs, or leaves the payee short.",
      "fields": [
       "payment.bank_charges"
      ]
@@ -15636,7 +15637,7 @@
    "document": "Export and import control review for a shipment",
    "alternative": "Licence application to the export authority",
    "basis": "sourced",
-   "source": "https://www.utep.edu/research/international-shipping/_Files/docs/International%20Shipment%20Form.pdf",
+   "source": "https://www.uh.edu/research/_downloads/forms/uh-export-control-internationl-shipment-form.pdf",
    "writes": [
     "trade-screening"
    ],
@@ -15665,7 +15666,7 @@
      "item": "Who will finally use it, when that is not the receiver",
      "state": "held",
      "fix": null,
-     "note": "`trade-screening.end_users`: everyone who will finally use the goods, where they are not the party screened",
+     "note": "`trade-screening.end_users`: everyone who will finally use the goods, where they are not the party screened. Part of this is not in the source of this row (naming the final user, which the form asks only by what they do and by whether the goods go on to somebody else): our own addition, because the screening is of names",
      "fields": [
       "trade-screening.end_users"
      ]
@@ -15786,7 +15787,7 @@
      "item": "Who settled the code and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "Held by `decision-record.decided_by` and `decision-record.decided_at`, which this activity cannot write until its decision kind is built. Part of this is not in the source of this row (who settled the code and when, because the signature is on a request for a code and not on a settled one): our own addition, because a founder needs to know whose call the code was if it is questioned.",
+     "note": "Held by `decision-record.decided_by` and `decision-record.decided_at`, which this activity cannot write until its decision kind is built. Part of this is not in the source of this row (the name of the person who settled the code): our own addition, because a founder needs to know whose call the code was if it is questioned.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -16044,12 +16045,11 @@
     },
     {
      "item": "What customs decided: released, held for inspection or refused",
-     "state": "held",
-     "fix": null,
-     "note": "`customs-declaration.customs_decision`: what customs decided on the declaration",
-     "fields": [
-      "customs-declaration.customs_decision"
-     ]
+     "state": "absent",
+     "fix": "add-field",
+     "note": "No field holds what customs decided on the declaration, on which day and why. customs-declaration gains it.",
+     "fields": [],
+     "holder": "customs-declaration"
     }
    ]
   },
@@ -16300,7 +16300,7 @@
      "item": "Proof that goods were sent back or re-exported, when that is the reason",
      "state": "absent",
      "fix": "other-record",
-     "note": "`customs-declaration.direction` shows an export was declared, not that it left; the outbound journey is `shipment.despatched_on` and `shipment.tracking`, with `shipment.outcome` returned. Not in the source of this row: our own addition, because a claim for goods sent back is hard to believe without proof that they left.",
+     "note": "`customs-declaration.direction` shows an export was declared, not that it left; the outbound journey is `shipment.despatched_on` and `shipment.tracking`, with `shipment.outcome` returned. Part of this is not in the source of this row (proof that the goods themselves were sent back, beyond a general proof of entitlement): our own addition, because a claim for goods sent back is hard to believe without proof that they left.",
      "fields": [],
      "holder": "shipment"
     },
@@ -16324,7 +16324,7 @@
    "document": "Letter of credit application",
    "alternative": "Bank guarantee or standby letter of credit request",
    "basis": "sourced",
-   "source": "https://www.idfcfirstbank.com/content/dam/IDFCFirstBank/form-center/trade-and-forex/Letter-of-Credit-Application-new.pdf",
+   "source": "https://www.bk.mufg.jp/global/globalnetwork/asiaoceania/pdf/iform_lc_application.pdf",
    "writes": [
     "financial-instrument"
    ],
