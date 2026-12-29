@@ -29,7 +29,7 @@ Sharing a file is not the rule. Measured on the 15 pull requests open on 2026-12
 
 ### 1.3 No answer is asked for
 
-From 2026-12-21 to 2026-12-29 a pull request had to answer each overlap with a line in its body, and the preflight failed without it. That is gone ([EE-777](../../decisions/EE-777.json)). A pull request says nothing about the others, and none waits for another one's text. The merge queue tests each pull request joined with what lands before it. [`CatchUp.tla`](../daedalus/models/catch-up/README.md) is the model of the old rule, and it stays only while the pinned release of the kit runs it.
+From 2026-12-21 to 2026-12-29 a pull request had to answer each overlap with a line in its body, and the preflight failed without it. That is gone ([EE-777](../../decisions/EE-777.json)). A pull request says nothing about the others, and none waits for another one's text. The merge queue tests each pull request joined with what lands before it. [`CatchUp.tla`](../daedalus/models/catch-up/README.md) is the model of the old rule. It stays only while the pinned release of the kit runs it.
 
 ### 1.4 The eight aspects
 

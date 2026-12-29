@@ -1,6 +1,6 @@
 # Catch-up model
 
-The model of a rule no check follows any more ([EE-777](../../../../decisions/EE-777.json)). From 2026-12-21 to 2026-12-29 two pull requests that touched one topic had to answer each other in their text, and a gate held them until one did. The gate is gone.
+The model of a rule no check follows any more ([EE-777](../../../../decisions/EE-777.json)). From 2026-12-21 to 2026-12-29 two pull requests that touched one topic had to answer each other in their text, and a gate held them until one did. The gate is gone. Of what the model names, only the topic two pull requests share is still read, for [the list of open work](../../../../../packages/daedalus/scripts/catch-up.ts#L93-L110).
 
 The files stay because the pinned release of the kit ([`company/daedalus.json`](../../../../../company/daedalus.json)) runs its own copy of the case [`model-catch-up.json`](../../../../../packages/daedalus/corpus/cases/model-catch-up.json) against this repository, and that case reads this model. They can go once the pin names a release without the case.
 

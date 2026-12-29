@@ -59,7 +59,7 @@ Prevent unverified, undesigned, undecided, or conflicting code changes from merg
 
 - Only a person agrees a view, a decision or a build spec. A view, a five-step line or a decision may arrive in the pull request that carries its code (EE-777): a part the change touches is read as the change leaves it, and every other from the base commit.
 - The preflight does not judge whether a person agreed. The verifier reads the decision, and the quotes check its words.
-- A build still needs its record, and correcting a locked test needs a decision that is on main already.
+- A build still needs its record, and correcting a locked test needs a decision already on main.
 
 Not built: the preflight reading `verified by` citations and resolving them (EE ids against `docs/decisions/`, message ids against a store of the person's messages a check can read), and the end of the exemption for docs pull requests that change a view's status lines (EE-342).
 
@@ -129,7 +129,7 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 
 ### Authority
 
-- `packages/daedalus/scripts/preflight.ts` reads a view, a five-step file or a decision with `git show`: at the head when the change touches it, and at the base when it does not. (`packages/daedalus/scripts/preflight-plan-with-code-test.ts`).
+- `packages/daedalus/scripts/preflight.ts` reads a view, a five-step file or a decision with `git show`: at the head when the change touches it, and at the base otherwise (`packages/daedalus/scripts/preflight-plan-with-code-test.ts`).
 - Gate 6 diffs frozen paths against the skeleton commit recorded in the build spec, allowing merges from `main` while rejecting builder edits to frozen tests.
   When `main` changed a frozen file, the head must hold exactly what git makes by merging the skeleton and `main`: a conflict, a dropped test or any other difference is the builder's edit.
 - Every acceptance test is frozen, whether or not the spec's `frozen` list names it (`packages/daedalus/scripts/preflight-agreed-test.ts`).
@@ -186,7 +186,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Flow 1: an author opens a build
 
 1. The author opens a pull request touching code with a build record in `docs/master/builds/<id>.json` (or `docs/master/daedalus/builds/<id>.json`).
-2. GitHub Actions runs `preflight.ts --base origin/main`. Preflight reads views, five-step entries, and decisions from `origin/main`, or from the pull request when it changes them, verifies gates 1 to 3 (and gates 4 to 6 if a build spec is present), and verifies any shrink-only baselines only shrank.
+2. GitHub Actions runs `preflight.ts --base origin/main`. Preflight reads views, five-step entries, and decisions from `origin/main`, or from the pull request where it changes them, verifies gates 1 to 3 (and gates 4 to 6 if a build spec is present), and verifies any shrink-only baselines only shrank.
 3. On merge queue entry, GitHub runs preflight again against the merge-group commit so a base-branch change (such as a withdrawn decision) cannot slip through on a stale cached pass (`Build.tla`: `cached.cfg` bug path refused).
 
 ### Flow 2: two agents want the same build
@@ -233,8 +233,8 @@ sequenceDiagram
 
 ### Flow 4: two pull requests reach one view
 
-1. Before work an author asks [`catch-up.ts`](../../../packages/daedalus/scripts/catch-up.ts) for the open pull requests on the same views: [the overlap list](gates-before-work.md#15-runtime-view-an-agent-starts-a-build-on-the-programs-view) walks the run.
-2. Neither owes the other a line, and neither waits for the other (EE-777).
+1. Before work an author asks for the open pull requests on the same views: [the run](gates-before-work.md#15-runtime-view-an-agent-starts-a-build-on-the-programs-view).
+2. Neither owes the other a line, and neither waits for the other (EE-777). The old rule's [model](../daedalus/models/catch-up/README.md): `cu-design.cfg` holds, `cu-open-only.cfg` and `cu-newer-only.cfg` break.
 3. Failure path: the two do not fit together. The merge queue tests the second joined with the first, and a failing test puts it out.
 
 ### Flow 5: the healer repairs a red check on a build's pull request
@@ -289,14 +289,14 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 - **EE-461** (Torian, 2026-12-19): `isDocsData` (`doc-claims.lock.json`, standards catalog records and docs-check shrink-only baselines) is docs for preflight (`isDocsPath`) and plan data for CI (`isPlanData`).
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
 - **EE-485** (Torian, 2026-12-21): every page's gap table, and the overlap list, on [their page](gates-before-work.md).
-- **EE-777** (Torian, 2026-12-29): no lines on other pull requests, the plan may arrive with its code, the verifier stops only for a fault it can name.
+- **EE-777** (Torian, 2026-12-29): no lines on other pull requests, the plan may arrive with its code, the verifier stops only for a named fault.
 
 ## Gap table
 
 | # | State | Answer |
 |---|---|---|
 | 1 | answered | [Black box: Structure](#structure): a build is created when a code PR adds a build record; a claim is created by atomic `claims.ts take` |
-| 2 | answered | [Black box: Behavior](#behavior): preflight reads views, five-step entries, and decisions from `origin/main`, and from the change only where the change touches them |
+| 2 | answered | [Black box: Behavior](#behavior): preflight reads views, five-step entries, and decisions from `origin/main`, or from the change where it touches them |
 | 3 | answered | [Black box: Derivation](#derivation): state is derived on every read; base-branch changes take effect immediately |
 | 4 | answered | [Black box: Behavior](#behavior): no build record is `unplanned`; a missing view, five-step line, or decision fails its gate in order |
 | 5 | answered | a build waiting on a decision stays `passed`; the decision it waits on is a person step with a deadline, a reminder, the delegate holder, and then level 0, [B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step) (model [`PersonWait.tla`](../B15-programs/models/person-wait/PersonWait.tla)). Nothing merges on its own |
@@ -310,7 +310,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 
 ## Open work
 
-- **The overlap list and the page gap table (EE-485):** their conditions and builds in order, on [their page](gates-before-work.md).
+- **The overlap list and the page gap table (EE-485):** conditions and builds, on [their page](gates-before-work.md).
 - **Require `preflight.yml` and enable `--claims` in CI:** Make `.github/workflows/preflight.yml` required on `main`, enable `--claims` with `--hold` and merge-group handling, add `refs/claims/*` ruleset, auto-delete merged claim refs, and schedule hourly `claims.ts expire`.
 - **Resolve `verified by` and `agreed_by` citations (EE-342):** Verify EE ids against `docs/decisions/` and message ids against the conversation store, and end the docs-only exemption for status-line edits.
 - **Per-harness GitHub App identity and view claims (EE-462):** Separate agent tokens for real claim authorship, and add `refs/claims/view-<id>` for concurrent spec writers.
