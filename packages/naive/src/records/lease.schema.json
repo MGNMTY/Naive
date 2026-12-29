@@ -33,5 +33,100 @@
     "document": { "type": "string", "description": "Where the signed lease is kept" },
     "status": { "enum": ["proposed", "active", "notice-given", "ended"], "description": "proposed waits on the founder's decision to sign" },
     "note": { "type": "string" }
-  }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Where one lease or space commitment stands. Signing, giving notice and ending are a person's.",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "notice-given": {
+          "stage": "open"
+        },
+        "ended": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "propose": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed."
+        },
+        "sign": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person signs {id}, because it commits the business and may bind a founder personally."
+        },
+        "give-notice": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person gives notice on {id}."
+        },
+        "withdraw-notice": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that both sides agreed {id} goes on after notice was given."
+        },
+        "drop-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person drops {id} while nobody has signed it."
+        },
+        "end": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person records that {id} ended."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "propose",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "sign",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "give-notice",
+          "to": "notice-given"
+        },
+        {
+          "from": "notice-given",
+          "on": "withdraw-notice",
+          "to": "active"
+        },
+        {
+          "from": "proposed",
+          "on": "drop-proposed",
+          "to": "ended"
+        },
+        {
+          "from": [
+            "active",
+            "notice-given"
+          ],
+          "on": "end",
+          "to": "ended"
+        }
+      ]
+    }
+  ]
 }
