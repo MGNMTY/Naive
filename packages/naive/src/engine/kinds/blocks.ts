@@ -827,27 +827,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "file": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone files {id}"
+        "why": "only a person files {id}"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone starts working {id}"
+        "why": "only a person starts working {id}"
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone resolves {id}"
+        "why": "only a person resolves {id}"
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone reopens {id} when it comes back"
+        "why": "only a person reopens {id} when it comes back"
       },
       "drop": {
         "class": "act",
@@ -856,8 +856,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "why": "only a person decides {id} will not be worked"
       },
       "mark-duplicate": {
-        "by": "anyone",
-        "why": "anyone marks {id} a duplicate of another bug"
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} a duplicate of another bug"
       }
     },
     "moves": [
@@ -3188,9 +3189,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "propose": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id}"
+        "why": "Naive's own code or a person proposes {id}"
       },
       "activate": {
         "class": "act",
@@ -5221,6 +5222,109 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "obligation",
+    "record": "obligation",
+    "schema": "obligation.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one duty with a date stands. Naive's code raises it and says when the date was missed; only a person says it was met or does not apply.",
+    "fallback": "upcoming",
+    "states": {
+      "upcoming": {
+        "stage": "proposed"
+      },
+      "met": {
+        "stage": "done"
+      },
+      "missed": {
+        "stage": "open"
+      },
+      "not-applicable": {
+        "stage": "gone"
+      }
+    },
+    "events": {
+      "record": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} on the compliance calendar."
+      },
+      "meet": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} was met, because a person files, signs and pays, and the proof is theirs."
+      },
+      "miss": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person records that the date of {id} passed with nothing filed."
+      },
+      "rule-out": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} does not apply to the business."
+      },
+      "apply-again": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person says {id} applies after all."
+      },
+      "come-round": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person sets the next date of {id}, which comes round again."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "record",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "meet",
+        "to": "met"
+      },
+      {
+        "from": "upcoming",
+        "on": "miss",
+        "to": "missed"
+      },
+      {
+        "from": [
+          "upcoming",
+          "missed"
+        ],
+        "on": "rule-out",
+        "to": "not-applicable"
+      },
+      {
+        "from": "not-applicable",
+        "on": "apply-again",
+        "to": "upcoming"
+      },
+      {
+        "from": [
+          "met"
+        ],
+        "on": "come-round",
+        "to": "upcoming"
+      }
+    ]
+  },
+  {
     "kind": "obligation-assessment",
     "record": "obligation-assessment",
     "schema": "obligation-assessment.schema.json",
@@ -6033,6 +6137,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "postmortem",
+    "record": "postmortem",
+    "schema": "postmortem.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one postmortem stands. A person reviews it before it closes.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "reviewed": {
+        "stage": "open"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "review": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reviews {id}."
+      },
+      "send-back": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends {id} back to be written again."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "review",
+        "to": "reviewed"
+      },
+      {
+        "from": "reviewed",
+        "on": "send-back",
+        "to": "draft"
+      },
+      {
+        "from": "reviewed",
+        "on": "close",
+        "to": "closed"
+      }
+    ]
+  },
+  {
     "kind": "press-release",
     "record": "press-release",
     "schema": "press-release.schema.json",
@@ -6246,6 +6421,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "from": "draft",
         "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "process",
+    "record": "process",
+    "schema": "process.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one business process stands. A person adopts it and retires it.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "adopt": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person adopts {id}, because people will work by it."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once people work by it."
+      },
+      "drop-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while it is a draft."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "adopt",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "drop-draft",
         "to": "retired"
       }
     ]
@@ -7516,27 +7762,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "file": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone files {id}"
+        "why": "only a person files {id}"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone starts working {id}"
+        "why": "only a person starts working {id}"
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone resolves {id}"
+        "why": "only a person resolves {id}"
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone reopens {id} when it comes back"
+        "why": "only a person reopens {id} when it comes back"
       }
     },
     "moves": [
@@ -7892,6 +8138,262 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "service-engagement",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one client engagement stands. Starting, pausing and ending it are a person's.",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "paused": {
+        "stage": "open"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed."
+      },
+      "start": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person starts {id}, once the client signed the statement of work."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person starts {id} again."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "start",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "paused"
+      },
+      {
+        "from": "paused",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "close",
+        "to": "closed"
+      },
+      {
+        "from": [
+          "proposed",
+          "active",
+          "paused"
+        ],
+        "on": "cancel",
+        "to": "cancelled"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement-changes",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "changes[].status",
+    "list": "changes",
+    "at": "status",
+    "part_id": "id",
+    "says": "Where one change of scope stands. A person approves it before the work.",
+    "fallback": "requested",
+    "states": {
+      "requested": {
+        "stage": "proposed"
+      },
+      "approved": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "rejected": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "request": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes the change down first as a request."
+      },
+      "approve": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person approves a change of scope, because it changes the price and the date."
+      },
+      "reject": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person turns a change of scope down."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "request",
+        "to": "requested"
+      },
+      {
+        "from": "requested",
+        "on": "approve",
+        "to": "approved"
+      },
+      {
+        "from": "requested",
+        "on": "reject",
+        "to": "rejected"
+      }
+    ]
+  },
+  {
+    "kind": "service-engagement-deliverables",
+    "record": "service-engagement",
+    "schema": "service-engagement.schema.json",
+    "field": "deliverables[].status",
+    "list": "deliverables",
+    "at": "status",
+    "part_id": "id",
+    "says": "Where one thing promised to the client stands. Handing it over and the client's answer are recorded by a person.",
+    "fallback": "planned",
+    "states": {
+      "planned": {
+        "stage": "proposed"
+      },
+      "in-progress": {
+        "stage": "open"
+      },
+      "delivered": {
+        "stage": "open"
+      },
+      "accepted": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "rejected": {
+        "stage": "open"
+      }
+    },
+    "events": {
+      "plan": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person plans the deliverable first."
+      },
+      "work": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person records that work on the deliverable began, again after the client turned it down."
+      },
+      "deliver": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person hands the deliverable to the client."
+      },
+      "accept": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that the client accepted the deliverable."
+      },
+      "turn-down": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that the client turned the deliverable down."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "plan",
+        "to": "planned"
+      },
+      {
+        "from": [
+          "planned",
+          "rejected"
+        ],
+        "on": "work",
+        "to": "in-progress"
+      },
+      {
+        "from": "in-progress",
+        "on": "deliver",
+        "to": "delivered"
+      },
+      {
+        "from": "delivered",
+        "on": "accept",
+        "to": "accepted"
+      },
+      {
+        "from": "delivered",
+        "on": "turn-down",
+        "to": "rejected"
+      }
+    ]
+  },
+  {
     "kind": "service-level",
     "record": "service-level",
     "schema": "service-level.schema.json",
@@ -7992,6 +8494,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "from": "draft",
         "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "service-offer",
+    "record": "service-offer",
+    "schema": "service-offer.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one service on the catalogue stands. A person approves it for sale.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "offered": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "offer": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person offers {id} for sale, because its price and promise are made in public."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person takes {id} off sale."
+      },
+      "drop-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while it is a draft."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "offer",
+        "to": "offered"
+      },
+      {
+        "from": "offered",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "drop-draft",
         "to": "retired"
       }
     ]
@@ -8654,7 +9227,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "states": {
       "new": {
         "stage": "open",
-        "says": "Filed, and nobody has started it"
+        "says": "Filed, and nobody has taken it on, so Naive's own triage still fills in what it is about",
+        "still_open": [
+          "reason",
+          "severity",
+          "bug",
+          "capability",
+          "repeat_of"
+        ]
       },
       "open": {
         "stage": "open",
@@ -8677,27 +9257,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "file": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone files {id}"
+        "why": "only a person files {id}"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone starts working {id}"
+        "why": "only a person starts working {id}"
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone resolves {id}"
+        "why": "only a person resolves {id}"
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone reopens {id} when it comes back"
+        "why": "only a person reopens {id} when it comes back"
       },
       "close": {
         "by": "person",
@@ -8705,12 +9285,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "why": "only a person finally closes {id}, because a closed case is never worked again"
       },
       "wait": {
-        "by": "anyone",
-        "why": "anyone puts {id} on the customer"
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts {id} on the customer"
       },
       "hear": {
-        "by": "anyone",
-        "why": "anyone records that the customer answered {id}"
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person records that the customer answered {id}"
       }
     },
     "moves": [

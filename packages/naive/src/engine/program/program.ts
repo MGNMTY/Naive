@@ -74,7 +74,16 @@ export type Facts = {
   readonly searched?: readonly Searched[];
   /** The other records of the subject's type, for a task that compares. `records` holds only the subject itself. */
   readonly others?: readonly Rec[];
+  /** Which of the process's own records rest on an older version of something that was read for them (./behind.ts). Only for a program that asks for it (`ProgramDef.behind`). */
+  readonly behind?: readonly Behind[];
 };
+
+/**
+ * A record of the process that rests on an older version of one input: the record, the activity that read the input for it,
+ * the input, the version that was read, and the version that stands now, or null when that record is gone. A version is the
+ * hash a run names in `basedOn`.
+ */
+export type Behind = { readonly place: string; readonly id: string; readonly element: string; readonly record: string; readonly input: string; readonly read: string; readonly now: string | null };
 
 /** One search a run made, as a record that names its searches holds it. */
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
@@ -569,6 +578,8 @@ export type ProgramDef = {
   /** A subject that has ended still gets runs, because what it left in the world can still need one: units of a product that is no longer sold. */
   readonly evenEnded?: true;
   readonly maxTries?: number;
+  /** The facts say which of the process's own records rest on an older input (`Facts.behind`). Unset, nothing is looked up, because it reads what every earlier run wrote. */
+  readonly behind?: true;
   readonly unplaced?: readonly CodeStep[];
   /**
    * What a person has to see before anything else this process says, worked out from the live records each time it is
