@@ -28,6 +28,9 @@ export type Writer = { readonly run: string; readonly task: string; readonly act
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
 
+/** The last thing one task wrote in one record that went live, and the version of each record it was worked out from. */
+export type Rested = { readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
+
 /** What one answer of a model used, in the run and the step that asked for it. It holds no price and nothing that was said. */
 export type Spent = {
   readonly run: string; readonly process: string; readonly step: string; readonly engine: "model"; readonly model: string;
@@ -69,6 +72,8 @@ export type KeeperShape = {
   readonly text: (_source: string) => Does<string>;
   /** What runs wrote at these places, the oldest first, or only what one run wrote. */
   readonly wrote: (_places: readonly string[], _run?: string) => Does<readonly Written[]>;
+  /** What the records at these places rest on, for each of the named tasks that wrote in one, the oldest first. A draft that became the record counts for the task that drafted it. */
+  readonly rests: (_places: readonly string[], _tasks: readonly string[]) => Does<readonly Rested[]>;
   /** The person of the business a typed name means, or why it means nobody who may answer. */
   readonly meant: (_said: string) => Does<{ readonly by: string } | { readonly why: string }>;
   /** Why this name is nobody in the business, or null. */
