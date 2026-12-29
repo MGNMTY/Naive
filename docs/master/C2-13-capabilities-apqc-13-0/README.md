@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document, Program, Register and Request lifecycle shapes, and on Process and Postmortem |
 | Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
@@ -117,7 +117,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `project` | Program | 13.0 | 13.0 | [project.json](kinds/project.json) |
 | `project-stakeholder-register` | Register | 13.2 | 13.2 | [project-stakeholder-register.json](kinds/project-stakeholder-register.json) |
 | `knowledge-article` | Document | 13.0 | 13.0 | [knowledge-article.json](kinds/knowledge-article.json) |
-| `process` | Process | 13.1 (13.1.4 and 13.1.5) | 13.1 | [process.json](kinds/process.json) |
+| `process` | Process | 13.1 (13.1.1 to 13.1.5) | 13.1 | [process.json](kinds/process.json) |
 | `postmortem` | Postmortem | 13.3.3 | 13.3 | [postmortem.json](kinds/postmortem.json) |
 
 A business process and a postmortem have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
@@ -126,7 +126,7 @@ Not built (owner F-master): the guard that a postmortem closes only when each of
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`cancel-draft`, `create`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
+- A program writes a draft (`cancel-draft`, `create`, `draft`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check, and drops one (`drop-draft`). The sender is code.
 - Every other act (`complete`, `fulfil`, `pause`) is a person's.
 - An event the schema gives to a person stays a person's.
 
@@ -141,7 +141,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly.
 
 The table's owner column for two kinds is older than this re-derivation. The placement rule gives the venture for `project`, because 13.2.3 and IT's 8.2.2 both write it, and 13.6 for `knowledge-article`, whose writers all sit in 13.6. The two contracts change with the build that declares those writers (Open work).
 
@@ -212,7 +212,7 @@ sequenceDiagram
 6. A figure that crosses its measure's decision line opens a run of 13.1.5 or raises a request to the owner of the work measured. The request is a node of the inputs and requests view.
 7. End: the measure is active, its figures are reproducible from records, and no figure is stored.
 
-On [a page of its own](scenarios.md): [two people act on one postmortem, and a process dies (13.3.3)](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333). The last one fails when an agent acts (Process-anyone, Postmortem-anyone), nothing is compared (Process-norecheck, Postmortem-norecheck) or the timeline is written first (Process-logfirst, Postmortem-logfirst).
+On [a page of its own](scenarios.md): [two people act on one postmortem, and a process dies (13.3.3)](scenarios.md#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333). It fails when an agent acts (Process-anyone, Postmortem-anyone), nothing is compared (Process-norecheck, Postmortem-norecheck) or the timeline is written first (Process-logfirst, Postmortem-logfirst).
 
 ## Relationships
 
@@ -255,7 +255,7 @@ The measure, the improvement project and the four new types have no model (Open 
 |---|---|---|
 | One owner per record type | every record type of Capabilities has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists them as having no declared writer in code yet |
 | No orphan read | every input has a writer, a computing element, a request or a need | the same script |
-| A person commits | no agent adopts a process, activates a project or sets a target | the design configs of the four shapes |
+| A person commits | no agent adopts a process, activates a project or sets a target | the design configs of the four shapes and of Process |
 | One fact, one place | a figure is computed from records and stored nowhere | not measured yet |
 
 ### Conditions

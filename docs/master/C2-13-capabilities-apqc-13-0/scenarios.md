@@ -57,7 +57,7 @@ sequenceDiagram
 2. Before that write lands, the co-founder closes M. Node `postmortem:M`: reviewed to closed (`close`, person), with its line on the timeline.
 3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `postmortem:M`: stays closed.
 4. Failure: without that compare, a closed postmortem would stand as a draft again, and a retired process would come back the same way (Process-norecheck.cfg, Postmortem-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Process-anyone.cfg, Postmortem-anyone.cfg). The door holds its write as a draft, and the node does not move.
+5. Failure: an agent writes or drops a draft itself (Process-anyone.cfg, Postmortem-anyone.cfg). The door holds its write as a draft, and the node does not move.
 6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Process-logfirst.cfg, Postmortem-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
 7. End: M is closed once, and the founder, told so, writes what was missing as a postmortem of its own.
 
@@ -67,15 +67,15 @@ For the moves on this page.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | a table of moves changes only by a Naive pull request ([the view's](README.md#gap-table) row 1) |
-| 2 | answered | each kind's own row 2: [process](README.md#gap-table-for-the-process-kind), [postmortem](README.md#gap-table-for-the-postmortem-kind) |
+| 1 | answered | a table of moves changes only by a Naive pull request ([the moves](#the-moves)) |
+| 2 | answered | each kind says so in its own row 2, where it may be open: [process](README.md#gap-table-for-the-process-kind), [postmortem](README.md#gap-table-for-the-postmortem-kind) |
 | 3 | answered | a person or Naive's own code asks for each move ([the moves](#the-moves)); no record moves itself |
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | answered | each kind's own row 5 ([the view](README.md#gap-table)) |
+| 5 | answered | each kind says so in its own row 5, where it may be open: [process](README.md#gap-table-for-the-process-kind), [postmortem](README.md#gap-table-for-the-postmortem-kind) |
 | 6 | answered | a move made twice has no row the second time ([the moves](#the-moves)) |
 | 7 | answered | a move judged from an old copy is refused ([scenario](#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333), step 3) |
 | 8 | not applicable | a move runs no model step |
-| 9 | answered | each kind's own row 9 ([the view](README.md#gap-table)) |
+| 9 | answered | each kind says so in its own row 9: [process](README.md#gap-table-for-the-process-kind), [postmortem](README.md#gap-table-for-the-postmortem-kind) |
 | 10 | answered | the first write lands and the second is refused ([scenario](#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333)) |
 | 11 | open | a process that dies halfway leaves a state the table has ([scenario](#scenario-3-two-people-act-on-one-postmortem-and-a-process-dies-1333), step 6); not built (owner F-master): finding the missing timeline line and writing it |
 | 12 | answered | a person makes every move not marked `!` ([the moves](#the-moves)) |
