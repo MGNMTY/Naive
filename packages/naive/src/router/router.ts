@@ -66,7 +66,7 @@ import { versionScopeCommits } from "../engine/version-scopes.ts";
 // Loading the workers module registers the worker and the target part with the door (EE-300). The
 // router already imported it, so the kinds load with no new edge from this file into the kinds.
 import "../engine/agents/workers.ts";
-import { admitWrite, blockDoor, inProposedStage, leaveDraftRefusal, readerFor, writeLockOf } from "../platform/graph/admit.ts";
+import { admitWrite, afterWriteOf, blockDoor, inProposedStage, leaveDraftRefusal, readerFor, writeLockOf } from "../platform/graph/admit.ts";
 import { timeBoxSpan } from "../engine/time-box-span.ts";
 import { configOf, hold } from "../engine/gate.ts";
 // The one write past a decision class (EE-531): a program's run keeps working on a record that is only proposed.
@@ -1172,6 +1172,9 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   const committed = yield* (locks && !held2 ? withRecordLockEffect(dir, file, commit) : commit);
   if (committed.refused) return committed.refused;
   const entry = committed.entry;
+  // What the kind says follows its record's write (registerAfterWrite, packages/naive/src/platform/graph/admit.ts), once the write is on disk.
+  const follows = held2 ? undefined : afterWriteOf(r.record);
+  if (follows) yield* follows(dir, rec);
   const detector = ledger ? yield* Effect.promise(() => ledger.after(entry.hash)) : null;
   let briefOut = {};
   if (briefFile && briefText !== null) {
