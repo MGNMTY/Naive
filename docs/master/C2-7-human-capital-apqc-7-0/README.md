@@ -451,8 +451,8 @@ A new version follows rule 2.
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the employee case, the answers of staff to a survey, employee communication, the help given to a leaver and each support program (EE-615), account pointer and status fields on a person entry, the move of staff names to the table of contact details (EE-612), and the role labor representative on the relationship kind.
-  Built of these: the help to a leaver, a field of `departure`.
+- Not built; owner F-master: record schemas for the ten new types of the needs and for a benefit claim, the help given to a leaver and each support program (EE-615), account pointer and status fields on a person entry, the move of staff names to the table of contact details (EE-612), and the role labor representative on the relationship kind.
+  Built since: N2, N4, N7, N8, N9, the benefit claim and the help to a leaver (in `departure`).
 - One build contract per record type listed at the end of Build contracts, and lifecycle models for the employee case and the account pointer.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions HC-2 to HC-8.

@@ -115,7 +115,7 @@ Definition: Brings people in, sets and reviews what each is to achieve, and deve
 | 7.3.1 Manage employee onboarding | the onboarding plan and the person joined (account pointer joined, first training records) |
 | 7.3.2 Manage employee performance | performance reviews and the one-on-one obligation per pair |
 | 7.3.3 Manage employee career development | career plans and succession plans, with the development they need as training plans |
-| 7.3.4 Develop and train employees | training needs, programs the training records of what was learned, and employees' certificates |
+| 7.3.4 Develop and train employees | training needs, programs, the training records of what was learned, and employees' certificates |
 
 APQC note (verbatim): "Assisting employees in developing their capabilities, and providing them counseling services. Handle the orientation and deployment of the employees. Administer the performance of employees. Administer the development and enhancement of the employees. Provide training and development programs for employees."
 
