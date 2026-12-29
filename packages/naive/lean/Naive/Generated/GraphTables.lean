@@ -31,6 +31,34 @@ def access_grant : Table := {
     { src := "proposed", event := "retire-proposed", to := some "retired", guards := [] }
   ]
 }
+/-- The advice-given kind's table, as describe in machine.ts gives it. -/
+def advice_given : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "open", stage := .«open», absorbing := false },
+    { name := "in-progress", stage := .«open», absorbing := false },
+    { name := "resolved", stage := .done, absorbing := false },
+    { name := "closed", stage := .done, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "open", guards := [] },
+    { src := "open", event := "start", to := some "in-progress", guards := [] },
+    { src := "in-progress", event := "resolve", to := some "resolved", guards := [] },
+    { src := "resolved", event := "reopen", to := some "in-progress", guards := [] },
+    { src := "resolved", event := "close", to := some "closed", guards := [] },
+    { src := "open", event := "withdraw", to := some "withdrawn", guards := [] },
+    { src := "in-progress", event := "withdraw", to := some "withdrawn", guards := [] }
+  ]
+}
 /-- The advocacy-position kind's table, as describe in machine.ts gives it. -/
 def advocacy_position : Table := {
   states := [
@@ -123,39 +151,13 @@ def audit : Table := {
   ]
 }
 /-- The audit-finding kind's table, as describe in machine.ts gives it. -/
-def audit_finding : Table := {
-  states := [
-    { name := "absent", stage := .absent, absorbing := false },
-    { name := "open", stage := .«open», absorbing := false },
-    { name := "in-progress", stage := .«open», absorbing := false },
-    { name := "resolved", stage := .done, absorbing := false },
-    { name := "closed", stage := .done, absorbing := true },
-    { name := "withdrawn", stage := .gone, absorbing := true }
-  ],
-  events := [
-    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
-  ],
-  moves := [
-    { src := "absent", event := "create", to := some "open", guards := [] },
-    { src := "open", event := "start", to := some "in-progress", guards := [] },
-    { src := "in-progress", event := "resolve", to := some "resolved", guards := [] },
-    { src := "resolved", event := "reopen", to := some "in-progress", guards := [] },
-    { src := "resolved", event := "close", to := some "closed", guards := [] },
-    { src := "open", event := "withdraw", to := some "withdrawn", guards := [] },
-    { src := "in-progress", event := "withdraw", to := some "withdrawn", guards := [] }
-  ]
-}
+def audit_finding : Table := advice_given
 /-- The authority-notice kind's table, as describe in machine.ts gives it. -/
-def authority_notice : Table := audit_finding
+def authority_notice : Table := advice_given
 /-- The background-check kind's table, as describe in machine.ts gives it. -/
 def background_check : Table := asset_booking
 /-- The bargaining-round kind's table, as describe in machine.ts gives it. -/
-def bargaining_round : Table := audit_finding
+def bargaining_round : Table := advice_given
 /-- The benefit-claim kind's table, as describe in machine.ts gives it. -/
 def benefit_claim : Table := {
   states := [
@@ -441,6 +443,8 @@ def corporate_transaction : Table := audit
 def corrective_action : Table := audit
 /-- The cost-estimate kind's table, as describe in machine.ts gives it. -/
 def cost_estimate : Table := advocacy_position
+/-- The counsel-work kind's table, as describe in machine.ts gives it. -/
+def counsel_work : Table := advice_given
 /-- The crisis-arrangement kind's table, as describe in machine.ts gives it. -/
 def crisis_arrangement : Table := advocacy_position
 /-- The customer-journey kind's table, as describe in machine.ts gives it. -/
@@ -481,7 +485,7 @@ def decision : Table := {
   ]
 }
 /-- The departure kind's table, as describe in machine.ts gives it. -/
-def departure : Table := audit_finding
+def departure : Table := advice_given
 /-- The disclosure kind's table, as describe in machine.ts gives it. -/
 def disclosure : Table := {
   states := [
@@ -574,11 +578,13 @@ def employee_certificate : Table := access_grant
 /-- The employee-journey kind's table, as describe in machine.ts gives it. -/
 def employee_journey : Table := advocacy_position
 /-- The employee-suggestion kind's table, as describe in machine.ts gives it. -/
-def employee_suggestion : Table := audit_finding
+def employee_suggestion : Table := advice_given
 /-- The employer-promise kind's table, as describe in machine.ts gives it. -/
 def employer_promise : Table := advocacy_position
 /-- The employment-contract kind's table, as describe in machine.ts gives it. -/
 def employment_contract : Table := contract
+/-- The engagement-program kind's table, as describe in machine.ts gives it. -/
+def engagement_program : Table := advocacy_position
 /-- The exercise kind's table, as describe in machine.ts gives it. -/
 def exercise : Table := {
   states := [
@@ -675,7 +681,7 @@ def fixed_asset : Table := {
 /-- The forecast kind's table, as describe in machine.ts gives it. -/
 def forecast : Table := advocacy_position
 /-- The fraud-case kind's table, as describe in machine.ts gives it. -/
-def fraud_case : Table := audit_finding
+def fraud_case : Table := advice_given
 /-- The gap kind's table, as describe in machine.ts gives it. -/
 def gap : Table := {
   states := [
@@ -767,21 +773,25 @@ def idea_slot : Table := {
   ]
 }
 /-- The incident kind's table, as describe in machine.ts gives it. -/
-def incident : Table := audit_finding
+def incident : Table := advice_given
 /-- The inclusion-plan kind's table, as describe in machine.ts gives it. -/
 def inclusion_plan : Table := advocacy_position
 /-- The instruction-file kind's table, as describe in machine.ts gives it. -/
 def instruction_file : Table := access_grant
+/-- The interest-declaration kind's table, as describe in machine.ts gives it. -/
+def interest_declaration : Table := advice_given
 /-- The inventory-item kind's table, as describe in machine.ts gives it. -/
 def inventory_item : Table := access_grant
 /-- The invoice kind's table, as describe in machine.ts gives it. -/
 def invoice : Table := contract
 /-- The ip-asset kind's table, as describe in machine.ts gives it. -/
 def ip_asset : Table := access_grant
+/-- The ip-use kind's table, as describe in machine.ts gives it. -/
+def ip_use : Table := advice_given
 /-- The it-calendar-entry kind's table, as describe in machine.ts gives it. -/
 def it_calendar_entry : Table := access_grant
 /-- The it-customer-need kind's table, as describe in machine.ts gives it. -/
-def it_customer_need : Table := audit_finding
+def it_customer_need : Table := advice_given
 /-- The job-family kind's table, as describe in machine.ts gives it. -/
 def job_family : Table := access_grant
 /-- The job-requisition kind's table, as describe in machine.ts gives it. -/
@@ -853,7 +863,7 @@ def ledger_account : Table := access_grant
 /-- The legal-hold kind's table, as describe in machine.ts gives it. -/
 def legal_hold : Table := audit
 /-- The legal-matter kind's table, as describe in machine.ts gives it. -/
-def legal_matter : Table := audit_finding
+def legal_matter : Table := advice_given
 /-- The limit kind's table, as describe in machine.ts gives it. -/
 def limit : Table := {
   states := [
@@ -905,6 +915,8 @@ def maintenance_procedure : Table := advocacy_position
 def market_study : Table := advocacy_position
 /-- The marketing-plan kind's table, as describe in machine.ts gives it. -/
 def marketing_plan : Table := advocacy_position
+/-- The matter-budget kind's table, as describe in machine.ts gives it. -/
+def matter_budget : Table := advocacy_position
 /-- The meeting kind's table, as describe in machine.ts gives it. -/
 def meeting : Table := {
   states := [
@@ -1022,7 +1034,7 @@ def opportunity : Table := {
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
 /-- The part-disposition kind's table, as describe in machine.ts gives it. -/
-def part_disposition : Table := audit_finding
+def part_disposition : Table := advice_given
 /-- The partner kind's table, as describe in machine.ts gives it. -/
 def partner : Table := access_grant
 /-- The pay-run kind's table, as describe in machine.ts gives it. -/
@@ -1264,7 +1276,7 @@ def reasoning_loop : Table := {
   ]
 }
 /-- The recall kind's table, as describe in machine.ts gives it. -/
-def «recall» : Table := audit_finding
+def «recall» : Table := advice_given
 /-- The recipe kind's table, as describe in machine.ts gives it. -/
 def recipe : Table := {
   states := [
@@ -1383,7 +1395,7 @@ def safe_work_permit : Table := asset_booking
 /-- The sales-order kind's table, as describe in machine.ts gives it. -/
 def sales_order : Table := contract
 /-- The security-alert kind's table, as describe in machine.ts gives it. -/
-def security_alert : Table := audit_finding
+def security_alert : Table := advice_given
 /-- The segment kind's table, as describe in machine.ts gives it. -/
 def segment : Table := access_grant
 /-- The service kind's table, as describe in machine.ts gives it. -/
