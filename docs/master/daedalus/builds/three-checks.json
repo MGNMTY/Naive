@@ -83,7 +83,7 @@
       "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
       "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "2641efce3d914fe7861f09bf188ee5017a973738",
     "frozen": [
       "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
       "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
