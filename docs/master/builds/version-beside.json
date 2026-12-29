@@ -112,8 +112,8 @@
       },
       {
         "file": "packages/naive/src/engine/program/beside-test.ts",
-        "at": "2cbc443deaec6be695705c73aa49f8be360dd7bc",
-        "what": "Extra cases. Four were added: a step that changes a record keeps a person's words when its work comes out as before, it does not write over somebody else's draft, a no ends a version that an earlier rerun left waiting, and somebody else's draft still counts after the record itself was changed. The process of one step that a case used has moved to beside-for-tests.ts, and the helper that reads a draft takes the record's name. No case that was there checks less.",
+        "at": "a205207360db503855dae1a6c60abce9e3a7cfe3",
+        "what": "Extra cases. Five were added: a step that changes a record keeps a person's words when its work comes out as before, it does not write over somebody else's draft, a no ends a version that an earlier rerun left waiting, over an approved record and over one that is not approved yet, and somebody else's draft still counts after the record itself was changed. The process of one step that a case used has moved to beside-for-tests.ts, and the helper that reads a draft takes the record's name. The case of a record nobody approved now also looks for the old version. No case that was there checks less.",
         "agreed_by": "EE-689"
       },
       {
