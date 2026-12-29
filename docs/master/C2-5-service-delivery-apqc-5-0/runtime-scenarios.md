@@ -91,7 +91,7 @@ sequenceDiagram
 
 ## Gap table
 
-The 12 questions of the [gap table](../README.md#gap-table), for the flows of the five scenarios. What concerns the function or one record type is answered in [the view's own tables](README.md#gap-table).
+The 12 questions of the [gap table](../README.md#gap-table), for the four flows of Scenarios 1, 2, 4 and 5. What concerns the function or one record type is answered in [the view's own tables](README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
@@ -105,5 +105,5 @@ The 12 questions of the [gap table](../README.md#gap-table), for the flows of th
 | 8 | answered | every run is bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | answered | a delivery that was missed stays missed, with its cause written on it ([Scenario 5](#scenario-5-a-run-is-missed-and-the-cause-is-written-on-it-533-and-534), step 4) |
 | 10 | answered | planning and startup may change one service system at the same moment, and the later write reads the earlier one first; both orders are tested ([the test](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.2-perform-service-delivery-system-startup/program-test.ts)) |
-| 11 | open | not built (owner F-master): one of these flows is stopped by a person part way, and what state its record is left in |
+| 11 | open | not built (owner F-master): one of these four flows is stopped by a person part way, and what state its record is left in |
 | 12 | answered | each step says who acts: code, or a person by a signed act; an agent's own attempt is held ([Scenario 4](#scenario-4-a-service-system-is-started-and-put-live-532), step 5) |
