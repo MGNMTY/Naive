@@ -147,7 +147,7 @@ test("dispatchRule refuses unknown and retired rule IDs and enforces advisory vs
   assert.equal(failReport.exitCode, 1);
 
   const advisoryReport = await Effect.runPromise(
-    dispatchRule("daedalus:first-consumer", { root: "/repo" }).pipe(
+    dispatchRule("daedalus:draft", { root: "/repo" }).pipe(
       Effect.provide(ProcessFake(() => ({ status: 1, stdout: "advisory finding", stderr: "" }))),
     ),
   );
