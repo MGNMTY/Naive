@@ -75,6 +75,14 @@
       "packages/naive/src/engine/program/there-but-lacks-test.ts",
       "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Kpr9MqxAm7cSnmutaFbUPE",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/there-but-lacks-on-postgres-test.ts",
+        "at": "5cc30f05365a49d2cdbc9d4d66cc153f6df6ea20",
+        "what": "A wrong example: the last line listed two versions of the product, one without a status and one live. Since EE-660 a product goes from idea to building to live, so the person's answer that marks it live is written as building and then live, and the line now lists all three versions, each by the same person. It asks for more than before, and no other line changes.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }

@@ -262,7 +262,7 @@
         "instance/**/product/capabilities/*.json",
         "packages/naive/src/records/examples/**/product/capabilities/*.json"
       ],
-      "note": "One capability of a product, or a category of them (EE-224): its name, the product it belongs to, the category above it (a chain that ends under the products function), the agent role that owns it and its status (live, building or retired). An app reads it to staff a capability agent and to give a site container its owner. The feature report (naive features, EE-228) reads it with the goals and requirements it names, the bugs that name it, the support cases through those bugs, feedback and telemetry for its id, and its provenance. Route product/capabilities/[id]",
+      "note": "One capability of a product, or a category of them (EE-224): its name, the product it belongs to, the category above it (a chain that ends under the products function), the agent role that owns it and its status (proposed, building, live or retired; only a person marks it live or retired, EE-610). An app reads it to staff a capability agent and to give a site container its owner. The feature report (naive features, EE-228) reads it with the goals and requirements it names, the bugs that name it, the support cases through those bugs, feedback and telemetry for its id, and its provenance. Route product/capabilities/[id]",
       "refs": [
         {
           "field": "product",
@@ -1158,20 +1158,6 @@
         "packages/naive/src/records/examples/**/product/anatomy/answers*.json"
       ],
       "note": "Scores per product per question; the matrix is rendered from them"
-    },
-    {
-      "id": "anatomy-input",
-      "layer": "purpose",
-      "function": "products",
-      "level": "venture",
-      "data": "master",
-      "schema": null,
-      "form": "json",
-      "paths": [
-        "instance/**/product/anatomy/*.json",
-        "instance/**/purpose/anatomy/*.json"
-      ],
-      "note": "Product Anatomy input for one product with parts (venture, core, products, flows), such as Naive or Mentura"
     },
     {
       "id": "decision",
@@ -7769,6 +7755,89 @@
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
     },
     {
+      "id": "warranty-claim-code",
+      "layer": "purpose",
+      "function": "products",
+      "level": "venture",
+      "data": "reference",
+      "schema": "packages/naive/src/records/warranty-claim-code.schema.json",
+      "generator": "packages/naive/src/engine/generators/warranty-claim-code.ts",
+      "route": "product/warranty-claim-codes",
+      "catalog": "packages/naive/src/functions/products/record-types.json",
+      "paths": [
+        "instance/**/product/warranty-claim-codes/*.json",
+        "packages/naive/src/records/examples/**/product/warranty-claim-codes/*.json"
+      ],
+      "refs": [],
+      "note": "One code a warranty claim is sorted by: whether it names a fault, a repair or a trouble, what it means, the cover it falls under and the repair time allowed for it. Claims are read against the list, one record a code, so a code is added or retired without a new version of the promise to customers.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "prioritization-model",
+      "layer": "purpose",
+      "function": "strategy",
+      "level": "venture",
+      "data": "reference",
+      "schema": "packages/naive/src/records/prioritization-model.schema.json",
+      "generator": "packages/naive/src/engine/generators/prioritization-model.ts",
+      "route": "strategy/prioritization-models",
+      "catalog": "packages/naive/src/functions/strategy/record-types.json",
+      "paths": [
+        "instance/**/strategy/prioritization-models/*.json",
+        "packages/naive/src/records/examples/**/strategy/prioritization-models/*.json"
+      ],
+      "refs": [],
+      "note": "The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "material-topic",
+      "layer": "purpose",
+      "function": "strategy",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/material-topic.schema.json",
+      "generator": "packages/naive/src/engine/generators/material-topic.ts",
+      "route": "strategy/material-topics",
+      "catalog": "packages/naive/src/functions/strategy/record-types.json",
+      "paths": [
+        "instance/**/strategy/material-topics/*.json",
+        "packages/naive/src/records/examples/**/strategy/material-topics/*.json"
+      ],
+      "refs": [],
+      "note": "One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "initiative-performance",
+      "layer": "purpose",
+      "function": "strategy",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/initiative-performance.schema.json",
+      "generator": "packages/naive/src/engine/generators/initiative-performance.ts",
+      "route": "strategy/initiative-performance",
+      "catalog": "packages/naive/src/functions/strategy/record-types.json",
+      "paths": [
+        "instance/**/strategy/initiative-performance/*.json",
+        "packages/naive/src/records/examples/**/strategy/initiative-performance/*.json"
+      ],
+      "refs": [
+        {
+          "field": "initiative",
+          "to": "strategic-initiative",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "metric",
+          "to": "metric",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        }
+      ],
+      "note": "One reading of one initiative against its baseline, with the explanation a person gave: the initiative, the metric it was read on and the day. It is appended once and never edited, so a later reading is a later record. The gap itself is the target less the reading, worked out on read and never kept here.",
+      "source_role": "of-record"
+    },
+    {
       "id": "construction-plan",
       "layer": "operations",
       "function": "assets",
@@ -12223,6 +12292,10 @@
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
+    },
+    {
+      "path": "instance/**/product/anatomy/*.json",
+      "reason": "A file a business may still hold from the record type anatomy-input, dropped by EE-573 because it mostly repeats facts kept elsewhere. The file stays and nothing reads it"
     },
     {
       "path": "packages/naive/src/functions/external-relationships/new-types.json",
