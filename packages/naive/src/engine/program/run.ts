@@ -366,7 +366,7 @@ type Carried = {
   shown: Map<string, ReadonlySet<string>>;
   /** The records each task that got through all its work had read, by task and place. A run that goes back for new records passes over the others, so what the task read before that stands. */
   workedFrom: Map<string, ReadonlyMap<string, readonly Rec[]>>;
-  /** By task a model answers, the records it got no answer about when it last ran: it passed one over, the model left it out, its draft was refused, or the judge said nothing. */
+  /** By task, the records it got no answer about when it last ran: the record is another run's, or a model was to answer and the task passed it over, the model left it out, its draft was refused, or the judge said nothing. */
   undone: Map<string, Set<string>>;
   /** What each judge task last asked about each record, as task and id, so the same question is not put twice. */
   posed: Map<string, string>;
@@ -1410,10 +1410,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
 
   const taskOnce = Effect.fnUntraced(function* (aid: string, tid: string, t: Task, reason: string | null) {
     for (const tool of toolsOf(t)) yield* toolReady(tool);
-    if (!c.again.has(aid)) { c.workedFrom.delete(tid); c.undone.delete(tid); }
     // Going back only for what appeared, it keeps what it already put to a person: the model is not asked about those again.
     if (leavesOf(t) !== null && !c.again.has(aid)) forget(tid);
     const all = yield* readAll(), records = seenBy(all, t.kind === "person" ? [] : placesOf(t)), any = changesAny(t);
+    if (!c.again.has(aid)) { c.workedFrom.delete(tid); c.undone.set(tid, new Set("writes" in t ? (all.get(t.writes) ?? []).filter((r) => whose(c, t.writes, r) !== "ours").map((r) => r.id) : [])); }
     const before = c.again.has(aid) ? c.shown.get(tid) : undefined, from = c.lines.length;
     if (any && t.kind !== "person") c.shown.set(tid, idsAt(records, any.place));
     if (t.kind === "judge") c.shown.set(tid, idsAt(records, t.judges));
