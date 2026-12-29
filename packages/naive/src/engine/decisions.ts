@@ -26,11 +26,14 @@ import { transition } from "./kinds/decision.ts";
 // The router reaches the decision kind through this module, so layer A gains no new edge into the kinds.
 export { decisionAdmission } from "./kinds/decision.ts";
 import { pathText } from "../platform/merge.ts";
-import { brief, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
+import { brief, type CandidateWrite, type Candidate, type CandidateBrief, candidateFor, liveCandidates, optionsOf, proposesOf, withdrawnCandidate, writeOf } from "./decision-candidates.ts";
+import { sharedId } from "../records/option-ids.ts";
+import { givenBy, giversOn } from "../records/reason-givers.ts";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { isAbsolute, join, relative } from "node:path";
+import { isDeepStrictEqual } from "node:util";
 import { FRAME, strategyBrief, type StatementReport } from "./strategy-brief.ts";
 import { actingAgent, agentFromEnv, type Entry as Line } from "../core/provenance.ts";
 import { canonical, glob as routeFileGlob, routes, type RecordRoute } from "../records/routes/routes.ts";
@@ -41,14 +44,15 @@ import { VENTURE_ROLES, isPersonRole, knownRoles, loadRoles } from "../roles/rol
 import { impact } from "./impact.ts";
 import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
-import { changedReasons, citesOf, stamp } from "./reasons.ts";
-import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile } from "../core/venture-paths.ts";
+import { changedReasons, citesOf, shaOf, stamp, stampedWith } from "./reasons.ts";
+import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile, logical } from "../core/venture-paths.ts";
 import { readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateFile } from "../records/validate.ts";
 import { writeRecord, type WriteInput } from "../store/record-write.ts";
 import { blobSha } from "../store/connectors/contract.ts";
 import { isNaiveError } from "../core/effect/errors.ts";
-import { applyTargetPatch } from "./target-parts.ts";
+import { RECORD as TARGET, applyTargetPatch, stampMerged, usedTwice } from "./target-parts.ts";
+import { targetAdmission } from "./kinds/target-part.ts";
 import { roleAdmission } from "./kinds/role.ts";
 import { actorOf } from "../platform/graph/admit.ts";
 import type { DataModel, DecisionRecord, DecisionRecordReason, DecisionRights, Delegation, People, StrategyBrief, Venture } from "../records/types/records.d.ts";
@@ -140,8 +144,8 @@ type Draft = Omit<Partial<DecisionRecord>, "needed_in" | "layer" | "status" | "r
 type ServerWritten = "version" | "versions" | "merged" | "rolled_back_from" | "proposed";
 /** What an agent may propose: a draft, the folder beside the record it decides (at) and the file's name. */
 export type ProposeInput = Omit<Draft, ServerWritten> & { [K in ServerWritten]?: unknown } & { at?: string; name?: string };
-/** What impact.ts returns for a merged version: its map file, how many records it affects, and per function. */
-export type ImpactSummary = { file: string; affected: number; functions: { function: string; affected: number; proposed: string[] }[] };
+/** What impact.ts returns for a merged version: how many records it affects, and per function. */
+export type ImpactSummary = { affected: number; functions: { function: string; affected: number; proposed: string[] }[] };
 /** What a decision door returns: a refusal with its reason, or what it did. */
 export type DoorResult<T> = { ok: false; error: string; result?: undefined } | { ok: true; result: T; error?: undefined };
 
@@ -493,6 +497,27 @@ const inside = (f: unknown) => typeof f === "string" && f !== "" && !isAbsolute(
 const AUTHORITY_FIELDS = ["class", "door", "boundary", "unlocks", "runs", "blocks", "applies_to", "decides", "parent", "candidates", "assigned_to", "publish", "detector_trial",
   "decided_by", "decided_at", "withdrawn_by", "withdrawn_at", "reopened"] as const;
 
+/** Why an agent may not put these candidates on the decision in file, or null. A candidate with a target architecture
+ *  as its body replaces every part when it is merged, and an agent proposes a target by its parts (EE-266), so the
+ *  person sees what changes. One that is on the decision already and writes the same thing passes, so an agent still
+ *  rewords a decision that carries a person's own. The doors below ask it, and so does the router. */
+export function wholeTargetRefusal(dir: string, file: string, before: Partial<DecisionRecord> | null, after: Partial<DecisionRecord>): string | null {
+  const writeAt = (d: Partial<DecisionRecord>, id: string): CandidateWrite | null => {
+    const c = candidateFor(d, id), w = c && writeOf(c, d.decides?.path ?? decidedPath(file));
+    return w?.ok ? w.write : null;
+  };
+  // A patch names parts by their id or one part's place; the list's own length is neither, and cuts parts off unseen.
+  const everyPart = (w: CandidateWrite): string | undefined => (w.kind === "label" ? [] : w.kind === "body" ? [w.file] : w.targets.filter((t) => /^parts\W+length\b/.test(t.field)).map((t) => t.file))
+    .map((f) => logical(dir, f)).find((f) => recordOf(f) === "target-architecture");
+  for (const { id } of liveCandidates(after)) {
+    const write = writeAt(after, id), target = write && everyPart(write);
+    if (!target || isDeepStrictEqual(write, before && writeAt(before, id))) continue;
+    const product = target.match(/\/products\/([^/]+)\.json$/)?.[1];
+    return `candidate ${id} proposes ${write.kind === "body" ? `the whole of ${target}, which would replace every part at once` : `how many parts ${target} keeps, which would drop the rest unseen`}: an agent proposes a target by its parts, each with naive target propose --part <file.json>${product ? ` --product ${product}` : ""}, and a person accepts them`;
+  }
+  return null;
+}
+
 /** An agent proposes a decision, or new wording for an open one. It stays open until a person
  *  approves it: an agent never decides (EE-058). at: the folder beside the record it decides.
  *  framework: Naive asked the question itself, as a convention, so the wording is the framework's and
@@ -528,11 +553,15 @@ export function propose(dir: string, input: ProposeInput | null | undefined, { a
       if (changed.length) return { ok: false, error: `${rest.id} was not drafted by an agent, so an agent may reword it but not change ${changed.join(", ")}; a person changes those` };
     }
     // New wording for an open decision keeps what the agent did not restate: its parent, boundary, unlocks.
-    if (rest.reasons) rest.reasons = stamp(dir, rest.reasons);
+    if (rest.reasons) rest.reasons = givenBy(stamp(dir, rest.reasons), giversOn([before]), drafted_by);
     d = { ...before, ...rest, status: "open", provenance: { drafted_by } };
   }
+  const shared = sharedId(d);
+  if (shared) return { ok: false, error: shared.why };
   const bad = validate(d);
   if (bad) return { ok: false, error: `does not match packages/naive/src/records/decision-record.schema.json:\n${bad}` };
+  const whole = wholeTargetRefusal(dir, file, before, d as Partial<DecisionRecord>);
+  if (whole) return { ok: false, error: whole };
   const wrote = writeBack(dir, file, rest.id, d, { route: "governance/decisions", activity: "draft", agent: agentFromEnv("agent", via, { ...(agentId ? { id: agentId } : {}), ...(harness ? { harness } : {}), ...(model ? { model } : {}) }), note: `proposed decision ${d.id}`, base: got?.base ?? null });
   if (!wrote.ok) return { ok: false, error: wrote.error };
   return { ok: true, result: { proposed: rest.id, file, awaiting: "approval", provenance: wrote.result.hash } };
@@ -560,6 +589,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   const got = loaded(ventureFile(dir, file));
   const d: DecisionRecord = got.value;
   if (d.status !== "decided") return { ok: false, error: `${id} is not decided; approve it before merging` };
+  const shared = sharedId(d);
+  if (shared && shared.id === d.answer) return { ok: false, error: shared.why };
   // A chosen candidate (EE-211) brings the record it proposes: its whole body, or the fields it patches.
   // One with neither is an option with provenance, so its label merges at applies_to the way an answer does.
   const chosen = candidateFor(d, d.answer);
@@ -574,7 +605,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   const targets = whole ? [{ file: whole.file, field: pathText([]) }] : patch ? patch.map((t) => ({ file: t.file, field: t.field })) : d.applies_to ?? [];
   const outside = targets.find((t) => !inside(t?.file));
   if (outside) return { ok: false, error: `${id} applies_to ${outside?.file} is not a path inside the venture` };
-  const may = mayMerge(dir, d, { by, role, today });
+  // The files this merge writes, whichever of the answer or the candidate names them, are what a grant's scope is held to.
+  const may = mayMerge(dir, { ...d, applies_to: targets }, { by, role, today });
   if (!may.ok) return { ok: false, error: may.error };
   by = by ?? role;
   const actor = role ? agentFromEnv("agent", via, { id: role }) : agentFromEnv("person", via, { id: by });
@@ -597,6 +629,8 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   // A target architecture's part (EE-266, packages/naive/src/engine/target-parts.ts) is added by its id and stamped
   // accepted by the person who merges, never by a role: a person's decision is their acceptance.
   else if (patch) for (const t of patch) {
+    const twice = recordOf(t.file) === TARGET && t.field === "parts" && Array.isArray(t.value) ? usedTwice({ parts: t.value }) : null;
+    if (twice) return { ok: false, error: `merging ${id} is refused, nothing was written: ${twice}` };
     const rec = recordAt(t.file);
     const part = applyTargetPatch(recordOf(t.file), rec, t.field, t.value, { person: role ? null : by ?? null, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") });
     if (part) recs.set(t.file, part); else { setField(rec, t.field, t.value); recs.set(t.file, rec); }
@@ -622,11 +656,17 @@ export function merge(dir: string, id: string, { by, role, via = "cli", note, to
   }
   // A role's status moves only along the role kind's table (packages/naive/src/engine/kinds/role.ts, EE-300): a role
   // that merges a promote-role decision under a grant is refused by the machine, as an agent is at naive workers promote.
+  // A target's parts are judged whatever the candidate brought: a person's merge is their acceptance of each part it
+  // changes, a role's is admitted as an agent's write is, and nobody leaves two parts under one id.
   for (const [rel, rec] of recs) {
-    if (!new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
+    const isTarget = recordOf(rel) === TARGET;
+    if (!isTarget && !new RegExp(`^${VENTURE_ROLES}/[a-z0-9-]+/role\\.json$`).test(rel)) continue;
     const f = ventureFile(dir, rel);
-    const admitted = roleAdmission(existsSync(f) ? load(f) : null, rec, actorOf(role ? "agent" : "person", by ?? null));
+    const stored = existsSync(f) ? load(f) : null;
+    const next = isTarget && by && !role ? stampMerged(stored, rec, { person: by, at: clockNow().toISOString().replace(/\.\d+Z$/, "Z") }) : rec;
+    const admitted = (isTarget ? targetAdmission : roleAdmission)(stored, next, actorOf(role ? "agent" : "person", by ?? null));
     if (admitted.then !== "pass") return { ok: false, error: `merging ${id} is refused, nothing was written: ${admitted.why}` };
+    recs.set(rel, { ...next });
   }
   // The targets are written under the decision's own lock, after the compare with the bytes this merge loaded and
   // before merged is set, so a merge of a version someone has since revised or merged writes nothing. Each target is
@@ -677,11 +717,28 @@ const rosterOf = (dir: string): Person[] => { const pf = ventureFile(dir, "peopl
 /** Whether a role is a founding one, by the roles register (founder, co-founder, general partner). */
 const founding = (role: string) => ventureRoles().some((r: { founder?: boolean; id: string }) => r.founder && r.id === role);
 
-/** The venture's founders: named in governance/delegation.json, or holding a founding role in people/people.json. */
+/** The ids and names of the people in a list who hold a founding role. */
+const foundersIn = (people: readonly Pick<Person, "id" | "name" | "role">[]): string[] => people.filter((p) => founding(p.role)).flatMap((p) => [p.id, p.name]).filter(Boolean);
+/** The founders a business has a file for (people/founders/<id>.json), whoever its list of people names. */
+const foundersOnFile = (dir: string): string[] =>
+  foundersIn(logicalFiles(dir).filter((f) => /^people\/founders\/[^/]+\.json$/.test(f)).map((f) => load(ventureFile(dir, f)) as Person));
+
+/** The venture's founders: named in governance/delegation.json, or holding a founding role in people/people.json. Where
+ *  neither names one and there is a list, the founders it has a file for, so a list that lost them shuts nobody out. */
 function foundersOf(dir: string, del: Delegation | null): Set<string> {
-  const out = new Set([del?.founder ?? []].flat());
-  for (const p of rosterOf(dir)) if (founding(p.role)) for (const k of [p.id, p.name]) if (k) out.add(k);
-  return out;
+  const roster = rosterOf(dir), out = new Set([...[del?.founder ?? []].flat(), ...foundersIn(roster)]);
+  return out.size || !roster.length ? out : new Set(foundersOnFile(dir));
+}
+
+/** Why a list of people may not take the place of the one there is, or null: a business that has a founder keeps one, or
+ *  nobody could approve everything and the first person on the list would answer for the founder (signers). A business
+ *  that names no founder, such as one watched from outside, refuses no list. */
+export function leavesNoFounder(dir: string, people: readonly Pick<Person, "id" | "name" | "role">[]): string | null {
+  let del: Delegation | null = null;
+  try { del = delegationOf(dir); } catch (e) { return `${(e as Error).message}: the list of people is not changed until it is fixed`; }
+  if ([del?.founder ?? []].flat().length || foundersIn(people).length) return null;
+  const now = [...new Set([...foundersOf(dir, del), ...foundersOnFile(dir)])];
+  return now.length ? `nobody on this list could approve everything, because it names no founder (today: ${now.join(", ")}), so nothing was written: name at least one founder on it, with the role founder` : null;
 }
 
 /** Who signs for the venture's founders: every founder it names, else its first person, else no one. */
@@ -700,12 +757,11 @@ export function founderName(dir: string): string {
 }
 
 /** The people who may act as a person in this venture: ids and names in people/people.json, and the
- *  founders named in governance/delegation.json. Empty when the venture records no one. */
+ *  founders (foundersOf). Empty when the venture records no one. */
 function peopleOf(dir: string): Set<string> {
   const out = new Set<string>();
   for (const p of rosterOf(dir)) for (const k of [p.id, p.name]) if (k) out.add(k);
-  const founders = delegationOf(dir)?.founder;
-  for (const f of [founders ?? []].flat()) if (f) out.add(f);
+  for (const f of foundersOf(dir, delegationOf(dir))) if (f) out.add(f);
   return out;
 }
 
@@ -874,13 +930,19 @@ const wordingOf = (was: string | null | undefined, drafted: Drafter, by: string,
 export function signed(dir: string, was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string): DoorResult<DecisionRecord> {
   const refused = refusedPerson(dir, by);
   if (refused) return { ok: false, error: `only a person approves a decision: ${refused}` };
+  return { ok: true, result: signedAs(was, next, by, via, () => ({ phase: load(ventureFile(dir, "venture.json")).phase, shaNow: (ref) => shaOf(dir, ref) })) };
+}
+
+/** What signing puts on a decision, wherever the business is kept. `held` is asked only for one that is decided: the
+ *  phase the business is in, and the sha256 of what a reason cites as it stands now. The caller has made sure `by` is a person who is here. */
+export function signedAs(was: Partial<DecisionRecord>, next: DecisionRecord, by: string, via: string, held: () => { readonly phase: Venture["phase"]; readonly shaNow: (_ref: string) => string | null }): DecisionRecord {
   const at = clockNow().toISOString().replace(/\.\d+Z$/, "Z");
-  if (next.status === "withdrawn") return { ok: true, result: { ...next, withdrawn_by: by, withdrawn_at: at } };
-  if (next.status !== "decided") return { ok: true, result: next };
-  const drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
-  const frozen = next.reasons?.length ? stamp(dir, next.reasons, { keep: false }) : null;
+  if (next.status === "withdrawn") return { ...next, withdrawn_by: by, withdrawn_at: at };
+  if (next.status !== "decided") return next;
+  const { phase, shaNow } = held(), drafted = was.provenance?.drafted_by ?? { kind: "person" as const, id: by };
+  const frozen = next.reasons?.length ? givenBy(stampedWith(next.reasons, shaNow, { keep: false }), giversOn([was]), { kind: "person", id: by }) : null;
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = was.provenance ?? {};
-  return { ok: true, result: { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase: load(ventureFile(dir, "venture.json")).phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } } };
+  return { ...next, ...(frozen ? { reasons: frozen } : {}), provenance: { ...pv, drafted_by: drafted, approved_by: by, approved_at: at, phase, wording: wordingOf(was.answer, drafted, by, next.answer), via, ...(frozen ? { reasons: frozen } : {}) } };
 }
 
 /** A person approves a decision: as worded, or with their own answer. unverified marks an approval
@@ -898,6 +960,8 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   if (refused) return { ok: false, error: `only a person approves a decision: ${refused}` };
   const got = loaded(ventureFile(dir, file));
   const d: DecisionRecord = got.value;
+  const shared = sharedId(d);
+  if (shared && shared.id === (answer ?? d.proposed?.answer ?? d.answer)) return { ok: false, error: shared.why };
   // An idea a person took off the table is never the answer (EE-211); every live one still is.
   const gone = withdrawnCandidate(d, answer);
   if (gone) return { ok: false, error: `${answer} was withdrawn from ${id}${gone.withdrawn_by ? ` by ${gone.withdrawn_by}` : ""}: choose one of ${optionsOf(d).join(", ") || "none"}, word your own answer, or put it back with mentura option add` };
@@ -923,11 +987,11 @@ export function approve(dir: string, id: string, { by, answer, via = "cli", note
   // Reasons given at approval join the drafted ones and freeze into this version's provenance, each local
   // citation with its sha256 now. On a later version every reason in d.reasons is inherited and keeps the
   // hash it was frozen at, so a citation that changed since still makes this version stale. A reason given
-  // now with the same claim replaces the inherited one, which is how staleness is cleared. The record does not say
-  // whose each reason is, so the approval's provenance line names the claims this person gave (reasonGivers).
+  // now with the same claim replaces the inherited one, which is how staleness is cleared, and is this person's from
+  // then on. The approval's provenance line names the claims they gave too (reasonGivers).
   const restated = new Set((reasons ?? []).map((x) => x.claim));
   const kept = (d.reasons ?? []).filter((x) => !restated.has(x.claim));
-  const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...stamp(dir, reasons ?? [], { keep: false })];
+  const given = [...(d.versions?.length ? kept : stamp(dir, kept, { keep: false })), ...givenBy(stamp(dir, reasons ?? [], { keep: false }), new Map(), { kind: "person", id: by })];
   const { reasons: _old, signer: _signer, signer_account: _account, ...pv } = d.provenance ?? {};
   const frozen = given.length ? given : null;
   // A first approval is decide and a later one revise; both are a person's in the table.
@@ -1005,8 +1069,9 @@ export type CandidateInput = Omit<Partial<Candidate>, "proposed_by"> & { propose
  *  so nothing has to be settled before the right time; each id becomes an option, beside the strings in
  *  options. An agent never chooses one: only a person decides. A person adding an id that was withdrawn
  *  puts that idea back, which is how a withdrawal stays recoverable; an agent may not, because a person
- *  took it off the table. */
-export function addCandidate(dir: string, id: string, input: CandidateInput | null | undefined, { by, agentId, via = "cli", note }: { by?: string; agentId?: string; via?: string; note?: string } = {}): DoorResult<{ decision: string; option: string; options: string[]; restored?: true; proposes: string; provenance: string; decide: string }> {
+ *  took it off the table. framework: Naive's own code offers versions of a record that were already on disk
+ *  (unattributed.ts), so nobody is proposing a whole target; no command or server passes it. */
+export function addCandidate(dir: string, id: string, input: CandidateInput | null | undefined, { by, agentId, via = "cli", note, framework = false }: { by?: string; agentId?: string; via?: string; note?: string; framework?: boolean } = {}): DoorResult<{ decision: string; option: string; options: string[]; restored?: true; proposes: string; provenance: string; decide: string }> {
   const file = fileOf(dir, id);
   if (!file) return { ok: false, error: `no decision ${id}` };
   const c = { ...(input ?? {}) } as CandidateInput;
@@ -1032,6 +1097,8 @@ export function addCandidate(dir: string, id: string, input: CandidateInput | nu
   // What the candidate would write has to resolve now, so a person is never offered an idea that cannot be merged.
   const w = writeOf(next, d.decides?.path ?? decidedPath(file));
   if (!w.ok) return { ok: false, error: w.error };
+  const whole = person || framework ? null : wholeTargetRefusal(dir, file, d, out);
+  if (whole) return { ok: false, error: whole };
   const wrote = writeBack(dir, file, id, out, { route: "governance/decisions", activity: person ? "write" : "draft",
     agent: agentFromEnv(person ? "person" : "agent", via, person ? { id: by } : { ...(agentId ? { id: agentId } : {}) }),
     note: note ?? `${was ? "put back" : "added"} option ${next.id} on decision ${id}: ${next.label}`, base: got.base });

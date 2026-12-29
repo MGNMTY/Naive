@@ -1,0 +1,23 @@
+{
+  "id": "EE-584",
+  "date": "2026-12-26",
+  "decision": "Naive's programs have no child runs. A process that needs a record another process makes asks for it by a request, and the process that makes it starts. A step that starts another process as a child of its own run is not built until a step needs one.",
+  "why": "The question was put to Torian on 2026-12-26 at 15:51Z: \"Should child runs, which you agreed on December 23, be dropped because nothing uses them? Recommended: yes.\" (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26). At 15:52Z he answered the list: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). His yes of December 23 has no decision record of its own. No workflow on main calls another one.",
+  "status": "in-force",
+  "related": [
+    "EE-340"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/run.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A program step that starts another process as a child of its own run with no decision that allows it.",
+    "owner": "F-master"
+  }
+}

@@ -59,7 +59,7 @@ export type PendingRule = {
   /** The HTTP method of a rule that allows one, the MCP method of an mcp rule, or what OpenShell printed of the rest. */
   readonly action: string;
   readonly path: string;
-  /** The tool an mcp tools/call rule names, else empty. OpenShell drops a tool an agent names and lists the rule for any tool. */
+  /** The tool an mcp tools/call rule names, else empty. A rule listed with `*` is for any tool, and names none. */
   readonly tool: string;
   /** Everything the rule allows, as OpenShell printed it: the host, the requests and the programs. */
   readonly rule: string;

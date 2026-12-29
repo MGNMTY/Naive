@@ -1,0 +1,113 @@
+[
+  {
+    "id": "model-ask-first-af-afterno",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-afterno.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-afterno.cfg"
+    ],
+    "about": "ask-first/af-afterno.cfg breaks ANoLeavesNothing, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks ANoLeavesNothing"
+  },
+  {
+    "id": "model-ask-first-af-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-design.cfg"
+    ],
+    "about": "ask-first/af-design.cfg holds, as the table on its page says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-ask-first-af-forgets",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-forgets.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-forgets.cfg"
+    ],
+    "about": "ask-first/af-forgets.cfg breaks WordsAreKept, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks WordsAreKept"
+  },
+  {
+    "id": "model-ask-first-af-gap",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-gap.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-gap.cfg"
+    ],
+    "about": "ask-first/af-gap.cfg breaks NeverWithAGap, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks NeverWithAGap"
+  },
+  {
+    "id": "model-ask-first-af-over",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-over.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-over.cfg"
+    ],
+    "about": "ask-first/af-over.cfg breaks TheirsStands, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks TheirsStands"
+  },
+  {
+    "id": "model-ask-first-af-stale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-stale.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-stale.cfg"
+    ],
+    "about": "ask-first/af-stale.cfg breaks RestsOnWhatStands, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks RestsOnWhatStands"
+  },
+  {
+    "id": "model-ask-first-af-twice",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "ask-first",
+      "cfg": "af-twice.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/ask-first",
+      "af-twice.cfg"
+    ],
+    "about": "ask-first/af-twice.cfg breaks WorkedOutOnce, as the table on its page says.",
+    "expect": "fail",
+    "says": "breaks WorkedOutOnce"
+  }
+]

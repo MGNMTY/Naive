@@ -8,13 +8,14 @@
 //   node packages/naive/src/engine/agents/openshell-bridge-test.ts
 
 import { spawnSync } from "node:child_process";
-import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { HostedRefusal, clearHooks, envCommand, hostHook, registerHook } from "../../core/runtime.ts";
 import type { CommandResult } from "../../core/runtime.ts";
 import { runPromise, runSync } from "../../core/effect/run.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
+import { draft } from "../generators/connection.ts";
 import { deploy, move } from "./workers.ts";
 import { boxes, openshell, undocumented } from "./openshell-for-tests.ts";
 import { openShellAgent, sandboxActions, sandboxOf, syncSandboxes } from "./openshell-bridge.ts";
@@ -194,6 +195,25 @@ try {
   const alive = Object.keys(sandboxesOf(halfHost, half.id));
   expect("the retry then leaves exactly one sandbox for that worker, a second one", retried.applied.some((row) => row.worker === half.id && row.sandbox_id === alive[0]) && alive.length === 1 && alive[0] !== halfNames[0], { retried, alive, halfNames });
   expect("a sandbox's name is in the log before openshell is asked for it, and is one openshell takes", loggedFirst && halfNames.every((name) => /^[a-z0-9-]{1,19}$/.test(name)), halfNames);
+  // A sync that was killed, or whose own delete failed, leaves a sandbox no create ever finished. The next sync deletes it
+  // before it asks whether the worker may have one, so a policy that is refused by then does not leave it running.
+  let leaves = true;
+  const leftRun: CommandRunner = (args) => {
+    const failsNow = leaves && (args[1] === "create" || args[1] === "delete");
+    if (failsNow && args[1] === "delete") return { status: 1, stdout: "", stderr: "the host is busy" };
+    const said = openshell(halfHost, args);
+    return failsNow ? { status: 1, stdout: "", stderr: "the host is busy" } : said;
+  };
+  const orphan = runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Leave a sandbox behind.", writes: ["purpose/competitor/*"] }));
+  runSync(move(dir, orphan.id, { event: "activate", by: PERSON }));
+  await runPromise(syncSandboxes(dir, { api, run: leftRun }));
+  const orphans = Object.keys(sandboxesOf(halfHost, orphan.id));
+  leaves = false;
+  const refusedNow = await runPromise(syncSandboxes(dir, { api, run: leftRun, prover: () => ({ status: 1, stdout: "", stderr: "wider than the boundary" }) }));
+  expect("a sandbox whose create never finished is deleted by the next sync, also when that sync refuses the worker a new one",
+    orphans.length === 1 && Object.keys(sandboxesOf(halfHost, orphan.id)).length === 0 && refusedNow.errors.some((e) => e.worker === orphan.id && /boundary/.test(e.error)), { orphans, refusedNow });
+  const madeNow = await runPromise(syncSandboxes(dir, { api, run: leftRun }));
+  expect("and the worker gets one sandbox once it is allowed one", madeNow.applied.some((row) => row.worker === orphan.id && row.action === "create") && Object.keys(sandboxesOf(halfHost, orphan.id)).length === 1, madeNow);
   rmSync(halfHost, { recursive: true, force: true });
 
   process.env.NAIVE_RUNTIME = "hosted";
@@ -210,6 +230,66 @@ try {
   expect("hosted sync drives the registered agent hook and not the laptop runner", hostedSync.applied.some((row) => row.worker === hooked.id && row.sandbox_id === `hook-${hooked.id}`) && seen.includes(`${hooked.id}:1`) && calls.length === beforeHook, { hostedSync, seen });
   delete process.env.NAIVE_RUNTIME;
   clearHooks();
+
+  // A revoke has to reach a sandbox whose worker is no longer active too: a suspend whose stop failed leaves it running.
+  const toolHost = join(ws, "tool-host");
+  const refuses = new Set<string>();
+  const toolRun: CommandRunner = (args) => (refuses.has(args.slice(0, 2).join(" ")) ? { status: 1, stdout: "", stderr: "the host is busy" } : openshell(toolHost, args));
+  const bank = (status: string): void => {
+    mkdirSync(ventureFile(dir, "it/connections"), { recursive: true });
+    writeFileSync(ventureFile(dir, "it/connections/bank.json"), JSON.stringify({ ...draft({ id: "bank", cluster: "money-and-books", system: "the bank", access: { reads: [{ what: "statements", scope: "accounts:read" }], writes: [] },
+      external_id: { field: "id" }, idempotency: { key: "request id", retries: { max: 3 }, reconciliation: { compares: "statements" } }, exit: { deletion: "d", export: "e", disconnect: "revoke the key" },
+      failure: { stale: [], blocks: ["the books"], degrades: [] }, endpoints: [{ host: "api.bank.test", port: 443, protocol: "https" }] }).draft, status }));
+  };
+  const reachesBank = (): boolean => Object.values(boxes(toolHost)).some((box) => box.phase === "Ready" && box.policy.includes("api.bank.test"));
+  const keeper = async (task: string): Promise<{ id: string; sync: () => Promise<{ said: string; actions: string }> }> => {
+    refuses.clear();
+    bank("connected");
+    const { id } = runSync(deploy(dir, { role: "finance-agent", by: "finance-agent", sponsor: PERSON, task, writes: ["finance/budget/*"] }));
+    runSync(move(dir, id, { event: "activate", by: PERSON }));
+    const sync = async (): Promise<{ said: string; actions: string }> => {
+      const r = await runPromise(syncSandboxes(dir, { api, run: toolRun, prover: () => ({ status: 0, stdout: "", stderr: "" }) }));
+      return { said: r.errors.filter((e) => e.worker === id).map((e) => e.error).join("; "), actions: r.applied.filter((x) => x.worker === id).map((x) => x.action).join() };
+    };
+    await sync();
+    return { id, sync };
+  };
+
+  const kept = await keeper("Keep the books while a stop fails.");
+  const reachedAtFirst = reachesBank();
+  refuses.add("sandbox stop");
+  runSync(move(dir, kept.id, { event: "suspend", by: PERSON }));
+  await kept.sync();
+  const reachedAfterStop = reachesBank();
+  bank("revoked");
+  const cut = await kept.sync();
+  expect("a revoked tool is cut off from a sandbox whose worker was suspended and whose stop fails", reachedAtFirst && reachedAfterStop && !reachesBank() && /bank/.test(cut.said), { reachedAtFirst, reachedAfterStop, cut, boxes: Object.keys(boxes(toolHost)) });
+  const rest = await kept.sync();
+  runSync(move(dir, kept.id, { event: "resume", by: PERSON }));
+  const back = await kept.sync();
+  expect("nothing is left to stop then, and resume makes a new sandbox without the tool", rest.said === "" && back.said === "" && back.actions === "create" && !reachesBank() && runSync(sandboxOf(dir, kept.id)).state === "running", { rest, back });
+
+  const leaving = await keeper("Keep the books until the end.");
+  refuses.add("sandbox delete");
+  runSync(move(dir, leaving.id, { event: "end", by: PERSON }));
+  await leaving.sync();
+  bank("revoked");
+  const stuck = await leaving.sync();
+  expect("a sandbox of an ended worker that cannot be deleted is named with the revoked tool it still reaches", reachesBank() && /still reaches bank/.test(stuck.said), stuck);
+  refuses.clear();
+  const gone = await leaving.sync();
+  expect("and it is deleted once the host takes the delete", !reachesBank() && runSync(sandboxOf(dir, leaving.id)).state === "deleted" && gone.said === "", gone);
+
+  const cutOff = await keeper("Keep the books until the policy is refused.");
+  refuses.add("policy set");
+  bank("revoked");
+  await cutOff.sync();
+  refuses.clear();
+  runSync(move(dir, cutOff.id, { event: "suspend", by: PERSON }));
+  const nothingToStop = await cutOff.sync();
+  runSync(move(dir, cutOff.id, { event: "resume", by: PERSON }));
+  const again2 = await cutOff.sync();
+  expect("a worker suspended after a revoke took its sandbox has nothing to stop, and resumes", nothingToStop.said === "" && again2.said === "" && again2.actions === "create", { nothingToStop, again2 });
 
   const quiet = spawnSync(process.execPath, [join(repo, "packages/naive/src/interfaces/cli/naive.ts"), "workers", "sandbox", "sync", "--api", "api.naive.test:443", "--dry-run", "--json", "--venture", dir], { encoding: "utf8", env });
   const quietReport = quiet.stdout ? JSON.parse(quiet.stdout) as { pending?: unknown[]; applied?: unknown[]; errors?: { error: string }[] } : null;

@@ -8,6 +8,8 @@ Re-derived on 2026-12-15 under the metamodel. Four points the draft left as choi
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository; the policy and control rows follow from the decision that every function writes its own.
 
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
+
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
 | procurement-plan | 4.1.3.1, 4.1.3.3, 4.1.3.5, 4.1.5.2, 4.1.5.5, 4.1.5.6, 4.1.5.7, 4.1.5.9, 4.1.5.10, 4.1.6.1, 4.1.6.2, 4.1.6.3, 4.1.6.4, 4.2.1.1, 4.2.1.2, 4.2.1.6, 4.2.1.7, 4.2.2.1, 4.2.2.2, 4.2.2.3, 4.4.1.1, 4.4.1.2, 4.4.1.7 | 4.0 | 4.0 | supply-chain/, one file per entry |
@@ -120,7 +122,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | production-strategy | 4.1.1 output; read by 4.1.3, 4.1.4, 4.2.1, 4.3.1, 4.4.1 and the switch | 4.1 (writers 4.1.1.1, .3, .5, .6, .7, .9 and 4.1.3.6) | new record type, a section of 4.1's master record supply-chain-plan.json; it holds the fulfilment model the switch reads. The elements are APQC, so no membership test on an element. Today's fold target (procurement-plan) does not fit: a plan for buying is not a strategy for making | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | production-strategy | 4.1.1 output; read by 4.1.3, 4.1.4, 4.2.1, 4.3.1, 4.4.1 and the switch | 4.1 (writers 4.1.1.1, .3, .5, .6, .7, .9 and 4.1.3.6) | new record type, a record of its own; it holds the fulfilment model the switch reads. The elements are APQC, so no membership test on an element. Today's fold target (procurement-plan) does not fit: a plan for buying is not a strategy for making | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N2 | quality-standard | 4.1.8 output; read by 4.2.3, 4.3.2, 4.3.3 and the switch | 4.1 (writers 4.1.8.1, 4.1.8.2) | new record type, a keyed map per product or material in supply-chain-plan.json. The fold target (inspection criteria) does not fit: inspection is one check appended once and never edited, while a standard is master data edited in place | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N3 | supplier-contract | 4.2.3 output; read by 4.1.3, 4.2.4, 4.4.2; compiled by External relationships (12.0) | 4.2 (writers 4.2.3.3, 4.2.3.4) | the supplier part of today's contract type (E4: contracts split by counterparty role), keeping contract's fields (terms, obligations, renewal, notice) with the counterparty a supplier id. Transactional: one file per contract under procurement/ | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 

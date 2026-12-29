@@ -15,28 +15,24 @@ On 2026-11-30 these gates caught real defects:
 2. **CI's full suite, once.** It caught registries and generated files workers missed locally: direct-writes.json, a stale LAYERS_AND_KITS file, and one wrong case in a new test.
 3. **Typed and structural checks:** the type gate, the layer and dependency rules, and check-docs-claims.
 
-Nothing else is a quality gate. Running the full suite locally, or again after a rebase that touched no code, repeats work a push to the pull request already runs. A push to main runs the suite, so a break that appears only when two merges land together shows on main.
+Nothing else is a quality gate. Running the full suite locally, or again after a rebase that touched no code, repeats work a push to the pull request already runs. The queue runs the suite on the commit that lands, so a break between two merges stops there (EE-759).
 
 ## One path per PR
 
-1. **Before push (minutes, not an hour):** run `node scripts/quick-check.ts`, then the pre-push list below. Quick-check runs only what the change touches: each `node test.ts` step whose path changed or whose script names a changed file, ESLint on the changed files, the type gate, the docs claims check for changed Markdown, a generated doc's stale check, and under `company/site/` the site test naming the file plus the content check and the build. `--list` prints what it would run. Never run the full `node test.ts` locally.
+1. **Push with one command:** `node packages/daedalus/scripts/ship/before-push.ts --body <file with the pull request's text>`. It runs what GitHub runs on a ready pull request, asks for a reader who wrote none of the change, and pushes only what passed. When it asks, start a fresh Sonnet agent with the words it prints and no others, then run it again. Git refuses a push to a ready pull request that did not pass. What it runs and what it leaves to GitHub is in [its README](../../../packages/daedalus/scripts/ship/README.md#before-a-push). While you work, use `node scripts/quick-check.ts`. Never run the full `node test.ts` locally.
 2. **Push after every verified commit.** A network drop on 2026-11-30 cost three workers' unpushed work.
-3. **Open the PR ready for review, enable auto-merge, then stop.** Workers never sleep-poll CI. A push starts CI: `test.yml` runs on `pull_request` (opened, synchronize, reopened, ready_for_review), on a push to main, and by hand. A draft skips the shards. Next run `gh pr merge <number> --auto --squash`. Do not watch the checks. A session ending while CI is pending is the success case: GitHub merges when the required checks pass, with no agent awake to notice.
+3. **Open the PR ready for review, enable auto-merge, then stop.** Workers never sleep-poll CI. A push starts CI: `test.yml` runs on `pull_request` (opened, synchronize, reopened, ready_for_review), on main, and by hand. A draft skips the shards. Next run `gh pr merge <number> --auto --squash`. Do not watch the checks. A session ending while CI is pending is the success case: GitHub merges when the required checks pass, with no agent awake to notice.
 4. **The verifier and CI run at the same time.** Start the verifier as soon as the PR exists. It reads the diff and runs only the targeted tests, aiming for under 20 minutes.
 5. **A verdict names the commit it judged.** The first line of the verifier's comment is `PASS <sha>` or `FAIL <sha>`, where `<sha>` is at least the first 7 characters of the head commit it read. The steward accepts a PASS only for the head it names, so a verdict without the sha, or for a commit since replaced, merges nothing. After a push, verify again and post a new PASS for the new sha. A FAIL posted after a PASS blocks the merge until a newer PASS arrives.
 6. **Do not wait on CI.** `gh pr merge <number> --auto --squash` arms a squash merge for when every required check on that head is green. `gh pr checks --watch` is the failure this replaces: the run ends while checks are pending and nothing starts it again. If it is refused because the repository has auto-merge turned off, stop and name Settings, General, Allow auto-merge. Do not sit on the checks instead.
 7. **The verifier posts the comment and stops.** The first line is the verdict from step 5, for the current head. `.github/workflows/verifier.yml` posts commit status context `verifier` from that comment: success for PASS, failure for FAIL. The author does not comment PASS on their own pull request. A push drops the status until a new comment names the new head.
 
-## Pre-push list (the repeat CI failures)
+## Pre-push list (the command misses these)
 
-These caused most red CI runs and stuck stacks. Check each before pushing:
+- Registries a new file must join when no test of that registry names it: `test.ts`, `platform/direct-writes.json` (any `writeFileSync`), the EE-095 bypass guard REGISTRY (`check-*` and gate files), and the naive-cli-test `notVenture` set.
+- A step over 15 seconds that only reads what changed. `before-push.ts also-read` counts them.
 
-- docs-required: a README beside every changed code folder, or a `No docs change: <reason>` line in the PR body when that is honestly true.
-- Registries a new file must join: `test.ts`, `platform/direct-writes.json` (any `writeFileSync`), the EE-095 bypass guard REGISTRY (`check-*` and gate files), and the naive-cli-test `notVenture` set.
-- Generated files: run each generator's `--check` (record types, LAYERS_AND_KITS, Lean cases, terms/admitted.json).
-- Decision ids: the EE id you add must be free on current main.
-
-When one item causes a second failure, encode it as a script or check (pstack: Encode Lessons in Structure) and remove it from this list.
+When one item causes a second failure, make it a gate of the command or a check (pstack: Encode Lessons in Structure) and remove it from this list.
 
 ## Verifier status
 

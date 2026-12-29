@@ -1,0 +1,24 @@
+{
+  "id": "EE-638",
+  "date": "2026-12-27",
+  "decision": "An invitation to an interview that nobody answers gets its reminder after 5 days, and Naive stops looking for a reply after 14. Finished work is cleared from the running log after 30 days. The running log is the journal of long jobs. It is not the timeline, which is kept. Clearing it takes no record, no document and no entry of the timeline (EE-642). One reminder at most, and only when the founder agreed to it together with the invitation, as the page on a founder's email already says. Not built.",
+  "why": "Torian was asked on 2026-12-27 at 00:58Z as number 7 of a list: \"Email timing: remind after 5 days, stop looking for a reply after 14, clear finished work from the running log after 30? Yes.\" The recommendation beside it was yes (cmsg_01TRojivaFzywKqAKrsycdv8XN5H4x2TdPry4cpiNZKbpw). At 01:31Z he answered \"Yes to all\" (cmsg_01TRojivaFzywKqAKrsycdv8MHQdmBMCKtDMHZ53McLVNb), and the list said that this takes the recommendation on each. The three numbers are the agents' defaults, told to him on 2026-12-25. The question did not say what the running log is: that it is the journal of long jobs and not the timeline is what the agents meant by it.",
+  "status": "in-force",
+  "related": [
+    "EE-555",
+    "EE-642"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/C5-channels-activities-conversations-identity-and-con/email-for-a-founder.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A reminder sent sooner than 5 days after the invitation, a mailbox still searched for a reply after 14, or a timeline entry or a record cleared with the journal.",
+    "owner": "F-master"
+  }
+}

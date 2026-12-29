@@ -1,0 +1,30 @@
+{
+  "id": "EE-762",
+  "date": "2026-12-28",
+  "decision": "A run of every rule checks every design draft and every model in the repository.\n\nWhat Torian agreed: two required rules, the draft check and the model checker, need a named file or model, so a run over the whole repository could never run them. Such a run now goes through every design draft and every model in the repository and checks each, so nothing is left to choose by hand.\n\nWhat the agents added, and Torian has not answered by itself: (1) Each of the two rules passes only when every draft, or every model, passes. One that fails is a finding that says which. (2) How long the models take is measured and told to Torian before the model checker becomes part of every merge run.\n\nNot built: the run over every draft and every model.",
+  "why": "On 2026-12-28 at 16:19Z the agent asked: \"Two required rules, the draft check and the model checker, need a named file or model, so a whole-repository run can never run them and the top claim can never come out 'supported'. I recommend the run goes through every design draft and every model in the repository and checks each, so nothing is left to choose by hand. Say yes and I'll build that next.\" (cmsg_01TRojivaFzywKqAKrsycdv8R6jaRwf1dPmCs6pkC9JHjy). At 16:35Z Torian answered: \"Yes\" (cmsg_01TRojivaFzywKqAKrsycdv8CqdWcaAQuPNjaELsyVaWmf).",
+  "status": "in-force",
+  "related": [
+    "EE-728",
+    "EE-757"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/rules",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/check-draft.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A run of every rule leaves out a design draft or a model, or counts the draft check or the model checker as passed when one of them was not checked.",
+    "owner": "F-master"
+  }
+}

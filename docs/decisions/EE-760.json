@@ -1,0 +1,29 @@
+{
+  "id": "EE-760",
+  "date": "2026-12-28",
+  "decision": "While the pile of open pull requests is being cleared, small related builds may go up in one pull request.\n\nWhat Torian agreed: small builds by the same owner on the same subject may go up together, each with its own record and its own commits, only until the pile is gone. The cost was named: a problem in one holds up the others beside it, and undoing one takes more care.\n\nWhat the agents added, and Torian has not answered by itself: (1) Until then this is an exception to the rule of one item per pull request (EE-333), and AGENTS.md and CLAUDE.md say so. The rule holds for everything else. (2) The pull request's description names every build in it. (3) The thread that keeps the merge order says when the pile is gone. The two sentences then leave AGENTS.md and CLAUDE.md, and one item per pull request holds again without exception.",
+  "why": "On 2026-12-28 at 16:11Z the agent asked, as number 68: \"While we clear the pile, may small builds by the same owner on the same subject go up together, each with its own record and its own commits?\" and went on: \"I recommend yes, only until the pile is gone. The cost is that a problem in one holds up the others beside it, and that undoing one takes more care.\" (cmsg_01TRojivaFzywKqAKrsycdv8W6saZ11VthqMW4ivumeLBB). At 18:03Z the agent named the open numbers again and wrote: \"I recommend yes to each.\" (cmsg_01TRojivaFzywKqAKrsycdv8BTEnxQKbLKb8xkGoVj7KLV). At 18:16Z Torian answered: \"Go to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8NKAGMyCKthmz2JZdKnckUz).",
+  "status": "in-force",
+  "related": [
+    "EE-333"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "AGENTS.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "CLAUDE.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request joins builds of different owners or subjects, joins builds without a record and commits for each, or joins builds after the pile is gone.",
+    "owner": "F-master"
+  }
+}

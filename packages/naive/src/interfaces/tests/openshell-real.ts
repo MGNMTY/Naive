@@ -9,8 +9,8 @@
 //     proposal_approval_mode, which the last check sets for the whole gateway and removes
 //   - an image as the gateway's default_image that has a user `sandbox`, /usr/bin/node and the folder /tmp/naive-scratch
 //   - providers named naive-api, bank and ledger on that gateway, each with a credential that need not be a real one
-//   - no `openshell-prover` on the PATH: it answers `unsupported` for a policy with a credential binding, which every
-//     policy of ours has, and the bridge then starts nothing
+//   - no `openshell-prover` on the PATH: a credential binding, which every worker's policy has, is not among the parts
+//     its page says it covers, and the bridge starts no sandbox the prover does not accept
 // The hosts it reaches for are example.com, example.org and example.net, which exist for this.
 import { spawn, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync } from "node:fs";

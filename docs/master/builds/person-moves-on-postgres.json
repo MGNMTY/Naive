@@ -1,0 +1,127 @@
+{
+  "id": "person-moves-on-postgres",
+  "realizes": [
+    "D13",
+    "B12"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-698"
+  ],
+  "no_design": "A fault in what is built: the tables did not hold what the door of a business's files holds. No record, state or event changes. Torian agreed on 2026-12-26 that what only a person may do waits as a draft for a person, and that some runs which finished on their own will now stop and ask. Rules were added to this specification after that. Torian was shown them as a list on 2026-12-27 and agreed to all of them, on the card that `agreed_by` names: an AI's change to a record that is a founder's decision waits, also in a business that listed none; the business may hand a kind of decision to somebody else, except those only a founder may make; a move no lifecycle has is refused for a person too; a process keeps working on its own proposal until a person changes it or is asked about it; any change an AI makes to a live worker, permission, signing key or connection waits; and somebody who may write a kind of record and not approve it waits as an AI does. Torian was not told that a database that already exists does not get the new tables by itself, nor that a type no route leads to waits here, where on files an AI cannot write it at all. The code was written before this specification. On 2026-12-26 Torian was asked whether three repairs to Postgres may merge although their specifications were written after the code, each saying so openly, and his answer was yes (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). That covers specifications written after their code. It says nothing of tests written after their code. On 2026-12-28 Torian agreed that work whose code came before its failing test may merge when its record says so (cmsg_01TRojivaFzywKqAKrsycdv8BrVZt5wuB7DBzAYes5iAKJ, EE-698). This is such work. own-draft-on-postgres-test.ts was written after its code. For colleague-waits-test.ts it is not shown which was written first. Without the code, one of the two cases of the first fails, and five of the six of the second. The skeleton is a commit made afterwards that takes the code out and leaves the tests, and the commit after it puts the code back.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "an assistant with its own key, and a program that speaks for the founder, save a decision, a goal, a version, a phase, a worker, a role, a permission or a document as settled in a person's name",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "new words or another name under a decision a person decided",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "every two states of every record type with a lifecycle, held to the files' door",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "what is an assistant's to write is still live at once, and so is the person's own write",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a part of a target accepted, reworded or taken out: each part of a record's list stands on its own",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a move that Naive's code or a person may make, made by an assistant with its own key",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant takes back a record a person settled",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an assistant switches on a signing key, or gives a live permission more reach",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record type the tables have no list for",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a move no lifecycle has, made by a person, an assistant or a program: a state left the wrong way, a state that does not exist, a new record that starts in the middle, and a part of a list that names no id",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a yes in other words that would make such a move, after which the draft still waits",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record that was taken back starts again",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an AI changes a record whose type is a decision for the founder, such as a contract, in a business that listed no type to hold; every record type is held to the data model and the template's decision rights",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a program keeps working on a record it put forward itself while it is only proposed, until a person writes it or a draft of it was put to one (EE-531)",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the business's own decision rights move a kind of decision, but not one the template leaves to the founder alone, and an AI cannot move them",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an AI takes back a record of such a type",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "an AI takes back a record that a person wrote in, of a type that is no such decision",
+        "test": "packages/naive/src/store/postgres/person-moves-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a colleague who may write a contract and not approve it writes, changes or takes back one",
+        "test": "packages/naive/src/store/postgres/colleague-waits-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a program started with the founder's key goes on with a draft it wrote itself, and the same program started by an assistant with a key of its own does not",
+        "test": "packages/naive/src/engine/program/own-draft-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/person-moves-test.ts",
+      "packages/naive/src/store/postgres/colleague-waits-test.ts",
+      "packages/naive/src/engine/program/own-draft-on-postgres-test.ts"
+    ],
+    "skeleton": "20f0ae154f569be0e7e7850182dcf349bb34772d",
+    "frozen": [
+      "packages/naive/src/store/postgres/person-moves-test.ts",
+      "packages/naive/src/store/postgres/colleague-waits-test.ts",
+      "packages/naive/src/engine/program/own-draft-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Tyt3JUd6GFy2JVhDHNa3Sy"
+  }
+}

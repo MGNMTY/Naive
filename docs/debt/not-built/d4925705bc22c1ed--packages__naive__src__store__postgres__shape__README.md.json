@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/store/postgres/shape/README.md",
+  "anchor": "d4925705bc22c1ed",
+  "owner": "F-master",
+  "text": "started is not built: it needs a date on the write, which `version` has no field for."
+}

@@ -1,0 +1,27 @@
+{
+  "id": "EE-681",
+  "date": "2026-12-26",
+  "decision": "A process counts as writing a record only when one of its steps really writes it. A record type that a process only lists does not make it clash with another process. The check on programs (packages/naive/src/checks/check-programs.ts) counts it this way.",
+  "why": "Torian was asked on 2026-12-26 at 19:44Z as number 15 of a list: \"May a process count as writing a record only when one of its steps really writes it? This clears 675 of 1,045 warnings about processes clashing.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8DT2X49SgLEsqX81MtK49DM). At 19:54Z Torian answered \"Continue with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv82ZEs75R6DDfhBq2iWNGEzp). At 17:27Z the same day Torian had been asked whether \"a step that's only planned\" should stop counting as a clash (cmsg_01TRojivaFzywKqAKrsycdv86D1aUnsxCFHYygZ6K3eJLe), and answered at 17:40Z \"Go with your recommendations and continue\" (cmsg_01TRojivaFzywKqAKrsycdv87iyvrVav8X9z7eAfiA6fCf).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-programs.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/checks/check-programs-listed-writes-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The check on programs reports a clash over a record type that one of the two processes only lists and no step of it writes.",
+    "owner": "F-master"
+  }
+}

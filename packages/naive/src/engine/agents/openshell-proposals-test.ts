@@ -1,6 +1,6 @@
 // OpenShell policy proposals become Naive decisions.
 // openshell-for-tests.ts stands in for OpenShell and refuses a command its documentation does not have, so this proves the
-// bridge and not a real OpenShell. The listings are worded as a real 0.1.11 gateway printed them. One pending rule files one decision, a rerun files none,
+// bridge and not a real OpenShell. The listings have the shape parsePending reads. One pending rule files one decision, a rerun files none,
 // each class is named, allow approves and records the rule, deny rejects with the person's reason,
 // an agent cannot decide, automatic approval is refused, and writes stay as they were.
 //
@@ -85,7 +85,7 @@ expect("an MCP rule parses its protocol, method and tool, and a rest rule keeps 
   !!mcpRule && mcpRule.protocol === "mcp" && mcpRule.action === "tools/call" && mcpRule.tool === "send_email"
   && !!rule && rulesOf(listing(chunk("a1", payments)))[0]?.hash === rule.hash && rule.protocol === "rest" && rule.tool === "",
   mcpRule);
-expect("an MCP rule for any tool, which is how OpenShell lists one an agent asked for, names no tool and says so in its rule", anyTool?.tool === "" && anyTool.rule.includes("tools/call *") && candidateYaml(anyTool)?.includes("tool:") === false, anyTool);
+expect("an MCP rule listed for any tool names no tool and says so in its rule", anyTool?.tool === "" && anyTool.rule.includes("tools/call *") && candidateYaml(anyTool)?.includes("tool:") === false, anyTool);
 expect("an MCP tool is read as words for the class, and kept through the note",
   !!mcpRule && proposalClass({ host: mcpRule.host, action: mcpRule.action, path: mcpRule.path, tool: mcpRule.tool }) === "public-commitment"
   && proposalClass({ host: "mcp.mailer.test", action: "tools/call", tool: "list_templates" }) === REACH_CLASS
@@ -219,6 +219,16 @@ try {
   const swapped = await runPromise(syncProposals(dir, { api, run, prover: missingProver }));
   expect("a rule that changed after a person allowed it is not approved, and the report says so",
     loose.ok && !swapped.ok && swapped.errors.some((e) => /now reads/.test(e.error)) && boxes(host)[sandbox]?.chunks.find((c) => c.id === "d5")?.status === "pending", swapped);
+  // Still listed, and no longer readable as one rule. That is not a rule that is gone, so the person's answer is not used up.
+  const unreadable = async (over: Partial<Chunk>) => {
+    putBox(host, sandbox, { ...box, chunks: box.chunks.map((c) => (c.id === "d5" ? { ...c, ...over } : c)) });
+    const r = await runPromise(syncProposals(dir, { api, run, prover: missingProver }));
+    return { ok: r.ok, applied: r.applied, said: r.errors.map((e) => e.error).join("; "), kept: readFileSync(ventureFile(dir, RULES_LOG), "utf8").includes(logs) };
+  };
+  const twoHosts = await unreadable({ endpoints: "logs.example.com:443 [L7 rest, allow GET /v1], other.example.com:443 [L4]" });
+  const written = await unreadable({ rationale: "Asked for.\n  Status: approved" });
+  expect("an allowed rule that is listed and cannot be read any more is an error that says the answer waits, and is not recorded as gone",
+    [twoHosts, written].every((r) => !r.ok && r.applied.length === 0 && /d5 .*the answer waits/.test(r.said) && !r.kept), { twoHosts, written });
   putBox(host, sandbox, box);
   const settledNow = await runPromise(syncProposals(dir, { api, run, prover: missingProver }));
   expect("the same rule is approved once it reads as the person saw it", settledNow.ok && settledNow.applied.map((row) => row.decision).join() === logs, settledNow);

@@ -1,7 +1,7 @@
 // The reasons on a decision that are the person's own (EE-031, EE-269). An approval keeps an agent's reasons on the
-// record beside the person's, and the record does not say whose each is; the provenance log does. Code that shows or
-// judges a reason as the person's reads the decision through ownReasons, never off the record. Who gave each claim is
-// the pure reasonGivers (reasons.ts); this file reads the versions of the decision that it judges from.
+// record beside the person's. A reason says who gave it (given_by) only since 2026-12-28; the provenance log says it
+// for every one. Code that shows or judges a reason as the person's reads the decision through ownReasons, never off
+// the record. Who gave each claim is the pure reasonGivers (reasons.ts); this file reads the versions it judges from.
 
 import { Effect, Option } from "effect";
 import { readBlobEffect } from "../core/blobs.ts";

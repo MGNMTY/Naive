@@ -14,7 +14,7 @@ Up: [the master design](../README.md)
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 2.0 Develop and Manage Products and Services, Definitions and Key Measures; the record schemas on main |
-| Fold pass | re-derived 2026-12-15; three choices settled by Torian 2026-12-21; the whole view awaits his read |
+| Fold pass | re-derived 2026-12-15; three choices settled by Torian 2026-12-21; verified by Torian 2026-12-26 from a plain summary, not read in full (EE-615, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn) |
 
 ## 1. What this view holds
 
@@ -69,9 +69,9 @@ What the function provides and requires, one row per aspect. Required graph memb
 |---|---|---|
 | Purpose | The business's offerings match its goals and what customers were shown to need. | Goals and weights from Strategy, read as records. |
 | Function | Twelve processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. A need for a missing record type: the needs view. |
-| Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
+| Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). An agent never marks a product or a capability live or retired: a person does, or Naive within such a limit, and an agent's attempt is held ([EE-610](../../decisions/EE-610.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of `bug` and `ip-asset` today. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | Twelve record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Structure | Ten record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Three compiled documents: the product roadmap, the product specification, the market study. | Computed inputs: product-market fit, competitor signals, the money summary. |
 | Effects | None of its own. What leaves the box leaves as a delivery of the function that sends it. | None. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -104,12 +104,12 @@ Each kind below is generated from its record schema's transitions block, so its 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
-- Every other act the code opens to `anyone` (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
+- Every other act (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The schemas still open these events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348).
+The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -120,7 +120,7 @@ Each design config also holds PersonOnly (a state only a person's event reaches 
 
 `ip-asset` moved here from the external relationships view, because the venture view's edge case E4 gives it to Products. Its writers are 2.1.3.1 and 2.1.3.3, and its owner is 2.1.
 
-Kinds the re-derivation owes and no contract holds yet: `product`, `product-capability`, `version-scope`, `requirement`, `bill-of-materials`, `anatomy-input`, `anatomy-answers`, and the three new record types of the needs, `work-item`, `warranty-policy` and `technology-assessment`. Four of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
+Kinds the re-derivation owes and no contract holds yet: `product`, `product-capability`, `version-scope`, `requirement`, `bill-of-materials`, `anatomy-answers`, and the two new record types of the needs, `warranty-policy` and `technology-assessment`. `anatomy-input` and `work-item` are no longer record types of this view ([EE-615](../../decisions/EE-615.json)). Four of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
 
 ## Runtime view
 
@@ -192,7 +192,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10 for every function's contract, and edge case E4, which places `ip-asset` here. |
 | The Strategy view | Owner of the validation records and of 14 inputs. |
 | The needs view | Needs N1 to N5 went through its procedure. |
-| The ownership view | Master records and folders for the twelve record types. |
+| The ownership view | Where the records live for the ten record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
@@ -200,9 +200,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Bug](models/bug/Bug.tla), Bug-design.cfg | only a person files, starts, resolves or reopens a bug | holds |
-| Bug-anyone.cfg | the code today: anyone, an agent included, may fire those events | breaks AgentNeverMoves |
+| Bug-anyone.cfg | the code before: anyone, an agent included, could fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for `ip-asset` | holds |
-| Register-anyone.cfg | the code today | breaks AgentNeverMoves |
+| Register-anyone.cfg | the code before | breaks AgentNeverMoves |
 
 The capability's lifecycle (proposed, building, live, retired) has no model (Open work).
 
@@ -237,8 +237,10 @@ The capability's lifecycle (proposed, building, live, retired) has no model (Ope
 | PD-1 | Products asks Strategy to record the customer tests of 2.3.2.2. Strategy keeps owning the interview and feedback records. | Torian, 2026-12-21 06:56Z, message cmsg_01TRojivaFzywKqAKrsycdv8EKjxbRPpzN4C2cxvCtLrFs |
 | PD-2 | `product-capability` is one record through its life, owned by 2.0, with a proposed state added. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8WPGbwGfcpwocHNxWxhyrAm |
 | PD-3 | Products writes and owns `bill-of-materials`. Supply chain reads it and never writes it. | Torian, 2026-12-21 06:57Z, message cmsg_01TRojivaFzywKqAKrsycdv8W9xdSgqXYcs2WWSM2UEmDz |
-| | Needs N1 to N5 (work item, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
+| | Needs N1 to N5 (work item, since replaced by EE-615, warranty policy, technology assessment, the capability's writers, the version scope's writers) are accepted as design. | Torian, 2026-12-15 08:40Z |
 | EE-348 | Every kind has a build contract. | the kind contracts in [`kinds/`](kinds/) |
+| [EE-610](../../decisions/EE-610.json) | An agent does not mark a product or a capability live or retired. Only a person makes that step, or Naive within a limit the business has set. An agent may propose it, and its attempt is held. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
+| [EE-615](../../decisions/EE-615.json) | This view counts as verified from a plain summary. Gap rows 5, 7 and 11 are answered as recommended. A piece of build work is kept on the `project` record, and a new type is added only if something does not fit, which replaces need N1. The core product has no record of its own. | Torian, 2026-12-26 18:43Z, message cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn |
 
 No decision record is written for PD-1 to PD-3 here. Each lands with the build that enforces it.
 
@@ -250,20 +252,22 @@ The 12 questions of the [gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | answered | a run is pinned to its program's version ([the programs view](../B15-programs/README.md)); a changed contract reaches new runs only |
 | 2 | answered | inputs from other functions are read at the start of a step; computed inputs are computed on read ([the boundary](contract.md#5-the-level-1-boundary)) |
-| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself |
-| 4 | answered | a missing input raises a request to its owner ([requests RQ1 to RQ8](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | open | not built (owner F-master): a founder who never decides continue, change or stop on a tested capability |
+| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)) and starts at once when its required inputs are ready ([EE-542](../../decisions/EE-542.json)) |
+| 4 | answered | Naive starts the maker of a missing record, and asks a person only for what no work can make ([EE-544](../../decisions/EE-544.json)); work another function owns is asked for by request ([RQ1 to RQ8](contract.md#6-requests-b8-replacing-every-handoff)) |
+| 5 | open | not built (owner F-master): a founder who never decides continue, change or stop on a tested capability; decided: Naive reminds the founder, the capability waits, and nothing is decided for them (EE-615) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-person-writes-a-bug), step 4) |
-| 7 | open | not built (owner F-master): a wrong market test result recorded on a capability, and how it is caught |
+| 7 | open | not built (owner F-master): a wrong market test result recorded on a capability, and how it is caught; decided: a person records a correction, the old entry stays visible, and the decision made on it is looked at again (EE-615) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
 | 9 | not applicable | Products sends nothing out of the box itself; launch and recall leave through other functions' deliveries |
 | 10 | answered | one owner per record type ([owners](contract.md#4-owners-placed-by-t5-and-t8)); two writers on one capability meet at the version check |
-| 11 | open | not built (owner F-master): a capability retired while a build or a market test is part way |
+| 11 | open | not built (owner F-master): a capability retired while a build or a market test is part way; decided: new work stops, what is unfinished is listed, and a person closes each item (EE-615) |
 | 12 | answered | the six decisions are a person's; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `work-item`, `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`.
+- Not built; owner F-master: record schemas for `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`.
+- Not built; owner F-master: the hold on an agent that marks a `product` or a `product-capability` live or retired, and the order of their statuses; today any write may set any status (EE-610).
+- Not built; owner F-master: a process that starts at once when its required inputs are ready, and the start of the maker of a missing record (EE-542, EE-544).
 - Then one build contract and one lifecycle model per kind listed under Build contracts.
 - The checker script and its rule tests brought into the repository, so the function's table is checked in CI with the other twelve.
 - The refusals of conditions PR-1 to PR-3 at the door.
@@ -273,6 +277,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The findings table (a measurement, already in the assessments file) is replaced by a link.
 - The light fold's table "The contract each process should have" is replaced by the processes page and the contract page. Its row for 2.1.3 said the process was record-less; it writes `ip-asset`.
-- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes work items (need N1).
+- The "To re-derive" list is closed: 2.3.2's handoff is request RO13 (PD-1), and 2.3.1 writes work items (need N1, since replaced by EE-615).
 - The draft's list of three person choices is replaced by decisions PD-1 to PD-3.
 - The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.

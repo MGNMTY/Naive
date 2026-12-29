@@ -133,6 +133,33 @@
                       "pattern": "^[A-Z]{3}$"
                     }
                   }
+                },
+                "non_cash": {
+                  "type": "boolean",
+                  "description": "True when the line is a benefit that is taxed but not paid out in money"
+                },
+                "quantity": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The hours or units the line pays for, such as overtime hours"
+                },
+                "tax_registration": {
+                  "type": "string",
+                  "description": "The tax registration id a tax line is owed under"
+                },
+                "taxable_for": {
+                  "type": "array",
+                  "items": {
+                    "enum": [
+                      "income-tax",
+                      "social-security",
+                      "medicare",
+                      "unemployment",
+                      "state-income-tax",
+                      "local-income-tax"
+                    ]
+                  },
+                  "description": "The taxes this line counts as wages for, or reduces the wages for; an empty list means none"
                 }
               }
             }
@@ -154,6 +181,17 @@
                 "pattern": "^[A-Z]{3}$"
               }
             }
+          },
+          "payment": {
+            "type": "string",
+            "description": "The payment id that paid this person, where the person was paid by a payment of their own"
+          },
+          "timesheets": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            },
+            "description": "The ids of the approved timesheets the line was paid from"
           }
         }
       }
@@ -223,6 +261,25 @@
     "journal_entry": {
       "type": "string",
       "description": "The journal entry id posted for the run"
+    },
+    "corrects": {
+      "type": "object",
+      "required": [
+        "run",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "run": {
+          "type": "string",
+          "description": "The pay run id being put right"
+        },
+        "reason": {
+          "type": "string",
+          "description": "What was missing or wrong and how it happened"
+        }
+      },
+      "description": "The earlier run this one puts right, and why; absent on a regular run"
     },
     "updated": {
       "type": "string",

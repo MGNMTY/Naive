@@ -46,7 +46,7 @@ Built (each checked against this base; file and line):
 
 The head comment of kinds/connection.ts listed it as not built, and that is corrected.
 
-Missing before the lock was built (items 1 to 3 and 7 are now built, and 4 to 6 are not):
+Missing before the lock was built (items 1 to 3 are now built, and 4 to 7 are not):
 
 1. Three states (built: `toolStandings`). `toolFills` counts only `connected` as filled, and [anatomy/business.ts](../../../packages/naive/src/engine/anatomy/business.ts) line 154 folds `failing` into `declared`, so nothing tells bound from degraded.
 2. A function from an element to its tool state (built: `toolLocksOf`). Nothing read an element's mechanism to find its role's tools.
@@ -54,7 +54,7 @@ Missing before the lock was built (items 1 to 3 and 7 are now built, and 4 to 6 
 4. An element module that names a role by handle, as EE-483 asks of every reference.
 5. Anything that fires `fail` or `recover` on a connection: the kind has no timers (its own comment, line 22), and no caller was found.
 6. A widening that asks for tooling through its own block: the permission kind lists it as not built (line 47).
-7. A policy read again when its inputs change (built: `settlePolicy` in [openshell-bridge.ts](../../../packages/naive/src/engine/agents/openshell-bridge.ts)). `policyFor` ran only when the bridge created a sandbox and when it built the boundary for pending proposals, so a running sandbox kept the policy it was created with. Each `naive workers sandbox sync` now asks it again, and `openshell policy set` gives the sandbox the new policy.
+7. A policy read again at the moment its inputs change. Each run of `naive workers sandbox sync` works it out again and gives a running sandbox the new one (`settlePolicy` in [openshell-bridge.ts](../../../packages/naive/src/engine/agents/openshell-bridge.ts)). A connection that fails or is revoked, or tooling that narrows, starts no sync, so until someone runs one the sandbox keeps the policy it has ([the walk](../C5-channels-activities-conversations-identity-and-con/a-revoke-and-a-running-sandbox.md)).
 
 ## 3. Two shapes
 
@@ -135,7 +135,7 @@ One pure function takes the role an element's mechanism names, that role's decla
 | `tl-nolock.cfg` | a start does not read the lock | `NoStartWhileLocked` breaks in 1 step: start |
 | `tl-silent.cfg` | a parked run raises no request | `ParkedIsAsked` breaks in 5 steps: connect, fail, widen, start, park |
 
-`tl-snapshot.cfg` and `tl-narrow.cfg` are the code as it stands (missing item 7): the bridge applies a policy once.
+`tl-snapshot.cfg` and `tl-narrow.cfg` are the code as it stands between two syncs (missing item 7): a sync gives a running sandbox the policy worked out again, and nothing but a person starts one.
 
 ## 7. Runtime view: a worker's run while its mail connection fails
 
@@ -212,7 +212,7 @@ Each condition this page states, with its test ([the conditions rule](../daedalu
 Built by `capability-lock`: the three states per entry, the element's answer and the lock beside the prerequisites lock (TN-1 to TN-5, TN-8 to TN-10).
 
 1. A way for an element module to name a role by handle (EE-483): not built. The build reads a declared mechanism's owed name against the role library until then. Every level 3 mechanism is a hole or a proposal, so today every program is not judged and nothing is locked.
-2. The policy read again at each outside call and on every tooling change, and the parked run's request (TN-6, TN-7): not built. The bridge reads the policy once, when it creates the sandbox, so a connection that fails in the middle of a run is not seen. ToolLock.tla is its model.
+2. The policy read again at each outside call and on every tooling change, and the parked run's request (TN-6, TN-7): not built. The bridge reads the policy again at each sync, which a person starts, so a connection that fails in the middle of a run is not seen before the next one. ToolLock.tla is its model.
 3. Something that fires `fail` and `recover` on a connection: not built. Until then degraded shows only when that status is written on the record.
 4. A cause for a degraded tool in the element statechart ([element-state.ts](../../../packages/naive/src/engine/element-state.ts), with its Lean model), so `naive effects` shows it: not built. `naive blocked` and `naive due` show it.
 

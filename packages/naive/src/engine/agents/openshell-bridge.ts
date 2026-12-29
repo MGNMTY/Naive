@@ -312,8 +312,8 @@ function heldBy(lines: readonly SandboxLogLine[], sandboxId: string): Held | nul
 /** The end of the log key of a sandbox whose create is not finished, and may not have begun. */
 const MADE = "#made";
 
-/** Whether the log holds a sandbox whose create began and never ended: its sync was killed. */
-const cutShort = (lines: readonly SandboxLogLine[]): boolean => lines.some((made) => made.provenance.endsWith(MADE)
+/** The sandboxes whose create began and never ended: the sync was killed, or could not delete what a failed create left. */
+const cutShort = (lines: readonly SandboxLogLine[]): SandboxLogLine[] => lines.filter((made) => made.provenance.endsWith(MADE)
   && !lines.some((line) => line.sandbox_id === made.sandbox_id && (line.action === "delete" || (line.action === "create" && !line.provenance.endsWith(MADE)))));
 
 /**
@@ -534,26 +534,27 @@ const UNTIL_FREE = Schedule.spaced("50 millis").pipe(Schedule.upTo({ duration: "
  * A sandbox's name is logged (key `<provenance>#made`) before the host is asked to make it, so a sync killed at any point
  * leaves a sandbox the next one deletes, once what the killed one asked for has had time to arrive. A worker that has ended gets no sandbox any more: what
  * it still had to create or stop is passed over, and every sandbox the log names for it is deleted.
- * Then every running sandbox whose policy is no longer what the business allows is given the new one (settlePolicy).
+ * Then every running sandbox whose policy is no longer what the business allows is given the new one (settlePolicy), and
+ * one whose worker is not active any more is deleted if it still reaches a closed tool (cutOff).
  * Dry-run returns the actions and writes nothing. A worker whose create is refused blocks its later actions.
  * Hosted, with no agent hook, this fails with the missingHook refusal.
  */
 export const syncSandboxes = Effect.fn("syncSandboxes")(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
-  if (opts.dryRun) return yield* syncOnce(dir, opts);
+  // Settled before the lock, which makes its folder: a sync that is refused, or names no business, writes nothing.
+  // The sandbox half of the agent hook: a host that registered the reasoning loop alone creates no sandbox.
+  const hook = isHosted() ? sandboxHook(hostHook("agent")) : openShellAgent(opts.run ?? spawnOpenShell);
+  if (!hook) return yield* Effect.fail(missingHook("syncing a worker sandbox", "agent", "it creates, stops and deletes a worker sandbox"));
+  if (!(yield* (yield* VentureFs).exists(ventureFile(dir, "venture.json")))) return yield* new NotFound({ what: "venture.json", path: "venture.json" });
+  if (opts.dryRun) return yield* syncOnce(dir, opts, hook);
   const lock = lockFile(ventureFile(dir, SANDBOX_LOCK), 0).pipe(
     Effect.retry({ schedule: UNTIL_FREE, while: (e) => e.op === "lock" }),
     Effect.mapError((e): NaiveError => (e.op === "lock" ? new Refused({ rule: "sandbox-sync", message: "another sandbox sync of this business is still running" }) : e)));
-  return yield* Effect.scoped(Effect.andThen(lock, syncOnce(dir, opts)));
+  return yield* Effect.scoped(Effect.andThen(lock, syncOnce(dir, opts, hook)));
 });
 
-const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions): Effect.fn.Return<SyncReport, NaiveError | HostedRefusal, "kernel/Files"> {
-  // The sandbox half of the agent hook: a host that registered the reasoning loop alone creates no sandbox.
-  const found = isHosted() ? sandboxHook(hostHook("agent")) : openShellAgent(opts.run ?? spawnOpenShell);
-  if (!found) return yield* Effect.fail(missingHook("syncing a worker sandbox", "agent", "it creates, stops and deletes a worker sandbox"));
-  const hook: NamedSandboxHook = found;
+const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, hook: NamedSandboxHook): Effect.fn.Return<SyncReport, NaiveError, "kernel/Files"> {
   const fs = yield* VentureFs;
   const venturePath = ventureFile(dir, "venture.json");
-  if (!(yield* fs.exists(venturePath))) return yield* new NotFound({ what: "venture.json", path: "venture.json" });
   const venture = yield* readJson(venturePath);
   if (!isRecord(venture) || typeof venture.id !== "string") return yield* new Refused({ rule: "sandbox", message: "venture.json has no id" });
   const entries = (yield* fs.exists(ventureFile(dir, "provenance.jsonl"))) ? yield* entriesEffect(dir) : [];
@@ -575,7 +576,8 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions): E
     if (!line) return yield* new Refused({ rule: "sandbox", message: `${SANDBOX_LOG} has a line this bridge cannot read` });
     lines.push(line);
   }
-  if (!opts.dryRun && cutShort(lines)) yield* Effect.sleep(LATE_CREATE);
+  const unfinished = cutShort(lines);
+  if (!opts.dryRun && unfinished.length) yield* Effect.sleep(LATE_CREATE);
   const appliedKeys = new Set(lines.map((line) => line.provenance));
   const views = viewsOf(lines);
   const applied: SyncItem[] = [];
@@ -642,12 +644,23 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions): E
     const { error } = yield* Effect.promise(() => callHook<unknown>(() => (action === "stop" ? hook.stop(id) : hook.delete(id))));
     return { value: id, error };
   });
+  // A sandbox no create finished goes first, before anything is asked: a policy that is refused by now would leave it
+  // running, and nobody may have checked who approves its network rules. An ended worker's goes with its end, below.
+  for (const made of dry ? [] : unfinished) {
+    const began = transitions.find((t) => `${t.key}${MADE}` === made.provenance);
+    if (!began || !made.sandbox_id || blocked.has(made.worker) || ended.has(made.worker)) continue;
+    const kept = yield* remove(began, [made.sandbox_id], made.generation);
+    if (!kept) continue;
+    blocked.add(made.worker);
+    errors.push({ worker: made.worker, error: `sandbox ${made.sandbox_id}, whose create never finished, could not be deleted, so it may still be there: ${kept}` });
+  }
   for (const transition of transitions) {
     const action = sandboxActions(transition.before, transition.after);
     if (!action || appliedKeys.has(transition.key)) continue;
     if (action === "delete" ? missing.includes(transition.worker) : blocked.has(transition.worker) || ended.has(transition.worker)) continue;
     const view = views.get(transition.worker) ?? blank(transition.worker);
-    if (action === "delete" && !view.sandbox_id && liveOf(lines, transition.worker).length === 0) {
+    // Nothing to delete, or nothing to stop because a revoked tool already took the sandbox.
+    if (action === "delete" ? !view.sandbox_id && liveOf(lines, transition.worker).length === 0 : action === "stop" && view.state === "deleted") {
       if (!dry) yield* log(transition, action, null, view.generation, transition.key);
       appliedKeys.add(transition.key);
       continue;
@@ -759,9 +772,24 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions): E
     yield* log(since, "create", made.value, change.generation, `${since.key}#again`, asked.held);
     applied.push({ ...change, sandbox_id: made.value });
   });
+  // A sandbox still running for a worker that settlePolicy does not reach, such as one whose stop failed: it is deleted
+  // when it reaches a tool the business has closed, and a resume makes a new one.
+  const cutOff = Effect.fnUntraced(function* (since: Transition) {
+    const id = since.worker, view = views.get(id) ?? blank(id), live = view.state === "running" ? view.sandbox_id : null;
+    if (live === null) return;
+    const asked = yield* specOf(id, view.generation);
+    const lost = (heldBy(lines, live)?.tools ?? asked.every).filter((tool) => !asked.open.includes(tool));
+    if (!lost.length) return;
+    const gone = item(since, "delete", live, view.generation);
+    if (dry) { pending.push(gone); return; }
+    const kept = yield* remove(since, [live], view.generation);
+    errors.push({ worker: id, error: `its sandbox ${live} ${kept ? "could not be deleted and still reaches" : "was deleted, because it still reached"} ${lost.join(", ")}${kept ? `: ${kept}` : ""}` });
+    if (!kept) applied.push(gone);
+  });
   const last = new Map(transitions.map((t) => [t.worker, t]));
   for (const t of last.values()) {
-    if (sandboxActions(t.before, t.after) === "create" && appliedKeys.has(t.key) && !blocked.has(t.worker) && !applied.some((a) => a.worker === t.worker) && !pending.some((a) => a.worker === t.worker)) yield* settlePolicy(t);
+    if (applied.some((a) => a.worker === t.worker) || pending.some((a) => a.worker === t.worker)) continue;
+    yield* (sandboxActions(t.before, t.after) === "create" && appliedKeys.has(t.key) && !blocked.has(t.worker) ? settlePolicy(t) : cutOff(t));
   }
   return { ok: errors.length === 0, dry_run: dry, applied, pending, errors };
 });
@@ -941,7 +969,7 @@ type RuleAnswered = { readonly error: string | null; readonly gone?: true };
 
 /**
  * Approves a rule a person allowed, when OpenShell still lists it with the host, requests and programs that person was
- * shown. `gone` is a sandbox that does not list it. OpenShell checks a rule again when something changed after it was
+ * shown. `gone` is a sandbox that does not list it. One it lists and that cannot be read is an error, and the answer waits. OpenShell checks a rule again when something changed after it was
  * listed, and asks for it to be read and approved again, so it is tried twice.
  * `wiped`: the sandbox was given a new policy, which drops an approved rule and leaves its status, and an approved rule
  * cannot be approved. It is rejected first.
@@ -954,6 +982,8 @@ const approveRule = Effect.fnUntraced(function* (run: CommandRunner, sandboxId: 
     const read = listed.error ? { ok: false as const, error: listed.error } : parsePending(listed.stdout);
     if (read.ok === false) return { error: read.error };
     const now = read.rules.find((r) => r.hash === rule.hash);
+    const unread = read.unread.find((why) => why.startsWith(`network rule ${rule.hash} `));
+    if (unread) return { error: `${unread}. A person allowed it, and the answer waits until it reads as it did` };
     if (!now) return { error: null, gone: true };
     if (now.rule !== rule.rule) return { error: `the network rule ${rule.hash} now reads "${now.rule}" and a person allowed "${rule.rule}", so it is not approved` };
     if (now.status === "approved") {
