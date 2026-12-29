@@ -52,10 +52,11 @@ The entity of interest is function 10.0 and every element below it. It sits insi
 | Strategy (1.0) | Inside the box | In: goals and strategic initiatives. |
 | Human capital (7.0) | Inside the box | In: the team plan and the people record. |
 | Finance (9.0) | Inside the box | In: budget and the spend register. Out: requests to secure financing, stop spend and record proceeds. Finance reads the register, the leases and the capital plan. |
-| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders, supplier contracts. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
+| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests to report a hazard, file a return and register an obligation. |
 | IT (8.0) | Inside the box | In: connections. Out: a request to end connections when an item is decommissioned. |
 | Products (2.0) | Inside the box | In: the product record, for what is built and what is taken back. |
+| External relationships (12.0) | Inside the box | In: supplier contracts. |
 | The venture (0) | Inside the box | Decision rights, delegation, the publication policy and the phase. |
 
 ```mermaid

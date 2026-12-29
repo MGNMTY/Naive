@@ -53,7 +53,7 @@ The entity of interest is function 5.0 and every element below it. It sits insid
 | Customers | Outside the box | Reached only through Marketing and sales, the customer relationship's port. |
 | Strategy (1.0) | Inside the box | In: goals, the customer stakeholder profile, the customer experience strategy. |
 | Products (2.0) | Inside the box | In: products. |
-| Marketing and sales (3.0) | Inside the box | In: opportunities, sales orders, customer contracts. Out: requests for a list price, to tell a customer of a missed promise, to update the customer record. |
+| Marketing and sales (3.0) | Inside the box | In: opportunities, sales orders. Out: requests for a list price, to tell a customer of a missed promise, to update the customer record. |
 | Supply chain (4.0) | Inside the box | In: suppliers, purchase orders. Out: requests for subcontracted capacity, a solution part, closing subcontract orders. |
 | Customer service (6.0) | Inside the box | In: support cases, survey results. Out: a request for a delivery satisfaction survey. |
 | Human capital (7.0) | Inside the box | In: people, the team plan, skills, shift schedules, training records, timesheets. Out: requests for staffing, skills and delivery training. |
@@ -62,13 +62,15 @@ The entity of interest is function 5.0 and every element below it. It sits insid
 | Assets (10.0) | Inside the box | In: fixed assets and leases. Out: a request for a missing system part. |
 | Risk and compliance (11.0) | Inside the box | In: obligations. |
 | Capabilities (13.0) | Inside the box | Out: requests for training materials and for harvested knowledge as articles. |
+| External relationships (12.0) | Inside the box | In: customer contracts. |
 | The venture (0) | Inside the box | The function switch, decision rights, the decision classes, activity and relationship records, and the owner of policy. |
 
 ```mermaid
 flowchart LR
   F[Founder] -- signed acts, the switch --> D[5.0 Service delivery]
   S[1.0 Strategy] -- goals, customer profile --> D
-  M[3.0 Marketing and sales] -- sales orders, customer contracts --> D
+  M[3.0 Marketing and sales] -- sales orders --> D
+  X[12.0 External relationships] -- customer contracts --> D
   H[7.0 Human capital] -- people, team plan, skills --> D
   D -- requests: staffing, training --> H
   D -- requests: forecast lines, credit, final bill --> FI[9.0 Finance]
@@ -204,7 +206,8 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
 | The connections view | A service system's parts cite connections (`C5:connection`). |
 | The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
-| The Marketing and sales view | Owner of sales orders, customer contracts and the price list; the port to the customer. |
+| The Marketing and sales view | Owner of sales orders and the price list; the port to the customer. |
+| The External relationships view | Keeps every contract, a customer's too (EE-598). |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
 | The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |

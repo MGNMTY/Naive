@@ -196,12 +196,12 @@ APQC note (verbatim): "Providing legal advice concerning the substance or proced
 
 ### 12.4.9 Negotiate and document agreements/contracts (APQC 11052)
 
-Definition: Negotiates and documents the agreements with every party outside the business as one type, `contract` (EE-598); the terms of an employee stay in Human capital's own record. (drafted, person confirms)
+Definition: Negotiates and documents the agreements with every party outside the business as one type, `contract` (EE-598); the terms of an employee stay in Human capital's own record, which it asks for. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a relationship of 12's reaches the point of an agreement, or another function asks for terms to be negotiated |
-| End state | each agreement signed by a person and recorded with its terms |
+| End state | each agreement signed by a person and recorded with its terms, or a request for an employee's terms accepted by Human capital |
 | Primary output | stakeholder-agreement |
 | Outputs | stakeholder-agreement (Stored); request: contract for another role (Request) |
 | Inputs | relationship (function); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |
