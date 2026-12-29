@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD5 (a disclosure is a snapshot of a compiled document) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the risk shape and the disclosure model; proof: the placement theorems in Lean |
-| Evidence | the two pages beside this file; [the build contracts](kinds/); [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/); [the disclosure model](models/disclosure/) |
+| Evidence | the three pages beside this file; [the build contracts](kinds/); [the record lifecycle models](../D2-element-and-record-type-modules-in-effect/models/record-types/); [the disclosure model](models/disclosure/) |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 11.0 Manage Enterprise Risk, Compliance, Remediation, and Resiliency, Definitions and Key Measures; the Risk and compliance record schemas on main |
@@ -20,10 +20,11 @@ Up: [the master design](../README.md)
 
 Risk and compliance is function 11.0 of the 13. It decides what the business must and must not do to stay lawful and safe, and keeps it able to carry on when something goes wrong. It keeps the risk register, the obligations register, the remediation records with legal matters and holds, and the continuity plans. It writes its own policies and controls, as every function writes its own, and hands each function one compiled control set.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups, 16 processes, 34 activities and 1 task, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each record type is owned and kept, the inputs, the inbound and outbound requests, the 3 needs, the reads deleted, and one contract row per process.
+- [The moves and scenarios of an obligation](scenarios.md): the moves it may make and who makes each, and two people acting on one duty.
 
 No element is added to APQC's tree. Legal matters are carried by 11.3.4, whose definition is widened. Risk and compliance writes no other function's policy or control: when a duty must be reflected in one, it raises a request to the function that writes it.
 
@@ -201,7 +202,7 @@ sequenceDiagram
   end
 ```
 
-1. 11.2.2 runs. Node `workflow-run:R`: none to running. It records the duty as an obligation, which has no node kind yet.
+1. 11.2.2 runs. Node `workflow-run:R`: none to running. It records the duty as an obligation. Node `obligation:O`: absent to upcoming (`record`).
 2. 11.2.2.5 compares the duty with the policies that bind IT and finds the gap. It raises RO14 through the door. Node `request:RO14`: absent to open.
 3. The door routes it to IT, the function that writes policy P. IT's element drafts the amendment and puts it forward. Node `policy:P2`: absent to draft (`create`, code), then draft to in-review (`submit`, code).
 4. A person approves it. Node `policy:P2`: in-review to approved, and node `policy:P`: approved to superseded (both a person's acts). Node `request:RO14`: open to answered.
@@ -330,7 +331,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 2 | open | not built (owner F-master): a duty is not looked at again when the law or the contract it rests on changes |
 | 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
-| 5 | open | not built (owner F-master): nobody is reminded before a due date, and nothing says a duty was missed once the date has passed |
+| 5 | answered | the weekly compliance check ([`find-due.ts`](../../../packages/naive/src/functions/risk-and-compliance/find-due.ts)) lists every upcoming duty whose alert date has passed, twice its preparation days before it is due; one whose due date has passed stays on that list until its state changes |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
 | 7 | open | not built (owner F-master): a duty recorded as met without its evidence; a person can still record it as missed or as not applying only from upcoming or missed |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
@@ -338,6 +339,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-4-two-people-act-on-one-duty-and-a-process-dies-1122)) |
 | 11 | answered | a person rules a duty out, and it can apply again; no state is final ([the moves](scenarios.md#the-moves)) |
 | 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+On row 7: a duty is recorded as missed from upcoming alone, and as not applying from upcoming or missed.
 
 ## Open work
 
@@ -351,7 +354,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - The light fold's target-output table is replaced by the processes page and the contract page. Its row 11.2.2 named audit; audit is written by 11.2.1.3, so it moves to 11.2.1. Its boundary rows are requests.
 - The light fold's note that `policy` has one owner here, with the other functions raising a request to it, is replaced by RCD-1: every function writes its own policies and controls.
-- The "To re-derive" list is closed. Its first three items are resolved on the contract page, section 10. The fourth, obligation and control-test with no node kind, is under Open work.
+- The "To re-derive" list is closed. Its first three items are resolved on the contract page, section 10. The fourth was obligation and control-test with no node kind: the obligation is one now, and control-test is under Open work.
 - The draft's list of three person choices is replaced by RCD-1 and the table of rule results under Decisions.
 - The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.
 - Earlier folds: "hand off" is replaced by the B8 request (C1 R4, confirmed 04:32Z).

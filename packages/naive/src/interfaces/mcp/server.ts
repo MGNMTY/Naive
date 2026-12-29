@@ -9,7 +9,8 @@
 //   MENTURA_WORKSPACE=<dir> sets the workspace; the default is the current directory.
 
 import { createInterface } from "node:readline";
-import { call, lockRoutes, routes, routesMd, ventureDir, ventures, type CallArgs } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
+import { call, lockRoutes, registerComputed, routes, routesMd, ventureDir, ventures, type CallArgs } from "../../router/router.ts";
 import { runStreaming } from "../../router/context.ts";
 import { propose, type ProposeInput } from "../../engine/decisions.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
@@ -18,6 +19,8 @@ import { abilitiesOf, putOpen, type Window, windowOver } from "./ask-person.ts";
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);
+// What works out the records that are kept nowhere (packages/naive/src/router/computed.ts, EE-639).
+registerComputed(computedStore);
 
 const PROTOCOL = "2025-06-18";
 /** The version that lets a server put a link to a person. A client that asks for it gets it, and any other gets PROTOCOL. */
