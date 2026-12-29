@@ -1,6 +1,6 @@
 # A founder gets the choice of a pricing strategy put before them
 
-Who: a test founder who sells one test loaf and has no price for it. Code at `fd651c1b2a`, on 2026-12-29. 1 of 15 steps did not go as they should.
+Who: a test founder who sells one test loaf and has no price for it. Code at `f14d440bf0`, on 2026-12-29. 1 of 15 steps did not go as they should.
 
 ## 1. I start my business
 
@@ -40,7 +40,7 @@ Layers: harness, work-catalogue, outside-tools. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 3.2.3
-Question u7kxc. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question xerxe. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   The product is not written down yet, and only a person can give the first one.
 
@@ -50,10 +50,10 @@ Question u7kxc. Define pricing strategy (3.2.3). Asked on 1 June 2026.
     name (needed)
     description (needed)
 
-  naive process yes u7kxc --by <you> --set name="..." --set description="..."
-  naive process no u7kxc --by <you>   if you do not have it yet
+  naive process yes xerxe --by <you> --set name="..." --set description="..."
+  naive process no xerxe --by <you>   if you do not have it yet
 
-Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   The service offer is not written down yet, and only a person can give the first one.
 
@@ -66,10 +66,10 @@ Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
     price_model (needed): How it is priced. Time and materials only when scope cannot be defined
     status (needed): offered once a person has approved it for sale
 
-  naive process yes xy5bj --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
-  naive process no xy5bj --by <you>   if you do not have it yet
+  naive process yes nmk39 --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
+  naive process no nmk39 --by <you>   if you do not have it yet
 
-Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question 9nru8. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
   Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
@@ -77,8 +77,8 @@ Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   Waiting for it: Establish guidelines for applying pricing and discounting of products/services.
 
-  naive process yes 52vr9 --by <you>
-  naive process no 52vr9 --by <you>   to leave it for later
+  naive process yes 9nru8 --by <you>
+  naive process no 9nru8 --by <you>   to leave it for later
 (exit 5)
 ```
 
@@ -87,7 +87,7 @@ Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 Layers: harness, records. Missing: the words "Your yes is recorded"; no "is not asked for here", and it was there.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes u7kxc --by Founder --set 'name=Test bread' --set 'description=TEST: a loaf baked the same morning' --set status=live
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes xerxe --by Founder --set 'name=Test bread' --set 'description=TEST: a loaf baked the same morning' --set status=live
 Not answered: status is not asked for here. You may fill in name, description.
 (exit 2)
 ```
@@ -97,10 +97,10 @@ Not answered: status is not asked for here. You may fill in name, description.
 Layers: harness, records. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes u7kxc --by Founder --set 'name=Test bread' --set 'description=TEST: a loaf baked the same morning'
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes xerxe --by Founder --set 'name=Test bread' --set 'description=TEST: a loaf baked the same morning'
 Your yes is recorded, Founder.
 
-2 questions you have seen still wait: xy5bj, 52vr9. naive process shows them.
+2 questions you have seen still wait: nmk39, 9nru8. naive process shows them.
 (exit 5)
 ```
 
@@ -112,7 +112,7 @@ Layers: harness, decisions. As it should be.
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process
 2 questions wait on you.
 
-Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   The service offer is not written down yet, and only a person can give the first one.
 
@@ -125,10 +125,10 @@ Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
     price_model (needed): How it is priced. Time and materials only when scope cannot be defined
     status (needed): offered once a person has approved it for sale
 
-  naive process yes xy5bj --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
-  naive process no xy5bj --by <you>   if you do not have it yet
+  naive process yes nmk39 --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
+  naive process no nmk39 --by <you>   if you do not have it yet
 
-Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question 9nru8. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
   Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
@@ -136,8 +136,8 @@ Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   Waiting for it: Establish guidelines for applying pricing and discounting of products/services.
 
-  naive process yes 52vr9 --by <you>
-  naive process no 52vr9 --by <you>   to leave it for later
+  naive process yes 9nru8 --by <you>
+  naive process no 9nru8 --by <you>   to leave it for later
 (exit 0)
 ```
 
@@ -146,10 +146,10 @@ Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process no xy5bj --by Founder
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process no nmk39 --by Founder
 Your no is recorded, Founder.
 
-Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   You said not yet on 1 June 2026, so this is not put to you again. It stays open here.
 
@@ -164,10 +164,10 @@ Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
     price_model (needed): How it is priced. Time and materials only when scope cannot be defined
     status (needed): offered once a person has approved it for sale
 
-  naive process yes xy5bj --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
-  naive process no xy5bj --by <you>   if you do not have it yet
+  naive process yes nmk39 --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
+  naive process no nmk39 --by <you>   if you do not have it yet
 
-1 question you have seen still waits: 52vr9. naive process shows it.
+1 question you have seen still waits: 9nru8. naive process shows it.
 (exit 5)
 ```
 
@@ -179,7 +179,7 @@ Layers: harness, decisions. As it should be.
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process
 2 questions wait on you.
 
-Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question nmk39. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   You said not yet on 1 June 2026, so this is not put to you again. It stays open here.
 
@@ -194,10 +194,10 @@ Question xy5bj. Define pricing strategy (3.2.3). Asked on 1 June 2026.
     price_model (needed): How it is priced. Time and materials only when scope cannot be defined
     status (needed): offered once a person has approved it for sale
 
-  naive process yes xy5bj --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
-  naive process no xy5bj --by <you>   if you do not have it yet
+  naive process yes nmk39 --by <you> --set name="..." --set outcome="..." --set includes="..." --set price_model="..." --set status="..."
+  naive process no nmk39 --by <you>   if you do not have it yet
 
-Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
+Question 9nru8. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
   Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
@@ -205,8 +205,8 @@ Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 
   Waiting for it: Establish guidelines for applying pricing and discounting of products/services.
 
-  naive process yes 52vr9 --by <you>
-  naive process no 52vr9 --by <you>   to leave it for later
+  naive process yes 9nru8 --by <you>
+  naive process no 9nru8 --by <you>   to leave it for later
 (exit 0)
 ```
 
@@ -215,10 +215,10 @@ Question 52vr9. Define pricing strategy (3.2.3). Asked on 1 June 2026.
 Layers: harness, runtime, rules. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 52vr9 --by Founder --fixtures ../answers.json
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 9nru8 --by Founder --fixtures ../answers.json
 Your yes is recorded, Founder.
 
-1 question you have seen still waits: xy5bj. naive process shows it.
+1 question you have seen still waits: nmk39. naive process shows it.
 (exit 5)
 ```
 
