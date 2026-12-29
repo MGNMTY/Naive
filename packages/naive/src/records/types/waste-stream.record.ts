@@ -2,7 +2,7 @@
 import { recordType } from "../record-type.ts";
 import type { WasteStream as Record } from "./records.d.ts";
 
-/** One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. What became of a load once it had gone is on its waste manifest. */
+/** One kind of waste the business makes: the work it comes from, whether it is hazardous and how that is known, how it is held, what stands there now and the ways it may go. A dangerous material that is still of use is a hazardous substance, and this record points at it. Each load that has gone is on its waste manifest. */
 export const WasteStream = recordType<Record>()({
   id: "waste-stream",
   function: "assets",
