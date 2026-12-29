@@ -1,10 +1,10 @@
 {
   "use": "ask-for-what-is-missing",
-  "who": "a founder who makes a product and starts on how it is made, stored and delivered",
-  "wants": "A founder is asked for what Supply Chain lacks",
-  "commit": "5a10122e3151e9993c631cf30ad62dddbe897013",
-  "changed": true,
-  "at": "2026-12-28T20:15:52.530Z",
+  "who": "a founder who makes a product and starts on how it is made and how its lots are numbered",
+  "wants": "A founder is told what Supply Chain lacks",
+  "commit": "df061872ef4873d88f101e576342c4691d936ad6",
+  "changed": false,
+  "at": "2026-12-29T21:22:15.840Z",
   "steps": [
     {
       "step": "Type",

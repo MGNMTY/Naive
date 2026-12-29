@@ -1,6 +1,6 @@
-# A founder is asked for what Supply Chain lacks
+# A founder is told what Supply Chain lacks
 
-Who: a founder who makes a product and starts on how it is made, stored and delivered. Code at `5a10122e31`, with changes not committed, on 2026-12-28. Every step went as it should.
+Who: a founder who makes a product and starts on how it is made and how its lots are numbered. Code at `df061872ef`, on 2026-12-29. Every step went as it should.
 
 ## 1. I start my business
 
