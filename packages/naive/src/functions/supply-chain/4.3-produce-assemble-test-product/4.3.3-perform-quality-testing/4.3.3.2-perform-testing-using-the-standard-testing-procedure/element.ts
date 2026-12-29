@@ -2,11 +2,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { NoResultReportedFromEquipmentPastItsCalibrationDateControl, QualityStandard, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { NoResultReportedFromEquipmentPastItsCalibrationDateControl, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_3_3 } from "../../../handles.ts";
 import { Inspection } from "../../../../../records/types/inspection.record.ts";
 import { Lot } from "../../../../../records/types/lot.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
 
 // APQC PCF 8.0, element 10374, name: "Perform testing using the standard testing procedure"
