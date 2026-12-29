@@ -20,7 +20,7 @@ import type { Version } from "./beside.ts";
 import type { Rec } from "./program.ts";
 
 /** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. `as` is the record as it was written, where that is another version than the task made, and `inForce` what stands while a rerun's version waits. */
-export const Wrote = Schema.Struct({ ok: Schema.Boolean, as: Schema.optional(Schema.Struct({ id: Schema.String, value: Schema.Record(Schema.String, Schema.Unknown) })), there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), inForce: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)), error: Schema.optional(Schema.String) });
+export const Wrote = Schema.Struct({ ok: Schema.Boolean, as: Schema.optional(Schema.Struct({ id: Schema.String, value: Schema.Record(Schema.String, Schema.Unknown) })), there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), inForce: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)), value: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)), error: Schema.optional(Schema.String) });
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
