@@ -52,7 +52,7 @@ export type Selecting = {
   readonly where?: readonly Condition[];
   /** States that every reader of the document may see every record the section gathers. Needs `because`. */
   readonly everyone?: true;
-  /** Why everyone may read it, in a sentence a person wrote. */
+  /** Why everyone may read it, in one sentence of the catalog. */
   readonly because?: string;
 };
 /** A section with the three fields above, as the catalog holds it. */
@@ -283,7 +283,7 @@ export function findingsFor(
     const all = types.join(", ");
     const out: Finding[] = [];
     if (open && bound) out.push(found(all, "bound-and-everyone", `the section is bound to the document's subject and open to everyone, and it can only be one`));
-    else if (open && !isOpen(s)) out.push(found(all, "everyone-without-a-reason", `the section is open to everyone and gives no reason: a person writes why in because`));
+    else if (open && !isOpen(s)) out.push(found(all, "everyone-without-a-reason", `the section is open to everyone and gives no reason: state why in because`));
     for (const type of types) {
       const ref = about(type);
       if (reader.length > 0 && src.gathers && ref !== null && !bound && !open)

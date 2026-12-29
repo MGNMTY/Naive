@@ -17,7 +17,7 @@ The catalog says how the section is bound: to the document's subject, open to ev
 | `OnlyTheSubjectsRecords` | No record about party B appears in a document rendered for party A. |
 | `NoSubjectNoDocument` | A document with a bound section is never made without a subject. |
 | `OutsideSectionIsBound` | A section of an outside document that gathers a record type about a party is bound, or open to everyone. |
-| `EveryoneHasAReason` | Everyone may read a section only where a person wrote why. |
+| `EveryoneHasAReason` | Everyone may read a section only where the catalog states why. |
 
 ## Running it
 

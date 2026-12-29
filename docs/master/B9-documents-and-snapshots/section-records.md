@@ -83,7 +83,7 @@ flowchart TD
 
 ## 5. Runtime view
 
-One run, end to end. A person of the business Magnanimity writes on the client service agreement's record that it is for Test Client A. A reader asks for the document. The catalog passes the rule, because the engagements section is bound to the subject. The render reads the subject from the document's record, asks the store for the customer records that name that party, then for the engagements whose `client` is one of them, all in one transaction. It withholds each field above the customer's clearance, writes the reading copy, and records every record it was built from. Test Client B's engagement is in none of it.
+One run, end to end. A person of the business Magnanimity writes on the partner program's record that it is for Test Partner A. A reader asks for the document. The catalog passes the rule, because the referrals section is bound to the subject. The render reads the subject from the document's record, asks the store for the partner records that name that party, then for the sales whose `referring_partner` is one of them, all in one transaction. It withholds each field above the partner's clearance, writes the reading copy, and records every record it was built from. Test Partner B's sale is in none of it.
 
 Each mistake is one bug path of [the model](models/subject/README.md), and [`document-selection-render-test.ts`](../../../packages/naive/src/engine/document-selection-render-test.ts) tries each on a real render. The section has no binding and the document is rendered all the same (`SubjectNoBinding.cfg`). The document's record names nobody and the render reads everything (`SubjectFallsBack.cfg`). The render takes the party from the reader's request (`SubjectFromRequest.cfg`). The store finds the records first and reads them after, and one changes in between (`SubjectTwoStatements.cfg`). `Subject.cfg` holds all four invariants.
 
@@ -104,4 +104,4 @@ A render killed part way writes nothing: the reading copy and its record are wri
 | 9 | answered | A copy sent to an outside party cannot be taken back, which is why an unbound section is refused and not warned about ([section 3](#3-the-filter)). |
 | 10 | answered | Two renders of one document are two reads, each in its own transaction ([the model](models/subject/README.md), `Select`). |
 | 11 | answered | A render killed part way has written nothing ([section 5](#5-runtime-view)). |
-| 12 | answered | A person of the business names the subject, a reader cannot, and `everyone` is a line of the catalog a person reviews ([the model](models/subject/README.md), `PersonNamesSubject` and `EveryoneHasAReason`). |
+| 12 | answered | A person of the business names the subject, a reader cannot, and `everyone` is a line of the catalog with its reason beside it ([the model](models/subject/README.md), `PersonNamesSubject` and `EveryoneHasAReason`). |
