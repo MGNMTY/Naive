@@ -176,7 +176,7 @@ export const SPECIFIED: readonly Specified[] = [
   },
   {
     activity: "12.4.6.1",
-    when: `a right in force falls due for renewal within ${AHEAD_DAYS} days`,
+    when: `a right in force falls due for renewal within ${AHEAD_DAYS} days, or its renewal day has passed`,
     writes: [request("ip-asset", ["ip-asset", "{ip-asset.id}"], "Renew {ip-asset.title} before {ip-asset.renewal_due}", "the asset", "{ip-asset.renewal_due}")],
     inputs: [
       { record: IpAsset, required: true, reads: ["id", "title", "status", "renewal_due"],

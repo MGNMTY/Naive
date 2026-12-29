@@ -19,7 +19,7 @@ export const program = process(e12_4_6, {
     // no task.hole, because the loop takes a program with one to need a model, and renewals would stop where there is none.
     "12.4.6.1": asksFor({
       activity: "12.4.6.1", title: "Manage copyrights, patents, and trademarks",
-      opens: `a right in force falls due for renewal within ${AHEAD_DAYS} days`, reads: [IpAsset],
+      opens: `a right in force falls due for renewal within ${AHEAD_DAYS} days, or its renewal day has passed`, reads: [IpAsset],
       // One whose day has passed stays due while the right is still in force, because nobody has renewed it or let it go.
       calls: (f) => live(f, IpAsset).filter(({ value }) => value.status === "active" && dueBy(f, value.renewal_due, AHEAD_DAYS)).map(({ id, ref, value }) => ({
         wants: IpAsset, subject: { type: IpAsset, id }, due: value.renewal_due, about: `Renew ${value.title} before ${value.renewal_due}`, basis: [ref],

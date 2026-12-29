@@ -89,7 +89,8 @@ expect("the types a request would ask this function itself for are the ones list
 const REQUESTS = placeOf(Request), DECISIONS = placeOf(DecisionRecord);
 const all = (f: Facts, place: string): readonly Rec[] => f.records.get(place) ?? [];
 const str = (v: unknown): string => String(v ?? "");
-const within = (f: Facts, day: unknown): boolean => typeof day === "string" && day >= f.today && day <= addDays(f.today, AHEAD_DAYS);
+const dueBy = (f: Facts, day: unknown): boolean => typeof day === "string" && day <= addDays(f.today, AHEAD_DAYS);
+const within = (f: Facts, day: unknown): boolean => dueBy(f, day) && String(day) >= f.today;
 type Sum = { readonly value: number; readonly currency: string };
 type Reason = { readonly kind: string; readonly claim: string };
 /** What one record of the business calls for: a request, or a decision a person has to take. */
@@ -125,7 +126,7 @@ const CALLS: Readonly<Record<string, (_f: Facts) => readonly Called[]>> = {
     .map((r) => ({ id: `wants-control--risk--${r.id}`, wants: "control", about: `Set up a check that prevents: ${str(r.value["cause"])}`, basis: [`${RISKS}/${r.id}`] })),
   "12.4.4.1": (f) => all(f, OBLIGATIONS).filter((d) => d.value["status"] === "missed")
     .map((d) => ({ id: `wants-corrective-action--${str(d.value["due_date"])}--obligation--${d.id}`, wants: "corrective-action", about: `Put right ${str(d.value["title"])}, owed to ${str(d.value["authority"])} and missed on ${str(d.value["due_date"])}`, basis: [`${OBLIGATIONS}/${d.id}`] })),
-  "12.4.6.1": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && within(f, a.value["renewal_due"]))
+  "12.4.6.1": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && dueBy(f, a.value["renewal_due"]))
     .map((a) => ({ id: `wants-ip-asset--${str(a.value["renewal_due"])}--ip-asset--${a.id}`, wants: "ip-asset", about: `Renew ${str(a.value["title"])} before ${str(a.value["renewal_due"])}`, basis: [`${IP}/${a.id}`] })),
   "12.4.6.2": (f) => all(f, IP).filter((a) => a.value["status"] === "active" && !(a.value["restrictions"] as readonly unknown[] | undefined)?.length)
     .map((a) => ({ id: `wants-policy--ip-asset--${a.id}`, wants: "policy", about: `Say who may use ${str(a.value["title"])}, for what, and what is forbidden`, basis: [`${IP}/${a.id}`] })),
