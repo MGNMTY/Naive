@@ -180,6 +180,7 @@
                 },
                 "everyone": { "const": true, "description": "States that every reader of the document may see every record the section reads. A section of a document written for someone outside the business that reads a record type about a party is refused unless where binds it to the subject or this is stated. Needs because." },
                 "because": { "type": "string", "minLength": 1, "description": "Why everyone may see it, in one plain sentence." },
+                "holding": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?)*$" }, "description": "The fields that make a row of a table worth showing (EE-773): a row that holds none of them is left out, so an optional table with no such row leaves its section out. Each is a field path (EE-300) read from the row, and one of the table's columns shows it." },
                 "requires": {
                   "type": "object",
                   "additionalProperties": false,
