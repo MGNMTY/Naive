@@ -1,5 +1,5 @@
 // The SARIF logs Daedalus writes, checked against the JSON schema OASIS publishes for SARIF 2.1.0 (EE-747, EE-734).
-// The schema is OASIS's own file, kept byte for byte beside this test with its notice. It proves the shape of a log
+// The schema is kept beside this test as it was fetched, with OASIS's notice. It proves the shape of a log
 // only: the rules of the standard's clause 3 that a schema cannot state keep their own tests, and Microsoft's
 // validator stays the second reader (EE-735).
 import assert from "node:assert/strict";
@@ -39,7 +39,7 @@ const manifestReport = Effect.gen(function* () { return yield* (yield* DaedalusK
   }),
   ProcessFake(), MemoryGitRepoPort({ "/repo": { head: "abc123", trackedFiles: ["daedalus.manifest.json"] } })))));
 
-test("the schema beside this test is OASIS's own file, byte for byte", async () => {
+test("the schema beside this test has the sha256 written down when it was fetched from OASIS's address", async () => {
   assert.equal(createHash("sha256").update(await text("sarif-schema-2.1.0.json")).digest("hex"), OASIS_SHA256);
 });
 
