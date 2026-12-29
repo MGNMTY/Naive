@@ -134,7 +134,7 @@ Definition: Sees that the business's intellectual property is registered, ruled 
 |---|---|
 | 12.4.6.1 Manage copyrights, patents, and trademarks | a request to Products to file, renew or defend each right |
 | 12.4.6.2 Maintain intellectual property rights and restrictions | a request to Risk and compliance for the rules on using the business's intellectual property |
-| 12.4.6.3 Administer licensing terms | a request to the function of the licensee's role for each licence contract |
+| 12.4.6.3 Administer licensing terms | a request to 12.4.9 for each licence contract |
 | 12.4.6.4 Administer options | the same for options under a licence |
 
 | Contract (drafted, person confirms) | Value |

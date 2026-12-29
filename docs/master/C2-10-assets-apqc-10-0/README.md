@@ -69,6 +69,7 @@ flowchart LR
   A -- requests: resources, shipments, take-back --> SC[4.0 Supply chain]
   A -- requests: hazard, return, obligation --> RC[11.0 Risk and compliance]
   A -- request: end connections --> IT[8.0 IT]
+  X[12.0 External relationships] -- supplier contracts --> A
   A -- register, leases, capital plan --> ALL[Finance, IT, Products, Service delivery, Supply chain, Capabilities]
 ```
 
@@ -117,6 +118,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `waste-manifest` | Commitment | 10.4.11 | 10.4 | [waste-manifest.json](kinds/waste-manifest.json) |
 | `lease` | Lease | 10.0 (10.1.2, 10.1.3 and 10.4.10) | 10.0 | [lease.json](kinds/lease.json) |
 | `fixed-asset` | FixedAsset | 10.0 (10.1 to 10.4) | 10.0 | [fixed-asset.json](kinds/fixed-asset.json) |
+
+A lease record abstracts the signed lease and never replaces it. The signed agreement is a `contract` of type lease, kept by External relationships (EE-598).
 
 A lease and an item on the asset register have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
 
