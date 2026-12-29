@@ -106,7 +106,7 @@ How the function meets each aspect, with its binding.
 | Behavior | The kind's machine is its schema's transitions table. Binding: [the service-level contract](kinds/service-level.json). |
 | Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
 | Derivation | Computed outputs are computed on read; compiled documents store no fact of their own. Binding: `none: not built`. |
-| Effects | A run is made only under a live system and a sold service. Binding: condition SD-6. |
+| Effects | A run is made only under a live system and a sold service. Binding: [the service-run contract](kinds/service-run.json). |
 | Observation | Writes go through the door and append to the timeline. Binding: [the service-level contract](kinds/service-level.json). |
 
 ### Build contracts
