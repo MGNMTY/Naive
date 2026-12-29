@@ -476,7 +476,7 @@
    "document": "Heads of terms for a lease",
    "alternative": "Letter of intent to lease",
    "basis": "sourced",
-   "source": "https://ignition.law/wp-content/uploads/2022/01/Commercial-Leases-Heads-of-Terms.pdf",
+   "source": "https://www.mcgillivrays.com/downloads/head_terms_print.pdf",
    "writes": [
     "lease"
    ],
@@ -509,7 +509,7 @@
      "item": "The rent, when it is paid and how it is reviewed",
      "state": "held",
      "fix": null,
-     "note": "lease.rent holds the amount, the cadence and, in escalation, how the rent rises. Part of this is not in the source of this row (when the rent is paid): our own addition.",
+     "note": "lease.rent holds the amount, the cadence and, in escalation, how the rent rises.",
      "fields": [
       "lease.rent.amount",
       "lease.rent.cadence",
@@ -559,7 +559,7 @@
      "item": "The works each side does first and what signing depends on, with dates",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].due dates each term and on says which side it binds; lease has no field for works or conditions. Part of this is not in the source of this row (dates for the works and for meeting the conditions): our own addition.",
+     "note": "contract.terms[].due dates each term and on says which side it binds; lease has no field for works or conditions. Part of this is not in the source of this row (a date for meeting each condition): our own addition.",
      "fields": [],
      "holder": "contract"
     }
