@@ -415,23 +415,21 @@ export const frozenChanged = Effect.fn("preflight.frozenChanged")(function* (roo
  * Every change the proof makes since it left the head's history lands in the head whole and unaltered.
  * A three-way merge of head and proof against their merge-base reproduces head's exact tree when proof's hunks landed
  * cleanly (even if a concurrent merge-queue pull request edited a different hunk of a shared file), and conflicts or
- * differs when proof's hunks were altered or dropped.
+ * differs when proof's hunks were altered or dropped. It also conflicts when main gained something right beside proof's
+ * change. Then head has to be exactly what git makes of the commit before it and proof, which is how the queue squashes.
  */
 export const lands = Effect.fn("preflight.lands")(function* (root: string, proof: string, head: string) {
+  /** The tree of a merge without a conflict, or null. */
+  const joined = Effect.fnUntraced(function* (...args: readonly string[]) {
+    const r = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-tree", "--write-tree", ...args], cwd: root });
+    return r.status === 0 ? r.stdout.split("\n")[0]?.trim() ?? null : null;
+  });
   const mb = yield* runProcess({ feature: "preflight", command: "git", args: ["merge-base", head, proof], cwd: root });
   if (mb.status !== 0) return false;
   const mergeBase = mb.stdout.trim();
   if (!mergeBase) return false;
-  const merged = yield* runProcess({
-    feature: "preflight",
-    command: "git",
-    args: ["merge-tree", "--write-tree", "--merge-base", mergeBase, head, proof],
-    cwd: root,
-  });
-  if (merged.status !== 0) return false;
-  const mergedTree = merged.stdout.split("\n")[0]?.trim() ?? "";
   const headTree = (yield* git(root, ["rev-parse", `${head}^{tree}`])).trim();
-  return mergedTree !== "" && mergedTree === headTree;
+  return (yield* joined("--merge-base", mergeBase, head, proof)) === headTree || (yield* joined(`${head}^1`, proof)) === headTree;
 });
 
 const SHA_RE = /^[0-9a-f]{7,40}$/;
