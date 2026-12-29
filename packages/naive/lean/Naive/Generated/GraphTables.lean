@@ -842,6 +842,34 @@ def meeting_agenda_item : Table := {
 }
 /-- The metric kind's table, as describe in machine.ts gives it. -/
 def metric : Table := access_grant
+/-- The obligation kind's table, as describe in machine.ts gives it. -/
+def obligation : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "upcoming", stage := .proposed, absorbing := false },
+    { name := "met", stage := .done, absorbing := false },
+    { name := "missed", stage := .«open», absorbing := false },
+    { name := "not-applicable", stage := .gone, absorbing := false }
+  ],
+  events := [
+    { kind := "record", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "meet", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "miss", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "rule-out", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "apply-again", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "come-round", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "record", to := some "upcoming", guards := [] },
+    { src := "upcoming", event := "meet", to := some "met", guards := [] },
+    { src := "missed", event := "meet", to := some "met", guards := [] },
+    { src := "upcoming", event := "miss", to := some "missed", guards := [] },
+    { src := "upcoming", event := "rule-out", to := some "not-applicable", guards := [] },
+    { src := "missed", event := "rule-out", to := some "not-applicable", guards := [] },
+    { src := "not-applicable", event := "apply-again", to := some "upcoming", guards := [] },
+    { src := "met", event := "come-round", to := some "upcoming", guards := [] }
+  ]
+}
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
 /-- The partner kind's table, as describe in machine.ts gives it. -/
@@ -920,10 +948,52 @@ def phase : Table := {
 def policy : Table := advocacy_position
 /-- The policy-exception kind's table, as describe in machine.ts gives it. -/
 def policy_exception : Table := change_request
+/-- The postmortem kind's table, as describe in machine.ts gives it. -/
+def postmortem : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "reviewed", stage := .«open», absorbing := false },
+    { name := "closed", stage := .done, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "review", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "send-back", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "draft", guards := [] },
+    { src := "draft", event := "review", to := some "reviewed", guards := [] },
+    { src := "reviewed", event := "send-back", to := some "draft", guards := [] },
+    { src := "reviewed", event := "close", to := some "closed", guards := [] }
+  ]
+}
 /-- The press-release kind's table, as describe in machine.ts gives it. -/
 def press_release : Table := contract
 /-- The price-list kind's table, as describe in machine.ts gives it. -/
 def price_list : Table := advocacy_position
+/-- The process kind's table, as describe in machine.ts gives it. -/
+def process : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "draft", stage := .proposed, absorbing := false },
+    { name := "active", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "adopt", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "drop-draft", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "draft", to := some "draft", guards := [] },
+    { src := "draft", event := "adopt", to := some "active", guards := [] },
+    { src := "active", event := "retire", to := some "retired", guards := [] },
+    { src := "draft", event := "drop-draft", to := some "retired", guards := [] }
+  ]
+}
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
 def procurement_plan : Table := advocacy_position
 /-- The production-order kind's table, as describe in machine.ts gives it. -/

@@ -40,6 +40,7 @@
 
 import { createHash } from "node:crypto";
 import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema } from "effect";
+import { ShardGroup } from "effect/cluster/ClusterSchema";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import { durableEngine, runEngine } from "../../core/effect/durable.ts";
@@ -424,13 +425,14 @@ export type Call = typeof Call.Type;
 /**
  * The workflow of one program. Its execution is keyed by the run, and a run is open for one business, process and
  * subject until it is done or ended (run lifecycle, seam 8), so the same subject asked again while its run is open
- * joins that run, and asked again after it closed starts a new one.
+ * joins that run, and asked again after it closed starts a new one. `group` is the run's id on an engine that works on that
+ * run only (./keeper.ts), so the engine finds the run in the one group it holds.
  */
-export const workflowOf = (p: Program) => Workflow.make(`naive/program/${p.id}`, {
+export const workflowOf = (p: Program, group = "default") => Workflow.make(`naive/program/${p.id}`, {
   payload: { dir: Schema.String, run: Schema.String, subject: Schema.String, version: Schema.optional(Schema.String), call: Schema.optional(Call), again: Schema.optional(AskAgain) },
   success: Schema.String,
   idempotencyKey: (x) => x.run,
-});
+}).annotate(ShardGroup, () => group);
 
 /**
  * A replay refused because the run is pinned to another program version (B1 R5, B15 8.1): the run stays waiting, and
@@ -1550,7 +1552,7 @@ export const personTask = (p: Program, id: string): { readonly activity: string;
  * registered on it. Each run gets its own, because the SQLite engine is for one process and several processes drive
  * runs of one business at once.
  */
-export const RunEngines = Context.Service<"naive/RunEngines", (_name: string) => Layer.Layer<WorkflowEngine>>("naive/RunEngines");
+export const RunEngines = Context.Service<"naive/RunEngines", { readonly of: (_name: string, _run: string) => Layer.Layer<WorkflowEngine>; /** Whether each engine works on one run only, which is then in a group of its own. */ readonly alone: boolean }>("naive/RunEngines");
 
 /** The services a program run needs: the engine of each run and the business's own services. */
 /** What reads outside a business for a run: cited pages, code repositories and the web search. */
@@ -1560,19 +1562,19 @@ export type ProgramServices = "naive/RunEngines" | VentureServices | Readers;
 /**
  * A layer that provides the business's services and, for each run, a durable engine with the program's workflow on it
  * (D4). A test passes one in-memory engine (`layerMemory` from effect/workflow/WorkflowEngine) as `engine`, which every
- * run then shares, and saved pages (`SourceReaderFake` from ./sources.ts) as `sources`; a real run reads cited pages over
+ * run then shares, or a function that makes the engine of one run by its id, and saved pages (`SourceReaderFake` from ./sources.ts) as `sources`; a real run reads cited pages over
  * fetch. Saved repositories (`RepositoryReaderFake` from ./repository.ts) stand in the same way for the ones git reads, and
  * a saved search (`WebSearchFake` from ./search.ts) for the service a business searches with.
  */
-export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine?: Layer.Layer<WorkflowEngine>, sources: Layer.Layer<"naive/SourceReader"> = SourceReaderLive, repositories: Layer.Layer<"naive/RepositoryReader", never, "kernel/Process" | "kernel/Files"> = RepositoryReaderLive, search: Layer.Layer<"naive/WebSearch", never, "naive/NaiveConfig"> = WebSearchLive()) => {
+export const programLayer = (p: Program, dir: string, overrides: VentureOverrides = {}, engine?: Layer.Layer<WorkflowEngine> | ((_run: string) => Layer.Layer<WorkflowEngine>), sources: Layer.Layer<"naive/SourceReader"> = SourceReaderLive, repositories: Layer.Layer<"naive/RepositoryReader", never, "kernel/Process" | "kernel/Files"> = RepositoryReaderLive, search: Layer.Layer<"naive/WebSearch", never, "naive/NaiveConfig"> = WebSearchLive()) => {
   // A run kept in the business's own folder works on the folder it is kept in, wherever that was when the run began, so a
   // renamed folder goes on and a copied one leaves the first alone. A host's shared store keeps the folder each run names.
   const body = bodyOf(p), here = engine !== undefined || durableEngine(dir) !== "postgres";
-  const flow = workflowOf(p).toLayer((payload) => body(here ? { ...payload, dir } : payload));
-  const engines = engine
-    ? Layer.effect(RunEngines, Effect.map(Effect.context<WorkflowEngine>(), (held) => () => Layer.succeedContext(held))).pipe(Layer.provide(flow.pipe(Layer.provideMerge(engine))))
-    : Layer.effect(RunEngines, Effect.map(Effect.context<VentureServices | Readers>(), (held) => (name: string) =>
-      flow.pipe(Layer.provideMerge(runEngine(dir, PROGRAMS, name)), Layer.provide(Layer.succeedContext(held)))));
+  const alone = typeof engine === "function", flow = (group?: string) => workflowOf(p, group).toLayer((payload) => body(here ? { ...payload, dir } : payload));
+  const engines = engine && !alone
+    ? Layer.effect(RunEngines, Effect.map(Effect.context<WorkflowEngine>(), (held) => ({ of: () => Layer.succeedContext(held), alone }))).pipe(Layer.provide(flow().pipe(Layer.provideMerge(engine))))
+    : Layer.effect(RunEngines, Effect.map(Effect.context<VentureServices | Readers>(), (held) => ({ of: (name: string, run: string) =>
+      flow(alone ? run : undefined).pipe(Layer.provideMerge(alone ? engine(run) : runEngine(dir, PROGRAMS, name)), Layer.provide(Layer.succeedContext(held))), alone })));
   return engines.pipe(Layer.provideMerge(sources), Layer.provideMerge(repositories), Layer.provideMerge(search), Layer.provideMerge(VentureLayer(dir, overrides)));
 };
 
@@ -1586,8 +1588,7 @@ const waitsOnUs = (lines: readonly TraceLine[], wait: string): boolean => {
 const LOOK = "2 millis";
 
 /** Hands a person's answer to the run that waits on it. A second time changes nothing: a wait answers once. */
-const handOver = Effect.fnUntraced(function* (p: Program, payload: { readonly dir: string; readonly run: string; readonly subject: string }, a: Handed) {
-  const workflow = workflowOf(p);
+const handOver = Effect.fnUntraced(function* (workflow: ReturnType<typeof workflowOf>, payload: { readonly dir: string; readonly run: string; readonly subject: string }, a: Handed) {
   if (a.answer === "confirm" || a.answer === "reject" || a.answer === "look") {
     const point = confirmPoint(a.wait), { run: _run, wait: _wait, ...value } = a;
     yield* DurableDeferred.succeed(point, { token: yield* DurableDeferred.tokenFromPayload(point, { workflow, payload }), value: { ...value, looked: true } });
@@ -1603,9 +1604,9 @@ type Stopped =
   | { readonly kind: "waits"; readonly on: string; readonly lines: readonly TraceLine[] };
 
 /** Drives a run on its engine until it finishes, or until it waits on a person at a question the given answer is not for. */
-const drive = Effect.fnUntraced(function* (p: Program, payload: { readonly dir: string; readonly run: string; readonly subject: string }, answer: Handed | null): Effect.fn.Return<Stopped, never, WorkflowEngine> {
-  const flow = workflowOf(p), { run } = payload;
-  if (answer) yield* handOver(p, payload, answer);
+const drive = Effect.fnUntraced(function* (flow: ReturnType<typeof workflowOf>, payload: { readonly dir: string; readonly run: string; readonly subject: string }, answer: Handed | null): Effect.fn.Return<Stopped, never, WorkflowEngine> {
+  const { run } = payload;
+  if (answer) yield* handOver(flow, payload, answer);
   const id = yield* flow.execute(payload, { discard: true });
   let woken = false;
   while (true) {
@@ -1698,7 +1699,7 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
     if (open?.waits && !answer && !look) return waitingOn(p, versionOf(p), run, started, open.waits.wait, open.waits.lines as readonly TraceLine[]);
     if (answer) yield* keeper.runs.answered(name, answer);
     // An answer a process took and died with is still on the run's file, so this one hands it over again.
-    const got = yield* drive(p, payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines(name)));
+    const got = yield* drive(workflowOf(p, engines.alone ? run : undefined), payload, answer ?? look ?? keptAnswer).pipe(Effect.provide(engines.of(name, run)));
     if (got.kind === "waits") {
       yield* keeper.runs.waits(name, { wait: got.on, since: now().toISOString(), lines: got.lines, ...(seen.has(run) ? { saw: seen.get(run)! } : {}) });
       return waitingOn(p, versionOf(p), run, started, got.on, got.lines);
