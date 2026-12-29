@@ -21,22 +21,22 @@
     {
       "paths": "packages/naive/src/functions/documents.json",
       "verdict": "keep",
-      "why": "The support policy document gets a section for each thing its record holds, each left out when the record does not hold it."
+      "why": "The support policy document gets the sections EE-772 names, each left out when the record does not hold it. What the record holds for the team alone is not shown."
     },
     {
       "paths": "packages/naive/src/functions/customer-service/support-documents-test.ts",
-      "verdict": "keep",
+      "verdict": "add",
       "why": "The document reads back each new section from the record, and a case of each new channel is written."
     },
     {
       "paths": "packages/naive/src/functions/customer-service/6.3-service-products-after-sales/6.3.1-register-products/registrations.ts",
-      "verdict": "keep",
-      "why": "A unit registered by letter or in person says so."
+      "verdict": "add",
+      "why": "A unit registered by letter or in person says so. The file is not on main yet."
     },
     {
       "paths": "packages/naive/src/functions/customer-service/6.3-service-products-after-sales/6.3.1-register-products/asks-a-person-test.ts",
-      "verdict": "keep",
-      "why": "The cases for the two channels."
+      "verdict": "add",
+      "why": "The cases for the two channels. The file is not on main yet."
     },
     {
       "paths": "packages/naive/src/functions/customer-service/README.md",
