@@ -728,7 +728,7 @@
    "document": "Agency coordination plan",
    "alternative": "Request for a first meeting with the agency",
    "basis": "sourced",
-   "source": "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf",
+   "source": "https://hebervalleyeis.udot.utah.gov/wp-content/uploads/2022/03/Heber-Valley-Corridor-EIS-Coordination-Plan-032322.pdf",
    "writes": [],
    "contents": [
     {
@@ -783,7 +783,7 @@
      "item": "Each change to the plan, when, by whom and what changed",
      "state": "absent",
      "fix": "other-record",
-     "note": "provenance.at, agent and entity log every write to the record in order, with a note. Part of this is not in the source of this row (by whom): see https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/ser/coordination-plan-template-a11y.docx",
+     "note": "provenance.at, agent and entity log every write to the record in order, with a note",
      "fields": [],
      "holder": "provenance"
     }
