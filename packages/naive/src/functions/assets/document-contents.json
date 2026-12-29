@@ -1283,7 +1283,7 @@
      "item": "Why a project is ahead of or behind its dates",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.milestones[] shows that a date was missed and no field of project says why",
+     "note": "project.milestones[] shows that a date was missed, and project.issues[] holds each problem that came up without saying which date it moved",
      "fields": [],
      "holder": "project"
     },
@@ -1291,7 +1291,7 @@
      "item": "Why spending has left the budget, and what is being done about it",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.cost_to_date shows the gap and neither project nor spend-register.note says the cause or the answer to it. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
+     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
      "fields": [],
      "holder": null
     }
@@ -2308,7 +2308,7 @@
      "item": "Change orders: the reason, the amount and the date",
      "state": "absent",
      "fix": "add-field",
-     "note": "contract.amount is one figure for the term and terms[] what binds each side; change-request is for the business's running systems and has no amount. The drafted supplier-contract holds part of it in changes[].what, changes[].on, but the amount of a change has no field of its own; candidate: supplier-contract",
+     "note": "a change to a signed contract is a contract of its own, which names the first in contract.amends and has its own amount and signed_on; no field of it holds the reason. The drafted supplier-contract holds part of it in changes[].what, changes[].on, but the amount of a change has no field of its own; candidate: supplier-contract",
      "fields": [],
      "holder": null
     },
@@ -5806,7 +5806,7 @@
      "item": "Who must approve the work first and where it may be done",
      "state": "absent",
      "fix": "other-record",
-     "note": "hazardous-substance.location is where it is kept and used_in where it is used, and neither says where the work is allowed; process.steps[] marks the step that approves with control_point, says who by, and states the place in do",
+     "note": "hazardous-substance.location is where it is kept and used_in where it is used, and neither says where the work is allowed; process.steps[] marks the step that approves with control_point, says who by, and holds the place in place",
      "fields": [],
      "holder": "process"
     }
@@ -5980,7 +5980,7 @@
    "document": "Hazardous waste determination, with the disposal route chosen",
    "alternative": "Waste profile sheet agreed with the receiving facility",
    "basis": "sourced",
-   "source": "https://ars.usda.gov/ARSUserFiles/60401000/iSHEMs/Hazardous%20Waste%20Determination%20Form.PDF",
+   "source": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardouswastedeterminationsummarysheetpdf.pdf",
    "writes": [
     "waste-stream",
     "decision-record"
@@ -5999,7 +5999,7 @@
      "item": "How much of it the business makes in a month",
      "state": "held",
      "fix": null,
-     "note": "waste-stream holds it in made[].month, made[].size. Part of this is not in the source of this row (that the amount is per month): our own addition.",
+     "note": "waste-stream holds it in made[].month, made[].size.",
      "fields": [
       "waste-stream.made[].month",
       "waste-stream.made[].size"
@@ -6009,7 +6009,7 @@
      "item": "What it is made of, with the share of each part",
      "state": "held",
      "fix": null,
-     "note": "waste-stream holds it in contains[].what, contains[].percent.",
+     "note": "waste-stream holds it in contains[].what, contains[].percent. Not in the source of this row: our own addition.",
      "fields": [
       "waste-stream.contains[].what",
       "waste-stream.contains[].percent"
@@ -6029,7 +6029,7 @@
      "item": "The final determination: hazardous, universal waste, used oil, medical or not hazardous",
      "state": "held",
      "fix": null,
-     "note": "waste-stream.judged.result says hazardous, hazardous under lighter rules or not hazardous, and judged.class says universal waste, used oil or medical waste.",
+     "note": "waste-stream.judged.result says hazardous, hazardous under lighter rules or not hazardous, and judged.class says universal waste, used oil or medical waste. Part of this is not in the source of this row (medical waste): our own addition.",
      "fields": [
       "waste-stream.judged.result",
       "waste-stream.judged.class"

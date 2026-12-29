@@ -6,7 +6,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync } from "node:fs";
-import { readDataModel, readSchema } from "../../records/index.ts";
+import { readDataModel, readSchema, schemaFile } from "../../records/index.ts";
 import { isOwed } from "../../records/record-type.ts";
 import type { Json } from "../../records/validate.ts";
 import { valueOf } from "../metamodel/element.ts";
@@ -19,7 +19,7 @@ import register from "./document-contents.json" with { type: "json" };
 const outputs = (x: unknown): readonly { readonly record: { readonly id: string } }[] => (valueOf(x) ?? []) as never;
 const here: World = {
   model: readDataModel().records as never,
-  schema: (type) => existsSync(new URL(`../../records/${type}.schema.json`, import.meta.url)) ? readSchema(type) as never : null,
+  schema: (type) => existsSync(schemaFile(type)) ? readSchema(type) as never : null,
   outputs: (activity) => outputs(elements.find((e) => e.id === activity)?.outputs).map((o) => o.record).filter((r) => !isOwed(r as never)).map((r) => r.id),
   rows: register.rows as never,
   filled: (type) => TEST_RECORDS[type] as Json | undefined,
