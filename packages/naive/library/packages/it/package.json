@@ -26,7 +26,16 @@
     "software-release",
     "architecture-principle",
     "venture-data-model",
-    "instruction-file"
+    "instruction-file",
+    "crisis-arrangement",
+    "data-source-check",
+    "it-calendar-entry",
+    "it-customer-need",
+    "job-run",
+    "penetration-test",
+    "security-alert",
+    "system-test",
+    "user-account"
   ],
   "schemas": [
     "packages/naive/src/records/connection.schema.json",
@@ -41,7 +50,16 @@
     "packages/naive/src/records/software-release.schema.json",
     "packages/naive/src/records/architecture-principle.schema.json",
     "packages/naive/src/records/venture-data-model.schema.json",
-    "packages/naive/src/records/instruction-file.schema.json"
+    "packages/naive/src/records/instruction-file.schema.json",
+    "packages/naive/src/records/crisis-arrangement.schema.json",
+    "packages/naive/src/records/data-source-check.schema.json",
+    "packages/naive/src/records/it-calendar-entry.schema.json",
+    "packages/naive/src/records/it-customer-need.schema.json",
+    "packages/naive/src/records/job-run.schema.json",
+    "packages/naive/src/records/penetration-test.schema.json",
+    "packages/naive/src/records/security-alert.schema.json",
+    "packages/naive/src/records/system-test.schema.json",
+    "packages/naive/src/records/user-account.schema.json"
   ],
   "templates": [],
   "checks": [
