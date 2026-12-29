@@ -288,7 +288,7 @@
     "packages/naive/src/router/recipes.ts": { "fs-sync": 11, "throw-error": 1, "async-fn": 7 },
     "packages/naive/src/router/router.ts": { "fs-sync": 11, "throw-error": 4, "async-fn": 12, "spawn-sync": 3 },
     "packages/naive/src/router/vitals.ts": { "fs-sync": 4 },
-    "packages/naive/src/router/write-check.ts": { "fs-sync": 1, "async-fn": 1 },
+    "packages/naive/src/router/write-check.ts": { "async-fn": 1 },
     "packages/naive/src/router/writes.ts": { "async-fn": 7 },
     "packages/naive/src/store/connectors/filesystem.ts": { "run-effect": 5 },
     "packages/naive/src/store/connectors/index.ts": { "run-effect": 5 },

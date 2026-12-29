@@ -11,7 +11,7 @@ A TLA+ model of the `goal` node kind's lifecycle, written from its registered ta
 | File | Holds |
 |---|---|
 | [`Goal.tla`](./Goal.tla) | The model: the status, who moved it last, and the drafts held for a person |
-| [`Goal-design.cfg`](./Goal-design.cfg) | The design, with `by: anyone` narrowed: `TypeOK`, `PersonOnly`, `SystemOnly` and `AgentNeverMoves` hold, and nothing leaves an absorbing state. 21 distinct states |
-| [`Goal-anyone.cfg`](./Goal-anyone.cfg) | The code today, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `propose` itself |
+| [`Goal-design.cfg`](./Goal-design.cfg) | The design, with `by: anyone` narrowed: `TypeOK`, `PersonOnly`, `SystemOnly` and `AgentNeverMoves` hold, and nothing leaves an absorbing state. 24 distinct states |
+| [`Goal-anyone.cfg`](./Goal-anyone.cfg) | The code before, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `propose` itself |
 
 Run pstack's statechart command (its `pstack/scripts/statechart`, TLC) on `Goal.tla` once per config with `--config <file>`.

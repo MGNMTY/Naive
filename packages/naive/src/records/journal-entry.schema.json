@@ -94,6 +94,26 @@
           },
           "memo": {
             "type": "string"
+          },
+          "customer": {
+            "type": "string",
+            "description": "The customer id this amount was earned from or spent on, when it can be traced to one"
+          },
+          "financial_instrument": {
+            "type": "string",
+            "description": "The financial instrument id this amount moves, for a loan, an investment or a hedge"
+          },
+          "org_unit": {
+            "type": "string",
+            "description": "The org unit id that earns or bears this amount, when the business reads its results by unit"
+          },
+          "product": {
+            "type": "string",
+            "description": "The product id this amount was earned from or spent on, when it can be traced to one"
+          },
+          "project": {
+            "type": "string",
+            "description": "The project id this amount belongs to, so what a project has cost is read from the ledger"
           }
         }
       }
@@ -106,6 +126,8 @@
         "pay-run",
         "customs-declaration",
         "bank-statement",
+        "purchase-order",
+        "financial-instrument",
         "adjustment",
         "opening-balance"
       ],
@@ -127,6 +149,46 @@
       "type": "string",
       "format": "date",
       "description": "When it was posted in the bookkeeping system"
+    },
+    "adjustment_kind": {
+      "enum": [
+        "accrual",
+        "prepayment",
+        "deferred-income",
+        "depreciation",
+        "allocation",
+        "intercompany",
+        "elimination",
+        "reclassification",
+        "correction",
+        "management"
+      ],
+      "description": "What sort of adjustment the entry is, when its source is adjustment, so a reader can list one sort without reading every memo"
+    },
+    "counterpart_entry": {
+      "type": "string",
+      "description": "The journal entry id in the other company's books that records the same transaction"
+    },
+    "counterparty_entity": {
+      "type": "string",
+      "description": "The other company of the group on the far side of the entry, named as the ledger accounts name it, for a transaction between two companies of one group"
+    },
+    "evidence": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What proves the entry and its amounts, each as a record route, a path or an artifact id: the calculation behind an estimate, the decision it rests on or the earlier return it corrects"
+    },
+    "explanation": {
+      "type": "string",
+      "description": "Why the entry was made and how its amount was reached, written so that a reader needs to ask nothing more, when no document fixes the amount or the entry puts something right"
+    },
+    "reversal_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The date this entry is to be reversed, when it stands in for a cost or income that will be booked later"
     },
     "updated": {
       "type": "string",
