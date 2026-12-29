@@ -22,7 +22,7 @@
       },
       {
         "source": "C2.9",
-        "case": "spend against budget shows how much each charge buys, and who answers for the planned line",
+        "case": "spend against budget shows how much each charge buys and for which campaign, and who answers for the planned line",
         "test": "packages/naive/src/functions/finance/documents-test.ts"
       },
       {

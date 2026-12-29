@@ -23,7 +23,7 @@ const budget = {
   lines: [{ category: "test-software", period: "2027-02", kind: "spend", amount: 131, source: "estimate", owner: "test-owner", account: "test-ledger-account", project: "test-project" }],
 };
 const spend = {
-  id: "test-spend", vendor: "TEST ONLY vendor", purpose: "TEST ONLY purpose", amount: 191, currency: "USD", cadence: "monthly", account: "test-account", function: "finance", status: "active", last_charged: "2027-01-09",
+  id: "test-spend", vendor: "TEST ONLY vendor", purpose: "TEST ONLY purpose", amount: 191, currency: "USD", cadence: "monthly", account: "test-account", function: "finance", status: "active", last_charged: "2027-01-09", campaign: "test-campaign",
   quantity: { value: 17, unit: "TEST ONLY seats" },
 };
 
@@ -74,8 +74,8 @@ const holds = (kind: keyof Copies, title: string, values: readonly string[]): vo
 test("the budget shows who may spend each line, and the account and project it belongs to", () => {
   holds("budget", "Budget lines", ["test-software", "test-owner", "test-ledger-account", "test-project"]);
 });
-test("spend against budget shows how much each charge buys, and who answers for the planned line", () => {
-  holds("spend-vs-budget", "What the business spends", ["TEST ONLY vendor", "17", "TEST ONLY seats"]);
+test("spend against budget shows how much each charge buys and for which campaign, and who answers for the planned line", () => {
+  holds("spend-vs-budget", "What the business spends", ["TEST ONLY vendor", "17", "TEST ONLY seats", "test-campaign"]);
   holds("spend-vs-budget", "What the budget planned", ["test-software", "test-ledger-account", "test-owner"]);
 });
 /** The cells of a section's table: its header, then its rows. */
