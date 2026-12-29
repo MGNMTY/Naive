@@ -1,8 +1,7 @@
-// The record types Capabilities' documents need and main does not have: a proposal, not agreed yet, and read by no
-// generator. Twenty-two were drafted on 2026-12-23 and four more were owed with no draft. Each is held here to one rule:
+// The record types Capabilities' documents need, as agreed (EE-679): why each one is a record. No generator reads this. Twenty-two were drafted on 2026-12-23 and four more were owed with no draft. Each is held here to one rule:
 // a record is a fact the business asserts, never a document, a section of one, or a figure worked out from other records.
 //
-//   FACTS     the types that pass, why each is a fact, and the type on main that comes nearest with a field it lacks.
+//   FACTS     the types that pass, why each is a fact, and the older type that comes nearest with a field it lacks.
 //             new-record-types.ts holds their fields, their class, who writes them and the contents each one settles
 //   INPUTS    what the activity that writes one does about an input that is not as it should be. What becomes of a record a
 //             person already approved is not settled here
@@ -10,7 +9,7 @@
 //   DROPPED   a field of a draft that is not stored, and why
 //   READERS   a record that can harm the person who raised it: who may read what, and what the store cannot keep apart yet
 //
-// new-types-test.ts holds this page to the register and the record schemas; new-types-acceptance-test.ts fails for each type until it is agreed and built.
+// new-types-test.ts holds this page to the register and the record schemas; new-types-acceptance-test.ts fails for each type until it is built.
 
 export type Fact = { readonly fact: string; readonly near: { readonly type: string; readonly lacks: string } };
 
