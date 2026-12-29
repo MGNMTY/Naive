@@ -7,7 +7,7 @@
   "decisions": [
     "EE-546"
   ],
-  "no_design": "A fault in what is built: a field named like a word Postgres keeps for itself, such as right, stopped every record table from being made. Such a column gets a trailing underscore, as the other reserved words already do. No record, state or event changes.",
+  "no_design": "A fault in what is built: a field named like a word Postgres keeps for itself, such as right, stopped its own record table and the ones after it from being made. Such a column gets a trailing underscore, as the other reserved words already do. No record, state or event changes.",
   "spec": {
     "version": 1,
     "kinds": [],
