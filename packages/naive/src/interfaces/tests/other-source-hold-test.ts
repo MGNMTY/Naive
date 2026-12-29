@@ -7,7 +7,7 @@
 //   node packages/naive/src/interfaces/tests/other-source-hold-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { theRouter } from "../../core/effect/router-port.ts";
@@ -30,6 +30,12 @@ const business = (stored: object | null = OPEN, writes = "direct") => {
     put: (f: string, v: unknown) => put(join(dir, f), v),
     there: (f: string) => (existsSync(join(ws, "shared", f)) ? JSON.parse(readFileSync(join(ws, "shared", f), "utf8")) as Record<string, unknown> : null),
     send: async (route: string, input: object, by: object): Promise<Answer> => (await runPromise(theRouter()!({ venture: "acme", workspace: ws, route, action: "write", input, ...by }))) as Answer,
+    lock: () => {
+      const name = ".price.decision.json.lock", held = join(dirname(file), name);
+      writeFileSync(held, String(process.pid));
+      // A writer that waits keeps its own claim beside the lock, named after it.
+      return { waiting: () => readdirSync(dirname(file)).filter((n) => n.startsWith(`${name}.`)).length, release: () => rmSync(held) };
+    },
     now: () => (existsSync(file) ? JSON.parse(readFileSync(file, "utf8")) as { status: string; question: string; answer?: string } : null),
     write: async (input: object, by: object): Promise<Answer> => (await runPromise(theRouter()!({ venture: "acme", workspace: ws, route: "decisions/price", action: "write", input, ...by }))) as Answer,
   };
@@ -80,6 +86,18 @@ test("two answers at once: the second is judged from the first, so neither is wr
   assert.ok(kept === "$20" || kept === "$25");
   const lost = said.find((r) => !r.ok);
   if (lost) assert.match(lost.error ?? "", /changed|version/);
+});
+test("two answers at once, both judged from the open question: one lands and the other is refused", async () => {
+  const b = business(), lock = b.lock();
+  let ended = 0;
+  const answers = ["$20", "$25"].map((a) => b.write(decided("maya", a), maya).finally(() => { ended++; }));
+  // Both have read the open question once both wait for the lock the source holds around its compare.
+  while (!ended && lock.waiting() < 2) await new Promise((next) => setImmediate(next));
+  lock.release();
+  const said = await Promise.all(answers), lost = said.filter((r) => !r.ok);
+  assert.equal(lost.length, 1, "exactly one of the two is refused");
+  assert.match(lost[0]?.error ?? "", /changed|version/);
+  assert.equal(b.now()?.answer, said[0]?.ok ? "$20" : "$25", "the answer that was accepted is the one that stands");
 });
 test("a read-only source still says that it is read-only to the person who decides", async () => {
   const b = business(OPEN, "none");
