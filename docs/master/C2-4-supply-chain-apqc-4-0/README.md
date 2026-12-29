@@ -29,7 +29,7 @@ This view is the function's contract. The detail sits on three pages:
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
 Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the nine kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
-Six more joined on 2026-12-29.
+Six more joined them on 2026-12-29.
 
 ## Stakeholders and concerns
 
@@ -53,7 +53,7 @@ The entity of interest is function 4.0 and every element below it. It sits insid
 | Products (2.0) | Inside the box | In: the product record and the bill of materials, read only. Out: a request for a bill of materials revision. |
 | Marketing and sales (3.0) | Inside the box | In: opportunities and sales orders. |
 | Customer service (6.0) | Inside the box | In: the support policy, support cases, return authorisations and recalls. Out: a request to close a return. |
-| Finance (9.0) | Inside the box | In: its forecast, the budget, the spend register and supplier invoices. Out: the demand forecast (EE-658), requests to pay a matched invoice and for customs declarations. |
+| Finance (9.0) | Inside the box | In: forecasts, the budget, the spend register and supplier invoices. Out: the demand forecast (EE-658), requests to pay a matched invoice and for customs declarations. |
 | Assets (10.0) | Inside the box | In: fixed assets and leases. Out: requests for maintenance, storage, fleet and infrastructure. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests for corrective actions, the materials contingency plan and the obligations in supplier contracts. |
 | External relationships (12.0) | Inside the box | Out: requests to send a purchase order or a specification; it keeps supplier contracts with all others. |
