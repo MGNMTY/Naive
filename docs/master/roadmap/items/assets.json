@@ -9,5 +9,8 @@
   "views": [
     "C2.10"
   ],
+  "builds": [
+    "assets-kinds"
+  ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }

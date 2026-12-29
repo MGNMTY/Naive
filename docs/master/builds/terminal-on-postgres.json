@@ -1,0 +1,69 @@
+{
+  "id": "terminal-on-postgres",
+  "realizes": [
+    "D13",
+    "B6"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-657",
+    "EE-698"
+  ],
+  "no_design": "EE-657 is the decision, and quotes Torian's yes. A gap in what is built: the terminal shows a founder on Postgres commands that reached only the folder they stood in. The commands now reach Postgres through the keeper a run writes through, with the rules of the tables. No record, state or event changes. The code was first tried before Torian's yes and was committed after it, together with the test and this record, so it did not come after a failing test. It was taken out in the skeleton commit and put back after this record. Torian allowed waiting work to merge this way when its record says so, on 2026-12-28 (EE-698, which quotes that yes).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-546",
+        "case": "naive decisions lists what waits on Postgres and nothing of the folder",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the command it shows decides it, signed by the person, and it waits no more",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "the id is not typed again, an assistant or somebody else answers, or it is taken twice",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a person is named by id, by name or by first name",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record is written by the command the terminal shows, and read back",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a record that is not whole, or one an assistant writes in a person's name",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a command that reaches only a folder",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a founder types the commands in an empty folder, which is no business",
+        "test": "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+    ],
+    "skeleton": "3e659ac3c00035080b9d641fc696a0e7c2971657",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/terminal-on-postgres-test.ts"
+    ],
+    "agreed_by": "EE-657"
+  }
+}
