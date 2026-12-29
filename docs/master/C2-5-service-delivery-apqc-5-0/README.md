@@ -135,7 +135,7 @@ Every contract gives each event one sender by the same rule:
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The table's writer and owner columns are older than this re-derivation. The service level is written by Service Delivery and by IT, so the business owns it.
+The service level is written by Service Delivery and by IT, so the business owns it.
 
 ## Runtime view
 
