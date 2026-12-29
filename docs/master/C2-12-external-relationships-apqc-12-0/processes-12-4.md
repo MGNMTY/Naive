@@ -196,7 +196,7 @@ APQC note (verbatim): "Providing legal advice concerning the substance or proced
 
 ### 12.4.9 Negotiate and document agreements/contracts (APQC 11052)
 
-Definition: Negotiates and documents the agreements with 12's own counterparty roles (lenders, investors' side letters, agencies, trade groups), and asks the function of every other counterparty's role to document its own. (drafted, person confirms)
+Definition: Negotiates and documents the agreements with every party outside the business as one type, `contract` (EE-598); the terms of an employee stay in Human capital's own record. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
