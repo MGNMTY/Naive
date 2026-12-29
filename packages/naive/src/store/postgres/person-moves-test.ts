@@ -3,7 +3,7 @@
 // attacks are plain SQL sent as naive_app, past all of our own code, and the rules are held to what the files' door says.
 //   node packages/naive/src/store/postgres/person-moves-test.ts
 // It needs a Postgres it may make databases on, at NAIVE_OWNER_URL. With none it starts one of its own, and removes it.
-import { after, describe, test } from "node:test";
+import { after, before, describe, test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { inspect } from "node:util";
@@ -39,6 +39,8 @@ const change = (key: string, type: string, id: string, from: number, value: Valu
     return (yield* sql<{ did: Did }>`select change(${type}, ${id}, ${from}, ${JSON.stringify(value)}::text::json, null, null) as did`)[0]!.did;
   }));
 }));
+// A test plan is there, so no record type waits for one (./live-after-test.ts holds that rule).
+before(async () => { await change("key-founder", "pre-registration", "plan", 0, { id: "plan", status: "draft" }); });
 const live = (type: string, id: string): Promise<Value | undefined> => app.runPromise(Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;
   return yield* sql.withTransaction(Effect.gen(function* () {
