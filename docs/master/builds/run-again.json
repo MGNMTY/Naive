@@ -87,8 +87,8 @@
       },
       {
         "file": "packages/naive/src/engine/program/rerun-test.ts",
-        "at": "faf7ecf17807d1a97ad1f27b3c22f8cb9603fb3b",
-        "what": "Extra cases. Two were added: a step worked out from one that runs again runs again too, and a rerun that finished counts as the last run of its process, so the schedule does not ask for one more. No case that was there has changed.",
+        "at": "a9a144b94dfd70dceb4fbdb29b1213ddc41213a5",
+        "what": "Extra cases. Four were added: a step worked out from one that runs again runs again too, a step that rests on one listed after the named step runs again, a rerun that is refused leaves the open run as it was though its record has ended, and a rerun that finished counts as the last run of its process, so the schedule does not ask for one more. No case that was there has changed.",
         "agreed_by": "EE-689"
       }
     ],
