@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/external-relationships/README.md",
+  "anchor": "bbdf9596b8a954dd",
+  "owner": "F-record-types",
+  "text": "| [new-types.ts](./new-types.ts) | The seven record types this function's documents needed, agreed on 2026-12-26 and built: which contents each closes, which drafts are no record type, and the two that wait until the business has one to record. [`new-types.json`](./new-types.json) holds each type in full, and [`new-types-acceptance-test.ts`](./new-types-acceptance-test.ts) holds the built types to it. Writing `ip-use` is not built: it has to say where a right was seen in use, and no record holds that, because a licence says who may use it and not that somebody was found using it |"
+}
