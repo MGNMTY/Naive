@@ -5,9 +5,10 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { FeedbackTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_2_2, E2_2_3 } from "../../../products/handles.ts";
-import { EmployeeSuggestion, EmployeeSuggestionArrived, EmployeeSurvey, EmployeeSurveyResponse, HumanCapitalAgent } from "../../../shared/owed.ts";
+import { EmployeeSuggestionArrived, EmployeeSurvey, EmployeeSurveyResponse, HumanCapitalAgent } from "../../../shared/owed.ts";
 import { E1_3_1 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { EmployeeSuggestion } from "../../../../records/types/employee-suggestion.record.ts";
 
 const SuggestionThemesComputation = owed("suggestion-themes", "computation", "a computation with no module yet");
 const SuggestionThemes = owed("suggestion-themes", "record-type", "a derived record type with no module yet");

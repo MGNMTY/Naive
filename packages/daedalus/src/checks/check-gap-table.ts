@@ -160,10 +160,21 @@ export function sharedIn(text: string, ledger: ReadonlySet<string>): { readonly 
   return { table: errors.length ? null : table, errors };
 }
 
+const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
+
+/** The ledger and the shared table as the repository holds them now, and for each record type the rows its own table still
+ *  answers beside the shared one: none for any type while the shared table is broken. */
+export const sharedNow = Effect.gen(function* () {
+  const fs = yield* Files;
+  const ledger: ReadonlySet<string> = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
+  const { table, errors } = sharedIn(yield* fs.readText(join(root, SHARED)).pipe(Effect.mapError(cannot(SHARED))), ledger);
+  const own: ReadonlyMap<string, readonly OwnRow[]> = new Map(table === null ? [] : BLOCK_KINDS.map((k) => [k.id as string, ownRows(k)]));
+  return { ledger, table, errors, own };
+});
+
 /** The subjects, the tables and the ledger as the repository holds them now. */
 export const checkGapTable = Effect.gen(function* () {
   const fs = yield* Files;
-  const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new CannotRun({ message: `${path}: ${describe(e)}`, cause: e });
   const listed: Missing = { missing: yield* readMembers(root, MISSING, "missing") };
   const kinds = KINDS.map((k) => k.id as string);
   const pagesListed: Missing = { missing: yield* readMembers(root, PAGES_MISSING, "missing") };
@@ -176,11 +187,8 @@ export const checkGapTable = Effect.gen(function* () {
   }
   const pages = yield* designPages(root);
   subjects.push(...kinds.map((k): Subject => `kind:${k}`));
-  const ledger = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
+  const { ledger, table: shared, errors: sharedErrors, own } = yield* sharedNow;
   const viewsWithTable = new Set(tables.filter((t) => t.subject.startsWith("view:")).map((t) => t.subject.slice(5)));
-  const text = (path: string) => fs.readText(join(root, path)).pipe(Effect.mapError(cannot(path)));
-  const { table: shared, errors: sharedErrors } = sharedIn(yield* text(SHARED), ledger);
-  const own = shared === null ? new Map<string, readonly OwnRow[]>() : new Map(BLOCK_KINDS.map((k) => [k.id as string, ownRows(k)]));
   return { subjects, kinds, tables, shared, own, listed, pages, pagesListed, viewsWithTable, errors: [...sharedErrors, ...gapErrors(subjects, kinds, tables, listed, ledger, own), ...pageErrors(pages, viewsWithTable, pagesListed, ledger)] };
 });
 

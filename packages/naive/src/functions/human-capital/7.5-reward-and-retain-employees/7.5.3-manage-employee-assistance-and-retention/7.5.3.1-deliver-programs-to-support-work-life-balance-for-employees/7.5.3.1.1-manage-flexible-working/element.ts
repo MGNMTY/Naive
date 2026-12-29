@@ -3,10 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { PolicyTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CompensationPlan, HoursWorkedComputation, HumanCapitalAgent } from "../../../../../shared/owed.ts";
+import { HoursWorkedComputation, HumanCapitalAgent } from "../../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../../records/types/people.record.ts";
 import { PolicyException } from "../../../../../../records/types/policy-exception.record.ts";
+import { CompensationPlan } from "../../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 21440, name: "Manage flexible working"
 // APQC PCF 8.0, element 21440, definition: "Creation and execution of a plan that might allow for work from home days, or alternate hours."
