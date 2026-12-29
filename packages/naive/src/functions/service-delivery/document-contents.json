@@ -1,13 +1,13 @@
 {
  "version": "0.1.0",
- "note": "What each of Service Delivery's activities must produce, and whether a record it writes can hold it. The four processes of 5.3 have no activities under them, so each has a row of its own. Each row names in source what it cites, and document-sources.json holds the headings found there for each row whose basis is sourced. A note may say that a content, or a part of it, is not in what its row cites, and whether it comes from APQC's definition, from another document or from us. That is our own reading, and no check decides it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it or a record the activity does not write holds it, absent means no field holds it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder needs a record type that is not on main yet; its note names the type drafted for it on 2026-12-23 and any field that draft still lacks.",
+ "note": "What each of Service Delivery's activities must produce, and whether a record it writes can hold it. The four processes of 5.3 have no activities under them, so each has a row of its own. Each row names in source what it cites, and document-sources.json holds the headings found there for each row whose basis is sourced. A note may say that a content, or a part of it, is not in what its row cites, and whether it comes from APQC's definition, from another document or from us. That is our own reading, and no check decides it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it or a record the activity does not write holds it, absent means no field holds it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). A null holder needs a record type that is not on main yet, and its note names the type drafted for it.",
  "function": "service-delivery",
  "baseline": {
   "items": 408,
   "held": 135,
   "partly": 262,
   "absent": 11,
-  "noHolder": 49,
+  "noHolder": 46,
   "uncovered": 0
  },
  "rows": [
@@ -669,16 +669,19 @@
     {
      "item": "How each gap is closed and by what date",
      "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted job-requisition holds it for a hire or a contractor in needs[].skill, employment_type and dates[], whose fill-by date says by when. skill.gap.action says learn, hire, contract or drop without a date, training-plan.actions[] dates the start of the learning, and team-plan dates a role only by phase",
+     "fix": "other-record",
+     "note": "job-requisition holds it for a hire or a contractor in needs[].skill, employment_type and dates[], whose fill-by date says by when. skill.gap.action says learn, hire, contract or drop without a date, training-plan.actions[] dates the start of the learning, and team-plan dates a role only by phase",
      "fields": [
       "skill.gap.action",
       "training-plan.actions[].method",
       "training-plan.actions[].starts",
       "team-plan.recruiting[].kind",
-      "team-plan.roles[].needed_by"
+      "team-plan.roles[].needed_by",
+      "job-requisition.needs[].skill",
+      "job-requisition.employment_type",
+      "job-requisition.dates[].date"
      ],
-     "holder": null
+     "holder": "job-requisition"
     }
    ]
   },
@@ -1125,10 +1128,10 @@
     {
      "item": "How likely each deal is to be won",
      "state": "absent",
-     "fix": "other-record",
+     "fix": "add-field",
      "note": "opportunity.qualification says what is known about the buyer and pipeline_stage how far it has got; neither is a chance. Marketing and Sales proposes opportunity.win_probability for it, with percent, basis (what it was counted from) and as_of, not agreed yet.",
      "fields": [],
-     "holder": null
+     "holder": "opportunity"
     },
     {
      "item": "When each deal should close and the work start",
@@ -2227,9 +2230,11 @@
      "item": "Time off in the period: holidays, leave and sickness",
      "state": "partly",
      "fix": "add-field",
-     "note": "timesheet.entries[].pay_code shows time off only once it is taken, and shift-schedule.shifts holds only time at work. The drafted leave-of-absence holds the days of a long leave in days[], but by its own definition no vacation or holiday, so shift-schedule gains time_off[] (person, starts, ends, kind)",
+     "note": "timesheet.entries[].pay_code shows time off only once it is taken, and shift-schedule.shifts holds only time at work. leave-of-absence holds the days of a long leave in days[], but by its own definition no vacation or holiday, so shift-schedule gains time_off[] (person, starts, ends, kind)",
      "fields": [
-      "timesheet.entries[].pay_code"
+      "timesheet.entries[].pay_code",
+      "leave-of-absence.days[].from",
+      "leave-of-absence.days[].to"
      ],
      "holder": "shift-schedule"
     },
@@ -2272,12 +2277,14 @@
      "item": "Seats standing empty and when each will be filled",
      "state": "partly",
      "fix": "other-record",
-     "note": "team-plan.roles[].status marks a role open and needed_by is a phase of the business, not a date. The drafted job-requisition names the seat and holds the day it is to be filled by and the day the person starts in dates[]. Part of this is not in the source of this row (when each empty seat will be filled): our own addition.",
+     "note": "team-plan.roles[].status marks a role open and needed_by is a phase of the business, not a date. job-requisition names the seat and holds the day it is to be filled by and the day the person starts in dates[]. Part of this is not in the source of this row (when each empty seat will be filled): our own addition.",
      "fields": [
       "team-plan.roles[].status",
-      "team-plan.roles[].needed_by"
+      "team-plan.roles[].needed_by",
+      "job-requisition.seat",
+      "job-requisition.dates[].date"
      ],
-     "holder": null
+     "holder": "job-requisition"
     },
     {
      "item": "Whether each person still has the skill and level their role takes",

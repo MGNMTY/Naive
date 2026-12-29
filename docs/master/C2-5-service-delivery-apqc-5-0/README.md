@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape, and on the four kinds with a lifecycle of their own |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape, and on each kind below with a lifecycle of its own |
 | Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
@@ -106,7 +106,7 @@ How the function meets each aspect, with its binding.
 | Behavior | The kind's machine is its schema's transitions table. Binding: [the service-level contract](kinds/service-level.json). |
 | Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
 | Derivation | Computed outputs are computed on read; compiled documents store no fact of their own. Binding: `none: not built`. |
-| Effects | A run starts only under a live system and a sold service. Binding: `none: not built`. |
+| Effects | A run is made only under a live system and a sold service. Binding: condition SD-6. |
 | Observation | Writes go through the door and append to the timeline. Binding: [the service-level contract](kinds/service-level.json). |
 
 ### Build contracts
@@ -115,7 +115,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| `service-level` | Document | 0 (5.1.1, 5.3.1 and 5.3.4 write it, and IT writes the promises about its own services) | 0 | [service-level.json](kinds/service-level.json) |
+| `service-level` | Document | 0 (5.1.1 and 5.1.2 write it, and IT writes the promises about its own services) | 0 | [service-level.json](kinds/service-level.json) |
 | `service-system` | System | 5.3.1 (5.3.2 writes it too) | 5.3 | [service-system.json](kinds/service-system.json) |
 | `service-run` | ServiceRun | 5.3.3 (5.3.4 writes it too) | 5.3 | [service-run.json](kinds/service-run.json) |
 | `service-offer` | ServiceOffer | 5.1.2 | 5.1 | [service-offer.json](kinds/service-offer.json) |
@@ -171,7 +171,7 @@ The function switch has no model in this view (Open work).
 
 | Quality | Target | Measured by |
 |---|---|---|
-| One owner per record type | every record type of Service delivery has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists them as having no declared writer in code yet |
+| One owner per record type | every record type of Service delivery has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check, for each type whose writers code declares |
 | No orphan read | every input has a writer, a computing element, a request or a need | the same script |
 | A person commits | no agent switches the function on, approves a service level or decides a go-live | Document-design.cfg for the service level; not measured yet for the rest |
 | Nothing computed is stored | the resource plan, service demand and service performance are never records | not measured yet |
@@ -185,9 +185,9 @@ The function switch has no model in this view (Open work).
 | SD-3 | If the function switch moves, then a person signed the move. | person's act | `none: not built` |
 | SD-4 | If a request reaches an owner inside 5.0 while the switch is off, then it is refused with the reason and raises no need. | code predicate | `none: not built` |
 | SD-5 | If a sales order names a service offer while the switch is off, then code raises one decision card to switch the function on. | code predicate | `none: not built` |
-| SD-6 | If a run of 5.3.3 starts, then its service system is live and a sales order exists for the service. | code predicate | `none: not built` |
+| SD-6 | If 5.3.3 makes a run, then its service system is live and a sales order exists for the service. | code predicate | [the tests of 5.3.3.N1](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/program-test.ts) |
 | SD-7 | If a customer has a service level of their own, then it is a term on their engagement and no second service-level record exists for it. | code predicate | `none: not built` |
-| SD-8 | If a review window of a service level closes with a missed promise, then 5.3.4 raises a request for the remedy and a request to tell the customer. | code predicate | `none: not built` |
+| SD-8 | If a review window of a service level closes with a missed promise, then 5.3.4 raises a request for the remedy and a request to tell the customer. | code predicate | in part: [the tests of 5.3.4](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.4-assure-service-delivery-system-service/program-test.ts); no window that closes starts it yet |
 | SD-9 | If a process of Service delivery needs a policy of its own, then it writes it and raises no request. | code predicate | `none: not built` |
 
 ## Standards
@@ -334,5 +334,5 @@ A row that is not in the four tables below has the answer of [the shared table](
 - Build contract and lifecycle model for the switch.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
-- The refusals and checks of conditions SD-3 to SD-9.
+- The refusals and checks of conditions SD-3 to SD-5 and SD-7 to SD-9.
 - Gap rows 2, 9, 10 and 11.

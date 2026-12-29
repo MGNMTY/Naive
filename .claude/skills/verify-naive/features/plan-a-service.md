@@ -20,7 +20,7 @@ Preconditions: the key of the model's account in `NAIVE_MODEL_KEY`. Its value is
 
 - **Play it.** Run `run-use.ts` on `plan-a-service.use.ts` in `packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/`.
 - **End state.** The plan is agreed, and one request for a video call account is open.
-- **What it costs.** Two calls to `claude-sonnet-5-6`, about 3 cents at the list price of December 2026.
+- **What it costs.** Two calls to `claude-sonnet-5-6`. What they cost is not kept.
 
 ## Gotchas
 

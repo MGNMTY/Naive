@@ -130,7 +130,7 @@
     {
       "type": "service-level",
       "route": "<business>/business/service-levels/<id>.json",
-      "writer": "0 (5.1.1, 5.3.1, 5.3.4, 8.1.5)",
+      "writer": "0 (5.1.1, 5.1.2, 8.1.5)",
       "owner": "0",
       "version": 1,
       "migration_from": null
