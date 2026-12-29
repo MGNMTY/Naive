@@ -1,0 +1,726 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document that each row of document-contents.json with the basis sourced cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "customer-service",
+ "entries": [
+  {
+   "activity": "6.1.1",
+   "url": "https://www.nist.gov/document/2023-2024-baldrige-excellence-builder-pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Organizational Description",
+    "Regulatory Environment",
+    "Organizational Relationships",
+    "Suppliers, Partners, and Collaborators"
+   ]
+  },
+  {
+   "activity": "6.1.2",
+   "url": "https://woolwich.ca/media/htokbhfh/corporate-policy-manual-adm-01-customer-service-standards-and-expectations.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CUSTOMER GREETING EXPECTATIONS",
+    "TELEPHONES AND VOICE MAIL",
+    "Transferring a Call",
+    "Voicemail Out-of-Office"
+   ]
+  },
+  {
+   "activity": "6.1.3",
+   "url": "https://southampton.gov.uk/modernGov/%28S%2830n4owbuda0mqe55vsynzn55%29%29/documents/s34539/Appendix%201.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Who are our customers?",
+    "Key facts and figures",
+    "What do we want to achieve?",
+    "How will we measure success?"
+   ]
+  },
+  {
+   "activity": "6.1.4",
+   "url": "https://www.ombudsman.org.uk/sites/default/files/UKCG_MCHP_for_working_group.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identifying a complaint",
+    "Who can make a complaint",
+    "Timescale for making a complaint",
+    "Providing a remedy",
+    "Monitoring, demonstrating learning and data recording",
+    "Accountability, roles and responsibilities"
+   ]
+  },
+  {
+   "activity": "6.1.5",
+   "url": "https://www.rwu.edu/sites/default/files/downloads/it/IT%20Policies/Service%20Level%20Agreement%20as%20of%20April%202025.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Hours of Operation",
+    "Service Priority Levels",
+    "Response Times",
+    "Exceptions",
+    "SLA Review",
+    "Approvals"
+   ]
+  },
+  {
+   "activity": "6.1.6",
+   "url": "https://www.thinkhdi.com/~/media/HDICorp/Files/Library-Archive/ola-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Agreement Overview",
+    "Periodic Review",
+    "Customer Requirements",
+    "Service Measurement",
+    "Service Reporting"
+   ]
+  },
+  {
+   "activity": "6.2.1.1",
+   "url": "https://docs.google.com/spreadsheets/d/13VDMIG4T0rtALSGofn3836bmltGOKaL-/edit",
+   "opened": "2026-12-28",
+   "headings": [
+    "Call Volume (calls per interval)",
+    "Average Handling Time",
+    "Target Service Level (%)",
+    "Shrinkage (%)",
+    "Net Agents Required"
+   ]
+  },
+  {
+   "activity": "6.2.1.2",
+   "url": "https://www.smartsheet.com/sites/default/files/2024-10/ic-advanced-employee-shift-schedule-template-12231.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Week Beginning",
+    "Employee Name",
+    "Department",
+    "TOTAL"
+   ]
+  },
+  {
+   "activity": "6.2.1.3",
+   "url": "https://www.cityofsacramento.gov/content/dam/portal/auditor/Audit-Reports/2-Audit-of-the-311-Call-Center.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Excerpt From Monthly Agent Feedback Session Form",
+    "Audit of the City’s 311 Call Center",
+    "The 311 Call Center is Unable to Meet Its Current Service Level Goal"
+   ]
+  },
+  {
+   "activity": "6.2.1.4",
+   "url": "https://das.nebraska.gov/materiel/purchasing/113578%20O3/Attachment%205%20-%20Sample%20Quality%20Assurance%20Form%20(1).pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sample Quality Assurance Form",
+    "Call Center Review",
+    "Review Date",
+    "Reviewer"
+   ]
+  },
+  {
+   "activity": "6.2.2.1",
+   "url": "https://www.moora.wa.gov.au/Profiles/moora/Assets/ClientData/2024/Shire_of_Moora_-_Customer_Action_Request_Form_2024.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Record No",
+    "Date Received",
+    "Receiving Officer",
+    "Received By",
+    "Nature and Details of Request",
+    "Would you like to be informed when the request is complete"
+   ]
+  },
+  {
+   "activity": "6.2.2.2",
+   "url": "https://help.ivanti.com/ch/help/en_US/CSM/2023/documentation_bundle/record_management/problem_form.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Classification",
+    "Primary Configuration Item",
+    "Priority",
+    "Resolve By",
+    "Root Cause",
+    "Workaround",
+    "Symptoms",
+    "Journals"
+   ]
+  },
+  {
+   "activity": "6.2.2.3",
+   "url": "https://help.ivanti.com/ch/help/en_US/CSM/2023/documentation_bundle/record_management/incident_form.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assigned to",
+    "Escalate",
+    "Link to Existing Major Incident",
+    "Resolve Time",
+    "Service Classification"
+   ]
+  },
+  {
+   "activity": "6.2.2.4",
+   "url": "https://directory.leicester.gov.uk/media/26633/foia-18718-attachment-1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Professionalism",
+    "Helpfulness",
+    "Format",
+    "Accuracy and style"
+   ]
+  },
+  {
+   "activity": "6.2.2.5",
+   "url": "https://www.law.cornell.edu/regulations/ohio/Ohio-Admin-Code-3901-6-13",
+   "opened": "2026-12-29",
+   "headings": [
+    "Consumer profile information",
+    "Existing assets or financial products",
+    "Documentation obligation",
+    "written record of any recommendation and the basis for the recommendation"
+   ]
+  },
+  {
+   "activity": "6.2.2.6",
+   "url": "https://www.commbank.com.au/content/dam/commbank/other-sites/commbankbrokers/download-pdf/Commercial_connect_referral_advice.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Referrer details",
+    "Client details",
+    "CBA client",
+    "Loan purpose",
+    "Finance required",
+    "Preferred time"
+   ]
+  },
+  {
+   "activity": "6.2.3.1",
+   "url": "https://www.consumer.vic.gov.au/library/forms/businesses/fair-trading/example-customer-complaint-form-for-businesses.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Complaint received by",
+    "Date of purchase or service",
+    "Date received",
+    "Action taken or required"
+   ]
+  },
+  {
+   "activity": "6.2.3.2",
+   "url": "https://fhhs.health.wa.gov.au/~/media/Files/Corporate/general-documents/patient-safety/PDF/WAHealthSeriousnessAssessmentMatrixSAMGuide.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Seriousness of event",
+    "Likelihood of event recurrence",
+    "Risk classification",
+    "PROBABILITY CATEGORIES"
+   ]
+  },
+  {
+   "activity": "6.2.3.3",
+   "url": "https://www.edb.gov.hk/attachment/en/sch-admin/admin/school-complaints/School%20Investigation%20Report%20-%20Template_en.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Issues of complaint",
+    "Sequence of Events",
+    "Investigation result",
+    "Analysis and conclusion",
+    "Follow-up action",
+    "Responsible persons"
+   ]
+  },
+  {
+   "activity": "6.2.3.4",
+   "url": "https://www.eastdunbarton.gov.uk/media/sbxfseb5/stage-2-decision-template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "What happened?",
+    "What should have happened?",
+    "Conclusion",
+    "What happens next?",
+    "Action Completion Date"
+   ]
+  },
+  {
+   "activity": "6.2.3.5",
+   "url": "https://www.blaby.gov.uk/media/jf2pe0aa/annual-complaints-report-2025-1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Response Date Compliance",
+    "Comparison to Previous Year Data",
+    "Volume by Service Area",
+    "Formal Complaint Outcomes",
+    "Lessons Learnt"
+   ]
+  },
+  {
+   "activity": "6.2.4.1",
+   "url": "https://cdn.shopify.com/s/files/1/0029/0121/3245/files/Zepf_Surgical_RMA_Form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Invoice No",
+    "Date of Purchase",
+    "Product, Lot Number(s) & Quantity",
+    "Reason for Return or Description of Problem"
+   ]
+  },
+  {
+   "activity": "6.2.4.2",
+   "url": "https://www.law.cornell.edu/cfr/text/21/211.204",
+   "opened": "2026-12-29",
+   "headings": [
+    "Returned drug products",
+    "reason for the return",
+    "quantity returned",
+    "date of disposition"
+   ]
+  },
+  {
+   "activity": "6.2.5",
+   "url": "https://assets.publishing.service.gov.uk/media/698ddee043eb912f2e15b35d/product-safety-and-noncompliance-notification-form.odt",
+   "opened": "2026-12-28",
+   "headings": [
+    "Notifying Business Information",
+    "Product Identification Information",
+    "Number of Units Affected by Issue",
+    "Risk assessment of the notifier",
+    "Corrective actions already taken or planned to take"
+   ]
+  },
+  {
+   "activity": "6.3.1",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2017-title16-vol2/pdf/CFR-2017-title16-vol2-part1130.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identification on the product",
+    "Requirements for registration forms",
+    "Requirements for format and text of registration forms"
+   ]
+  },
+  {
+   "activity": "6.3.2.1",
+   "url": "https://www.carefreeofcolorado.com/wp-content/uploads/Carefree-Warranty-Claim-Form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Dealer Claim Reference",
+    "Serial Number",
+    "Date of Purchase",
+    "Problem",
+    "Cause",
+    "Correction"
+   ]
+  },
+  {
+   "activity": "6.3.2.2",
+   "url": "https://www.law.cornell.edu/cfr/text/16/701.3",
+   "opened": "2026-12-29",
+   "headings": [
+    "Written warranty terms",
+    "The identity of the party or parties to whom the written warranty is extended",
+    "limitations on the duration of implied warranties"
+   ]
+  },
+  {
+   "activity": "6.3.2.3",
+   "url": "https://webarchive.library.unt.edu/web/20130214090937id_/http://www.apd.army.mil/pdffiles/r702_7.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Product Quality Deficiency Investigation Report (DLA 1227) Instructions",
+    "PRODUCT QUALITY DEFICIENCY REPORT EXHIBIT",
+    "PROCESSING DEFICIENCY INVESTIGATION REPORTS"
+   ]
+  },
+  {
+   "activity": "6.3.2.4",
+   "url": "https://www.boeingsuppliers.com/anaheim/flysheets/881-g-88.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "DEFECTIVE MATERIAL FAILURE ANALYSIS AND CORRECTIVE ACTION REPORT",
+    "Purchase Order Number",
+    "Supplier root caused defect",
+    "Boeing root caused defect"
+   ]
+  },
+  {
+   "activity": "6.3.2.5",
+   "url": "https://form.jotform.com/230926687168166",
+   "opened": "2026-12-28",
+   "headings": [
+    "RMA APPROVED BY",
+    "APPROVAL EMAILED TO",
+    "Machine Model",
+    "Serial #",
+    "Issue"
+   ]
+  },
+  {
+   "activity": "6.3.2.6",
+   "url": "https://lawfilesext.leg.wa.gov/law/WAC/WAC%20%2044%20%20TITLE/WAC%20%2044%20-%2010%20%20CHAPTER/WAC%20%2044%20-%2010%20-200.htm",
+   "opened": "2026-12-29",
+   "headings": [
+    "The arbitration decision",
+    "findings of fact and conclusions of law",
+    "statutory calculations used to determine the monetary award"
+   ]
+  },
+  {
+   "activity": "6.3.2.7",
+   "url": "https://www.law.cornell.edu/cfr/text/40/85.2106",
+   "opened": "2026-12-29",
+   "headings": [
+    "Warranty claim procedures",
+    "Notify the owner that it will honor the claim",
+    "an explanation of the basis upon which the claim is being denied"
+   ]
+  },
+  {
+   "activity": "6.3.2.8",
+   "url": "https://training.fema.gov/instructors/docs/sf-1034%20-%20public%20voucher%20for%20purchases%20and%20services.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "PAYEE'S ACCOUNT NUMBER",
+    "ARTICLES OR SERVICES",
+    "APPROVED FOR",
+    "ACCOUNTING CLASSIFICATION",
+    "DATE INVOICE RECEIVED"
+   ]
+  },
+  {
+   "activity": "6.3.2.9",
+   "url": "https://www.law.cornell.edu/regulations/california/10-CCR-2695.3",
+   "opened": "2026-12-29",
+   "headings": [
+    "File and Record Documentation",
+    "claim number, line of coverage, date of loss",
+    "date closed without payment"
+   ]
+  },
+  {
+   "activity": "6.3.3.1",
+   "url": "https://portal.rockwellcollins.com/fr/web/support-self-service/commercial-claim-form/-/document_library/UyB0Id4ncExU/view_file/5269801",
+   "opened": "2026-12-28",
+   "headings": [
+    "Claim Number",
+    "Work Order / Invoice Reference",
+    "Date of Failure",
+    "Date of Repair",
+    "Labor Hours",
+    "Labor Rate",
+    "Freight"
+   ]
+  },
+  {
+   "activity": "6.3.3.2",
+   "url": "https://www.sec.gov/Archives/edgar/data/0001144215/000119312504057408/dex10iiia1.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "REIMBURSEMENT AGREEMENT",
+    "General Electric Company GE Consumer & Industrial",
+    "Sr. Executive Vice President Acuity Lighting Group, Inc."
+   ]
+  },
+  {
+   "activity": "6.3.4.1",
+   "url": "https://www.umassmed.edu/globalassets/office-of-research/research-core-facilities/voucher-program/core-order-form-3.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Purchase Order #",
+    "Business Contact",
+    "When are analytical results needed?",
+    "Basis of Service Fee Estimate",
+    "Unit Price",
+    "Expected Completion Date"
+   ]
+  },
+  {
+   "activity": "6.3.4.2",
+   "url": "https://training.fema.gov/EMIWeb/IS/ICSResource/assets/ICS%20Forms//ICS%20Form%20215,%20Operational%20Planning%20Worksheet%20(v3).pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "OPERATIONAL PLANNING WORKSHEET (ICS 215)",
+    "Work Assignment & Special Instructions",
+    "Special Equipment & Supplies",
+    "Reporting Location",
+    "Total Resources Have on Hand",
+    "Total Resources Need To Order"
+   ]
+  },
+  {
+   "activity": "6.3.4.3",
+   "url": "https://docs.google.com/spreadsheets/d/1zmp_r8acygldIXJmjFzR45NPGZkDdPOvbkiT9rB_cf4",
+   "opened": "2026-12-28",
+   "headings": [
+    "Order Number",
+    "Time Entered",
+    "Time Departed",
+    "Requested Work Description",
+    "LABOR COST",
+    "MATERIALS COST",
+    "Date of Approval"
+   ]
+  },
+  {
+   "activity": "6.3.4.4",
+   "url": "https://www.nitaac.nih.gov/sites/default/files/2024-03/Quality%20Assurance%20Surveillance%20Plan%20%28QASP%29%20%E2%80%93%20Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "IDENTIFICATION OF REQUIRED PERFORMANCE STANDARDS/QUALITY LEVELS",
+    "METHODOLOGIES TO MONITOR PERFORMANCE",
+    "ANALYSIS OF QUALITY ASSURANCE ASSESSMENT",
+    "Customer Feedback",
+    "Acceptable Quality Levels"
+   ]
+  },
+  {
+   "activity": "6.4.1",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2019-title16-vol2/pdf/CFR-2019-title16-vol2-part1115.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Persons who must report and where to report",
+    "Content and form of reports",
+    "Voluntary remedial actions",
+    "Guidelines and policies"
+   ]
+  },
+  {
+   "activity": "6.4.2",
+   "url": "https://www.fda.gov/media/71814/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Health Hazard Evaluation Worksheet",
+    "NATURE OF PROBLEM",
+    "What is the risk to the general population?",
+    "What is the hazard associated with use of the product?",
+    "What is the probability of an adverse event occurring?"
+   ]
+  },
+  {
+   "activity": "6.4.3",
+   "url": "https://publications.europa.eu/resource/cellar/b5f5fb53-f906-11ed-a05c-01aa75ed71a1.0006.03/DOC_1",
+   "opened": "2026-12-28",
+   "headings": [
+    "Article 36 Recall notice",
+    "Remedies in the event of a product safety recall",
+    "Information from economic operators and providers of online marketplaces to consumers on product safety"
+   ]
+  },
+  {
+   "activity": "6.4.4",
+   "url": "https://cpsc.gov/s3fs-public/Monthly%20Progress%20Report%20Instructional%20Guide%208.23.2017.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Case Number",
+    "Reporting Dates",
+    "Recalling Firm",
+    "Corrections this Reporting Period",
+    "INCIDENT UPDATE"
+   ]
+  },
+  {
+   "activity": "6.4.5",
+   "url": "https://www.fda.gov/media/75482/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "CONSIGNEE DATA",
+    "NOTIFICATION DATA",
+    "ACTION AND STATUS DATA",
+    "INJURIES/COMPLAINTS CHECK"
+   ]
+  },
+  {
+   "activity": "6.4.6",
+   "url": "https://foodstandards.govt.nz/sites/default/files/2024-09/Post%20Recall%20Report%20-%20Template%20%5B152%20KB%5D.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Recall information",
+    "Customer complaints and injuries/illness",
+    "Corrective action"
+   ]
+  },
+  {
+   "activity": "6.5.1.1",
+   "url": "https://www.performance.gov/assets/cx/files/ICR-Information-Collection-Request-Template-A11-Section-280-Clearance-2020-09-25.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "PURPOSE OF COLLECTION",
+    "TYPE OF ACTIVITY",
+    "ACTIVITY DETAILS",
+    "Personally Identifiable Information"
+   ]
+  },
+  {
+   "activity": "6.5.1.2",
+   "url": "https://tsbde.texas.gov/78i8ljhbj/2024-TSBDE-Report-on-Customer-Service.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Inventory of External Customers",
+    "Information Gathering Methods",
+    "Analysis of Findings",
+    "Survey Summary",
+    "Response Rate"
+   ]
+  },
+  {
+   "activity": "6.5.1.3",
+   "url": "https://gitlab.com/gitlab-com/content-sites/handbook/-/raw/main/content/handbook/product/product-management/_index.md",
+   "opened": "2026-12-28",
+   "headings": [
+    "Feedback template",
+    "Subscription",
+    "Product",
+    "Link to request",
+    "Customer Priority",
+    "Use case"
+   ]
+  },
+  {
+   "activity": "6.5.2.1",
+   "url": "https://www.policeombudsman.org/getmedia/1f2f8f52-9167-4efa-8ae7-bef7d4303048/Annual-Report-Complainant-satisfaction-with-services-provided-by-the-Police-Ombudsmans-Office,-202425.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Complainant's understanding and acceptance of the final decision",
+    "Changes to the Survey",
+    "Questionnaire"
+   ]
+  },
+  {
+   "activity": "6.5.2.2",
+   "url": "https://www.nelincs.gov.uk/assets/uploads/2021/05/11.-Adult-Services-Annual-Complaints-Report-Nov-2021.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Complaints Activity",
+    "Themes",
+    "Outcome of Formal Complaints",
+    "Lessons Learnt",
+    "Complaints themes by provider for both health and social care"
+   ]
+  },
+  {
+   "activity": "6.5.2.3",
+   "url": "https://files.consumerfinance.gov/f/documents/201704_cfpb_Monthly-Complaint-Report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Complaint volume by product",
+    "Complaint volume by state",
+    "Student loan complaints by type"
+   ]
+  },
+  {
+   "activity": "6.5.3.1",
+   "url": "https://www.reginfo.gov/public/do/DownloadDocument?objectID=8677301",
+   "opened": "2026-12-28",
+   "headings": [
+    "CUSTOMER EXPECTATIONS",
+    "PERCEIVED VALUE",
+    "PERCEIVED QUALITY",
+    "CUSTOMER COMPLAINTS"
+   ]
+  },
+  {
+   "activity": "6.5.3.2",
+   "url": "https://dccouncil.gov/wp-content/uploads/2018/budget_responses/DestinationDCAdEffectivenessandROIStudy2015Answerto13.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Evaluating the Campaign’s Reach",
+    "Top of Mind Destination Awareness - Unaided",
+    "Recall of Magazine Advertisements (Aided)",
+    "Importance of Advertising to Destination Decision"
+   ]
+  },
+  {
+   "activity": "6.5.3.3",
+   "url": "https://assets.publishing.service.gov.uk/media/5b3a387140f0b646159ba37d/489_HMRC_Individuals__Small_Business_and_Agents_Customer_Survey__2017_Technical_Annex.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Channels of contact used",
+    "Ease of finding information",
+    "Sample design",
+    "Response rate"
+   ]
+  },
+  {
+   "activity": "6.5.3.4",
+   "url": "https://www.gw.govt.nz/assets/Uploads/2017-274.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Key results",
+    "Core drivers of satisfaction",
+    "Prioritising and responding to customer experience improvements"
+   ]
+  },
+  {
+   "activity": "6.5.3.5",
+   "url": "https://coda.io/@codatemplates/voice-of-customer-report",
+   "opened": "2026-12-28",
+   "headings": [
+    "Stats on total dev escalations, bugs and feature requests",
+    "Top conversation tags",
+    "User quotes and resolution",
+    "Top feature requests"
+   ]
+  },
+  {
+   "activity": "6.5.4.1",
+   "url": "https://www.dca.ca.gov/acp/pdf_files/survey2011.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "DATA BY MANUFACTURERS",
+    "Arbitration Certification Program",
+    "INTRODUCTION"
+   ]
+  },
+  {
+   "activity": "6.5.4.2",
+   "url": "https://www.toronto.ca/legdocs/mmis/2014/au/bgrd/backgroundfile-67395.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Improve Defective Parts Retrieval Process",
+    "Increase Claim Submissions",
+    "Minimize Claim Denials By Manufacturers",
+    "Implement Accounts Receivable Procedures"
+   ]
+  },
+  {
+   "activity": "6.5.4.3",
+   "url": "https://www.uspsoig.gov/sites/default/files/reports/2023-01/DR-AR-09-004.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Warranty Vehicle Identification",
+    "Warranty Reimbursement",
+    "Management's Comments",
+    "Conclusion"
+   ]
+  },
+  {
+   "activity": "6.5.4.4",
+   "url": "https://govinfo.gov/content/pkg/GAOREPORTS-NSIAD-96-88/pdf/GAOREPORTS-NSIAD-96-88.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Weapon System Warranties Are Not Cost-Effective",
+    "Cost-Benefit Analyses Are Not Adequate",
+    "Warranty Post-Award Assessments Are Generally Not Being Prepared"
+   ]
+  },
+  {
+   "activity": "6.5.4.5",
+   "url": "https://disb.dc.gov/sites/default/files/dc/sites/disb/publication/attachments/disb_--_instructions_forufrf1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Detailed Synopsis",
+    "Date of Loss / Injury",
+    "Amount Paid $",
+    "Loss Amount $",
+    "Claim #"
+   ]
+  },
+  {
+   "activity": "6.5.5",
+   "url": "https://www.businesscompanion.info/sites/default/files/PAS-7100-self-assessment-questionnaire-template-Jan-2026.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "General requirements",
+    "Prior to launching a corrective action",
+    "When concluding a corrective action"
+   ]
+  }
+ ]
+}
