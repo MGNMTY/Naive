@@ -160,6 +160,108 @@
       "type": "string",
       "description": "The payment and delivery terms, and any term that is not the standard one"
     },
+    "schedule": {
+      "type": "array",
+      "description": "The stages of delivery the offer promises, in order. A stage is dated either by a calendar day or by a number of days after the customer accepts",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "stage"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What happens or is handed over, in a few words"
+          },
+          "line": {
+            "type": "string",
+            "description": "The quote line id it delivers, when it is for one line"
+          },
+          "starts": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the stage starts, when it is fixed"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is delivered, when it is fixed"
+          },
+          "days_after_acceptance": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Days from the customer's acceptance to delivery, when no calendar day is fixed"
+          }
+        }
+      }
+    },
+    "assumptions": {
+      "type": "array",
+      "description": "What has to be true for the price and the dates to hold, and what the offer leaves out, one plain sentence each",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "assumption",
+              "exclusion"
+            ],
+            "description": "assumption: something that must hold. exclusion: something the price does not cover"
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The assumption or exclusion, in a sentence the customer can read"
+          }
+        }
+      }
+    },
+    "revision": {
+      "type": "object",
+      "required": [
+        "supersedes",
+        "cause",
+        "reason"
+      ],
+      "additionalProperties": false,
+      "description": "Set when this quote replaces an earlier one. What changed is read by comparing the two, so only the link and the reason are kept",
+      "properties": {
+        "supersedes": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The quote id this one replaces"
+        },
+        "cause": {
+          "enum": [
+            "customer-request",
+            "negotiation",
+            "better-estimate",
+            "scope-change",
+            "error",
+            "expired",
+            "other"
+          ],
+          "description": "What set the change off, so causes can be counted"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why the offer changed, in a sentence"
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
