@@ -121,6 +121,12 @@ import type { StrategyBrief } from "../../records/types/records.d.ts";
 import { blockingStdio } from "../../core/stdio.ts";
 
 blockingStdio();
+// A business whose records are on Postgres is reached there, and never through the folder this is typed in (EE-546).
+if (process.env["NAIVE_DATABASE_URL"]) {
+  const { atTerminal } = await import("./at-terminal.ts"), { recordsOnPostgres } = await import("./records-on-postgres.ts"), args = process.argv.slice(2);
+  await atTerminal(".", (dir, prompt) => recordsOnPostgres(dir, args, prompt));
+  process.exit();
+}
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);

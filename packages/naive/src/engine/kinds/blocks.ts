@@ -2726,6 +2726,115 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "fixed-asset",
+    "record": "fixed-asset",
+    "schema": "fixed-asset.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one piece of equipment is, and whether the business still holds it. Disposing of it is a person's.",
+    "fallback": null,
+    "states": {
+      "in-use": {
+        "stage": "open"
+      },
+      "in-storage": {
+        "stage": "open"
+      },
+      "in-repair": {
+        "stage": "open"
+      },
+      "disposed": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "register": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} on the asset register."
+      },
+      "register-stored": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person puts {id} on the asset register while nobody holds it."
+      },
+      "store": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that {id} went into storage."
+      },
+      "send-for-repair": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that {id} went for repair."
+      },
+      "put-to-use": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that {id} is in use again."
+      },
+      "dispose": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person disposes of {id}, because what it holds must be wiped and its cost taken off the books."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "register",
+        "to": "in-use"
+      },
+      {
+        "from": "absent",
+        "on": "register-stored",
+        "to": "in-storage"
+      },
+      {
+        "from": [
+          "in-use",
+          "in-repair"
+        ],
+        "on": "store",
+        "to": "in-storage"
+      },
+      {
+        "from": [
+          "in-use",
+          "in-storage"
+        ],
+        "on": "send-for-repair",
+        "to": "in-repair"
+      },
+      {
+        "from": [
+          "in-storage",
+          "in-repair"
+        ],
+        "on": "put-to-use",
+        "to": "in-use"
+      },
+      {
+        "from": [
+          "in-use",
+          "in-storage",
+          "in-repair"
+        ],
+        "on": "dispose",
+        "to": "disposed"
+      }
+    ]
+  },
+  {
     "kind": "forecast",
     "record": "forecast",
     "schema": "forecast.schema.json",
@@ -3781,6 +3890,105 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "draft",
         "on": "retire",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "lease",
+    "record": "lease",
+    "schema": "lease.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one lease or space commitment stands. Signing, giving notice and ending are a person's.",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open"
+      },
+      "notice-given": {
+        "stage": "open"
+      },
+      "ended": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "propose": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed."
+      },
+      "sign": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person signs {id}, because it commits the business and may bind a founder personally."
+      },
+      "give-notice": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person gives notice on {id}."
+      },
+      "withdraw-notice": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that both sides agreed {id} goes on after notice was given."
+      },
+      "drop-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while nobody has signed it."
+      },
+      "end": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person records that {id} ended."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "propose",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "sign",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "give-notice",
+        "to": "notice-given"
+      },
+      {
+        "from": "notice-given",
+        "on": "withdraw-notice",
+        "to": "active"
+      },
+      {
+        "from": "proposed",
+        "on": "drop-proposed",
+        "to": "ended"
+      },
+      {
+        "from": [
+          "active",
+          "notice-given"
+        ],
+        "on": "end",
+        "to": "ended"
       }
     ]
   },
