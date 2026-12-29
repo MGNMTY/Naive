@@ -203,6 +203,17 @@ test("a request stays open when the model leaves its record out of the answer, a
     assert.equal(b.read(R, CHANGE)!["status"], "answered");
   }
 });
+test("a request stays open when the work passes its record over", async () => {
+  const b = business(), judge = (only: boolean): Task => task.worker.label({
+    title: "Look at it again", reads: [Service], mayRead: [Request], act: modify(Service, ["description"], { while: { field: "status", is: ["active"] } }), site: { site: "test-look-again", line: { yes: 0.7 }, questions: {} } as unknown as QuestionFile, owns: ["description"], only: () => only,
+    ask: () => ({ state: {}, questions: {} }), settle: (r) => ({ value: r.value, verdict: "settled", why: "TEST" }), decide: (r) => ({ value: r.value, verdict: "settled", why: "TEST" }),
+  });
+  const does = (t: Task): Program => only("8.2.3", { "8.2.3.N1.N1": t, "8.2.3.N1.N2": closesChanges(Service, "8.2.3.N1.N1") });
+  b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
+  for (const t of [{ ...work(), each: () => [] }, judge(false)]) { await b.run(does(t)); assert.equal(b.read(R, CHANGE)!["status"], "requested"); }
+  await b.run(does(judge(true)));
+  assert.equal(b.read(R, CHANGE)!["status"], "answered");
+});
 test("a request stays open while the judge its work asks gave no answer", async () => {
   const b = business();
   b.service("p-2", { name: "aim two", status: "proposed" }); await b.run(maker);
