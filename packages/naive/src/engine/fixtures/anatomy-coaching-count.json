@@ -1,12 +1,12 @@
 {
   "venture": "steadfast",
   "elements": 1802,
-  "count": 4162,
+  "count": 4459,
   "states": {
     "absent": 0,
     "declared": 1737,
     "built": 1804,
-    "verified": 572,
+    "verified": 869,
     "not-applicable": 22535
   }
 }

@@ -93,6 +93,11 @@ export function blocksFrom(catalog: Catalog, types: ReadonlyMap<string, string>,
       blocks.push(out.block);
     }
   }
+  // Code that asks where a record stands takes the first of its own lifecycles, so a second one sorts after it by name.
+  for (const b of blocks.filter((x) => x.list === null)) {
+    const first = blocks.find((x) => x.record === b.record && x.list === null && !x.own_field_only);
+    if (b.own_field_only ? !first || !b.kind.startsWith(`${first.kind}-`) : first !== b) problems.push(`${b.record}#${b.field}: a record has one lifecycle of its own, and a second one says own_field_only and is named after it, such as ${b.record}-${b.at}`);
+  }
   const kinds = new Map<KindId, RegisteredKind>();
   for (const b of blocks) {
     const described = describeBlock(b);

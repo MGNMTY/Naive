@@ -9,6 +9,7 @@ import { allPrograms } from "../functions/programs.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";
+import { Campaign } from "../records/types/campaign.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
 import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
@@ -71,6 +72,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
   assert.deepEqual(found.map(([id, type, state]) => [id, type.id, state]).toSorted(), [
     ["1.3.2", "bet", "registered"],
     ["13.3.3", "handoff", "failed"],
+    ["3.2.6", "campaign", undefined], ["3.2.6", "campaign", "proposed"], ["3.2.7", "channel", undefined], ["3.4.2", "campaign", undefined], ["3.4.2", "campaign", "active"],
     ["4.1.7", "decision-record", undefined],
     ["6.2.2", "support-case", "created"],
     ["7.1.1", "budget", undefined], ["7.1.1", "constraints", undefined], ["7.1.1", "goal", undefined], ["7.1.1", "team-plan", undefined],
@@ -89,7 +91,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["7.7.7", "goal", undefined],
     ["7.7.8", "research-synthesis", undefined],
   ]);
-  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Handoff, SupportCase].find((h) => h.id === type.id));
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Campaign, Handoff, SupportCase].find((h) => h.id === type.id));
 });
 test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));

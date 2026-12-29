@@ -10539,6 +10539,101 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "product-phase",
+    "record": "product",
+    "schema": "product.schema.json",
+    "field": "phase",
+    "list": null,
+    "at": "phase",
+    "part_id": null,
+    "own_field_only": true,
+    "says": "One offering's own phase, moved by a person one step at a time",
+    "fallback": "discovery",
+    "states": {
+      "discovery": {
+        "stage": "open"
+      },
+      "validation": {
+        "stage": "open"
+      },
+      "beachhead": {
+        "stage": "open"
+      },
+      "scale": {
+        "stage": "open"
+      },
+      "platform": {
+        "stage": "open"
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "anyone",
+        "why": "anyone adds {id} in Discovery, an agent included, because a draft commits the business to nothing"
+      },
+      "advance": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person moves {id} to its next phase."
+      },
+      "recycle": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends {id} back a phase."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "discovery"
+      },
+      {
+        "from": "discovery",
+        "on": "advance",
+        "to": "validation"
+      },
+      {
+        "from": "validation",
+        "on": "advance",
+        "to": "beachhead"
+      },
+      {
+        "from": "beachhead",
+        "on": "advance",
+        "to": "scale"
+      },
+      {
+        "from": "scale",
+        "on": "advance",
+        "to": "platform"
+      },
+      {
+        "from": "validation",
+        "on": "recycle",
+        "to": "discovery"
+      },
+      {
+        "from": "beachhead",
+        "on": "recycle",
+        "to": "validation"
+      },
+      {
+        "from": "scale",
+        "on": "recycle",
+        "to": "beachhead"
+      },
+      {
+        "from": "platform",
+        "on": "recycle",
+        "to": "scale"
+      }
+    ]
+  },
+  {
     "kind": "production-order",
     "record": "production-order",
     "schema": "production-order.schema.json",
