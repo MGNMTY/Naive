@@ -970,7 +970,7 @@
      "item": "What is still free to promise in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
+     "note": "Before these fields were added: computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
      "fields": [],
      "holder": "production-order"
     },
@@ -1537,7 +1537,7 @@
      "item": "What will still be short or left over in each period",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from procurement-plan.demand[].quantity and what suppliers will deliver, never stored; the raw fact is now on procurement-plan.commitments",
+     "note": "Before these fields were added: computed from procurement-plan.demand[].quantity and what suppliers will deliver, never stored; the raw fact is now on procurement-plan.commitments",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -1751,7 +1751,7 @@
      "item": "The stock expected at the end of each week",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from inventory-item.on_hand, production-order.quantity and forecast.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
+     "note": "Before these fields were added: computed from inventory-item.on_hand, production-order.quantity and forecast.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
      "fields": [],
      "holder": "production-order"
     },
@@ -1830,7 +1830,7 @@
      "item": "Which orders are late",
      "state": "partly",
      "fix": "other-record",
-     "note": "computed from the due date and production-order.finished_at, never stored; the raw fact is now on production-order.needed_by",
+     "note": "Before these fields were added: computed from the due date and production-order.finished_at, never stored; the raw fact is now on production-order.needed_by",
      "fields": [
       "production-order.scheduled_start",
       "production-order.finished_at"
@@ -1841,7 +1841,7 @@
      "item": "What is still free to promise after the change",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
+     "note": "Before these fields were added: computed from inventory-item.on_hand, production-order.quantity and sales-order.lines[].quantity, never stored; the raw fact is now on production-order.scheduled_finish",
      "fields": [],
      "holder": "production-order"
     },
@@ -2044,7 +2044,7 @@
      "item": "The size of a carton of each item and how many units it holds, which give the pallets and volume to house",
      "state": "absent",
      "fix": "other-record",
-     "note": "the space figure is computed and never stored, but inventory-item has no carton size or count to compute it from; the raw fact is now on inventory-item.packaging",
+     "note": "Before these fields were added: the space figure is computed and never stored, but inventory-item has no carton size or count to compute it from; the raw fact is now on inventory-item.packaging",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2210,7 +2210,7 @@
      "item": "The weight, dimensions and volume of each consignment and of the whole",
      "state": "absent",
      "fix": "other-record",
-     "note": "totals are computed and never stored, but inventory-item has no weight or size to compute them from; the raw fact is now on inventory-item.packaging. Part of this is not in the source of this row (the weight, dimensions and volume of the whole load): our own addition.",
+     "note": "Before these fields were added: totals are computed and never stored, but inventory-item has no weight or size to compute them from; the raw fact is now on inventory-item.packaging. Part of this is not in the source of this row (the weight, dimensions and volume of the whole load): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -2424,7 +2424,7 @@
      "item": "The share of shipments that arrived complete",
      "state": "absent",
      "fix": "other-record",
-     "note": "the share is computed and never stored, but lines[].quantity holds what was sent and outcome short gives no number; the raw fact is now on shipment.lines[].received",
+     "note": "Before these fields were added: the share is computed and never stored, but lines[].quantity holds what was sent and outcome short gives no number; the raw fact is now on shipment.lines[].received",
      "fields": [],
      "holder": "shipment"
     },
@@ -2500,7 +2500,7 @@
      "item": "The weight and volume of the load, by area and in total",
      "state": "absent",
      "fix": "other-record",
-     "note": "the totals are computed and never stored, but inventory-item has no weight or size to compute them from; the raw fact is now on inventory-item.packaging. Part of this is not in the source of this row (the volume of the load): our own addition.",
+     "note": "Before these fields were added: the totals are computed and never stored, but inventory-item has no weight or size to compute them from; the raw fact is now on inventory-item.packaging. Part of this is not in the source of this row (the volume of the load): our own addition.",
      "fields": [],
      "holder": "inventory-item"
     },
@@ -4091,7 +4091,7 @@
      "item": "Who supplies it, the share each holds and how far the business depends on one",
      "state": "partly",
      "fix": "other-record",
-     "note": "suppliers[] names who supplies it; the share is computed from purchase-order.supplier and total; the raw fact is now on purchase-order.lines[].category. Part of this is not in the source of this row (who supplies the category and the share each supplier holds): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
+     "note": "Before these fields were added: suppliers[] names who supplies it; the share is computed from purchase-order.supplier and total; the raw fact is now on purchase-order.lines[].category. Part of this is not in the source of this row (who supplies the category and the share each supplier holds): see https://www.treasury.gov.za/espf/LinkedDocuments/S3(3.3.2)%20SPF%20GPG%20-%20Supply%20Market%20Analysis.pdf.",
      "fields": [
       "procurement-plan.suppliers[]"
      ],
@@ -4160,7 +4160,7 @@
      "item": "What was used before, which the forecast starts from",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from purchase-order.lines[].quantity and ordered_on, but an order line names no category, so past use cannot be added up for one; the raw fact is now on purchase-order.lines[].category",
+     "note": "Before these fields were added: computed from purchase-order.lines[].quantity and ordered_on, but an order line names no category, so past use cannot be added up for one; the raw fact is now on purchase-order.lines[].category",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -4240,7 +4240,7 @@
      "item": "What each category earned and cost before, as the starting point",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from invoice.lines[].line_amount for what was sold and purchase-order.lines[] for what was bought; the order line has no category to group by; the raw fact is now on purchase-order.lines[].category",
+     "note": "Before these fields were added: computed from invoice.lines[].line_amount for what was sold and purchase-order.lines[] for what was bought; the order line has no category to group by; the raw fact is now on purchase-order.lines[].category",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -4717,7 +4717,7 @@
      "item": "The budget line that pays and whether money is left in it",
      "state": "partly",
      "fix": "other-record",
-     "note": "What is left is computed from budget.lines[].amount and the spend, never stored, but the requisition names no budget category so the right line cannot be found; the raw fact is now on requisition.budget_category",
+     "note": "Before these fields were added: What is left is computed from budget.lines[].amount and the spend, never stored, but the requisition names no budget category so the right line cannot be found; the raw fact is now on requisition.budget_category",
      "fields": [
       "requisition.budget"
      ],
@@ -4944,7 +4944,7 @@
      "item": "Each order line still open, and the quantity still to come",
      "state": "partly",
      "fix": "other-record",
-     "note": "The open quantity is computed from purchase-order.lines[].quantity less what arrived, never stored, but shipment.lines[].quantity does not say whether it is the count sent or received; the raw fact is now on shipment.lines[].received",
+     "note": "Before these fields were added: The open quantity is computed from purchase-order.lines[].quantity less what arrived, never stored, but shipment.lines[].quantity does not say whether it is the count sent or received; the raw fact is now on shipment.lines[].received",
      "fields": [
       "purchase-order.lines[].quantity",
       "purchase-order.status"
@@ -5047,7 +5047,7 @@
      "item": "Each difference in quantity or price, and the reason for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "The size of a difference is computed from the order, the receipt and the invoice, never stored; purchase-order has no field for the reason, only a free note; the raw fact is now on purchase-order.exceptions",
+     "note": "Before these fields were added: The size of a difference is computed from the order, the receipt and the invoice, never stored; purchase-order has no field for the reason, only a free note; the raw fact is now on purchase-order.exceptions",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5115,7 +5115,7 @@
      "item": "The quantity and value affected",
      "state": "absent",
      "fix": "other-record",
-     "note": "The value is computed from purchase-order.lines[].unit_price and the affected quantity, never stored, and no field holds that quantity; the raw fact is now on purchase-order.exceptions",
+     "note": "Before these fields were added: The value is computed from purchase-order.lines[].unit_price and the affected quantity, never stored, and no field holds that quantity; the raw fact is now on purchase-order.exceptions",
      "fields": [],
      "holder": "purchase-order"
     },
@@ -5698,7 +5698,7 @@
      "item": "How far each operation has moved off the plan",
      "state": "partly",
      "fix": "other-record",
-     "note": "computed from actual less planned times, never stored; started_at and finished_at hold the actual times of the whole order and nothing holds them per operation; the raw fact is now on production-order.operations. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "Before these fields were added: computed from actual less planned times, never stored; started_at and finished_at hold the actual times of the whole order and nothing holds them per operation; the raw fact is now on production-order.operations. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "production-order.started_at",
       "production-order.finished_at"
@@ -5761,7 +5761,7 @@
      "item": "The date it starts and how long the batch runs",
      "state": "partly",
      "fix": "other-record",
-     "note": "scheduled_start holds the date; the length of the run is computed from the planned times of its operations, which no field holds; the raw fact is now on production-order.operations",
+     "note": "Before these fields were added: scheduled_start holds the date; the length of the run is computed from the planned times of its operations, which no field holds; the raw fact is now on production-order.operations",
      "fields": [
       "production-order.scheduled_start"
      ],
@@ -5843,7 +5843,7 @@
      "item": "A time when the machine is free of production orders",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from the machine and planned times on production orders, never stored; production-order names no machine and only a start date; the raw fact is now on production-order.operations. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: computed from the machine and planned times on production orders, never stored; production-order names no machine and only a start date; the raw fact is now on production-order.operations. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -5919,7 +5919,7 @@
      "item": "The production orders that stand still until it is fixed",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from the failed work-order.asset and the line of each open order, never stored; production-order names no line; the raw fact is now on production-order.line. Part of this is not in the source of this row (which production orders stand still): our own addition.",
+     "note": "Before these fields were added: computed from the failed work-order.asset and the line of each open order, never stored; production-order names no line; the raw fact is now on production-order.line. Part of this is not in the source of this row (which production orders stand still): our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -6083,7 +6083,7 @@
      "item": "The balance left of each lot",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from lot.quantity less the quantities issued, never stored; the raw fact is now on lot.consumption",
+     "note": "Before these fields were added: computed from lot.quantity less the quantities issued, never stored; the raw fact is now on lot.consumption",
      "fields": [],
      "holder": "lot"
     },
@@ -6473,7 +6473,7 @@
      "item": "Orders finished by the date they were due",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from production-order.finished_at and a due date, never stored; the due date is the raw fact missing; the raw fact is now on production-order.needed_by. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: computed from production-order.finished_at and a due date, never stored; the due date is the raw fact missing; the raw fact is now on production-order.needed_by. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "production-order"
     },
@@ -7875,7 +7875,7 @@
      "item": "The share that came in full",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from purchase-order.lines[].quantity and what was received, never stored; shipment.lines[].quantity is one figure for sent and received; the raw fact is now on shipment.lines[].received",
+     "note": "Before these fields were added: computed from purchase-order.lines[].quantity and what was received, never stored; shipment.lines[].quantity is one figure for sent and received; the raw fact is now on shipment.lines[].received",
      "fields": [],
      "holder": "shipment"
     },
@@ -8139,7 +8139,7 @@
      "item": "How much of it is already promised to orders",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from sales-order.lines[].quantity less what has shipped against each order; no field ties a shipment to its order; the raw fact is now on shipment.sales_order. Not in the source of this row: our own addition.",
+     "note": "Before these fields were added: computed from sales-order.lines[].quantity less what has shipped against each order; no field ties a shipment to its order; the raw fact is now on shipment.sales_order. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8267,7 +8267,7 @@
      "item": "How many are free to sell now",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from stock-count.quantity less what sales-order.lines[].quantity still promises, never stored; what has already shipped for an order cannot be told; the raw fact is now on shipment.sales_order. Part of this is not in the source of this row (stock promised or held taken off, so what is free): our own addition.",
+     "note": "Before these fields were added: computed from stock-count.quantity less what sales-order.lines[].quantity still promises, never stored; what has already shipped for an order cannot be told; the raw fact is now on shipment.sales_order. Part of this is not in the source of this row (stock promised or held taken off, so what is free): our own addition.",
      "fields": [],
      "holder": "shipment"
     },
@@ -8534,7 +8534,7 @@
      "item": "The share of its deliveries where what arrived matched what was sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "computed from sent and received units, never stored; shipment.lines[].quantity is one figure for both; the raw fact is now on shipment.lines[].received",
+     "note": "Before these fields were added: computed from sent and received units, never stored; shipment.lines[].quantity is one figure for both; the raw fact is now on shipment.lines[].received",
      "fields": [],
      "holder": "shipment"
     },
