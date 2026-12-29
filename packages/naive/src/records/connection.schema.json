@@ -156,6 +156,19 @@
         }
       }
     },
+    "personal_data": {
+      "type": "array",
+      "description": "The facts about people that cross to the outside system, and why each one has to.",
+      "items": {
+        "type": "object", "required": ["what", "why"], "additionalProperties": false,
+        "properties": { "what": { "type": "string", "minLength": 1 }, "why": { "type": "string", "minLength": 1 } }
+      }
+    },
+    "protection": { "type": "string", "description": "How our side signs in, and how what the connection carries is kept secret and whole on the way. It names no secret." },
+    "interface_standards": {
+      "type": "array", "items": { "type": "string", "minLength": 1 },
+      "description": "The format or interface each side follows, with its version, so a change by the other side is noticed."
+    },
     "note": { "type": "string" }
   },
   "$defs": {
