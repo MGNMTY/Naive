@@ -122,13 +122,13 @@ node packages/naive/src/interfaces/cli/mentura.ts product/<product-id> read --ve
 
 If it does not, write a card. Required fields are `id`, `name`, and `description` (`packages/naive/src/records/product.schema.json`). Set `offered_to` to an array of profile ids you read in step 1. `description` is one paragraph in your words: what a caller does with the product. Do not copy a Stripe sentence into it.
 
-`status` is one of `idea`, `building`, `live`, `retired` if you want to set it. Leave it unset until you know. The schema does not require it.
+`status` is `idea` or `building` if you want to set it. Leave it unset until you know. The schema does not require it. Only a person marks a product `live` or `retired`.
 
 ```bash
 node packages/naive/src/interfaces/cli/mentura.ts product/<product-id> write --venture <venture> --input <card.json> --note "product card for the docs spec"
 ```
 
-An agent's write of a product card is the record. It is not a draft. Read `product/<product-id>` back and confirm `offered_to` contains `<profile-id>`.
+An agent's write of a product card as an idea or as building is the record, not a draft. A write that marks it `live` or `retired`, or that edits a live or retired card, is held for a person (EE-610, EE-660). Read `product/<product-id>` back and confirm `offered_to` contains `<profile-id>`.
 
 The schema accepts any string in `offered_to`. It does not check that the id is a profile. Check 1 does.
 
