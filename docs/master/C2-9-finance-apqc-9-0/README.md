@@ -29,7 +29,6 @@ No element is added to APQC's tree. The equity element that an earlier draft add
 
 Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667).
 
-It also runs the eight kinds listed under Build contracts of the record types agreed on 2026-12-26.
 
 ## Stakeholders and concerns
 
@@ -135,7 +134,7 @@ A person commits the budget. A change to it by Finance's agent waits for a perso
 
 ### Build contracts of the record types agreed on 2026-12-26
 
-Eight kinds that came with the document register. What is said above of every contract holds for these too.
+What is said above of every contract holds for these eight too.
 
 | Kind | Lifecycle shape | Writer | Owner | Mirrors a rail |
 |---|---|---|---|---|
@@ -169,7 +168,7 @@ TLC 1.8.0 results for the models these kinds use:
 | InvoicePayment.cfg | holds: NeverOverpaid, SettledMeansPaid, VoidMeansNothingPaid, NoPaymentOnDraft (476 distinct states) |
 | InvoicePaymentNaive.cfg | breaks NeverOverpaid |
 
-The lifecycle shapes (commitment, register, document, request, run, case, mirror) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds, and each has an anyone config that breaks AgentNeverMoves. The view of the kinds that share the shape names them.
+The lifecycle shapes (commitment, register, document, request, run, case, mirror) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds and an anyone config that breaks AgentNeverMoves, and the view of the kinds that share the shape names them.
 
 ### Scenario 2: a founder records a SAFE (9.7.4)
 
@@ -301,59 +300,59 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): a raise closed or abandoned part way, and an instrument converted or repaid; decided: a person closes the raise, signed agreements stand and unsigned ones are listed and dropped, and converted and repaid are steps only a person makes, with the cap table change drafted alongside (EE-615) |
 | 12 | answered | a person approves, issues, signs, accepts and files; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
-The answers every record type shares are in the [master README](../README.md). Each of the eight types agreed on 2026-12-26 that have a lifecycle answers the rows that are its own. A rule named in them is one of [the seven rules](../README.md#rules-for-two-records-about-the-same-thing).
+The answers every record type shares are in the [master README](../README.md). Each of the eight new types that have a lifecycle answers its own rows.
 
 ### Gap table for the `account-reconciliation` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 3, for the same ledger account of the same company, compared with the same outside side. A comparison for another day is one more record. One done again for the same day names the one it replaces in `supersedes` |
+| 10 | answered | [rule 3](../README.md#rules-for-two-records-about-the-same-thing), for the same ledger account of the same company, compared with the same outside side. A comparison for another day is one more record. One done again for the same day names the one it replaces in `supersedes` |
 
 ### Gap table for the `credit-review` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 3, for the same party in the same role. A look on another day is one more record, and one that takes the place of another names it in `supersedes` |
+| 10 | answered | [rule 3](../README.md#rules-for-two-records-about-the-same-thing), for the same party in the same role. A look on another day is one more record, and one that takes the place of another names it in `supersedes` |
 
 ### Gap table for the `group-company` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same company, by its `party`, with days that overlap. A company that left the group and comes back is a new record with its own first day, because a retired one has no way back |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same company, by its `party`, with days that overlap. A company that left the group and comes back is a new record with its own first day |
 
 ### Gap table for the `hedge-designation` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same trade that covers the same item against the same risk, while the first has not ended. A hedge that was replaced ends, and `ended.replaced_by` names the one that took its place |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same trade that covers the same item against the same risk, while the first has not ended. A hedge that was replaced ends, and `ended.replaced_by` names the one that took its place |
 
 ### Gap table for the `origin-certificate` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same goods under the same trade agreement, for the same shipments or for days that overlap. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same goods under the same trade agreement, for the same shipments or for days that overlap. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
 
 ### Gap table for the `pay-deduction` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | rule 6. `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
-| 7 | answered | rule 7. The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `origin_grade` says when a report is a claim and not yet a fact. A wrong one is corrected there, after a request |
-| 10 | answered | rule 5, for the same deduction, by the payroll system's own number in `source_id`. A second report with that number updates the record and is added to its `changes` |
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing). `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
+| 7 | answered | [rule 7](../README.md#rules-for-two-records-about-the-same-thing). The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `origin_grade` says when a report is a claim and not yet a fact. A wrong one is corrected there, after a request |
+| 10 | answered | [rule 5](../README.md#rules-for-two-records-about-the-same-thing), for the same deduction, by the payroll system's own number in `source_id`. A second report with that number updates the record and is added to its `changes` |
 
 ### Gap table for the `variance-explanation` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | rule 1, for the same figure and period against the same plan, since a figure can be off the budget for one reason and off the forecast for another. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same figure and period against the same plan. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
 
 ### Gap table for the `withholding-statement` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | rule 6. `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
-| 7 | answered | rule 7. The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `signed_copy` says where the signed form is kept. A wrong one is corrected there, after a request |
-| 10 | answered | rule 5, for the same form, by the payroll system's own number in `source_id`. A second report with that number updates the record. A new form has its own number, so it is a new record, and names the one it replaced in `replaces` |
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing). `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
+| 7 | answered | [rule 7](../README.md#rules-for-two-records-about-the-same-thing). The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `signed_copy` says where the signed form is kept. A wrong one is corrected there, after a request |
+| 10 | answered | [rule 5](../README.md#rules-for-two-records-about-the-same-thing), for the same form, by the payroll system's own number in `source_id`. A second report with that number updates the record. A new form is a new record and names the one it replaced in `replaces` |
 
 ## Open work
 
