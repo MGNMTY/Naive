@@ -1,0 +1,32 @@
+{
+  "id": "step-times-december-29-steps",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "no_design": "It records planning weights in a list that exists and designs nothing. The locked test that refuses a suite with too many steps without a weight stays as it is.",
+  "decisions": [
+    "EE-371",
+    "EE-778"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "steps that joined the suite have no recorded time until somebody records one, and a suite in which more than one step in ten has none is refused",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
