@@ -12,10 +12,8 @@
 // that leaves a question unanswered or a judge that fails, the agent's number stands, marked confidence_by agent, and
 // the answer says why. The gate (engine/gate.ts) never calls a model: it reads the number this step left on the write.
 
-import { existsSync } from "node:fs";
 import { Effect } from "effect";
 import { question, questionsBeside } from "../core/judge-questions.ts";
-import { ventureFile } from "../core/venture-paths.ts";
 import { judge, judgeConsented, JudgeWithheld } from "../engine/caching.ts";
 import { confidenceCall } from "../engine/gate.ts";
 import { configFor } from "../engine/naive-config.ts";
@@ -33,7 +31,8 @@ export type WriteCheck =
 
 /** The parts of a write the check reads. route is the call's route, table the route pattern it matched. */
 export type WriteCheckArgs = {
-  dir: string; route: string; table?: string; recordType: string; schema?: string; record: Record<string, unknown>; file: string;
+  dir: string; route: string; table?: string; recordType: string; schema?: string; record: Record<string, unknown>;
+  /** The record is already there, in whichever source holds it. */ exists: boolean;
   person: boolean; projector: boolean; role?: string; provenance: CallProvenance; cmd?: string | string[];
 };
 
@@ -68,8 +67,7 @@ export async function checkWrite(a: WriteCheckArgs): Promise<{ provenance: CallP
   if (a.record.private === true || a.record.sensitive === true) return null;
   let config;
   try { config = configFor(a.dir); } catch { return null; } // a broken config already holds the write (gate-hooks.ts)
-  const exists = existsSync(ventureFile(a.dir, a.file));
-  if (!confidenceCall({ config, route: a.route, table: a.table, actor: "agent", role: a.role, confidence: 1, exists })) return null;
+  if (!confidenceCall({ config, route: a.route, table: a.table, actor: "agent", role: a.role, confidence: 1, exists: a.exists })) return null;
   const own = agentNumber(a.provenance);
   const stands = (why: string) => ({ provenance: own === undefined ? a.provenance : { ...a.provenance, confidence: own, confidence_by: "agent" as const }, check: { by: "agent" as const, ...(own !== undefined ? { confidence: own } : {}), why } });
   try {
