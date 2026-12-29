@@ -5210,6 +5210,11 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "attachments",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "publication",
           "to": "publications",
           "checked_by": null
@@ -5285,9 +5290,59 @@
           "field": "obligations",
           "to": "obligation",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ip_assets",
+          "to": "ip-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "option.leads_to",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "quote",
+          "to": "quote",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "allowed_by",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "amends",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "selling_together.goals[].goal",
+          "to": "goal",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "selling_together.products",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "selling_together.segments",
+          "to": "segment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
+      "note": "One signed agreement between the business and someone outside: a service contract, a supply agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays, except the terms of an employee, which Human Capital keeps as an employment-contract. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it.",
       "decision_class": "legal-or-terms"
     },
     {
@@ -5311,6 +5366,11 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "tasks[].person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "counterparty",
           "to": "party",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -5319,9 +5379,14 @@
           "field": "risk",
           "to": "risk",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
+      "note": "One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter.",
       "decision_class": "legal-or-terms"
     },
     {
@@ -5341,6 +5406,11 @@
       "refs": [
         {
           "field": "holder",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "co_holders[].party",
           "to": "party",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
@@ -10708,7 +10778,7 @@
     },
     {
       "path": "packages/naive/src/functions/*/document-contents.json",
-      "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
+      "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published document or named method each row cites. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
     },
     {
       "path": "packages/naive/src/functions/human-capital/new-record-types.json",
@@ -10716,7 +10786,7 @@
     },
     {
       "path": "packages/naive/src/functions/*/document-sources.json",
-      "reason": "What was read in the documents a function's register cites: per row the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
+      "reason": "What was read in the documents that the sourced rows of a function's register cite: per row the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
     },
     {
       "path": "packages/naive/src/functions/metamodel/proposals.json",

@@ -1,0 +1,49 @@
+[
+  {
+    "id": "model-two-askers-ta-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "two-askers",
+      "cfg": "ta-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/two-askers",
+      "ta-design.cfg"
+    ],
+    "about": "two-askers/ta-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-two-askers-ta-dropped",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "two-askers",
+      "cfg": "ta-dropped.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/two-askers",
+      "ta-dropped.cfg"
+    ],
+    "about": "two-askers/ta-dropped.cfg breaks NoneDropped, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoneDropped"
+  },
+  {
+    "id": "model-two-askers-ta-unseen",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "two-askers",
+      "cfg": "ta-unseen.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/two-askers",
+      "ta-unseen.cfg"
+    ],
+    "about": "two-askers/ta-unseen.cfg breaks NothingUnseen, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingUnseen"
+  }
+]

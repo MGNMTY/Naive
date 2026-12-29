@@ -1,0 +1,23 @@
+{
+  "id": "EE-608",
+  "date": "2026-12-26",
+  "decision": "Two programs that one action starts may write one record type with no order between them when every write of both carries an act, and their acts change no field both do. That holds also when one of them makes new records. A field both change is still refused, and so is a write that names no fields.",
+  "why": "The second writer reads again and writes its own fields, so writes that name different fields lose nothing. A record made beside a change can be passed over, and the last look (EE-606) finds it. Torian was asked on 2026-12-26 at 18:41Z, as number 4 of a list that says \"I recommend yes to all of them\": \"Two processes may share a record when they change different, named fields.\" (cmsg_01TRojivaFzywKqAKrsycdv8L2dGNB8kNsCkjoETUphFG5). At 18:43Z Torian answered \"Go with recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn). What the agents added: that it holds also when one of the two makes new records.",
+  "status": "in-force",
+  "related": [
+    "EE-484",
+    "EE-606"
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/checks/check-programs-shared-record-test.ts"
+  },
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B15-programs/what-an-action-sets-off.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ]
+}

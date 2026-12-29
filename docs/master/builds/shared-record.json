@@ -1,0 +1,69 @@
+{
+  "id": "shared-record",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-698"
+  ],
+  "no_design": "It narrows what an existing check refuses, to two writers that change one field. No record, step or lifecycle is added, so there is nothing to walk or play. The code came before this record: both were split from finished work, after Torian had agreed the change (EE-608), so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program that makes new records and one that changes a named field pass, whichever comes first",
+        "test": "packages/naive/src/checks/check-programs-shared-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two that change different fields pass though one or both also make new records",
+        "test": "packages/naive/src/checks/check-programs-shared-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a field both change is refused, also when one of them only changes the records it raised itself",
+        "test": "packages/naive/src/checks/check-programs-shared-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a write that carries no act is refused, also beside other writes of the program that carry one",
+        "test": "packages/naive/src/checks/check-programs-shared-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the refusal says how to settle it",
+        "test": "packages/naive/src/checks/check-programs-shared-record-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a change that needs no subject passes beside a create, and two that change one field are refused still",
+        "test": "packages/naive/src/checks/check-programs-fan-out-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-shared-record-test.ts",
+      "packages/naive/src/checks/check-programs-fan-out-test.ts"
+    ],
+    "skeleton": "adbdaddfe5885f40f45c159565da5e0bf406548d",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-shared-record-test.ts",
+      "packages/naive/src/checks/check-programs-fan-out-test.ts"
+    ],
+    "agreed_by": "EE-608",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-programs-fan-out-test.ts",
+        "at": "96e7663b40058f575922e51299589996964b53a4",
+        "what": "The made-up processes of the cases on two writers only listed the record they share, and a listed record no longer counts as written. They now have a step that writes it. What the cases expect is the same. The file also holds two cases main added since: one on a process that starts once its own records are there, and one on a process that waits for a record another writes, whose made-up processes have that step too.",
+        "agreed_by": "EE-681"
+      }
+    ]
+  }
+}

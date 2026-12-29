@@ -346,9 +346,20 @@ export type AdvocacyPosition = {
   spend?: {
     value: number;
     currency: string;
+    /** Which of the form's three reporting methods the sum was counted under, because they give different sums */
+    method?: "lda-definitions" | "irc-6033-b-8" | "irc-162-e";
   };
   /** The risk id this position is read against, which is where a political risk assessment lives */
   risk?: string;
+  /** Each person who lobbied on it */
+  lobbyists?: {
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** Any covered public office they held before, which the disclosure form asks for */
+    former_office?: string;
+  }[];
+  /** A foreign entity's interest in the issue, or that there is none */
+  foreign_interest?: string;
   /**
    * When it last changed
    * @format date
@@ -3935,7 +3946,7 @@ export type ContinuityPlan = {
   updated?: string;
 };
 
-/** One signed agreement between the business and someone outside: a service contract, a supply agreement, an employment agreement, a licence, a loan or a partnership. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
+/** One signed agreement between the business and someone outside: a service contract, a supply agreement, a licence, a loan, an investor's rights, a membership, a grant or a partnership. One type holds them all, whatever part the other side plays, except the terms of an employee, which Human Capital keeps as an employment-contract. Its terms are held one by one, so a covenant or a promise can be read, dated and handed to the function that must meet it. At <business>/relationships/contracts/<id>.json (UBL 2.3 Contract; OASIS LegalRuleML deontic statements). */
 export type Contract = {
   /** The business this record belongs to */
   venture?: string;
@@ -3946,7 +3957,7 @@ export type Contract = {
   /** The party id of the person or organization on the other side */
   counterparty: string;
   /** What kind of agreement it is */
-  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "other";
+  contract_type: "service" | "supply" | "employment" | "contractor" | "licence" | "lease" | "loan" | "nda" | "partnership" | "reseller" | "option" | "insurance" | "investor-rights" | "side-letter" | "membership" | "memorandum" | "grant" | "sponsorship" | "other";
   /** Which side of it the business is on */
   our_role?: "buyer" | "seller" | "employer" | "borrower" | "lender" | "licensor" | "licensee" | "partner";
   /**
@@ -3976,7 +3987,7 @@ export type Contract = {
     kind: "obligation" | "permission" | "prohibition" | "covenant";
     text: string;
     /** Which side the term binds */
-    on?: "us" | "them";
+    on?: "us" | "them" | "both";
     /** The function or role that must meet it */
     owner?: string;
     /** The route of the record the figure comes from, where the term tests one */
@@ -3986,6 +3997,24 @@ export type Contract = {
      * @format date
      */
     due?: string;
+    /** What follows when it is not kept */
+    if_broken?: string;
+    /** The days there are to put a miss right */
+    cure_days?: number;
+    /** Each time a covenant was tested. The figures say whether it was met, so that is no field */
+    tests?: {
+      /**
+       * The day it was tested
+       * @format date
+       */
+      tested_on: string;
+      /** The least the figure had to be */
+      at_least?: number;
+      /** The most it could be */
+      at_most?: number;
+      /** What it was */
+      actual: number;
+    }[];
   }[];
   /** The artifact id or path where the signed file sits; the file itself is kept outside this record */
   document?: string;
@@ -3993,6 +4022,207 @@ export type Contract = {
   governing_law?: string;
   /** The obligation ids risk and compliance opened from its terms */
   obligations?: string[];
+  /** The ids of the intellectual property assets it covers */
+  ip_assets?: string[];
+  /** For a licence or an option, how far the right it gives reaches */
+  grant?: {
+    /** Whether anyone else may hold the same right: exclusive shuts out everyone, sole leaves only the owner */
+    exclusivity?: "exclusive" | "sole" | "non-exclusive";
+    /** What the right may be used for; evaluation alone, for most options */
+    field_of_use?: string;
+    /** Where it reaches */
+    territory?: string;
+    /** Whether it may be passed on */
+    sublicensing?: boolean;
+  };
+  /** How what is paid is worked out, one line per charge */
+  charges?: {
+    /** A sum, a rate per unit, a share of something, or the least that is owed */
+    kind: "fixed" | "rate" | "percent" | "minimum";
+    /** What it pays for: a deliverable, a person or grade of person, an expense, an extension */
+    for?: string;
+    /** The sum, or the price of one unit */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What one unit is, such as hour or month */
+    unit?: string;
+    /** The share, where the charge is one */
+    percent?: number;
+    /** What a share is taken of, or why the rate is fair */
+    basis?: string;
+    /** When it is billed or owed, in the words of the agreement */
+    due?: string;
+  }[];
+  /** For an option, how it is taken up and what follows */
+  option?: {
+    /**
+     * The last day it can be taken up
+     * @format date
+     */
+    exercise_by?: string;
+    /** What the holder must do to take it up */
+    how?: string;
+    /**
+     * The day it was taken up
+     * @format date
+     */
+    exercised_on?: string;
+    /** The id of the contract it became */
+    leads_to?: string;
+  };
+  /** For an insurance policy, what it covers and how far */
+  insurance?: {
+    /** What it covers, one kind of loss per line */
+    covers: string[];
+    /** The most the insurer pays */
+    limit?: {
+      value: number;
+      currency: string;
+    };
+    /** What the business pays first */
+    excess?: {
+      value: number;
+      currency: string;
+    };
+  };
+  /** Who signed for each side */
+  signers?: {
+    /** The side they signed for */
+    side: "us" | "them";
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** The position they signed in */
+    position?: string;
+    /**
+     * The day they signed
+     * @format date
+     */
+    signed_on?: string;
+  }[];
+  /** Who runs it on each side and who receives notices. No contact detail is kept here */
+  contacts?: {
+    /** Whose person they are */
+    side: "us" | "them";
+    /** A person id, or the party id of someone outside */
+    person: string;
+    /** What they are the contact for */
+    role: "manages" | "receives-notices";
+  }[];
+  /** What was changed from the standard terms to reach agreement */
+  negotiated?: {
+    /** The clause */
+    clause: string;
+    /** What the standard said */
+    was?: string;
+    /** What it says now */
+    now?: string;
+    /** Which side asked */
+    asked_by?: "us" | "them";
+  }[];
+  /** What is to be supplied, one line per item. Left out where quote names a quote that holds the lines. How a charge is worked out sits in charges */
+  lines?: {
+    /** The good or service */
+    description: string;
+    /** The inventory item id, where the business holds one */
+    item?: string;
+    /** How much of it */
+    quantity?: number;
+    /** What one unit is, such as each, kilogram or hour */
+    unit?: string;
+    /** The price of one unit */
+    unit_price?: {
+      value: number;
+      currency: string;
+    };
+  }[];
+  /** When and how what is owed is paid, in the words of the agreement, such as 30 days from delivery */
+  payment_terms?: string;
+  /** The contract id this one changes, always the one first signed, which is never rewritten. That one stands except where this one says otherwise: a term with the same id takes the place of the earlier term, a term with a new id is added, a term named in removes is gone, and any other field filled here holds from the day this one starts. Where two that amend the same one differ, the one that starts later holds */
+  amends?: string;
+  /** The ids of the terms of the contract in amends that no longer hold. Left out when amends is */
+  removes?: string[];
+  /** The contract id this one takes the place of as a whole, with all that amended it. The earlier one stays as it was signed and stops on the day this one starts. Left out when amends is filled */
+  replaces?: string;
+  /** For a sale, the quote id it accepts, which holds what is sold, how much of it and the prices. Left out when it was signed without one */
+  quote?: string;
+  /** The decision record id of the approval of these very terms. It is to be empty until these very terms are approved. Not built: emptying it when a term changes, and refusing a signature while it is empty */
+  allowed_by?: string;
+  /** The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back */
+  ending?: {
+    /**
+     * The day the notice was given
+     * @format date
+     */
+    notice_on: string;
+    /** Which side gave it. A notice from the business is for a person to decide. Not built: refusing one that no person decided */
+    by: "us" | "them";
+    /**
+     * The last day it runs because of the notice, whatever day was signed in ends
+     * @format date
+     */
+    last_day: string;
+    /** Why it is ended, with no personal details */
+    reason?: string;
+  };
+  /** For an agreement with a sales partner, what the two sides set out to do together. Left out for every other kind */
+  selling_together?: {
+    /** The goals this partner has agreed to work toward. What the business means to reach stays on the goal and may move there. A figure the two sides signed is the term's, and a goal that moves does not change it */
+    goals?: {
+      /** The goal id */
+      goal: string;
+      /** Whether this partner alone is to reach it, or all partners of the alliance together */
+      set_for: "this-partner" | "whole-alliance";
+      /** The id of the term, in this agreement or in the one it amends, that binds the partner to the goal. Left out while the goal is only aimed at. The signed figure is the one in that term */
+      term?: string;
+    }[];
+    /** The product ids the partner may sell. Left out when it covers everything the business sells */
+    products?: string[];
+    /** The places the partner is to cover, each as an ISO 3166 code or a place name. Left out when the agreement sets no place */
+    regions?: string[];
+    /** The segment ids of the customer groups the partner is to cover. Left out when the agreement sets no group */
+    segments?: string[];
+    /** The stages the partnership is to go through, in order, as both sides agreed them. The stage it is in now follows from which conditions are met, so it is no field */
+    stages?: {
+      /** A short name for the stage */
+      id: string;
+      /** What the two sides do together in this stage */
+      stage: string;
+      /** What must be true before the stage begins, one condition per line */
+      opens_when: string[];
+    }[];
+    /** How the partnership would be ended in good order */
+    wind_down?: {
+      /** What sets a wind-down off, one event per line */
+      set_off_by?: string[];
+      /** What happens to the customers the two sides share, and who serves them afterwards */
+      customers?: string;
+      /** What happens to stock, materials and anything else the two sides share or hold for each other */
+      assets?: string;
+    };
+    /** How the two sides decide what they must decide together */
+    joint_decisions?: {
+      /** What the decision is about, such as a joint promotion */
+      about: string;
+      /** Who from each side decides it, and how they reach a yes */
+      how: string;
+    }[];
+    /** The steps a dispute goes through before it reaches a court, in order */
+    dispute_steps?: {
+      /** What is done, and by whom on each side */
+      step: string;
+      /** How many days the step may take before the next one begins */
+      days?: number;
+    }[];
+  };
+  /**
+   * When the business next reviews it
+   * @format date
+   */
+  review_due?: string;
+  /** What the business may not tell others about it, one line each */
+  confidential?: string[];
   /**
    * When it last changed
    * @format date
@@ -9979,6 +10209,29 @@ export type IpAsset = {
   /** The product ids it protects */
   products?: string[];
   /**
+   * The first filing date, which later filings abroad count from
+   * @format date
+   */
+  priority_date?: string;
+  /** Anyone who holds it jointly */
+  co_holders?: {
+    /** The party id of the joint holder */
+    party: string;
+    /** What they may do without the others */
+    may_alone?: string;
+  }[];
+  /** How an unregistered asset is kept safe, such as limited access or a confidentiality agreement by contract id */
+  protection?: string[];
+  /** The exact ownership line others must show beside it */
+  notice?: string;
+  /** Limits on using this one asset */
+  restrictions?: {
+    /** The limit, in a sentence */
+    limit: string;
+    /** The contract id or the rule it comes from */
+    source?: string;
+  }[];
+  /**
    * When it last changed
    * @format date
    */
@@ -11430,7 +11683,7 @@ export type LegalHold = {
   updated?: string;
 };
 
-/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
+/** One matter the business opens with outside counsel or carries itself: a dispute, a piece of litigation, a counselling question or a registration. It opens when the business writes the problem down, before a lawyer sees it: the facts, the question and the dates that must not be missed. It then holds who is acting, what is at stake, what it is budgeted at and how it ended. Fees are spend register lines that name this matter. At <business>/relationships/matters/<id>.json (LEDES 1998B matter fields; UTBMS practice areas). */
 export type LegalMatter = {
   /** The business this record belongs to */
   venture?: string;
@@ -11474,6 +11727,91 @@ export type LegalMatter = {
   privileged?: boolean;
   /** How it ended, and whether that matched what counsel predicted */
   outcome?: string;
+  /** The number the court or agency gave it, which is not counsel's own billing number */
+  case_number?: string;
+  /** What the matter is about, in a sentence or two */
+  summary?: string;
+  /** The contract id of the engagement letter counsel acts under */
+  contract?: string;
+  /**
+   * When the work is expected to end
+   * @format date
+   */
+  expected_close?: string;
+  /** What each side has demanded or offered to end it */
+  offers?: {
+    /** Who made it */
+    by: "us" | "them";
+    /** The sum asked or offered */
+    amount?: {
+      value: number;
+      currency: string;
+    };
+    /** What else it asks for */
+    terms?: string;
+    /**
+     * The day it was made
+     * @format date
+     */
+    made_on: string;
+    /**
+     * The day it lapses
+     * @format date
+     */
+    lapses_on?: string;
+    /** What came of it */
+    answer?: "open" | "accepted" | "refused" | "lapsed" | "withdrawn";
+  }[];
+  /** What happened, as the business knows it, one fact per line */
+  facts?: {
+    /** The fact */
+    fact: string;
+    /** The routes of the records that show it */
+    evidence?: string[];
+  }[];
+  /** The legal question the business needs answered */
+  question?: string;
+  /** The laws, duties and contracts it turns on, by route where the business holds a record */
+  turns_on?: string[];
+  /** What the business could lose. The sum, where there is one, is in exposure */
+  could_lose?: string;
+  /** What the business could win */
+  could_win?: string;
+  /** The dates that must not be missed */
+  dates?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What is due */
+    what: string;
+    /** The route of the notice or contract that sets it */
+    from?: string;
+  }[];
+  /** The pieces of work it breaks into. A piece given to a lawyer is asked for here, and what they did is counsel's own record */
+  tasks?: {
+    /** A short name for the task, unique in the matter */
+    id: string;
+    /** What must be done */
+    what: string;
+    /** Who does it */
+    done_by: "business" | "outside-counsel";
+    /** The person id, for a task the business does itself */
+    person?: string;
+    /** What a lawyer has to know, for a task given to one */
+    knowledge?: string;
+    /**
+     * The day it has to be done by
+     * @format date
+     */
+    due?: string;
+    /** What it may cost */
+    cost?: {
+      value: number;
+      currency: string;
+    };
+  }[];
   /**
    * When it last changed
    * @format date
@@ -14404,6 +14742,11 @@ export type Partner = {
      * @format date
      */
     since?: string;
+    /**
+     * When this contact was last checked to be right
+     * @format date
+     */
+    checked_on?: string;
   }[];
   /** What this body decides, covers or sets standards for, in the words it uses */
   topics?: string[];
@@ -14421,6 +14764,38 @@ export type Partner = {
    * @format date
    */
   renews_on?: string;
+  /** How strong the business needs this relationship to be, so a reading of how it stands shows where the effort goes */
+  standing_wanted?: "weak" | "sound" | "strong";
+  /**
+   * When this owner took the relationship on, which is not when the relationship began
+   * @format date
+   */
+  owner_since?: string;
+  /** What the owner must do to hold the relationship, one duty per line */
+  owner_duties?: string[];
+  /** In whose name a membership is held: the word business, or the person id of the one member */
+  member?: string;
+  /**
+   * When the relationship is next reviewed
+   * @format date
+   */
+  review_due?: string;
+  /** For an outlet or a publication, how far it reaches and whom */
+  reach?: {
+    /** What kind of outlet it is */
+    medium?: "print" | "broadcast" | "online" | "podcast" | "newsletter" | "social" | "other";
+    /** The place or field it covers */
+    area?: string;
+    /** Who reads, hears or watches it */
+    audience?: string;
+    /** How many people it reaches */
+    size?: number;
+    /**
+     * The day the size was read
+     * @format date
+     */
+    read_on?: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -15500,6 +15875,8 @@ export type PressRelease = {
     /** The person id, or the party id of someone outside */
     said_by: string;
     text: string;
+    /** The position that makes them worth quoting, as printed */
+    role?: string;
   }[];
   /** The records that show the thing announced happened, each named by its route */
   about?: string[];
@@ -15522,6 +15899,10 @@ export type PressRelease = {
   publication?: string;
   /** The decision id in which a person approved this exact text */
   approval?: string;
+  /** The person or role id who answers questions about it. No phone number or email is kept here */
+  contact?: string;
+  /** The artifact ids of the pictures and files sent with it */
+  attachments?: string[];
   /**
    * When it last changed
    * @format date
@@ -16581,6 +16962,20 @@ export type Raise = {
   };
   /** What the money reaches that changes the venture's value, in a sentence */
   milestone: string;
+  /** What the money will be spent on, one line per purpose */
+  uses?: {
+    /** The purpose */
+    use: string;
+    /** The amount for it, in the ask's currency */
+    amount: number;
+  }[];
+  /** For a loan, how it will be paid back */
+  repayment?: {
+    /** What repays it */
+    source: string;
+    /** What pays it if the first source falls short */
+    fallback?: string;
+  };
   /** The securities exemption the raise relies on (US Regulation D Rules 506(b) and 506(c), Regulation Crowdfunding, Regulation A). Under 506(b) nothing public may say the venture is raising (Rule 502(c)) */
   exemption?: "reg-d-506b" | "reg-d-506c" | "reg-cf" | "reg-a" | "non-us" | "none" | "unknown";
   /**
@@ -17241,8 +17636,8 @@ export type Request = {
    * @format date
    */
   raised?: string;
-  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows */
-  status: "requested" | "approved" | "rejected" | "withdrawn";
+  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows. Answered is only for a request to look at a record again because something it rests on changed after it was handed on (its id ends in --for-changed-since, and a number from the second on) */
+  status: "requested" | "approved" | "rejected" | "withdrawn" | "answered";
 };
 
 /** A canonical requirement, at <venture>/strategy/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */
@@ -19774,6 +20169,8 @@ export type StakeholderUpdate = {
   highlights: string[];
   /** What went wrong or is at risk. Bad news goes here first, before anyone hears it elsewhere */
   lowlights: string[];
+  /** What the next period is for, at most five lines, so the next update can be read against them */
+  priorities?: string[];
   /** At most three asks, each specific enough to act on in a day */
   asks: string[];
   /** Months of runway, from the money summary */
