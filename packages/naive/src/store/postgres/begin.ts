@@ -1,5 +1,5 @@
 // Begins a business: its row, its founder and their key, and the business's own record, in one write or not at all.
-// The record says what the business is and how far it has come, and rules read it, so a business begun here is never without one.
+// The record says what the business is and how far it has come, and rules read it, so no business is begun here without one.
 import { Effect } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { CannotRun } from "../../core/effect/errors.ts";
