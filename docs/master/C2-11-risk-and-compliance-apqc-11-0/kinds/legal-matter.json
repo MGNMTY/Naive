@@ -130,8 +130,8 @@
     {
       "type": "legal-matter",
       "route": "<business>/relationships/matters/<id>.json",
-      "writer": "11.3",
-      "owner": "11.3",
+      "writer": "11.3.4 and 12.4.5.1",
+      "owner": "0",
       "version": 1,
       "migration_from": null
     }

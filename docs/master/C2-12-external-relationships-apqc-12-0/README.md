@@ -26,7 +26,7 @@ This view is the function's contract. The detail sits on three pages:
 - [Owners, boundary, requests and needs](contract.md): where each of the 6 record types is owned, the widenings, the inputs, the 29 inbound and 20 outbound requests, the 6 needs and the reads deleted.
 - [The generated contract table](contract-table.md): one contract row per process.
 
-No element is added to APQC's tree. Prospective investors are covered by widening 12.1.3, directors by widening 12.3.1 and 12.3.2, and board composition by widening 12.4.2. Legal matters, intellectual property and the raise are owned by other functions, and 12 asks for them.
+No element is added to APQC's tree. Prospective investors are covered by widening 12.1.3, directors by widening 12.3.1 and 12.3.2, and board composition by widening 12.4.2. Intellectual property and the raise are owned by other functions, and 12 asks for them. A legal matter belongs to the business: 12 asks for it, and 12.4.5.1 writes onto it (EE-602).
 
 Not built; owner F-master: the re-derived contract of External relationships. The code today holds the four kinds listed under Build contracts, a stored stakeholder update and three workflows (intake, the monthly investor update and the weekly raise review).
 

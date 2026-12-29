@@ -28,7 +28,7 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. Legal matters are carried by 11.3.4, whose definition is widened. Risk and compliance writes no other function's policy or control: when a duty must be reflected in one, it raises a request to the function that writes it.
 
-Not built; owner F-master: the re-derived contract of Risk and compliance. The code today holds the fifteen kinds of the build contracts and three workflows: intake, the weekly compliance check and the quarterly risk review.
+Not built; owner F-master: the re-derived contract of Risk and compliance. The code today holds the kinds of the build contracts and three workflows: intake, the weekly compliance check and the quarterly risk review.
 
 On 2026-12-29 the view also holds the contracts of damage-study, insurance-review, obligation-assessment and rule-watch, the kinds this function asked for (EE-740).
 
