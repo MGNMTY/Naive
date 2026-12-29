@@ -13,7 +13,7 @@ import { Policy } from "../../../../../records/types/policy.record.ts";
 // APQC PCF 8.0, element 11064, name: "Administer licensing terms"
 // APQC PCF 8.0, element 11064, definition: "Administering and overseeing the terms and policies associated with licensing the organization's intellectual property. Create and manage the policies and terms governing the possible granting of a license to any external agent. Demarcate a clear framework that governs the licensing of any patents or copyrights held by the organization."
 // Ours, printed from the slots below, name: "Manage the agreement on a licence to use the business's inventions, written works or names"
-// Ours, printed from the slots below, definition: "Manage the agreement on a licence to use the business's inventions, written works or names, so that each side knows what it promised about a licence to use the business's inventions, written works or names, and can hold the other to it. Who is bound is stated by the contract record. What each side must do is stated by the contract record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the contract record. Whether it is kept is seen from the obligation record. What follows when it is not kept is stated by the contract record. It starts when a product creates something protectable, a brand creates something protectable, the renewal of an intellectual property asset falls due or a misuse of intellectual property is routed to External relationships. It reads the ip asset and policy records. It is held to the decision rights record. The external relationships agent performs it. It raises a request to protect the right."
+// Ours, printed from the slots below, definition: "Manage the agreement on a licence to use the business's inventions, written works or names, so that each side knows what it promised about a licence to use the business's inventions, written works or names, and can hold the other to it. Who is bound is stated by the contract record. What each side must do is stated by the contract record. It binds the business only once signed by the decision rights record. When it starts and ends is stated by the contract record. Whether it is kept is seen from the obligation record. What follows when it is not kept is stated by the contract record. It starts when a product creates something protectable, a brand creates something protectable, the renewal of an intellectual property asset falls due or a misuse of intellectual property is routed to External relationships. It reads the contract, ip asset and policy records. It is held to the decision rights record. The external relationships agent performs it. It raises a request to protect the right."
 export const e12_4_6_3: Element = {
   id: "12.4.6.3", level: 4, parent: E12_4_6,
   pcf_id: 11064,
@@ -29,6 +29,7 @@ export const e12_4_6_3: Element = {
   outputs: proposed([{ record: ProtectTheRightRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: Contract, place: "inside" },
     { record: IpAsset, place: "inside" },
     { record: Policy, place: "inside" },
   ], CONTRACT_CHOICE),

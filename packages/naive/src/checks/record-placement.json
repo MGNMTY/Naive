@@ -28,7 +28,6 @@
     "contract",
     "control",
     "control-test",
-    "corrective-action",
     "customer",
     "customer-journey",
     "customs-declaration",
@@ -197,8 +196,6 @@
   ],
   "unproved": [
     "artifact",
-    "decision-record",
-    "knowledge-sources",
-    "meeting"
+    "knowledge-sources"
   ]
 }

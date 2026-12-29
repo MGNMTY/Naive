@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "interest-declaration.schema.json",
+  "title": "Interest declaration",
+  "description": "One interest that someone who decides or acts for the business said they have in a matter: who they are, the matter, what they or someone close to them stands to gain, the day they said so, and what was done about it. A person closes it, which is the agreement to what was done. At <business>/relationships/interests/<id>.json (ISO 37009:2025 conflict of interest; ABA Model Rule 1.7).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "capacity",
+    "matter",
+    "interest",
+    "whose",
+    "declared_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id, or the party id of someone outside"
+    },
+    "capacity": {
+      "enum": [
+        "director",
+        "manager",
+        "outside-counsel",
+        "other"
+      ],
+      "description": "In what capacity they decide or act for the business"
+    },
+    "matter": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The route of the matter it bears on, such as a legal matter, a board meeting or a decision"
+    },
+    "interest": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What they, someone close to them or another client stands to gain or lose"
+    },
+    "whose": {
+      "enum": [
+        "their-own",
+        "someone-close",
+        "another-client"
+      ],
+      "description": "Whose interest it is"
+    },
+    "declared_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they said so"
+    },
+    "handled_by": {
+      "enum": [
+        "nothing-needed",
+        "left-the-room",
+        "did-not-vote",
+        "gave-up-the-work",
+        "gave-up-the-interest",
+        "consent-in-writing"
+      ],
+      "description": "What was done about it"
+    },
+    "reason": {
+      "type": "string",
+      "description": "Why that was enough"
+    },
+    "answered_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id of whoever said it was enough, who is never the one who declared it"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Interest declaration follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

@@ -278,7 +278,6 @@ export const EngagementAndRetentionIndicatorsComputation = owed("engagement-and-
 export const EngagementCloseReportDocument = owed("engagement-close-report", "document-kind", "a document kind with no module yet", "engagement close report");
 export const EngagementMargin = owed("engagement-margin", "record-type", "a derived record type with no module yet");
 export const EngagementMarginComputation = owed("engagement-margin", "computation", "a computation with no module yet");
-export const EngagementProgram = owed("engagement-program", "record-type", "the function views name it; its schema is not built");
 export const EqmsAssessment = owed("eqms-assessment", "record-type", "a derived record type with no module yet");
 export const EqmsAssessmentComputation = owed("eqms-assessment", "computation", "a computation with no module yet");
 export const EquipmentMoved = owed("equipment-moved", "trigger", "an event with no module yet", "equipment moves");

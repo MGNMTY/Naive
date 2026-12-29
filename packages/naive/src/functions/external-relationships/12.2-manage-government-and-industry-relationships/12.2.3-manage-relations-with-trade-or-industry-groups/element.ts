@@ -12,6 +12,7 @@ import { Goal } from "../../../../records/types/goal.record.ts";
 import { IndustryAnatomy } from "../../../../records/types/industry-anatomy.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
+import { Partner } from "../../../../records/types/partner.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -22,7 +23,7 @@ const MembershipReviewFailed = owed("membership-review-failed", "trigger", "an e
 // APQC PCF 8.0, element 11040, name: "Manage relations with trade or industry groups"
 // APQC PCF 8.0, element 11040, definition: "Managing relations with organizations established and financed by businesses that operate in a specific industry. Participate in public relations actions such as lobbying and publishing, advertising, education, and political donations."
 // Ours, printed from the slots below, name: "Manage the relationship with trade and industry groups"
-// Ours, printed from the slots below, definition: "Manage the relationship with trade and industry groups, so that trade and industry groups and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the relationship record and the stakeholder profile record. What the business owes them is stated by the stakeholder agreement record. Who speaks to them, and how often, is stated by the relationship record. What has passed between them is stated by the interaction record. How it stands now is seen from relationship review, which activity 12.2.3.2 computes. It starts when a trade group is proposed, a membership's renewal falls due or a membership's review shows it no longer serves its purpose. It reads the industry anatomy, goal, budget, money summary, stakeholder profile and stakeholder agreement records. It is held to the decision rights record. The external relationships agent performs it. It writes the relationship record. It records the join, keep or leave decision. It raises a membership agreement and fee request. It computes relationship review."
+// Ours, printed from the slots below, definition: "Manage the relationship with trade and industry groups, so that trade and industry groups and the business both keep getting what they stay for. The other side is stated by the relationship record and the party record. What the business gets from it is stated by the relationship record and the stakeholder profile record. What the business owes them is stated by the stakeholder agreement record. Who speaks to them, and how often, is stated by the relationship record. What has passed between them is stated by the interaction record. How it stands now is seen from relationship review, which activity 12.2.3.2 computes. It starts when a trade group is proposed, a membership's renewal falls due or a membership's review shows it no longer serves its purpose. It reads the industry anatomy, goal, budget, money summary, stakeholder profile, stakeholder agreement and partner records. It is held to the decision rights record. The external relationships agent performs it. It writes the relationship record. It records the join, keep or leave decision. It raises a membership agreement and fee request. It computes relationship review."
 export const e12_2_3: Element = {
   id: "12.2.3", level: 3, parent: E12_2,
   pcf_id: 11040,
@@ -49,6 +50,7 @@ export const e12_2_3: Element = {
     { record: MoneySummary, place: "inside" },
     { record: StakeholderProfile, place: "inside" },
     { record: StakeholderAgreement, place: "inside" },
+    { record: Partner, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: ExternalRelationshipsAgent, place: "inside" }, VIEW_DRAFT),
