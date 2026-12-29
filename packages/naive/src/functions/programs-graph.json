@@ -5295,16 +5295,40 @@
           "activity": "7.1.1.4"
         },
         {
-          "id": "7.1.1.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.1.5"
+          "id": "7.1.1.5.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "7.1.1.6.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.1.6"
+          "id": "7.1.1.5.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.1.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.1.6.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.1.6.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.1.6",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.1.1.7.N0",
@@ -5313,10 +5337,22 @@
           "activity": "7.1.1.7"
         },
         {
-          "id": "7.1.1.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.1.8"
+          "id": "7.1.1.8.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.1.8.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.1.8",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.1.1.9.N0",
@@ -5372,22 +5408,22 @@
           "activity": "7.1.2.1"
         },
         {
-          "id": "7.1.2.2.1",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "7.1.2.2"
+          "id": "7.1.2.2.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "7.1.2.2.2",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "7.1.2.2"
-        },
-        {
-          "id": "7.1.2.2.3",
-          "do": "not written: not written yet",
-          "engine": "code",
-          "activity": "7.1.2.2"
+          "id": "7.1.2.2.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.2",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "7.1.2.3.N0",
@@ -5396,16 +5432,40 @@
           "activity": "7.1.2.3"
         },
         {
-          "id": "7.1.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.4"
+          "id": "7.1.2.4.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "7.1.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.5"
+          "id": "7.1.2.4.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.5.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.5",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.5.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.5",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "7.1.2.6.N0",
@@ -5414,22 +5474,58 @@
           "activity": "7.1.2.6"
         },
         {
-          "id": "7.1.2.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.7"
+          "id": "7.1.2.7.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "7.1.2.8.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.8"
+          "id": "7.1.2.7.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
-          "id": "7.1.2.9.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.9"
+          "id": "7.1.2.8.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.8",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.8.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.8",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.9.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.9",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.9.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.9",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "7.1.2.10.N0",
@@ -5438,16 +5534,40 @@
           "activity": "7.1.2.10"
         },
         {
-          "id": "7.1.2.11.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.11"
+          "id": "7.1.2.11.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.2.11",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "7.1.2.12.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.2.12"
+          "id": "7.1.2.11.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.11",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.12.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.1.2.12",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.1.2.12.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.2.12",
+          "writes": [
+            "decisions/[id]"
+          ]
         },
         {
           "id": "7.1.2.13.N0",
@@ -5497,10 +5617,22 @@
           "activity": "7.1.3.2"
         },
         {
-          "id": "7.1.3.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.1.3.3"
+          "id": "7.1.3.3.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.1.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.1.3.3.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.1.3.3",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.1.3.4.N0",
@@ -5601,16 +5733,40 @@
           "activity": "7.2.2.3"
         },
         {
-          "id": "7.2.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.2.2.4"
+          "id": "7.2.2.4.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
-          "id": "7.2.2.5.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.2.2.5"
+          "id": "7.2.2.4.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.2.2.4",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.2.2.5.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.2.2.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.2.2.5.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.2.2.5",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.2.2.6.N0",
@@ -5741,10 +5897,22 @@
           "activity": "7.3.1.2"
         },
         {
-          "id": "7.3.1.3.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.3.1.3"
+          "id": "7.3.1.3.N1",
+          "do": "Word the meeting",
+          "engine": "generate",
+          "activity": "7.3.1.3",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
+        },
+        {
+          "id": "7.3.1.3.N2",
+          "do": "Word the meeting again when an input changed",
+          "engine": "generate",
+          "activity": "7.3.1.3",
+          "writes": [
+            "operations/meeting/[id]"
+          ]
         }
       ]
     },
@@ -5776,10 +5944,22 @@
           "activity": "7.3.2.3"
         },
         {
-          "id": "7.3.2.4.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.3.2.4"
+          "id": "7.3.2.4.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.3.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.3.2.4.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.3.2.4",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -5846,10 +6026,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "7.3.4.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.3.4.1"
+          "id": "7.3.4.1.N1",
+          "do": "Word the training-plan",
+          "engine": "generate",
+          "activity": "7.3.4.1",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
+        },
+        {
+          "id": "7.3.4.1.N2",
+          "do": "Word the training-plan again when an input changed",
+          "engine": "generate",
+          "activity": "7.3.4.1",
+          "writes": [
+            "people/training-plans/[id]"
+          ]
         },
         {
           "id": "7.3.4.2.N0",
@@ -5900,10 +6092,22 @@
           "activity": "7.3.4.6"
         },
         {
-          "id": "7.3.4.7.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.3.4.7"
+          "id": "7.3.4.7.N1",
+          "do": "Word the decision-record",
+          "engine": "generate",
+          "activity": "7.3.4.7",
+          "writes": [
+            "decisions/[id]"
+          ]
+        },
+        {
+          "id": "7.3.4.7.N2",
+          "do": "Word the decision-record again when an input changed",
+          "engine": "generate",
+          "activity": "7.3.4.7",
+          "writes": [
+            "decisions/[id]"
+          ]
         }
       ]
     },
@@ -5915,7 +6119,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "7.4.1.N1.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.4.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.4.1.N1.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.4.1.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.4.2",
@@ -5935,7 +6158,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "7.4.3.N1.N1",
+          "do": "Word the org-unit",
+          "engine": "generate",
+          "activity": "7.4.3.N1",
+          "writes": [
+            "people/org-units/[id]"
+          ]
+        },
+        {
+          "id": "7.4.3.N1.N2",
+          "do": "Word the org-unit again when an input changed",
+          "engine": "generate",
+          "activity": "7.4.3.N1",
+          "writes": [
+            "people/org-units/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.4.4",
@@ -5955,7 +6197,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "7.4.5.N1.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.4.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.4.5.N1.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.4.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.5.1",
@@ -6094,7 +6355,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "7.5.4.N1.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.5.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.5.4.N1.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.5.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.5.5",
@@ -6206,7 +6486,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "7.7.4.N1.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.7.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.7.4.N1.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.7.4.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.7.5",
@@ -6216,7 +6515,26 @@
         "kind": "request"
       },
       "reads": [],
-      "steps": []
+      "steps": [
+        {
+          "id": "7.7.5.N1.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.7.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.7.5.N1.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.7.5.N1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        }
+      ]
     },
     {
       "id": "7.7.6",
@@ -6238,10 +6556,22 @@
       "reads": [],
       "steps": [
         {
-          "id": "7.7.7.1.N0",
-          "do": "not written: the activity has no task yet",
-          "engine": "code",
-          "activity": "7.7.7.1"
+          "id": "7.7.7.1.N1",
+          "do": "Word the request",
+          "engine": "generate",
+          "activity": "7.7.7.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
+        },
+        {
+          "id": "7.7.7.1.N2",
+          "do": "Word the request again when an input changed",
+          "engine": "generate",
+          "activity": "7.7.7.1",
+          "writes": [
+            "operations/requests/[id]"
+          ]
         },
         {
           "id": "7.7.7.2.N0",
@@ -6291,10 +6621,22 @@
           "activity": "7.7.8.2"
         },
         {
-          "id": "7.7.8.3.N0",
-          "do": "not written: the activity has no task yet",
+          "id": "7.7.8.3.N1",
+          "do": "Write the artifact",
           "engine": "code",
-          "activity": "7.7.8.3"
+          "activity": "7.7.8.3",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
+        },
+        {
+          "id": "7.7.8.3.N2",
+          "do": "Write the artifact again when an input changed",
+          "engine": "code",
+          "activity": "7.7.8.3",
+          "writes": [
+            "interface/artifact/[id]"
+          ]
         }
       ]
     },

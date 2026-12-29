@@ -10,7 +10,6 @@
     "anatomy-answers",
     "anatomy-input",
     "architecture-principle",
-    "artifact",
     "audit",
     "audit-finding",
     "authority-notice",
@@ -111,7 +110,6 @@
     "naive-config",
     "obligation",
     "opportunity",
-    "org-unit",
     "ownership",
     "partner",
     "party",
@@ -209,6 +207,6 @@
     "worker-memory"
   ],
   "unproved": [
-    "meeting"
+    "artifact"
   ]
 }
