@@ -32,11 +32,11 @@ import { ALL, givenTo, TODAY, type Held, type Row } from "./what-the-activities-
 
 process.env["NAIVE_NOW"] = `${TODAY}T09:00:00Z`;
 const FOUNDER = "test-key-founder";
-/**
- * What a `when` rule asks is still read from a folder, and there is none here. It then answers that nothing is needed, and
- * the runner calls the activity met with nothing done. The test runs all the same and says when that is over.
- */
-const READS_A_FOLDER: ReadonlyMap<string, string> = new Map(["11.1.1.5", "11.1.2.7", "11.1.2.8"].map((id) => [id, "its `when` rule reads a folder, so on Postgres it never opens"]));
+/** The business's own record: the phase it is in and the functions it runs, which two of the activities ask for. */
+const OWN: Row = {
+  id: "test", name: "Test", parent: null, phase: "beachhead", owner: "self", status: "active", departments: ["it", "finance", "risk-and-compliance"],
+  layers: { purpose: false, knowledge: false, operations: false, evidence: false }, core: { promise: "Test promise" },
+};
 const pg = await startPostgres();
 after(() => { pg.stop(); });
 
@@ -67,8 +67,9 @@ const business = async (given: Held) => {
   const held = await rt.context();
   await runPromise(Effect.gen(function* () {
     const records = yield* Records, who = yield* records.connect(FOUNDER);
+    yield* records.change(who, { type: "venture", id: "test", base: 0, value: OWN, reads: "as before" });
     for (const [type, rows] of given) for (const value of rows) yield* records.change(who, { type: type.id, id: idOf(type, value), base: 0, value, reads: "as before" });
-  }).pipe(Effect.provideContext(held)));
+  }).pipe(Effect.provideContext(held))).catch(async (e: unknown) => { await rt.dispose(); throw e; });
   return {
     run: (p: Program, dir: string): Promise<Started> => runPromise(onPostgres(FOUNDER, () => startRun(p, dir, { saved: {} })).pipe(Effect.provideContext(held))),
     kept: (type: string): Promise<readonly Kept[]> => runPromise(Effect.gen(function* () { const records = yield* Records; return yield* records.list(yield* records.connect(FOUNDER), type); }).pipe(Effect.provideContext(held))),
@@ -76,7 +77,7 @@ const business = async (given: Held) => {
   };
 };
 
-for (const a of ALL) test(`${a.element} has to open, write and be met on Postgres, and write nothing on the next run`, { todo: READS_A_FOLDER.get(a.element) ?? false }, async () => {
+for (const a of ALL) test(`${a.element} has to open, write and be met on Postgres, and write nothing on the next run`, async () => {
   // A request with no day is one only a file can hold: the tables refuse it.
   const p = programOf(a), given: Held = givenTo(a).map(([type, rows]) => [type, type.id === "request" ? rows.filter((r) => r["raised"] !== undefined) : rows] as const), dir = mkdtempSync(join(tmpdir(), "naive-writes-postgres-")), b = await business(given);
   const kept = async (): Promise<readonly Kept[]> => (await Promise.all([...new Set(a.writes.map((w) => w.record.id))].map((t) => b.kept(t)))).flat();
