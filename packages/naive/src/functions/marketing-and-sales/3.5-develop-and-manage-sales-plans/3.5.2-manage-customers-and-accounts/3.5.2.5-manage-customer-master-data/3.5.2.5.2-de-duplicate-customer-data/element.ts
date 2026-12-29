@@ -3,8 +3,9 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { AccessAndRetentionDecision, CustomerAccount, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
+import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
 import { owed } from "../../../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Party } from "../../../../../../records/types/party.record.ts";
 

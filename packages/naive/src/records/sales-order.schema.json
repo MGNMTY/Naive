@@ -517,6 +517,11 @@
       "pattern": "^[a-z0-9][a-z0-9-]*$",
       "description": "The campaign id that brought the order, when one did"
     },
+    "contract": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The contract id the order is placed under, when there is one. It holds the terms, which the order does not repeat"
+    },
     "updated": {
       "type": "string",
       "format": "date",

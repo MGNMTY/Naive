@@ -10,6 +10,7 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { MarketingAndSalesAgent, MarketingContent, PublishGateControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CustomerJourney } from "../../../../records/types/customer-journey.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
@@ -26,7 +27,7 @@ const SitePathChanged = owed("site-path-changed", "trigger", "an event with no m
 // APQC PCF 8.0, element 21429, name: "Perform digital sales"
 // APQC PCF 8.0, element 21429, definition: "Execution of sales in an online environment."
 // Ours, printed from the slots below, name: "Take each order for products or services bought online"
-// Ours, printed from the slots below, definition: "Take each order for products or services bought online, so that what was ordered of products or services bought online arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the sales order record. What is ordered, and how much, is stated by the sales order record. What it costs is stated by the price list record and the sales order record. Where and by when it arrives is stated by the sales order record. Its progress is stated by the sales order record. What happens when it is late, wrong or sent back is stated by the return authorisation record and the support case record. It starts when a buyer completes an online purchase or the site's path changes. It reads the customer journey, marketing sitemap, marketing message, marketing content, price list, product, support case and site presence records. It is held to the publication policy and publish gate records. The marketing and sales agent performs it. It writes the sales order record."
+// Ours, printed from the slots below, definition: "Take each order for products or services bought online, so that what was ordered of products or services bought online arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the sales order record. What is ordered, and how much, is stated by the sales order record. What it costs is stated by the price list record and the sales order record. Where and by when it arrives is stated by the sales order record. Its progress is stated by the sales order record. What happens when it is late, wrong or sent back is stated by the return authorisation record and the support case record. It starts when a buyer completes an online purchase or the site's path changes. It reads the customer journey, marketing sitemap, marketing message, marketing content, price list, product, support case and site presence records. It is held to the publication policy and publish gate records. The marketing and sales agent performs it. It writes the sales order and loyalty entry records."
 export const e3_5_8: Element = {
   id: "3.5.8", level: 3, parent: E3_5,
   pcf_id: 21429,
@@ -39,7 +40,10 @@ export const e3_5_8: Element = {
     state: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     short: proposed([{ record: ReturnAuthorisation }, { record: SupportCase }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SalesOrder, type: "stored", place: "inside" }], VIEW_DRAFT),
+  outputs: [
+    { record: SalesOrder, type: "stored", place: "inside" },
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: CustomerJourney, place: "inside" },

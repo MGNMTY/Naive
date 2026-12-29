@@ -2446,6 +2446,8 @@ example : step copy_element "missing" "no-such-event" { principal := .system, sy
 
 /-! ## crisis-arrangement: the rows of advocacy-position, whose 148 cases are its own -/
 
+/-! ## customer-account: the rows of access-grant, whose 68 cases are its own -/
+
 /-! ## customer-journey: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## customer-requirement: 148 cases over 6 states and 6 events -/
@@ -5016,6 +5018,8 @@ example : step opportunity "absent" "no-such-event" { principal := .system, syst
 /-! ## org-unit: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## partner: the rows of access-grant, whose 68 cases are its own -/
+
+/-! ## partner-course: the rows of audit, whose 148 cases are its own -/
 
 /-! ## pay-run: the rows of exercise, whose 186 cases are its own -/
 

@@ -4697,6 +4697,212 @@ export type CrisisArrangement = {
   updated?: string;
 };
 
+/** What the business keeps in order to look after one customer: how closely it is looked after, whom to deal with there, where its contact details are kept, the goals and actions planned with it and its loyalty memberships. Who the customer is, who holds the relationship and where it stands are on the relationship it names. While a customer merge that nobody has taken back names an account as joined, that account keeps its state and is not worked: its planned contacts, reviews, goals, actions and memberships are looked after on the account that stays, so the customer is visited once. Customer Service writes its contact points too, when a customer registers a product (6.3.1), and nothing else on it. Billing terms and the credit limit are Finance's. At <business>/customers/customer-accounts/<id>.json (APQC PCF 8.0 3.4.2, 3.5.2 and 3.5.4.2 (key accounts, customer plans and account details); schema.org ProgramMembership (program, membershipNumber); DAMA-DMBOK2 (one agreed record for each customer)). */
+export type CustomerAccount = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The relationship id of this customer, which says who it is, who holds it on our side and where it stands */
+  relationship: string;
+  /** How much care the business chose to give this customer; left out while nobody has chosen */
+  care?: {
+    /** key: one of the few customers given the closest care. standard: looked at and given the same care as others */
+    level: "key" | "standard";
+    /** Why the customer was put at this level, in one line, with no personal details */
+    reason: string;
+    /** Who in the leadership stands behind a key customer, by people record id */
+    sponsor?: string;
+    /**
+     * The day the choice is looked at again
+     * @format date
+     */
+    review_on?: string;
+    /** What would make the business stop giving this care, such as two years without an order */
+    ends_if?: string;
+  };
+  /** How deeply the business plans together with a customer that resells or buys in volume */
+  planning?: {
+    /** basics: orders and terms only. shared-plan: both sides agree goals and actions. joint-investment: both sides also put in money or people */
+    depth: "basics" | "shared-plan" | "joint-investment";
+    /** Why this depth suits the customer */
+    reason: string;
+  };
+  /** What the business has learned about how a business customer works and what matters to it */
+  customer_business?: {
+    /** What the customer's business does and whom it serves, in one or two sentences */
+    does: string;
+    /** How the customer makes its money */
+    earns_by?: string;
+    /** What the customer itself wants to reach with its business, which its purchases serve. What is planned together with it is in the goals of the account */
+    goals?: string[];
+    /** The issues that matter most to the customer, the most important first */
+    issues?: string[];
+  };
+  /** Where the two businesses stand together, one entry for each point and each side that sees it */
+  joint_view?: {
+    /** What sort of point it is for the two working together */
+    kind: "strength" | "weakness" | "opening" | "threat";
+    /** Which side sees it so */
+    seen_by: "us" | "them";
+    /** The point, in one sentence */
+    point: string;
+  }[];
+  /** The part each product category plays for a customer that resells */
+  category_roles?: {
+    /** The product category, in the customer's own words */
+    category: string;
+    /** What the category does for the customer, such as drawing visits or earning margin */
+    role: string;
+  }[];
+  /** The people to deal with at the customer. A person is named by party id, never by contact details */
+  contacts?: {
+    /** The person, by party id; a private customer who speaks for themselves is named here too */
+    party: string;
+    /** The subjects this person is the one to speak to or tell about */
+    about?: string[];
+    /** The part they play when the customer decides what to buy, across every sale and not only one */
+    buying_role?: "initiator" | "user" | "influencer" | "decider" | "buyer" | "gatekeeper" | "affected";
+    /** Who on our side knows them */
+    known_by?: string[];
+    /** How this person asked to be reached; what they agreed to receive is a consent and not kept here */
+    reach?: {
+      /** The ways they like, the best first */
+      ways: ("email" | "phone-call" | "text-message" | "messaging-app" | "post" | "in-person")[];
+      /** The days and hours that suit them, with the time zone and no other personal details */
+      when?: string;
+      /** The language they want, as a code such as en or es */
+      language?: string;
+    };
+  }[];
+  /** Where each address, phone number and email of the customer is kept. The detail itself stays in the outside system. Customer Service may write these too, when a customer registers a product */
+  contact_points?: {
+    /** What sort of detail it is */
+    kind: "post-address" | "delivery-place" | "phone" | "email" | "messaging-app";
+    /** The connection id of the outside system that holds the detail */
+    system: string;
+    /** That system's own id for the detail or for the customer, never the detail itself */
+    reference: string;
+    /** Whose detail it is, by party id, when it belongs to one person */
+    person?: string;
+    /** What the detail is used for */
+    uses?: ("billing" | "delivery" | "questions")[];
+  }[];
+  /** The visits and calls planned with this customer; each one that took place is an interaction. It is emptied when the relationship ends */
+  contact_rhythm?: {
+    /** What sort of contact is planned */
+    kind: "visit" | "call" | "meeting" | "message";
+    /** How many days there are from one to the next */
+    every_days: number;
+    /** Who makes the contact, by people record id */
+    by: string;
+  }[];
+  /** What is to be sold, won or kept with this customer. Left out while nobody has planned for it. Each activity that plans changes only the goals of its own plan */
+  goals?: {
+    /** A short name for the goal, unique in this account */
+    id: string;
+    /** Which plan the goal belongs to. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer */
+    plan: "long-term" | "period" | "key-account";
+    /** The goal, in one sentence */
+    statement: string;
+    /** What is counted to see whether it is reached */
+    measure: string;
+    /** The figure to reach, when what is counted is not money */
+    target?: number;
+    /** The figure to reach, when what is counted is money */
+    target_amount?: {
+      value: number;
+      currency: string;
+    };
+    /**
+     * The day by which it is to be reached
+     * @format date
+     */
+    by: string;
+    /** The metric id that reads the measure, when there is one */
+    metric?: string;
+    /** What the customer gains when the goal is reached */
+    good_for_customer?: string;
+    /** The way chosen to reach the goal */
+    strategy?: string;
+  }[];
+  /** What was considered for this customer over the coming years and will not be done */
+  not_doing?: string[];
+  /** The actions agreed for the customer as a whole, with or without a goal behind them; the actions of one sale stay on its opportunity */
+  actions?: {
+    /** A short name for the action, unique in this account */
+    id: string;
+    /** Where the action was agreed. joint-session: with the customer, planning together. period: in the plan for the sales of one period. key-account: in the plan for a key customer. review: when the plans were gone through */
+    from: "joint-session" | "period" | "key-account" | "review";
+    /** What is to be done, with no personal details */
+    what: string;
+    /** Which side does it */
+    side: "us" | "them";
+    /** Who does it on our side, by people record id */
+    owner?: string;
+    /** Who does it on the customer's side, by party id */
+    contact?: string;
+    /**
+     * The day it is due
+     * @format date
+     */
+    due: string;
+    /**
+     * The day it was done; left out while it is open
+     * @format date
+     */
+    done_on?: string;
+    /** What became of it, with no personal details */
+    result?: string;
+  }[];
+  /** What was changed in a plan after a person agreed it, the oldest first. Left out while there is no plan */
+  changes?: {
+    /**
+     * The day the change holds from
+     * @format date
+     */
+    on: string;
+    /** Which plan was changed. long-term: the strategy of several years with a reseller. period: the sales plan of one period. key-account: the plan for keeping and growing a key customer */
+    plan: "long-term" | "period" | "key-account";
+    /** What is different now */
+    what: string;
+    /** What called for the change */
+    why: string;
+  }[];
+  /**
+   * The day the goals and actions for this customer are next gone through
+   * @format date
+   */
+  next_review?: string;
+  /** The loyalty programs the customer belongs or belonged to; the credit earned and used is on the loyalty entries */
+  memberships?: {
+    /** The loyalty program id */
+    program: string;
+    /** The member number that is theirs alone, given when they buy; left out when the program gives none, such as a stamp card */
+    number?: string;
+    /**
+     * The day they joined
+     * @format date
+     */
+    joined_on: string;
+    /** The channel id through which they joined */
+    joined_through?: string;
+    /** Where in that channel they signed up, such as the till, the order page or a named event */
+    joined_at?: string;
+    /**
+     * The day they left the program; left out while they belong to it
+     * @format date
+     */
+    left_on?: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** How one kind of buyer moves from first hearing of the business to being a customer: the stages, what the person is trying to do at each, the page or person they meet, and the record that would show someone reached it. It names where the path breaks and the one change proposed. At <business>/marketing/customer-journeys/<id>.json (ISO 9241-210:2019 human-centred design (context of use, user needs, evaluation)). */
 export type CustomerJourney = {
   /** The business this record belongs to */
@@ -4766,6 +4972,42 @@ export type CustomerJourney = {
     /** What goes wrong there, as observed rather than as feared */
     breaks?: string;
   }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One time customer accounts turned out to be the same customer and were joined: which were joined, which one stays, what showed it and which account was believed where they disagreed. A joined account keeps its state and its own fields. For as long as an entry names it as joined and no later entry undoes that one, every record that names it, such as an order or a loyalty entry, is read as naming the account in kept, and on from there when that one was joined in turn. A contract names no account: the contracts of the customer are found by the party of the relationship of each account, the kept one and every joined one. A joined account is not worked while the merge stands: no visit, review or action is due from it, and its open goals, actions, planned contacts and memberships are carried to the kept account. An entry is appended once and never moved; a merge that proves wrong is taken back by a later entry, and from that day each account is read and worked as itself again. At <business>/customers/customer-merges/<id>.json (DAMA-DMBOK2 reference and master data (matching, merging and survivorship); APQC PCF 8.0 3.5.2.5.2). */
+export type CustomerMerge = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /**
+   * The day the accounts were joined, or set apart again when this entry takes a merge back
+   * @format date
+   */
+  merged_on: string;
+  /** The customer account id that stays */
+  kept: string;
+  /** The customer accounts that were joined into it. Each keeps its state, is read as the one in kept and is not worked while the merge stands */
+  joined: string[];
+  /** What showed that they are the same customer, or that they are not when this entry takes a merge back */
+  because: string[];
+  /** Where the accounts disagreed and which one was believed. The account that stays takes that value, and both older values stay on the timeline, so an entry that takes the merge back can put them back */
+  differences?: {
+    /** The field of the customer account they disagreed on */
+    field: string;
+    /** The customer account id whose value was kept */
+    taken_from: string;
+    /** Why that value was believed, with no personal details */
+    why: string;
+  }[];
+  /** The decision record id in which a person said yes to this entry. Activity 3.5.2.5 opens it with the accounts that look alike, and writes no entry before it is answered */
+  decision: string;
+  /** The customer merge id this entry takes back; it names the same accounts, which are apart again from this day */
+  undoes?: string;
   /**
    * When it last changed
    * @format date
@@ -10359,6 +10601,8 @@ export type Interaction = {
      */
     due: string;
   }[];
+  /** The bills it was about */
+  invoices?: string[];
   /**
    * When it last changed
    * @format date
@@ -12710,6 +12954,39 @@ export type Lot = {
      */
     not_after?: string;
   };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One dated change to the credit of one loyalty member: earned, given, redeemed, lapsed or corrected. It is appended once and never moved. What a member still has, and what the business owes all members, is worked out from the entries and is never stored: earned, given and corrected-up add, and redeemed, lapsed and corrected-down take away. The rules and the worth of one unit are on the loyalty program. At <business>/customers/loyalty-entries/<id>.json (Schema.org ProgramMembership (membershipPointsEarned); IFRS 15 B39 to B43 (credit a customer may use later is owed until it is used or lapses)). */
+export type LoyaltyEntry = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The loyalty program id, whose rules and unit the entry is in */
+  program: string;
+  /** The customer account id of the member */
+  member: string;
+  /**
+   * The day the credit was earned, used, lapsed or put right
+   * @format date
+   */
+  happened_on: string;
+  /** What happened to the credit, and so whether it grew or shrank. given: a gift that no order earned. corrected-up and corrected-down put an earlier entry right */
+  kind: "earned" | "given" | "redeemed" | "lapsed" | "corrected-up" | "corrected-down";
+  /** How many units of the program's credit it is about, always above zero. The kind says whether they are added or taken away */
+  units: number;
+  /** The sales order id that earned the credit or on which it was used, when there is one. A lapse and a gift have none */
+  order?: string;
+  /** What the member got for the credit, when it was redeemed */
+  reward?: string;
+  /** The loyalty entry id that this one puts right */
+  corrects?: string;
+  /** Why the entry was made, when no order shows it, such as a gift for a late delivery or credit missed at the till, with no personal details */
+  reason?: string;
   /**
    * When it last changed
    * @format date
@@ -15097,6 +15374,8 @@ export type Opportunity = {
     currency: string;
     cadence: "one-time" | "monthly" | "annual";
   };
+  /** The service offer the sale is for, by service offer id, when it is for one */
+  service?: string;
   /**
    * When the deal is expected to close
    * @format date
@@ -15274,6 +15553,53 @@ export type Opportunity = {
       done_on?: string;
     }[];
   };
+  /** Each rival likely to offer for this sale. Every judgment says whether we know it or guess it. Each rival's published prices are on its competitor record */
+  rivals?: ({
+    /** The competitor id, when there is a record for one */
+    competitor?: string;
+    /** The rival by name, when there is no competitor record for it */
+    name?: string;
+    /** How likely it is to make an offer */
+    likely: {
+      /** high: we expect an offer from it. medium: it may. low: it could but we do not expect it */
+      chance: "high" | "medium" | "low";
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    };
+    /** Whether it does this work for the buyer today; left out while nobody has asked */
+    holds_the_work?: {
+      /** True when it holds the work now */
+      now: boolean;
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    };
+    /** Where its offer stands against ours in the buyer's eyes, one entry for each point */
+    against_ours?: {
+      /** What the buyer compares, such as the delivery time */
+      point: string;
+      /** Whether the rival is stronger or weaker than us on it */
+      rival_is: "stronger" | "weaker";
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    }[];
+    /** The range its price for this one sale is expected to fall in */
+    price?: {
+      /** The lowest price we expect from it */
+      lowest: number;
+      /** The highest price we expect from it */
+      highest: number;
+      /** ISO 4217 code, such as USD */
+      currency: string;
+      /** known: the buyer, the rival or a source said so. guess: we judge it so */
+      basis: "known" | "guess";
+    };
+  } & ({
+    /** The competitor id, when there is a record for one */
+    competitor: string;
+  } | {
+    /** The rival by name, when there is no competitor record for it */
+    name: string;
+  }))[];
   /** The owner's judgment of the chance this sale is won; a forecast weights the value by it and stores the result elsewhere */
   win_probability?: {
     /** The chance of winning, from 0 to 100 */
@@ -15502,6 +15828,53 @@ export type Ownership = {
     converts_to?: string;
     rights?: ("board-seat" | "board-observer" | "information" | "pro-rata" | "protective-provisions" | "anti-dilution-broad-based" | "anti-dilution-full-ratchet" | "drag-along" | "tag-along" | "right-of-first-refusal" | "co-sale" | "registration" | "redemption")[];
   }[];
+};
+
+/** One course the business gives to people at its sales partners: the topics they are to learn, which of them are required, what a person must show to have finished, the sessions it was given in and who finished. Each session is an interaction, which holds its day, its place, who held it, who came and what was handed out. At <business>/sales/partner-courses/<id>.json (Schema.org Course and CourseInstance (teaches, about, instructor); xAPI 1.0.3 statement (a person completed something on a day)). */
+export type PartnerCourse = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** What the course is called */
+  title: string;
+  /** The relationship ids of the sales partners whose people it is given to */
+  relationships?: string[];
+  /** What the partner's people are to learn, one topic per line */
+  topics: {
+    /** A short name for the topic */
+    id: string;
+    /** What a person can do afterwards, such as show the product or answer an objection to its price */
+    topic: string;
+    /** The product id the topic is about, when it is about one */
+    product?: string;
+    /** True when nobody has finished the course without this topic */
+    required: boolean;
+  }[];
+  /** What a person must do or show to have finished, such as every required topic and a practice sale */
+  finished_when?: string;
+  /** The interaction ids of the sessions it was given in. Who came to each is read from there */
+  sessions?: string[];
+  /** Each person who has finished the course, one line per person */
+  finished?: {
+    /** The party id of the person at the partner. No contact details are kept here */
+    person: string;
+    /**
+     * The day the person finished
+     * @format date
+     */
+    on: string;
+    /** What showed it, such as a practice sale, with no personal details */
+    shown_by?: string;
+  }[];
+  /** The partner course id this one takes the place of, such as when a product changed. Who finished the earlier one stays there */
+  replaces?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One outside organization the business keeps a standing relationship with, and the role it plays: a partner or alliance, an analyst, a publication or outlet, a government body, a standards body, a trade group or a community. The organization itself is a party record; this says what it is to the business, who holds the relationship, what it costs and when it is next up for renewal. At <business>/relationships/partners/<id>.json (W3C ORG organization and membership; a role held on a party). */
@@ -18653,6 +19026,13 @@ export type Quote = {
     /** Why the offer changed, in a sentence */
     reason: string;
   };
+  /** Each requirement or clause of the customer's that we do not accept as it stands, and what we offer in its place. Left out when we accept them all */
+  exceptions?: {
+    /** The requirement or clause, by the customer's own number or words */
+    point: string;
+    /** What we offer in its place, or that we offer nothing for it */
+    instead: string;
+  }[];
   /**
    * When it last changed
    * @format date
@@ -20295,6 +20675,8 @@ export type SalesOrder = {
   }[];
   /** The campaign id that brought the order, when one did */
   campaign?: string;
+  /** The contract id the order is placed under, when there is one. It holds the terms, which the order does not repeat */
+  contract?: string;
   /**
    * When it last changed
    * @format date

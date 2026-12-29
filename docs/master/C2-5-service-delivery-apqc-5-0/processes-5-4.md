@@ -28,7 +28,7 @@ Definition: Opens a customer's engagement from the agreed terms: reads the contr
 | End state | an active engagement with every deliverable assigned and holding an acceptance test, and a plan a person approved |
 | Primary output | service-engagement |
 | Outputs | service-engagement (Stored); customer-requirement (Stored) |
-| Inputs | customer-contract (boundary); sales-order (boundary); service-offer (function); service-level (function); service-system (function); people (boundary); obligation (boundary); relationship (boundary); customer-requirement (boundary) |
+| Inputs | contract (boundary); sales-order (boundary); service-offer (function); service-level (function); service-system (function); people (boundary); obligation (boundary); relationship (boundary); customer-requirement (boundary) |
 | Controls | function switch (5.0 on); legal-or-terms decision class (the terms are signed outside, recorded here); decision rights |
 | Mechanisms | service delivery agent (generate, judge); code (store, compute, compile); a person in the delivery role, the founder by default (decide, person store) |
 | Measures | days from signature to active; deliverables without an acceptance test (should be 0) |
@@ -84,7 +84,7 @@ Definition: Closes the engagement: reviews it, confirms delivery against the ter
 | End state | the engagement closed and fixed, the final invoice requested, and the close report compiled |
 | Primary output | service-engagement |
 | Outputs | service-engagement (Stored); engagement close report (Compiled); request: bill final amount (Request); request: harvest knowledge (Request); request: close subcontract orders (Request); request: update customer (Request) |
-| Inputs | service-engagement (own); engagement-margin (computed); invoice (boundary); purchase-order (boundary); customer-contract (boundary) |
+| Inputs | service-engagement (own); engagement-margin (computed); invoice (boundary); purchase-order (boundary); contract (boundary) |
 | Controls | function switch (5.0 on); public-commitment decision class (sending the close report) |
 | Mechanisms | code (store, compute, compile); service delivery agent (generate, judge); a person in the delivery role, the founder by default (decide, person store) |
 | Measures | days from last acceptance to close; margin at close against the agreed price |
