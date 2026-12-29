@@ -1,0 +1,93 @@
+{
+  "id": "three-checks",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-29-three-checks",
+  "decisions": [
+    "EE-777"
+  ],
+  "no_design": "It takes three demands out of checks that exist: the lines about other open pull requests, a plan that has to be on main before its code, and a stop for a statement the reviewer names no fault in. It adds no state, no record and no step.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-777",
+        "case": "a build whose view, five-step line and decision all arrive with its code merges",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "each of the three may arrive with the code while the others are on main",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "the merge queue's squash of it merges too",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "a part that is neither on main nor in the change still stops it, and is named",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "what the change makes of a part counts, and not what main still says",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "a part main changed after the branch was made is read as main has it now",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "code with its whole plan and no build record still stops",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "a locked test that is loosened still stops, with the plan in the change or on main",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "nothing asks how a pull request relates to the other open ones, on GitHub or before a push",
+        "test": "packages/daedalus/scripts/preflight-plan-with-code-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "a statement nothing shows is no defect, and one that no required check settles is left out",
+        "test": "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "what a required check already reports is not the reviewer's to stop",
+        "test": "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "it is told what is no fault: what the change left as it was, a wording that could be better, a case that could also have a test, and what it is not sure of",
+        "test": "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
+      },
+      {
+        "source": "EE-777",
+        "case": "a fault it can name still stops: something unrelated, code without a test, a loosened test, a false document, a secret",
+        "test": "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
+      "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
+      "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ"
+  }
+}

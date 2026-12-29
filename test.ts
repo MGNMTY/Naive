@@ -261,6 +261,8 @@ export const steps: Step[] = [
   ["a moved line number is not a new line (EE-699)", "node", ["packages/daedalus/src/checks/check-only-shrinks-links-test.ts"]],
   ["the preflight: a build whose kind contracts or models main changed after its skeleton reads re-cut needed and is not claimable (D11)", "node", ["packages/daedalus/scripts/preflight-drift-test.ts"]],
   ["the preflight on a merge group: the queue squashes, so the pull request's head proves the skeleton when every file it changes lands whole (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-merge-queue-test.ts"]],
+  ["a build's view, five-step line and decision may arrive with its code, its record and its locked tests still hold, and nothing asks how it relates to other pull requests (EE-777)", "node", ["packages/daedalus/scripts/preflight-plan-with-code-test.ts"]],
+  ["the reviewer stops a change only for a fault it can name that no other check covers (EE-777)", "node", ["packages/daedalus/scripts/ship/verifier-named-fault-test.ts"]],
   ["the preflight: a change takes back nothing main holds without saying so, on a pull request and in the merge queue: a decision in force goes only with a successor, and a commit written from an old working tree fails (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-lost-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
   ["the build kit's release pin names a released version, no newer than the package (EE-359)", "node", ["packages/daedalus/src/testing/release-pin-test.ts"]],
