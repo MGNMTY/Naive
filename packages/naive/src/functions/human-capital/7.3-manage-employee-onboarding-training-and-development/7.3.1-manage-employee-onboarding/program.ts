@@ -43,5 +43,6 @@ export const program = process(e7_3_1, {
     }),
   },
   behind: true,
-  triggers: [{ kind: "request" }, changed(People, ["people"]), changed(TrainingRecord, ["title", "verb", "person"]), changed(TrainingPlan, ["name", "status"])],
+  // When somebody joins or leaves it is not started at once: a training they finished starts it (EE-704).
+  triggers: [{ kind: "request" }, changed(TrainingRecord, ["title", "verb", "person"]), changed(TrainingPlan, ["name", "status"])],
 });

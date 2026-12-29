@@ -6494,13 +6494,6 @@
         },
         {
           "kind": "record-state",
-          "type": "people",
-          "fields": [
-            "people"
-          ]
-        },
-        {
-          "kind": "record-state",
           "type": "people/training-records",
           "fields": [
             "title",
@@ -6578,7 +6571,7 @@
           "kind": "record-state",
           "type": "operations/meeting",
           "fields": [
-            "outcome",
+            "closed_at",
             "status"
           ]
         },
@@ -6905,7 +6898,7 @@
           "kind": "record-state",
           "type": "operations/meeting",
           "fields": [
-            "outcome",
+            "closed_at",
             "status"
           ]
         }

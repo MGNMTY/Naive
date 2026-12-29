@@ -18,6 +18,8 @@ import { programs } from "./programs.ts";
 import { type Case, problemsOf, seedOf } from "./run-one-activity-for-tests.ts";
 import { type Input, SILENT } from "./silent-activities.ts";
 
+/** When somebody joins or leaves, these processes wait instead of starting at once: each with the record that starts it then (EE-704). */
+const STARTS_LATER: Readonly<Record<string, string>> = { "7.3.1 people": "training-record" };
 const only = process.argv.slice(2);
 const programOf = (activity: string): Program => {
   const p = programs.find((x) => activity === x.id || activity.startsWith(`${x.id}.`));
@@ -37,8 +39,13 @@ for (const s of SILENT.filter((x) => !only.length || only.includes(x.activity)))
       if (seedOf(i.reads).back) holds(`with a ${type} that was taken back, ${does}`, "taken back", i);
       holds(`after the ${type} changes, what is still open is drawn up again`, "changed", i);
       holds(`after a person answered and the ${type} changes, the answered record stands`, "answered", i);
-      void test(`a change to the ${type} opens it again`, () => {
-        const p = programOf(s.activity);
+      const p = programOf(s.activity), later = STARTS_LATER[`${p.id} ${type}`];
+      if (later) void test(`a change to the ${type} waits for the next ${later}`, () => {
+        const startsOn = (id: string): boolean => p.triggers?.some((t) => t.kind === "record-state" && t.type.id === id) ?? false;
+        assert.ok(!startsOn(type), `a change to the ${type} starts process ${p.id} at once`);
+        assert.ok(startsOn(later), `nothing starts process ${p.id} on a ${later}`);
+      });
+      else void test(`a change to the ${type} opens it again`, () => {
         assert.ok(p.triggers?.some((t) => t.kind === "record-state" && t.type.id === type), `nothing starts process ${p.id} when a ${type} changes`);
       });
     }
