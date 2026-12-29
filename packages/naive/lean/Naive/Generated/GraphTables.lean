@@ -435,6 +435,8 @@ def copy_element : Table := {
 def corporate_transaction : Table := audit
 /-- The corrective-action kind's table, as describe in machine.ts gives it. -/
 def corrective_action : Table := audit
+/-- The customer-account kind's table, as describe in machine.ts gives it. -/
+def customer_account : Table := access_grant
 /-- The customer-journey kind's table, as describe in machine.ts gives it. -/
 def customer_journey : Table := advocacy_position
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
@@ -994,6 +996,8 @@ def opportunity : Table := {
 def org_unit : Table := access_grant
 /-- The partner kind's table, as describe in machine.ts gives it. -/
 def partner : Table := access_grant
+/-- The partner-course kind's table, as describe in machine.ts gives it. -/
+def partner_course : Table := audit
 /-- The pay-run kind's table, as describe in machine.ts gives it. -/
 def pay_run : Table := exercise
 /-- The payment kind's table, as describe in machine.ts gives it. -/

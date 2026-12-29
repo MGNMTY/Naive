@@ -19,7 +19,7 @@
     "acceptance": [
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts"
     ],
-    "skeleton": "d1035aea89ed5506bca440b5b525fbd65b8a2c41",
+    "skeleton": "c30d61c6e84e42c1890b3883acf49f553084956c",
     "frozen": [
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come-test.ts",
