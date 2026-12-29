@@ -90,10 +90,10 @@ const copy = mkdtempSync(join(tmpdir(), "overlap-"));
 const dir = join(copy, "steadfast");
 cpSync(coaching, dir, { recursive: true });
 try {
-  // Human Capital's programs write two record types that no function owns, a talk and a summary for the team, so each is
-  // an open decision for a person. A decision record is every function's to write, so it is none. This part checks the
+  // Human Capital's programs write two record types that no function owns, a talk and a summary for the team, and
+  // Capabilities' programs write a third, a material topic (EE-710), so each is an open decision for a person. A decision record is every function's to write, so it is none. This part checks the
   // command end to end; the tie and the filing are tested above on the pure helpers.
-  const OPEN = ["overlap-artifact", "overlap-meeting"];
+  const OPEN = ["overlap-artifact", "overlap-material-topic", "overlap-meeting"];
   type Body = { open: { decision: string }[]; filed: string[] };
   const bodyOf = (r: ReturnType<typeof run>): Body | null => (r.status === 0 ? JSON.parse(r.stdout) as Body : null);
   const dry = run(dir, "--json"), dryBody = bodyOf(dry);
