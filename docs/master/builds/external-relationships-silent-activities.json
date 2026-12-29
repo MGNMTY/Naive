@@ -1,0 +1,39 @@
+{
+  "id": "external-relationships-silent-activities",
+  "realizes": [
+    "C2.12"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [],
+  "no_design": "It adds no new part: twelve activities of the External relationships view leave the requests and questions that packages/naive/src/functions/external-relationships/silent-activities.ts says, on the runner that exists, as Torian agreed. One thing is the agents' own addition, which nobody has agreed: 12.4.6.1 also asks once the renewal day has passed. Its test was committed on 2026-12-26 before its code.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/external-relationships/silent-activities-acceptance-test.ts"
+    ],
+    "skeleton": "7fb1ae1be30488a55a81457aa161507915b4e3c7",
+    "frozen": [
+      "packages/naive/src/functions/external-relationships/silent-activities-acceptance-test.ts",
+      "packages/naive/src/functions/external-relationships/silent-activities-cases-for-tests.ts",
+      "packages/naive/src/functions/external-relationships/silent-activities-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/external-relationships/silent-activities-cases-for-tests.ts",
+        "at": "6dd799c74498ee682f25f060a6fac21780b5f7b7",
+        "what": "The names of the requests, and that a reason says who gave it. Nothing else asked of a request or a question. Clashed with EE-609, a request is named after the record wanted and what it is about; with EE-600, a request for what falls due again carries its due day, so a day that moves is a request of its own; and with EE-683, as built since: each reason on a decision says who gave it",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/external-relationships/silent-activities-for-tests.ts",
+        "at": "a4c153e278c7cef84a6499a678d5e1acb4a78e3e",
+        "what": "After a person answered, a request for a day that moved may stand beside the answered one. Clashed with EE-600, a day that moves is a request of its own",
+        "agreed_by": "EE-678"
+      }
+    ]
+  }
+}
