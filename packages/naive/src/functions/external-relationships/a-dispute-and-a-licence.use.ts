@@ -1,4 +1,4 @@
-// A founder writes down a dispute, a trademark and a licence. Naive asks how the dispute is resolved and whether the
+// A founder writes down a dispute and a licence. Naive asks how the dispute is resolved and whether the
 // licence is renewed, and what the founder adds and answers stays as they left it. Every record is a test value.
 //   node packages/daedalus/src/groundwork/run-use.ts packages/naive/src/functions/external-relationships/a-dispute-and-a-licence.use.ts
 import { Effect } from "effect";

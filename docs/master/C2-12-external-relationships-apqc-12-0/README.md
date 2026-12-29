@@ -28,7 +28,7 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. Prospective investors are covered by widening 12.1.3, directors by widening 12.3.1 and 12.3.2, and board composition by widening 12.4.2. Legal matters, intellectual property and the raise are owned by other functions, and 12 asks for them.
 
-Not built; owner F-master: the re-derived contract of External relationships. The code today holds the four kinds listed under Build contracts, a stored stakeholder update and three workflows (intake, the monthly investor update and the weekly raise review).
+Not built; owner F-master: the re-derived contract of External relationships. The code today holds the kinds listed under Build contracts, a stored stakeholder update and three workflows (intake, the monthly investor update and the weekly raise review).
 
 ## Stakeholders and concerns
 
@@ -79,7 +79,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The parties outside the business that are not customers hear from it on time, with true figures, through a person. | Goals and values from Strategy, read as records. |
 | Function | 23 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves the bytes of every send, takes every position, signs every agreement and decides every settlement. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the four kinds under Build contracts, in three shapes, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
+| Behavior | Lifecycles of the kinds under Build contracts, each in the model its row names, and of the disclosure. | Runs pinned to a program version: `B15:workflow-run`. Disclosures: `C2.11:disclosure`. |
 | Structure | 6 record types owned at 12.0 or at a process group (the contract page, "Owners placed by T5 and T8"); relationships written in 12's roles. | Meetings: `C4:meeting`. Board meetings: `C1:board-meeting`. Legal matters: `C2.11:legal-matter`. |
 | Derivation | Compiled: the lender packet, analyst briefing, board update, financial results report, audit findings report, code of ethics, governance summary and press release. Computed: relationship reviews, the compliance status at the boundary. | Statements, findings and the money summary, all other functions'. |
 | Effects | A disclosure leaves the box once, sent by a person. | Mail, calendar and conferencing through `C5:connection`. |
@@ -348,7 +348,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
+- Not built; owner F-master: record schemas for `meeting-obligation` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
 - `engagement-program` has its schema and its contract now; no program writes it yet.
 - One build contract each for those types, with lifecycle models, and the `partner` contract folded into the relationship.
 - The writers of all 6 record types declared as element outputs in code, so the record placement check proves each owner.
