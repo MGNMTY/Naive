@@ -111,7 +111,7 @@
       "request": 18
     },
     "external-relationships": {
-      "record-type": 10,
+      "record-type": 9,
       "control": 5,
       "computation": 6,
       "document-kind": 8,

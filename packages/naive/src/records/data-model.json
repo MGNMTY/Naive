@@ -10095,6 +10095,208 @@
       ],
       "note": "One person's move to another place or post, or one stretch of work away from their usual post or country: why, from where to where and until when, what the work is to bring, how they were asked, what is done for their family and home, the papers that let them work there, what is paid and how it is taxed, who looks after them and what they come back to.",
       "source_role": "of-record"
+    },
+    {
+      "id": "relationship-assessment",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/relationship-assessment.schema.json",
+      "generator": "packages/naive/src/engine/generators/relationship-assessment.ts",
+      "route": "relationships/assessments",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/assessments/*.json",
+        "packages/naive/src/records/examples/**/relationships/assessments/*.json"
+      ],
+      "refs": [],
+      "note": "One judgement, on one day, of the business's tie with one outside body: how much the body can help or harm the business, how good the tie is and what shows it, where it is weak, and what it would take to better it. A later judgement is a new record. Who holds the tie is on the relationship.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "engagement-program",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/engagement-program.schema.json",
+      "generator": "packages/naive/src/engine/generators/engagement-program.ts",
+      "route": "relationships/engagement-programs",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/engagement-programs/*.json",
+        "packages/naive/src/records/examples/**/relationships/engagement-programs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "replaces",
+          "to": "engagement-program",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "opening.through",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "The plan for one relationship: what the business wants from it, what will show that it works, which contacts are made and in what order, and how long to wait between them. The engagement itself is a workflow run that reads this plan, and each contact held is a meeting, so nothing here says how far it has come.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "interest-declaration",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/interest-declaration.schema.json",
+      "generator": "packages/naive/src/engine/generators/interest-declaration.ts",
+      "route": "relationships/interests",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/interests/*.json",
+        "packages/naive/src/records/examples/**/relationships/interests/*.json"
+      ],
+      "refs": [],
+      "note": "One interest that someone who decides or acts for the business said they have in a matter: who they are, the matter, what they or someone close to them stands to gain, the day they said so, and what was done about it. A person closes it, which is the agreement to what was done.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "matter-budget",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/matter-budget.schema.json",
+      "generator": "packages/naive/src/engine/generators/matter-budget.ts",
+      "route": "relationships/matter-budgets",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/matter-budgets/*.json",
+        "packages/naive/src/records/examples/**/relationships/matter-budgets/*.json"
+      ],
+      "refs": [
+        {
+          "field": "replaces",
+          "to": "matter-budget",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "from",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it.",
+      "decision_class": "spend-money",
+      "source_role": "of-record"
+    },
+    {
+      "id": "counsel-work",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/counsel-work.schema.json",
+      "generator": "packages/naive/src/engine/generators/counsel-work.ts",
+      "route": "relationships/counsel-work",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/counsel-work/*.json",
+        "packages/naive/src/records/examples/**/relationships/counsel-work/*.json"
+      ],
+      "refs": [
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "from",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "document",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One piece of work asked of an outside lawyer or expert on one legal matter, such as advice, a filing or a report on how the case stands: what was asked for and by when, what it says of the case, what the business must choose, and what the check of it found. It is resolved when the work is handed over and closed when a person confirms that it answers what was asked.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "ip-use",
+      "layer": "purpose",
+      "function": "external-relationships",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/ip-use.schema.json",
+      "generator": "packages/naive/src/engine/generators/ip-use.ts",
+      "route": "relationships/ip-uses",
+      "catalog": "packages/naive/src/functions/external-relationships/record-types.json",
+      "paths": [
+        "instance/**/relationships/ip-uses/*.json",
+        "packages/naive/src/records/examples/**/relationships/ip-uses/*.json"
+      ],
+      "refs": [
+        {
+          "field": "right",
+          "to": "ip-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "licence",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "matter",
+          "to": "legal-matter",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One use by someone outside of a thing the business owns, such as a brand, a text, a design or an invention, as it was found: which right, who uses it, where and since when, who found it, whether a licence allows it and whether its terms are kept, and what was done about it. A person closes it.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "advice-given",
+      "layer": "operations",
+      "function": null,
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/advice-given.schema.json",
+      "generator": "packages/naive/src/engine/generators/advice-given.ts",
+      "route": "business/advice-given",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "paths": [
+        "instance/**/business/advice-given/*.json",
+        "packages/naive/src/records/examples/**/business/advice-given/*.json"
+      ],
+      "refs": [
+        {
+          "field": "differs[].advice",
+          "to": "advice-given",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
+      "source_role": "of-record"
     }
   ],
   "ignore": [
@@ -10585,6 +10787,10 @@
     {
       "path": "naive.data-model.json",
       "reason": "An app's own record types and ignore entries, merged into this data model by packages/naive/src/records when the file sits at the root of the repository being checked; not a record"
+    },
+    {
+      "path": "packages/naive/src/functions/external-relationships/new-types.json",
+      "reason": "The shape of seven record types as a person agreed them on 2026-12-26, held against the types as built by new-types-acceptance-test.ts beside it; a build's specification, not a record"
     }
   ],
   "files": [

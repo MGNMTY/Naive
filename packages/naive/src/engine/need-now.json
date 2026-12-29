@@ -3004,6 +3004,76 @@
         "platform": 0.5
       },
       "why": "Work in another place brings another country's permits, taxes and work law with it, and a person who moves without knowing what they come back to may not come back"
+    },
+    "relationship-assessment": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A business has time for a few outside bodies, and it can only choose which once it has judged what each could do and how it stands with them"
+    },
+    "engagement-program": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.3,
+        "beachhead": 0.5,
+        "scale": 0.7,
+        "platform": 0.7
+      },
+      "why": "Investors, lenders and agencies answer to steady contact with a reason behind it, and a founder who plans none writes only when something is wrong"
+    },
+    "interest-declaration": {
+      "base": {
+        "discovery": 0,
+        "validation": 0.1,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A decision taken by someone who gains from it can be undone in court, and a note made on the day is the only proof that they stepped back"
+    },
+    "matter-budget": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A legal bill can only be checked against what was agreed before the work began"
+    },
+    "counsel-work": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "Papers from counsel carry the dates and choices a case is lost on, and they lose their protection once the wrong person reads them"
+    },
+    "ip-use": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "A right nobody watches is worth less each year, and a trademark left undefended can be lost"
+    },
+    "advice-given": {
+      "base": {
+        "discovery": 0.2,
+        "validation": 0.3,
+        "beachhead": 0.4,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "A founder asks many people for advice, and without the question, the stake and the outcome beside each answer the loudest advisor wins"
     }
   }
 }
