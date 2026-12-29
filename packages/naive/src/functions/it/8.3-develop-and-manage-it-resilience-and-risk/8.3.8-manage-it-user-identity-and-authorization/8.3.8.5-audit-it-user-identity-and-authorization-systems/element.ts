@@ -9,11 +9,14 @@ import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { UserAccount } from "../../../../../records/types/user-account.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Connection } from "../../../../../records/types/connection.record.ts";
 
 // APQC PCF 8.0, element 20761, name: "Audit IT user identity and authorization systems"
 // APQC PCF 8.0, element 20761, definition: "Examine the processes responsible for reviewing IT user identity and authorization."
 // Ours, printed from the slots below, name: "Carry out the assessment of the fit between what each user may do and what their work needs"
-// Ours, printed from the slots below, definition: "Carry out the assessment of the fit between what each user may do and what their work needs, so that whether the fit between what each user may do and what their work needs is good enough is known from evidence, and something is done about it. What is looked at is stated by the permission record. It is held against the delegation record and the team plan record. The evidence is stated by the people record and the permission record. What was found is stated by access review, which activity 8.3.8.5 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the permission record. It starts when the permission record is written. It reads the people, team plan and permission records. It is held to the delegation record. The IT agent performs it. It computes access review."
+// Ours, printed from the slots below, definition: "Carry out the assessment of the fit between what each user may do and what their work needs, so that whether the fit between what each user may do and what their work needs is good enough is known from evidence, and something is done about it. What is looked at is stated by the permission record. It is held against the delegation record and the team plan record. The evidence is stated by the people record and the permission record. What was found is stated by access review, which activity 8.3.8.5 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the permission record. It starts when the permission record is written. It reads the people, team plan, permission and connection records. It is held to the delegation record. The IT agent performs it. It writes the user account and request records. It computes access review."
 export const e8_3_8_5: Element = {
   id: "8.3.8.5", level: 4, parent: E8_3_8,
   pcf_id: 20761,
@@ -26,12 +29,17 @@ export const e8_3_8_5: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed({ record: Permission }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: AccessReview, type: "computed", place: "inside", by: AccessReviewComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: [
+    { record: AccessReview, type: "computed", place: "inside", by: AccessReviewComputation },
+    { record: UserAccount, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: People, place: "inside" },
     { record: TeamPlan, place: "inside" },
     { record: Permission, place: "inside" },
+    { record: Connection, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: Delegation, source: E8_3_8 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),

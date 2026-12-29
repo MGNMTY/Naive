@@ -10,7 +10,7 @@ On 2026-12-21 a pull request cut 21 views again into one shape. It paraphrased f
 
 ## 2. The rule
 
-A pull request that changes a Markdown page of a view owes one line for every sentence of that view it takes away. It gives the line in its body under the heading `Lost sentences`, the way it answers other open work under [`Caught up`](gates-before-work.md#13-the-rule). The rule covers every partition's views, Daedalus's and the state rules', as it covers the A to D views.
+A pull request that changes a Markdown page of a view owes one line for every sentence of that view it takes away. It gives the line in its body under the heading `Lost sentences`. The rule covers every partition's views, Daedalus's and the state rules', as it covers the A to D views.
 
 A line names the sentence, in double quotes or by the hash the run prints (8 characters of it are enough), then gives one of four reasons and what the reason points at.
 
@@ -115,6 +115,6 @@ The test of every row is `packages/daedalus/src/checks/check-lost-sentences-test
 | 7 | answered | A wrong reason is caught by the verifier, not by this gate: [what it does not prove](#7-what-it-does-not-prove) |
 | 8 | answered | It reads only the views the change touches: [the eight aspects, Function](#4-the-eight-aspects) |
 | 9 | not applicable | It writes only its own check result |
-| 10 | answered | Two pull requests that rewrite one view each answer for their own losses, and the catch-up gate makes them read each other: [the catch-up gate](gates-before-work.md#1-the-catch-up-gate) |
+| 10 | answered | Two pull requests that rewrite one view each answer for their own losses, and the overlap list shows each the other: [the overlap list](gates-before-work.md#1-the-overlap-list) |
 | 11 | answered | A view retired whole owes a line for each sentence no new view holds: [what a sentence is](#3-what-a-sentence-is) |
 | 12 | answered | Any author writes the lines; the verifier and a person judge them: [the eight aspects, Authority](#4-the-eight-aspects) |
