@@ -14,11 +14,12 @@
 // A baseline that names `namedIn` leaves out an entry its registry does not name on main: the list of rules with one
 // result for a whole run has to hold every new rule, so a rule that arrives with the change is no growth (EE-784).
 //
-// A baseline may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
+// A baseline's count may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
 // which moves the version pin (company/daedalus.json `version`, or daedalus.manifest.json `daedalusVersion`) to a
 // higher semver and admits the new release's violations in that same change; or a pull request that adds a
 // person-signed baseline-reset decision (an in-force docs/decisions/EE-*.json whose decision says "baseline reset"
-// and whose text names the person's message, cmsg_...). Every other change still fails on any growth.
+// and whose text names the person's message, cmsg_...). Every other change still fails on any
+// growth. The one entry left out of the count is a rule new in the change, in the list that names `namedIn` (EE-784).
 //
 // Run: node packages/daedalus/scripts/preflight-baselines.ts [--base origin/main] [--root <dir>] [--json]
 // Test: node packages/daedalus/scripts/preflight-baselines-test.ts
@@ -345,7 +346,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const findings = yield* checkBaselines(base, head);
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
-    else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade or a signed baseline reset`);
+    else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade, a signed baseline reset or a rule new in the change`);
     if (findings.length) process.exitCode = 1;
   }));
 }
