@@ -92,33 +92,37 @@
   },
   {
    "activity": "10.1.2.4",
-   "url": "https://www.rics.org/content/dam/ricsglobal/documents/standards/February_2020_Code_For_Leasing_Business_Premises_England_And_Wales_1st_Edition.pdf",
+   "url": "https://ignition.law/wp-content/uploads/2022/01/Commercial-Leases-Heads-of-Terms.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "2 Premises and rights",
-    "3 Length of term, renewal rights and break rights",
-    "4 Rent deposits and guarantees",
-    "5 Rent and rent review",
-    "6 Assigning, subletting, charging and sharing",
-    "7 Services and service charge",
-    "8 Repairs",
-    "9 Use and alterations",
-    "Template heads of terms"
+    "Additional rights",
+    "Term",
+    "Breaks",
+    "Rents",
+    "Rent-free Period",
+    "Rent reviews",
+    "Services and service charge",
+    "Ability to assign/underlet",
+    "Alterations",
+    "Landlord works"
    ]
   },
   {
    "activity": "10.1.2.5",
-   "url": "https://fourmarksparishcouncil.gov.uk/wp-content/uploads/2025/07/ONGOING-PROJECT-EXECUTION-PLAN-DRAFT-WORKING-DOCUMENT.pdf",
-   "opened": "2026-12-28",
+   "url": "https://media.cwmf.gov.ie/media/documents/GN_1.1_Project_Management_v1.0_28-07-2009.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Purpose of the PEP",
-    "Roles and Responsibilities",
-    "Milestones/Deliverables",
-    "Budget (ROM)",
-    "Risk Assessment",
-    "Tolerances and Contingency Planning",
-    "Acceptance Criteria",
-    "Stage 4: Handover"
+    "Project Execution Plan Content",
+    "Project description",
+    "Cost management",
+    "Risk and sensitivity analysis",
+    "Roles, responsibilities and",
+    "Change control procedures",
+    "Approval procedures",
+    "Contingency management",
+    "The dates by which key stages and events must be completed",
+    "Statutory Approval",
+    "Defects Period"
    ]
   },
   {
@@ -593,13 +597,16 @@
   },
   {
    "activity": "10.3.2.1",
-   "url": "https://www.huduser.gov/portal/sites/default/files/pdf/Managing-Maintenance-in-Public-Housing.pdf",
+   "url": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
    "opened": "2026-12-28",
    "headings": [
-    "Schedule of Inspection",
-    "Labor and Materials Estimate",
-    "Staffing Allocation Report",
-    "Weekly Schedule"
+    "Shop Schedule",
+    "Period Covered",
+    "Net Work Hrs. Avail",
+    "Requested start date for the work order",
+    "The work order priority rating",
+    "Material status indicator",
+    "Work Scheduling Relationships"
    ]
   },
   {
@@ -844,16 +851,18 @@
   },
   {
    "activity": "10.4.5",
-   "url": "https://downloads.unido.org/ot/51/05/5105914/Adapon_EFR_RPF_OD_CMB_2015_%20120011_%20Dismantle%20guide.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.maktaba.org/download/file/1760/E-waste_training_manual_Katharina_lenz_richard_afoblikame_susanne_yvonne_karcher_lawrence_kotoe_mathias_schluep_elisabeth_smith_patricia_schroder_sonia_valdivia.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Dismantling process",
-    "Material recovered",
-    "Hazardous material",
-    "Personal protection equipment",
-    "Health and Safety",
-    "Hard Disk Drive",
-    "Composition"
+    "Manual Dismantling",
+    "Tools for manual dismantling",
+    "Personal protective equipment",
+    "Dismantling Guide for PC",
+    "Health & Safety",
+    "Record Template",
+    "Total Weight",
+    "Downstream Options after Manual Dismantling",
+    "Remove the battery first"
    ]
   },
   {
@@ -967,14 +976,15 @@
   },
   {
    "activity": "10.4.11.1",
-   "url": "https://www.osha.gov/Publications/OSHA3695.pdf",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/Sample-Hazcom-Program.docx",
    "opened": "2026-12-28",
    "headings": [
-    "Sample Written Hazard Communication Program",
-    "Safety Data Sheets",
-    "List of Hazardous Chemicals",
-    "Maintain Safety Data Sheets",
-    "Keep Information Up-to-Date"
+    "List of hazardous chemicals",
+    "Safety Data Sheets (SDSs)",
+    "Sample Hazardous Chemical List",
+    "Operation/Work Area",
+    "SDS (date)",
+    "Sample SDS Request Letter"
    ]
   },
   {

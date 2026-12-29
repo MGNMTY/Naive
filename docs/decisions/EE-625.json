@@ -1,0 +1,25 @@
+{
+  "id": "EE-625",
+  "date": "2026-12-26",
+  "decision": "A founder chooses at sign-up whether the business's records are kept in the EU or in the US. The choice is filled in from their time zone. Changing it later means moving everything to a new database. Not built on main: the choice, and a database made in the region chosen. Not decided: the region of the small shared database, which holds the founders' own sign-ins and runs on Cloudflare D1 (EE-635).",
+  "why": "Torian was asked on 2026-12-26 at 19:06Z, point 3 of four, each with a recommended yes (cmsg_01TRojivaFzywKqAKrsycdv8NHyp5uoQ1hDzExqaeQMhsT), and answered at 19:43Z: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8Y3USM4SdYkgjkhbgXpKYsB). The recommendation was the agent's. That a later change means a new database was part of the question.",
+  "status": "in-force",
+  "related": [
+    "EE-559",
+    "EE-546",
+    "EE-635"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D13-hosted-platform/running-on-neon.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A business's database made in another region than its founder chose, or a sign-up that tells a founder their records are in a region they are not in.",
+    "owner": "F-master"
+  }
+}

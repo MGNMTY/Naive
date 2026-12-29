@@ -1,0 +1,63 @@
+{
+  "id": "refill-on-postgres",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-546",
+    "EE-698"
+  ],
+  "no_design": "It makes a run on Postgres keep the rules its agreed model already states (HeldChain.tla, runs-on-postgres), and touches no layer of the platform. The code was written before the commit named as the skeleton was made, so the order of the commits does not show that the failing tests came first; EE-698 allows this. The test itself was committed 1 minute 40 seconds before the code and has not changed since.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "workflow-run",
+        "model": "docs/master/B15-programs/models/held-chain",
+        "design_cfg": "hc-design.cfg",
+        "bug_cfgs": [
+          "hc-unseen.cfg",
+          "hc-early.cfg",
+          "hc-orphan.cfg",
+          "hc-anyone.cfg",
+          "hc-counted.cfg",
+          "hc-asis.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "hc-design.cfg",
+        "case": "two tasks fill one guarded record on Postgres, and the person is asked once for the whole of it",
+        "test": "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
+      },
+      {
+        "source": "hc-early.cfg",
+        "case": "a request written from the order before its last field was filled in still waits for the order, and goes live with it",
+        "test": "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the record that goes live rests on what every task of the draft read, and what was built on the draft rests on the record it became",
+        "test": "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
+      },
+      {
+        "source": "hc-orphan.cfg",
+        "case": "a no takes back the draft and what was built on it",
+        "test": "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
+    ],
+    "skeleton": "f38af2e8762c7abf66e235deb06c292623a49ac3",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/refill-on-postgres-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Nntf3MWWrXoCL2ezMYCoTj"
+  }
+}

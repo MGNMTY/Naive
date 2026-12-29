@@ -2,20 +2,20 @@
   "says": "The strings in the programs that stand for a record type, a route written out where the type should be imported (EE-483), by process and place. Read by packages/naive/src/checks/check-program-places.ts. The list may only shrink: name the type by importing it, then print the lowered list with --lower.",
   "places": {
     "1.1.1": {
-      "operations/requests": 4,
+      "operations/requests": 2,
       "product": 1,
       "validation/interviews": 5,
-      "validation/research-syntheses": 5
+      "validation/research-syntheses": 2
     },
     "1.1.2": {
       "product": 1,
-      "strategy/icp": 4,
-      "strategy/pre-registration": 4,
-      "strategy/problem": 9,
-      "validation/feedback": 4,
-      "validation/interviews": 10,
-      "validation/plan": 3,
-      "validation/research-syntheses": 5
+      "strategy/icp": 3,
+      "strategy/pre-registration": 1,
+      "strategy/problem": 8,
+      "validation/feedback": 3,
+      "validation/interviews": 9,
+      "validation/plan": 2,
+      "validation/research-syntheses": 2
     },
     "1.1.3": {
       "finance/budget": 4,

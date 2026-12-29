@@ -1,0 +1,68 @@
+{
+  "id": "tools-on-postgres",
+  "realizes": [
+    "A4",
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-554",
+    "EE-698",
+    "EE-689"
+  ],
+  "no_design": "Two of its rules stand on design pages written before designs were code: who may see a row (HP-1, the running-on-Neon page, EE-546) and that nothing a harness says counts as the person's answer (the harness page, EE-554). Which tools are offered on Postgres, and that a write names the versions it was worked out from, stand on no design page. They are written in packages/naive/src/interfaces/README.md and held by its acceptance tests. The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance tests fail without the code, not that they were written first. It may merge under EE-698.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a harness is offered a tool that cannot work on Postgres",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "two assistants change one version of a record at the same moment",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "an assistant changes a record it has not read",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a harness that holds a person's own key writes, and it does not count as that person's",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "an assistant asks for a type its person may not read, or for another business",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      },
+      {
+        "source": "2026-12-25-runs-on-postgres",
+        "case": "a caller over HTTP asks for a business with the server's own key",
+        "test": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+    ],
+    "skeleton": "f9233347df1f9b1855f60173d7c033df59d30e49",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts"
+    ],
+    "agreed_by": "EE-554",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/tools-on-postgres-test.ts",
+        "at": "2131177398f6eee04285556559eb61ee84dd2cf5",
+        "what": "A wrong example. The test let an assistant save the record of the problem by itself. Since #1709 that kind waits for a person's yes on Postgres, because it is a strategy decision. The example is now the record of the solution, which waits for nobody. Every case and every assertion stays, and none asks for less.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

@@ -4,7 +4,6 @@
 import { e11_2_2 } from "./element.ts";
 import { complianceReportsRule } from "./11.2.2.8-compile-and-communicate-internal-and-regulatory-compliance-reports/report-is-owed.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E11_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Handoff } from "../../../../records/types/handoff.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
@@ -69,6 +68,5 @@ export const program = process(e11_2_2, {
     }),
   },
   triggers: [{ kind: "schedule", every: "weekly" }, { kind: "request" }],
-  requires: { meetings: [E11_1_1] },
   writes: [DecisionRecord, Obligation, Handoff],
 });

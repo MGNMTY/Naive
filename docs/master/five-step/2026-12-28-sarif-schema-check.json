@@ -1,0 +1,52 @@
+{
+  "id": "2026-12-28-sarif-schema-check",
+  "date": "2026-12-28",
+  "about": "The SARIF logs Daedalus writes are checked against the JSON schema OASIS publishes for SARIF 2.1.0 (EE-747, EE-734). It follows the build sarif-located-findings and stands on it. Question: does every log our mapping writes have the shape the standard's own schema asks for? Delete: nothing. Simplify: one pure function, schemaProblems, gives the places where a log departs from the schema, using Ajv with its formats add-on; the schema is OASIS's own file, kept byte for byte with its copyright notice and held by its sha256 in the test. Accelerate: none. Automate: the test is a step of node test.ts. The schema proves the shape of a log only; the rules of the standard that a schema cannot state keep their own tests, and Microsoft's validator stays the second reader (EE-735). This build makes no claim of conformance.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/rules/**",
+      "verdict": "keep",
+      "why": "Gains the function that checks a log against the schema, the schema file with its notice, and their test."
+    },
+    {
+      "paths": "package.json",
+      "verdict": "keep",
+      "why": "Two development dependencies, ajv and ajv-formats (EE-747)."
+    },
+    {
+      "paths": "package-lock.json",
+      "verdict": "keep",
+      "why": "The lock follows the dependencies."
+    },
+    {
+      "paths": "packages/daedalus/scripts/stack-register.json",
+      "verdict": "keep",
+      "why": "Every technology Naive uses is registered with its version (EE-355)."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The new test is a step of the whole run."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "The schema is a JSON file under packages/ that is no record; the data model names it as repository tooling."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/sarif-schema-check.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/maintenance.json",
+      "verdict": "keep",
+      "why": "Every build record is listed by a roadmap item."
+    },
+    {
+      "paths": "doc-claims.lock.json",
+      "verdict": "keep",
+      "why": "Pinned claims of the README beside the code follow its new lines."
+    }
+  ]
+}

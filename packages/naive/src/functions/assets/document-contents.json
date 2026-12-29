@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Assets' activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. The contents were taken from published forms, templates and standards, named per row in source. Where a content, or a part of it, is not in that document, its note says so and says where it comes from. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). An item with no holder needs a record type that does not exist, and its note names the candidate.",
+ "note": "What each of Assets' activities, and each process with no activity under it, must produce, and whether a record it writes can hold it. Each row names in source the published form, template or standard it follows. Some contents are not in it, or only in part; the notes say so where whoever read it saw that. No check compares a content with its source. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold). An item with no holder needs a record type that does not exist, and its note names the candidate.",
  "function": "assets",
  "baseline": {
   "items": 543,
@@ -33,7 +33,7 @@
      "item": "What a place must do for the business, each need traced to the goal behind it",
      "state": "absent",
      "fix": "other-record",
-     "note": "requirement.statement says what must hold, derives_from[] names the goal and constrains[] can name the assets function; property-option.requirements_met[] only scores a place against it. Part of this is not in the source of this row (each need traced to the goal behind it): from APQC's definition of the activity.",
+     "note": "requirement.statement says what must hold, derives_from[] names the goal and constrains[] can name the assets function; property-option.requirements_met[] only scores a place against it. Part of this is not in the source of this row (a link from each single need to the one corporate goal it serves): from APQC's definition of the activity.",
      "fields": [],
      "holder": "requirement"
     },
@@ -49,7 +49,7 @@
      "item": "The position the business takes on space: its own place, shared, remote or a mix, and why",
      "state": "absent",
      "fix": "add-field",
-     "note": "property-option.kind lists premises, coworking and remote as options for one choice, and no record states the standing position they are judged against. Part of this is not in the source of this row (a stated choice between own, shared and remote space): our own addition. The drafted property-strategy holds it in position.way, approach; candidate: property-strategy",
+     "note": "property-option.kind lists premises, coworking and remote as options for one choice, and no record states the standing position they are judged against. The drafted property-strategy holds it in position.way, approach; candidate: property-strategy. Part of this is not in the source of this row (a stated choice between own, shared and remote space): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -65,7 +65,7 @@
      "item": "The money set aside for places over the period",
      "state": "absent",
      "fix": "other-record",
-     "note": "budget.lines[] holds an amount per category and month, and rent is one of the categories its schema names. Not in the source of this row: our own addition.",
+     "note": "budget.lines[] holds an amount per category and month, and rent is one of the categories its schema names. Part of this is not in the source of this row (the amount of money set aside for places over the period): our own addition.",
      "fields": [],
      "holder": "budget"
     },
@@ -125,7 +125,7 @@
      "item": "What each condition would do to the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "market-study.environment[].effect is defined as what the factor would do to the business. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "market-study.environment[].effect is defined as what the factor would do to the business. Part of this is not in the source of this row (what each market condition would do to the reader's own business): from APQC's definition of the activity.",
      "fields": [],
      "holder": "market-study"
     },
@@ -279,7 +279,7 @@
      "item": "The equipment the space must house and what each item needs from the building",
      "state": "held",
      "fix": null,
-     "note": "workplace-layout holds it in fitted[].what, fitted[].kind, fitted[].asset. Part of this is not in the source of this row (what equipment other than servers needs from the building): our own addition.",
+     "note": "workplace-layout holds it in fitted[].what, fitted[].kind, fitted[].asset. Part of this is not in the source of this row (the power, cooling or floor strength that equipment other than servers needs): our own addition.",
      "fields": [
       "workplace-layout.fitted[].what",
       "workplace-layout.fitted[].kind",
@@ -489,7 +489,7 @@
    "document": "Heads of terms for a lease",
    "alternative": "Letter of intent to lease",
    "basis": "sourced",
-   "source": "https://www.rics.org/content/dam/ricsglobal/documents/standards/February_2020_Code_For_Leasing_Business_Premises_England_And_Wales_1st_Edition.pdf",
+   "source": "https://ignition.law/wp-content/uploads/2022/01/Commercial-Leases-Heads-of-Terms.pdf",
    "writes": [
     "lease"
    ],
@@ -522,7 +522,7 @@
      "item": "The rent, when it is paid and how it is reviewed",
      "state": "held",
      "fix": null,
-     "note": "lease.rent holds the amount, the cadence and, in escalation, how the rent rises.",
+     "note": "lease.rent holds the amount, the cadence and, in escalation, how the rent rises. Part of this is not in the source of this row (when the rent is paid): our own addition.",
      "fields": [
       "lease.rent.amount",
       "lease.rent.cadence",
@@ -542,7 +542,7 @@
      "item": "The deposit and any guarantee, what each secures and when it is released",
      "state": "held",
      "fix": null,
-     "note": "lease.security_terms holds what lease.deposit, lease.personal_guarantee left out",
+     "note": "lease.security_terms holds what lease.deposit, lease.personal_guarantee left out. Part of this is not in the source of this row (what the rent deposit secures, and when a guarantee is released): our own addition.",
      "fields": [
       "lease.deposit",
       "lease.personal_guarantee",
@@ -570,7 +570,7 @@
      "item": "The works each side does first and what signing depends on, with dates",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].due dates each term and on says which side it binds; lease has no field for works or conditions.",
+     "note": "contract.terms[].due dates each term and on says which side it binds; lease has no field for works or conditions. Part of this is not in the source of this row (dates for the works and for meeting the conditions): our own addition.",
      "fields": [],
      "holder": "contract"
     }
@@ -583,7 +583,7 @@
    "document": "Project execution plan for the fit-out or building work",
    "alternative": "Construction management plan written by the contractor",
    "basis": "sourced",
-   "source": "https://fourmarksparishcouncil.gov.uk/wp-content/uploads/2025/07/ONGOING-PROJECT-EXECUTION-PLAN-DRAFT-WORKING-DOCUMENT.pdf",
+   "source": "https://media.cwmf.gov.ie/media/documents/GN_1.1_Project_Management_v1.0_28-07-2009.pdf",
    "writes": [
     "work-order"
    ],
@@ -592,7 +592,7 @@
      "item": "What the work covers and what it leaves out",
      "state": "partly",
      "fix": "other-record",
-     "note": "construction-plan holds it in builds, left_out, and this activity does not write it.",
+     "note": "construction-plan holds it in builds, left_out, and this activity does not write it. Part of this is not in the source of this row (what the work leaves out): our own addition.",
      "fields": [
       "work-order.summary"
      ],
@@ -622,7 +622,7 @@
      "item": "The budget, and how far cost and time may slip before the founder is asked",
      "state": "partly",
      "fix": "add-field",
-     "note": "work-order.cost holds one job's cost and project.budget the whole; no field holds the slip allowed.",
+     "note": "work-order.cost holds one job's cost and project.budget the whole; no field holds the slip allowed. Part of this is not in the source of this row (a limit, set beforehand, on how far cost and time may slip): our own addition.",
      "fields": [
       "work-order.cost.value"
      ],
@@ -648,7 +648,7 @@
      "item": "Each change agreed after the work began, with its cost, its time and who agreed",
      "state": "absent",
      "fix": "other-record",
-     "note": "construction-plan holds it in changes, and this activity does not write it. Part of this is not in the source of this row (a record of each change with its cost and time): our own addition.",
+     "note": "construction-plan holds it in changes, and this activity does not write it. Part of this is not in the source of this row (the cost, the time and who agreed, change by change): our own addition.",
      "fields": [],
      "holder": "construction-plan"
     },
@@ -756,7 +756,7 @@
      "item": "The furniture and equipment that make the place usable",
      "state": "held",
      "fix": null,
-     "note": "one fixed-asset entry per item holds what it is, where, who has it, its cost and whether it is owned or leased. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "one fixed-asset entry per item holds what it is, where, who has it, its cost and whether it is owned or leased. Part of this is not in the source of this row (an item list of the tenant's own furniture and office equipment): from APQC's definition of the activity.",
      "fields": [
       "fixed-asset.name",
       "fixed-asset.location",
@@ -1208,7 +1208,7 @@
      "item": "The planned date of each stage against the date it was met",
      "state": "absent",
      "fix": "other-record",
-     "note": "project.milestones[] holds due and met, and the days between them are computed and not stored. Part of this is not in the source of this row (the date each stage was actually met): our own addition.",
+     "note": "project.milestones[] holds due and met, and the days between them are computed and not stored. Part of this is not in the source of this row (the day each stage was met; the source marks only the quarter): our own addition.",
      "fields": [],
      "holder": "project"
     },
@@ -1248,7 +1248,7 @@
      "item": "Why spending has left the budget, and what is being done about it",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.cost_to_date shows the gap and neither project nor spend-register.note says the cause or the answer to it. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
+     "note": "project.cost_to_date shows the gap and neither project nor spend-register.note says the cause or the answer to it. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation. Part of this is not in the source of this row (what is being done about it): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -1427,7 +1427,7 @@
      "item": "What must be true for each stage to count as finished",
      "state": "held",
      "fix": null,
-     "note": "construction-plan holds it in milestones[].accepted_when. Part of this is not in the source of this row (what must be true for a stage, as opposed to a task deliverable): our own addition.",
+     "note": "construction-plan holds it in milestones[].accepted_when. Part of this is not in the source of this row (what must be true to finish every stage; only stage 3 has a condition): our own addition.",
      "fields": [
       "construction-plan.milestones[].accepted_when"
      ]
@@ -1436,7 +1436,7 @@
      "item": "The measures of performance and their targets",
      "state": "absent",
      "fix": "other-record",
-     "note": "metric holds the measure, its target and the reading that calls for action, and metric-reading holds the results. Part of this is not in the source of this row (the targets of the measures): our own addition.",
+     "note": "metric holds the measure, its target and the reading that calls for action, and metric-reading holds the results. Part of this is not in the source of this row (target figures for the key performance indicators): our own addition.",
      "fields": [],
      "holder": "metric"
     },
@@ -1705,7 +1705,7 @@
      "item": "The materials and equipment needed, how much and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "a procurement-plan of kind materials holds item, quantity and by in demand[], once each material is an inventory-item. Part of this is not in the source of this row (how much of each): our own addition.",
+     "note": "a procurement-plan of kind materials holds item, quantity and by in demand[], once each material is an inventory-item. Part of this is not in the source of this row (quantities by material; the earnings report asks only a quantity per activity): our own addition.",
      "fields": [],
      "holder": "procurement-plan"
     },
@@ -1898,7 +1898,7 @@
      "item": "Which job it is, where it is and which contractor is doing it",
      "state": "held",
      "fix": null,
-     "note": "work-order.site holds what work-order.summary, work-order.supplier left out. Part of this is not in the source of this row (where the job is): our own addition.",
+     "note": "work-order.site holds what work-order.summary, work-order.supplier left out. Part of this is not in the source of this row (where the project as a whole is; only each operation's location is asked): our own addition.",
      "fields": [
       "work-order.summary",
       "work-order.supplier",
@@ -2449,7 +2449,7 @@
      "item": "How the site is closed off and who may enter which part",
      "state": "partly",
      "fix": "add-field",
-     "note": "access-grant.areas, holder, issued and expires hold who can open what; fencing, signs and keeping the public out have no field. Part of this is not in the source of this row (who may enter which part of the site): our own addition. The drafted site-safety-plan holds it in entry[].who, entry[].areas, closed_off; candidate: site-safety-plan",
+     "note": "access-grant.areas, holder, issued and expires hold who can open what; fencing, signs and keeping the public out have no field. The drafted site-safety-plan holds it in entry[].who, entry[].areas, closed_off; candidate: site-safety-plan. Part of this is not in the source of this row (who may enter which part of the site): our own addition.",
      "fields": [
       "access-grant.areas[]",
       "access-grant.holder",
@@ -2494,7 +2494,7 @@
      "item": "Each accident, near miss or hazard reported",
      "state": "absent",
      "fix": "add-field",
-     "note": "access-grant.returned.method can say a key was lost and nothing more; the owed act report-hazard has incident as its nearest record, which cannot say how badly a person was hurt. Not on the sheet that was read; injury reporting is a legal duty in itself. Not in the source of this row: our own addition. The drafted ehs-event holds it in kind, severity, what_happened; candidate: ehs-event",
+     "note": "access-grant.returned.method can say a key was lost and nothing more; the owed act report-hazard has incident as its nearest record, which cannot say how badly a person was hurt. Not on the sheet that was read; injury reporting is a legal duty in itself. The drafted ehs-event holds it in kind, severity, what_happened; candidate: ehs-event. Part of this is not in the source of this row (accidents and near misses, and hazards reported while the work goes on): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -2655,7 +2655,7 @@
      "item": "How the large jobs rank against each other, by how bad the failure would be and how soon it is likely",
      "state": "partly",
      "fix": "add-field",
-     "note": "capital_lines[].need_by gives the timing only; the score is computed from risk.likelihood and risk.impact. Part of this is not in the source of this row (how soon the failure is likely, as a ranking factor): our own addition. The drafted ranking holds it in criteria[].weight, items[].record, items[].scores; candidate: ranking",
+     "note": "capital_lines[].need_by gives the timing only; the score is computed from risk.likelihood and risk.impact. The drafted ranking holds it in criteria[].weight, items[].record, items[].scores; candidate: ranking. Part of this is not in the source of this row (how soon the failure is likely, as a ranking factor): our own addition.",
      "fields": [
       "maintenance-plan.capital_lines[].need_by"
      ],
@@ -2947,7 +2947,7 @@
      "fix": "other-record",
      "fields": [],
      "holder": "work-order",
-     "note": "work-order.summary holds each job and status says it is still open; maintenance-plan holds rules for the jobs and not the jobs. Not in the source of this row: from APQC's definition of the activity."
+     "note": "work-order.summary holds each job and status says it is still open; maintenance-plan holds rules for the jobs and not the jobs. Part of this is not in the source of this row (the business's own list of open jobs; only example kinds of job are given): from APQC's definition of the activity."
     },
     {
      "item": "The levels of urgency, in order",
@@ -2996,7 +2996,7 @@
      "item": "Which items to replace instead of repairing again, and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "capital_lines[].replaces names the item to be replaced and no field gives the reason; the repair cost set against the price is computed from work-order.cost, and this item comes from the activity's own output and not the university's scheme. Not in the source of this row: our own addition. The drafted ranking holds it in items[].record, items[].scores[].why, items[].answer; candidate: ranking",
+     "note": "capital_lines[].replaces names the item to be replaced and no field gives the reason; the repair cost set against the price is computed from work-order.cost, and this item comes from the activity's own output and not the university's scheme. The drafted ranking holds it in items[].record, items[].scores[].why, items[].answer; candidate: ranking. Not in the source of this row: our own addition.",
      "fields": [
       "maintenance-plan.capital_lines[].replaces"
      ],
@@ -3081,7 +3081,7 @@
      "item": "What is carried over because hours or parts ran short",
      "state": "absent",
      "fix": "other-record",
-     "note": "job-readiness holds it in needs[].expected_on, start.why, and this activity does not write it. Part of this is not in the source of this row (the reason: hours or parts ran short): our own addition.",
+     "note": "job-readiness holds it in needs[].expected_on, start.why, and this activity does not write it. Part of this is not in the source of this row (the reason beside each carried-over job; only waiting for material is marked): our own addition.",
      "fields": [],
      "holder": "job-readiness"
     }
@@ -3181,7 +3181,7 @@
    "document": "Weekly maintenance schedule",
    "alternative": "A calendar of the open work orders",
    "basis": "sourced",
-   "source": "https://www.huduser.gov/portal/sites/default/files/pdf/Managing-Maintenance-in-Public-Housing.pdf",
+   "source": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
    "writes": [
     "work-order",
     "asset-booking"
@@ -3746,7 +3746,7 @@
      "item": "What will be done about a miss, by whom and by when",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.steps[] holds the step, its owner and its date; nothing raises one from a missed maintenance target today. Part of this is not in the source of this row (by when, for each action): our own addition.",
+     "note": "corrective-action.steps[] holds the step, its owner and its date; nothing raises one from a missed maintenance target today. Part of this is not in the source of this row (a finish date for most of the actions): our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
@@ -3832,7 +3832,7 @@
      "item": "When the same service is due again",
      "state": "held",
      "fix": null,
-     "note": "work-order.performed.next_due holds the date. Not in the source of this row: our own addition.",
+     "note": "work-order.performed.next_due holds the date. Part of this is not in the source of this row (a place to write this vehicle's next service date or reading): our own addition.",
      "fields": [
       "work-order.performed.next_due"
      ]
@@ -4070,7 +4070,7 @@
      "item": "What the fault stops or puts at risk",
      "state": "held",
      "fix": null,
-     "note": "work-order.reason holds what work-order.priority left out. Not in the source of this row: our own addition.",
+     "note": "work-order.reason holds what work-order.priority left out. Part of this is not in the source of this row (what the fault itself stops or puts at risk): our own addition.",
      "fields": [
       "work-order.priority",
       "work-order.reason"
@@ -4080,7 +4080,7 @@
      "item": "How urgent it is and the day it is needed by",
      "state": "held",
      "fix": null,
-     "note": "work-order.priority and work-order.due hold both. Not in the source of this row: our own addition.",
+     "note": "work-order.priority and work-order.due hold both. Part of this is not in the source of this row (the requester's own view of the urgency, and the day it is needed by): our own addition.",
      "fields": [
       "work-order.priority",
       "work-order.due"
@@ -4235,7 +4235,7 @@
      "item": "What shape it is in now",
      "state": "absent",
      "fix": "other-record",
-     "note": "asset-condition holds it in looked_on, works, soundness, and this activity does not write it. Not in the source of this row: our own addition.",
+     "note": "asset-condition holds it in looked_on, works, soundness, and this activity does not write it. Part of this is not in the source of this row (a place to record the condition of each item): our own addition.",
      "fields": [],
      "holder": "asset-condition"
     },
@@ -4287,7 +4287,7 @@
      "item": "What repairs have cost so far and how many days it was out of use",
      "state": "absent",
      "fix": "other-record",
-     "note": "the totals are computed and not stored: the sum of work-order.cost.value and of performed.downtime_days over the item's work orders. Not in the source of this row: our own addition.",
+     "note": "the totals are computed and not stored: the sum of work-order.cost.value and of performed.downtime_days over the item's work orders. Part of this is not in the source of this row (what repairs have cost so far, and a count of the days out of use): our own addition.",
      "fields": [],
      "holder": "work-order"
     },
@@ -4303,7 +4303,7 @@
      "item": "What each choice costs over the same years: to start, to run and to dispose of",
      "state": "absent",
      "fix": "add-field",
-     "note": "decision-record.candidates[] has label, why and evidence but no figures; the total and its present value are computed from these lines and not stored. Part of this is not in the source of this row (the running cost and the disposal cost of every choice, over the same years): our own addition.",
+     "note": "decision-record.candidates[] has label, why and evidence but no figures; the total and its present value are computed from these lines and not stored.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -4327,7 +4327,7 @@
      "item": "The choice recommended, the reason and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record; decision-record.answer holds the choice, reasons[].claim why, and provenance.approved_by the person. Part of this is not in the source of this row (the person who approved it): our own addition.",
+     "note": "the activity writes no record; decision-record.answer holds the choice, reasons[].claim why, and provenance.approved_by the person.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -4335,7 +4335,7 @@
      "item": "How the replacement is paid for and when it is needed",
      "state": "absent",
      "fix": "other-record",
-     "note": "the activity writes no record; maintenance-plan.capital_lines[] holds funding, need_by, cost and the item it replaces. Part of this is not in the source of this row (the date it is needed by): our own addition.",
+     "note": "the activity writes no record; maintenance-plan.capital_lines[] holds funding, need_by, cost and the item it replaces.",
      "fields": [],
      "holder": "maintenance-plan"
     }
@@ -4380,7 +4380,7 @@
      "item": "What data was saved first, and where",
      "state": "absent",
      "fix": "add-field",
-     "note": "fixed-asset.holds_data says it stores data and disposal.wiped that it was erased, and neither says what was kept. Not in the source of this row: our own addition. The drafted data-erasure holds it in act, archive.place; candidate: data-erasure",
+     "note": "fixed-asset.holds_data says it stores data and disposal.wiped that it was erased, and neither says what was kept. The drafted data-erasure holds it in act, archive.place; candidate: data-erasure. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -4388,7 +4388,7 @@
      "item": "Proof that the rest of the data was destroyed, and how",
      "state": "partly",
      "fix": "add-field",
-     "note": "fixed-asset.disposal.wiped and disposal.evidence hold that it was done and the proof, but not the method. Part of this is not in the source of this row (proof of destruction and the method used): our own addition. The drafted data-erasure holds it in method.kind, information[].asset, certificate; candidate: data-erasure",
+     "note": "fixed-asset.disposal.wiped and disposal.evidence hold that it was done and the proof, but not the method. The drafted data-erasure holds it in method.kind, information[].asset, certificate; candidate: data-erasure. Part of this is not in the source of this row (proof of destruction and the method used): our own addition.",
      "fields": [
       "fixed-asset.holds_data",
       "fixed-asset.disposal.wiped",
@@ -4600,7 +4600,7 @@
    "document": "Dismantling sheet",
    "alternative": "Teardown record, with the weight of each fraction recovered",
    "basis": "sourced",
-   "source": "https://downloads.unido.org/ot/51/05/5105914/Adapon_EFR_RPF_OD_CMB_2015_%20120011_%20Dismantle%20guide.pdf",
+   "source": "https://www.maktaba.org/download/file/1760/E-waste_training_manual_Katharina_lenz_richard_afoblikame_susanne_yvonne_karcher_lawrence_kotoe_mathias_schluep_elisabeth_smith_patricia_schroder_sonia_valdivia.pdf",
    "writes": [
     "fixed-asset",
     "part-disposition",
@@ -4658,7 +4658,7 @@
      "item": "That stored data was destroyed before the storage came apart",
      "state": "held",
      "fix": null,
-     "note": "holds_data says whether it applies, disposal.wiped that it was done and disposal.evidence where the proof is; the guide is silent on data, and NIST SP 800-88 is the rule the record cites. Not in the source of this row: our own addition.",
+     "note": "holds_data says whether it applies, disposal.wiped that it was done and disposal.evidence where the proof is; the manual does not speak of the data on it, and NIST SP 800-88 is the rule the record cites. Not in the source of this row: our own addition.",
      "fields": [
       "fixed-asset.holds_data",
       "fixed-asset.disposal.wiped",
@@ -4669,7 +4669,7 @@
      "item": "What came out: each part or material, with its weight",
      "state": "held",
      "fix": null,
-     "note": "part-disposition holds it in name, count, made_of, proofs[].weight. Part of this is not in the source of this row (the weight of each part that came out; the source gives average shares and says to weigh): our own addition.",
+     "note": "part-disposition holds it in name, count, made_of, proofs[].weight.",
      "fields": [
       "part-disposition.name",
       "part-disposition.count",
@@ -5275,7 +5275,7 @@
      "item": "Every key and pass, with who took it back and when",
      "state": "held",
      "fix": null,
-     "note": "Each grant holds the number on the key, the person who took it back and the day. Part of this is not in the source of this row (passes, and a record of who took each back and when): our own addition.",
+     "note": "Each grant holds the number on the key, the person who took it back and the day. Part of this is not in the source of this row (passes, and a record of the day each key came back): our own addition.",
      "fields": [
       "access-grant.identifier",
       "access-grant.returned.to",
@@ -5347,7 +5347,7 @@
    "document": "Hazardous chemical inventory and safety data sheet index",
    "alternative": "Written hazard communication program, of which this list and its sheets are two sections",
    "basis": "sourced",
-   "source": "https://www.osha.gov/Publications/OSHA3695.pdf",
+   "source": "https://www.dir.ca.gov/dosh/dosh_publications/Sample-Hazcom-Program.docx",
    "writes": [
     "hazardous-substance"
    ],
@@ -5385,7 +5385,7 @@
      "item": "Which version of the sheet is held and when it was last read",
      "state": "held",
      "fix": null,
-     "note": "sds.version and sds.read_on show whether a revised sheet has replaced the old one. Part of this is not in the source of this row (when the sheet was last read): our own addition.",
+     "note": "sds.version and sds.read_on show whether a revised sheet has replaced the old one. Part of this is not in the source of this row (the date each safety data sheet was last read or reviewed): our own addition.",
      "fields": [
       "hazardous-substance.sds.version",
       "hazardous-substance.sds.read_on"
@@ -5395,7 +5395,7 @@
      "item": "What each sheet asks for, and which of it is really in place",
      "state": "held",
      "fix": null,
-     "note": "storage and protection hold what the sheet requires and controls_held what is on the shelf, so the gap between them is what has to change in the work. Part of this is not in the source of this row (which of the measures is really in place): our own addition.",
+     "note": "storage and protection hold what the sheet requires and controls_held what is on the shelf, so the gap between them is what has to change in the work. Not in the source of this row: our own addition.",
      "fields": [
       "hazardous-substance.storage",
       "hazardous-substance.protection",
@@ -5458,7 +5458,7 @@
      "item": "Who answers for keeping it",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.owner names the person who files, signs or pays, by people record id or role. Not in the source of this row: our own addition.",
+     "note": "obligation.owner names the person who files, signs or pays, by people record id or role. Part of this is not in the source of this row (the named person or role who answers for keeping each rule): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -5474,7 +5474,7 @@
      "item": "When each entry was last checked against the published rule",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.last_met is when the duty was done and due_date when it is next owed; neither says when the rule itself was last checked for changes, which the companion procedure asks for every three months. Not in the source of this row: our own addition. The drafted obligation-assessment holds it in assessed_on; candidate: obligation-assessment",
+     "note": "obligation.last_met is when the duty was done and due_date when it is next owed; neither says when the rule itself was last checked for changes, which the companion procedure asks for every three months. The drafted obligation-assessment holds it in assessed_on; candidate: obligation-assessment. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5515,7 +5515,7 @@
      "item": "How it is stored and what it must be kept away from",
      "state": "held",
      "fix": null,
-     "note": "storage holds the storage requirement and the incompatible materials of section 7, and location holds where it is kept. Part of this is not in the source of this row (what it must be kept away from): our own addition.",
+     "note": "storage holds the storage requirement and the incompatible materials of section 7, and location holds where it is kept. Part of this is not in the source of this row (which other materials it must be stored apart from): our own addition.",
      "fields": [
       "hazardous-substance.storage",
       "hazardous-substance.location"
@@ -5640,7 +5640,7 @@
      "item": "The records that were read as proof",
      "state": "absent",
      "fix": "add-field",
-     "note": "audit.report is where the finished report sits and findings lists faults; no field of audit or audit-finding lists what was read, and the owed audit-pack is a document kind, not a record. Not in the source of this row: our own addition. The drafted obligation-assessment holds it in met.evidence[].what; candidate: obligation-assessment",
+     "note": "audit.report is where the finished report sits and findings lists faults; no field of audit or audit-finding lists what was read, and the owed audit-pack is a document kind, not a record. The drafted obligation-assessment holds it in met.evidence[].what; candidate: obligation-assessment. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     }
