@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Register, Document and Request lifecycle shapes |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the lifecycle shapes of the kinds under [Build contracts](#build-contracts) |
 | Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
@@ -34,7 +34,7 @@ Not built; owner F-master: the re-derived contract of Human capital. The code to
 | Stakeholder | Concern |
 |---|---|
 | The founder | Knowing who holds which seat, deciding each hire, each separation and each reward, and never having an agent commit the business to a person. |
-| People who work on the business | Their record holds their seat, status, skills and weekly hours; their name, email and phone number are in the separate table of contact details, so one deletion removes them everywhere (EE-612). Reviews, pay terms and cases are separate records. Pay, reviews, complaints and leave are each seen by that person and by the few people the business names for it ([Black box](#black-box), Authority). |
+| People who work on the business | Their record holds their seat, status, skills and weekly hours; their name, email and phone number belong in the separate table of contact details, so one deletion removes them everywhere (EE-612). Reviews, pay terms and cases are separate records. Pay, reviews, complaints and leave are each seen by that person and by the few people the business names for it ([Black box](#black-box), Authority). |
 | Candidates and cofounders | Their relationship is recorded once, with a role, and no contact detail is kept in the record (EE-563). |
 | The Human capital agent and its workers | Knowing which record each process writes and what to ask another function for. |
 | Authors of the other function views | A fixed list of what Human capital owns and what it asks of them. |
@@ -134,13 +134,12 @@ Every contract gives each event one sender by the same rule:
 
 - Code sends `create`, `submit`, `revise`, `cancel-draft`, `retire-proposed` and `void-draft`, which write or take back a draft, and `settle`. Only on a requisition is `revise` a person's.
 - Every other act is a person's, except on the two benefit records.
-- An event the schema gives to a person stays a person's.
 
-The 21 newest kinds, from `assessment-tool` to `work-assignment`, already name code or a person for each event.
-On a benefit enrollment and a benefit claim every event is the connection's own, because the benefits provider decides them.
-The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
+The 21 newest kinds, `assessment-tool` to `work-assignment`, name code or a person for each event.
+On a benefit enrollment and a benefit claim every event is the connection's own: the provider decides them.
+No event of these kinds is open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that.
 
 Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg` breaks AgentNeverMoves. The models are Document, Register, Request, Case, Commitment, Program, Opening and Mirror, all in [`record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/).
 
@@ -244,7 +243,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for org units and skills | holds |
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for the kinds with that lifecycle | holds |
-| Case, Commitment, Program, Opening and Mirror, each with its `-design.cfg` | the same rule for the kinds with those lifecycles | holds |
+| Case, Commitment, Program, Opening and Mirror, each with its `-design.cfg` | the same rule for their kinds | holds |
 
 The employee case and the person's account pointer have no model (Open work).
 
@@ -452,7 +451,8 @@ A new version follows rule 2.
 
 ## Open work
 
-- The types marked under [Owners](contract.md#4-owners-placed-by-t5-and-t8), the needs N1, N3, N5, N6 and N10 under [Needs](contract.md#7-needs-b5), and a record for each support program (7.5.3).
+- Not built; owner F-master: record schemas for the employee case, the answers of staff to a survey, employee communication, the help given to a leaver and each support program (EE-615), account pointer and status fields on a person entry, the move of staff names to the table of contact details (EE-612), and the role labor representative on the relationship kind.
+  Built of these: the help to a leaver, a field of `departure`.
 - One build contract per record type listed at the end of Build contracts, and lifecycle models for the employee case and the account pointer.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions HC-2 to HC-8.

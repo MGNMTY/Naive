@@ -85,8 +85,8 @@ Definition: Decides what people and agents the business needs, in which units, t
 
 | Child | What it adds |
 |---|---|
-| 7.1.1 Develop human resources strategy | the strategic HR needs, accountability and delivery model (agent or person) in the team plan, and the computed cost of the plan |
-| 7.1.2 Develop and implement workforce planning, policies, and strategies | the workforce plan's sections, the org units and teams that carry it out, the job families and descriptions as roles, and the person's choices on each program |
+| 7.1.1 Develop human resources strategy | the strategic HR needs, accountability and delivery model (agent or person) in the team plan, the employee journey, the employer promise, and the computed cost of the plan |
+| 7.1.2 Develop and implement workforce planning, policies, and strategies | the workforce plan's sections, the org units and teams that carry it out, the job families, the job descriptions as roles, the inclusion plan, and the person's choices on each program |
 | 7.1.3 Monitor and update HR strategies, plans, and policies | computed readings of the HR objectives and the revised team plan |
 | 7.1.4 Develop competency management models | the skill register (the competency model) and the computed team sub-score |
 
@@ -99,8 +99,8 @@ Definition: Fills the seats the team plan opens: opens and approves requisitions
 | Child | What it adds |
 |---|---|
 | 7.2.1 Manage employee requisitions | requisitions, each tied to a seat in the team plan |
-| 7.2.2 Recruit/Source candidates | candidate relationships in the pool, cofounders included (7.2.2.3) |
-| 7.2.3 Screen and select candidates | evidence on each candidate and the select or reject decision |
+| 7.2.2 Recruit/Source candidates | recruiting events, and candidate relationships in the pool, cofounders included (7.2.2.3) |
+| 7.2.3 Screen and select candidates | the assessment tools, an assessment of each candidate, and the select or reject decision |
 | 7.2.4 Manage new hire/re-hire | the offer as an employment contract and, once a person accepts, the new person in the people record with an account pointer invited |
 | 7.2.5 Manage applicant information | applicant information kept on the candidate relationship, each background check in a record of its own, and non-hires archived by retention rule |
 
@@ -115,18 +115,18 @@ Definition: Brings people in, sets and reviews what each is to achieve, and deve
 | 7.3.1 Manage employee onboarding | the onboarding plan and the person joined (account pointer joined, first training records) |
 | 7.3.2 Manage employee performance | performance reviews and the one-on-one obligation per pair |
 | 7.3.3 Manage employee career development | career plans and succession plans, with the development they need as training plans |
-| 7.3.4 Develop and train employees | training needs, programs and the training records of what was learned |
+| 7.3.4 Develop and train employees | training needs, programs the training records of what was learned, and employees' certificates |
 
 APQC note (verbatim): "Assisting employees in developing their capabilities, and providing them counseling services. Handle the orientation and deployment of the employees. Administer the performance of employees. Administer the development and enhancement of the employees. Provide training and development programs for employees."
 
 ### 7.4 Manage employee relations (APQC 17052)
 
-Definition: Keeps the relationship between the business and its workforce fair and lawful: hears grievances, deals with employee representatives, agrees collective terms and asks Risk and compliance for the law that applies. (drafted, person confirms)
+Definition: Keeps the relationship between the business and its workforce fair and lawful: hears grievances, deals with employee representatives, agrees collective terms and asks Risk and compliance for the law that applies. Owns bargaining rounds. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 7.4.1 Manage labor relations | the relationship with employee representatives (role labor-representative) |
-| 7.4.2 Manage collective bargaining process | collective agreements as employment contracts of kind collective |
+| 7.4.2 Manage collective bargaining process | bargaining rounds, and collective agreements as employment contracts of kind collective |
 | 7.4.3 Manage labor management partnerships | the partnership state on the representative relationship |
 | 7.4.4 Manage employee grievances | grievance cases and the person's decision on each |
 | 7.4.5 Monitor legal and regulatory environment | a computed view of the employment obligations and requests to Risk and compliance |
@@ -140,7 +140,7 @@ Definition: Decides how people are paid, rewarded and supported, and works out w
 | Child | What it adds |
 |---|---|
 | 7.5.1 Develop and manage reward, recognition, and motivation programs | the compensation plan and the per-person terms in each employment contract |
-| 7.5.2 Manage and administer benefits | benefit enrollments synced from the provider and a computed reconciliation |
+| 7.5.2 Manage and administer benefits | benefit enrollments and claims synced from the provider, and a computed reconciliation |
 | 7.5.3 Manage employee assistance and retention | the assistance and work-life programs, each in a record of its own (EE-615; not built) |
 | 7.5.4 Administer payroll | the computed pay due per person and period, and the request to Finance to pay |
 | 7.5.5 Manage/Collect employee suggestions and perform employee research | computed themes from employee suggestions for retention (the same APQC element as 7.7.9, which writes them) |
@@ -149,13 +149,13 @@ APQC note (verbatim): "Creating frameworks for rewarding and recognizing employe
 
 ### 7.6 Redeploy and retire employees (APQC 10413)
 
-Definition: Changes who holds which seat, and ends or pauses work: promotion, demotion, relocation, leave, retirement and separation, each a person's decision. (drafted, person confirms)
+Definition: Changes who holds which seat, and ends or pauses work: promotion, demotion, relocation, leave, retirement and separation, each a person's decision. Owns departures, leaves of absence and work assignments. (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 7.6.1 Manage promotion and demotion process | the new seat in the people record, on a person's decision |
-| 7.6.2 Manage separation | leave, retirement and separation in the people record, with requests that close access and settle final pay |
-| 7.6.3 Relocate employees and manage assignments | assignments and relocations in the people record |
+| 7.6.2 Manage separation | each departure and each leave of absence, and the change they make to the people record, with requests that close access and settle final pay |
+| 7.6.3 Relocate employees and manage assignments | work assignments, and relocations in the people record |
 
 APQC note (verbatim): "Managing employee mobility and retirement. Manage the process of employee promotion and demotion. Administer separation, retirement, and leaves of absence. Outplace employees. Deploy personnel. Relocate employees in order to manage assignments."
 

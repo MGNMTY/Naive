@@ -6,7 +6,7 @@ Re-derived on 2026-12-15 under the metamodel. Five points the draft left as choi
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. The checker script of 2026-12-15, which ran outside the repository, computed the first rows; the rows with a path follow the writers in [`new-record-types.json`](../../../packages/naive/src/functions/human-capital/new-record-types.json). In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. The checker script of 2026-12-15, which ran outside the repository, computed the first rows; in the rows with a path, the writers are the elements that declare the type as an output or as a record they write. In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
 A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given. A row with a path names the file it is kept in now; for the others the new names are not decided.
 
@@ -19,13 +19,13 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | role | 7.1.2.15, 7.1.2.16 | 7.1.2 | 7.1 (lifted) | hr-planning.json, section |
 | skill | 7.1.4 | 7.1.4 | 7.1 (lifted) | `people/skills/<id>.json` |
 | job-requisition | 7.1.2, 7.2.1, 7.2.1.2, 7.2.1.3, 7.2.1.4, 7.2.1.5, 7.2.1.6, 7.2.1.7, 7.2.2, 7.2.2.1, 7.2.3, 7.2.3.1, 7.2.5, 7.2.5.3, 7.2.5.3.1 | 7.0 | 7.0 | `people/requisitions/<id>.json` |
-| training-plan | 7.3.1.1, 7.3.3.1, 7.3.3.2, 7.3.3.3, 7.3.3.4, 7.3.4.3, 7.3.4.4 | 7.3 | 7.3 | `people/training-plans/<id>.json` |
+| training-plan | 7.3.1.1, 7.3.3.1, 7.3.3.2, 7.3.3.3, 7.3.3.4, 7.3.4.2, 7.3.4.3, 7.3.4.4 | 7.3 | 7.3 | `people/training-plans/<id>.json` |
 | training-record | 7.3.1.2, 7.3.4.5, 7.3.4.6 | 7.3 | 7.3 | `people/training-records/<id>.json` |
 | performance-review | 7.3.2, 7.3.2.1, 7.3.2.2, 7.3.2.3 | 7.3.2 | 7.3 (lifted) | `people/performance-reviews/<id>.json` |
 | meeting-obligation (one-on-one) (schema not built) | 7.3.2.4 | 7.3.2.4 | 7.3 (lifted) | employee-development.json, section |
 | employee-case (schema not built) | 7.4.4, 7.7.2 | 7.0 | 7.0 | people.json, one file per entry |
 | employment-contract | 7.2.4, 7.2.4.1, 7.2.4.2, 7.2.4.3, 7.4.2, 7.5.1, 7.5.1.5 | 7.0 | 7.0 | `people/employment-contracts/<id>.json` |
-| compensation-plan | 7.5.1, 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3, 7.5.3.2 | 7.5 | 7.5 | `people/compensation-plans/<id>.json` |
+| compensation-plan | 7.5.1, 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3, 7.5.3.1, 7.5.3.2 | 7.5 | 7.5 | `people/compensation-plans/<id>.json` |
 | benefit-enrollment | 7.5.2, 7.5.2.2 | 7.5.2 | 7.5 (lifted) | `people/benefit-enrollments/<id>.json` |
 | shift-schedule | 7.7.6 | 7.7.6 | 7.7 (lifted) | `people/schedules/<id>.json` |
 | timesheet | 7.7.6 | 7.7.6 | 7.7 (lifted) | `people/timesheets/<id>.json` |
