@@ -693,6 +693,9 @@ export const writeRecordEffect = (ctx: WriteContext): Effect.Effect<Answer, Naiv
   return lock === null ? writeRecordInner(ctx) : Effect.scoped(Effect.andThen(lockFile(ventureFile(ctx.dir, lock)), writeRecordInner(ctx)));
 };
 
+/** The record types whose own hook reads the business's folder before it admits a write. */
+const JUDGED_AT_HOME: ReadonlySet<string> = new Set(["worker", "permission", "signing-key"]);
+
 const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested, params, input, actor, actor_id, via, provenance, venture, workspace, store, src, attrs, remote, projector, programRun = null, deprecated, base: callerBase }: WriteContext): Effect.fn.Return<Answer, NaiveError, VentureServices> {
   const fs = yield* VentureFs;
   const inp = isObj(input) ? input : undefined;
@@ -987,7 +990,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // Independent write check hook (packages/naive/src/router/write-check.ts, EE-257): with a person's judge consent, an
   // agent's write that a confidence rule covers is judged before the gate, and the judge's number replaces the agent's
   // own on the write the gate, the ledger and the provenance line read. A person's write is never checked.
-  const checked = remote ? null : yield* writeCheckEffect({ dir, route, table: r.route, recordType: r.record, schema: r.schema ?? undefined, record: rec, file, person: !agentWrite, projector, role: actor_id, provenance });
+  const exists = remote ? (yield* readItem(store, file)) !== null : yield* fs.exists(ventureFile(dir, file));
+  const checked = yield* writeCheckEffect({ dir, exists, route, table: r.route, recordType: r.record, schema: r.schema ?? undefined, record: rec, person: !agentWrite, projector, role: actor_id, provenance });
   if (checked) provenance = checked.provenance;
   const confidenceFields = (): Obj => {
     const n = provenance.confidence === undefined || provenance.confidence === null || provenance.confidence === "" ? NaN : Number(provenance.confidence);
@@ -1012,7 +1016,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   const held = actor !== "person" ? holding(dir, file) : null;
   // The venture's own fail-closed routes (naive.config.json, the gate, EE-073) hold an agent's write too.
   // Gate group hook (X-1 to X-6, U-4): the venture's gate decides; a refusal stops the write here.
-  const configured = (yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector, ...(remote ? { exists: (yield* readItem(store, file)) !== null } : {}) })) ?? waits?.hold ?? null;
+  const configured = (yield* gateWriteEffect({ dir, r, route, requested, file, actor, actor_id, provenance, gate, projector, exists })) ?? waits?.hold ?? null;
   if (configured?.then === "refuse") return { ok: false, error: configured.why, gate_rule: configured.rule, refused_by: configured.source };
   // Only a person settles a decision (EE-058): an agent's write that marks one decided, or names who
   // approved it, is a draft whatever the decision's class.
@@ -1064,7 +1068,11 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // version scope is a draft whatever the record's class. An agent drafting or revising a proposed cut commits nothing.
   const commitsVersion = r.record === "version-scope"
     && versionScopeCommits((yield* storedIn(store, file)) as Partial<VersionScope> | null, rec as Partial<VersionScope>);
+  // What a role may write, a worker and a signing key are admitted against the business's own records (the hooks above),
+  // so in another source nothing has judged an agent's write of one, and it is a person's.
+  const unjudged = remote && JUDGED_AT_HOME.has(r.record);
   const settles = decisionHeld
+    || unjudged
     || recordHeld
     || (r.record === "decision" && (rec.status === "decided" || rec.approved_by != null || (isObj(rec.provenance) && rec.provenance.approved_by != null)))
     || (r.record === "goal" && goalSettles(storedGoal, rec as Goal))
@@ -1084,6 +1092,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     : held ? `decision ${held.id} ${held.why}`
     : configured ? configured.why
     : commitsVersion ? "only a person commits what a version ships"
+    : unjudged ? `an agent's ${r.record} is checked only in the business's own folder`
     : editHeld ?? (recordHeld ? `only a person moves a ${r.record} that way` : "only a person settles a decision");
   // A draft waits only in the business's own folder. A source written in place would take an agent's write at once, as
   // if a person had said yes, so what would wait at home is refused there. A pull-request source holds it itself.
