@@ -15,13 +15,13 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { url: "https://np.edu/about/board-policy/documents/policy-template-npc.pdf", ref: main, machine: 1 }
-          - { url: "https://np.edu/about/board-policy/documents/policy-template-npc.pdf", ref: main, machine: 2 }
+          - { url: "https://des.mt.gov/Preparedness/Distribution/Distribution-Management-Plan-Guide-2.0.pdf", ref: main, machine: 1 }
+          - { url: "https://des.mt.gov/Preparedness/Distribution/Distribution-Management-Plan-Guide-2.0.pdf", ref: main, machine: 2 }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: "22.19", cache: npm }
       - run: npm ci --ignore-scripts
-      - run: for i in $(seq 1 4); do node packages/naive/src/checks/check-document-sources.ts --open "${{ matrix.url }}" > out.txt 2>&1; echo "try $i exit $?"; wc -c out.txt; head -c 400 out.txt; sleep 5; done
+      - run: for i in $(seq 1 3); do node packages/naive/src/checks/check-document-sources.ts --open "${{ matrix.url }}" > out.txt 2>&1; echo "try $i exit $?"; wc -c out.txt; head -c 400 out.txt; sleep 5; done
         shell: bash {0}
