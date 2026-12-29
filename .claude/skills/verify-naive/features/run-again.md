@@ -4,7 +4,7 @@ A founder ends a process at a question, and runs it again from a step they name.
 
 ## Sub-features
 
-- `ended`: ending a run says how to run it again, with its id.
+- `ended`: ending a run says how to run it again, with its id. So does a run that is done.
 - `steps`: naming no step lists the steps and says which ones that run did not finish.
 - `again`: a new run starts from the step, and asks what it lacks.
 - `killed`: what is left says that it is a rerun, and starting the process goes on with it.

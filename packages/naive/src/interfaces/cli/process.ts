@@ -5,7 +5,7 @@
 //   naive process yes <question> --by <you> [--set <field>=<value>]...
 //   naive process no <question> --by <you> [--why "<your words>"]
 //   naive process retry|end <question> --by <you>
-//   naive process rerun <run> [--from <step>] --by <you>   run a finished run again from one of its steps
+//   naive process rerun <run> [--from <step> --by <you>]   run a finished run again from one of its steps
 //
 // A process is named by its id, such as 6.2.2. One that runs once for each record of a type is started for every record
 // that is due, or for the one `--for` names by its name or id. A question is named by the code printed beside it. The code
@@ -52,7 +52,7 @@ const USAGE = `usage: naive process                              every question 
        naive process yes <question> --by <you> [--set <field>=<value>]...
        naive process no <question> --by <you> [--why "<your words>"]
        naive process retry|end <question> --by <you>
-       naive process rerun <run> [--from <step>] --by <you>   run a finished run again from one of its steps, or see its steps
+       naive process rerun <run> [--from <step> --by <you>]   run a finished run again from one of its steps, or see its steps
        naive process now                          only what cannot wait, such as a system that is down
        naive process answers [<id>]               what you answered before and may change
        naive process change <answer>              be asked one of those again; the old answer stands until you give a new one
@@ -177,7 +177,7 @@ const stoppedText = (p: Program, t: RunTrace, what: string): string => {
 };
 
 /** What a run came to, in words, or null when all it did was ask. */
-const outcomeText = (p: Program, s: Started, about: string): string | null => {
+export const outcomeText = (p: Program, s: Started, about: string): string | null => {
   const what = `${p.title} (${p.id})${about}`;
   if (s.kind === "under-way") return `${what} is being run by another process just now, so nothing was started.`;
   const t = s.trace;
@@ -187,7 +187,7 @@ const outcomeText = (p: Program, s: Started, about: string): string | null => {
   if (t.outcome === "ended") return `Ended: ${what}. Start it again with naive process ${p.id}${t.run ? `, or from one of its steps with naive process rerun ${t.run}` : ""}.`;
   if (!Object.keys(p.activities).length) return `${what} did nothing, because its steps are not written yet.`;
   if (t.outcome === "waiting") return stoppedText(p, t, what);
-  return [`Done: ${what}.`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
+  return [`Done: ${what}.${t.run ? ` To run it again from one of its steps: naive process rerun ${t.run}` : ""}`, ...(t.lowered?.length ? ["  It leaves this open:", ...t.lowered.map((l) => `  - ${inWords(p, l)}`)] : [])].join("\n");
 };
 
 /** What a run that finished, ended or stopped used of the model, or null when it asked none or only asks a person something. */
