@@ -57,6 +57,14 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/other-source-hold-test.ts"
     ],
-    "agreed_by": "EE-749"
+    "agreed_by": "EE-749",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/other-source-hold-test.ts",
+        "at": "58b9ade2fc2d06792a709a9b53f34f03e6f36f6c",
+        "what": "An extra case (EE-689). The case for two answers at once accepted either answer and looked at a refusal only when there was one, so it passed without any compare. The new case holds the source's lock until both answers wait for it, and then exactly one is refused and the accepted one stands. No case and no assertion is removed, so the test asks for more than before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
