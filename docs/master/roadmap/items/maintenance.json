@@ -207,6 +207,7 @@
     "essence-build-things",
     "record-obligations-baseline",
     "people-list-keeps-a-founder",
+    "write-says-what-it-needs",
     "people-founder-on-postgres",
     "terminal-on-postgres",
     "removals-inventory",
