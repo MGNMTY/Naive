@@ -82,7 +82,6 @@ const CLAIMABLE = 'script=$1 branch=$2 dry=$3; shift 3; for b in "$@"; do node "
 /** What GitHub runs on a ready pull request. before-push-test.ts holds this list to the workflows. */
 export const GATES: readonly Gate[] = [
   { name: "the build is ready", settles: "preflight", live: false, againstMain: true, evidence: "preflight", command: (c) => node("packages/daedalus/scripts/preflight.ts", ...range(c)) },
-  { name: "open pull requests that overlap", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--catch-up", ...draft(c)) },
   { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c)) },
   { name: "no new open question and no new not-built line", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/src/checks/check-only-shrinks.ts", ...range(c)) },
   { name: "lists that only shrink", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },

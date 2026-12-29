@@ -1,0 +1,259 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "system-test.schema.json",
+  "title": "System test",
+  "description": "One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer. At <business>/it/system-tests/<id>.json (ISO/IEC/IEEE 29119-3:2021, test documentation).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "kind",
+    "checks"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is tried, in one line"
+    },
+    "kind": {
+      "enum": [
+        "before-use",
+        "in-place",
+        "way-back",
+        "after-recovery"
+      ],
+      "description": "Before use, something is tried before anybody relies on it, a tool nobody has bought yet included. In place, it is shown to work where it runs. The way back is the return to the earlier state. After recovery, what came back is checked before people are let in again"
+    },
+    "change": {
+      "type": "string",
+      "description": "The change that is tried, or whose way back is tried"
+    },
+    "release": {
+      "type": "string",
+      "description": "The release that is tried, as one bundle or once it is in"
+    },
+    "services": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The services that are tried"
+    },
+    "configuration_items": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "The systems and devices that are tried or that it has to work with, and the environment it is tried in"
+    },
+    "incident": {
+      "type": "string",
+      "description": "The incident after which it is checked that everything is back"
+    },
+    "testers": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Who tries it, by person id or role and never by name"
+    },
+    "starts": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day it is tried"
+    },
+    "ends": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day it is tried, early enough to mend what fails and try again"
+    },
+    "data": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Which data is used, and how real people's details are kept out of it"
+    },
+    "checks": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "task",
+          "expected"
+        ],
+        "properties": {
+          "task": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One real task that is tried, or one thing that is looked at"
+          },
+          "expected": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be seen for it to pass, written before it is tried"
+          },
+          "seen": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What was seen"
+          },
+          "outcome": {
+            "enum": [
+              "passed",
+              "failed",
+              "not-run"
+            ],
+            "description": "How it went. It is left out until the test is over, and not run means that it was planned and left undone"
+          }
+        }
+      }
+    },
+    "result": {
+      "enum": [
+        "passed",
+        "failed"
+      ],
+      "description": "The answer for the whole test. A person may let it pass with a failed check, and both stay to be seen"
+    },
+    "confirmed_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id of whoever stands behind the answer"
+    },
+    "confirmed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they gave it"
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The earlier test of the same thing that this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "System test follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

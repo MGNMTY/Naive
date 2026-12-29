@@ -8,11 +8,14 @@ import { ConfigurationItem } from "../../../../../records/types/configuration-it
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Incident } from "../../../../../records/types/incident.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { SecurityAlert } from "../../../../../records/types/security-alert.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Policy } from "../../../../../records/types/policy.record.ts";
 
 // APQC PCF 8.0, element 20912, name: "Monitor IT infrastructure security"
 // APQC PCF 8.0, element 20912, definition: "Identifying, examining, and recognizing any flaw or breach in security of IT infrastructure. Ensure that protocols and guidelines for individual IT components are being followed and there is no misuse of information and breach of individual or organizational privacy."
 // Ours, printed from the slots below, name: "Watch the controls on the security of the IT infrastructure"
-// Ours, printed from the slots below, definition: "Watch the controls on the security of the IT infrastructure, so that a mistake or a fraud in the security of the IT infrastructure is stopped, or seen soon after. The risk it holds down is stated by it threat assessment, which activity 8.3.3.2 computes. What it checks or limits is stated by the configuration item record and the connection record. It is performed by the team plan record. When it runs is stated by nothing, because no record says how often security is checked. That it ran is shown by operations health, which activity 8.7.6.7 computes. What follows when it fails is stated by the incident record. It starts when a probe fails, a check fails or a job misses. It reads the connection and configuration item records. The IT agent performs it. It computes operations health."
+// Ours, printed from the slots below, definition: "Watch the controls on the security of the IT infrastructure, so that a mistake or a fraud in the security of the IT infrastructure is stopped, or seen soon after. The risk it holds down is stated by it threat assessment, which activity 8.3.3.2 computes. What it checks or limits is stated by the configuration item record and the connection record. It is performed by the team plan record. When it runs is stated by nothing, because no record says how often security is checked. That it ran is shown by operations health, which activity 8.7.6.7 computes. What follows when it fails is stated by the incident record. It starts when a probe fails, a check fails or a job misses. It reads the connection, configuration item and policy records. The IT agent performs it. It writes the security alert and request records. It computes operations health."
 export const e8_7_6_7: Element = {
   id: "8.7.6.7", level: 4, parent: E8_7_6,
   pcf_id: 20912,
@@ -25,11 +28,16 @@ export const e8_7_6_7: Element = {
     evidence: proposed({ computed: OperationsHealthComputation, from: E8_7_6_7 }, TEMPLATE_DRAFT),
     failed: proposed({ record: Incident }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: OperationsHealth, type: "computed", place: "inside", by: OperationsHealthComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: [
+    { record: OperationsHealth, type: "computed", place: "inside", by: OperationsHealthComputation },
+    { record: SecurityAlert, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
+    { record: Policy, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
