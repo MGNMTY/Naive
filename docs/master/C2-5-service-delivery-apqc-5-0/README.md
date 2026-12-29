@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape |
-| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 5.0 Deliver Services, Definitions and Key Measures; the record schemas on main |
@@ -22,10 +22,11 @@ Service delivery is function 5.0 of the 13. It is how the business delivers a se
 
 The function is a switch. It runs only while a person has switched it on, and a business that sells no service never switches it on.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups and 12 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 5 record types is owned, the inputs, the inbound and outbound requests, the 5 needs, the reads deleted, and one contract row per process.
+- [The moves and scenarios of an offer and an engagement](scenarios.md): the moves each may make and who makes them, with the engagement's changes of scope and deliverables, and two people acting on one at once.
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
@@ -340,7 +341,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 - Record schemas for the service system and the service run, and the field changes of needs N4 and N5.
 - The function switch as a venture control with its decision card, shared with Supply chain.
-- Build contracts and lifecycle models for the service offer, the service engagement, the service system, the service run and the switch; the service-level contract brought to the writers and owner the placement rule gives.
+- Build contracts and lifecycle models for the service system, the service run and the switch; the service-level contract brought to the writers and owner the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SD-3 to SD-9.
