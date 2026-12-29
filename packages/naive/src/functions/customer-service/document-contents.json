@@ -4454,8 +4454,8 @@
     {
      "item": "Each piece of evidence, where it came from and what it shows",
      "state": "absent",
-     "fix": "other-record",
-     "note": "fraud-case.evidence[] holds each piece: what it is and what it shows, when it was gathered and by whom, and where it is kept. Part of this is not in the source of this row (what each piece of evidence shows): our own addition.",
+     "fix": "add-field",
+     "note": "fraud-case.evidence[].what holds what each piece is and what it shows; evidence[] needs from, where the piece came from. Part of this is not in the source of this row (what each piece of evidence shows): our own addition.",
      "fields": [],
      "holder": "fraud-case"
     },
