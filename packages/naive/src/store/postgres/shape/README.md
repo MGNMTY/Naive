@@ -42,6 +42,7 @@ Run its test: `node packages/naive/src/store/postgres/shape/table-from-schema-te
 text and starts no database.
 The tests that start a real Postgres are named below.
 The periods of a master record on a real Postgres: `node packages/naive/src/store/postgres/shape/dated-test.ts`.
+`node packages/naive/src/store/postgres/shape/column-names-test.ts` tries every word Postgres knows as a field, on a real Postgres.
 
 What the same question costs either way, measured on a real Postgres 18.7 with 50,000 competitors
 (`value json` exactly as `version` keeps it today, against the generated table with one index):
