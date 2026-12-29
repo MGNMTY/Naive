@@ -8,7 +8,7 @@ import { join } from "node:path";
 import { Effect, Exit } from "effect";
 import { runSync } from "../../core/effect/run.ts";
 import type { IdeaProfile } from "../../records/types/records.d.ts";
-import { actOnSlot, type ActInput } from "../idea.ts";
+import { actOnSlot, readingId, type ActInput } from "../idea.ts";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { REGISTERED } from "./index.ts";
 import { CONFIRMED_STANDS, EVENTS, LINES, STATUSES, slotStatus, transition } from "./idea-slot.ts";
@@ -88,7 +88,9 @@ const workspace = () => {
     slot: () => (JSON.parse(bytes() ?? '{"slots":{}}') as IdeaProfile).slots.problem,
     /** What the act did: the state the slot moved to, or the refusal's tag and rule. */
     act: (o: Omit<ActInput, "idea" | "slot">): string => {
-      const e = runSync(Effect.exit(actOnSlot(ws, { idea: "avocados", slot: "problem", ...o })));
+      // A confirm names the reading the person was shown, which is the one the slot holds.
+      const shown = o.event === "confirm" ? (JSON.parse(bytes() ?? '{"slots":{}}') as IdeaProfile).slots.problem : undefined;
+      const e = runSync(Effect.exit(actOnSlot(ws, { idea: "avocados", slot: "problem", ...(shown ? { reading: readingId(shown) } : {}), ...o })));
       if (Exit.isSuccess(e)) return e.value.provenance === null ? `${e.value.to}, nothing written` : e.value.to;
       const f = Exit.findErrorOption(e);
       return f._tag === "Some" ? `${f.value._tag} ${f.value._tag === "Refused" ? f.value.rule : ""}` : "died";
