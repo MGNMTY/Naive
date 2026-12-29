@@ -374,7 +374,7 @@
      "item": "The benchmark each target was set against",
      "state": "absent",
      "fix": "other-record",
-     "note": "benchmark-comparison holds median, top_quartile, peer_group and source for one metric; targets holds the line and no reason for it. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "benchmark-comparison holds median, top_quartile, peer_group and source for one metric, and support-policy.targets[] holds the line itself. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "benchmark-comparison"
     },
@@ -1943,7 +1943,7 @@
    "document": "Warranty investigation report",
    "alternative": "8D problem analysis report",
    "basis": "sourced",
-   "source": "https://webarchive.library.unt.edu/web/20130214090937id_/http://www.apd.army.mil/pdffiles/r702_7.pdf",
+   "source": "https://www.dcma.mil/Portals/31/Documents/Policy/DCMA_INST_1102.pdf",
    "writes": [
     "support-case"
    ],
@@ -1962,7 +1962,7 @@
      "item": "How the item was examined, by whom and when",
      "state": "absent",
      "fix": "add-field",
-     "note": "returned-item, a record type drafted on December 23 and not on main, holds it in checks. Part of this is not in the source of this row (the date the item was examined, and a field for how it was examined): our own addition.",
+     "note": "returned-item, a record type drafted on December 23 and not on main, holds it in checks. Our own addition: the date the item was examined, and a field for how it was examined.",
      "fields": []
     },
     {
