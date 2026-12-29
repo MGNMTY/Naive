@@ -6,7 +6,6 @@ import { readSchema } from "../records/index.ts";
 import { elementId } from "../core/element-id.ts";
 import { activity, process, task, unchecked, unwritten, type Program, type ProgramTrigger } from "../engine/program/program.ts";
 import { allPrograms } from "../functions/programs.ts";
-import { readSchema } from "../records/index.ts";
 import type { RecordHandle } from "../records/record-type.ts";
 import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";

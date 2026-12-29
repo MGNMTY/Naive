@@ -13,6 +13,8 @@ import type { Facts } from "../../../../../engine/program/program.ts";
 
 const rules = (f: Facts): readonly Value[] => live(f, Obligation, "not-applicable").filter((o) => o["kind"] !== "tax");
 const materials = (f: Facts): readonly Value[] => live(f, HazardousSubstance, "retired");
+/** What the names of all its requests begin with: a day of this millennium. An audit another process asks for by its subject alone begins with a letter there, so neither reads the other's back. */
+const BY_YEAR = `${requestIdFor(Audit)}--2`;
 /** What the names of this year's requests begin with: one audit a year covers every rule, so it is named by the last day of the year. */
 const inYear = (year: string): string => `${requestIdFor(Audit)}--${year}-12-31--${Obligation.id}--`;
 /** The name of this year's request, as every process names it (EE-609): by the first rule, and by the one it had when it was first asked. */
@@ -38,7 +40,7 @@ const wants: Wants = (f) => {
   }];
 };
 const ask = asking({
-  title: "Ask for an audit of how hazardous materials are kept", reads: [Obligation, HazardousSubstance], mayRead: [WasteManifest], wants, ids: `${requestIdFor(Audit)}--`,
+  title: "Ask for an audit of how hazardous materials are kept", reads: [Obligation, HazardousSubstance], mayRead: [WasteManifest], wants, ids: BY_YEAR,
   words: "Say in `about` what the audit covers, in plain sentences: each material and the place it is kept, each rule it is held to, and the loads sent away. Use each phrase of must_say word for word. Add nothing that is not shown.",
 });
 
