@@ -211,7 +211,7 @@ at("an open pull request gets its new text before the push, because the verifier
   d.commit("fix: more", { "a.txt": "two\n" }); d.pulls([{ number: 7, draft: false, body: "Old text." }]);
   await d.read();
   assert.equal((await d.run()).state, "up");
-  assert.equal(d.onGitHub[0]?.body, `The work.\n\n<!-- before-push: ${d.head.slice(0, 12)} -->\n`);
+  assert.equal(d.onGitHub[0]?.body, "The work.\n");
   assert.deepEqual(d.calls.filter((c) => c.method !== "GET"), [{ method: "PATCH", path: "repos/o/r/pulls/7", at: old }], "one write, before the push, and no verdict posted");
   assert.equal(d.onOrigin(), d.head);
 });

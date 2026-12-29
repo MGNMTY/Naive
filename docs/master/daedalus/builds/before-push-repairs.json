@@ -1,0 +1,32 @@
+{
+  "id": "before-push-repairs",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-763",
+    "EE-703"
+  ],
+  "no_design": "It adds to what the push command of EE-763 tells a later reader about the faults of the reading before: words that explain a fault are no repair of it. Which readings are asked for and what has to pass before a push do not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-763",
+        "case": "a later reading is told that words which explain a fault do not repair it, and the first reading of a branch is told nothing of repairs",
+        "test": "packages/daedalus/scripts/ship/before-push-repairs-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/before-push-repairs-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/ship/before-push-repairs-test.ts"
+    ],
+    "agreed_by": "EE-763"
+  }
+}
