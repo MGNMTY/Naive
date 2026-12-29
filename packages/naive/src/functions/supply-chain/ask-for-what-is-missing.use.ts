@@ -1,5 +1,5 @@
-// A founder works through Supply Chain and is asked for what it lacks, as that founder would do it. Each process starts by
-// itself, waits for no other, and says what the business lacks when it has too little to go on.
+// A founder works through Supply Chain and is told what it lacks, as that founder would do it. Each process starts by
+// itself, waits for no other, and says which records the business lacks.
 //   node packages/daedalus/src/groundwork/run-use.ts <this file> --write
 import { Effect } from "effect";
 
@@ -10,8 +10,8 @@ const inside = (...words: readonly string[]): readonly string[] => ["env", "-C",
 // The product imports nothing of the build kit (EE-420), so the runner checks this shape when it loads the file.
 export const use = {
   id: "ask-for-what-is-missing",
-  who: "a founder who makes a product and starts on how it is made, stored and delivered",
-  wants: "A founder is asked for what Supply Chain lacks",
+  who: "a founder who makes a product and starts on how it is made and how its lots are numbered",
+  wants: "A founder is told what Supply Chain lacks",
   world: (given: { readonly folder: string; readonly database?: string }) => Effect.succeed({ ...given, env: {} }),
   steps: [
     {

@@ -145,8 +145,8 @@
     {
       "type": "forecast",
       "route": "finance/forecasts/<id>.json",
-      "writer": "9.1.2",
-      "owner": "9.1",
+      "writer": "9.1.2 and 4.1.2",
+      "owner": "0",
       "version": 1,
       "migration_from": null
     }

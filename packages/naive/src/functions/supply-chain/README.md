@@ -36,7 +36,7 @@ Each of the 18 has one rule in its own folder that says what it wants, and [`rai
 A request is named after the record wanted and what it is about, never after who asks.
 
 A founder reaches each of the 18 with `naive process` and the number of its process, such as `naive process 4.3.4`.
-No process waits for another ([EE-604](../../../../../docs/decisions/EE-604.json)), and one with too little to go on says what the business lacks.
+No process waits for another ([EE-604](../../../../../docs/decisions/EE-604.json)), and one that finds no record of a type it reads says which the business lacks.
 [`ask-for-what-is-missing.use.ts`](./ask-for-what-is-missing.use.ts) plays two of them, and [its recording](./ask-for-what-is-missing.recording.md) shows what a founder sees.
 
 ```mermaid

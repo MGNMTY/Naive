@@ -45,7 +45,7 @@ Definition: Says how much of each physical product customers will want and when,
 | Activity | What it adds |
 |---|---|
 | 4.1.2.1 Develop baseline demand forecasts | a draft demand forecast for the next month from sales history |
-| 4.1.2.2 Collaborate demand with customers | customer and pipeline evidence (customers, opportunities, sales orders) on a request that 4.1.2.3 puts beside the draft |
+| 4.1.2.2 Collaborate demand with customers | what a customer said about an open opportunity, in their own words, as a request that 4.1.2.3 puts beside the draft |
 | 4.1.2.3 Develop demand consensus forecast | the consensus forecast, a person's decision taken with Marketing and Sales |
 | 4.1.2.4 Determine available to promise | the computed available to promise per product and period |
 | 4.1.2.5 Monitor activity against demand forecast and revise forecast | a draft revision of the months still open when actual orders leave the forecast band |
