@@ -55,7 +55,6 @@
     "financial-instrument",
     "financial-statement",
     "fixed-asset",
-    "forecast",
     "founder",
     "founder-agreement",
     "fraud-case",
@@ -194,6 +193,7 @@
   ],
   "unproved": [
     "artifact",
+    "forecast",
     "knowledge-sources"
   ]
 }

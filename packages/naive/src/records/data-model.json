@@ -5672,13 +5672,13 @@
     {
       "id": "forecast",
       "layer": "purpose",
-      "function": "finance",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/forecast.schema.json",
       "generator": "packages/naive/src/engine/generators/forecast.ts",
       "route": "finance/forecasts",
-      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/finance/forecasts/*.json",
         "packages/naive/src/records/examples/**/finance/forecasts/*.json"
