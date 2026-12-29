@@ -12,23 +12,27 @@ import { Channel } from "../../../../records/types/channel.record.ts";
 import { Competitor } from "../../../../records/types/competitor.record.ts";
 import { Contract } from "../../../../records/types/contract.record.ts";
 import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
+import { Customer } from "../../../../records/types/customer.record.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Partner } from "../../../../records/types/partner.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+export const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const PartnerChannelSelected = owed("partner-channel-selected", "trigger", "an event with no module yet", "a partner channel is selected");
 const MajorCustomerNamed = owed("major-customer-named", "trigger", "an event with no module yet", "a major customer is named");
 
 // APQC PCF 8.0, element 10130, name: "Develop sales partner/alliance relationships"
 // APQC PCF 8.0, element 10130, definition: "Cultivating an alliance of partners by identifying, analyzing, negotiating, and managing partnerships with other economic agents."
 // Ours, printed from the slots below, name: "Build the relationship with new sales partners and major resellers"
-// Ours, printed from the slots below, definition: "Build the relationship with new sales partners and major resellers, so that new sales partners and major resellers and the business both keep getting what they stay for. The other side is stated by the relationship record and the customer account record. What the business gets from it is stated by the contract record. What the business owes them is stated by the contract record and the alliance program decision. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from the relationship record and the customer account record. It starts when a partner channel is selected or a major customer is named. It reads the channel, segment, relationship, product, competitor, obligation, risk and budget records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the contract, relationship, customer account and campaign records. It records the alliance program decision. It compiles trade calendar."
+// Ours, printed from the slots below, definition: "Build the relationship with new sales partners and major resellers, so that new sales partners and major resellers and the business both keep getting what they stay for. The other side is stated by the relationship record and the customer account record. What the business gets from it is stated by the contract record. What the business owes them is stated by the contract record and the alliance program decision. Who speaks to them, and how often, is stated by the partner record. What has passed between them is stated by the interaction record. How it stands now is seen from the relationship record and the customer account record. It starts when a partner channel is selected or a major customer is named. It reads the channel, segment, relationship, product, competitor, obligation, risk, budget, partner, customer, sales order and contract records. It is held to the publication policy and decision rights records. The marketing and sales agent performs it. It writes the contract, relationship, customer account, campaign, decision record, meeting and interaction records. It records the alliance program decision. It compiles trade calendar."
 export const e3_4_2: Element = {
   id: "3.4.2", level: 3, parent: E3_4,
   pcf_id: 10130,
@@ -47,6 +51,9 @@ export const e3_4_2: Element = {
     { record: CustomerAccount, type: "stored", place: "inside" },
     { record: Campaign, type: "stored", place: "inside" },
     { record: AllianceProgramDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Meeting, type: "stored", place: "inside" },
+    { record: Interaction, type: "stored", place: "inside" },
     { record: TradeCalendarDocument, type: "compiled", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
@@ -59,6 +66,10 @@ export const e3_4_2: Element = {
     { record: Obligation, place: "inside" },
     { record: Risk, place: "inside" },
     { record: Budget, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: Customer, place: "inside" },
+    { record: SalesOrder, place: "inside" },
+    { record: Contract, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },
