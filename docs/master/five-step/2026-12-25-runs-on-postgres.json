@@ -19,6 +19,21 @@
       "why": "The real process the tests run on Postgres, and the test that it leaves the same records as on a folder."
     },
     {
+      "paths": "packages/naive/src/functions/service-delivery/what-the-rules-read.ts",
+      "verdict": "keep",
+      "why": "Service Delivery's rules ask here what day it is. The business's time zone has to be read as a record is, so that a rule on Postgres can get it too, where there is no folder to look in."
+    },
+    {
+      "paths": "packages/naive/src/functions/service-delivery/deliverable-due-soon.ts",
+      "verdict": "keep",
+      "why": "A rule that compares due dates with that day."
+    },
+    {
+      "paths": "packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.4-assure-service-delivery-system-service/behind-on-a-promise.ts",
+      "verdict": "keep",
+      "why": "A rule that compares due dates with that day."
+    },
+    {
       "paths": "packages/naive/src/interfaces/**",
       "verdict": "keep",
       "why": "The command, the MCP server and the question in a harness work on the business the caller's key opens. The page a person answers on is served from here or from the hosted package."
@@ -39,7 +54,7 @@
       "why": "Names the new folder."
     },
     {
-      "paths": "packages/naive/src/engine/connections*",
+      "paths": "packages/naive/src/engine/connections/**",
       "verdict": "add",
       "why": "The connection port and its Nango adapter, for Gmail only."
     },
@@ -54,6 +69,11 @@
       "why": "The layer of each new folder and the entry of each new technology."
     },
     {
+      "paths": "packages/daedalus/scripts/check-stack-register*.ts",
+      "verdict": "keep",
+      "why": "It reads the Postgres version the database tests accept and the one CI starts for the site, so the stack register, the tests and CI cannot name different ones."
+    },
+    {
       "paths": "package.json",
       "verdict": "keep",
       "why": "Effect's Postgres client, at Effect's own pinned version."
@@ -62,6 +82,11 @@
       "paths": "package-lock.json",
       "verdict": "keep",
       "why": "The same."
+    },
+    {
+      "paths": "packages/daedalus/scripts/quick-check*.ts",
+      "verdict": "keep",
+      "why": "This build's harness test gives a whole exchange 40 seconds and must run alone, which test.ts arranges and the quick check does not. This build makes the quick check run alone, after the others, every step test.ts names in exclusive, and tests it."
     },
     {
       "paths": "packages/naive/src/engine/workflow-wait-test.ts",
@@ -82,6 +107,31 @@
       "paths": "docs/master/**",
       "verdict": "keep",
       "why": "The rules on running on Neon, on talking with a harness and on reaching an outside tool name their tests as they are built."
+    },
+    {
+      "paths": "packages/naive/importers/person-moves.ts",
+      "verdict": "add",
+      "why": "Writes the list of moves only a person may make, from the same rules that guard a business kept in files, so the tables read one list and nobody types a second one by hand."
+    },
+    {
+      "paths": "packages/naive/src/engine/decisions.ts",
+      "verdict": "keep",
+      "why": "Signing a decision. It now also signs one that is kept on Postgres, by the same rule as in a folder."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/connection.ts",
+      "verdict": "keep",
+      "why": "Names the fields of a connection that are anybody's to change, so the list for the tables reads them and does not repeat them."
+    },
+    {
+      "paths": "packages/naive/src/engine/reasons.ts",
+      "verdict": "keep",
+      "why": "Reads the records a decision rests on. It now also reads them where they are kept on Postgres."
+    },
+    {
+      "paths": "packages/naive/src/engine/document-records-test.ts",
+      "verdict": "keep",
+      "why": "Tests a document made from the records on Postgres. A rule the tables gain, such as what waits to go live, changes how it writes its records, and none of its cases."
     }
   ]
 }

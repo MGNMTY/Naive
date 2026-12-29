@@ -1,0 +1,27 @@
+{
+  "id": "EE-662",
+  "date": "2026-12-27",
+  "decision": "A risk may be marked political, such as unrest or a change of government, separate from regulatory. The agents added how it is held: political is one more value of the risk record's category, a limit in a policy may be for political risks too, because a limit's kinds are the kinds a risk has, and a rule the business has to meet stays regulatory. Not built on main.",
+  "why": "Torian was asked on 2026-12-27 as number 32 of a list: \"may a risk be marked political, such as unrest or a change of government, separate from regulatory?\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv8XS1aPoCdWbJmBasjGiQ5Ds). At 03:17Z Torian answered \"Go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8CpBr7SQsJnWTj7gtjXMkdQ). The risk record had nine categories and none for this, so a political risk could only be filed as regulatory or strategic. ISO 31000:2018, clause 5.4.1, names political factors beside legal and regulatory ones in the context a business looks at.",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/risk.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/records/policy.schema.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A political risk filed as regulatory, or a policy's limit that cannot be for a kind a risk has.",
+    "owner": "F-master"
+  }
+}

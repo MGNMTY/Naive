@@ -9,6 +9,10 @@
 //                                                   the prompt, and spawn deploys a temporary worker of that agent, run once a person activates it (EE-213, EE-235)
 //   naive <route> <action> | decide | decisions | accept | ...
 //                                                   every record command of mentura runs here too: see naive help
+//   naive <route>/<id> write --input <file.json> --as person
+//                                                   write one record from a file that holds all of it as JSON, such as
+//                                                   naive supply-chain/items/<id>. With no --input it says what the
+//                                                   record must have and may have
 //   naive dev [--port 4331]                         the setup page at /setup and the board, live: edit a record and it updates; each saved
 //                                                   record is checked against its schema as you go (I-17, I-24)
 //   naive build                                     check every package and write a release (I-17)
@@ -91,9 +95,14 @@
 //   naive process yes <question> --by <person> [--set <field>=<value>]... | no <question> --by <person> [--why "<words>"]
 //                                                   answer one, named by the code beside it. Only a person answers, and at a
 //                                                   terminal the questions are put one at a time
+//   naive process rerun <run> [--from <step> --by <person>]  run a finished run again from one of its steps, or see its steps
 //   naive process now                               only what cannot wait, such as a system that is down
 //   naive process answers [<id>] | change <answer>  the answers you gave that you may change, and one of them asked again
 //   naive process retry|end <question> --by <person>  let a run that is out of tries go on, or end a run
+//   naive metrics compute <metric> [--on <day>] [--json]
+//                                                   works a metric's figure out the way the metric names (count, sum,
+//                                                   average or share), from its source records, and keeps the reading.
+//                                                   One that names a date covers this period, or the one that holds --on
 //   naive due [<function>] [--at <iso>] [--all] [--json]  which function workflows are due now and why, from each workflow's
 //                                                   trigger, the run log and the provenance log (EE-182)
 //   naive due record <function>/<workflow> [--outcome done|failed|skipped] [--by <who>]
@@ -335,6 +344,7 @@
 //                                                   a snapshot of a document for an outside party: its reading copy
 //                                                   written for the party, the bytes kept in the blob store and their
 //                                                   sha256 recorded at governance/disclosures/<id>.json (EE-334)
+//                                                   and never marked for the founder, who reads internal fields
 //   naive disclose approve <id> --by <person>       a person approves those exact bytes; an agent is refused
 //   naive disclose sent <id> --by <person>          logs it only when the kind renders again to the approved bytes,
 //                                                   then marks it delivered, once
@@ -469,7 +479,7 @@ async function dev(dir: string): Promise<void> {
 // is not: node test.ts runs those. check-anatomy and check-graph-coverage are the exceptions that are here and still read
 // no venture: they check the framework's anatomy files and its venture graph coverage (EE-305), and ignore the directory this passes. checks.off and checks.warn in naive.config.json
 // are honoured, by the checker's path in Naive (packages/naive/src/checks/check-telos.ts), as the router's check action honours them.
-const CHECKS = ["check-ventures", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
+const CHECKS = ["check-ventures", "check-record-references", "check-venture-mode", "check-config", "check-people", "check-owners", "check-departments", "check-team", "check-roles", "check-delegation", "check-governance",
   "check-provenance", "check-traces", "check-sources", "check-records", "check-data-packages", "check-where-used", "check-private", "check-connections", "check-signals",
   "check-telos", "check-goals", "check-derivation", "check-runs", "check-timeline", "check-signatures", "check-problems", "check-validation", "check-pre-registration", "check-execution", "check-detectors", "check-documents", "check-audience",
   "check-bets", "check-target", "check-reasons", "check-recipes", "check-research-programs", "check-assets", "check-brand", "check-publication", "check-citations", "check-anatomy", "check-graph-coverage", "check-authorship", "check-observed",
@@ -739,6 +749,10 @@ else if (cmd === "build" || cmd === "start") {
   const [what = "list"] = args.filter((a) => !a.startsWith("--"));
   if (!["list", "show", "history", "status"].includes(what)) { console.error("usage: naive goals [list] | show <id> [--at <iso>] | history <id> | status <id> <status> --by <person> [--note <text>] [--measure <id>=<value>] [--superseded-by <id>] [--venture <dir>] [--json]"); process.exit(2); }
   process.exit(run("packages/naive/src/engine/goals.ts", [here(), ...args]));
+} else if (cmd === "metrics") {
+  // Working a metric's figure out and keeping the reading (packages/naive/src/interfaces/cli/metrics.ts). --json passes through.
+  const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
+  process.exit(run("packages/naive/src/interfaces/cli/metrics.ts", [here(), ...args]));
 } else if (cmd === "due") {
   // Which function workflows are due, and recording a run (packages/naive/src/engine/due.ts, EE-182).
   // --at, --function and --json pass through, and --outcome, --by and --steps for record.
@@ -749,7 +763,9 @@ else if (cmd === "build" || cmd === "start") {
 } else if (cmd === "process") {
   // Starting a process, reading what it asks and answering it, as a person (packages/naive/src/interfaces/cli/process.ts).
   const args = rest.filter((a, i) => a !== "--venture" && rest[i - 1] !== "--venture");
-  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [here(), ...args]));
+  // On Postgres the caller's key opens the business, so there is no folder to stand in.
+  const { isOnPostgres } = await import("../signed-in.ts");
+  process.exit(run("packages/naive/src/interfaces/cli/process.ts", [isOnPostgres() ? "." : here(), ...args]));
 } else if (cmd === "runs") {
   // Proof of work (packages/naive/src/engine/run-proof.ts, EE-227): every run's package checked against the provenance
   // log and the blob store, or one run by id, or the run log's hash chain (chain). --workflow and --json pass through.

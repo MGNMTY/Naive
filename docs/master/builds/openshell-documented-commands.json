@@ -1,0 +1,109 @@
+{
+  "id": "openshell-documented-commands",
+  "realizes": [
+    "D4",
+    "C5"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-300",
+    "EE-305",
+    "EE-698"
+  ],
+  "no_design": "a fix: the worker kind and its sandbox rules are on main (docs/master/D4-durability-cluster-and-workers/kinds/worker.json), and the commands that carry them out did not exist in the OpenShell version the policies are written for. The commit named as `skeleton` was cut out of finished work on 2026-12-26: the code existed when it was made. It shows that the acceptance test fails without the code, and not that the test was written first. It merges under EE-698, which Torian agreed on 2026-12-28: work that was finished before that rule may merge when its record says so.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "worker",
+        "model": "docs/master/D4-durability-cluster-and-workers/models/sandbox-sync",
+        "design_cfg": "Sync.cfg",
+        "bug_cfgs": [
+          "SyncNoLock.cfg",
+          "SyncLateLog.cfg",
+          "SyncNoWait.cfg"
+        ]
+      }
+    ],
+    "effect": [
+      "packages/naive/src/engine/agents/openshell-bridge.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/sandboxes/overview",
+        "case": "a command or a flag the documentation does not have is refused, by the stand-in as by the real command line",
+        "test": "packages/naive/src/engine/agents/openshell-bridge-test.ts"
+      },
+      {
+        "source": "Sync.tla EveryLiveSandboxIsLogged",
+        "case": "a create that fails after OpenShell made the sandbox leaves none, because its name was logged first",
+        "test": "packages/naive/src/engine/agents/openshell-bridge-test.ts"
+      },
+      {
+        "source": "Sync.tla AtMostOneRunning",
+        "case": "a sync killed while OpenShell is still asked for the sandbox: what arrives later is deleted by the next sync",
+        "test": "packages/naive/src/interfaces/tests/openshell-sync-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/providers/profiles",
+        "case": "a policy change attaches the provider of a tool a person connected and detaches the one of a tool they revoked",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "a new policy drops an approved rule and leaves it approved: the rule is rejected and approved again",
+        "test": "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "an agent writes lines into its rationale that look like OpenShell's own: that rule, or the whole listing, is refused",
+        "test": "packages/naive/src/engine/agents/openshell-proposals-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "a rule that changed after a person allowed it is not approved",
+        "test": "packages/naive/src/engine/agents/openshell-proposals-test.ts"
+      },
+      {
+        "source": "docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/advisor",
+        "case": "a gateway that approves rules by itself keeps no sandbox of ours",
+        "test": "packages/naive/src/engine/agents/openshell-proposals-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+      "packages/naive/src/engine/agents/openshell-proposals-test.ts",
+      "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
+      "packages/naive/src/interfaces/tests/connection-revoked-test.ts"
+    ],
+    "skeleton": "50faa25bbcc78b7aff29af68bc485e51a950d583",
+    "frozen": [
+      "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+      "packages/naive/src/engine/agents/openshell-proposals-test.ts",
+      "packages/naive/src/interfaces/tests/openshell-sync-test.ts",
+      "packages/naive/src/interfaces/tests/connection-revoked-test.ts",
+      "packages/naive/src/engine/agents/openshell-for-tests.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+        "at": "15f5dddbc7bfe69e3f6c25810595a6534dd59358",
+        "what": "Extra cases: the five checks that build revoked-connection-cut (#1813) added to this file on main, now run against this build's stand-in, and two about a sandbox whose create never finished when the next sync refuses the worker a new one. Nothing that was there is removed or changed, so it asks for more than before.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/agents/openshell-proposals-test.ts",
+        "at": "ee38ef70a783a702d70779686ef43a40f25c3414",
+        "what": "An extra case: a rule a person allowed that OpenShell still lists and that can no longer be read is an error, and the answer is not recorded as if the rule were gone. A comment about how the listings are worded and the name of the check on a rule for any tool are corrected too. No check that was there is removed or changed, so it asks for more than before.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/agents/openshell-for-tests.ts",
+        "at": "b622a4017810079272914addba219445708fb543",
+        "what": "Housekeeping, comments only: three comments said the answers are worded as a real OpenShell words them, which nothing in the repository shows. No command, flag, page or answer is changed, so it asks for exactly as much as before.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

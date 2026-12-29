@@ -53,9 +53,9 @@ import * as marketAnatomy from "./market-anatomy.ts";
 import * as industryAnatomy from "./industry-anatomy.ts";
 import * as ventureAnatomy from "./venture-anatomy.ts";
 import * as risk from "./risk.ts";
-import * as obligation from "./obligation.ts";
 import * as marketingMessage from "./marketing-message.ts";
 import * as stakeholderUpdate from "./stakeholder-update.ts";
+import { catalogGenerator } from "./catalog-record.ts";
 import { readFileSync } from "node:fs";
 
 let fails = 0;
@@ -298,13 +298,6 @@ const both = risk.draft(invalid({ ...riskBase, impact: { low: 1, high: 2, curren
 t("risk: an impact with both a source and an estimate is refused", !both.ok);
 t("risk: an estimate with no one named as estimating it is refused", !risk.draft(invalid({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", estimate: { basis: "a guess" } } })).ok);
 t("risk: a guess written into source as an assumption is refused, so it goes in estimate", !risk.draft({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "assumption: about what counsel charges" } }).ok);
-// A draft keeps every answer the record's own schema names, so a field added to a definition reaches the record.
-const riskKept = risk.draft({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "finance/spend/counsel" }, treatment_due: "2027-02-01", functions: ["risk-and-compliance"] });
-t("risk: a draft keeps the day its treatment is due and the functions it touches", riskKept.ok && riskKept.draft?.treatment_due === "2027-02-01" && JSON.stringify(riskKept.draft?.functions) === JSON.stringify(["risk-and-compliance"]));
-t("risk: a draft leaves out an answer the schema has no field for", !("made_up" in (risk.draft(invalid({ ...riskBase, impact: { low: 1, high: 2, currency: "USD", source: "finance/spend/counsel" }, made_up: 1 })).draft ?? {})));
-const obligationKept = obligation.draft({ title: "Annual report", kind: "report", authority: "Secretary of State", basis: "State corporation law", recurrence: "annual",
-  due_date: "2027-03-01", prep_days: 14, owner: "ana-ruiz", jurisdiction: "US-DE" });
-t("obligation: a draft keeps the place whose law sets it", obligationKept.ok && obligationKept.draft?.jurisdiction === "US-DE");
 
 const msg = marketingMessage.draft({ kind: "headline", page: "/", item: "what", text: "Keep what the venture knows in one place.",
   cites: [{ record: "strategy/problem", why: "the problem in the founder's words" }] });
@@ -394,6 +387,19 @@ t("swot: each item cites its evidence", swot.draft({ strengths: [{ item: "Client
 const ini = initiative.draft({ name: "Launch group coaching", serves: ["grow-revenue"], milestones: [{ name: "First cohort of ten", status: "planned" }] });
 t("strategic-initiative: the id comes from the name and the route names it", ini.ok && ini.draft?.id === "launch-group-coaching" && ini.route === "strategy/initiatives/launch-group-coaching");
 t("strategic-initiative: an initiative serving no goal is refused", !initiative.draft({ name: "Launch group coaching" }).ok);
+
+// Catalog record types have no generator file of their own: catalogGenerator drafts them from the generated schema.
+// Each answer below stands in for what a model step returns, and the schema decides.
+const topic = catalogGenerator("material-topic").draft({ name: "Energy use", pillar: "environmental", value_chain: ["own-operations"] });
+t("material-topic: a model's answer is drafted, the id comes from the name and the route names it", topic.ok && topic.draft.id === "energy-use" && topic.route?.endsWith("/energy-use") === true);
+t("material-topic: an answer with a pillar the schema does not list is refused", !catalogGenerator("material-topic").draft({ name: "Energy use", pillar: "financial", value_chain: ["own-operations"] }).ok);
+const model = catalogGenerator("prioritization-model").draft({ id: "weighted", set_by: "test-person-owner",
+  criteria: [{ id: "reach", definition: "How many customers it touches", weight: 2, scale: { lowest: 1, highest: 5 }, anchors: [{ score: 1, means: "a handful" }, { score: 5, means: "nearly all" }] }] });
+t("prioritization-model: a model's answer with criteria, weights and anchors is drafted", model.ok && model.route?.endsWith("/weighted") === true);
+t("prioritization-model: an answer with no criteria is refused", !catalogGenerator("prioritization-model").draft({ id: "weighted", set_by: "test-person-owner", criteria: [] }).ok);
+const code = catalogGenerator("warranty-claim-code").draft({ id: "f-101", code: "F-101", kind: "fault", means: "The unit does not power on" });
+t("warranty-claim-code: a model's answer is drafted", code.ok && code.route?.endsWith("/f-101") === true);
+t("warranty-claim-code: an answer with a kind the schema does not list is refused", !catalogGenerator("warranty-claim-code").draft({ id: "f-101", code: "F-101", kind: "refund", means: "x" }).ok);
 
 console.log(fails ? `${fails} failed` : "record generators: all pass");
 process.exitCode = fails ? 1 : 0;

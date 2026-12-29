@@ -2,7 +2,7 @@
 
 Up: [C2.1 Strategy (APQC 1.0)](README.md)
 
-These two reference sections moved word for word out of [C2.1 Strategy (APQC 1.0)](README.md) so the view README follows the 13-section shape and stays under the 32 KB budget.
+These two reference sections, and the note on the light fold's sections at the end, moved word for word out of [C2.1 Strategy (APQC 1.0)](README.md) so the view README follows the 13-section shape and stays under the 32 KB budget.
 
 ## 1. The tree
 
@@ -79,3 +79,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | RO7 | 1.2.9 | communicate | Marketing and Sales (3.0) and External Relationships (12.0) |
 | RO8 | 1.3.3 | inform | each performing function's level 1 owner |
 | RO9 | 1.3.5 | start initiative | the function named on the initiative; its owner of project (C2.13 re-derive item) |
+
+## The light fold's sections
+
+The light fold's sections 4, 5, 8, 19.1 to 19.4, 19.6, 19.9 and 19.11 are replaced by sections 1 to 13 of the README. The level 1 TypeScript sketch goes to D2. The runtime views (mission, first open) and the prereq-lock constraint carry over unchanged except the owner named (1.1) and the mission route (a section of business-strategy.json).

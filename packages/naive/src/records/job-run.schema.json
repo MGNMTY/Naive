@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-run.schema.json",
+  "title": "Job run",
+  "description": "One job that was due at this hour ran and ended this way, or never started. At <business>/it/job-runs/<id>.json (ISO/IEC 20000-1:2018 clause 8.1, operational planning and control).",
+  "type": "object",
+  "required": [
+    "id",
+    "job",
+    "due",
+    "outcome"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "job": {
+      "type": "string",
+      "description": "The job or backup on the calendar that ran, or that should have"
+    },
+    "due": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it should have started"
+    },
+    "began": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it began. Left out when it never started"
+    },
+    "ended": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it ended. Left out when it never started"
+    },
+    "outcome": {
+      "enum": [
+        "completed",
+        "failed",
+        "stopped",
+        "never-started"
+      ],
+      "description": "How it ended"
+    },
+    "whole": {
+      "enum": [
+        "yes",
+        "no",
+        "not-checked"
+      ],
+      "description": "Whether what it made was opened after the run and is complete and readable. Left out when it made nothing"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

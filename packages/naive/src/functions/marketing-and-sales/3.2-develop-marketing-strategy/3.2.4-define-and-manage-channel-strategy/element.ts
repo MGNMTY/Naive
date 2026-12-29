@@ -4,7 +4,7 @@ import { readersOfWhatItWrites, readsAndWritesExist } from "../../../metamodel/d
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ChannelCapabilityRequest, ChannelPerformance, ChannelPerformanceComputation, CustomerExperienceStrategy, ExecutionRoadmapDocument, MarketingAndSalesAgent, MarketingMatrixControl, SegmentBecamePrimary, StakeholderProfile } from "../../../shared/owed.ts";
+import { ChannelCapabilityRequest, ChannelPerformance, ChannelPerformanceComputation, CustomerExperienceStrategy, ExecutionRoadmapDocument, MarketingAndSalesAgent, SegmentBecamePrimary, StakeholderProfile } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Channel } from "../../../../records/types/channel.record.ts";
@@ -13,6 +13,7 @@ import { Constraints } from "../../../../records/types/constraints.record.ts";
 import { CustomerJourney } from "../../../../records/types/customer-journey.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
+import { MarketingMatrix } from "../../../../records/types/marketing-matrix.record.ts";
 import { MarketingMessage } from "../../../../records/types/marketing-message.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
@@ -57,7 +58,7 @@ export const e3_2_4: Element = {
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },
-    { ref: MarketingMatrixControl, source: E3 },
+    { ref: MarketingMatrix, source: E3 },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([

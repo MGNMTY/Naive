@@ -62,7 +62,7 @@ What this view provides to views written against it, and what it requires, one r
 | Authority | Only founders, board members (person acts), and the door (code) write at level 0; phase advances and recycles require a person act and a decided recycle decision on rewind. | Signed person acts and door authority checks: `B12:permission`. |
 | Behavior | Three level 0 node kinds: `phase` (ordered five-phase progression and gated recycle under compare-and-write lock), `start` (exclusive folder scaffold claim with re-check and safe stale-lock takeover), and `board-meeting`. | Pinned program versions and bounded runs below level 0: `B15:workflow-run`. |
 | Structure | Level 0 ownership of cross-function records (`relationship`, `project`, `policy`, `control`, `control-test`, `activity`, `board-meeting`) and the 13-function partition. | None. |
-| Derivation | Level 0 computed views: `activity-summary`, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts` (union of each function's contract class), all computed on read (R6). | Computed output rules from [B4](../B4-output-types-and-derivation/README.md). |
+| Derivation | Level 0 computed views: `activity-summary`, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts` (over the one `contract` type), all computed on read (R6). | Computed output rules from [B4](../B4-output-types-and-derivation/README.md). |
 | Effects | `start` claims and writes an empty local business folder; level 0 door writes append to the box graph; external rails sync only through R8 mirrors. | None. |
 | Observation | Cross-function table consistency (R10) and phase/start state transitions recorded on the box timeline. | None. |
 
@@ -105,7 +105,7 @@ The venture is level 0, the box itself. It has no APQC element. Only person acts
 
 Owned at level 0 by T8, because writers sit in two or more functions: relationship (3, 7, 12), project (13, 8), policy, control and control-test (9, 11). Their writers stay in the function tables.
 
-Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts`, the union of each function's contract class.
+Computed at level 0: activity-summary, the stakeholder list ([C6](../C6-the-stakeholder-list/README.md)), and `contracts`, over the one `contract` type.
 
 R10 **One table set, checked together.** The 13 function tables and the venture table are checked as one: a record type has one function and one kind everywhere, an owner equal to T8 over every writer in every table, and every read has a writer, a computing element, a request or a need somewhere. A count of producers is computed, never typed into a table.
 
@@ -132,7 +132,9 @@ A record inside the box is state, not an output. The venture's outputs are only 
 
 Three kinds carry level 0 on the graph today. Their build contracts are [the phase contract](kinds/phase.json), [the start contract](kinds/start.json), and [the board-meeting contract](kinds/board-meeting.json) (D11, EE-348).
 
-- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now.
+- **phase.** The business's lifecycle phase: one of the five phases in order (`discovery`, `validation`, `beachhead`, `scale`, `platform`), from discovery to the last (B1), held in the venture record. The rename of `platform` to Ecosystem is decided and not built (roadmap item [ecosystem-phase-rename](../roadmap/items/ecosystem-phase-rename.json), PR 1229). A person advances through the gate of the phase being left, or recycles to an earlier phase with a reason and a decided recycle decision. Every move checks that the phase the person read is the phase the business is in now. The golden records are reviewed at the gate, lightly in Discovery and strictly from Beachhead on, and Discovery may not finish while it rests on a guess ([Open work](#open-work)).
+  Signing up starts it in Discovery, in a record the founder signs ([EE-623](../../decisions/EE-623.json)): not built.
+  Each offering keeps a phase of its own beside this one ([EE-624](../../decisions/EE-624.json)): not built.
 - **start.** The claim a run of `naive new` takes on a folder before it scaffolds an empty business folder there ([B18](../B18-the-business-folder/README.md)): `unclaimed`, `writing`, `done`, `undone`, `stale` or `filled`. Only one run can take the lock, and the folder is read again once the lock is taken. The start makes a folder, not a box: a box exists only on the hosted Naive platform, from the founding act ([D13 section 11](../D13-hosted-platform/README.md#11-provisioning-from-a-business-folder-and-the-box-kind)).
 - **board-meeting.** The governance meeting record at level 0, created by code and activated, paused, resumed, completed or archived by person acts.
 
@@ -142,7 +144,7 @@ Not built (owner F-master): the founder as the only sender of the start's `claim
 
 ### 3.1 Revisiting a record at a phase gate
 
-What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md), where this section's words moved. [The gate revisit](models/gate-revisit/README.md) is its model.
+What a revisit is, one run of it and its gap table are on [the gate revisit page](gate-revisit.md).
 
 The revisit is not built: the gate scores items from the venture folder today and
 records no revisit at all.
@@ -151,7 +153,7 @@ records no revisit at all.
 
 - **E1 The venture's own machinery.** `activity` and `activity-summary` are owned by the venture; `activity-summary` is derived. The `handoff` record type is deleted: its 439 writing steps become B8 requests (R4).
 - **E2 One promise, three homes** and **E3 Surveys.** Reopened by T8 ([B3](../B3-theorems-t1-to-t8/README.md)): split by service and by audience, each part owned where its writers' lowest common ancestor is. (Their first answers, one `service-level` owned by Service delivery and one `survey` owned by Customer service, are superseded.)
-- **E4 Legal.** Contracts split by counterparty role and live with their functions; `legal-matter` belongs to the venture, because Risk and compliance and External relationships both write it (EE-602), `ip-asset` goes to Products, `board-meeting` to the venture, and function 12 compiles.
+- **E4 Legal.** Every outside contract is one type, `contract`, in function 12 (EE-598); employee terms stay with Human capital; `legal-matter` belongs to the venture (EE-602), `ip-asset` goes to Products, `board-meeting` to the venture, and function 12 compiles. For a split type in a table, read `contract`.
 - **E5 Product registration has no record type.** 6.3.1 Register products records which customer holds which unit (an installed base). No schema holds it. Under [B5](../B5-needs-amendments-and-the-membership-test/README.md) this gap is a need when a business raises it.
 
 ## Runtime view
@@ -201,7 +203,7 @@ Trigger: two runs of `naive new` target the same local folder, or a run crashes 
 
 [Walked on the gate revisit page](gate-revisit.md#2-runtime-view-the-founder-confirms-the-problem-statement-at-the-discovery-gate-while-a-run-rewrites-it), from TLC's traces. The revisit in this scenario is not built, and each of its steps says so.
 
-Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current version, not the one shown: `ConfirmRecordsWhatWasOpen` breaks); `GateRevisitSilence.cfg` (a phase is left with nothing recorded: `EveryPhaseLeftIsAnswered` breaks); `GateRevisitBlocking.cfg` (a skip refuses the phase change: `NotStuckOnASkip` breaks).
+Failure paths, each in [the model table](#models): `GateRevisitStaleConfirm.cfg`, `GateRevisitSilence.cfg`, `GateRevisitBlocking.cfg`.
 
 ## Relationships
 
@@ -224,7 +226,7 @@ Failure paths: `GateRevisitStaleConfirm.cfg` (a confirm records the current vers
 
 Two TLA+ models sit under this view and have been verified with TLC (all 11 configurations checked):
 
-A third, [the gate revisit](models/gate-revisit/README.md), was added on 2026-12-26 with four configurations of its own, checked on TLC 1.7.4 that day. Its rows come first in the table.
+A third, [the gate revisit](models/gate-revisit/README.md), was checked on TLC 1.7.4 on 2026-12-26. Its four rows come first.
 
 | Model and config | What it allows | Result (TLC, 2026-12-16) |
 |---|---|---|
@@ -271,7 +273,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | C1-E1 | The `handoff` record type is deleted and its writing steps are `B8:request` nodes. | code predicate | `none: not built` |
 | C1-E2 | `service-level` splits by service and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
 | C1-E3 | `survey` splits by audience and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
-| C1-E4 | Contracts split by counterparty role with their owning functions; `legal-matter` (EE-602) and `board-meeting` belong to the venture, `ip-asset` to Products. | code predicate | `none: not built` |
+| C1-E4 | One contract type (EE-598); `legal-matter` (EE-602) and `board-meeting` belong to the venture, `ip-asset` to Products. | code predicate | `none: not built` |
 | C1-E5 | Missing product registration schema (6.3.1) enters through B5 as a need when a business raises it. | person's act | `none: not built` |
 | C1-P1 | At most one lifecycle phase transition may land per read, gated by compare-and-write under a lock. | model invariant | [PhaseLock.cfg](models/phase/PhaseLock.cfg) (`OneStepMoves`) |
 | C1-S1 | At most one active `naive new` run writes a local folder, partial stale folders are never overwritten, and empty dead locks never wedge a folder. | model invariant | [StartFixed.cfg](models/start/StartFixed.cfg), [StartStale.cfg](models/start/StartStale.cfg) (`OneRunPerFolder`, `NoHalfBusiness`, `OnlyOneWriterEver`, `NeverStuck`, `NeverTouchesStale`) |
@@ -289,7 +291,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | Decision | What it says | Enforcer |
 |---|---|---|
 | R1 to R10 (2026-12-15) | One owner at LCA (T5, T8), boundary requests instead of handoffs, derived summaries, synced rail mirrors, membership test, and one combined cross-function table check. | Cross-function check (pending in-repository port) |
-| E1 to E5 (2026-12-15) | `handoff` deleted; `service-level` and `survey` split by T8; legal contracts split by counterparty role with `board-meeting` at level 0; product registration handled as a B5 need. | Function tables and `data-model.json` |
+| E1 to E5 (2026-12-15) | `handoff` deleted; `service-level` and `survey` split by T8; legal contracts split by counterparty role with `board-meeting` at level 0 (now one type); product registration handled as a B5 need. | Function tables and `data-model.json` |
 | EE-348 | Build contracts for level 0 kinds (`phase`, `start`, `board-meeting`). | the `phase` and `start` kind modules |
 | EE-350 | `start` scaffolds an offline business folder; a box exists only on the hosted Naive platform from the founding act. | `start.ts` and `check-folder.ts` |
 | Venture contract (2026-12-21 06:52Z, message cmsg_01TRojivaFzywKqAKrsycdv8FjUrPT7PwXNMq1b9XVCkpz) | Confirmed the venture's A-0 inputs, controls, outputs and mechanisms table and the rule that a record inside the box is state while outputs are only what leaves it. | `C1-OUT` (not built) |
@@ -318,6 +320,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - Not built (owner F-master): port the cross-function table check (R1, R5, R6, R7, R10) into the repository so CI checks all 13 function tables and level 0 together.
 - Not built (owner F-master): restrict `start`'s `claim` sender to the founder or align the intake contract with offline local scaffolding.
 - Not built (owner F-master): define and model incomplete intake recovery (Gap row 5), duplicate intake rejection (Gap row 6), and mid-flight business close (Gap row 11).
+- Not built (owner F-master): the review of the golden records at a phase gate, light in Discovery and strict from Beachhead on ([EE-636](../../decisions/EE-636.json)). A skip is recorded and never stops the move (EE-572). Not decided: what light and strict ask, and which of them Validation gets.
+- Not built (owner F-master): Discovery may not finish on a guess, at the least about the main customer and the main problem ([EE-637](../../decisions/EE-637.json)). Not decided: whether any other guess stops it, and whether a person may pass with a reason.
 
 ## Folded out of this view
 

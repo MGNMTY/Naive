@@ -18,6 +18,12 @@
     "computed-output-function",
     "printed-definition",
     "owed-names-count",
-    "process-contracts"
+    "process-contracts",
+    "record-references",
+    "record-references-on-postgres",
+    "record-schemas",
+    "strategy-document-fields",
+    "external-relationships-document-fields",
+    "initiative-and-projects"
   ]
 }

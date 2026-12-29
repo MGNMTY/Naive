@@ -13,8 +13,10 @@ import { Effect } from "effect";
 import { runPromise } from "../../core/effect/run.ts";
 import { goesOnLines } from "../../engine/program/open-runs.ts";
 import { fillOf, type Asked } from "../../engine/program/questions.ts";
+import type { RunTrace } from "../../engine/program/run.ts";
+import { allPrograms } from "../../functions/programs.ts";
 import { NONE_FOUND } from "../../functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts";
-import { LEAVE_IT, processCommand, processForAssistant } from "../cli/process.ts";
+import { LEAVE_IT, outcomeText, processCommand, processForAssistant } from "../cli/process.ts";
 import { handle } from "../mcp/server.ts";
 
 const NAIVE = fileURLToPath(new URL("../cli/naive.ts", import.meta.url)), DUE = fileURLToPath(new URL("../../engine/due.ts", import.meta.url));
@@ -110,6 +112,36 @@ test("a no is recorded, and a process can be ended at any question it asks", asy
   const other = business(KNOWN);
   await here(other, ["1.1.1", "--fixtures", NOBODY]);
   assert.match(naive(other, ["no", await codeFor(other, NONE_FOUND), "--by", "Rosa Marin", "--why", "I know of one", "--fixtures", NOBODY]).text, /^Your no is recorded, Rosa Marin\./);
+});
+
+test("a person runs an ended process again from one of its steps, and what still passes is not done again", async () => {
+  const dir = business(KNOWN), rosa = ["--by", "Rosa Marin"], given = ["--fixtures", NOBODY];
+  await here(dir, ["1.1.1", ...given]);
+  await here(dir, ["yes", await codeFor(dir, NONE_FOUND), ...rosa, ...given]);
+  const left = await asked(dir);
+  const ended = naive(dir, ["end", left[0]!.code, ...rosa]), run = /naive process rerun ([\w-]+)/.exec(ended.text)?.[1] ?? "";
+  assert.ok(run, ended.text);
+  const refused = async (args: readonly string[], why: RegExp) => { const r = await here(dir, args); assert.ok(r.refused, r.text); assert.match(r.text, why); };
+  const steps = await here(dir, ["rerun", run]);
+  assert.match(steps.text, /1\.1\.1\.1 {2}Identify competitors\n/); assert.match(steps.text, /1\.1\.1\.4 {2}Identify economic trends, which that run did not finish/);
+  await refused(["rerun"], /named by its id/);
+  await refused(["rerun", "nobody"], /no finished run nobody/);
+  await refused(["rerun", run, "--from", "1.1.1.4"], /say who asks/);
+  await refused(["rerun", run, "--from", "1.1.1.4", "--by", "Ana"], /Ana is nobody this business knows/);
+  await refused(["rerun", run, "--from", "1.1.1.99", ...rosa], /1\.1\.1 has no step 1\.1\.1\.99/);
+  await refused(["rerun", run, "--from", "1.1.1.4", "--for", "x", ...rosa], /takes one finished run/);
+  await refused(["1.1.1", "--from", "1.1.1.4"], /--from goes with rerun/);
+  const agent = naive(dir, ["rerun", run, "--from", "1.1.1.4", ...rosa], { MENTURA_ACTOR: "agent" });
+  assert.equal(agent.code, 2); assert.match(agent.text, /^Not run again: only a person runs one again/);
+  await assert.rejects(runPromise(processForAssistant(dir, { process: `rerun ${run}` })), /there is no process/, "an assistant has no way to it");
+  const again = naive(dir, ["rerun", run, "--from", "1.1.1.4", ...rosa, ...given]);
+  assert.match(again.text, /^Running it again from "Identify economic trends", Rosa Marin\. Taken over as they stand: "Identify competitors"/, again.text);
+  await refused(["rerun", run, "--from", "1.1.1.4", ...rosa], /under way already/);
+});
+
+test("a process that is done says how to run it again from one of its steps", () => {
+  const p = allPrograms.find((x) => x.id === "1.1.1")!, trace = { program: "1.1.1", outcome: "done", lines: [], run: "run-7" } as unknown as RunTrace;
+  assert.equal(outcomeText(p, { kind: "ran", trace, recorded: null }, ""), `Done: ${p.title} (1.1.1). To run it again from one of its steps: naive process rerun run-7`);
 });
 
 test("a question Naive asked under an older version of the process can only be ended, and says so", async () => {

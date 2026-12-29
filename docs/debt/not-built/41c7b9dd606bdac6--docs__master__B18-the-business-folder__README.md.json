@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/B18-the-business-folder/README.md",
+  "anchor": "41c7b9dd606bdac6",
+  "owner": "F-master",
+  "text": "That every reference names a record in the folder is not part of `naive folder check` (not built). [`check-record-references.ts`](../../../packages/naive/src/checks/check-record-references.ts) checks it on a business, and `naive check` runs that."
+}

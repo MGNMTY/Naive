@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-1-strategy-apqc-1-0/README.md",
+  "anchor": "7eb487b06ca90840",
+  "owner": "F-master",
+  "text": "The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542). A goal's `propose` is code's as well as a person's (EE-701)."
+}

@@ -43,7 +43,7 @@
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "name": { "type": "string", "minLength": 1 },
               "kind": {
-                "enum": ["legal", "regulatory", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"],
+                "enum": ["legal", "regulatory", "political", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"],
                 "description": "The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk"
               },
               "amount": {

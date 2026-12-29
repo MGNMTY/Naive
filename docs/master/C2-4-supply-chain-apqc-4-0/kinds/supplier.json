@@ -1,0 +1,201 @@
+{
+  "kind": "supplier",
+  "machine": {
+    "from_schema": "supplier"
+  },
+  "events": [
+    {
+      "kind": "add",
+      "payload": "supplier",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "supplier",
+      "sender": "person"
+    },
+    {
+      "kind": "approve-with-findings",
+      "payload": "supplier",
+      "sender": "person"
+    },
+    {
+      "kind": "suspend",
+      "payload": "supplier",
+      "sender": "person"
+    },
+    {
+      "kind": "reinstate",
+      "payload": "supplier",
+      "sender": "person"
+    },
+    {
+      "kind": "reinstate-with-findings",
+      "payload": "supplier",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "supplier",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/supplier.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "every move has a row from the state that stands, two writers at once included",
+      "tla": "EveryMoveHasARow",
+      "predicate": "compareEffect in packages/naive/src/store/record-write.ts: the bytes the admission judged are the write's base, compared under the record's lock"
+    },
+    {
+      "name": "the timeline never says more than the record",
+      "tla": "LineIsNeverAhead",
+      "predicate": "the commit in packages/naive/src/router/router.ts writes the record, then its provenance line"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft supplier",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write supplier",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record moved while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "supplier",
+      "route": "<business>/supply-chain/suppliers/<id>.json",
+      "writer": "4.2",
+      "owner": "4.2",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts",
+      "scenario": "Supplier-anyone.cfg: an agent fires add itself, with no program check and no person",
+      "end_state": "absent"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/supply-chain-door-test.ts",
+      "scenario": "Supplier-norecheck.cfg: a move judged before another person's move is written after it",
+      "end_state": "retired"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft supplier",
+      "prompt": "the questions of packages/naive/src/engine/generators/supplier.ts (describe), answered from what the person said",
+      "output": "supplier",
+      "check": "draft in packages/naive/src/engine/generators/supplier.ts validates the answer against packages/naive/src/records/supplier.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/supply-chain-kinds-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts judged from one state: the first is written, the second finds the record moved and is refused with VersionConflict, and is made again from a fresh read"
+  },
+  "terms": [
+    "supplier",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/supplier.schema.json",
+      "packages/naive/src/engine/generators/supplier.ts"
+    ],
+    "non_goals": [
+      "guards on a move: that approved_by names a person, and that a suspended supplier gets no new order (not built)",
+      "contacts and bank details, which the record never keeps"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of supplier is computed by this kind; every field is written"
+    }
+  ]
+}

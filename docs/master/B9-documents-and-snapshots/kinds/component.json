@@ -39,34 +39,59 @@
           "kind": "fill",
           "class": "act",
           "by": {
-            "who": "anyone"
+            "who": "system",
+            "id": "projector"
           },
           "agent": "refuse",
-          "refuse_rule": null,
+          "refuse_rule": "wrong-party",
           "overridable": false,
-          "why": "anyone fills a passage from the records as they stand; standing on it is a separate act"
+          "why": "code makes a passage from the records as they stand: whoever wants other words writes the record"
         },
         {
           "kind": "approve",
           "class": "act",
           "by": {
-            "who": "anyone"
+            "who": "person"
           },
-          "agent": "refuse",
+          "agent": "hold",
           "refuse_rule": null,
           "overridable": false,
-          "why": "a passage stands on somebody's word: a person approves it, or Naive does where the business's limit says it may, and the approval says which"
+          "why": "a person approves the version they read, and an agent's yes is kept as a draft for them"
+        },
+        {
+          "kind": "approve-within-limit",
+          "class": "act",
+          "by": {
+            "who": "system",
+            "id": "door"
+          },
+          "agent": "refuse",
+          "refuse_rule": "wrong-party",
+          "overridable": false,
+          "why": "only Naive's own door approves within a limit the business set: an agent cannot use that limit itself"
+        },
+        {
+          "kind": "take-back",
+          "class": "act",
+          "by": {
+            "who": "person"
+          },
+          "agent": "refuse",
+          "refuse_rule": "person-originates",
+          "overridable": false,
+          "why": "a person takes a yes back, theirs or Naive's"
         },
         {
           "kind": "compute",
           "class": "act",
           "by": {
-            "who": "anyone"
+            "who": "system",
+            "id": "projector"
           },
           "agent": "refuse",
-          "refuse_rule": null,
+          "refuse_rule": "wrong-party",
           "overridable": false,
-          "why": "a computed passage is the code's: it is read from what it reads and nobody approves arithmetic"
+          "why": "code works a figure out from the records, and nobody approves arithmetic: whoever wants another number writes the record"
         },
         {
           "kind": "bound-record-changed",
@@ -87,7 +112,8 @@
           "on": "fill",
           "to": "waiting",
           "when": [
-            "has-a-record"
+            "has-a-record",
+            "is-filled"
           ]
         },
         {
@@ -95,7 +121,8 @@
           "on": "fill",
           "to": "waiting",
           "when": [
-            "has-a-record"
+            "has-a-record",
+            "is-filled"
           ]
         },
         {
@@ -103,7 +130,25 @@
           "on": "approve",
           "to": "held",
           "when": [
-            "within-its-limit"
+            "the-version-read"
+          ]
+        },
+        {
+          "from": "waiting",
+          "on": "approve-within-limit",
+          "to": "held",
+          "when": [
+            "within-its-limit",
+            "not-left-to-a-person",
+            "not-taken-back"
+          ]
+        },
+        {
+          "from": "held",
+          "on": "take-back",
+          "to": "waiting",
+          "when": [
+            "is-filled"
           ]
         },
         {
@@ -111,7 +156,8 @@
           "on": "compute",
           "to": "held",
           "when": [
-            "has-a-record"
+            "has-a-record",
+            "is-computed"
           ]
         },
         {
@@ -119,29 +165,33 @@
           "on": "compute",
           "to": "held",
           "when": [
-            "has-a-record"
+            "has-a-record",
+            "is-computed"
           ]
         },
         {
           "from": "waiting",
           "on": "bound-record-changed",
           "to": "stale",
-          "when": [
-            "not-pinned"
-          ]
+          "when": []
         },
         {
           "from": "held",
           "on": "bound-record-changed",
           "to": "stale",
           "when": [
-            "not-pinned"
+            "not-stored"
           ]
         }
       ],
       "guards": [
         "has-a-record",
-        "not-pinned",
+        "is-computed",
+        "is-filled",
+        "not-left-to-a-person",
+        "not-stored",
+        "not-taken-back",
+        "the-version-read",
         "within-its-limit"
       ]
     }
@@ -154,12 +204,22 @@
     },
     {
       "kind": "approve",
-      "payload": "ComponentEvents.approve: by, a person's id or naive, and within_limit, true when the business's limit lets Naive approve this component",
+      "payload": "ComponentEvents.approve: saw, each record the person was shown in the passage with the sha256 it had; it carries no name",
+      "sender": "person"
+    },
+    {
+      "kind": "approve-within-limit",
+      "payload": "ComponentEvents.approve-within-limit: nothing; the limit is read from the graph",
+      "sender": "code"
+    },
+    {
+      "kind": "take-back",
+      "payload": "ComponentEvents.take-back: nothing; it takes back the yes to the version that is held",
       "sender": "person"
     },
     {
       "kind": "compute",
-      "payload": "ComponentEvents.compute: built_from, each record the passage reads with the sha256 it had then, and pin, true to store the figures as of now",
+      "payload": "ComponentEvents.compute: built_from, each record the passage reads with the sha256 it had then",
       "sender": "code"
     },
     {
@@ -172,17 +232,17 @@
     {
       "name": "nothing is held that nobody approved",
       "tla": "HeldWasApproved",
-      "predicate": "the only moves to held are approve and compute, and reduce records approved_by on both (packages/naive/src/engine/kinds/component.ts)"
+      "predicate": "the only moves to held are approve, approve-within-limit and compute, and reduce records the approval on each (packages/naive/src/engine/kinds/component.ts)"
     },
     {
       "name": "Naive approves only where the business let it",
       "tla": "NaiveOnlyWithinItsLimit",
-      "predicate": "the within-its-limit guard on approve in packages/naive/src/engine/kinds/component.ts: a person passes, and any other actor passes only when the payload says within_limit"
+      "predicate": "the within-its-limit guard on approve-within-limit in packages/naive/src/engine/kinds/component.ts: the passage cites a limit that is in force, read from the graph"
     },
     {
       "name": "nothing stands on a value that has moved under it",
       "tla": "NothingHeldOnAMovedFact",
-      "predicate": "the move to stale on bound-record-changed from waiting and from held, behind the not-pinned guard, in packages/naive/src/engine/kinds/component.ts"
+      "predicate": "the move to stale on bound-record-changed from waiting, and from held behind the not-stored guard, in packages/naive/src/engine/kinds/component.ts"
     },
     {
       "name": "nothing is held that no record stands behind",
@@ -190,9 +250,39 @@
       "predicate": "the has-a-record guard on fill and on compute in packages/naive/src/engine/kinds/component.ts"
     },
     {
-      "name": "a pinned component says the code computed it",
+      "name": "a stored computation says the code computed it",
       "tla": "PinnedSaysWhoComputedIt",
-      "predicate": "reduce sets pinned only on compute, where it records approved_by as code, and fill clears it (packages/naive/src/engine/kinds/component.ts)"
+      "predicate": "compute records the approval as the code's, and no event changes what the definition stores (packages/naive/src/engine/kinds/component.ts)"
+    },
+    {
+      "name": "only code makes a passage",
+      "tla": "OnlyCodeMakesIt",
+      "predicate": "fill and compute are the projector's in the table of packages/naive/src/engine/kinds/component.ts"
+    },
+    {
+      "name": "the name on a yes is true",
+      "tla": "TheNameIsTrue",
+      "predicate": "approve is a person's event and approve-within-limit the door's, no payload carries a name, and reduce writes person or naive from the event itself (packages/naive/src/engine/kinds/component.ts)"
+    },
+    {
+      "name": "a yes is for the version the person read",
+      "tla": "ApprovedWhatWasRead",
+      "predicate": "the-version-read, the guard on approve, in packages/naive/src/engine/kinds/component.ts"
+    },
+    {
+      "name": "what the law leaves to a person, a person approves",
+      "tla": "TheLawKeepsAPerson",
+      "predicate": "the not-left-to-a-person guard on approve-within-limit in packages/naive/src/engine/kinds/component.ts"
+    },
+    {
+      "name": "Naive does not give again a yes a person took back",
+      "tla": "TakenBackStaysWithAPerson",
+      "predicate": "the not-taken-back guard on approve-within-limit in packages/naive/src/engine/kinds/component.ts"
+    },
+    {
+      "name": "a filled passage never goes round its approval",
+      "tla": "AFilledPassageWasApproved",
+      "predicate": "the is-computed guard on compute in packages/naive/src/engine/kinds/component.ts"
     }
   ],
   "operations": [],
@@ -214,7 +304,7 @@
     },
     {
       "value": "the binds edges a component prints",
-      "formula": "one naive:binds edge on the record node of each built_from entry that carries a sha256, pinned at that sha256; an entry with no sha256 prints none",
+      "formula": "one naive:binds edge on the record node of each built_from entry, pinned at its sha256; fill and compute are refused for an entry with no sha256",
       "examples": [
         {
           "inputs": {
@@ -240,9 +330,29 @@
   ],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/component-test.ts",
-      "scenario": "Component.tla ComponentLoose.cfg, NaiveOnlyWithinItsLimit: Naive approves a waiting component with no limit that lets it",
-      "end_state": "waiting (within-its-limit refuses the approval, with the sentence that says who may approve)"
+      "path": "packages/naive/src/engine/kinds/component-who-test.ts",
+      "scenario": "ComponentWho.tla ComponentWhoNameInMessage.cfg, TheNameIsTrue: an agent approves in a person's name, in its message and by acting under that name at the door",
+      "end_state": "waiting (held as a draft for a person)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/component-who-test.ts",
+      "scenario": "ComponentWho.tla ComponentWhoAnyVersion.cfg, ApprovedWhatWasRead: a person's yes to the first version arrives after the second was filled",
+      "end_state": "waiting (the-version-read refuses it: it was made again since you read it)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/component-who-test.ts",
+      "scenario": "Component.tla ComponentLoose.cfg, NaiveOnlyWithinItsLimit: Naive approves a waiting passage with no limit, a withdrawn one, or a cited decision",
+      "end_state": "waiting (within-its-limit refuses the approval)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/component-who-test.ts",
+      "scenario": "ComponentWho.tla ComponentWhoApprovesAgain.cfg, TakenBackStaysWithAPerson: Naive approves again the version a person took back",
+      "end_state": "waiting (not-taken-back refuses it, and the next version may be approved)"
+    },
+    {
+      "path": "packages/naive/src/engine/kinds/component-who-test.ts",
+      "scenario": "ComponentWho.tla ComponentWhoComputeAnything.cfg: a filled passage that went stale is computed",
+      "end_state": "stale (is-computed refuses it)"
     },
     {
       "path": "packages/naive/src/engine/kinds/component-test.ts",
@@ -257,33 +367,35 @@
     {
       "path": "packages/naive/src/engine/kinds/component-test.ts",
       "scenario": "Component.tla ComponentPinned.cfg: a later write under a computation whose figures were stored",
-      "end_state": "held (not-pinned refuses the move to stale)"
+      "end_state": "held (not-stored refuses the move to stale)"
     }
   ],
   "model_steps": [],
   "time": {
     "clock_reads": [],
-    "ordering_key": "the sha256 of each bound record against the one in built_from",
-    "concurrent_writes": "two writers of one component are two events on one node, component/<activity>#<component>, and the door orders them (B9 gap table for the component kind, row 10); the door admits no component write through this kind yet (not built, owner F-master)"
+    "ordering_key": "the sha256 of each bound record against the one in built_from, and of each record a yes names against the same",
+    "concurrent_writes": "two writers of one component are two events on one node, component/<activity>#<component>, the door orders them, and a yes to a version that was made again meanwhile is refused (B9 gap table for the component kind, row 10); the door admits no component write through this kind yet (not built, owner F-master)"
   },
   "terms": [
     "document component",
     "passage",
     "bound record",
     "limit",
-    "pinned computation"
+    "stored computation"
   ],
   "scope": {
     "paths": [
-      "packages/naive/src/engine/kinds/component.ts"
+      "packages/naive/src/engine/kinds/component.ts",
+      "packages/naive/src/engine/kinds/component-test.ts",
+      "packages/naive/src/engine/kinds/component-who-test.ts"
     ],
     "non_goals": [
-      "admitting a component write through the kind at the door (not built)",
-      "storing a per-component limit: within-its-limit reads what the caller hands in (not built)",
+      "admitting a component write through the kind at the door, which would write the signed act's name on the line and compare the hashes as it appends (not built)",
+      "deciding whether a limit covers the passage, which packages/naive/src/engine/passage-limit.ts does, and storing the naive:cites edge to it (not built)",
+      "setting a passage's definition, made and only_a_person, from its document (not built)",
       "a component's text, which is derived from the fields it binds and is stored nowhere",
       "a move out of void: a changed binding is a change of the component's definition, which is a pull request",
-      "restaling a held component when its document's definition rebinds the passage (B9 gap table for the component kind, row 1, not built)",
-      "telling a computed component from a filled one once it is stale: stale has a fill row and a compute row, so the model's DerivedIsNotApproved is kept by no guard here (not built)"
+      "restaling a held component when its document's definition rebinds the passage (B9 gap table for the component kind, row 1, not built)"
     ],
     "prerequisites": []
   },
@@ -299,7 +411,7 @@
     },
     {
       "item": 6,
-      "reason": "a component holds no fact and no record of its own: the fact is written once as a record and the component binds it (B9 gap table for the component kind, row 7); where a limit or a component's events are stored is not built"
+      "reason": "a component holds no fact and no record of its own: the fact is written once as a record and the component binds it (B9 gap table for the component kind, row 7); where a component's events are stored is not built"
     },
     {
       "item": 9,

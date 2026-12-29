@@ -18,7 +18,7 @@ Definition: Says what customers in each segment need and expect from support, an
 | End state | the requirements section of the support policy accepted by a person |
 | Primary output | support-policy |
 | Outputs | support-policy (Stored) |
-| Inputs | customer-experience-strategy (boundary); stakeholder-profile (boundary); segment (boundary); support-case (function); product (boundary); obligation (boundary) |
+| Inputs | customer-experience-strategy (boundary, document); stakeholder-profile (boundary); segment (boundary); support-case (function); product (boundary); obligation (boundary) |
 | Controls | venture phase; decision rights |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
 | Measures | segments with stated requirements |
@@ -36,7 +36,7 @@ Definition: Says how a support contact should go, from first reply to close, in 
 | End state | the experience section accepted by a person |
 | Primary output | support-policy |
 | Outputs | support-policy (Stored) |
-| Inputs | support-policy (own); customer-experience-strategy (boundary); stakeholder-profile (boundary); marketing-brand (boundary) |
+| Inputs | support-policy (own); customer-experience-strategy (boundary, document); stakeholder-profile (boundary); marketing-brand (boundary) |
 | Controls | decision rights |
 | Mechanisms | customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | contact kinds with a defined path |

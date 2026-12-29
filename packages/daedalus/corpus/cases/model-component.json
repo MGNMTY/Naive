@@ -1,6 +1,6 @@
 [
   {
-    "id": "model-component-component",
+    "id": "model-component",
     "check": "daedalus:tlc",
     "source": {
       "_tag": "model",
@@ -15,7 +15,7 @@
     "expect": "pass"
   },
   {
-    "id": "model-component-componentderived",
+    "id": "model-component-derived",
     "check": "daedalus:tlc",
     "source": {
       "_tag": "model",
@@ -30,55 +30,7 @@
     "expect": "pass"
   },
   {
-    "id": "model-component-componentfromnothing",
-    "check": "daedalus:tlc",
-    "source": {
-      "_tag": "model",
-      "model": "component",
-      "cfg": "ComponentFromNothing.cfg"
-    },
-    "args": [
-      "docs/master/B9-documents-and-snapshots/models/component",
-      "ComponentFromNothing.cfg"
-    ],
-    "about": "component/ComponentFromNothing.cfg is a bug config: TLC must find HeldOnSomething broken.",
-    "expect": "fail",
-    "says": "breaks HeldOnSomething"
-  },
-  {
-    "id": "model-component-componentloose",
-    "check": "daedalus:tlc",
-    "source": {
-      "_tag": "model",
-      "model": "component",
-      "cfg": "ComponentLoose.cfg"
-    },
-    "args": [
-      "docs/master/B9-documents-and-snapshots/models/component",
-      "ComponentLoose.cfg"
-    ],
-    "about": "component/ComponentLoose.cfg is a bug config: TLC must find NaiveOnlyWithinItsLimit broken.",
-    "expect": "fail",
-    "says": "breaks NaiveOnlyWithinItsLimit"
-  },
-  {
-    "id": "model-component-componentnostale",
-    "check": "daedalus:tlc",
-    "source": {
-      "_tag": "model",
-      "model": "component",
-      "cfg": "ComponentNoStale.cfg"
-    },
-    "args": [
-      "docs/master/B9-documents-and-snapshots/models/component",
-      "ComponentNoStale.cfg"
-    ],
-    "about": "component/ComponentNoStale.cfg is a bug config: TLC must find NothingHeldOnAMovedFact broken.",
-    "expect": "fail",
-    "says": "breaks NothingHeldOnAMovedFact"
-  },
-  {
-    "id": "model-component-componentpinned",
+    "id": "model-component-pinned",
     "check": "daedalus:tlc",
     "source": {
       "_tag": "model",
@@ -93,7 +45,55 @@
     "expect": "pass"
   },
   {
-    "id": "model-component-componentpinnedgoesstale",
+    "id": "model-component-loose",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentLoose.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentLoose.cfg"
+    ],
+    "about": "component/ComponentLoose.cfg breaks NaiveOnlyWithinItsLimit, as its README says.",
+    "expect": "fail",
+    "says": "breaks NaiveOnlyWithinItsLimit"
+  },
+  {
+    "id": "model-component-fromnothing",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentFromNothing.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentFromNothing.cfg"
+    ],
+    "about": "component/ComponentFromNothing.cfg breaks HeldOnSomething, as its README says.",
+    "expect": "fail",
+    "says": "breaks HeldOnSomething"
+  },
+  {
+    "id": "model-component-nostale",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentNoStale.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentNoStale.cfg"
+    ],
+    "about": "component/ComponentNoStale.cfg breaks NothingHeldOnAMovedFact, as its README says.",
+    "expect": "fail",
+    "says": "breaks NothingHeldOnAMovedFact"
+  },
+  {
+    "id": "model-component-pinnedgoesstale",
     "check": "daedalus:tlc",
     "source": {
       "_tag": "model",
@@ -104,8 +104,354 @@
       "docs/master/B9-documents-and-snapshots/models/component",
       "ComponentPinnedGoesStale.cfg"
     ],
-    "about": "component/ComponentPinnedGoesStale.cfg is a bug config: TLC must find NothingHeldOnAMovedFact broken.",
+    "about": "component/ComponentPinnedGoesStale.cfg breaks NothingHeldOnAMovedFact, as its README says.",
     "expect": "fail",
     "says": "breaks NothingHeldOnAMovedFact"
+  },
+  {
+    "id": "model-component-who",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWho.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWho.cfg"
+    ],
+    "about": "component/ComponentWho.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-wholaw",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoLaw.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoLaw.cfg"
+    ],
+    "about": "component/ComponentWhoLaw.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-whocomputed",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoComputed.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoComputed.cfg"
+    ],
+    "about": "component/ComponentWhoComputed.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-whopinned",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoPinned.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoPinned.cfg"
+    ],
+    "about": "component/ComponentWhoPinned.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-component-whoopenfill",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoOpenFill.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoOpenFill.cfg"
+    ],
+    "about": "component/ComponentWhoOpenFill.cfg breaks OnlyCodeMakesIt, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyCodeMakesIt"
+  },
+  {
+    "id": "model-component-whoopencompute",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoOpenCompute.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoOpenCompute.cfg"
+    ],
+    "about": "component/ComponentWhoOpenCompute.cfg breaks OnlyCodeMakesIt, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyCodeMakesIt"
+  },
+  {
+    "id": "model-component-whonameinmessage",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoNameInMessage.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoNameInMessage.cfg"
+    ],
+    "about": "component/ComponentWhoNameInMessage.cfg breaks TheNameIsTrue, as its README says.",
+    "expect": "fail",
+    "says": "breaks TheNameIsTrue"
+  },
+  {
+    "id": "model-component-wholimitinmessage",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoLimitInMessage.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoLimitInMessage.cfg"
+    ],
+    "about": "component/ComponentWhoLimitInMessage.cfg breaks TheNameIsTrue, as its README says.",
+    "expect": "fail",
+    "says": "breaks TheNameIsTrue"
+  },
+  {
+    "id": "model-component-whocomputeanything",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoComputeAnything.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoComputeAnything.cfg"
+    ],
+    "about": "component/ComponentWhoComputeAnything.cfg breaks TheNameIsTrue, as its README says.",
+    "expect": "fail",
+    "says": "breaks TheNameIsTrue"
+  },
+  {
+    "id": "model-component-whoanyversion",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoAnyVersion.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoAnyVersion.cfg"
+    ],
+    "about": "component/ComponentWhoAnyVersion.cfg breaks ApprovedWhatWasRead, as its README says.",
+    "expect": "fail",
+    "says": "breaks ApprovedWhatWasRead"
+  },
+  {
+    "id": "model-component-wholimitoverlaw",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoLimitOverLaw.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoLimitOverLaw.cfg"
+    ],
+    "about": "component/ComponentWhoLimitOverLaw.cfg breaks TheLawKeepsAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks TheLawKeepsAPerson"
+  },
+  {
+    "id": "model-component-whoapprovesagain",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoApprovesAgain.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoApprovesAgain.cfg"
+    ],
+    "about": "component/ComponentWhoApprovesAgain.cfg breaks TakenBackStaysWithAPerson, as its README says.",
+    "expect": "fail",
+    "says": "breaks TakenBackStaysWithAPerson"
+  },
+  {
+    "id": "model-component-whotoldnotcompared",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "ComponentWhoToldNotCompared.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "ComponentWhoToldNotCompared.cfg"
+    ],
+    "about": "component/ComponentWhoToldNotCompared.cfg breaks AMoveIsNoticed, as its README says.",
+    "expect": "fail",
+    "says": "breaks a temporal property"
+  },
+  {
+    "id": "model-passage-limit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimit.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimit.cfg"
+    ],
+    "about": "component/PassageLimit.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-passage-limit-amovedrecord",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitAMovedRecord.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitAMovedRecord.cfg"
+    ],
+    "about": "component/PassageLimitAMovedRecord.cfg breaks AsTheRecordsStand, as its README says.",
+    "expect": "fail",
+    "says": "breaks AsTheRecordsStand"
+  },
+  {
+    "id": "model-passage-limit-anolderyes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitAnOlderYes.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitAnOlderYes.cfg"
+    ],
+    "about": "component/PassageLimitAnOlderYes.cfg breaks EveryRecordWasApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryRecordWasApproved"
+  },
+  {
+    "id": "model-passage-limit-anybodysyes",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitAnybodysYes.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitAnybodysYes.cfg"
+    ],
+    "about": "component/PassageLimitAnybodysYes.cfg breaks EveryRecordWasApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryRecordWasApproved"
+  },
+  {
+    "id": "model-passage-limit-cannotbeturnedoff",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitCannotBeTurnedOff.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitCannotBeTurnedOff.cfg"
+    ],
+    "about": "component/PassageLimitCannotBeTurnedOff.cfg breaks OnlyWhileItIsOn, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhileItIsOn"
+  },
+  {
+    "id": "model-passage-limit-limitreadbefore",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitLimitReadBefore.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitLimitReadBefore.cfg"
+    ],
+    "about": "component/PassageLimitLimitReadBefore.cfg breaks OnlyWhileItIsOn, as its README says.",
+    "expect": "fail",
+    "says": "breaks OnlyWhileItIsOn"
+  },
+  {
+    "id": "model-passage-limit-onerecordisenough",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitOneRecordIsEnough.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitOneRecordIsEnough.cfg"
+    ],
+    "about": "component/PassageLimitOneRecordIsEnough.cfg breaks EveryRecordWasApproved, as its README says.",
+    "expect": "fail",
+    "says": "breaks EveryRecordWasApproved"
+  },
+  {
+    "id": "model-passage-limit-ownwords",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitOwnWords.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitOwnWords.cfg"
+    ],
+    "about": "component/PassageLimitOwnWords.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-passage-limit-saysmore",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "component",
+      "cfg": "PassageLimitSaysMore.cfg"
+    },
+    "args": [
+      "docs/master/B9-documents-and-snapshots/models/component",
+      "PassageLimitSaysMore.cfg"
+    ],
+    "about": "component/PassageLimitSaysMore.cfg breaks NoWordsOfItsOwn, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoWordsOfItsOwn"
   }
 ]

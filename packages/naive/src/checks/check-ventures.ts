@@ -15,9 +15,11 @@
 // capability or a requirement of the venture, nothing is both included and excluded, one version of a product has at
 // most one committed or shipped scope, a shipped scope ships only live capabilities, and a scope past proposed names
 // the person who committed it. Party ids are unique within a venture, every party an account, customer, investor or
-// supplier names is one of the venture's parties, a person's member_of names only organizations among them, and an artifact's readers name parties of the venture. A
+// supplier names is one of the venture's parties, a person's member_of names only organizations among them, and an artifact's readers name parties of the venture. The
+// markets an org unit serves are segments of the venture, and the initiative a project carries out is one of its strategic initiatives. A
 // saved view views a record type whose records form a list collection, fits that type's columns (viewProblems), and a
-// function's view names a function of departments.json. Layer locations exist, relative to the venture
+// function's view names a function of departments.json. A reading of an initiative
+// (strategy/initiative-performance) names an initiative and a metric of the venture. Layer locations exist, relative to the venture
 // folder; several markets mark one primary. Warns on a business model outside the vocabulary (its extras and the
 // St. Gallen pattern catalog's block ids). Warns when a formalized venture
 // (a legal form, or other members) has no governance layer. Warns when a version scope names a vision record the
@@ -31,7 +33,7 @@ import { knownRoutes, measuresOf, namingProblems } from "../engine/time-box-exit
 import { readDataModel, readSchema, schemaNameOf } from "../records/index.ts";
 import { routes } from "../records/routes/routes.ts";
 import { listRouteOf, viewProblems } from "../records/views.ts";
-import type { Account, Bug, DepartmentCatalog, Goal, Party, PatternCatalog, Product, ProductCapability, Requirement, SavedView, Supplier, TimeBox, Venture, VersionScope } from "../records/types/records.d.ts";
+import type { Account, Bug, DepartmentCatalog, Goal, InitiativePerformance, OrgUnit, Party, PatternCatalog, Product, ProductCapability, Project, Requirement, SavedView, Segment, StrategicInitiative, Supplier, TimeBox, Venture, VersionScope } from "../records/types/records.d.ts";
 
 // The St. Gallen 55 are the block ids of the pattern catalog the vocabulary names (EE-268); the extras stay in the vocabulary.
 const models = (() => {
@@ -48,6 +50,7 @@ const load = <T>(p: string): T => JSON.parse(readFileSync(p, "utf8")) as T;
 const walk = (d: string): string[] => [...(isVentureDir(d) ? [d] : []), ...readdirSync(d, { withFileTypes: true })
   .flatMap((e) => e.name === "node_modules" || e.name.startsWith(".") || !e.isDirectory() ? [] : walk(join(d, e.name)))];
 const jsonIn = (d: string) => existsSync(d) ? readdirSync(d).filter((f) => f.endsWith(".json")).map((f) => join(d, f)) : [];
+const idsIn = (d: string) => new Set(jsonIn(d).map((f) => load<{ id: string }>(f).id));
 const accountsIn = (d: string) => existsSync(d) ? readdirSync(d).map((c) => join(d, c, "account.json")).filter(existsSync) : [];
 // The relationship records that may name a party: accounts, customers, investors and suppliers, each with where it is.
 const relationshipsIn = (root: string, id: string): { at: string, party?: string }[] => [
@@ -57,7 +60,7 @@ const relationshipsIn = (root: string, id: string): { at: string, party?: string
 ];
 
 // Keyed by id as read; a parent of null finds nothing, as with any unknown id.
-type Loaded = { products: Product[], accounts: Account[], parties: Party[], views: SavedView[], related: { at: string, party?: string }[], capabilities: ProductCapability[], goals: Goal[], requirements: Requirement[], bugs: Bug[], versions: VersionScope[], timeBoxes: TimeBox[], root: string };
+type Loaded = { products: Product[], accounts: Account[], parties: Party[], views: SavedView[], related: { at: string, party?: string }[], capabilities: ProductCapability[], goals: Goal[], requirements: Requirement[], bugs: Bug[], versions: VersionScope[], timeBoxes: TimeBox[], readings: InitiativePerformance[], initiatives: Set<string>, metrics: Set<string>, root: string };
 const ventures = new Map<string | null, Venture & Loaded>();
 const errors: string[] = [], warnings: string[] = [];
 for (const root of walk(dir)) {
@@ -71,6 +74,8 @@ for (const root of walk(dir)) {
     goals: jsonIn(ventureFile(root, "strategy/goals")).map((g) => load<Goal>(g)), requirements: jsonIn(ventureFile(root, "strategy/requirements")).map((r) => load<Requirement>(r)),
     bugs: jsonIn(ventureFile(root, "product/bugs")).map((b) => load<Bug>(b)),
     timeBoxes: jsonIn(ventureFile(root, "operations/time-boxes")).map((t) => load<TimeBox>(t)),
+    readings: jsonIn(ventureFile(root, "strategy/initiative-performance")).map((r) => load<InitiativePerformance>(r)),
+    initiatives: idsIn(ventureFile(root, "strategy/initiatives")), metrics: idsIn(ventureFile(root, "capabilities/metrics")),
     versions: jsonIn(ventureFile(root, "product/versions")).map((s) => load<VersionScope>(s)),
     parties: jsonIn(ventureFile(root, "parties")).map((p) => load<Party>(p)), views: jsonIn(ventureFile(root, "views")).map((s) => load<SavedView>(s)), related: relationshipsIn(root, v.id), root });
 }
@@ -209,6 +214,22 @@ for (const v of ventures.values()) {
       const id = /^parties\/([a-z0-9][a-z0-9-]*)\.json$/.exec(reader)?.[1];
       if (!id || !parties.has(id)) errors.push(`${v.id}/artifacts/${a.id ?? "artifact"}: readers ${reader} names ${id ?? reader}, which is no party of this venture`);
     }
+  }
+  // A reading names what it reads: without the initiative or the metric its explanation explains nothing.
+  for (const r of v.readings) {
+    const at = `${v.id}/strategy/initiative-performance/${r.id}`;
+    if (!v.initiatives.has(r.initiative)) errors.push(`${at}: initiative ${r.initiative} is not in strategy/initiatives`);
+    if (!v.metrics.has(r.metric)) errors.push(`${at}: metric ${r.metric} is not in capabilities/metrics`);
+  }
+  // The markets a unit serves are segments the venture holds.
+  const segments = new Set(jsonIn(ventureFile(v.root, "marketing/segments")).map((f) => load<Segment>(f).id));
+  for (const u of jsonIn(ventureFile(v.root, "people/org-units")).map((f) => load<OrgUnit>(f))) {
+    for (const m of u.markets ?? []) if (!segments.has(m)) errors.push(`${v.id}/people/org-units/${u.id}: serves ${m}, which is no segment of this venture`);
+  }
+  // The initiative a project carries out is one the venture holds.
+  const initiatives = new Set(jsonIn(ventureFile(v.root, "strategy/initiatives")).map((f) => load<StrategicInitiative>(f).id));
+  for (const p of jsonIn(ventureFile(v.root, "capabilities/projects")).map((f) => load<Project>(f))) {
+    if (p.initiative !== undefined && !initiatives.has(p.initiative)) errors.push(`${v.id}/capabilities/projects/${p.id}: carries out ${p.initiative}, which is no strategic initiative of this venture`);
   }
   // Saved views: a definition over one record type's columns, never code.
   for (const s of v.views) {

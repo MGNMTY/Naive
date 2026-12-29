@@ -1,0 +1,21 @@
+{
+  "id": "EE-764",
+  "date": "2026-12-28",
+  "decision": "Two documents in Strategy's register get clearer names.\n\nWhat Torian agreed: 'Option paper, business to business' becomes 'Ideal client profile', and 'Option paper, business to consumer' becomes 'Customer segment profile'.\n\nIn the register the first is the document of 1.2.2.3, Evaluate B2B options, and the second is the document of 1.2.2.4, Evaluate B2C options.",
+  "why": "On 2026-12-28 at 16:08Z the agent asked, as number 66: \"May two documents in Strategy get clearer names: 'Option paper, business to business' becomes 'Ideal client profile', and 'Option paper, business to consumer' becomes 'Customer segment profile'? I recommend yes.\" (cmsg_01TRojivaFzywKqAKrsycdv8FHUN5WFokkYUTMemQrVG6R). At 18:03Z the agent named the open numbers again and wrote: \"I recommend yes to each.\" (cmsg_01TRojivaFzywKqAKrsycdv8BTEnxQKbLKb8xkGoVj7KLV). At 18:16Z Torian answered: \"Go to your recommendations.\" (cmsg_01TRojivaFzywKqAKrsycdv8NKAGMyCKthmz2JZdKnckUz).",
+  "status": "in-force",
+  "related": [],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/strategy/document-contents.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "The register calls the document of 1.2.2.3 or 1.2.2.4 an option paper again.",
+    "owner": "F-master"
+  }
+}

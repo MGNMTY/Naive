@@ -1,0 +1,1112 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "assets",
+ "entries": [
+  {
+   "activity": "10.1.1.1",
+   "url": "https://www.hull.gov.uk/downloads/file/4575/corporate-property-strategy",
+   "opened": "2026-12-28",
+   "headings": [
+    "Executive summary",
+    "Our portfolio",
+    "Our Workspaces",
+    "What we will do",
+    "What we will achieve",
+    "Measuring delivery and achievement",
+    "KEY ACHIEVEMENTS SO FAR",
+    "Who will use this Strategy?"
+   ]
+  },
+  {
+   "activity": "10.1.1.2",
+   "url": "https://www.wandsworth.gov.uk/media/8006/wandsworth_elps_final_report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2. Planning and policy literature review",
+    "Property market analysis",
+    "Functional economic market areas",
+    "Types of employment supply",
+    "Vacancy",
+    "Office market conclusions",
+    "8. Conclusions and recommendations",
+    "Average rental values for office floorspace"
+   ]
+  },
+  {
+   "activity": "10.1.1.3",
+   "url": "https://ofm.wa.gov/sites/default/files/public/legacy/budget/facilities/documents/LCCM_Instructions.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "EXISTING LEASE SHEET",
+    "LEASE OPTION 1 SHEET",
+    "OWNERSHIP OPTIONS 1, 2 & 3 SHEETS",
+    "SUMMARY SHEET",
+    "ENTERING OPTIONS – PURCHASE OPTION",
+    "METHODOLOGY"
+   ]
+  },
+  {
+   "activity": "10.1.2.1",
+   "url": "https://ogs.ny.gov/leasing-services-agency-programming-sheets",
+   "opened": "2026-12-28",
+   "headings": [
+    "2. Personnel",
+    "3. Conference Room Requirements",
+    "4. Files & Storage Space Requirements",
+    "5. Special Equipment/Room Requirements",
+    "6. Building Environment/Security Requirements",
+    "8. Adjacency Requirements",
+    "9. Parking",
+    "11. Work Space Requirements Worksheet"
+   ]
+  },
+  {
+   "activity": "10.1.2.2",
+   "url": "https://ofm.wa.gov/sites/default/files/public/legacy/budget/facilities/documents/ModifiedPredesignInstructions.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SECTION ONE – PROJECT SUMMARY",
+    "SECTION THREE – FINANCIAL INFORMATION",
+    "SECTION FOUR – ALTERNATIVES CONSIDERED",
+    "SECTION FIVE – AUTHORIZATION",
+    "2.4 LIFE-CYCLE COST MODEL"
+   ]
+  },
+  {
+   "activity": "10.1.2.3",
+   "url": "https://education.alaska.gov/State_Board/june-2022/5A.4a%20SiteSelection_Final%202021.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Weighting Factors (WF)",
+    "Applying Ranking Criteria",
+    "Tabulating and Analyzing Results",
+    "Maps and Graphics",
+    "Evaluation Matrix and Narratives",
+    "Appendix A Site Evaluation Matrix",
+    "Site Evaluation Summary Table",
+    "Proximity to Natural Hazards",
+    "Zoning/Land Use",
+    "2. Construction Cost Factors"
+   ]
+  },
+  {
+   "activity": "10.1.2.4",
+   "url": "https://www.mcgillivrays.com/downloads/head_terms_print.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Property address",
+    "Rent free period",
+    "Landlord's initial works",
+    "Tenant's initial works",
+    "Guarantor/rent deposits",
+    "Lease length and start date",
+    "Break clauses or renewal rights",
+    "Rent reviews",
+    "Assignment and subletting",
+    "Services and service charge",
+    "Repairing obligations",
+    "Alterations and use",
+    "Conditions"
+   ]
+  },
+  {
+   "activity": "10.1.2.5",
+   "url": "https://media.cwmf.gov.ie/media/documents/GN_1.1_Project_Management_v1.0_28-07-2009.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Project Execution Plan Content",
+    "Project description",
+    "Cost management",
+    "Risk and sensitivity analysis",
+    "Roles, responsibilities and",
+    "Change control procedures",
+    "Approval procedures",
+    "Contingency management",
+    "The dates by which key stages and events must be completed",
+    "Statutory Approval",
+    "Defects Period"
+   ]
+  },
+  {
+   "activity": "10.1.3.1",
+   "url": "https://gsa.gov/system/files/Global%20Lease%20Template%20L100%20%28Feb.%202025%29%20C.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "LEASE TERM",
+    "THE PREMISES",
+    "RENT AND OTHER CONSIDERATION",
+    "TERMINATION RIGHTS",
+    "RENEWAL RIGHTS",
+    "ACCEPTANCE OF SPACE AND CERTIFICATE OF OCCUPANCY",
+    "PROVISION OF SERVICES, ACCESS, AND NORMAL HOURS",
+    "UTILITIES",
+    "FOR THE LESSOR",
+    "FOR THE GOVERNMENT"
+   ]
+  },
+  {
+   "activity": "10.1.3.2",
+   "url": "https://www.purchase.edu/live/files/4281-space-change-request-formdocx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Affected Space(s)",
+    "Current Room Use",
+    "Description and Justification",
+    "Space Change Needed By",
+    "Required Signatures",
+    "Project Budget Information",
+    "Estimated Costs",
+    "Available Funding"
+   ]
+  },
+  {
+   "activity": "10.1.4.1",
+   "url": "https://www.coloradomesa.edu/facilities/documents/office-move-request-form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "REQUESTED DATE of MOVE",
+    "MOVE APPROVED BY",
+    "CURRENT LOCATION",
+    "NEW LOCATION",
+    "Phone Ext",
+    "CUSTODIAL",
+    "FURNITURE",
+    "ACCESS",
+    "Key Request",
+    "Card Access",
+    "Move scheduled"
+   ]
+  },
+  {
+   "activity": "10.1.4.2",
+   "url": "https://www.kbcc.cuny.edu/administration/business_manager/documents/property/EquipmentRelocation_all.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Serial#",
+    "TAG#",
+    "MOVE FROM CURRENT LOCATION",
+    "MOVE TO NEW LOCATION",
+    "Reason for Relocation",
+    "Old Custodian",
+    "New Custodian",
+    "Dept. Release Signature",
+    "Dept. Acceptance Signature",
+    "EQUIPMENT RELOCATION ITEMIZED LIST"
+   ]
+  },
+  {
+   "activity": "10.1.4.3",
+   "url": "https://monroeccc.edu/sites/default/files/policies-procedures/Key-Access%20Card%20Request-Agreement.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "B. ACCESS TYPE NEEDED",
+    "8. Areas Requested",
+    "14. Reason for Request",
+    "C. APPROVAL INFORMATION",
+    "E. KEY/ACCESS CARD AGREEMENT",
+    "27. Date Access Granted",
+    "28. Person Issuing Key/Access Card",
+    "Keyholder Signature"
+   ]
+  },
+  {
+   "activity": "10.2.1.1",
+   "url": "https://www.erving-ma.gov/DocumentCenter/View/2049/FY2023-Capital-Request-Form-PDF",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Name",
+    "Estimated Total Cost",
+    "Source of Estimate",
+    "Prioritization in Relation to all Dept. Requests",
+    "New or Replacement Request?",
+    "This Request is Necessary to Address",
+    "Funding Sources",
+    "Future Operating Budgets",
+    "Useful Life"
+   ]
+  },
+  {
+   "activity": "10.2.1.2",
+   "url": "https://media.alexandriava.gov/content/budget/FY2026Q1QuarterlyStatusReportsFinal.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sponsor Department",
+    "Managing Department",
+    "Current Phase",
+    "Cost Metrics",
+    "Percent Spent",
+    "Explanation of Schedule Variance",
+    "Work Progress (%)",
+    "Explanation of Cost Variance",
+    "Total Available Balance",
+    "Encumbrances"
+   ]
+  },
+  {
+   "activity": "10.2.1.3",
+   "url": "https://cdn.www.sba.gov/app/uploads/2023/01/23214117/Form%201244%20-%20ALP%20Express_extension%2011.29.2022_508%20%281%29.pdf?download=1",
+   "opened": "2026-12-28",
+   "headings": [
+    "Land/Building",
+    "New Construction",
+    "Machinery/Equipment",
+    "Professional Fees",
+    "Project Funding Sources and Uses",
+    "Name of Interim Lender",
+    "Name of Third-Party Lender"
+   ]
+  },
+  {
+   "activity": "10.2.2.1",
+   "url": "https://dtf.vic.gov.au/sites/default/files/2024-10/Procurement-Investment-Lifecycle-and-High-Value-High-Risk-Guidelines.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2.1 What is a procurement strategy?",
+    "Step 1: Scope",
+    "Step 2: Project structuring, bundling and packaging",
+    "Step 3: Test procurement model fit and shortlist",
+    "Step 4: Analyse shortlist and justify procurement model selection",
+    "5.3 Risk management",
+    "5.6 Tender engagement strategy"
+   ]
+  },
+  {
+   "activity": "10.2.2.2",
+   "url": "https://www.gov.je/SiteCollectionDocuments/Health%20and%20wellbeing/New%20General%20Hospital%20Outline%20Business%20Case%20(OBC)%20appendix%2022.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Programme Management",
+    "Critical Path",
+    "Variance Analysis",
+    "7.3 Key Performance Indicators",
+    "Cost Management",
+    "Monthly Cost Reports",
+    "Change Management Procedure",
+    "6.4 Reporting",
+    "20 Health and Safety"
+   ]
+  },
+  {
+   "activity": "10.2.2.3",
+   "url": "https://www.yachatsoregon.org/DocumentCenter/View/2349/Commercial-Building-Permit-Application-Form-PDF",
+   "opened": "2026-12-28",
+   "headings": [
+    "WORK SITE LOCATION",
+    "TYPE OF WORK",
+    "PROPERTY OWNER",
+    "CONTRACTOR INSTALLATION",
+    "CCB license no",
+    "REQUIRED DOCUMENTS FOR APPLICATION",
+    "Valuation",
+    "Occupancy group",
+    "Date Issued",
+    "Inspections required",
+    "Expiration of application"
+   ]
+  },
+  {
+   "activity": "10.2.2.4",
+   "url": "https://cdn.dal.ca/content/dam/dalhousie/pdf/dept/facilities/Design%20Guidelines/Sept2020DGRenamed/Basis%20of%20Design%20-%20Format%20%26%20Expected%20Content%202023%2005%2017%20(1).pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Background and Purpose",
+    "Design Narratives",
+    "Standards and References",
+    "Design Rationales",
+    "Assumptions Made by the Designers",
+    "System Modeling and Calculations",
+    "Component Selection"
+   ]
+  },
+  {
+   "activity": "10.2.2.5",
+   "url": "https://www.wbdg.org/FFC/DOD/UFGS/UFGS%2001%2032%2001.00%2010.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "3.2.1 Activity Cost Loading",
+    "3.3.4 Procurement Activities",
+    "3.3.7.1 Workers Per Day",
+    "3.3.7.2 Responsible Party Coding",
+    "3.3.7.3 Area of Work Coding",
+    "3.5.2 Narrative Report"
+   ]
+  },
+  {
+   "activity": "10.2.3.1",
+   "url": "https://parcelsfolder.portlandmaine.gov/Files/199/199%20%20A001/199%20%20A001%20002/Building%20Permits/2014-00525.Alterations%20-%20Commercial/2.%20Documents/CC-01320doc.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "1.2 DEFINITIONS",
+    "2.1 SUBMITTALS SCHEDULE",
+    "2.4 CONTRACTOR'S CONSTRUCTION SCHEDULE",
+    "Activity Duration",
+    "Procurement Activities",
+    "Startup and Testing Time",
+    "Constraints",
+    "Work Restrictions",
+    "Milestones",
+    "Substantial Completion",
+    "Predecessor activity"
+   ]
+  },
+  {
+   "activity": "10.2.3.2",
+   "url": "https://ctt.mtu.edu/sites/default/files/resources/mdotlap/2022/virtual_ws_locals/Muhammad.1_Work_Plan_Example.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contractor",
+    "Subcontractor",
+    "Description of extra work",
+    "Does this work affect the CPM?",
+    "Labor Force",
+    "Estimated hours",
+    "Equipment",
+    "Materials",
+    "Contractors Signature"
+   ]
+  },
+  {
+   "activity": "10.2.3.3",
+   "url": "https://connect.ncdot.gov/resources/Materials/MaterialsResources/Inspector%20Daily%20Report%20Example%2007.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Accident",
+    "Details of Daily Operations",
+    "Inspection Details",
+    "Items Checked",
+    "Corrective Actions",
+    "Inspector’s Signature",
+    "Instructions to Contractor",
+    "Requests from Contractor",
+    "Equipment on Project",
+    "Total Hours Used",
+    "Temperature",
+    "Contractor’s Personnel"
+   ]
+  },
+  {
+   "activity": "10.2.3.4",
+   "url": "https://www.nifc.gov/sites/default/files/document-media/9100-2.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "REPAIR of EXISTING",
+    "NEW WORK",
+    "Date Required",
+    "Building #/Name",
+    "Power/Electrical",
+    "IT/Phone",
+    "Approving Official",
+    "Budget",
+    "Security",
+    "Date Completed",
+    "Contractor Cost"
+   ]
+  },
+  {
+   "activity": "10.2.3.5",
+   "url": "https://RiversideCA.gov/sites/default/files/Internal_Audit/admin-manual/2023/07.010.00.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Equipment Replacement",
+    "Responsibility Action",
+    "ASSET ACTIVITY REPORT",
+    "Property Tag",
+    "Disposition Code",
+    "Acq/Disp. Date",
+    "Acquisition Cost",
+    "Book Value",
+    "PO No"
+   ]
+  },
+  {
+   "activity": "10.2.4.1",
+   "url": "https://www.clarkcountynv.gov/assets/documents/residents/community_housing_fund/cho/monthly-construction-status-report-9-2025.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Percent Complete",
+    "Construction Start Date",
+    "Change Orders",
+    "Lien Waivers",
+    "Actual Completion Date",
+    "Report Any Changes to Construction Schedule",
+    "Summary of progress/work completed in last 30 days",
+    "Amount of Change Order",
+    "Lien Waiver Received"
+   ]
+  },
+  {
+   "activity": "10.2.4.2",
+   "url": "https://www.wbdg.org/FFC/DOD/UFGS/01%2045%2000.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Deficiency/Rework Items List",
+    "Punch-Out Inspection",
+    "1.12.2 Quality Control Activities",
+    "1.12.6 Testing Plan and Log",
+    "1.11.2 Completion Certification",
+    "Pre-Final Inspection"
+   ]
+  },
+  {
+   "activity": "10.2.4.3",
+   "url": "https://www.esf.edu:443/business/property/documents/equipment-purchase-form.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Department Name",
+    "Building Name",
+    "Room Number",
+    "Is Equipment New or Used",
+    "Condition of Equipment",
+    "Original Equipment Cost",
+    "Original Purchase Order#",
+    "Person Using the Equipment",
+    "Date the Equipment was placed in service",
+    "Remaining Life",
+    "Bar Code#",
+    "Capital PROJECT#"
+   ]
+  },
+  {
+   "activity": "10.2.4.4",
+   "url": "https://www.hse.gov.uk/pubns/cis80.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Is there anything the client has made you aware of?",
+    "Where are your toilet, washing and rest facilities?",
+    "Who else is on site",
+    "How will you keep everyone on site updated during the job?",
+    "What are the main dangers on site",
+    "What controls",
+    "Key dates"
+   ]
+  },
+  {
+   "activity": "10.2.4.5",
+   "url": "https://finance.ky.gov/department-for-facilities-and-support-services/office-of-facility-development-and-efficiency/TechnicalGuidelines/01%2091%2013%20-5%20Sample%20Commissioning%20Plan%20Outline%206-22-13.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Commissioned Systems",
+    "Commissioning Process Schedule",
+    "Team Data",
+    "Pre-Installation Checklists",
+    "Pre-functional Tests",
+    "Functional Tests",
+    "Operations and Maintenance Manual",
+    "Training",
+    "Commissioning Process Issues Log",
+    "Roles and Responsibilities"
+   ]
+  },
+  {
+   "activity": "10.3.1.1",
+   "url": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf#page=84",
+   "opened": "2026-12-28",
+   "headings": [
+    "3.11 Management Indicators",
+    "5-Year Facilities Maintenance Plan",
+    "Mission Criticality",
+    "Contract Support",
+    "Reliability Centered Maintenance",
+    "Deferred Maintenance"
+   ]
+  },
+  {
+   "activity": "10.3.1.2",
+   "url": "https://dgs.dc.gov/sites/default/files/dc/sites/dgs/publication/attachments/Attachment%20J.4%20-%20Facility%20Condition%20Assessment%20.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "System Detail Report",
+    "Renewal Forecast Report",
+    "10 Year Capital Expenditures",
+    "Requirement Summary Report by System",
+    "Year Installed",
+    "Years Remaining",
+    "Remaining Useful Life",
+    "Replacement Cost",
+    "Date Inspected",
+    "Facility Condition Index"
+   ]
+  },
+  {
+   "activity": "10.3.1.3",
+   "url": "https://www.wisconsindot.gov/Documents/doing-bus/local-gov/astnce-pgms/transit/compliance/asset-maint.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Maintenance Oversight",
+    "Maintenance Procedures for Vehicles",
+    "Authorizing and Controlling Maintenance Activities and Costs",
+    "Quality Control for Assets Maintained by a Service Contractor",
+    "Warranty Recoveries",
+    "Maintenance Records",
+    "Maintenance Schedules and Forms"
+   ]
+  },
+  {
+   "activity": "10.3.1.4",
+   "url": "https://www.epa.gov/sites/default/files/2019-03/appendix_e-annual_facility_equipment_preventive_maintenance_timeline.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "P.M. Ref#",
+    "Staff",
+    "Frequency/Year",
+    "District",
+    "Building",
+    "Prepared by",
+    "Date updated",
+    "Preventive Maintenance"
+   ]
+  },
+  {
+   "activity": "10.3.1.5",
+   "url": "https://facilities.unt.edu/images/2025-03-07_tma_work_order_priority_definitions.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Priority",
+    "Definition",
+    "Response Time",
+    "Examples (not limited to)",
+    "Emergency",
+    "Urgent",
+    "Deferred"
+   ]
+  },
+  {
+   "activity": "10.3.1.6",
+   "url": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "4.8 Resources",
+    "Shop Load Plan",
+    "Period Covered",
+    "No. of Employees",
+    "Material status indicator",
+    "Carryover from Prior Period",
+    "Available to Schedule",
+    "Requested start date",
+    "Unit Cost"
+   ]
+  },
+  {
+   "activity": "10.3.1.7",
+   "url": "https://www.energy.gov/sites/default/files/2026-05/DOE-STD-1050-93.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Maintenance Job Request (MJR) Planning",
+    "Planning Checksheet",
+    "Walkdown Checklist",
+    "Schedule Requirements",
+    "Prejob Coordination"
+   ]
+  },
+  {
+   "activity": "10.3.2.1",
+   "url": "https://www.wbdg.org/FFC/NASA/NPDR/NPR_8831.2F.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Shop Schedule",
+    "Period Covered",
+    "Net Work Hrs. Avail",
+    "Requested start date for the work order",
+    "The work order priority rating",
+    "Material status indicator",
+    "Work Scheduling Relationships"
+   ]
+  },
+  {
+   "activity": "10.3.2.2",
+   "url": "https://www.usbr.gov/power/data/fist/fist6_2/fist6-2.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Job Plans",
+    "Work Planning",
+    "Materials and Tools",
+    "Maintenance Planning",
+    "Calculated Priority",
+    "Maintenance Scheduling"
+   ]
+  },
+  {
+   "activity": "10.3.2.3",
+   "url": "https://hud.gov/sites/documents/74605gc5guid.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "INDICATOR #4. WORK ORDERS",
+    "WORK ORDERS THAT MUST BE TRACKED",
+    "Average Work Order Completion Time Calculation",
+    "Calculation of Days in Assessment Year for Active Work Orders",
+    "Date and time of issuance"
+   ]
+  },
+  {
+   "activity": "10.3.2.4",
+   "url": "https://extranet.who.int/lqsi/sites/default/files/attachedfiles/Template%20Equipment%20Maintenance%20Logbook.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Name of the piece of equipment",
+    "Serial number",
+    "Manufacturer",
+    "Date of purchase",
+    "Date put into service",
+    "Physical condition",
+    "Person responsible for equipment",
+    "Location of equipment",
+    "Description of maintenance",
+    "Maintenance performed by",
+    "Validation performed by",
+    "Next maintenance planned on"
+   ]
+  },
+  {
+   "activity": "10.3.2.5",
+   "url": "https://www.ehs.washington.edu/system/files/resources/job-hazard-analysis-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Job Hazard Analysis",
+    "HAZARDS AND CONSEQUENCES",
+    "CONTROLS (SAFEGUARDS)",
+    "REQUIRED TRAINING",
+    "REQUIRED PPE",
+    "Prepared By",
+    "I have read and understand the contents"
+   ]
+  },
+  {
+   "activity": "10.3.2.6",
+   "url": "https://www.energy.gov/sites/default/files/2020/04/f74/omguide_complete_w-eo-disclaimer.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Measuring the Quality of Your O&M Program",
+    "Industry O&M metrics and benchmarks",
+    "Variables and Equation",
+    "Equipment Availability",
+    "Schedule Compliance"
+   ]
+  },
+  {
+   "activity": "10.3.2.7",
+   "url": "https://wmata.com/about/records/public_docs/upload/Vital_Signs_June_2011.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Reason to Track",
+    "Why did performance change?",
+    "Actions to Improve Performance",
+    "Conclusion",
+    "Bus Fleet Reliability",
+    "Mean Distance Between Failures",
+    "Target"
+   ]
+  },
+  {
+   "activity": "10.3.3.1",
+   "url": "https://www.education.ky.gov/districts/trans/Documents/School%20Bus%20Preventative%20Maintenance%20Inspection%20Report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "VEHICLE NUMBER",
+    "ODOMETER",
+    "INSPECTOR NAME",
+    "INSPECTOR SIGNATURE",
+    "Item Is Acceptable",
+    "Adjustments Made",
+    "Repairs Needed",
+    "COMMENTS",
+    "THE FOLLOWING ITEMS WILL BE INSPECTED ON EACH INSPECTION"
+   ]
+  },
+  {
+   "activity": "10.3.3.2",
+   "url": "https://www.tarleton.edu/tiaer/wp-content/uploads/sites/59/2022/01/qam-q-103rev17equipmaint.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Example Maintenance Logbook",
+    "Activities Descriptions",
+    "Daily",
+    "Weekly",
+    "Quarterly",
+    "Annual",
+    "4. Procedure",
+    "Laboratory Equipment Maintenance"
+   ]
+  },
+  {
+   "activity": "10.3.3.3",
+   "url": "https://ris.dls.virginia.gov/uploads/8VAC20/forms/Bus%20Inspection%20Forms-20250205092202.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "School bus garage repair order",
+    "Shop records and inventory control",
+    "Parts and supplies inventory",
+    "Mileage",
+    "Part#",
+    "Labor Charges",
+    "Total Labor",
+    "Total Parts",
+    "Outside Repairs",
+    "Total Amount"
+   ]
+  },
+  {
+   "activity": "10.3.3.4",
+   "url": "https://www.nifc.gov/sites/default/files/document-media/9100-2.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Requestor Information",
+    "Phone/Email",
+    "Date Submitted",
+    "Date Required",
+    "Building #/Name",
+    "Room #/Location",
+    "Summary of request",
+    "Approving Official",
+    "Priority"
+   ]
+  },
+  {
+   "activity": "10.3.3.5",
+   "url": "https://www.usbr.gov/power/data/fist/fist6_3/FIST6-3.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Unexpected Event Report",
+    "Name of Facility",
+    "Date of Event",
+    "Duration of Event",
+    "DESCRIPTION OF EVENT OR CONDITION",
+    "Classification",
+    "ACTIONS TAKEN",
+    "Restoration Team",
+    "Event Analysis",
+    "Corrective actions",
+    "COMPLETION DATE"
+   ]
+  },
+  {
+   "activity": "10.4.1.1",
+   "url": "https://deq.nc.gov/financial-worksheet-1-20-year-equipment-replacement-cost-planpdf/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Major Equipment",
+    "Estimated Age",
+    "Useful Life",
+    "Remaining Useful Life",
+    "Replacement Cost",
+    "Annualized Expense",
+    "INSTRUCTIONS FOR WORKSHEET 1"
+   ]
+  },
+  {
+   "activity": "10.4.1.2",
+   "url": "https://www.sjshire.wa.gov.au/council-meetings/ordinary-council-meeting/ordinary-council-meeting-9-december-2024/600/documents/1051-attachment-1-purchase-of-new-tractor-for-darling-downs-residents-association-business-case.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Vehicle/ Make and Model",
+    "Mandate and expected benefits",
+    "Current Situation",
+    "A Solution",
+    "The Recommended Tractor",
+    "Purchase Cost and Fit out Cost",
+    "Annual Maintenance and Running",
+    "Alternative Options",
+    "Continue using the current DDRA tractor",
+    "What would the implications of this option be?",
+    "Executive Review and Endorsement",
+    "Project Endorsed?"
+   ]
+  },
+  {
+   "activity": "10.4.2",
+   "url": "https://ucc.vcu.edu/serverdecommisionchecklist.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "System Name",
+    "Decommissioned on",
+    "Hardware Configuration",
+    "Service Tag/ Serial#",
+    "Requirements for Decommission",
+    "Backups",
+    "Disk cleaning",
+    "System removal",
+    "Interconnection",
+    "Networking"
+   ]
+  },
+  {
+   "activity": "10.4.3",
+   "url": "https://universityservices.washu.edu/app/uploads/2025/10/Surplus-Bill-of-Sale-approved-by-General-Counsel.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Surplus Property",
+    "Sale Price",
+    "SOLD AS IS AND WHERE IS",
+    "Amount of Payment Received",
+    "ADDITIONAL TERMS & CONDITIONS",
+    "Signature"
+   ]
+  },
+  {
+   "activity": "10.4.4",
+   "url": "https://forms.in.gov/Download.aspx?id=7346",
+   "opened": "2026-12-28",
+   "headings": [
+    "SECTION A: E-WASTE COLLECTOR INFORMATION",
+    "Name of collection site",
+    "Days and hours of site operation",
+    "Type of site",
+    "Covered electronic devices accepted",
+    "Is there a fee charged or a donation requested",
+    "registration number"
+   ]
+  },
+  {
+   "activity": "10.4.5",
+   "url": "https://www.maktaba.org/download/file/1760/E-waste_training_manual_Katharina_lenz_richard_afoblikame_susanne_yvonne_karcher_lawrence_kotoe_mathias_schluep_elisabeth_smith_patricia_schroder_sonia_valdivia.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Manual Dismantling",
+    "Tools for manual dismantling",
+    "Personal protective equipment",
+    "Dismantling Guide for PC",
+    "Health & Safety",
+    "Record Template",
+    "Total Weight",
+    "Downstream Options after Manual Dismantling",
+    "Remove the battery first"
+   ]
+  },
+  {
+   "activity": "10.4.6",
+   "url": "https://www.azleg.gov/ars/28/04404.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Record requirements; vehicles and parts; electronic submission; violation; classification",
+    "Each major component part",
+    "The date purchased",
+    "The disposition of the chassis"
+   ]
+  },
+  {
+   "activity": "10.4.7",
+   "url": "https://assets.publishing.service.gov.uk/media/5a7ba0a3e5274a7318b8fe4a/LIT_7584_697773.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Description of the waste being transferred",
+    "List of Waste Regulations code(s)",
+    "How is the waste contained?",
+    "How much waste?",
+    "Current holder of the waste",
+    "Person collecting the waste",
+    "Date of transfer",
+    "Transferee’s signature"
+   ]
+  },
+  {
+   "activity": "10.4.8",
+   "url": "https://www.govinfo.gov/content/pkg/CFR-2023-title49-vol2/pdf/CFR-2023-title49-vol2-part172-subpartC.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Shipping Papers",
+    "Description of hazardous material on shipping papers",
+    "Additional description requirements",
+    "Shipper’s certification",
+    "Emergency response telephone number",
+    "Retention and Recordkeeping"
+   ]
+  },
+  {
+   "activity": "10.4.9",
+   "url": "https://bcad.org/wp-content/uploads/2026/02/50-144_BPP_Rendition_Of_Taxable_251217.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business and Situs Information",
+    "Affirmation of Prior Year Rendition",
+    "Inventory, Raw Materials and Work in Process",
+    "SCHEDULE C: Supplies",
+    "Historical Cost When New",
+    "Property Under Bailment, Lease, Consignment",
+    "Affirmation and Signature",
+    "Deadlines",
+    "Account Number"
+   ]
+  },
+  {
+   "activity": "10.4.10.1",
+   "url": "https://safework.sa.gov.au/__data/assets/pdf_file/0020/136262/Demolition_Work.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Appendix B – Demolition plan",
+    "Notifiable demolition work",
+    "Underground essential services",
+    "Hazardous materials including asbestos"
+   ]
+  },
+  {
+   "activity": "10.4.10.2",
+   "url": "https://www.justice.gov.uk/courts/procedure-rules/civil/protocol/pre-action-protocol-for-claims-for-damages-in-relation-to-the-physical-state-of-commercial-property-at-termination-of-a-tenancy-the-dilapidations-protocol",
+   "opened": "2026-12-28",
+   "headings": [
+    "Clause No",
+    "Breach complained of",
+    "Remedial works required",
+    "Landlord’s costings",
+    "The schedule of dilapidations",
+    "Annex C",
+    "Schedule of Dilapidations"
+   ]
+  },
+  {
+   "activity": "10.4.10.3",
+   "url": "https://extapps.dec.ny.gov/data/DecDocs/754012/Report.HW.754012.2014-01-22.PRR%20Certification.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Reporting Period",
+    "Description of Institutional Controls",
+    "Description of Engineering Controls",
+    "Site Management Periodic Review Report Notice",
+    "Certification Instructions",
+    "PRR General Guidance",
+    "Overall PRR Conclusions and Recommendations",
+    "OWNER OR DESIGNATED REPRESENTATIVE"
+   ]
+  },
+  {
+   "activity": "10.4.10.4",
+   "url": "https://westlothian.gov.uk/media/3977/Tenant-Handbook-monthly-Industrial-property/pdf/Tenants_Handbook_Monthly_Industrial.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "2.4 Electrical and Gas Safety",
+    "4. Ending Your tenancy",
+    "4.1 If you want to leave",
+    "4.2 Repair, decoration and condition",
+    "4.3 Clearing the property",
+    "4.4 When you leave",
+    "2.1 Schedule of Condition"
+   ]
+  },
+  {
+   "activity": "10.4.11.1",
+   "url": "https://www.dir.ca.gov/dosh/dosh_publications/Sample-Hazcom-Program.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "List of hazardous chemicals",
+    "Safety Data Sheets (SDSs)",
+    "Sample Hazardous Chemical List",
+    "Operation/Work Area",
+    "SDS (date)",
+    "Sample SDS Request Letter"
+   ]
+  },
+  {
+   "activity": "10.4.11.2",
+   "url": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/LR-01.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title",
+    "Descriptions",
+    "Applicable to",
+    "Area of Applicability",
+    "Compliance Records Required",
+    "Ordinances and Regulations",
+    "Dangerous Goods Management",
+    "Revision History",
+    "Approved by"
+   ]
+  },
+  {
+   "activity": "10.4.11.3",
+   "url": "https://www.ehs.ucsb.edu/sites/default/files/docs/chp/sop/SOP2026BlankTemplate.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Special Storage Requirements",
+    "Engineering Controls",
+    "Personal Protective Equipment",
+    "Special Handling Considerations",
+    "Decontamination",
+    "Waste Management",
+    "First Aid and Emergencies",
+    "Prior Approval Required",
+    "Designated Area"
+   ]
+  },
+  {
+   "activity": "10.4.11.4",
+   "url": "https://apps.ecology.wa.gov/publications/documents/ecy070384.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "RCRA Site ID",
+    "Facility Name",
+    "Self Audit Date",
+    "Generator Status",
+    "Name of person conducting audit",
+    "Summary of Requirements",
+    "WAC Code",
+    "Recordkeeping"
+   ]
+  },
+  {
+   "activity": "10.4.11.5",
+   "url": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardwasteinspectionlogpdf.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Date of Inspection",
+    "Name of Inspector",
+    "Are all containers closed?",
+    "Are all containers marked?",
+    "Is there adequate aisle space?",
+    "Item/Condition to be checked",
+    "Observation",
+    "Corrective Actions",
+    "Are dates less than 90 days"
+   ]
+  },
+  {
+   "activity": "10.4.11.6",
+   "url": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardouswastedeterminationsummarysheetpdf.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Summary Sheet",
+    "General Information",
+    "Waste Stream:",
+    "Process or Source of Waste:",
+    "Waste Generation Rate (gal, lb, or kg per month):",
+    "Hazardous Waste Classification",
+    "Basis for Determination (attach documentation)",
+    "List all applicable codes:",
+    "Universal Waste",
+    "Used Oil",
+    "Name and Title of Reviewer:"
+   ]
+  },
+  {
+   "activity": "10.4.11.7",
+   "url": "https://www.epa.gov/sites/default/files/2020-04/documents/manifest_instructions_web.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Manifest Tracking Number",
+    "Emergency Response Phone Number",
+    "Transporter 1 Company Name",
+    "Designated Facility Name",
+    "Item 10. Containers (Number and Type)",
+    "Item 11. Total Quantity",
+    "Item 13. Waste Codes",
+    "Item 18. Discrepancy",
+    "Hazardous Waste Report Management Method Codes"
+   ]
+  },
+  {
+   "activity": "10.4.11.8",
+   "url": "https://www.epa.gov/system/files/documents/2025-09/biennial_report_excerpt_expires2028.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "GM FORM",
+    "SITE ID FORM",
+    "Waste Description",
+    "Source Code",
+    "Form Code",
+    "Management Method Code",
+    "Off-site Shipment",
+    "PAPER FORM REPORTING",
+    "WHEN AND WHERE TO SEND YOUR COMPLETED REPORT",
+    "QUANTITY SHIPPED"
+   ]
+  }
+ ]
+}

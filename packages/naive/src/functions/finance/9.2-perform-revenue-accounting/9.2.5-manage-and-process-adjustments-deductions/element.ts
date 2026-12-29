@@ -3,8 +3,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { AdjustmentDecision, AdjustmentsPolicyControl, AnswerCustomerRequest, CustomerAccount, FinanceAgent } from "../../../shared/owed.ts";
+import { AdjustmentDecision, AdjustmentsPolicyControl, AnswerCustomerRequest, FinanceAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { ElementOwners } from "../../../../records/types/element-owners.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";

@@ -54,7 +54,7 @@ Definition: Keeps each customer's relationship and account: which customers are 
 | Trigger | an opportunity is won, an order is accepted, or a key account plan's review falls due |
 | End state | each customer has one relationship (role customer) and one customer account, and every key account a current plan |
 | Primary output | customer-account |
-| Outputs | customer-account (Stored); relationship (Stored) |
+| Outputs | customer-account (Stored); relationship (Stored); customer-merge (Stored); contract (Stored) |
 | Inputs | opportunity (own); sales-order (own); relationship (venture); support-case (boundary); service-engagement (boundary); customer-measures (computed) |
 | Controls | decision class irreversible-data-change (a merge); commit and end are a person's acts (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -90,7 +90,7 @@ Definition: Answers a buyer's request for a price: understands what they need, s
 | Trigger | a request for a proposal or quote arrives, or a qualified opportunity asks for a price |
 | End state | a quote issued and answered (accepted, declined or expired), with the outcome on the opportunity |
 | Primary output | quote |
-| Outputs | quote (Stored); opportunity (Stored); customer-contract (Stored); proposal (Compiled); decision: issue quote (Decision); request: offer, requirement or staffing (Request) |
+| Outputs | quote (Stored); opportunity (Stored); contract (Stored); customer-account (Stored); proposal (Compiled); decision: issue quote (Decision); request: offer, requirement or staffing (Request) |
 | Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); money-summary (computed); profitability (computed) |
 | Controls | decision classes legal-or-terms and public-commitment; the quote's validity timer moves it to expired |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -106,7 +106,7 @@ Definition: Accepts and validates orders, keeps the account details they need, a
 | Activity | What it adds |
 |---|---|
 | 3.5.4.1 Accept and validate sales orders | the sales order accepted (a person's act: a contract to deliver) and validated against the quote; the customer relationship moves to committed on the first sale |
-| 3.5.4.2 Collect and maintain account information | account details on the customer account; contact details stay in the founder's own tools and the box keeps a pointer (3.5.4.2.1 to .8) |
+| 3.5.4.2 Collect and maintain account information | account details on the customer account; contact details are in the business's contact table and in no record (EE-563; 3.5.4.2.1 to .8) |
 | 3.5.4.3 Determine availability | computed availability, from offers and capacity |
 | 3.5.4.4 Determine fulfillment process | fulfilment, as a request to Service delivery (a service engagement) or Supply chain (a shipment) |
 | 3.5.4.5 Process back orders and updates | back orders as updates on the order |
@@ -118,8 +118,8 @@ Definition: Accepts and validates orders, keeps the account details they need, a
 | Trigger | a customer accepts a quote, or places an order directly |
 | End state | the order accepted and fulfilment requested; Finance's 9.2.2 imports the order to invoice it |
 | Primary output | sales-order |
-| Outputs | sales-order (Stored); customer-account (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request) |
-| Inputs | quote (own); opportunity (own); customer-contract (own); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary) |
+| Outputs | sales-order (Stored); customer-account (Stored); loyalty-entry (Stored); relationship (Stored); interaction (Stored); availability (Computed); request: fulfil order (Request) |
+| Inputs | quote (own); opportunity (own); contract (boundary); customer-account (function); product (boundary); service-offer (boundary); service-engagement (boundary); obligation (boundary) |
 | Controls | decision class legal-or-terms; only a person accepts an order or commits a relationship (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from acceptance to fulfilment request; orders amended after acceptance |
@@ -143,8 +143,8 @@ Definition: Keeps sales partners able to sell: trains and supports them, shares 
 | Trigger | a partner agreement is signed, or a partner's review falls due |
 | End state | every active partner has current master data and computed results |
 | Primary output | relationship |
-| Outputs | relationship (Stored); interaction (Stored); partner-results (Computed) |
-| Inputs | partner-agreement (function); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
+| Outputs | relationship (Stored); interaction (Stored); partner-course (Stored); contract (Stored); partner-results (Computed) |
+| Inputs | contract (boundary); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
 | Controls | publication policy (venture, person-only): the agreement's publicity terms |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | partners reviewed on time |
@@ -163,7 +163,7 @@ APQC names no activities under this process; it is performed as one element.
 | Trigger | a buyer buys at an outlet |
 | End state | each sale recorded as an order from the price list, and the exchange as an interaction |
 | Primary output | sales-order |
-| Outputs | sales-order (Stored); interaction (Stored) |
+| Outputs | sales-order (Stored); interaction (Stored); loyalty-entry (Stored) |
 | Inputs | price-list (function); product (boundary); customer-account (function); relationship (venture) |
 | Controls | decision class legal-or-terms |
 | Mechanisms | founder (decide, person store, contact); code (store, compute, compile) |
@@ -203,7 +203,7 @@ APQC names no activities under this process; it is performed as one element.
 | Trigger | a buyer completes an online purchase, or the site's path changes |
 | End state | each online sale recorded as an order; the path follows the customer journey |
 | Primary output | sales-order |
-| Outputs | sales-order (Stored) |
+| Outputs | sales-order (Stored); loyalty-entry (Stored) |
 | Inputs | customer-journey (function); marketing-sitemap (function); marketing-message (function); marketing-content (function); price-list (function); product (boundary); support-case (boundary); site-presence (computed) |
 | Controls | publication policy (venture, person-only); the publish gate (person, one-way door) |
 | Mechanisms | code (store, compute, compile); marketing and sales agent (generate, judge) |

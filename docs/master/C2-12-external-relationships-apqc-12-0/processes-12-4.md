@@ -108,8 +108,8 @@ Definition: Decides when outside counsel is needed and engages them, while the m
 | Trigger | a legal question exceeds what the business can answer itself, or a matter needs counsel |
 | End state | a person's decision on counsel, and the matter open with Risk and compliance |
 | Primary output | decision: engage counsel |
-| Outputs | decision: engage counsel (Decision); legal-matter (Stored); request: open the legal matter (Request); request: budget and payment (Request); legal-performance (Computed) |
-| Inputs | risk (boundary); obligation (boundary); legal-matter (boundary); budget (boundary); money-summary (computed) |
+| Outputs | decision: engage counsel (Decision); request: open the legal matter (Request); request: budget and payment (Request); legal-performance (Computed); legal-matter (Stored); interest-declaration (Stored); matter-budget (Stored); counsel-work (Stored) |
+| Inputs | risk (boundary); obligation (boundary); legal-matter (boundary); budget (boundary); money-summary (computed); authority-notice (boundary); contract (function); party (boundary); people (boundary); invoice (boundary); supplier (boundary); payment (boundary); spend-register (boundary) |
 | Controls | decision-rights (spending, legal terms) |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver); founder (decide, approve, send, commit) |
 | Measures | fees against budget; matters with counsel and no budget (should be 0) |
@@ -134,7 +134,7 @@ Definition: Sees that the business's intellectual property is registered, ruled 
 |---|---|
 | 12.4.6.1 Manage copyrights, patents, and trademarks | a request to Products to file, renew or defend each right |
 | 12.4.6.2 Maintain intellectual property rights and restrictions | a request to Risk and compliance for the rules on using the business's intellectual property |
-| 12.4.6.3 Administer licensing terms | a request to the function of the licensee's role for each licence contract |
+| 12.4.6.3 Administer licensing terms | a request to 12.4.9 for each licence contract |
 | 12.4.6.4 Administer options | the same for options under a licence |
 
 | Contract (drafted, person confirms) | Value |
@@ -142,8 +142,8 @@ Definition: Sees that the business's intellectual property is registered, ruled 
 | Trigger | a product or brand creates something protectable, a renewal falls due, or a misuse is routed here |
 | End state | a request accepted for each right, rule and licence |
 | Primary output | request: protect the right |
-| Outputs | request: protect the right (Request) |
-| Inputs | ip-asset (boundary); product (boundary); marketing-brand (boundary); policy (boundary) |
+| Outputs | request: protect the right (Request); ip-use (Stored) |
+| Inputs | ip-asset (boundary); product (boundary); marketing-brand (boundary); policy (boundary); contract (function) |
 | Controls | decision-rights (legal terms) |
 | Mechanisms | external relationships agent (draft, judge); code (store, compute, compile, route, deliver) |
 | Measures | rights with a renewal request before their date |
@@ -196,12 +196,12 @@ APQC note (verbatim): "Providing legal advice concerning the substance or proced
 
 ### 12.4.9 Negotiate and document agreements/contracts (APQC 11052)
 
-Definition: Negotiates and documents the agreements with 12's own counterparty roles (lenders, investors' side letters, agencies, trade groups), and asks the function of every other counterparty's role to document its own. (drafted, person confirms)
+Definition: Negotiates and documents the agreements with every party outside the business as one type, `contract` (EE-598); the terms of an employee stay in Human capital's own record, which it asks for. (drafted, person confirms)
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a relationship of 12's reaches the point of an agreement, or another function asks for terms to be negotiated |
-| End state | each agreement signed by a person and recorded with its terms, or a request accepted by the owning function |
+| End state | each agreement signed by a person and recorded with its terms, or a request for an employee's terms accepted by Human capital |
 | Primary output | stakeholder-agreement |
 | Outputs | stakeholder-agreement (Stored); request: contract for another role (Request) |
 | Inputs | relationship (function); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |

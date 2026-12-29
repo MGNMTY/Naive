@@ -1,0 +1,23 @@
+{
+  "id": "EE-696",
+  "date": "2026-12-27",
+  "decision": "For the two small fixes on pull request 1749, the proof that a test failed before its fix was written may be made afterwards, by running each test without its fix, and the build record says so openly. The two are record-obligations-baseline and action-property-read. This covers those two and no other build.",
+  "why": "The merge check reads one commit that holds both the build record and the failing test, and both fixes were coded before any plan or record. Torian was asked on 2026-12-27 at 18:47Z as number 21 of a list: \"the merge check wants proof that a test failed before its fix was written. For these two, may that proof be made afterwards, by running each test without its fix, with the record saying so openly? You allowed this for the document registers.\" with a yes recommended (cmsg_01TRojivaFzywKqAKrsycdv86D6GbrjTBiK22GZf8wAJPk). At 18:48Z Torian answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8JUQah6fiHfo3mS1Ytje7bw). Only record-obligations-baseline used it. The reader fix, action-property-read, was written again on a branch of its own with the test first and the fix after it, so nothing about it had to be proved afterwards. Not in the question, and said by the agents: the test of record-obligations-baseline was itself committed before its fix, so what was made afterwards is the commit that holds the record beside that test.",
+  "status": "in-force",
+  "related": [
+    "EE-409"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/D11-build-readiness/README.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A build other than these two cites this decision for a proof made afterwards, or the record of one of the two does not say that its proof was made afterwards.",
+    "owner": "F-master"
+  }
+}

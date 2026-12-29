@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-28-essence-build-things",
+  "date": "2026-12-28",
+  "about": "A build written as the four things OMG Essence 1.2 gives for one (EE-731), with the outcome Torian agreed for each checklist item that had no fact (EE-736), and a command that reads a real build's facts from git and GitHub and prints its state. Question: where does a build stand, in the standard's words, after the six gates have passed as well as before? Delete: nothing yet; the build kind's seven state names stay until the Build readiness view is changed in a later build. Simplify: no gate is judged twice, the things read the build kind's state. Accelerate: it stands on the states module alone. Automate: the command reads the checks, the verdict, the merge and the claim itself. Not built: a build record has no field for buy or build or for outside systems, nothing works a rank out, no check or workflow runs the command, and nothing puts a change of state on the timeline.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/essence/**",
+      "verdict": "add",
+      "why": "The four definitions, the facts of a real build, the command, their tests, the design module with its use and recording, and the folder's README."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Three lines register the new tests."
+    },
+    {
+      "paths": "docs/debt/not-built/*--packages__daedalus__src__essence__README.md.json",
+      "verdict": "add",
+      "why": "The owners of the README's not-built lines."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/essence-build-things.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "packages/daedalus/scripts/essence-state.ts",
+      "verdict": "add",
+      "why": "The command that says where a change's builds stand. It runs the preflight, which is a script of this repository and is not shipped in the package, so the command sits with the kit's scripts; what it asks GitHub goes in packages/daedalus/src/essence/state.ts."
+    }
+  ]
+}

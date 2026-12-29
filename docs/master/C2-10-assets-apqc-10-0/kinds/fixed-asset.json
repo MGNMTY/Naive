@@ -1,0 +1,196 @@
+{
+  "kind": "fixed-asset",
+  "machine": {
+    "from_schema": "fixed-asset"
+  },
+  "events": [
+    {
+      "kind": "register",
+      "payload": "fixed-asset",
+      "sender": "code"
+    },
+    {
+      "kind": "register-stored",
+      "payload": "fixed-asset",
+      "sender": "code"
+    },
+    {
+      "kind": "store",
+      "payload": "fixed-asset",
+      "sender": "person"
+    },
+    {
+      "kind": "send-for-repair",
+      "payload": "fixed-asset",
+      "sender": "person"
+    },
+    {
+      "kind": "put-to-use",
+      "payload": "fixed-asset",
+      "sender": "person"
+    },
+    {
+      "kind": "dispose",
+      "payload": "fixed-asset",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/fixed-asset.schema.json: false for an agent on every event"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held"
+    },
+    {
+      "name": "every move has a row from the state that stands, two writers at once included",
+      "tla": "EveryMoveHasARow",
+      "predicate": "compareEffect in packages/naive/src/store/record-write.ts: the bytes the admission judged are the write's base, compared under the record's lock"
+    },
+    {
+      "name": "the timeline never says more than the record",
+      "tla": "LineIsNeverAhead",
+      "predicate": "the commit in packages/naive/src/router/router.ts writes the record, then its provenance line"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft fixed-asset",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write fixed-asset",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the record moved while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "fixed-asset",
+      "route": "<business>/assets/register/<id>.json",
+      "writer": "10.0",
+      "owner": "10.0",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/assets-kinds-test.ts",
+      "scenario": "FixedAsset-anyone.cfg: an agent fires register itself, with no program check and no person",
+      "end_state": "absent"
+    },
+    {
+      "path": "packages/naive/src/interfaces/tests/assets-door-test.ts",
+      "scenario": "FixedAsset-norecheck.cfg: a move judged before another person's move is written after it",
+      "end_state": "disposed"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft fixed-asset",
+      "prompt": "the questions of packages/naive/src/engine/generators/fixed-asset.ts (describe), answered from what the person said",
+      "output": "fixed-asset",
+      "check": "draft in packages/naive/src/engine/generators/fixed-asset.ts validates the answer against packages/naive/src/records/fixed-asset.schema.json; code writes it only when valid",
+      "fixture": "packages/naive/src/engine/kinds/assets-kinds-test.ts"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts judged from one state: the first is written, the second finds the record moved and is refused with VersionConflict, and is made again from a fresh read"
+  },
+  "terms": [
+    "fixed-asset",
+    "record type",
+    "node kind",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/fixed-asset.schema.json",
+      "packages/naive/src/engine/generators/fixed-asset.ts"
+    ],
+    "non_goals": [
+      "guards on a move: that a leased or borrowed item is returned and not sold (not built)",
+      "depreciation, which Finance books"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of fixed-asset is computed by this kind; every field is written"
+    }
+  ]
+}

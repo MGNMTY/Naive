@@ -97,7 +97,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 | Every edge case enumerated | each build spec edge case names a test (preflight) | local |
 | Traced to a signed intent | `agreed_by` on items and builds (preflight) | local |
 | Docs true | docs claims, the not-built ledger, docs required | local |
-| Caught up with main | the catch-up gate, lost sentences | local |
+| Caught up with main | lost sentences | local |
 | Fits the newest main | the merge group | queue |
 | Validated | no rule: each system's goals settled by a person from measures taken in real use | main, in use |
 | Code matches its model | no rule | |
@@ -138,6 +138,15 @@ Each step names the node it touches and its state.
 
 The change holds a defect a local rule could find. The local station does not run that rule. The push carries the defect, CI finds it, and `RightFirstTime` breaks. `stalemain.cfg` breaks it the same way with a defect main already held when the author checked against a stale main. In `noandon.cfg` main turns red and the change merges anyway: `NoMergeWhileRed` breaks.
 
+### Failure scenario: a push that skips the station (TLC `before-push/nohook.cfg`)
+
+The local station is one command, [`before-push.ts`](../../../../packages/daedalus/scripts/ship/README.md#before-a-push) (EE-763): the gates, then a reader who wrote none of the change, then the push. A pass is tied to one commit and one text of the pull request.
+
+1. The author edits a commit of a ready pull request and pushes it by hand. Git's hook finds no pass for that commit and refuses the push. In `before-push/nohook.cfg` there is no hook, and `OnlyWhatPassed` breaks.
+2. In `before-push/anycommit.cfg` a pass counts for a later commit, and in `before-push/anytext.cfg` for a later text. What goes up is then what nobody checked.
+3. In `before-push/oldanswer.cfg` another pull request opens after the pass, and the question it asks goes up unanswered. The command asks GitHub again right before it pushes.
+4. End state: a ready pull request holds what passed. A draft may hold unfinished work: GitHub's test suite, documents check and verifier skip it.
+
 ## Models
 
 [`models/qms`](../models/qms/README.md): one change on its way to main through the stations, main turning red from outside, and main moving under an open pull request.
@@ -150,6 +159,8 @@ The change holds a defect a local rule could find. The local station does not ru
 | noandon.cfg | the queue merges while main is red | NoMergeWhileRed | push, CI passes, main turns red, merge |
 
 A defect that appears only because main moved after the push is caught by the merge group and does not count against right first time: no station before the push could see it.
+
+[`models/before-push`](../models/before-push/README.md): one pull request, its commit, its text and the others open beside it. `before-push/design.cfg` holds `OnlyWhatPassed`; `before-push/anycommit.cfg`, `before-push/anytext.cfg`, `before-push/oldanswer.cfg` and `before-push/nohook.cfg` each break it.
 
 ## Quality
 

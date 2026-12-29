@@ -1,0 +1,1000 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "compensation-plan.schema.json",
+  "title": "Compensation plan",
+  "description": "What the business gives people for their work and by which rules: the least and the most each level pays, what pay is made of and what raises it, the benefits chosen with their cost and who answers for each, and the rights to leave. A person approves it; a change is a new plan that replaces it, so what it said before stays readable. A program for the people who work here is a record of its own. At <business>/people/compensation-plans/<id>.json (APQC PCF, 21438 Develop and manage reward, recognition, and motivation programs, and 21439 Manage employee assistance and retention; WorldatWork Total Rewards Model (read second hand): pay, benefits, well-being, development and recognition as one offer; 29 U.S.C. 1102 (what the written text of a benefit plan names)).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "holds_for",
+    "kept_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "description": "The plan's name",
+      "minLength": 1
+    },
+    "purpose": {
+      "type": "string",
+      "description": "What the business pays people for, and which of its aims that serves",
+      "minLength": 1
+    },
+    "in_force_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day people are paid by it"
+    },
+    "in_force_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day it holds, when that is set"
+    },
+    "holds_for": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "who"
+      ],
+      "description": "Which jobs and people it holds for",
+      "properties": {
+        "who": {
+          "type": "string",
+          "description": "The people it holds for, in a sentence",
+          "minLength": 1
+        },
+        "org_units": {
+          "type": "array",
+          "description": "The org units it is limited to; the whole business when left out",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "job_families": {
+          "type": "array",
+          "description": "The job families it is limited to; every family when left out",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "leaves_out": {
+          "type": "string",
+          "description": "Who is not in it, and where their pay is settled instead"
+        }
+      }
+    },
+    "kept_by": {
+      "type": "string",
+      "description": "The person who keeps it up to date"
+    },
+    "review_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day pay and benefits are next looked at"
+    },
+    "rests_on": {
+      "type": "string",
+      "description": "The decision record on total pay and rewards it carries out"
+    },
+    "budget": {
+      "type": "string",
+      "description": "The budget that has to carry what it costs"
+    },
+    "market_stand": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "stand",
+        "why"
+      ],
+      "description": "Where the business wants its pay to stand beside what others pay for the same work",
+      "properties": {
+        "stand": {
+          "enum": [
+            "below",
+            "level",
+            "above"
+          ],
+          "description": "Under, level with or over the others"
+        },
+        "percentile": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 100,
+          "description": "The point in the range of what others pay that it aims for"
+        },
+        "beside": {
+          "type": "string",
+          "description": "Which employers, work and places it is held against"
+        },
+        "why": {
+          "type": "string",
+          "description": "Why there"
+        }
+      }
+    },
+    "bands": {
+      "type": "array",
+      "description": "The levels of pay, each with the least and the most it pays",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "min",
+          "max",
+          "currency",
+          "per"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "description": "What the level is called",
+            "minLength": 1
+          },
+          "level": {
+            "type": "string",
+            "description": "What work at this level takes in skill, effort, responsibility and conditions"
+          },
+          "job_families": {
+            "type": "array",
+            "description": "The job families whose work it pays",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "jobs": {
+            "type": "array",
+            "description": "The roles placed at this level",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "min": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The least it pays"
+          },
+          "max": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The most it pays"
+          },
+          "currency": {
+            "type": "string",
+            "pattern": "^[A-Z]{3}$",
+            "description": "The three letter currency code"
+          },
+          "per": {
+            "enum": [
+              "hour",
+              "day",
+              "month",
+              "year"
+            ],
+            "description": "The period the amounts are for"
+          },
+          "place": {
+            "type": "string",
+            "description": "The country, state or town the amounts are for, when pay differs by place"
+          }
+        }
+      }
+    },
+    "pay_parts": {
+      "type": "array",
+      "description": "What pay is made of",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "how"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "fixed",
+              "variable",
+              "bonus",
+              "commission",
+              "allowance",
+              "ownership"
+            ],
+            "description": "What sort of pay it is"
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is called",
+            "minLength": 1
+          },
+          "who": {
+            "type": "string",
+            "description": "Who can get it"
+          },
+          "how": {
+            "type": "string",
+            "description": "The rule it is worked out by, so that two people reach the same amount",
+            "minLength": 1
+          },
+          "paid": {
+            "enum": [
+              "hour",
+              "week",
+              "two-weeks",
+              "half-month",
+              "month",
+              "quarter",
+              "year",
+              "once"
+            ],
+            "description": "How often it is paid"
+          },
+          "promised": {
+            "type": "boolean",
+            "description": "Whether it is promised ahead; a promised bonus counts in the pay that overtime is worked out from"
+          },
+          "decided_by": {
+            "type": "string",
+            "description": "The role that decides it, when the rule leaves something to decide"
+          }
+        }
+      }
+    },
+    "payday": {
+      "type": "string",
+      "description": "The regular payday, such as the last working day of the month",
+      "minLength": 1
+    },
+    "raises": {
+      "type": "array",
+      "description": "What raises a person's pay",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "for",
+          "rule",
+          "decided_by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "for": {
+            "enum": [
+              "merit",
+              "seniority",
+              "output",
+              "new-skill",
+              "bigger-job",
+              "prices",
+              "market",
+              "other"
+            ],
+            "description": "What the raise is for"
+          },
+          "rule": {
+            "type": "string",
+            "description": "When it is given and how much it is",
+            "minLength": 1
+          },
+          "decided_by": {
+            "type": "string",
+            "description": "The role that decides it"
+          }
+        }
+      }
+    },
+    "benefits": {
+      "type": "array",
+      "description": "The benefits and rewards chosen; each keeps its id from one plan to the next",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "name",
+          "gives",
+          "who"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "health",
+              "disability",
+              "life",
+              "retirement",
+              "wellness",
+              "reward",
+              "commuting",
+              "learning",
+              "not-money",
+              "other"
+            ],
+            "description": "What it helps with"
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is called",
+            "minLength": 1
+          },
+          "gives": {
+            "type": "string",
+            "description": "What a person gets, and the rule that gives them a right to it",
+            "minLength": 1
+          },
+          "meant_to": {
+            "type": "string",
+            "description": "What it is meant to do for the business and for its people",
+            "minLength": 1
+          },
+          "shaped_by": {
+            "type": "array",
+            "description": "The routes of the survey answers and suggestions it was shaped from",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "who": {
+            "type": "string",
+            "description": "Who can have it, people with disabilities and family members included",
+            "minLength": 1
+          },
+          "after_days": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many days after joining a person can have it; none when it starts at once"
+          },
+          "choose_when": {
+            "type": "array",
+            "description": "When a person can join or change it",
+            "items": {
+              "enum": [
+                "on-joining",
+                "once-a-year",
+                "after-a-change-in-life",
+                "any-time"
+              ]
+            }
+          },
+          "claim_how": {
+            "type": "string",
+            "description": "How to claim, how long an answer takes and how to appeal a no",
+            "minLength": 1
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "description": "What it costs for each person in it",
+            "properties": {
+              "amount": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "description": "The whole cost",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "per": {
+                "enum": [
+                  "hour",
+                  "week",
+                  "two-weeks",
+                  "half-month",
+                  "month",
+                  "quarter",
+                  "year",
+                  "once"
+                ],
+                "description": "The period the cost is for"
+              },
+              "business_share": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100,
+                "description": "The part in a hundred the business pays; the person pays the rest"
+              },
+              "note": {
+                "type": "string",
+                "description": "How the business's part is worked out, when it is not a plain share"
+              }
+            }
+          },
+          "run_by": {
+            "type": "string",
+            "description": "The supplier who runs it, when the business does not"
+          },
+          "contract": {
+            "type": "string",
+            "description": "The contract with that supplier, by id"
+          },
+          "connection": {
+            "type": "string",
+            "description": "The connection its enrollments and claims are read through"
+          },
+          "answers_for": {
+            "type": "string",
+            "description": "The person who answers by name for its money and decisions"
+          },
+          "text": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "kept_at"
+            ],
+            "description": "The written text of the benefit",
+            "properties": {
+              "kept_at": {
+                "type": "string",
+                "description": "Where the text is kept",
+                "minLength": 1
+              },
+              "dated": {
+                "type": "string",
+                "format": "date",
+                "description": "The date of the version in force"
+              },
+              "funded": {
+                "type": "string",
+                "description": "Where its money comes from"
+              },
+              "paid_from": {
+                "type": "string",
+                "description": "On what basis money is paid into it and out of it"
+              },
+              "changed_how": {
+                "type": "string",
+                "description": "How the text can be changed"
+              },
+              "changed_by": {
+                "type": "string",
+                "description": "The role that may change it"
+              }
+            }
+          },
+          "tax": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "taxed"
+            ],
+            "description": "Whether it is taxed as pay",
+            "properties": {
+              "taxed": {
+                "enum": [
+                  "all",
+                  "over-a-limit",
+                  "none"
+                ],
+                "description": "All of it, the part over a limit, or none"
+              },
+              "rule": {
+                "type": "string",
+                "description": "The obligation that says so and sets any limit"
+              }
+            }
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it is offered"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it is offered, when it ends"
+          }
+        }
+      }
+    },
+    "leave": {
+      "type": "array",
+      "description": "Each right to time off, paid or not",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "for",
+          "name",
+          "who"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "description": "What it is called",
+            "minLength": 1
+          },
+          "for": {
+            "enum": [
+              "holiday",
+              "birth-or-adoption",
+              "family-care",
+              "own-illness",
+              "rest",
+              "study",
+              "other"
+            ],
+            "description": "What the leave is for"
+          },
+          "who": {
+            "type": "string",
+            "description": "Who has the right",
+            "minLength": 1
+          },
+          "after_days": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "How many days a person must have worked here first"
+          },
+          "weeks": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The most weeks a year"
+          },
+          "pay_share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100,
+            "description": "The part in a hundred of pay a person keeps; nothing when it is unpaid"
+          },
+          "job_held": {
+            "type": "boolean",
+            "description": "Whether the job is kept for them"
+          },
+          "cover_kept": {
+            "type": "boolean",
+            "description": "Whether their health cover goes on"
+          },
+          "cover_paid": {
+            "type": "string",
+            "description": "Who pays the person's share of the cover meanwhile",
+            "minLength": 1
+          },
+          "asks_how": {
+            "type": "string",
+            "description": "How to ask, how early, what proof is needed and which role answers; the medical note itself is never kept",
+            "minLength": 1
+          },
+          "policy": {
+            "type": "string",
+            "description": "The policy that holds its day to day rules, by id"
+          },
+          "rules": {
+            "type": "array",
+            "description": "The obligations it must meet, federal, state and local",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "beyond_law": {
+            "type": "string",
+            "description": "Where the business gives more than the law asks"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it is offered"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it is offered, when it ends"
+          }
+        }
+      }
+    },
+    "requirements": {
+      "type": "array",
+      "description": "What pay has to meet, and which requirement gives way when two clash",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "from"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What is required",
+            "minLength": 1
+          },
+          "from": {
+            "enum": [
+              "law",
+              "money",
+              "benefits",
+              "staff-policy",
+              "job",
+              "skill",
+              "equal-work"
+            ],
+            "description": "Where it comes from"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation it comes from, when it is law; the legal amount stays there"
+          },
+          "policy": {
+            "type": "string",
+            "description": "The policy it comes from, by id"
+          },
+          "bands": {
+            "type": "array",
+            "description": "The ids of the bands it holds for; every band when left out",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$"
+            }
+          },
+          "gives_way_to": {
+            "type": "string",
+            "description": "The id of the requirement that wins when the two clash"
+          },
+          "gives_way_why": {
+            "type": "string",
+            "description": "Why that one wins"
+          }
+        }
+      }
+    },
+    "equal_work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "check"
+      ],
+      "description": "How the plan keeps equal work paid alike",
+      "properties": {
+        "check": {
+          "type": "string",
+          "description": "How pay is checked for differences that the work does not explain",
+          "minLength": 1
+        },
+        "every_months": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "How many months lie between two checks"
+        },
+        "checked_by": {
+          "type": "string",
+          "description": "The person who runs the check"
+        },
+        "explained": {
+          "type": "array",
+          "description": "The differences in pay for equal work that have a lawful reason; no person is named",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "jobs",
+              "because",
+              "why"
+            ],
+            "properties": {
+              "jobs": {
+                "type": "array",
+                "description": "The roles whose pay differs",
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                }
+              },
+              "because": {
+                "enum": [
+                  "seniority",
+                  "merit",
+                  "output",
+                  "place",
+                  "other"
+                ],
+                "description": "The reason"
+              },
+              "why": {
+                "type": "string",
+                "description": "How that reason explains the difference",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "reviews": {
+      "type": "array",
+      "description": "What a review found about each part of the plan",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on",
+          "part",
+          "found",
+          "why"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was judged"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who judged it"
+          },
+          "part": {
+            "type": "string",
+            "description": "The id of the band, pay part, benefit or leave it is about",
+            "minLength": 1
+          },
+          "found": {
+            "enum": [
+              "right",
+              "too-low",
+              "too-high",
+              "keep",
+              "change",
+              "end"
+            ],
+            "description": "For pay: right, too low or too high; for a benefit or a leave: keep, change or end"
+          },
+          "why": {
+            "type": "string",
+            "description": "The reason, with the need it meets or misses",
+            "minLength": 1
+          },
+          "evidence": {
+            "type": "array",
+            "description": "The routes of the records and readings it rests on",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "proposed": {
+            "type": "string",
+            "description": "What should be done about the gap"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision record a person took on it"
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "currency"
+            ],
+            "description": "What the proposed change would cost in a year",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          }
+        }
+      }
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The plan this one takes the place of"
+    },
+    "changes": {
+      "type": "array",
+      "description": "What is different from the plan it replaces, whose own text says what held before",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "why"
+        ],
+        "properties": {
+          "part": {
+            "type": "string",
+            "description": "The id of the band, pay part, benefit or leave that changed; left out for the plan as a whole"
+          },
+          "what": {
+            "type": "string",
+            "description": "What it says now that it did not say",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it changed",
+            "minLength": 1
+          },
+          "called_for_by": {
+            "enum": [
+              "inside",
+              "outside"
+            ],
+            "description": "Whether the cause lay inside the business or outside it"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision record that settled it"
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Compensation plan follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

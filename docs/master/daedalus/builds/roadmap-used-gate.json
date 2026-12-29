@@ -1,0 +1,51 @@
+{
+ "id": "roadmap-used-gate",
+ "realizes": [
+  "D12"
+ ],
+ "five_step": "2026-12-26-used-gate",
+ "decisions": [
+  "EE-589",
+  "EE-360"
+ ],
+ "no_design": "It adds one node to a gate the Roadmap state view already designs, and the model of that gate gains the case. The first and the third edge case below name the fault first and then, after the semicolon, what the rule does.",
+ "spec": {
+  "version": 1,
+  "kinds": [
+   {
+    "kind": "roadmap-item",
+    "model": "docs/master/daedalus/models/roadmap-plan",
+    "design_cfg": "design.cfg",
+    "bug_cfgs": [
+     "use-ignored.cfg"
+    ]
+   }
+  ],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "D12",
+    "case": "an item whose merged, tested build has a recorded use with a failing step reads done; it reads built and names the build, also when a person closed it",
+    "test": "packages/daedalus/scripts/roadmap-state-used-test.ts"
+   },
+   {
+    "source": "D12",
+    "case": "a design with no recording beside it, or a recording with no step, counts as failing",
+    "test": "packages/daedalus/scripts/roadmap-state-used-test.ts"
+   },
+   {
+    "source": "D12",
+    "case": "a recording that cannot be read is taken as a use; it is refused by its path",
+    "test": "packages/daedalus/scripts/roadmap-state-used-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/scripts/roadmap-state-used-test.ts"
+  ],
+  "skeleton": "aa16c08dc2a1419e22a66cf7cb11400661b36e2f",
+  "frozen": [
+   "packages/daedalus/scripts/roadmap-state-used-test.ts"
+  ],
+  "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8LGHWXvB4M9msQjPu7dLqXN"
+ }
+}

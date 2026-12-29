@@ -6,7 +6,9 @@ Re-derived on 2026-12-15 under the metamodel. Two points the draft left as choic
 
 ## 4. Owners placed by T5 and T8
 
-T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a keyed section of its owner's master record; a transactional type is one file per instance in a folder named after the type, under the owner's name.
+T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. Homes follow B7: a master or reference type is a record of its own under its owner; a transactional type is one file per instance in a folder named after the type, under the owner's name.
+
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided. The table holds the 14 record types of the re-derivation; the types built since are in [`record-types.json`](../../../packages/naive/src/functions/assets/record-types.json), and [Build contracts](README.md#build-contracts) gives the owner of each that has a lifecycle.
 
 | Record type | Writers | Lowest common ancestor | Owner | Home (B7) |
 |---|---|---|---|---|
@@ -19,28 +21,25 @@ T8: the owner is the lowest common ancestor of the writers, lifted to level 2 wh
 | maintenance-plan | 10.3.1.1, 10.3.1.3, 10.3.1.4, 10.3.1.5, 10.3.1.6, 10.3.1.7, 10.3.2.6 | 10.3 | 10.3 | assets/asset-maintenance/maintenance-plans/, one file per entry |
 | hazardous-substance | 10.4.8, 10.4.11.1, 10.4.11.3 | 10.4 | 10.4 | assets/asset-end-of-life.json, section |
 | waste-manifest | 10.4.11.7, 10.4.11.8 | 10.4.11 | 10.4 (lifted) | assets/asset-end-of-life/waste-manifests/, one file per entry |
-| property-strategy (schema not built) | 10.1.1.1, 10.1.1.2, 10.1.2.1 | 10.1 | 10.1 | assets/asset-acquisition.json, section |
-| capital-plan (schema not built) | 10.2.1.1, 10.2.1.3 | 10.2.1 | 10.2 (lifted) | assets/asset-construction.json, section |
-| construction-plan (schema not built) | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 10.2 | 10.2 | assets/asset-construction/construction-plans/, one file per entry |
-| take-back-route (schema not built) | 10.4.4 | 10.4.4 | 10.4 (lifted) | assets/asset-end-of-life.json, section |
-| part-disposition (schema not built) | 10.4.5, 10.4.6, 10.4.7 | 10.4 | 10.4 | assets/asset-end-of-life/part-dispositions/, one file per entry |
+| property-strategy (no type of its own: [where its contents go](../../../packages/naive/src/functions/assets/needed-types.md#the-6-that-get-no-type)) | 10.1.1.1, 10.1.1.2, 10.1.2.1 | 10.1 | 10.1 | assets/asset-acquisition.json, section |
+| capital-plan (no type of its own: the maintenance plan holds it, Torian 2026-12-26) | 10.2.1.1, 10.2.1.3 | 10.2.1 | none of its own | the capital lines of the maintenance plan |
+| construction-plan | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 10.2 | 10.2 | assets/construction-plans/, one file per entry |
+| take-back-route | 10.4.4 | 10.4.4 | 10.4 (lifted) | assets/take-back-routes/, one file per entry |
+| part-disposition | 10.4.5, 10.4.6, 10.4.7 | 10.4 | 10.4 | assets/part-dispositions/, one file per entry |
 
-The layout this gives (B7), named, never numbered:
+The folders this gives (B7), named, never numbered. The register, the leases, the access grants, the property strategy and the hazardous substances are each a record of their own as well (EE-641, EE-675), and their files' names are not decided.
 
 ```
 assets/
-  assets.json                 # function-owned sections: register (fixed-asset), leases, access grants
   work-orders/                # one file per work order (function-owned, transactional)
-  asset-acquisition.json      # property strategy
   asset-acquisition/property-options/
-  asset-construction.json     # capital plan
-  asset-construction/construction-plans/  asset-construction/permits/
+  construction-plans/  part-dispositions/  take-back-routes/
+  asset-construction/permits/
   asset-maintenance/maintenance-plans/
-  asset-end-of-life.json      # hazardous substances, take-back routes
-  asset-end-of-life/part-dispositions/  asset-end-of-life/waste-manifests/
+  asset-end-of-life/waste-manifests/
 ```
 
-Four types sit at 10.0 because every stage of an asset's life writes them: acquisition registers an item, construction registers what it builds, maintenance updates status and next due date, and end of life closes it. The checker test confirms that a Finance writer at sale would fail the owner check; in this draft Finance only reads the register and is asked to record the proceeds (RO12).
+Four types of the table sit at 10.0 because every stage of an asset's life writes them: acquisition registers an item, construction registers what it builds, maintenance updates status and next due date, and end of life closes it. `cost-estimate`, `safe-work-permit` and `asset-condition` sit there too, because activities of two process groups write each. The checker test confirms that a Finance writer at sale would fail the owner check; in this draft Finance only reads the register and is asked to record the proceeds (RO12).
 
 ## 5. The level 1 boundary
 
@@ -54,7 +53,7 @@ Four types sit at 10.0 because every stage of an asset's life writes them: acqui
 | Input | spend-register | Finance (9.0) | 3 | 10.2.1 |
 | Input | supplier | Supply Chain (4.0) | 4 | 10.2.2, 10.2.3, 10.3.1, 10.3.2, 10.4.8, 10.4.11 |
 | Input | purchase-order | Supply Chain (4.0) | 4 | 10.2.3 |
-| Input | supplier-contract | Supply Chain (4.0) after the split of contracts by counterparty role (supplier contracts) | 2 | 10.3.2 |
+| Input | supplier-contract | External Relationships (12.0), as `contract`, the one type for every party outside (EE-598) | 2 | 10.3.2 |
 | Input | risk | Risk and Compliance (11.0) | 8 | 10.1.2, 10.2.2, 10.2.4, 10.3.2, 10.4.5, 10.4.8, 10.4.10, 10.4.11 |
 | Input | obligation | Risk and Compliance (11.0) | 2 | 10.4.7, 10.4.9, 10.4.10, 10.4.11 |
 | Input | product | Products (2.0) | 11 | 10.2.2, 10.4.4 |
@@ -64,7 +63,7 @@ Four types sit at 10.0 because every stage of an asset's life writes them: acqui
 | Control | building codes, hazardous goods, waste and transport rules (as obligations) | Risk and Compliance (11.0) | | 10.2.2, 10.4.7 to 10.4.11 |
 | Output | fixed-asset (the register) | Assets (10.0) | | Finance 9.1.3, 9.1.4, 9.3.2, 9.3.3, 9.4.1, 9.4.2, 9.6.1, 9.9.2; IT 8.6.4, 8.7.4, 8.7.6, 8.7.7; Products 2.1.4, 2.3.3; Service Delivery 5.1.2, 5.3.1; Supply Chain 4.3.1, 4.3.2; Capabilities 13.9.1 (from today's workflows) |
 | Output | lease | Assets (10.0) | | Finance 9.1.4, 9.3.3, 9.4.1; Risk and Compliance 11.1.2, 11.2.1, 11.3.4, its intake and weekly compliance check; Capabilities 13.9.1, 13.9.2; Service Delivery 5.3.1; Supply Chain 4.1.6 |
-| Output | capital-plan (N2) | Assets (10.2) | | Finance 9.4.1, which approves and does not write it |
+| Output | the capital lines of maintenance-plan (N2) | Assets (10.3) | | Finance 9.4.1, which approves and does not write it |
 | Output | access-grant, hazardous-substance, waste-manifest, permit | Assets | | Risk and Compliance (controls and audits); IT for the access and permission pair (C1 R7) |
 | Output (compiled) | asset-return, handover-pack, audit-pack | Assets | | B9; the return is filed through Risk and Compliance |
 | Mechanism | assets agent, code, the founder (person-only acts) | | | |
@@ -79,7 +78,7 @@ Inbound: a process imports a record that does not exist yet.
 | RQ2 | team-plan | 10.1.2 | Human Capital (7.0) | joins RQ1 |
 | RQ3 | team-plan | 10.2.1 | Human Capital (7.0) | joins RQ1 |
 | RQ4 | strategic-initiative | 10.1.1 | Strategy (1.0), owner 1.3 | 0 producers in today's code; answered by the C2.1 re-derivation, whose 1.3 processes declare the writes |
-| RQ5 | supplier-contract | 10.3.2 | Supply Chain (4.0), owner of supplier contracts after the split | 0 producers today (contract sits in External Relationships with no writer); 10.3.2.7 needs the service levels a supplier promised |
+| RQ5 | supplier-contract | 10.3.2 | External Relationships (12.0), owner of `contract` (EE-598) | 0 producers today (contract sits in External Relationships with no writer); 10.3.2.7 needs the service levels a supplier promised |
 
 Outbound: what a process asks of another owner when its result needs work there.
 
@@ -91,9 +90,9 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO4 | 10.2.3 | obtain resources | Supply Chain (4.0), owner of purchase-order |
 | RO5 | 10.2.3 | retire replaced asset | 10.0, owner of fixed-asset, which runs 10.4.2 |
 | RO6 | 10.2.4 | report hazard | Risk and Compliance (11.0), owner of risk |
-| RO7 | 10.3.1 | replace instead of repair | 10.2 inside Assets, owner of capital-plan |
+| RO7 | 10.3.1 | replace instead of repair | 10.2 inside Assets, writer of the capital lines |
 | RO8 | 10.3.2 | report hazard | Risk and Compliance (11.0), owner of risk (joins RO6) |
-| RO9 | 10.4.1 | replacement | 10.2 inside Assets, owner of capital-plan (joins RO7) |
+| RO9 | 10.4.1 | replacement | 10.2 inside Assets, writer of the capital lines (joins RO7) |
 | RO10 | 10.4.2 | end connections | IT (8.0), owner of connection and configuration-item |
 | RO11 | 10.4.2 | stop spend | Finance (9.0), owner of spend-register |
 | RO12 | 10.4.3 | record proceeds | Finance (9.0), owner of journal-entry (9.3.3 fixed-asset accounting) |
@@ -107,13 +106,13 @@ Outbound: what a process asks of another owner when its result needs work there.
 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
-| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a section of the asset acquisition master record: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a section of the asset construction master record; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | construction-plan | 10.2.2 output; today 10.2.2 writes nothing | 10.2 (writers 10.2.2.1, .2, .4, .5 and 10.2.3.1) | new transactional record type, one file per build: strategy, milestones, design, resources, schedule | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | take-back-route | 10.4.4 output; today the routes are written nowhere | 10.4 (writer 10.4.4) | new reference type, a keyed section of the asset end-of-life master record | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N5 | part-disposition | 10.4.5 to 10.4.7 output; APQC 10.4.6 asks for an audit trail of every part | 10.4 (writers 10.4.5, 10.4.6, 10.4.7) | new transactional type, one file per part: source asset, reason, destination, evidence | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N1 | property-strategy | 10.1.1 output; read by 10.1.2 and 10.2.2 | 10.1 (writers 10.1.1.1, 10.1.1.2, 10.1.2.1) | new record type, a record of its own: requirements, market evidence and the current position | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 (Torian): no type of its own, each need is a requirement and the choice is a decision |
+| N2 | capital-plan | 10.2.1 output; today 10.2.1 writes nothing and its lines sit in maintenance-plan.capital_lines | 10.2 (writers 10.2.1.1, 10.2.1.3) | new record type, a record of its own; capital_lines leave maintenance-plan, so maintenance-plan keeps one writer group (10.3) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); replaced 2026-12-26 (Torian): no type of its own, the lines stay in maintenance-plan |
+| N3 | construction-plan | 10.2.2 output | 10.2 (writers 10.2.2.1, .2, .4, .5 and 10.2.3.1) | new transactional record type, one file per build: strategy, milestones, design, resources, schedule | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built |
+| N4 | take-back-route | 10.4.4 output | 10.4 (writer 10.4.4) | new master type, a record of its own | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built |
+| N5 | part-disposition | 10.4.5 to 10.4.7 output; APQC 10.4.6 asks for an audit trail of every part | 10.4 (writers 10.4.5, 10.4.6, 10.4.7) | new transactional type, one file per part: source asset, reason, destination, evidence | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built |
 
-Each need is a new record type written by APQC elements, so no element is amended and no membership test runs. Each still goes to a person as a need (B5).
+Each need but N1 and N2 is a new record type written by APQC elements, so no element is amended and no membership test runs. Each still goes to a person as a need (B5).
 
 ## 8. Reads deleted (delete first, own what survives)
 
@@ -149,39 +148,39 @@ Each need is a new record type written by APQC elements, so no element is amende
 |---|---|
 | 1. ICOM is not authored | Each of the 22 processes now has a trigger, an end state, a primary output among typed outputs, inputs with a source, controls, mechanisms, measures and done conditions ([the processes page](processes.md#3-level-3-the-processes)). Levels 1 and 2 are computed from them ([the processes page](processes.md) and section 5). |
 | 2. Every boundary row was a handoff | Each is now a B8 request to the owner of the record type (section 6): Finance for financing, proceeds and spend (RO3, RO11, RO12), Supply Chain for shipments, orders and returns (RO2, RO4, RO13, RO14), Risk and Compliance for filings, obligations and hazards (RO6, RO8, RO15 to RO17), IT for connections (RO10). Supply Chain's inventory-item is not read: track parts is Assets' own audit trail (N5). |
-| 3. Owner of fixed-asset | T8 over its writers (10.1.3.1, 10.1.4.1, 10.1.4.2, 10.2.4.3, 10.3.2.4, 10.4.2 to 10.4.5, 10.4.7, 10.4.10.4) gives 10.0. Sale does not write it outside Assets: 10.4.3 closes the record and asks Finance to record the proceeds (RO12). The register is a section of assets/assets.json. |
+| 3. Owner of fixed-asset | T8 over its writers (10.1.3.1, 10.1.4.1, 10.1.4.2, 10.2.4.3, 10.3.2.4, 10.4.2 to 10.4.5, 10.4.7, 10.4.10.4) gives 10.0. Sale does not write it outside Assets: 10.4.3 closes the record and asks Finance to record the proceeds (RO12). The register is a record of its own (EE-675). |
 
 ## 13. Generated contract table
 
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
 | 10.1.1 | a goal, initiative or team plan changes what the business needs of a place, or intake finds no position on space | property-strategy | property-strategy, property-option, decision: build, buy or lease | goal, strategic-initiative, team-plan, budget, lease, fixed-asset | 10.1 |
-| 10.1.2 | the build, buy or lease decision chooses a space, or the team outgrows the current one | property-option | property-option, property-strategy, lease, work-order, decision: property selection, request: plan construction | property-strategy, budget, team-plan, risk, lease | 10.1 |
+| 10.1.2 | the build, buy or lease decision chooses a space, or the team outgrows the current one | property-option | property-option, property-strategy, lease, work-order, decision: property selection, request: plan construction, cost-estimate, site-survey, workplace-layout | property-strategy, budget, team-plan, risk, lease | 10.1 |
 | 10.1.3 | the founder signs for the selected place, intake names a space or equipment, or a lease notice date falls inside 90 days | lease | lease, fixed-asset, decision: sign, renew or give notice | property-option, lease, fixed-asset, people | 10.0 |
 | 10.1.4 | someone joins, moves or leaves, equipment moves, or the monthly review falls due | access-grant | access-grant, fixed-asset, request: ship equipment, decision: revoke access | people, fixed-asset, lease, access-grant | 10.0 |
-| 10.2.1 | a goal or the team plan changes, a replacement request arrives from 10.3 or 10.4, or a period closes | capital-plan | capital-plan, capital-program-variance, decision: financing, request: secure financing | goal, team-plan, budget, spend-register, fixed-asset, maintenance-plan | 10.2 |
-| 10.2.2 | a capital plan line, or a request from 10.1.2, needs something built, fitted out or modified | construction-plan | construction-plan, permit, decision: approve build | capital-plan, property-strategy, lease, fixed-asset, supplier, risk, product | 10.2 |
-| 10.2.3 | the build is approved and its permits are issued | work-order | work-order, construction-plan, request: obtain resources, request: retire replaced asset | construction-plan, permit, supplier, purchase-order, fixed-asset | 10.0 |
-| 10.2.4 | a milestone is reached, an inspection falls due, or a work order finishes | fixed-asset | fixed-asset, work-order, permit, access-grant, construction-progress, request: report hazard | construction-plan, permit, work-order, risk | 10.0 |
-| 10.3.1 | an asset is registered, a period starts, or the forecast changes | maintenance-plan | maintenance-plan, maintenance-forecast, request: replace instead of repair | fixed-asset, work-order, lease, supplier, budget | 10.3 |
-| 10.3.2 | the schedule brings a job due, or a work order finishes | work-order | work-order, fixed-asset, maintenance-plan, maintenance-performance, request: report hazard | maintenance-plan, fixed-asset, supplier, supplier-contract, people, risk | 10.0 |
-| 10.3.3 | a work order is scheduled, or a fault is reported | work-order | work-order, decision: repair spend | work-order, maintenance-plan, fixed-asset | 10.0 |
+| 10.2.1 | a goal or the team plan changes, a replacement request arrives from 10.3 or 10.4, or a period closes | capital-plan | capital-plan, capital-program-variance, decision: financing, request: secure financing | goal, team-plan, budget, spend-register, fixed-asset, maintenance-plan | 10.3, as lines of the maintenance-plan |
+| 10.2.2 | a capital plan line, or a request from 10.1.2, needs something built, fitted out or modified | construction-plan | construction-plan, permit, decision: approve build, cost-estimate | capital-plan, property-strategy, lease, fixed-asset, supplier, risk, product | 10.2 |
+| 10.2.3 | the build is approved and its permits are issued | work-order | work-order, construction-plan, request: obtain resources, request: retire replaced asset, site-diary | construction-plan, permit, supplier, purchase-order, fixed-asset | 10.0 |
+| 10.2.4 | a milestone is reached, an inspection falls due, or a work order finishes | fixed-asset | fixed-asset, work-order, permit, access-grant, construction-progress, request: report hazard, asset-condition | construction-plan, permit, work-order, risk | 10.0 |
+| 10.3.1 | an asset is registered, a period starts, or the forecast changes | maintenance-plan | maintenance-plan, maintenance-forecast, request: replace instead of repair, maintenance-procedure | fixed-asset, work-order, lease, supplier, budget | 10.3 |
+| 10.3.2 | the schedule brings a job due, or a work order finishes | work-order | work-order, fixed-asset, maintenance-plan, maintenance-performance, request: report hazard, asset-booking, job-readiness, safe-work-permit | maintenance-plan, fixed-asset, supplier, supplier-contract, people, risk | 10.0 |
+| 10.3.3 | a work order is scheduled, or a fault is reported | work-order | work-order, decision: repair spend, asset-condition | work-order, maintenance-plan, fixed-asset | 10.0 |
 | 10.4.1 | the monthly review, or an item crosses its life, warranty or repair-cost line | decision: asset disposition | decision: asset disposition, end-of-life-watchlist, request: replacement | fixed-asset, work-order, lease, capital-plan | B6 or B8 node |
 | 10.4.2 | a disposition decision retires the item, or a replacement is commissioned (the monthly disposal step is a run of this process) | fixed-asset | fixed-asset, decision: destroy data, request: end connections, request: stop spend | fixed-asset, lease, connection | 10.0 |
 | 10.4.3 | a disposition decision says sell or trade | fixed-asset | fixed-asset, decision: sale, request: record proceeds | fixed-asset | 10.0 |
 | 10.4.4 | a disposition decision names take-back, or the business starts selling a physical product | take-back-route | take-back-route, fixed-asset, request: product take-back | fixed-asset, product | 10.4 |
-| 10.4.5 | a disposition decision says dismantle | part-disposition | part-disposition, fixed-asset, decision: destroy data | fixed-asset, hazardous-substance, risk | 10.4 |
+| 10.4.5 | a disposition decision says dismantle | part-disposition | part-disposition, fixed-asset, decision: destroy data, safe-work-permit | fixed-asset, hazardous-substance, risk | 10.4 |
 | 10.4.6 | a part is recorded, used or moved | part-disposition | part-disposition | part-disposition, fixed-asset | 10.4 |
 | 10.4.7 | a disposition says recycle | part-disposition | part-disposition, fixed-asset | part-disposition, fixed-asset, obligation | 10.4 |
 | 10.4.8 | an item to be sent contains something a carrier treats as hazardous | request: ship hazardous material | request: ship hazardous material, hazardous-substance, decision: sign declaration | hazardous-substance, fixed-asset, supplier, risk | B6 or B8 node |
 | 10.4.9 | an obligation to report falls due | asset-return | asset-return, request: file return | obligation, fixed-asset, lease, waste-manifest, part-disposition | compiled |
-| 10.4.10 | the founder decides to leave a site | lease | lease, work-order, access-grant, fixed-asset, handover-pack, request: monitoring obligation, decision: end lease | lease, fixed-asset, access-grant, obligation, risk | 10.0 |
-| 10.4.11 | a hazardous material arrives, a sheet is revised, a rule changes, or a material is due to leave | hazardous-substance | hazardous-substance, waste-manifest, disposition-due, audit-pack, decision: disposition route, request: register obligation | hazardous-substance, obligation, supplier, risk, fixed-asset | 10.4 |
+| 10.4.10 | the founder decides to leave a site | lease | lease, work-order, access-grant, fixed-asset, handover-pack, request: monitoring obligation, decision: end lease, site-closure | lease, fixed-asset, access-grant, obligation, risk | 10.0 |
+| 10.4.11 | a hazardous material arrives, a sheet is revised, a rule changes, or a material is due to leave | hazardous-substance | hazardous-substance, waste-manifest, disposition-due, audit-pack, decision: disposition route, request: register obligation, waste-stream | hazardous-substance, obligation, supplier, risk, fixed-asset | 10.4 |
 
 ## Findings for other views (not changed here)
 
-- Finance 9.4.1 (capital planning and project approval) and Assets 10.2.1 (capital program) overlap. If Finance also wrote capital-plan, T8 would move it to the venture. Finance should read it and decide (a control), not write it.
+- Finance 9.4.1 (capital planning and project approval) and Assets 10.2.1 (capital program) overlap. If Finance also wrote the capital lines, T8 would move the maintenance plan to the venture. Finance should read it and decide (a control), not write it.
 - IT keeps devices as configuration items and Assets keeps them as fixed assets. B13's match and survivorship rules (part 22) should say which is the golden record for a device; this draft assumes the register, with IT citing it.
-- maintenance-plan's schema carries capital_lines today; N2 moves them to capital-plan. Until then a 10.2.1 writer would lift maintenance-plan's owner to 10.0.
-- Today's code writes no record of its own from 8 of the 22 processes (10.1.1, 10.2.1, 10.2.2, 10.4.1, 10.4.6, 10.4.8, 10.4.9, 10.4.11), and seven steps say they write but declare no write. Every process here has a typed primary output.
+- maintenance-plan's schema carries capital_lines, and they stay there (N2). A 10.2.1 writer would lift maintenance-plan's owner to 10.0.
+- By the outputs the elements declare in code, 3 of the 22 processes (10.2.1, 10.4.1, 10.4.9) name no output that a record type of Assets holds. Every process here has a typed primary output.
 

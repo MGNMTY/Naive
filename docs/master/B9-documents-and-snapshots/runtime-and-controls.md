@@ -56,7 +56,7 @@ Failure paths. Each bug config is one way the design could go wrong, and TLC bre
 - [NoRecordAuth.cfg](models/snapshot/NoRecordAuth.cfg) breaks `NoUnauthorizedWrite` in 2 steps. A team member rewords the mission and answers yes, and the mission record is written in the team member's name. The design checks record authority on the yes, so the yes files a proposal to the founder instead.
 - [NoMark.cfg](models/snapshot/NoMark.cfg) breaks `EditedIsMarked` in 1 step. A person rewords the mission and the passage stays marked bound. The design marks every reworded passage as edited.
 
-Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. Master and key document views, working copies, per-passage permissions and drift detection are not built.
+Built or not: the router, gate, decisions, delegation, permission configuration and read-back of edits are built. The documents of a set and their cover, key document views, working copies, per-passage permissions and drift detection are not built.
 
 ## Rungs, copy elements and publications
 
@@ -76,7 +76,7 @@ A document kind climbs a ladder of rungs: the reading copy, then an interactive 
 - **Stale.** A record the rung binds moved after the rung was built. Every rung above it goes stale too.
 - **Published.** A person published the rung under a decided public-commitment decision.
 
-Code renders a rung. Only a person approves one; an agent's approval is held for a person. Only a person publishes; an agent's publish is refused. Only code marks a rung stale, when a write to a record the rung binds lands. Two rules hold: a rung above the first is drafted only on an approved rung below (`LadderHolds`), and a rung is published only with a decided public-commitment decision (`PublishedNeedsDecision`).
+Code renders a rung. Only a person approves one; an agent's approval is held for a person, and so is an agent's change to a rung a person approved. Only a person publishes; an agent's publish is refused. Only code marks a rung stale, when a write to a record the rung binds lands. Two rules hold: a rung above the first is drafted only on an approved rung below (`LadderHolds`), and a rung is published only with a decided public-commitment decision (`PublishedNeedsDecision`).
 
 ```mermaid
 stateDiagram-v2
@@ -92,7 +92,7 @@ stateDiagram-v2
 
 The build contract is [document](kinds/document.json).
 
-Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door admitting an artifact write through the rung, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
+Not built (owner F-master): code as the one sender of a draft, because the code still lets anyone draft; the door asking a rung's two rules at a write, so the ladder is still checked at rest; and a superseded state for a rung that a newer document replaces.
 
 ### Copy elements
 
@@ -407,15 +407,15 @@ The outside design tools a document can be exported to or edited in are in [D8](
 
 ## Runtime view: a competitors passage is filled, approved and computed
 
-This fifth runtime view was written here with the component kind and never stood in the README. It walks [the document component](models/component/README.md), and its steps are the states TLC 1.7.4, the pinned runner, gives for the model's seven configs.
+This fifth runtime view was written here with the component kind and never stood in the README. It walks [the document component](models/component/README.md), and its steps are the states TLC 1.7.4, the pinned runner, gives for the seven configs of `Component.tla`. Who may send each event is the second model there, and [its own section](#runtime-view-who-may-act-on-a-passage) below.
 
-Trigger: the founder opens the master document of process group 1.1 before any competitor is recorded, then records one, then renames it. Two passages of that document come from activity 1.1.1.1. `component/1.1.1.1#competitors` is a filled component: a run drafts it from the records and somebody approves it. `component/1.1.1.1#competitor-count` is a computed component: the code counts the records and nobody approves it.
+Trigger: the founder opens the master document of process group 1.1 before any competitor is recorded, then records one, then renames it. Two passages of that document come from activity 1.1.1.1. `component/1.1.1.1#competitors` is a filled component: the projector makes it from the records and somebody approves it. `component/1.1.1.1#competitor-count` is a computed component: the code counts the records and nobody approves it.
 
-Actors: the founder, who signs each save and the approval. The strategy agent's run, which fills the passage. The projector, the one sender of `bound-record-changed`. The code that computes the count. No outside system is called and nothing is paid for. The founder acts from their own machine, and every other step runs on the hosted Naive platform.
+Actors: the founder, who signs each save and the approval. The projector, the code that reads the records: it fills the passage, computes the count and sends `bound-record-changed`. No outside system is called and nothing is paid for. The founder acts from their own machine, and every other step runs on the hosted Naive platform.
 
-Authority: the founder holds write on the route `competitor`, which is open through the whole run. Anyone may send `fill`, `approve` and `compute`, and the guards decide: `has-a-record` on `fill` and `compute`, and `within-its-limit` on `approve`. The business has set no limit for the competitors passage, so only a person's approval is accepted, which is `NaiveMay = FALSE` in the model.
+Authority: the founder holds write on the route `competitor`, which is open through the whole run. Only the projector may send `fill` and `compute`, only a person `approve` and `take-back`, and only Naive's door `approve-within-limit`. The guards then decide: `has-a-record` on `fill` and `compute`, `the-version-read` on `approve`, and `within-its-limit` on `approve-within-limit`. The business has set no limit for the competitors passage, so only a person's approval is accepted, which is `NaiveMay = FALSE` in the model.
 
-The graph nodes are the two components, the record `competitor/rival` they bind and the route `competitor`. The model's `comp` is a component's state, `by` is its `approved_by`, and `fact` is the record's own state: `none` before it is written, `set` once written, `moved` once written again under a component built on it.
+The graph nodes are the two components, the record `competitor/rival` they bind and the route `competitor`. The model's `comp` is a component's state, `by` is who its `approval` names, and `fact` is the record's own state: `none` before it is written, `set` once written, `moved` once written again under a component built on it.
 
 ```mermaid
 sequenceDiagram
@@ -425,8 +425,6 @@ sequenceDiagram
   box Hosted (Naive platform)
     participant D as door and record store
     participant J as projector
-    participant A as strategy agent's run
-    participant X as count (code)
   end
   box Graph
     participant P as component/1.1.1.1#competitors
@@ -435,32 +433,32 @@ sequenceDiagram
   Note over P,K: state 1. record competitor/rival: none. competitors: empty, by nobody. competitor-count: derived. route competitor: open
   F->>D: save competitor/rival
   Note over D: FactWritten. record competitor/rival: none to set, version 1
-  A->>P: fill, built_from competitor/rival at its sha256
+  J->>P: fill, built_from competitor/rival at its sha256
   Note over P: Fill, has-a-record passes. empty to waiting, by nobody
-  X->>K: compute, built_from competitor/rival at its sha256
+  J->>K: compute, built_from competitor/rival at its sha256
   Note over K: Derive, has-a-record passes. derived to held, by code
-  F->>P: approve
-  Note over P: PersonApproves, within-its-limit passes for a person. waiting to held, by person
+  F->>P: approve, naming version 1 as the one read
+  Note over P: PersonApproves, the-version-read passes. waiting to held, by person
   F->>D: save competitor/rival again
   Note over D: FactMoves. record competitor/rival: set to moved, version 2
   D->>J: the record was written
   J->>P: bound-record-changed
-  Note over P: not-pinned passes. held to stale, by nobody
+  Note over P: not-stored passes. held to stale, by nobody
   J->>K: bound-record-changed
-  Note over K: not-pinned passes. held to stale, by nobody
+  Note over K: not-stored passes. held to stale, by nobody
   Note over D: FactSettles. record competitor/rival: moved to set
-  X->>K: compute, built_from version 2
+  J->>K: compute, built_from version 2
   Note over K: Derive. stale to held, by code
-  A->>P: fill, built_from version 2
+  J->>P: fill, built_from version 2
   Note over P: Fill. stale to waiting
-  F->>P: approve
+  F->>P: approve, naming version 2 as the one read
   Note over P: PersonApproves. waiting to held, by person
   alt Naive approves whatever the business said (ComponentLoose.cfg)
-    A->>P: approve while it waits, where the business set no limit
+    D->>P: approve-within-limit while it waits, where the business set no limit
     Note over P: state 4. waiting to held, by naive. NaiveOnlyWithinItsLimit is violated
   end
   alt a passage is filled with nothing behind it (ComponentFromNothing.cfg)
-    A->>P: fill before any save, built_from nothing
+    J->>P: fill before any save, built_from nothing
     Note over P: state 2. empty to waiting, record still none
     F->>P: approve
     Note over P: state 3. waiting to held, by person, record none. HeldOnSomething is violated
@@ -479,23 +477,136 @@ Steps, each with what it reads and writes:
 
 1. The model's initial state. Nothing is written. Record `competitor/rival`: `none`. `component/1.1.1.1#competitors`: `empty`, approved by nobody. `component/1.1.1.1#competitor-count`: `derived`. Route `competitor`: open. The document shows an empty passage, which is a state and not a blank.
 2. `FactWritten`. The founder saves the competitor. The door reads the founder's rights on the route `competitor` and the record store writes version 1. Record `competitor/rival`: `none` to `set`. Both components stay as they were. Route `competitor`: open.
-3. `Fill`. The run reads the record and sends `fill` with `built_from` naming the record and its sha256. The guard `has-a-record` reads the payload and passes. `component/1.1.1.1#competitors`: `empty` to `waiting`, approved by nobody. The component prints a `naive:binds` edge to the record at that hash.
-4. `Derive`. The code reads the record and sends `compute` with the same `built_from`. `component/1.1.1.1#competitor-count`: `derived` to `held`, approved by `code`. Nobody approves it.
-5. `PersonApproves`. The founder approves the passage. The guard `within-its-limit` reads the actor and passes for a person. `component/1.1.1.1#competitors`: `waiting` to `held`, approved by the founder.
-6. `FactMoves`. The founder renames the competitor. The record store writes version 2 and the projector sends `bound-record-changed` to each component that binds the record. The guard `not-pinned` reads each component's `pinned` field and passes. Record `competitor/rival`: `set` to `moved`. Both components: `held` to `stale`, approved by nobody, with the record added to `changed`.
-7. `FactSettles`, then `Derive` and `Fill`. Version 2 is what the passages are rebuilt from. Record `competitor/rival`: `moved` to `set`. The code computes the count again: `stale` to `held`, approved by `code`. The run fills the passage again: `stale` to `waiting`.
+3. `Fill`. The projector reads the record and sends `fill` with `built_from` naming the record and its sha256. The guard `has-a-record` reads the payload and passes. `component/1.1.1.1#competitors`: `empty` to `waiting`, approved by nobody. The component prints a `naive:binds` edge to the record at that hash.
+4. `Derive`. The projector reads the record and sends `compute` with the same `built_from`. `component/1.1.1.1#competitor-count`: `derived` to `held`, approved by `code`. Nobody approves it.
+5. `PersonApproves`. The founder approves the passage, and the yes names the version they were shown. The guard `the-version-read` compares it with what the passage was built from and passes. `component/1.1.1.1#competitors`: `waiting` to `held`, approved by the founder.
+6. `FactMoves`. The founder renames the competitor. The record store writes version 2 and the projector sends `bound-record-changed` to each component that binds the record. The guard `not-stored` reads each component's definition and passes. Record `competitor/rival`: `set` to `moved`. Both components: `held` to `stale`, approved by nobody, with the record added to `changed`.
+7. `FactSettles`, then `Derive` and `Fill`. Version 2 is what the passages are rebuilt from. Record `competitor/rival`: `moved` to `set`. The projector computes the count again: `stale` to `held`, approved by `code`. It fills the passage again: `stale` to `waiting`.
 8. `PersonApproves`. The founder reads the new passage and approves it: `waiting` to `held`, approved by the founder.
 
-The three configs that hold cover this run. `Component.cfg` is the filled passage where the business lets Naive approve too: no error, 7 distinct states. `ComponentDerived.cfg` is the count: no error, 5 distinct states. `ComponentPinned.cfg` is a count whose figures are stored when it is computed, as a quarterly report's are: no error, 4 distinct states. Under it step 6 leaves the component `held`, because `not-pinned` refuses the move and the record moves under the pin.
+The three configs that hold cover this run. `Component.cfg` is the filled passage where the business lets Naive approve too: no error, 7 distinct states. `ComponentDerived.cfg` is the count: no error, 5 distinct states. `ComponentPinned.cfg` is a count whose figures are stored when it is computed, as a quarterly report's are: no error, 4 distinct states. Under it step 6 leaves the component `held`, because `not-stored` refuses the move and the record moves under the stored figures.
 
 Failure paths are the four traces TLC gives:
 
-- `ComponentLoose.cfg` breaks `NaiveOnlyWithinItsLimit` in four states: initial, `FactWritten`, `Fill`, then Naive approves where the business said it may not, and the passage is `held` and approved by `naive`. The design refuses it: `within-its-limit` returns its sentence to an agent with no limit, and the component stays `waiting` for a person.
+- `ComponentLoose.cfg` breaks `NaiveOnlyWithinItsLimit` in four states: initial, `FactWritten`, `Fill`, then Naive approves where the business said it may not, and the passage is `held` and approved by `naive`. The design refuses it: `within-its-limit` finds no limit the passage cites, and the component stays `waiting` for a person.
 - `ComponentFromNothing.cfg` breaks `HeldOnSomething` in three states: initial, a fill while the record is `none`, then `PersonApproves`, and the founder has approved a passage no record stands behind. The design refuses the second state: `has-a-record` refuses a `fill` whose `built_from` is empty.
 - `ComponentNoStale.cfg` breaks `NothingHeldOnAMovedFact` in five states: initial, `FactWritten`, `Fill`, `PersonApproves`, then the record moves and the passage is still `held` and approved by the person. The founder's approval now stands under words the record no longer says. The design refuses it with the move from `waiting` and `held` to `stale` on `bound-record-changed`.
 - `ComponentPinnedGoesStale.cfg` breaks `NothingHeldOnAMovedFact` in four states: initial, `FactWritten`, `Derive`, then the record moves and the count is still `held` and approved by `code`. Its constants say `Pinned = FALSE`, so this is a live count on the machine with no staleness, and it is the reason a count that is not pinned must take the same move to `stale`.
 
 End state: record `competitor/rival` is at version 2 and `set`. `component/1.1.1.1#competitors` is `held`, approved by the founder, built from version 2. `component/1.1.1.1#competitor-count` is `held`, approved by `code`, built from version 2. The route `competitor` is open. Every document that references either passage shows the renamed competitor.
 
-Built or waiting: the kind's table, its three guards, its data and its `naive:binds` edges are built in [`component.ts`](../../../packages/naive/src/engine/kinds/component.ts), and [`component-test.ts`](../../../packages/naive/src/engine/kinds/component-test.ts) runs every move above as a pure step. Saving the record through the door is built, and it is the records' own path.
-Not built (owner F-master): the door admitting a component's `fill`, `approve` or `compute`, and a stored limit per component, because `within-its-limit` reads what the caller hands in ([the kinds' README](../../../packages/naive/src/engine/kinds/README.md) owns both); and the projector sending `bound-record-changed` to a component when a record it binds is written ([the model's README](models/component/README.md#the-code-that-follows-it) owns it). So no step above that moves a component runs in a business yet.
+Built or waiting: the kind's table, its guards, its data and its `naive:binds` edges are built in [`component.ts`](../../../packages/naive/src/engine/kinds/component.ts), and [`component-test.ts`](../../../packages/naive/src/engine/kinds/component-test.ts) and [`component-who-test.ts`](../../../packages/naive/src/engine/kinds/component-who-test.ts) run every move above as a pure step. Saving the record through the door is built, and it is the records' own path.
+Not built (owner F-master): the door admitting a component's events ([row 1 of the component kind's gap table](README.md#121-gap-table-for-the-component-kind) holds it), and a passage's definition reaching it from its document ([the kind's contract](kinds/component.json) lists it under `non_goals`); and the projector sending `bound-record-changed` to a component when a record it binds is written ([the model's README](models/component/README.md#the-code-that-follows-it) owns it). So no step above that moves a component runs in a business yet.
+
+## Runtime view: who may act on a passage
+
+The rules are EE-622: a person approves the version they read, Naive approves only within a limit the business set, and an agent's yes is kept as a draft. The second model of [the component](models/component/README.md), `ComponentWho.tla`, checks them over three versions of one record, a limit set and withdrawn at any moment, and a projector that dies at any moment.
+
+| Event | Who may send it | What anyone else gets |
+|---|---|---|
+| `fill`, `compute`, `bound-record-changed` | the projector, Naive's code that reads the records | refused, wrong party |
+| `approve` | a person, naming the version they read | an agent's yes is held as a draft for a person |
+| `approve-within-limit` | Naive's door, where a limit in force covers the passage | refused, wrong party |
+| `take-back` | a person | refused, a person starts it |
+
+```mermaid
+sequenceDiagram
+  box Outside (the founder's machine)
+    participant F as founder
+    participant A as an agent
+  end
+  box Hosted (Naive platform)
+    participant D as door
+  end
+  box Graph
+    participant P as component/1.1.1.1#competitors
+  end
+  Note over P: waiting, built from version 1
+  A->>D: approve, in the founder's name
+  D-->>F: a draft: the agent's yes, with the passage as it reads
+  Note over P: still waiting. No event carries a name
+  alt a limit in force covers the passage
+    D->>P: approve-within-limit
+    Note over P: waiting to held, by naive, for version 1
+  else no limit covers it, or the law leaves it to a person
+    F->>D: approve, naming version 1 (signed)
+    D->>P: approve
+    Note over P: waiting to held, by person, for version 1
+  end
+  F->>D: take-back (signed)
+  D->>P: take-back
+  Note over P: held to waiting. Naive does not approve version 1 again
+```
+
+The four configs that hold: `ComponentWho.cfg` (602 distinct states), `ComponentWhoLaw.cfg`, a passage the law leaves to a person (340), `ComponentWhoComputed.cfg` (72) and `ComponentWhoPinned.cfg`, stored figures (58).
+
+Each bug config takes one rule away, and TLC gives the shortest path to what goes wrong:
+
+- `ComponentWhoOpenFill.cfg` breaks `OnlyCodeMakesIt` in three states: the record is written and an agent fills the passage. The table refuses `fill` from anyone but the projector.
+- `ComponentWhoOpenCompute.cfg` breaks `OnlyCodeMakesIt` in three states: the same with a figure. The table refuses `compute` the same way.
+- `ComponentWhoNameInMessage.cfg` breaks `TheNameIsTrue` in four states: written, filled, and an agent approves in a person's name. The passage is held in the name of somebody who never read it. `approve` is a person's event, so the agent's is held as a draft, and the event has no place for a name.
+- `ComponentWhoLimitInMessage.cfg` breaks `TheNameIsTrue` in four states: the agent says that it is within the limit and the passage reads as approved by Naive. `within-its-limit` reads the graph, and `approve-within-limit` is the door's alone.
+- `ComponentWhoComputeAnything.cfg` breaks `TheNameIsTrue` in six states: a filled passage goes stale and is then computed, so it is held with no yes. `is-computed` refuses it.
+- `ComponentWhoAnyVersion.cfg` breaks `ApprovedWhatWasRead` in eight states: a person reads the first version, the record moves, the passage is made again, and the old yes approves words they never saw. `the-version-read` refuses it with "it was made again since you read it".
+- `ComponentWhoLimitOverLaw.cfg` breaks `TheLawKeepsAPerson` in five states: Naive approves a passage the law leaves to a person, under a limit that is in force. `not-left-to-a-person` refuses it.
+- `ComponentWhoApprovesAgain.cfg` breaks `TakenBackStaysWithAPerson` in seven states: Naive approves, a person takes the yes back, and Naive gives it again. `not-taken-back` refuses that version and allows the next.
+- `ComponentWhoToldNotCompared.cfg` breaks `AMoveIsNoticed`: the record moves, the projector dies before it marks the passage, starts again and has forgotten, so the passage stays held on a value that moved. The design has it compare versions when it starts, which is not built: nothing sends `bound-record-changed` to a component yet ([the model's README](models/component/README.md#the-code-that-follows-it) owns it).
+
+## Runtime view: Naive approves a passage that only repeats approved records
+
+The rule is EE-643. The one limit there is, `passages-that-only-repeat` under `limits` in the business's settings (`naive.config.json`), lets Naive approve a passage that shows nothing but values of records somebody who signs for the business approved. It is in force until a person turns it off, and an agent's try is held as a draft or refused. Code decides whether a passage only repeats, never a model: it puts the passage together again from the records as they stand and compares. Publishing still asks a person.
+
+```mermaid
+stateDiagram-v2
+  [*] --> in_force: Naive ships it so
+  in_force --> off: turn-off (person)
+  off --> in_force: turn-on (person)
+```
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as founder
+  end
+  box The business's folder
+    participant D as door
+    participant L as limit/passages-that-only-repeat
+    participant P as component/1.1.1.1#competitors
+  end
+  Note over P: waiting, built from version 1 of its records
+  D->>L: read it, now
+  Note over L: in force
+  D->>D: is each record as it was, and approved at that version?
+  D->>D: put the passage together again and compare
+  alt it only repeats approved records
+    D->>P: approve-within-limit
+    Note over P: waiting to held, by naive, under this limit, for version 1
+  else one word more, one record nobody approved, or a record that moved
+    D-->>F: a person is asked, and told why
+    Note over P: still waiting
+  end
+  F->>D: turn the limit off (signed)
+  D->>L: turn-off
+  Note over L: in force to off
+  Note over P: still held. The next passage goes to a person
+```
+
+1. A passage waits, made from version 1 of its records. Node `component/1.1.1.1#competitors`: `waiting`.
+2. Naive's code reads the limit. Node `limit/passages-that-only-repeat`: `in-force`, or `off` when a person said so or the settings cannot be read.
+3. It reads each record the passage was made from. A record whose hash moved, or whose version no founder wrote or accepted, sends the passage to a person. A yes to one statement of a record is not a yes to the record.
+4. It puts the passage together from its fixed words and the records' fields. Any difference from what the reader sees sends it to a person.
+5. The passage's machine takes `approve-within-limit`, behind `within-its-limit`, `not-left-to-a-person` and `not-taken-back`. Node `component/1.1.1.1#competitors`: `waiting` to `held`, by `naive`, for version 1.
+6. The founder turns the limit off. Node `limit/passages-that-only-repeat`: `in-force` to `off`. What was approved stays approved, and a person may still take each yes back.
+
+`PassageLimit.tla` checks it over two records of two versions each, written by a founder, by somebody else and by an agent, with the limit turned off and on at any moment. `PassageLimit.cfg` and `PassageLimitOwnWords.cfg`, a passage with words of its own, hold. Each bug config takes one rule away:
+
+- `PassageLimitSaysMore.cfg` breaks `NoWordsOfItsOwn`: Naive approves a passage that says more than its records.
+- `PassageLimitAnybodysYes.cfg` breaks `EveryRecordWasApproved`: a yes from a person who does not sign for the business counts.
+- `PassageLimitAnOlderYes.cfg` breaks `EveryRecordWasApproved`: the founder approved the first version and Naive takes it for the second.
+- `PassageLimitOneRecordIsEnough.cfg` breaks `EveryRecordWasApproved`: one approved record carries another nobody approved.
+- `PassageLimitAMovedRecord.cfg` breaks `AsTheRecordsStand`: the record moved after the passage was made.
+- `PassageLimitCannotBeTurnedOff.cfg` breaks `OnlyWhileItIsOn`: Naive goes on approving after the founder turned it off.
+- `PassageLimitLimitReadBefore.cfg` breaks `OnlyWhileItIsOn`: the limit is read, turned off, and the approval goes through. Whoever stores the approval reads the limit under the same lock as its write.
+
+Built: [the rule and Naive's answer](../../../packages/naive/src/engine/passage-limit.ts), [the limit's kind](../../../packages/naive/src/engine/kinds/limit.ts) and setting, and [the test](../../../packages/naive/src/engine/passage-limit-test.ts), which walks all but the last on a real business.
+Not built (owner F-master): anything that calls the rule in a business, because no approval of a passage is stored and no document says which records and words its passages are made of, and a screen that shows the limit, so a person changes the setting through the router.

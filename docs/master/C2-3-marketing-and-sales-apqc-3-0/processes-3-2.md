@@ -104,7 +104,7 @@ Definition: Chooses the channels through which the business reaches each target 
 | End state | every primary segment has a channel in testing or kept, and a customer journey |
 | Primary output | channel |
 | Outputs | channel (Stored); customer-journey (Stored); marketing-sitemap (Stored); execution roadmap (Compiled); request: channel capability (Request) |
-| Inputs | segment (function); stakeholder-profile (boundary); customer-experience-strategy (boundary); constraints (boundary); budget (boundary); connection (boundary); marketing-message (function); channel-performance (computed) |
+| Inputs | segment (function); stakeholder-profile (boundary); customer-experience-strategy (boundary, document); constraints (boundary); budget (boundary); connection (boundary); marketing-message (function); channel-performance (computed) |
 | Controls | publication policy (venture, person-only); marketing matrix (Naive method-level reference, plans the sitemap) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | channels with a verdict; primary segments with a journey |
@@ -184,7 +184,7 @@ Definition: Designs a program that rewards customers for coming back, enrols mem
 | Trigger | repeat customers cross a line the founder set, or the program's review falls due |
 | End state | a program approved with its published terms recorded as an obligation, or the founder declines one |
 | Primary output | loyalty-program |
-| Outputs | loyalty-program (Stored); customer-account (Stored); interaction (Stored); loyalty-performance (Computed); request: record obligation (Request) |
+| Outputs | loyalty-program (Stored); customer-account (Stored); loyalty-entry (Stored); interaction (Stored); loyalty-performance (Computed); request: record obligation (Request) |
 | Inputs | customer-account (function); relationship (venture); sales-order (function); segment (function); obligation (boundary); customer-measures (computed); money-summary (computed) |
 | Controls | publication policy (venture, person-only); decision class public-commitment |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

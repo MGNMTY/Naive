@@ -7,7 +7,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 ### 0. Clear the ground: in progress
 
 - `bm-8-migration`: Build method 8: the three zones (the audit's deletions and moves) (in progress, 26 builds merged, until a person's `closed_by` says its scope is built)
-- `ecosystem-phase-rename`: Rename the fifth phase to Ecosystem (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `ecosystem-phase-rename`: Rename the fifth phase to Ecosystem (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
 - `physical-realization-ports`: Physical realization ports: one port per role, each from an open standard (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 
 ### 1. The metamodel in code: waiting
@@ -17,9 +17,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `noun-kind`: The noun kind: noun admission on the graph (the Nouns view, section 6b) (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-1-box-and-zones`: Core view 1: the box and its zones, and the hosted Naive platform (in progress, 0 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-2-authority`: Core view 2: authority and the threat model (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
-- `core-view-3-programs`: Core view 3: programs (in progress, 6 builds merged, until a person's `closed_by` says its scope is built)
+- `core-view-3-programs`: Core view 3: programs (in progress, 15 builds merged, until a person's `closed_by` says its scope is built)
 - `core-view-4-element-contract`: Core view 4: the element contract, and element and record-type modules in Effect (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
-- `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `b1-levels`: B1: each element owns its program (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
 - `b4-programs`: B4: the program generator (waiting, until every item it comes after is done)
 - `metamodel-rest`: The rest of the metamodel (waiting, until every item it comes after is done)
 - `b2-contract`: B2: the element contract and the structural proof (waiting, until every item it comes after is done)
@@ -94,13 +94,13 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - `bm-5-extension-sdk`: Build method 5: the extension SDK (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `bm-6-build-method-extension`: Build method 6: the build-method extension (Daedalus) (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
 - `bm-9-contracts-and-specs`: Build method 9: dispatch tiers, the mutation gate and specs for every build (interface contracts run alongside step 8 as interface-contracts) (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
-- `check-parity`: Check parity: a local pass means what CI's pass means (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `check-parity`: Check parity: a local pass means what CI's pass means (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
 - `context-budget`: The context budget: a pack per build, size budgets that only shrink, a token line per builder pull request (in progress, 4 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-part`: Daedalus's part of the master design: move the build method in Effect, Build readiness and Roadmap state views and IT section 10 into docs/master/daedalus/, and encode the standard as data (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `healing-and-learning`: Healing and learning: the build kit repairs a failed check and learns from it (waiting, until every item it comes after is done)
 - `interface-contracts`: View interface contracts: the black-box and white-box views of every view, alongside step 8 (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
-- `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 10 builds merged, until a person's `closed_by` says its scope is built)
+- `master-roadmap`: The master roadmap: products, phases with exit criteria, the derived order, coverage and its index (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
+- `outside-builders`: Outside builders: the builder queue, the builder inbox, claims and the pass-or-fail verifier (in progress, 24 builds merged, until a person's `closed_by` says its scope is built)
 - `quality-management`: Quality management: Daedalus ships code right the first time (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
 - `spec-complete-gates`: The complete-spec gates: view shape, bindings, spec drift, shrink-only baselines, decision ids (in progress, 5 builds merged, until a person's `closed_by` says its scope is built)
 - `terms-with-teeth`: Terms with teeth: a load-bearing word holds its meaning wherever it is used (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
@@ -109,7 +109,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
-- `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-catch-up-gate`: The views and open pull requests on a topic are listed before a design or build starts (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
@@ -131,9 +131,9 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 - exit: every folder realizes a node of the graph, level 5 (the placement check finds no orphan outside the root allowlist), unmet
 
 - `bm-7-codebase-audit`: Build method 7: the codebase audit (done)
-- `five-step-dogfood`: A five-step pass over Dogfood: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `five-step-mentura`: A five-step pass over Mentura: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
-- `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, and every output it names is accepted)
+- `five-step-dogfood`: A five-step pass over Dogfood: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
+- `five-step-mentura`: A five-step pass over Mentura: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
+- `five-step-mentura3`: A five-step pass over Mentura3: what moves into Naive and what is deleted (built, until every covered view's not-built lines are closed and its stage is implemented and verified, every output it names is accepted, and the recorded use of every build it lists goes as it should)
 - `maintenance`: Maintenance: bug fixes, and builds other items drop (standing, never ends)
 - `repo-transfer`: The repository moves to the MGNMTY organization, keeping the name naive (done)
 - `root-readme-generated`: Daedalus writes the root README, the monorepo's landing page (building, until every build it lists is merged, one of them has acceptance tests, and every covered view reads Implemented: yes)
