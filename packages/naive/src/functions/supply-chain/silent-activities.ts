@@ -58,7 +58,7 @@ export type Writes = {
 /** A request that is waiting is not edited, and only a person withdraws one. */
 const STANDS = "the record already written stays as it is, and only a person withdraws it";
 /** A figure in the words moved while the request still waits. What happens once a person has approved it is not said here. */
-const AGAIN = "while the request waits, a second one is raised with -2 after its id, and its basis names the first";
+const AGAIN = "while the request waits, a second one is raised whose id ends in --for-changed-since (EE-654), and its basis names the first";
 /** The same for a forecast: it is a new version, and the one before it stays as it is until a person approves the new one (EE-633, rule 2). */
 const ANOTHER = "while the forecast is still a draft, a second one is written with -2 after its id, and its words name the first; a figure a person changed in the draft is theirs and raises nothing";
 /** What every demand forecast of this function holds beside its figures. */
