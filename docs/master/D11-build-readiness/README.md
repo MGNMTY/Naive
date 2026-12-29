@@ -270,7 +270,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 
 - **Zero stale readiness:** Derived on every read from the records (`Build.tla`).
 - **Deterministic pinned verification:** TLC runs against a pinned TLA+ jar (`tla.ts`) with reproducible exit codes.
-- **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease, except on a Daedalus upgrade or under a person-signed baseline-reset decision (EE-371).
+- **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease, except on an upgrade, under a person-signed baseline-reset decision (EE-371) or for a new rule (EE-784).
 - **Bounded context:** Living docs and builder context packs stay within EE-416 byte and token limits.
 
 ## Standards
