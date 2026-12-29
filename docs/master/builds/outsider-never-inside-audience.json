@@ -45,7 +45,7 @@
     "acceptance": [
       "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "c1af942864f06430820024b796cdd155c904ed15",
     "frozen": [
       "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
     ],
