@@ -5,11 +5,10 @@ import { e3_5_8 } from "./element.ts";
 import { process } from "../../../../engine/program/program.ts";
 import { Customer } from "../../../../records/types/customer.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Opportunity } from "../../../../records/types/opportunity.record.ts";
 
 export const program = process(e3_5_8, {
   title: "Perform digital sales",
   activities: {},
   triggers: [{ kind: "request" }],
-  writes: [Customer, DecisionRecord, Opportunity],
+  writes: [Customer, DecisionRecord],
 });

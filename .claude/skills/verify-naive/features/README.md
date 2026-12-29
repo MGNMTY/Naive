@@ -20,5 +20,6 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 | Start anywhere, with the records on Postgres | `start-on-postgres.use.ts`, beside the tables | All 10 steps as they should be. Local Postgres, with the business put there first |
 | Start with any part of the work on people | `start-with-people.use.ts`, in the folder of Human Capital | All 6 steps as they should be |
 | Pay a bill once, issue an entry that balances, hold a changed budget | `keep-the-books-right.use.ts`, in the folder of Finance | All 12 steps as they should be |
+| [Get a pricing strategy to choose](./choose-a-pricing-strategy.md) | `choose-a-pricing-strategy.use.ts`, in the folder of process 3.2.3 | 14 of 15 steps as they should be. The answer about the product does not take its status. Local Postgres, with the business put there first |
 
 A feature that is not in this table was never played. Say so, and do not report it as verified because another one was.
