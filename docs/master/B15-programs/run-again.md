@@ -2,7 +2,7 @@
 
 A person may take a run that is over and run it again from the step they name.
 The steps before it that still hold are taken over, and the rest is done afresh.
-This page is part of [Programs](README.md). It records what the code in [`rerun.ts`](../../../packages/naive/src/engine/program/rerun.ts) has shown, and [`rerun.design.ts`](../../../packages/naive/src/engine/program/rerun.design.ts) names each requirement with its test.
+This page is part of [Programs](README.md). It records what the code in [`rerun.ts`](../../../packages/naive/src/engine/program/rerun.ts) has shown, and [`rerun.design.ts`](../../../packages/naive/src/engine/program/rerun.design.ts) names each requirement with its test, under numbers of its own.
 
 A step here is an activity of the program, because an activity met is what a run says it finished.
 
@@ -13,7 +13,7 @@ A step here is an activity of the program, because an activity met is what a run
 | RA-1 | A rerun is a new run. The run it runs again from stays as it was, and names nothing new. | `runProgram` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts), which only opens |
 | RA-2 | The step the person named always runs, and so does every step after it. | `mayCarry` |
 | RA-3 | A step before it is taken over only when the run before had met it and its exit check passes on the records as they are now. | `carryOver` |
-| RA-4 | A step is not taken over when it was worked out from one that runs again: its entry names that one as met, or one of its tasks reads a record that one writes, however far back. Two steps that rest on each other keep the order of the program. | `carryOver` and `mayCarry` |
+| RA-4 | A step is not taken over when it was worked out from one that runs again, be that the named step, one after it, or one before it that no longer holds: its entry names that one as met, or one of its tasks reads a record that one writes, however far back. Two steps that rest on each other keep the order of the program. | `carryOver` and `mayCarry` |
 | RA-5 | What is taken over is decided once, when the rerun starts, and is a journaled read, so a run that is picked up again decides the same. | `bodyOf` in `run.ts` |
 | RA-6 | A rerun is refused while a run of the same process and subject is open. | the run's claim, the open run, and the index `one_open_run` on Postgres |
 | RA-7 | The open run says that it is a rerun in the same write that opens it. Whoever picks it up goes on with the rerun. | `open` in [`keeper.ts`](../../../packages/naive/src/engine/program/keeper.ts) |
@@ -26,19 +26,19 @@ A step whose exit check reads a judge's answer runs again, because an answer bel
 
 ## A record that a person already approved
 
-Torian chose A on 2026-12-26 ([EE-597](../../decisions/EE-597.json)). Every process meets the same question when it runs again, so one answer serves all of them. Not built: until it is, a rerun does what B says.
+Torian decided on 2026-12-26 that an approved record stays in force while its new version waits for a person ([EE-597](../../decisions/EE-597.json)). That is A. When the new version is taken or refused, and what happens to a record nobody approved, are the agents' choices, and the decision says so. Every process meets the same question when it runs again, so one answer serves all of them. Not built: until it is, a rerun does what B says for a record that a task creates, and a change to what a person approved waits for their yes.
 
 | Choice | What a rerun does | What it costs |
 |---|---|---|
 | A. New version beside it (chosen) | The approved record stays in force. What the rerun makes is a new version that waits beside it. The person takes it or refuses it at the next phase gate, or sooner if they want to. | A waiting version has to be shown, and refused or taken. |
-| B. Leave it | The approved record stays, and the rerun makes nothing for it. This is what the code does today. | The rerun repeats the step and its result is lost without a word. |
+| B. Leave it | The approved record stays, and the rerun makes nothing for it. This is what the code does today with a record that a task creates. | The rerun repeats the step and its result is lost without a word. |
 | C. Replace it | The rerun's result takes its place at once. | A person's yes is set aside by a program, and what was sent or signed no longer matches the record. |
 
 A is what EE-543 decided for a new version of an approved result. The phase gate is where master records are proposed to be looked at again. The same goes for a record that a repeated step made and nobody has approved, except that the new version takes its place at once, because no yes is set aside.
 
 ## An input changes while a run stands at a question
 
-Torian chose A on 2026-12-26 ([EE-583](../../decisions/EE-583.json)). Not built: until it is, a run does what C says. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:
+Torian decided on 2026-12-26 what a run does that waits for a yes: it first does again the steps that rest on the changed record, and then asks again ([EE-583](../../decisions/EE-583.json)). That is A. The decision does not speak of a run that is out of tries, so what this page says of one is the agents' proposal. Not built: until it is, a run does what C says. Tried on the runner on 2026-12-26, in a folder, with no model and with processes made up for the tests:
 
 | The run asks | A record it only reads changes | What happens today |
 |---|---|---|
@@ -53,7 +53,7 @@ A person can put the second case right today by ending the run and running it ag
 | B. Say it and ask | The question stays and names the record that changed. The person answers, or has it run again. | It rests on the person to see that the work is old. |
 | C. Leave it | As today. | A yes can be given to work made from a record that has changed. |
 
-With A, a write by a program's run never lets a run out of tries go on, as today, so two runs cannot keep waking each other. The change has to come from a person.
+Also the agents' proposal: with A, a write by a program's run never lets a run out of tries go on, as today, so two runs cannot keep waking each other. The change has to come from a person.
 
 This page covers only a run that stands at a question. What an input asks for when its record changes under a finished run, or under one that is working, is proposed in the pull request that specifies a changed record ([#1848](https://github.com/MGNMTY/Naive/pull/1848)).
 
@@ -95,7 +95,7 @@ stateDiagram-v2
 | `rr-agent` | an agent may ask | `APersonAsked` breaks |
 | `rr-reopens` | the old run is opened again | `TheOldRunStands` breaks |
 
-The model leaves out what a step writes, and a second death.
+The model leaves out what a step writes, a second death, and the steps after the named one, because its person names the last. That a step resting on one of those runs again too is held by a case of [`rerun-test.ts`](../../../packages/naive/src/engine/program/rerun-test.ts).
 
 ## Runtime view: a founder runs a process again after a record changed
 
@@ -137,7 +137,7 @@ sequenceDiagram
 - **Authority:** the founder's own sign-in. The database shows the old run only to somebody who may read every record type in it.
 - **Keys and money:** none are touched.
 - **Person decides:** which run and step, and then what the process asks.
-- **Failure path:** the TLC path of `rr-late`. RA-7 writes the mark with the opening. [`rerun-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts) kills the program at ten moments, and each time the open run says it is a rerun and the next start finishes it.
+- **Failure path:** the TLC path of `rr-late`. RA-7 writes the mark with the opening. [`rerun-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts) kills the program at ten moments. Where the run was open by then, it says it is a rerun and the next start finishes it. Where the program died before that, there is no run, and the person asks again.
 - **Other paths the design refuses:** each is the TLC path of one config.
   With `rr-trusts` the order is written for a supplier that was suspended since. RA-3 asks the check again.
   With `rr-order` a return that was written from the old order stands beside the new one, and with `rr-chain` an order from the suspended supplier does. RA-4 runs both again.
@@ -156,7 +156,7 @@ sequenceDiagram
 | Effects | None outside the business by itself. A step that sends asks as it always does. |
 | Derivation | What may be taken over is worked out from the program's own entries, reads and writes. Nobody lists it. |
 | Authority | A person's act, by name. |
-| Observation | The run's lines say of each step whether it was taken over or why it runs again. The run log keeps the first. |
+| Observation | The run's lines say of each step that might be taken over whether it was, or why it runs again. The run log keeps the first. |
 | Purpose | None. A rerun serves the goal its process serves. |
 
 ## Gap table
@@ -170,7 +170,7 @@ The 12 questions of the [gap table](README.md#gap-table), for a rerun. A run's o
 | 3 | answered | a rerun starts nothing by itself, and its writes set off what any run's do: [Effects](#the-eight-aspects) |
 | 4 | answered | a step that was never met, or whose records are gone, runs again: [RA-3](#rules) |
 | 5 | answered | it waits as every run does, and anybody who starts the process picks it up as a rerun: [RA-7](#rules) |
-| 6 | answered | a second request is refused while one is open: [RA-6](#rules), model config `rr-noclaim` |
+| 6 | answered | a second request is refused while one is open, and the open run stays as it was: [RA-6](#rules), model config `rr-noclaim` |
 | 7 | answered | the old run stands, so a rerun from the wrong step is ended and asked for again: [RA-1](#rules) |
 | 8 | answered | one run at a time, under the budget rule of [run lifecycle, 8.4](run-lifecycle.md#84-the-other-rules) |
 | 9 | answered | nothing new leaves the business: [Effects](#the-eight-aspects) |

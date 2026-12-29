@@ -42,10 +42,10 @@ const followsOf = (p: Program, steps: readonly string[]) => {
   return (step: string): readonly string[] => steps.filter((x) => x !== step && on.get(step)!.has(x) && (!on.get(x)!.has(step) || steps.indexOf(x) < steps.indexOf(step)));
 };
 
-/** The steps a rerun from `step` may take over: those before it in the order of the program that were not worked out from it. Pure. */
+/** The steps a rerun from `step` may take over: those before it in the order of the program that were worked out neither from it nor from one after it, because all of those run again. Pure. */
 export const mayCarry = (p: Program, steps: readonly string[], step: string): readonly string[] => {
-  const follows = followsOf(p, steps);
-  return steps.slice(0, Math.max(0, steps.indexOf(step))).filter((s) => !follows(s).includes(step));
+  const follows = followsOf(p, steps), at = Math.max(0, steps.indexOf(step)), redone = steps.slice(at);
+  return steps.slice(0, at).filter((s) => !follows(s).some((x) => redone.includes(x)));
 };
 
 /** What became of one step a rerun might take over: taken over with the verdict on its records now, or why it runs again. */

@@ -1735,6 +1735,8 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
   return yield* Effect.scoped(Effect.gen(function* () {
     yield* keeper.runs.claim(name);
     const open = yield* keeper.runs.standing(name);
+    // Before anything else is settled, so a rerun that is refused never closes the open run in its own name.
+    if (opts.rerun && open) return yield* new CannotRun({ message: `${p.id} is under way already, so nothing was run again. Answer or end what it asks first` });
     const rerun = opts.rerun ?? (open?.rerun as Rerun | null | undefined) ?? undefined;
     const as = rerun ? { rerun: { from: rerun.from, step: rerun.step, by: rerun.by } } : {};
     if (p.subject && !opts.call && subject !== "") {
@@ -1748,7 +1750,6 @@ export const runProgram = Effect.fn("runProgram")(function* (p: Program, dir: st
       }
     }
     if (opts.again && open) return yield* new CannotRun({ message: `${p.id} is under way already, so nothing was asked again. Answer or end what it asks first` });
-    if (opts.rerun && open) return yield* new CannotRun({ message: `${p.id} is under way already, so nothing was run again. Answer or end what it asks first` });
     const says = (worded(opts.answer) as { readonly answer?: string } | undefined)?.answer;
     // An answer is taken only by the run it names, and only while that run waits on that question. One sent twice, or
     // sent before anybody was asked, would otherwise settle a question nobody read.
