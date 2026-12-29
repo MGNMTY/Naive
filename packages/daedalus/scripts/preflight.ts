@@ -45,7 +45,7 @@ export const FIVE_STEP = "docs/master/five-step";
 
 /** The builds that predate build specs (D11 gates 4 to 6): a list on main that may only shrink. */
 export const NO_SPEC = "docs/master/no-spec-builds.json";
-/** The docs claims lock: only `check-docs-claims --fix-pins` writes it, beside a doc that pins a claim, so no builder
+/** The docs claims lock: only `check-docs-claims --fix-pins`, `--renumber-pins` and `--confirm` write it, beside a doc that pins a claim, so no builder
  *  writes it. It is the one such file: the reference pages are rendered on demand and never committed (EE-361). */
 const CLAIMS_LOCK = "doc-claims.lock.json";
 /** True for a file a check writes rather than a builder: today the docs claims lock alone. Pure. */
@@ -358,7 +358,8 @@ export const testAt = Effect.fn("preflight.testAt")(function* (root: string, com
   const tree = join(dir, "tree");
   const run = Effect.gen(function* () {
     yield* git(root, ["worktree", "add", "--detach", "--quiet", tree, commit]);
-    if (from !== undefined && from.files.length > 0) yield* git(tree, ["checkout", "--quiet", from.commit, "--", ...from.files]);
+    // `from.commit` may be a name such as HEAD, which inside the checkout means `commit`: it is resolved in `root` first.
+    if (from !== undefined && from.files.length > 0) yield* git(tree, ["checkout", "--quiet", (yield* git(root, ["rev-parse", from.commit])).trim(), "--", ...from.files]);
     const link = yield* runProcess({ feature: "preflight", command: "ln", args: ["-s", join(root, "node_modules"), join(tree, "node_modules")] });
     if (link.status !== 0) return yield* new CannotRun({ message: `preflight: cannot link node_modules into ${tree}: ${link.stderr.trim()}` });
     const r = yield* runProcess({ feature: "preflight", command: process.execPath, args: [file], cwd: tree });

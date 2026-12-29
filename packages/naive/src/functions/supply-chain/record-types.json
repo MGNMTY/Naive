@@ -371,6 +371,14 @@
             }
           }
         },
+        "quotes": {
+          "type": "array",
+          "description": "The quotes gathered for this request, kept as evidence of the choice, by quote id",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
         "inquiries": {
           "type": "array",
           "description": "Questions people inside the business asked about this request, and the answers given",
