@@ -214,7 +214,7 @@ $$;
 -- links stay as they were, also the ones this person may not see.
 -- `built_on` names drafts it was written from, so it waits for them even when nobody has to approve it. A run that writes a
 -- record again before a person answered takes its own earlier draft back. `beside` is a rerun's: a record any version of
--- which a person wrote or said yes to then stays in force, and the change waits (EE-597).
+-- which came from anybody but a run, or got a person's yes, then stays in force, and the change waits (EE-597).
 -- `despite` is why a person makes it live before what it waits for is there (./live-after.sql).
 create function change(kind text, rid text, from_n int, v json, reads jsonb, for_task text, built_on jsonb default null, despite text default null, beside boolean default false) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
   declare kept version; waiting draft; made uuid; broke text; asks boolean; still jsonb;
@@ -234,7 +234,7 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
       not_theirs(kind, rid, case when not is_back(kept) then kept.value::jsonb end, v::jsonb, through(), for_task));
     if broke is not null then perform refuse('no-step', broke); end if;
     asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or live_wait(kind, v::jsonb) is not null)
-      or beside and through() is not null and exists (select 1 from version x where x.business = here() and x.type = kind and x.id = rid and x.via is null);
+      or beside and through() is not null and exists (select 1 from version x where x.business = here() and x.type = kind and x.id = rid and (x.via is null or coalesce(x.task, '') not like 'run:%/%'));
     select jsonb_agg(b) into still from jsonb_to_recordset(built_on) b(type text, id text)
       where exists (select 1 from draft d where d.business = here() and d.type = b.type and d.id = b.id and d.verdict is null and i_can('read', d.type)) and (b.type, b.id) <> (kind, rid);
     if not asks and still is null then return keep(kind, rid, from_n + 1, v, reads, false, false, null, for_task, null, live_despite(kind, v::jsonb, despite)); end if;

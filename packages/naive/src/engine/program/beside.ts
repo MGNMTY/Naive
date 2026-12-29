@@ -34,11 +34,11 @@ const workedOut = (versions: readonly Version[], { task, completes }: Maker): Va
 
 /**
  * The new version of a record from what its task works out now: what is in force, with the fields the task works out
- * differently than the last time. Null when there is nothing new, or when the task did not make the record.
+ * differently than the last time. `nothing-new` when none differs, and `not-its-own` when the task did not make the record.
  */
-export const newVersion = (versions: readonly Version[], by: Maker, inForce: Value, now: Value): Value | null => {
+export const newVersion = (versions: readonly Version[], by: Maker, inForce: Value, now: Value): Value | "nothing-new" | "not-its-own" => {
   const last = workedOut(versions, by);
-  if (last === null) return null;
+  if (last === null) return "not-its-own";
   const next = taking(inForce, fieldsOf(last, now).filter((k) => k !== "id" && !same(last[k], now[k])), now);
-  return fieldsOf(next, inForce).every((k) => same(next[k], inForce[k])) ? null : next;
+  return fieldsOf(next, inForce).every((k) => same(next[k], inForce[k])) ? "nothing-new" : next;
 };

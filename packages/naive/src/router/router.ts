@@ -1088,7 +1088,8 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // The projector's write to a projection record is never a draft: no one but the projector could accept it.
   const mustWait = (!!gate?.drafts || !!held || !!configured || settles) && actor !== "person" && !(projector && r.writer === "projection");
   // Why it waits, in the words both answers give: the draft's note at home and the refusal in another source.
-  const holdWhy = gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner})`
+  const holdWhy = !mustWait ? "a person stands behind the version in force, so the new one waits beside it"
+    : gate?.drafts ? `${r.record} is a ${gate.class} decision (${gate.level}, owner ${gate.owner})`
     : held ? `decision ${held.id} ${held.why}`
     : configured ? configured.why
     : commitsVersion ? "only a person commits what a version ships"

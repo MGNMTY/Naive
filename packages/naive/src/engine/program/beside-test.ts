@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, writeFil
 import { tmpdir } from "node:os";
 import { basename, dirname, join } from "node:path";
 import { Effect, ManagedRuntime } from "effect";
+import { asProgramRun } from "../../core/effect/program-run.ts";
 import { theRouter } from "../../core/effect/router-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { Project } from "../../records/types/project.record.ts";
@@ -213,4 +214,76 @@ test("a record a person completed is made again with what they filled in", async
   assert.ok(held, notes(next));
   const v = JSON.parse(readFileSync(ventureFile(b.dir, `_drafts/${held}`), "utf8")) as Value;
   assert.deepEqual([v["purpose"], v["sponsor"]], ["TEST ONLY: TEST Other boxes", "ana"]);
+});
+
+const nameSaid = (f: { readonly records: ReadonlyMap<string, readonly { readonly value: Value }[]> }): string => `TEST ONLY for ${String(f.records.get(SUPPLIERS)?.[0]?.value["name"])}`;
+const later = async (b: ReturnType<typeof business>, name: string): Promise<void> => { b.put(`${SUPPLIERS}/sup-1`, { ...boxes, name }); };
+/** One step that writes the project whole, as the tasks do that name only a place and no act. */
+const whole = program({ id: "13.2.5", level: 3 }, { maxTries: 1, activities: {
+  "13.2.5.1": activity({ title: "Write the project", entry: has(SUPPLIERS), exit: every(PROJECTS, "is there", () => null), tasks: {
+    "13.2.5.1.N1": task.code.compute({ title: "Say what it is for", reads: [SUPPLIERS], writes: PROJECTS, compute: (f) => [{ id: "boxes", value: { id: "boxes", name: "TEST boxes", purpose: nameSaid(f), sponsor: "ana", status: "proposed" } }] }),
+  } }),
+} });
+
+test("a task that names no act keeps what a person put in too, and asks nobody when its work comes out as before (KeepsTheirWords, AsksOnlyForNews)", async () => {
+  const b = business(whole), old = await b.run();
+  assert.equal(old.outcome, "done", notes(old));
+  await b.writes(PLAN, { ...b.get(PLAN), portfolio: "TEST home" });
+  const same = await b.rerun(old);
+  assert.deepEqual(b.drafts(), [], notes(same));
+  await later(b, "TEST Other boxes");
+  await b.rerun(old);
+  assert.equal(b.get(PLAN)["purpose"], "TEST ONLY for TEST Boxes");
+  assert.deepEqual([b.draft()["purpose"], b.draft()["portfolio"]], ["TEST ONLY for TEST Other boxes", "TEST home"]);
+});
+
+test("a no leaves the approved record as it was, also where a no says something in the record (InForceUntilYes)", async () => {
+  const approve = Object.keys(settingUp.activities)[1]!, asks = settingUp.activities[approve]!, [name, ask] = Object.entries(asks.tasks)[0]!;
+  assert.ok(ask.kind === "person");
+  const p = program({ id: settingUp.id, level: 3 }, { maxTries: 1, activities: { [SET_UP]: settingUp.activities[SET_UP]!, [approve]: { ...asks, tasks: { [name]: { ...ask, reject: () => ({ status: "cancelled" }) } } } } });
+  const b = business(p), old = await b.says(await b.run(), "confirm"), was = b.get(PLAN);
+  assert.equal(was["status"], "active", notes(old));
+  await later(b, "TEST Other boxes");
+  const done = await b.says(await b.rerun(old), "reject");
+  assert.deepEqual(b.get(PLAN), was, notes(done));
+  assert.deepEqual(b.drafts(), []);
+});
+
+test("a draft somebody else left waiting is neither written over nor taken away", async () => {
+  const b = await approved(), theirs = { ...b.get(PLAN), purpose: "TEST by an agent" };
+  const rt = ManagedRuntime.make(programLayer(settingUp, b.dir, {}));
+  try {
+    const a = await rt.runPromise(theRouter()!({ venture: `./${basename(b.dir)}`, workspace: dirname(b.dir), route: PLAN, action: "write", input: theirs, actor: "agent", actor_id: "strategy", via: "mcp" } as never) as Effect.Effect<{ ok: boolean; error?: string }>);
+    assert.ok(a.ok, a.error);
+  } finally { await rt.dispose(); }
+  assert.equal(b.draft()["purpose"], "TEST by an agent", "an agent's change to an approved project waits");
+  await later(b, "TEST Other boxes");
+  const next = await b.rerun(b.old);
+  assert.equal(b.draft()["purpose"], "TEST by an agent", notes(next));
+  assert.match(notes(next), /somebody else's draft of boxes waits for a person/);
+});
+
+test("what a step leaves to a person is not filled in by the step when it runs again", async () => {
+  const set = "13.2.4.1", p = program({ id: "13.2.4", level: 3 }, { maxTries: 1, activities: {
+    [set]: activity({ title: "Set up a project", entry: has(SUPPLIERS), exit: every(PROJECTS, "is there", () => null), tasks: {
+      [`${set}.N1`]: leaving(task.code.compute({ title: "Name it", act: create(Project), reads: [Supplier], compute: (f) => [{ id: "boxes", value: { id: "boxes", name: "TEST boxes", purpose: nameSaid(f), sponsor: "somebody the step guessed" } }] }), ["sponsor"]),
+      [`${set}.N2`]: task.person({ title: "Say who pays", act: create(Project), fill: ["sponsor"], reads: [Project], asks: { id: "sponsor", text: "Who pays for it?" }, confirm: {} }),
+    } }),
+  } });
+  const b = business(p), asked = await b.run();
+  const old = await b.run({ answer: { run: asked.run!, wait: String(asked.waitsOn), answer: "confirm", fill: { sponsor: "ana" }, by: "ana" } });
+  assert.equal(b.get(PLAN)["sponsor"], "ana", notes(old));
+  await later(b, "TEST Other boxes");
+  await b.rerun(old);
+  assert.deepEqual([b.draft()["purpose"], b.draft()["sponsor"]], ["TEST ONLY for TEST Other boxes", "ana"]);
+});
+
+test("the draft says why it waits: a person stands behind the version in force", async () => {
+  const b = business(), said = asProgramRun({ venture: `./${basename(b.dir)}`, workspace: dirname(b.dir), route: `${SUPPLIERS}/sup-2`, action: "write", input: { ...boxes, id: "sup-2", status: "candidate", note: "TEST new" }, actor: "agent", actor_id: "supply-chain-agent", via: "program" }, { run: "a-run", task: "4.2.8.1.N1", beside: true });
+  await b.writes(`${SUPPLIERS}/sup-2`, { ...boxes, id: "sup-2", status: "candidate" });
+  const rt = ManagedRuntime.make(programLayer(settingUp, b.dir, {}));
+  try {
+    const a = await rt.runPromise(theRouter()!(said as never) as Effect.Effect<{ ok: boolean; result?: { note?: string } }>);
+    assert.match(a.result?.note ?? JSON.stringify(a), /^a person stands behind the version in force/);
+  } finally { await rt.dispose(); }
 });

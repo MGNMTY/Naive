@@ -15,7 +15,7 @@ import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { runPromise } from "../../core/effect/run.ts";
-import { boxes, PROJECTS, SET_UP, settingUp, SUPPLIERS } from "../../engine/program/beside-for-tests.ts";
+import { boxes, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "../../engine/program/beside-for-tests.ts";
 import { Keeper } from "../../engine/program/keeper.ts";
 import { startRun, type Started } from "../../engine/program/start.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
@@ -126,6 +126,18 @@ describe("an approved record and its new version on Postgres", { concurrency: 2 
     await b.put(SUPPLIERS, { ...boxes, name: "TEST Third boxes" });
     await b.does("rerun", again.run!);
     assert.deepEqual([(await b.project())["purpose"], (await b.drafts()).map((d) => [d.value["purpose"], d.value["manager"]])], [NEW, [["TEST ONLY for TEST Third boxes", "cleo"]]]);
+  });
+
+  test("a version somebody's assistant wrote outside a run waits to be replaced too, as in a folder", async () => {
+    const b = await approved(), asks = async () => (await b.rows<{ value: Value }>("select value from version where type = 'request' order by n desc limit 1"))[0]!.value;
+    await b.put(REQUESTS, { ...await asks(), raised: "2026-12-01" });
+    await b.rows("update version set via = 'test-assistant', task = null, approved = false where type = 'request' and n = 2");
+    const theirs = await asks();
+    await b.put(SUPPLIERS, OTHER);
+    await b.does("rerun", b.old);
+    const done = await b.does("confirm");
+    assert.deepEqual(await asks(), theirs, JSON.stringify(done));
+    assert.deepEqual((await b.rows<{ value: Value }>("select value from draft where type = 'request' and verdict is null")).map((d) => [d.value["about"], d.value["raised"]]), [[NEW, "2026-12-01"]]);
   });
 
   test("killed at eight moments, the rerun leaves one waiting version and never touches the approved one (OneWaits)", async () => {

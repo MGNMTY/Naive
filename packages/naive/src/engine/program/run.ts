@@ -258,6 +258,12 @@ const stepsBetween = (type: string, was: unknown, next: Readonly<Record<string, 
   return (statesBetween(b, from, to) ?? []).map((s) => ({ ...next, [b.at]: s }));
 };
 
+/** Whether a record is where a yes takes it: in the state the yes puts it in, or when the yes names none, always. Pure. */
+const settledBy = (type: string, live: Rec["value"], yes: Readonly<Record<string, unknown>>): boolean => {
+  const at = BLOCKS.find((x) => x.record === typeAt(type) && x.list === null)?.at;
+  return at === undefined || yes[at] === undefined || JSON.stringify(yes[at]) === JSON.stringify(live[at]);
+};
+
 /** Whether a record already says all a person said, and only its state is still on the way there. Pure. */
 const isStepOf = (type: string, live: Readonly<Record<string, unknown>>, next: Readonly<Record<string, unknown>>): boolean => {
   const at = BLOCKS.find((x) => x.record === typeAt(type) && x.list === null)?.at;
@@ -266,9 +272,9 @@ const isStepOf = (type: string, live: Readonly<Record<string, unknown>>, next: R
 
 /**
  * A draft this run wrote that still waits: the task and record it is, what it was worked out from, the drafts it was
- * built on, and whether a person must accept it or it only waits for those.
+ * built on, whether a person must accept it or it only waits for those, and in a rerun the version that stands meanwhile.
  */
-type OwnDraft = { readonly activity: string; readonly task: string; readonly type: string; readonly id: string; readonly value: Rec["value"]; readonly from: readonly string[]; readonly on: ReadonlySet<string>; readonly asks: boolean };
+type OwnDraft = { readonly activity: string; readonly task: string; readonly type: string; readonly id: string; readonly value: Rec["value"]; readonly from: readonly string[]; readonly on: ReadonlySet<string>; readonly asks: boolean; readonly inForce?: Rec["value"] };
 
 /** A record a person is asked about. `kept` is set when it is not a record yet, only what the run worked out of one. */
 type Open = Rec & { readonly kept?: Proposal };
@@ -495,7 +501,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   /** Whether this run is a rerun, whose steps make new versions of what they made before (./beside.ts). */
-  const redoing = payload.rerun !== undefined;
+  const redoing = payload.rerun !== undefined, tasksOf = new Set(Object.values(p.activities).flatMap((a) => Object.keys(a.tasks)));
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, shorts = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
   /** Takes the day again, once a person has answered: a run may wait for weeks, and what it does next is dated then. */
@@ -673,7 +679,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const base = yield* keeper.version(type, rec.id);
         const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
-        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null;
+        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null, stood: Rec["value"] | undefined;
+        /** What the door answered, with the version it was written as and the one that stays in force while it waits. */
+        const besideWhat = (got: Wrote, as?: Rec): Wrote => ({ ...got, ...(as ? { as: { id: as.id, value: as.value } } : {}), ...(got.held && stood ? { inForce: stood } : {}) });
         // Asked about a record that did not exist, a person said nothing about a draft somebody wrote of it since.
         if (draft && read.some((r: Open) => r.id === rec.id && r.kept)) return { ok: true, there: true };
         if (draft) {
@@ -689,6 +697,26 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           // A record written whole names no field it changes, so it is made only from the record as the task read it.
           const seen = [...read, ...(c.subject?.place === type ? c.subject.others : [])].find((r) => r.id === rec.id);
           if (!act && person === undefined && seen?.held === undefined && movedFrom(seen?.value, at?.value, rec.value)) return { ok: false, error: `${rec.id} changed since the task read it, so nothing is written over it. Read it again` };
+          if (redoing && person === undefined && at) stood = at.value;
+          /**
+           * What a step that runs again does with a record that is there: a new version of what it made before (./beside.ts),
+           * and one its own process left waiting makes way for it. Null when the step did not make it, so the write goes on as in any run.
+           */
+          const again = Effect.fnUntraced(function* (was: Rec | undefined, own: string | undefined) {
+            // One this run left waiting just before a crash is written again as it was.
+            if (own !== undefined && was) return c.drafts.has(own) ? null : besideWhat(yield* through(task, type, { id: was.id, value: was.value }, from), { id: was.id, value: was.value });
+            const stands = was?.held === undefined ? was : live.find((r) => r.id === was.id);
+            if (!stands) return null;
+            const versions = yield* keeper.versions(type, stands.id), next = newVersion(versions, makerOf(activity, task), stands.value, rec.value), waiting = versions.filter((v) => v.waits);
+            if (next === "not-its-own") return null;
+            if (waiting.some((v) => v.task === null || !tasksOf.has(v.task))) return next === "nothing-new" ? { ok: true, there: true } satisfies Wrote : { ok: false, error: `somebody else's draft of ${stands.id} waits for a person, so nothing is written over it` } satisfies Wrote;
+            if (waiting.length) yield* keeper.settle(type, stands.id, actor, { run, task });
+            return next === "nothing-new" ? { ok: true, there: true } satisfies Wrote : besideWhat(yield* through(task, type, { id: stands.id, value: next }, from), { id: stands.id, value: next });
+          });
+          if (!act && redoing && person === undefined) {
+            const mine = ours.find((r) => r.id === rec.id), remade = yield* again(mine ?? at, mine?.held);
+            if (remade) return remade;
+          }
           if (act) {
             // This run's own draft is the record as it stands. Any other draft is there already for a create, so a second
             // run never drafts it twice.
@@ -705,13 +733,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             if (answer.go === "refuse") return { ok: false, error: answer.why };
             const own = was?.held !== undefined && ours.includes(was) ? was.held : undefined;
             // A draft the run does not remember was written just before a crash, so the door is asked again how it holds it.
-            // A step that runs again makes a new version of what it made before (./beside.ts), and one it left waiting makes way for it.
-            const stands = redoing && act.act === "create" && person === undefined && own === undefined && was !== undefined ? was.held === undefined ? was : live.find((r) => r.id === was.id) : undefined;
-            // One this run left waiting just before a crash is written again as it was.
-            if (redoing && own !== undefined && was && !c.drafts.has(own)) return { ...(yield* through(task, type, { id: was.id, value: was.value }, from)), as: { id: was.id, value: was.value } };
-            const versions = stands ? yield* keeper.versions(type, stands.id) : [], next = stands ? newVersion(versions, makerOf(activity, task), stands.value, rec.value) : null;
-            if (stands && versions.some((v) => v.waits && v.task === task)) yield* keeper.settle(type, stands.id, actor, { run, task });
-            if (stands && next) { const got = yield* through(task, type, { id: stands.id, value: next }, from); return { ...got, as: { id: stands.id, value: next } }; }
+            const remade = act.act === "create" && person === undefined && redoing ? yield* again(was, own) : null;
+            if (remade) return remade;
             if (answer.go === "there-already" && (own === undefined || c.drafts.has(own))) return { ok: true, there: true, ...(own === undefined ? {} : { held: true }) };
           }
         }
@@ -736,12 +759,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         // A person's write is live, so the draft it answers is settled and nobody is asked for it again.
         if (got.ok && !got.held && person !== undefined) yield* keeper.settle(type, rec.id, person);
-        return got;
+        return besideWhat(got);
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
     if (person === undefined && w.draft !== undefined) {
       const { id, value } = w.as ?? rec, old = renamed(type, id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
-      c.drafts.set(w.draft, { activity, task, type, id, value, asks: w.waits !== true,
+      c.drafts.set(w.draft, { activity, task, type, id, value, asks: w.waits !== true, ...(w.inForce ? { inForce: w.inForce } : {}),
         from: [...new Set([...basedOn, ...had?.from ?? []])].filter((f) => !itself(f)), on: new Set([...had?.on ?? [], ...on].filter((f) => !itself(f))) });
     }
     return w;
@@ -792,7 +815,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       if (leaves !== null && !stray && !(redoing && before.some((b) => b.id === r.id))) { yield* propose(aid, tid, t, leaves, r, from(r.id), before); continue; }
       const w = stray
         ? { ok: false, error: `${r.id} does not name ${c.subject?.type.id} ${c.subject?.id}, which is all this run is for` }
-        : yield* write(aid, tid, t.writes, r, from(r.id), t.act, before);
+        : yield* write(aid, tid, t.writes, leaves === null ? r : { ...r, value: without(r.value, leaves) }, from(r.id), t.act, before);
       c.lines.push(writeLine(aid, tid, t, before, r.id, w));
     }
     return null;
@@ -910,7 +933,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       for (const checked of drafts) {
         const d = t.finish?.(checked, factsOf(seen, c), drafts) ?? checked;
         if (leaves !== null && !(redoing && current.some((r) => r.id === d.id))) { yield* propose(aid, tid, t, leaves, d, from(d.id), current); continue; }
-        const w = yield* write(aid, tid, t.writes, d, from(d.id), t.act, current);
+        const w = yield* write(aid, tid, t.writes, leaves === null ? d : { ...d, value: without(d.value, leaves) }, from(d.id), t.act, current);
         c.lines.push(writeLine(aid, tid, t, current, d.id, w));
       }
       return;
@@ -1101,7 +1124,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           if (one.why?.trim()) c.undrafted.set(kept.task, `${said.by} said no: ${one.why.trim()}`);
           continue;
         }
-        if (one.answer === "reject" && !t.reject && (lacking === undefined || one.why?.trim())) {
+        // A no to a new version leaves the one this question has already settled as it was.
+        const stands = c.drafts.get(was.held ?? "")?.inForce, settled = stands !== undefined && settledBy(t.writes, stands, typeof yes === "function" ? yes({ id: was.id, value: stands }, at.facts, said.by) : yes);
+        if (one.answer === "reject" && (!t.reject || (settled && (!t.whyNo || !!one.why?.trim()))) && (lacking === undefined || one.why?.trim())) {
           done.add(was.id);
           const draft = lacking !== undefined ? c.drafts.get(was.held ?? "") : undefined;
           if (draft) { c.turnedDown.set(`${t.writes}/${was.id}`, JSON.stringify(draft.value)); c.undrafted.set(draft.task, `${said.by} said no: ${one.why!.trim()}`); }
@@ -1158,7 +1183,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           const barred = right === null ? null : yield* refusedBy(`right/${wait}/${r.id}`, keeper.lacks(said.by, right, `${t.writes}/${r.id}`));
           if (barred !== null) { again(barred); continue; }
         }
-        const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
+        const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...stands ?? r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
         const lacks = one.answer === "confirm" ? (t.fill ?? []).filter((k) => value[k] === undefined || value[k] === null) : [];
         if (lacks.length) { again(`it still has no ${lacks.join(" and no ")}`); continue; }
         if (one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held)) {
