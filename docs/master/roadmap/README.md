@@ -109,7 +109,7 @@ Do not edit: generated from the plan in `docs/master/roadmap/` by `node packages
 
 - exit: a consumer other than this repository takes a release, level 7 (its uses edge to a released pin passes the consumer readiness check), unmet
 
-- `daedalus-catch-up-gate`: No design or build starts before its views and open pull requests are listed and answered (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
+- `daedalus-catch-up-gate`: The views and open pull requests on a topic are listed before a design or build starts (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-ci-pin`: Per-pull-request checks run from the pinned Daedalus release, not the branch under test (in progress, 1 build merged, until a person's `closed_by` says its scope is built)
 - `daedalus-method-program`: The build method as an Effect program, with our skills shipped in each release as prompt text (in progress, 7 builds merged, until a person's `closed_by` says its scope is built)
 - `daedalus-page-gap-table`: A design page fails without its gap table (in progress, 2 builds merged, until a person's `closed_by` says its scope is built)
