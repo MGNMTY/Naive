@@ -133,10 +133,10 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 - Gate 6 diffs frozen paths against the skeleton commit recorded in the build spec, allowing merges from `main` while rejecting builder edits to frozen tests.
   When `main` changed a frozen file, the head must hold exactly what git makes by merging the skeleton and `main`: a conflict, a dropped test or any other difference is the builder's edit.
 - Every acceptance test is frozen, whether or not the spec's `frozen` list names it (`packages/daedalus/scripts/preflight-agreed-test.ts`).
-  A build that only writes tests for rules the code already keeps lists as its acceptance test one that fails until each of those rules has a test, because the written tests pass from the start and gate 6 needs one that failed.
+  Where the spec's `bug` says what was wrong, it has to have failed at the skeleton (EE-778).
 - Gate 5 compares the spec with the first text that named a skeleton under the same `agreed_by`: a spec amended after that needs a new agreement, and one put back does not.
 - A build corrects its own locked test only through a line in its spec's `corrections`, naming a decision in force on main that agrees the change.
-  The corrected test must still fail without the build, and the reviewer judges whether the decision does agree it (`packages/daedalus/scripts/preflight-correction-test.ts`).
+  A test that failed at the skeleton must still fail there with the correction, and the reviewer judges whether the decision does agree it (`packages/daedalus/scripts/preflight-correction-test.ts`).
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
@@ -290,6 +290,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 - **EE-462** (Torian, 2026-12-19): view-level claims for concurrent spec writers reuse the atomic create-only Git ref protocol (`Claim.tla`) under `refs/claims/view-<id>`.
 - **EE-485** (Torian, 2026-12-21): every page's gap table, and the overlap list, on [their page](gates-before-work.md).
 - **EE-777** (Torian, 2026-12-29): no lines on other pull requests, the plan may arrive with its code, the verifier stops only for a named fault.
+- **EE-778** (Torian, 2026-12-29): a failing test comes first only for a bug with a cheap test.
 
 ## Gap table
 

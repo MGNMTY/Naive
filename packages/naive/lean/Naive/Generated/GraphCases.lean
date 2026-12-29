@@ -4181,6 +4181,29 @@ example : step lease "absent" "no-such-event" { principal := .system, system := 
 
 /-! ## legal-matter: the rows of advice-given, whose 148 cases are its own -/
 
+/-! ## limit: 20 cases over 2 states and 2 events -/
+
+example : step limit "in-force" "turn-off" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "off", verdict := .moved } := by decide
+example : step limit "in-force" "turn-off" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .held } := by decide
+example : step limit "in-force" "turn-off" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-force", verdict := .held } := by decide
+example : step limit "in-force" "turn-off" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .held } := by decide
+example : step limit "in-force" "turn-on" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noRow } := by decide
+example : step limit "in-force" "turn-on" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noRow } := by decide
+example : step limit "in-force" "turn-on" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noRow } := by decide
+example : step limit "in-force" "turn-on" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noRow } := by decide
+example : step limit "off" "turn-off" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "off", verdict := .refused .noRow } := by decide
+example : step limit "off" "turn-off" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "off", verdict := .refused .noRow } := by decide
+example : step limit "off" "turn-off" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "off", verdict := .refused .noRow } := by decide
+example : step limit "off" "turn-off" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "off", verdict := .refused .noRow } := by decide
+example : step limit "off" "turn-on" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .moved } := by decide
+example : step limit "off" "turn-on" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "off", verdict := .held } := by decide
+example : step limit "off" "turn-on" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "off", verdict := .held } := by decide
+example : step limit "off" "turn-on" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "off", verdict := .held } := by decide
+example : step limit "in-force" "no-such-event" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noEvent } := by decide
+example : step limit "in-force" "no-such-event" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noEvent } := by decide
+example : step limit "in-force" "no-such-event" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noEvent } := by decide
+example : step limit "in-force" "no-such-event" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "in-force", verdict := .refused .noEvent } := by decide
+
 /-! ## loop-occurrence: 145 cases over 5 states and 4 events -/
 
 example : step loop_occurrence "due" "ask" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "due", verdict := .refused .guard } := by decide
