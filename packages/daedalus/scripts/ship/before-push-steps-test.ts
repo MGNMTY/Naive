@@ -14,8 +14,8 @@ import { beforePush, GATES, installHook, keptAs, shortSteps, textHash, type Chan
 
 const root = fileURLToPath(new URL("../../../..", import.meta.url));
 
-test("of the steps that read what changed, those of 15 seconds or less run here, and the others GitHub plans are counted", () => {
-  const seconds = { named: 1, short: 15, long: 16, unread: 1, untouched: 1 };
+test("of the steps that read what changed, those of 30 seconds or less run here, and the others GitHub plans are counted", () => {
+  const seconds = { named: 1, short: 30, long: 31, unread: 1, untouched: 1 };
   const all = (Object.keys(seconds) as (keyof typeof seconds)[]).map((name) => [name] as const);
   assert.deepEqual(shortSteps(all, new Set(["named", "short", "long", "unread"]), new Set(["named", "short", "long"]), new Set(["named"]), ([name]) => seconds[name]), { run: ["short"], left: 2 });
 });
