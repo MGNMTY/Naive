@@ -398,12 +398,13 @@ test("a no that says something in what stands also ends a version that another r
   assert.deepEqual([b.get(PLAN), b.drafts()], [{ ...b.was, status: "cancelled" }, []], notes(done));
 });
 
-test("a no that is kept on the new version is written into that version, and what stands is not changed", async () => {
+for (const approved of [false, true]) test(`a no that is kept on the new version is written into that version, and what stands is not changed${approved ? ", also when it is approved" : ""}`, async () => {
   const p = cancelling(), [id, a] = Object.entries(p.activities)[1]!, [name, ask] = Object.entries(a.tasks)[0]!;
   assert.ok(ask.kind === "person");
   const b = await setUpAlone(program({ id: p.id, level: 3 }, { maxTries: 1, activities: { ...p.activities, [id]: { ...a, tasks: { [name]: { ...ask, turnedDown: "keep" } } } } }));
-  const done = await b.says(await b.rerun(b.old), "reject");
-  assert.deepEqual([b.get(PLAN), b.draft()], [b.was, { ...b.was, purpose: "TEST ONLY for TEST Other boxes", status: "cancelled" }], notes(done));
+  if (approved) await b.writes(PLAN, { ...b.get(PLAN), status: "active" });
+  const was = b.get(PLAN), done = await b.says(await b.rerun(b.old), "reject");
+  assert.deepEqual([b.get(PLAN), b.draft()], [was, { ...was, purpose: "TEST ONLY for TEST Other boxes", status: "cancelled" }], notes(done));
 });
 
 for (const theirs of [false, true]) test(`a no is not written over what somebody else gave that field while the question stood, and the next no is taken${theirs ? ", also where another run left the version waiting" : ""}`, async () => {

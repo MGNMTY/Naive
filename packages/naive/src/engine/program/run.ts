@@ -1201,7 +1201,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         // A no to a new version leaves the one this question has already settled as it was, also when another run left the new one waiting.
         const left = was.held !== undefined && !c.drafts.has(was.held), live = all.get(t.writes)?.find((x) => x.id === was.id && x.held === undefined)?.value;
         const beside = c.drafts.get(was.held ?? "")?.inForce, inForce = left ? live : beside && (live ?? beside);
-        const stays = inForce !== undefined && settledBy(t.writes, inForce, typeof yes === "function" ? yes({ id: was.id, value: inForce }, at.facts, said.by) : yes);
+        // The new version is the run's own, so it is the run that writes the no into it, also when what is in force is settled. Nothing live is changed.
+        const rewrites = one.answer === "reject" && t.turnedDown === "keep" && was.held !== undefined && c.drafts.has(was.held);
+        const stays = !rewrites && inForce !== undefined && settledBy(t.writes, inForce, typeof yes === "function" ? yes({ id: was.id, value: inForce }, at.facts, said.by) : yes);
         const turnDown = Effect.fnUntraced(function* () {
           if (was.held !== undefined && c.drafts.has(was.held)) yield* takeBack(was.held, `${said.by} said no${one.why ? `: ${one.why}` : ""}`);
           // Another run's version was answered here, so nobody is asked about it again.
@@ -1270,8 +1272,6 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           const barred = right === null ? null : yield* refusedBy(`right/${wait}/${r.id}`, keeper.lacks(said.by, right, `${t.writes}/${r.id}`));
           if (barred !== null) { again(barred); continue; }
         }
-        // The draft is the run's own, so it is the run that writes the no into it. Nothing live is changed.
-        const rewrites = one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held);
         const from = (rewrites ? undefined : inForce) ?? r.value, before = from === inForce ? liveThen.get(was.id) ?? beside ?? inForce : was.value;
         const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...from, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
         // A no may write too, and is not written over what somebody else gave that field while the person answered.

@@ -37,9 +37,9 @@ A step that runs again meets the records the run before made. Torian decided on 
 | RA-16 | A no to the new version writes none of it. Where the question has settled the record already, the record stays as it was. Otherwise what the task writes on a no, if it writes anything, is written on what is in force, unless somebody else changed that field while the question stood: then the person is asked again. The new version goes with the no, also when this run did not write it. A task that keeps what was turned down (`turnedDown`) writes the no into the new version, which stays. | `person` in `run.ts` |
 | RA-17 | A newer version takes the place of one the same process left waiting. A draft somebody else left waiting stays, also when the record itself changes meanwhile, and a step that would write another is refused. | `write` in `run.ts`, and `change` on Postgres |
 
-A phase gate does not list the versions that wait, so they are taken with `naive accept` or in the process that asks.
+A person takes a version that waits with `naive accept`, or in the process that asks.
 A no is not remembered, so the next rerun that works out the same asks again.
-A record that another source holds, or that has an attribute mastered in one, does not wait beside itself in a rerun. It is written as in any run.
+The rules hold for the records Naive holds itself. One that another source holds, or that has an attribute mastered in one, is written as in any run.
 Except for a document (`artifact`), a yes given with `naive accept` does not put the new person's name in a field such as `approved_by`. The record's history names them.
 
 ## An input changes while a run stands at a question
