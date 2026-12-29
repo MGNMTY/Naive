@@ -35,6 +35,14 @@
     "frozen": [
       "packages/naive/src/checks/registers-with-headings-test.ts"
     ],
-    "agreed_by": "EE-764"
+    "agreed_by": "EE-764",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/registers-with-headings-test.ts",
+        "at": "50af82fb51f2b1d669aa03813cdea670872a8f61",
+        "what": "One question is renamed and the comment above says which rows it is about: a register has the file of headings for its sourced rows. The old words said that it keeps those of every document it cites, which the test never asked. What is asked stays the same. Of the kinds the decision names, this is a renamed question",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
