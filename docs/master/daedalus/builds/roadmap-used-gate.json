@@ -8,7 +8,7 @@
   "EE-589",
   "EE-360"
  ],
- "no_design": "It adds one node to a gate the Roadmap state view already designs, and the model of that gate gains the case.",
+ "no_design": "It adds one node to a gate the Roadmap state view already designs, and the model of that gate gains the case. The first and the third edge case below name the fault first and then, after the semicolon, what the rule does.",
  "spec": {
   "version": 1,
   "kinds": [
