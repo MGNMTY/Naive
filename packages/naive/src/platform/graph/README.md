@@ -27,6 +27,8 @@ The node kinds themselves are layer B, one file per kind in [`../../engine/kinds
 | [`checkpoints.ts`](./checkpoints.ts) | One replay over every node, and the cache. `stateOf` for one node, `ownViews` for the first stratum, `graphOf` for all three strata over the edges the kinds' own producers give, `valid` for the three keys, and `checkState`, which reports every node where the cached read and a full replay differ. The only I/O here, as Effect over `VentureFs`. |
 | [`checkpoints-test.ts`](./checkpoints-test.ts) | A cached read against a full replay over a memory venture, each of the three keys dropped in turn as the bug path TLC gave, and a tampered checkpoint the keys cannot catch and `checkState` does. |
 
+A write can have a consequence outside its record. A kind says what follows with `registerAfterWrite`, and the router runs it once the write is on disk: a worker's record that says ended takes the worker's tokens and keys.
+
 The door's three rules, in the order `step` reads them:
 
 ```mermaid
