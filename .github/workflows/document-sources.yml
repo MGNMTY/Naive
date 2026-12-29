@@ -1,0 +1,44 @@
+name: document-sources
+
+# Every night: opens every document that the registers cite, on main (EE-783). A pull request is not stopped by a source its
+# machine could not read, so this is where such a source is opened again. One issue (label document-sources) holds what
+# fails and what was not opened, and is closed when nothing is left.
+
+on:
+  schedule:
+    - cron: "41 4 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: document-sources
+  cancel-in-progress: false
+
+jobs:
+  sources:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22.19"
+          cache: npm
+      - run: npm ci
+      - name: Open every source
+        # A failing source ends the check with 1. The next step reports it, so it does not stop the job here.
+        run: |
+          node packages/naive/src/checks/check-document-sources.ts --all > "$RUNNER_TEMP/sources.txt" || true
+          cat "$RUNNER_TEMP/sources.txt"
+      - name: Keep the issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          bash packages/naive/src/checks/nightly-document-sources.sh "$RUNNER_TEMP/sources.txt" \
+            "$GITHUB_REPOSITORY" "${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
