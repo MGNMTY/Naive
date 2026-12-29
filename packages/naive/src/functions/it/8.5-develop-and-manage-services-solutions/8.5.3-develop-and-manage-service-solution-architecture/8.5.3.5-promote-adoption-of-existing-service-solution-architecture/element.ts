@@ -9,11 +9,15 @@ import { ConfigurationItem } from "../../../../../records/types/configuration-it
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { InstructionFile } from "../../../../../records/types/instruction-file.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { ProjectStakeholderRegister } from "../../../../../records/types/project-stakeholder-register.record.ts";
+import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { PolicyException } from "../../../../../records/types/policy-exception.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20804, name: "Promote adoption of existing service/solution architecture"
 // APQC PCF 8.0, element 20804, definition: "Encouraging acceptance of existing IT service/solution architecture in the organization."
 // Ours, printed from the slots below, name: "Spread the communication about the software design already in place"
-// Ours, printed from the slots below, definition: "Spread the communication about the software design already in place, so that the people the software design already in place matters to know what they need to know, in time to use it. Whom it is for is stated by the instruction file record. What it says is stated by the architecture principle record and the solution architecture decision. In whose name it is sent is stated by nothing, because no record says in whose name the present design is recommended. Where and when it reaches them is stated by the instruction file record. What it changed is seen from architecture conformance, which activity 8.5.3.7 computes. It goes out only once approved by the decision rights record. It starts when a solution is designed or a solution is changed. It reads the architecture principle, configuration item and product records. It is held to the decision rights record. The IT agent performs it. It records the solution architecture decision."
+// Ours, printed from the slots below, definition: "Spread the communication about the software design already in place, so that the people the software design already in place matters to know what they need to know, in time to use it. Whom it is for is stated by the instruction file record. What it says is stated by the architecture principle record and the solution architecture decision. In whose name it is sent is stated by nothing, because no record says in whose name the present design is recommended. Where and when it reaches them is stated by the instruction file record. What it changed is seen from architecture conformance, which activity 8.5.3.7 computes. It goes out only once approved by the decision rights record. It starts when the configuration item record is written. It reads the architecture principle, configuration item, product, team plan and policy exception records. It is held to the decision rights record. The IT agent performs it. It writes the project stakeholder register and request records. It records the solution architecture decision."
 export const e8_5_3_5: Element = {
   id: "8.5.3.5", level: 4, parent: E8_5_3,
   pcf_id: 20804,
@@ -26,12 +30,18 @@ export const e8_5_3_5: Element = {
     effect: proposed({ computed: ArchitectureConformanceComputation, from: E8_5_3_7 }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: SolutionArchitectureDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: SolutionArchitectureDecision, type: "stored", place: "inside" },
+    { record: ProjectStakeholderRegister, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ArchitecturePrinciple, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Product, place: "inside" },
+    { record: TeamPlan, place: "inside" },
+    { record: PolicyException, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
