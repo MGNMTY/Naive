@@ -3,10 +3,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { GoalTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, PerformanceReview } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 10479, name: "Define employee performance objectives"
 // APQC PCF 8.0, element 10479, definition: "Outlining the objectives for employee performance. Establish key performance objectives and measures such as customer-focus objectives, financially focused objectives, and employee growth objectives."
@@ -24,7 +25,7 @@ export const e7_3_2_1: Element = {
     serves: proposed({ record: Goal }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: Delegation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PerformanceReview, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: PerformanceReview, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: People, place: "inside" },

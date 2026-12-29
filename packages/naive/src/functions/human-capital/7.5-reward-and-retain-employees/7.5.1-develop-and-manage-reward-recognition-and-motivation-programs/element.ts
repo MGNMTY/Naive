@@ -4,7 +4,7 @@ import { readersOfWhatItWrites, readsAndWritesExist, servesItsParent } from "../
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CompensationPlan, EmployeeSuggestion, EmployeeSurveyResponse, EmploymentContract, EngagementAndRetentionIndicators, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent, PayComparison, PayComparisonComputation, WorkforceProgramsDecision } from "../../../shared/owed.ts";
+import { EmployeeSurveyResponse, EngagementAndRetentionIndicators, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent, PayComparison, PayComparisonComputation, WorkforceProgramsDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -13,6 +13,9 @@ import { MoneySummary } from "../../../../records/types/money-summary.record.ts"
 import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
+import { CompensationPlan } from "../../../../records/types/compensation-plan.record.ts";
+import { EmployeeSuggestion } from "../../../../records/types/employee-suggestion.record.ts";
+import { EmploymentContract } from "../../../../records/types/employment-contract.record.ts";
 
 const RewardsDecided = owed("rewards-decided", "trigger", "an event with no module yet", "the decision on total compensation and rewards is taken");
 const RewardsReviewDue = owed("rewards-review-due", "trigger", "a schedule with no module yet", "a review of pay and rewards falls due");
