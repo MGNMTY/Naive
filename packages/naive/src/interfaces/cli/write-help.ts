@@ -18,7 +18,7 @@ const FORMATS: Readonly<Record<string, string>> = { date: "a date, such as 2026-
 /** One field's kind in plain words: a choice names every answer, and a list or a group names the fields it must have. Pure. */
 export const kindOf = (s: Shape, defs: Readonly<Record<string, Shape>> = {}, inside: readonly string[] = []): string => {
   const name = s.$ref?.match(/^#\/\$defs\/(.+)$/)?.[1];
-  if (name !== undefined) return inside.includes(name) ? `another ${name}` : kindOf(defs[name] ?? {}, defs, [...inside, name]);
+  if (name !== undefined) return inside.includes(name) ? `another ${basename(name, ".schema.json")}` : kindOf(defs[name] ?? {}, defs, [...inside, name]);
   const either = s.anyOf ?? s.oneOf;
   if (either && s.type === undefined) return [...new Set(either.map((x) => kindOf(x, defs, inside)))].join(", or ");
   if (s.const !== undefined) return String(s.const);
@@ -65,13 +65,29 @@ export const helpFor = (route: string, id: string | undefined, schema: Shape, ke
   ].join("\n");
 };
 
-/** The same, with the schema read from its file. A field kept in another schema is read from there. */
+/** The same, with the schema read from its file. Every schema it refers to is read too, at any depth, and named among its own. */
 export const writeHelp = Effect.fn("writeHelp")(function* (route: string, id: string | undefined, schemaFile: string, kept: Kept = {}) {
-  const fs = yield* VentureFs, read = (file: string) => Effect.map(fs.readText(file), (text) => JSON.parse(text) as Shape);
-  const schema = yield* read(schemaFile);
-  const properties = yield* Effect.forEach(Object.entries(schema.properties ?? {}), ([k, s]) =>
-    s.$ref !== undefined && /^[a-z0-9-]+\.schema\.json$/.test(s.$ref)
-      ? Effect.map(read(join(dirname(schemaFile), basename(s.$ref))), (r): readonly [string, Shape] => [k, { ...r, ...(s.description ? { description: s.description } : {}) }])
-      : Effect.succeed<readonly [string, Shape]>([k, s]));
-  return helpFor(route, id, { ...schema, properties: Object.fromEntries(properties) }, kept);
+  const fs = yield* VentureFs, folder = dirname(schemaFile), first = basename(schemaFile), files = new Set([first]);
+  const defs: Record<string, Shape> = {};
+  let schema: Shape = {};
+  for (const file of files) {
+    // The set grows while it is walked: a reference to a file not seen yet adds that file.
+    const named = (ref: string): string => {
+      const [to, inner] = ref.split("#/$defs/"), other = to || file;
+      files.add(other);
+      return `#/$defs/${inner === undefined ? other : other === first ? inner : `${other}/${inner}`}`;
+    };
+    const text = yield* fs.readText(join(folder, file));
+    const read = JSON.parse(text, (key, value: unknown) => (key === "$ref" && typeof value === "string" ? named(value) : value)) as Shape;
+    if (file === first) schema = read;
+    defs[file] = read;
+    for (const [name, def] of Object.entries(read.$defs ?? {})) defs[file === first ? name : `${file}/${name}`] = def;
+  }
+  // A field that is another schema whole says what that schema says of itself, unless the field says it.
+  const field = (s: Shape): Shape => {
+    const whole = s.$ref?.endsWith(".schema.json") ? defs[s.$ref.slice("#/$defs/".length)] : undefined;
+    return whole ? { ...whole, ...(s.description ? { description: s.description } : {}) } : s;
+  };
+  const properties = Object.fromEntries(Object.entries(schema.properties ?? {}).map(([k, s]) => [k, field(s)]));
+  return helpFor(route, id, { ...schema, $defs: defs, properties }, kept);
 });
