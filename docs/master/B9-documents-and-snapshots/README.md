@@ -128,9 +128,7 @@ Records compile through the document-rung ladder, a person approves and signs a 
 
 An agent drafts a blog post whose AI share exceeds the second-approver line; two distinct people decide on the exact sha256 and label line, and the deploy recheck confirms policy version and cap before live. Failure paths: [AiShareNoRecheckCap.cfg](models/ai-share/AiShareNoRecheckCap.cfg) breaks LiveWithinCap in 6 steps (tighter cap signed mid-deploy); [AiShareNoRecheck.cfg](models/ai-share/AiShareNoRecheck.cfg) breaks EnoughApprovers in 5 steps (policy raised mid-deploy); [AiShareSamePerson.cfg](models/ai-share/AiShareSamePerson.cfg) breaks EnoughApprovers in 6 steps (one person counted twice; refused because deciders are a set).
 
-### 7.5 A document for one party
-
-[A section's records](section-records.md): `Subject.cfg` holds; `SubjectNoBinding.cfg`, `SubjectFallsBack.cfg`, `SubjectFromRequest.cfg` and `SubjectTwoStatements.cfg` break.
+[Section records](section-records.md): `Subject.cfg` holds; `SubjectNoBinding.cfg`, `SubjectFallsBack.cfg`, `SubjectFromRequest.cfg`, `SubjectTwoStatements.cfg` break.
 
 ## 8. Models
 
@@ -219,8 +217,8 @@ All tracked unbuilt items belong to owner F-master:
 
 ## Folded out of this view
 
-- [working-copies-and-design.md](working-copies-and-design.md): full prose for two kinds of document, working copies and permissions, document rungs, copy elements, publications, design tools, waits and endings, interfaces, and design.
-- [document-kinds.md](document-kinds.md): renderings, the 19 parts of a document kind, issuance, exports and the conditions table, folded in on 2026-12-21 from the 2026-12-15 outputs draft (sections 4, 5 and 7).
-- [runtime-and-controls.md](runtime-and-controls.md): the four Mermaid sequence diagrams and walkthroughs, AI publication controls, AI-share model check, and EU labelling rules.
+- [working-copies-and-design.md](working-copies-and-design.md): two kinds of document, working copies, permissions, rungs, copy elements, publications, design tools, waits, endings and interfaces.
+- [document-kinds.md](document-kinds.md): renderings, a document kind's 19 parts, issuance, exports and the conditions table.
+- [runtime-and-controls.md](runtime-and-controls.md): the sequence diagrams, AI publication controls, AI-share model check, and EU labelling rules.
 
 The 11 fold notes and two proposed decisions moved word for word to [working-copies-and-design.md](working-copies-and-design.md#fold-notes-moved-out-of-the-readme).

@@ -5859,11 +5859,6 @@
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {
-          "field": "markets[]",
-          "to": "segment",
-          "checked_by": "packages/naive/src/checks/check-ventures.ts"
-        },
-        {
           "field": "head.person",
           "to": "people",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
