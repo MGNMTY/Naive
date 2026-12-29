@@ -1,16 +1,26 @@
 {
   "id": "capabilities-record-types",
-  "realizes": ["C2.13"],
+  "realizes": [
+    "C2.13"
+  ],
   "five_step": "2026-12-23-first-functions",
-  "decisions": ["EE-698"],
-  "no_design": "The record types come from what the documents must hold, agreed on 2026-12-26. Their tests were committed failing at 11:49Z that day (92ed82d1f1) and the types were built at 16:48Z (fcd19430f1), so for them the test came first. Two locked tests were corrected after that build, with Torian's yes, and the skeleton moved to a later commit. For one field it can't be shown which was written first: the field by which an emergency plan names the plan it replaces. Its failing test (baffe41ae3) and its code (be084ee94c) were committed within the same minute, on 2026-12-27. EE-698 allows that.",
+  "decisions": [
+    "EE-633",
+    "EE-679",
+    "EE-689",
+    "EE-698",
+    "EE-710"
+  ],
+  "no_design": "The record types come from what the documents must hold, agreed on 2026-12-26. Their tests were committed failing at 11:49Z that day (92ed82d1f1) and the types were built at 16:48Z (fcd19430f1), so for them the test came first. Two locked tests were corrected after that build, with Torian's yes, and one of them once more under EE-689, so that it no longer demands that six fields asked of other functions' records do not exist yet. For the field by which an emergency plan names the plan it replaces it can't be shown which was written first: its failing test (baffe41ae3) and its code (be084ee94c) were committed within the same minute, on 2026-12-27. EE-698 allows that. The type for a sustainability topic was built with the others and is taken out again, because EE-710 keeps one record for it, Strategy's material topic. The skeleton names a commit on top of the one that held the failing test of that field. It holds the locked files as they are now, and there the test also fails for the six fields, which were built after it.",
   "spec": {
-    "version": 3,
+    "version": 4,
     "kinds": [],
     "effect": [],
     "edge_cases": [],
-    "acceptance": ["packages/naive/src/functions/capabilities/new-types-acceptance-test.ts"],
-    "skeleton": "baffe41ae33877a26f99fca4c1eb1138f11496a8",
+    "acceptance": [
+      "packages/naive/src/functions/capabilities/new-types-acceptance-test.ts"
+    ],
+    "skeleton": "4f7e4333800d7b789ea5f313a619560894bebb52",
     "frozen": [
       "packages/naive/src/functions/capabilities/new-types-acceptance-test.ts",
       "packages/naive/src/functions/capabilities/new-types-check-for-tests.ts",
@@ -18,6 +28,6 @@
       "packages/naive/src/functions/capabilities/new-types.ts",
       "packages/naive/src/functions/capabilities/new-record-types.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA for the types; the answer to cmsg_01TRojivaFzywKqAKrsycdv81PAY2256uv73dBiWteyHWP for the two corrected tests; cmsg_01TRojivaFzywKqAKrsycdv89xbi9rvtZWEjLs1kAnQQcD for the field that names the plan a new one replaces"
+    "agreed_by": "EE-679"
   }
 }

@@ -1,12 +1,12 @@
-// A proposal, not agreed yet, and read by no generator. types: the record types Capabilities' documents need, each
-// written the way record-types.json writes one. shapes: the one lifecycle main does not have. writers: the activities
+// What the record types were agreed to be (EE-679), which the tests hold the built ones to. No generator reads it. types: the record types Capabilities' documents need, each
+// written the way record-types.json writes one. shapes: the one lifecycle that came with them. writers: the activities
 // that write each type. closes: the contents of document-contents.json each type settles, held by the activity that
 // writes it and named by one that only reads it. adds: optional fields for the types this function has today. reuse:
 // contents a type on main holds as it stands. asks: a field another function's type would need,
 // with the values it lacks when the field is there. worked_out: contents
 // code reads from other records, so nothing stores them. elsewhere: contents that wait for a type another draft owns.
-// waits: contents nothing can produce yet. ./new-types.ts says why each type is a record. When a person agrees them
-// they move to record-types.json and this file goes.
+// waits: contents nothing can produce yet. ./new-types.ts says why each type is a record. The types
+// themselves are in record-types.json.
 
 import type { CatalogEntry, Shapes } from "../../records/record-catalog.ts";
 
