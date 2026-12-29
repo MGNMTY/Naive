@@ -106,7 +106,7 @@ How the function meets each aspect, with its binding.
 | Behavior | The kind's machine is its schema's transitions table. Binding: [the service-level contract](kinds/service-level.json). |
 | Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
 | Derivation | Computed outputs are computed on read; compiled documents store no fact of their own. Binding: `none: not built`. |
-| Effects | A run is made only under a live system and a sold service. Binding: [the service-run contract](kinds/service-run.json). |
+| Effects | A run is made only under a live system and a sold service. Binding: [plan-runs.ts](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/plan-runs.ts). |
 | Observation | Writes go through the door and append to the timeline. Binding: [the service-level contract](kinds/service-level.json). |
 
 ### Build contracts
@@ -225,7 +225,7 @@ A row that is not in the four tables below has the answer of [the shared table](
 | # | State | Answer |
 |---|---|---|
 | 2 | answered | 5.3.2 looks at every part each day, holds a system whose part failed and starts it again once the part is right, to be tried anew ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.2-perform-service-delivery-system-startup/program.ts), N4) |
-| 10 | answered | rule 2, for two systems of one offer ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)): the live one stays in force until a person puts the new one live, and then new runs are made on the new one, which names the old one in `replaces`. Of two live ones where neither names the other, a person says which stands (rule 1); until then 5.3.3 plans no run on either and says why ([its program](../../../packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/5.3.3-operate-service-delivery-system/plan-runs.ts)) |
+| 10 | answered | rule 2, for two systems of one offer ([the seven rules](../README.md#rules-for-two-records-about-the-same-thing)): the live one stays in force until a person puts the new one live, and then new runs are made on the new one, which names the old one in `replaces`. Of two live ones where neither names the other, a person says which stands (rule 1); until then 5.3.3 plans no run on either and says why |
 | 11 | open | not built (owner F-master): a system is retired or held while runs on it are still due |
 
 ### Gap table for the `service-run` kind
