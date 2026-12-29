@@ -925,6 +925,8 @@ def maintenance_procedure : Table := account_reconciliation
 def market_study : Table := account_reconciliation
 /-- The marketing-plan kind's table, as describe in machine.ts gives it. -/
 def marketing_plan : Table := account_reconciliation
+/-- The material-topic kind's table, as describe in machine.ts gives it. -/
+def material_topic : Table := access_grant
 /-- The matter-budget kind's table, as describe in machine.ts gives it. -/
 def matter_budget : Table := account_reconciliation
 /-- The meeting kind's table, as describe in machine.ts gives it. -/
@@ -1156,6 +1158,8 @@ def postmortem : Table := {
 def press_release : Table := contract
 /-- The price-list kind's table, as describe in machine.ts gives it. -/
 def price_list : Table := account_reconciliation
+/-- The prioritization-model kind's table, as describe in machine.ts gives it. -/
+def prioritization_model : Table := access_grant
 /-- The process kind's table, as describe in machine.ts gives it. -/
 def process : Table := {
   states := [
@@ -1179,6 +1183,50 @@ def process : Table := {
 }
 /-- The procurement-plan kind's table, as describe in machine.ts gives it. -/
 def procurement_plan : Table := account_reconciliation
+/-- The product kind's table, as describe in machine.ts gives it. -/
+def product : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "idea", stage := .proposed, absorbing := false },
+    { name := "building", stage := .«open», absorbing := false },
+    { name := "live", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "build", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "launch", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "idea", guards := [] },
+    { src := "idea", event := "build", to := some "building", guards := [] },
+    { src := "building", event := "launch", to := some "live", guards := [] },
+    { src := "live", event := "retire", to := some "retired", guards := [] }
+  ]
+}
+/-- The product-capability kind's table, as describe in machine.ts gives it. -/
+def product_capability : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "proposed", stage := .proposed, absorbing := false },
+    { name := "building", stage := .«open», absorbing := false },
+    { name := "live", stage := .done, absorbing := false },
+    { name := "retired", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "build", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "launch", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "retire", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "propose", to := some "proposed", guards := [] },
+    { src := "proposed", event := "build", to := some "building", guards := [] },
+    { src := "building", event := "launch", to := some "live", guards := [] },
+    { src := "live", event := "retire", to := some "retired", guards := [] }
+  ]
+}
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
 def production_order : Table := exercise
 /-- The project kind's table, as describe in machine.ts gives it. -/
@@ -1685,6 +1733,8 @@ def user_account : Table := access_grant
 def variance_explanation : Table := account_reconciliation
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := account_reconciliation
+/-- The warranty-claim-code kind's table, as describe in machine.ts gives it. -/
+def warranty_claim_code : Table := access_grant
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/
 def waste_manifest : Table := contract
 /-- The waste-stream kind's table, as describe in machine.ts gives it. -/

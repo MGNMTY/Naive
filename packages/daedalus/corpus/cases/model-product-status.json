@@ -1,0 +1,64 @@
+[
+  {
+    "id": "model-product-status-productstatus-all-held",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "product-status",
+      "cfg": "ProductStatus-all-held.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/product-status",
+      "ProductStatus-all-held.cfg"
+    ],
+    "about": "product-status/ProductStatus-all-held.cfg is a bug config: TLC must find DraftsNeverWait broken.",
+    "expect": "fail",
+    "says": "breaks DraftsNeverWait"
+  },
+  {
+    "id": "model-product-status-productstatus-capability",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "product-status",
+      "cfg": "ProductStatus-capability.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/product-status",
+      "ProductStatus-capability.cfg"
+    ],
+    "about": "product-status/ProductStatus-capability.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-product-status-productstatus-product",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "product-status",
+      "cfg": "ProductStatus-product.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/product-status",
+      "ProductStatus-product.cfg"
+    ],
+    "about": "product-status/ProductStatus-product.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-product-status-productstatus-unheld",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "product-status",
+      "cfg": "ProductStatus-unheld.cfg"
+    },
+    "args": [
+      "docs/master/C2-2-products-apqc-2-0/models/product-status",
+      "ProductStatus-unheld.cfg"
+    ],
+    "about": "product-status/ProductStatus-unheld.cfg is a bug config: TLC must find LiveOrRetiredByPerson broken.",
+    "expect": "fail",
+    "says": "breaks LiveOrRetiredByPerson"
+  }
+]

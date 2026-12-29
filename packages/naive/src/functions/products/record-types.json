@@ -1,0 +1,26 @@
+{
+  "function": "products",
+  "types": [
+    {
+      "id": "warranty-claim-code",
+      "title": "Warranty claim code",
+      "description": "One code a warranty claim is sorted by: whether it names a fault, a repair or a trouble, what it means, the cover it falls under and the repair time allowed for it. Claims are read against the list, one record a code, so a code is added or retired without a new version of the promise to customers.",
+      "folder": "product/warranty-claim-codes",
+      "data": "reference",
+      "lifecycle": "register",
+      "source_role": "of-record",
+      "standard": "Prevost warranty procedure, April 2026, claim codes with allowed repair times",
+      "required": ["code", "kind", "means"],
+      "properties": {
+        "code": { "type": "string", "minLength": 1, "description": "The code as a claim writes it, such as R-204" },
+        "kind": { "enum": ["fault", "repair", "trouble"], "description": "What the code names: what is wrong, what is done about it, or what the customer sees" },
+        "means": { "type": "string", "minLength": 1, "description": "What the code stands for, in words" },
+        "cover": { "type": "string", "minLength": 1, "description": "The cover it falls under, in words; left out for a code under no cover" },
+        "repair_minutes": { "type": "integer", "minimum": 0, "description": "The repair time allowed, in whole minutes; left out for a code with no repair" }
+      },
+      "refs": [],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.5, "platform": 0.5 },
+      "why": "Once a business stands behind goods it sells, claims can only be counted and paid the same way if the faults and repairs are named once"
+    }
+  ]
+}

@@ -102,7 +102,7 @@ export const STRATEGY_OUTPUTS: readonly Output[] = [
   { record: StrategicInitiative, type: "stored", place: "inside" },
   { record: owed("stakeholder-profile", "record-type", "the Strategy view names it; no record type exists"), type: "stored", place: "inside" },
   { record: BusinessModel, type: "stored", place: "inside" },
-  { record: owed("customer-experience-strategy", "record-type", "the Strategy view names it; no record type exists"), type: "stored", place: "inside" },
+  { record: owed("customer-experience-strategy", "document-kind", "the Strategy view names it; no document kind exists"), type: "stored", place: "inside" },
   { record: owed("long-term-strategy", "record-type", "the Strategy view names it; no record type exists"), type: "stored", place: "inside" },
   { record: owed("one-pager", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },
   { record: owed("business-plan", "document-kind", "a document compiled from records, not a record type; its document kind module is not built"), type: "compiled", place: "inside" },

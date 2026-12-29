@@ -6697,7 +6697,7 @@ export type Decision = {
     /** What the decision changes, so a check can tell whether the repository agrees. An in-force decision with affects is a requirement on the codebase until every entry holds. */
     affects?: {
       kind: "path" | "term" | "record" | "decision";
-      /** path: a relative glob (no leading / and no .. segment); term: a glossary term id; record: a record type, or <type>.<field>; decision: an id */
+      /** path: a relative glob (no leading / and no .. segment), or one event of a node kind's contract as <contract file>#<event> (EE-348); term: a glossary term id; record: a record type, or <type>.<field>; decision: an id */
       target: string;
       /** For a path: repo-relative (this repository), workspace-relative (the folder holding workspace.json) or venture-relative (every venture) */
       root?: "repo" | "workspace" | "venture";
@@ -11390,6 +11390,29 @@ export type IndustryAnatomy = {
   };
 };
 
+/** One reading of one initiative against its baseline, with the explanation a person gave: the initiative, the metric it was read on and the day. It is appended once and never edited, so a later reading is a later record. The gap itself is the target less the reading, worked out on read and never kept here. At <business>/strategy/initiative-performance/<id>.json (OMB Circular A-11 section 250). */
+export type InitiativePerformance = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** The strategic initiative id read */
+  initiative: string;
+  /** The metric id it was read on */
+  metric: string;
+  /**
+   * The day the reading is for
+   * @format date
+   */
+  as_of: string;
+  /** Why it stands where it does, as a person explained it */
+  explanation: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One check performed against a named acceptance standard: what was inspected, the procedure followed, the sample taken, the verdict and the certificate behind it. It covers an incoming or final quality check, a commissioning check and an equipment calibration. It is appended once and never edited. At <business>/supply-chain/inspections/<id>.json (ISO 2859-1 sampling by attributes; ISO 9001:2015 clause 8.6 release of products and services; ISO/IEC 17025 for a calibration certificate). */
 export type Inspection = {
   /** The business this record belongs to */
@@ -15300,6 +15323,31 @@ export type MarketingSitemap = {
   [key: string]: unknown;
 };
 
+/** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/strategy/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality). */
+export type MaterialTopic = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The topic, in plain words */
+  name: string;
+  /** Which of the three it is */
+  pillar: "environmental" | "social" | "governance";
+  /** Where the topic sits: with suppliers, in the business's own work, or with customers and after */
+  value_chain: ("upstream" | "own-operations" | "downstream")[];
+  /** The impact the business has on it; left out while the topic is listed and not yet scored */
+  impact?: {
+    /** How large the impact is, the higher the larger */
+    score: number;
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One version of the plan and budget an outside lawyer sent for one legal matter: how they mean to handle it, what each stage will cost and by when, and the rates and assumptions behind the figures. A person approves the version the work goes ahead on, and a newer version replaces it. At <business>/relationships/matter-budgets/<id>.json (LEDES budget format; UTBMS task codes; ABA Model Rule 1.5). */
 export type MatterBudget = {
   /** The business this record belongs to */
@@ -19189,6 +19237,45 @@ export type PriceList = {
   updated?: string;
 };
 
+/** The criteria initiatives are scored against: what each criterion means, how much it weighs, the lowest and highest score it can get and what a score on it means, and who set the weights. It is set before anything is scored, and every later scoring is read against it. How far a weight can move before the order changes is worked out on read and never kept here. At <business>/strategy/prioritization-models/<id>.json (DCLG Multi-criteria analysis: a manual (2009), criteria, weights and scales with anchors). */
+export type PrioritizationModel = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** What an initiative is scored on, one line a criterion */
+  criteria: {
+    /** The criterion's id, which a score names */
+    id: string;
+    /** What the criterion means, in words */
+    definition: string;
+    /** How much it counts, read against the sum of the weights */
+    weight: number;
+    /** The scores the criterion can get */
+    scale: {
+      /** The lowest score it can get */
+      lowest: number;
+      /** The highest score it can get */
+      highest: number;
+    };
+    /** What a score on it means, one line a score */
+    anchors: {
+      /** One score on the scale */
+      score: number;
+      /** What that score means, so two people give the same one */
+      means: string;
+    }[];
+  }[];
+  /** Who set the weights */
+  set_by: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One recurring business process in the venture's process catalog, at capabilities/processes/<id>.json (route capabilities/processes/[id]): its purpose and one owner, what starts it, its suppliers, inputs, outputs and customers (SIPOC), its working procedure as steps with the control points marked, and three health measures (cycle time, rework rate, first-pass yield). It follows APQC PCF 13.1 (manage business processes: assign process ownership 13.1.1, define processes and control points 13.1.3, measure process performance 13.1.4). The capabilities function owns it, and only its agent (capabilities-agent) or a person writes it (writer function). A process that crosses functions names each one. */
 export type Process = {
   /** The process's id, the file name without .json */
@@ -19679,7 +19766,7 @@ export type ProcurementPlan = {
   updated?: string;
 };
 
-/** One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is live, building or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it. */
+/** One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is proposed, building, live or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it. */
 export type ProductCapability = {
   id: string;
   venture?: string;
@@ -19693,7 +19780,8 @@ export type ProductCapability = {
   parent: string | null;
   /** The agent role that owns it: <capability>-agent for a capability, the category agent for a category. A container in a site's containers.json names the same role as its owner */
   owner: string;
-  status: "live" | "building" | "retired";
+  /** Where it stands, in this order. Only a person marks it live or retired */
+  status: "proposed" | "building" | "live" | "retired";
   /** What it does, in one or two plain sentences */
   summary?: string;
   /**
@@ -28144,6 +28232,30 @@ export type Vision = {
   horizon?: number | string;
   /**
    * When a person last changed it
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One code a warranty claim is sorted by: whether it names a fault, a repair or a trouble, what it means, the cover it falls under and the repair time allowed for it. Claims are read against the list, one record a code, so a code is added or retired without a new version of the promise to customers. At <business>/product/warranty-claim-codes/<id>.json (Prevost warranty procedure, April 2026, claim codes with allowed repair times). */
+export type WarrantyClaimCode = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The code as a claim writes it, such as R-204 */
+  code: string;
+  /** What the code names: what is wrong, what is done about it, or what the customer sees */
+  kind: "fault" | "repair" | "trouble";
+  /** What the code stands for, in words */
+  means: string;
+  /** The cover it falls under, in words; left out for a code under no cover */
+  cover?: string;
+  /** The repair time allowed, in whole minutes; left out for a code with no repair */
+  repair_minutes?: number;
+  /**
+   * When it last changed
    * @format date
    */
   updated?: string;
