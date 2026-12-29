@@ -85,7 +85,7 @@ expect("an MCP rule parses its protocol, method and tool, and a rest rule keeps 
   !!mcpRule && mcpRule.protocol === "mcp" && mcpRule.action === "tools/call" && mcpRule.tool === "send_email"
   && !!rule && rulesOf(listing(chunk("a1", payments)))[0]?.hash === rule.hash && rule.protocol === "rest" && rule.tool === "",
   mcpRule);
-expect("an MCP rule for any tool, which is how OpenShell lists one an agent asked for, names no tool and says so in its rule", anyTool?.tool === "" && anyTool.rule.includes("tools/call *") && candidateYaml(anyTool)?.includes("tool:") === false, anyTool);
+expect("an MCP rule listed for any tool names no tool and says so in its rule", anyTool?.tool === "" && anyTool.rule.includes("tools/call *") && candidateYaml(anyTool)?.includes("tool:") === false, anyTool);
 expect("an MCP tool is read as words for the class, and kept through the note",
   !!mcpRule && proposalClass({ host: mcpRule.host, action: mcpRule.action, path: mcpRule.path, tool: mcpRule.tool }) === "public-commitment"
   && proposalClass({ host: "mcp.mailer.test", action: "tools/call", tool: "list_templates" }) === REACH_CLASS

@@ -58,6 +58,7 @@ if (process.argv.includes("--open") || (touched && !landing)) {
     const text = came._tag === "Open" ? new TextDecoder().decode(came.bytes) : "";
     same(`${url} opens, holds the ${wanted.length} lines copied from it, and none of the six old commands`,
       came._tag !== "Open" ? [came.why] : [...wanted.filter((line) => !text.includes(line)).map((line) => `it does not hold: ${line}`), ...old.filter((c) => holds(text, c)).map((c) => `it holds: ${c}`)]);
+    if (name === "policies/prover") same("the prover's page says nothing about a credential binding", came._tag !== "Open" ? [came.why] : /binding/i.test(text) ? ["it speaks of a binding"] : []);
   }
 } else console.log(`note  the pages were not opened: ${landing ? "a pull request opened them before it got here" : "this change touches neither the lines nor the stand-in"}`);
 
