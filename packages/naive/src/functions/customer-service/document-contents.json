@@ -5,8 +5,8 @@
  "baseline": {
   "items": 426,
   "held": 139,
-  "partly": 43,
-  "absent": 244,
+  "partly": 42,
+  "absent": 245,
   "noHolder": 72,
   "uncovered": 0
  },
@@ -145,13 +145,10 @@
     },
     {
      "item": "How staff are trained in the standards",
-     "state": "partly",
+     "state": "absent",
      "fix": "other-record",
-     "note": "training-plan.needs[].competency and training-plan.actions[] hold the gap and how it is closed; support-policy has no training field; support-policy.conduct[].when now names it; support-policy.conduct[].rule now names it",
-     "fields": [
-      "support-policy.conduct[].when",
-      "support-policy.conduct[].rule"
-     ],
+     "note": "training-plan.needs[].competency and training-plan.actions[] hold the gap and how it is closed; support-policy has no training field",
+     "fields": [],
      "holder": "training-plan"
     }
    ]
@@ -2908,7 +2905,7 @@
      "item": "The cause, and the steps that will stop it happening again",
      "state": "partly",
      "fix": "other-record",
-     "note": "corrective-action.root_cause and steps[] hold them, and recall has no field that points at the plan; recall.corrective_action now names it",
+     "note": "corrective-action.root_cause and steps[] hold them; recall.corrective_action names the plan",
      "fields": [
       "recall.corrective_action"
      ],
@@ -3159,7 +3156,7 @@
      "item": "The period covered, when it was due and proof it was sent",
      "state": "absent",
      "fix": "other-record",
-     "note": "filing.period_start, period_end, due, filed_on and confirmation hold it; recall gains filings so its reports can be found from it;. Part of this is not in the source of this row (proof that the report was sent): our own addition.",
+     "note": "filing.period_start, period_end, due, filed_on and confirmation hold it; recall.filings names the reports. Part of this is not in the source of this row (proof that the report was sent): our own addition.",
      "fields": [],
      "holder": "filing"
     }
@@ -3277,7 +3274,7 @@
      "item": "The cause that was found and the action taken so it does not happen again",
      "state": "partly",
      "fix": "other-record",
-     "note": "corrective-action.root_cause, steps[].evidence and verified_on hold the finding and the proof that it worked; recall.corrective_action now names it",
+     "note": "corrective-action.root_cause, steps[].evidence and verified_on hold the finding and the proof that it worked; recall.corrective_action names the plan",
      "fields": [
       "recall.corrective_action"
      ],
@@ -4457,8 +4454,8 @@
     {
      "item": "Each piece of evidence, where it came from and what it shows",
      "state": "absent",
-     "fix": "add-field",
-     "note": "neither support-case nor fraud-case has a list of evidence; fraud-case gains evidence, each with what it is, its source and what it shows. Part of this is not in the source of this row (what each piece of evidence shows): our own addition.",
+     "fix": "other-record",
+     "note": "fraud-case.evidence[] holds each piece: what it is and what it shows, when it was gathered and by whom, and where it is kept. Part of this is not in the source of this row (what each piece of evidence shows): our own addition.",
      "fields": [],
      "holder": "fraud-case"
     },
@@ -4556,7 +4553,7 @@
      "item": "What would be done differently, with an owner and a date for each change",
      "state": "absent",
      "fix": "other-record",
-     "note": "postmortem.lessons[] and actions[] with owner, due and status hold them; recall gains review so the lessons can be found from it;. Part of this is not in the source of this row (an owner and a date for each change): our own addition.",
+     "note": "postmortem.lessons[] and actions[] with owner, due and status hold them; recall.review names the review. Part of this is not in the source of this row (an owner and a date for each change): our own addition.",
      "fields": [],
      "holder": "postmortem"
     },
