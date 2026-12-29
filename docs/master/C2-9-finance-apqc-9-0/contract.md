@@ -45,7 +45,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | market-rate | 9.7.4.8 | 9.7.4.8 | 9.7 (lifted) | treasury/market-rate/, one file per entry | external source, synced |
 | origin-certificate | 9.11.8 | 9.11.8 | 9.11 (lifted) | global-trade/origin-certificate/, one file per entry | naive |
 
-Torian agreed the last 11 rows on 2026-12-26, with their fields and writers. Each is a fact Finance's documents need and no record held ([why each is one](../../../packages/naive/src/functions/finance/new-types.ts)).
+Torian agreed the last 11 rows on 2026-12-26, with their fields and writers, all but two fields. The agents added `supersedes` and `answer_due` on 2026-12-27, for rules 2 and 6 of the seven he agreed that day (EE-633). Each is a fact Finance's documents need and no record held ([why each is one](../../../packages/naive/src/functions/finance/new-types.ts)).
 
 The checker test confirms the cap table point: if a second element outside 9.7 (for example 9.1.2.2, or intake as a writer) also wrote ownership, T8 would put the owner at 9.0. Here only 9.7.4.7 writes it, and intake is a trigger.
 
