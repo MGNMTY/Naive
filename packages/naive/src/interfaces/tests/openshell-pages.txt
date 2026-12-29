@@ -1,8 +1,10 @@
-# The OpenShell commands on NVIDIA's pages
+The OpenShell commands on NVIDIA's pages
 
-Lines copied word for word from the four pages for version 0.1.11, under `https://docs.nvidia.com/openshell/v0.1.11/how-it-works/`.
-[`openshell-pages-test.ts`](./openshell-pages-test.ts) holds each command and flag of the stand-in, [`openshell-for-tests.ts`](../../engine/agents/openshell-for-tests.ts), to these lines.
-A pull request that changes either file, or that test, opens the four pages and looks for each line in them.
+Lines copied word for word from the pages for version 0.1.11, under `https://docs.nvidia.com/openshell/v0.1.11/how-it-works/`.
+openshell-pages-test.ts holds each command and flag of the stand-in, openshell-for-tests.ts, to these lines.
+The prover's page is here for what it says the prover can check.
+A pull request that changes either file, or that test, opens the pages and looks for each line in them.
+This is a text file, because a pull request of nothing but Markdown runs no tests.
 
 ```text
 sandboxes/overview
@@ -29,9 +31,13 @@ policies/advisor
   openshell rule reject <sandbox-name> \
     --chunk-id <proposal-id> \
     --reason "Scope this to docs/ paths only."
+policies/prover
+  coverage: domains=filesystem,network_l4,network_rest,process,landlock
+  The `coverage` line lists the parts of a policy that the prover can check.
+  Only `within_boundary` means that the check passed.
 ```
 
-Words of the six commands the bridge used to send, which none of the four pages holds:
+Words of the six commands the bridge used to send, which none of these pages holds:
 
 ```text
 sandbox create --worker

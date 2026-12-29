@@ -1,6 +1,6 @@
 // OpenShell policy proposals become Naive decisions.
 // openshell-for-tests.ts stands in for OpenShell and refuses a command its documentation does not have, so this proves the
-// bridge and not a real OpenShell. The listings are worded as a real 0.1.11 gateway printed them. One pending rule files one decision, a rerun files none,
+// bridge and not a real OpenShell. The listings have the shape parsePending reads. One pending rule files one decision, a rerun files none,
 // each class is named, allow approves and records the rule, deny rejects with the person's reason,
 // an agent cannot decide, automatic approval is refused, and writes stay as they were.
 //

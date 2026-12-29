@@ -3,7 +3,7 @@
 //   node packages/naive/src/interfaces/tests/openshell-pages-test.ts          opens the pages when this change touches them
 //   node packages/naive/src/interfaces/tests/openshell-pages-test.ts --open   opens them whatever changed
 //
-// openshell-pages.md holds the lines of the four pages that show each command and flag. Every run compares the stand-in
+// openshell-pages.txt holds the lines of the pages that show each command and flag. Every run compares the stand-in
 // with those lines. A pull request that changes the lines, the stand-in or this test also opens the pages and looks for
 // each line. The merge queue and main open nothing, so a site that is down turns no other change red
 // (check-document-sources.ts works the same way, and its opener is used here).
@@ -18,7 +18,7 @@ import { runPromise } from "../../core/effect/run.ts";
 import { DOCS, DOCUMENTED } from "../../engine/agents/openshell-for-tests.ts";
 
 const root = fileURLToPath(new URL("../../../../..", import.meta.url)), here = "packages/naive/src/interfaces/tests/";
-const kept = readFileSync(`${root}${here}openshell-pages.md`, "utf8");
+const kept = readFileSync(`${root}${here}openshell-pages.txt`, "utf8");
 let failed = 0;
 const same = (name: string, wrong: readonly string[]): void => { console.log(`${wrong.length ? "FAIL" : "pass"}  ${name}${wrong.length ? `\n      ${wrong.join("\n      ")}` : ""}`); if (wrong.length) failed++; };
 const [shown = [], old = []] = [...kept.matchAll(/```text\n([\s\S]*?)\n```/g)].map((m) => m[1]!.split("\n"));
@@ -48,7 +48,7 @@ same("the six old commands are named, and the search for one finds it where it s
 const git = (...args: string[]) => spawnSync("git", args, { cwd: root, encoding: "utf8" });
 const landing = process.env.GITHUB_EVENT_NAME !== undefined && process.env.GITHUB_EVENT_NAME !== "pull_request";
 const base = git("merge-base", "origin/main", "HEAD").stdout.trim();
-const touched = base !== "" && git("diff", "--quiet", base, "--", `${here}openshell-pages.md`, `${here}openshell-pages-test.ts`, "packages/naive/src/engine/agents/openshell-for-tests.ts").status !== 0;
+const touched = base !== "" && git("diff", "--quiet", base, "--", `${here}openshell-pages.txt`, `${here}openshell-pages-test.ts`, "packages/naive/src/engine/agents/openshell-for-tests.ts").status !== 0;
 if (process.argv.includes("--open") || (touched && !landing)) {
   // Node's own fetch goes past a machine's proxy unless it is told not to, and it reads that only when it starts.
   if (wayOut(process.env, process.allowedNodeEnvironmentFlags.has("--use-env-proxy")) === "restart") process.exit(spawnSync(process.execPath, process.argv.slice(1), { env: { ...process.env, NODE_USE_ENV_PROXY: "1" }, stdio: "inherit" }).status ?? 1);

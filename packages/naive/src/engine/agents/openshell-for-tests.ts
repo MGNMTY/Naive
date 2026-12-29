@@ -7,8 +7,9 @@
 //   openshell(host, args)    one command against the sandboxes kept as files in the folder `host`
 //   node openshell-for-tests.ts <host> <args...>   the same, for a test that puts a program on the PATH
 //
-// A command or flag that is not in DOCUMENTED is refused the way the real program refuses one, with exit code 2. To add
-// a row, find it on the page first. Answers are worded as OpenShell 0.1.11 words them.
+// A command or flag that is not in DOCUMENTED is refused, with exit code 2. To add
+// a row, find it on the page first. The answers have the shape the bridge
+// reads, and no check compares them with a real one's.
 import { existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import type { CommandResult } from "../../core/runtime.ts";
@@ -63,7 +64,7 @@ function parse(args: readonly string[]): Parsed | string {
   return { command, names, flags };
 }
 
-/** Why the documentation has no such command, in the words the real program refuses it with, or null. */
+/** Why the documentation has no such command, or null. */
 export function undocumented(args: readonly string[]): string | null {
   const parsed = parse(args);
   return typeof parsed === "string" ? parsed : null;
@@ -118,7 +119,7 @@ export function openshell(host: string, args: readonly string[]): CommandResult 
   if (command === "sandbox provider attach") {
     const provider = names[1]!;
     keep({ providers: [...new Set([...box.providers, provider])] });
-    // The real one says a credential no policy uses yet is withheld, and a wait for it fails.
+    // A wait for a credential no policy uses yet fails here, so the bridge has to attach one without waiting.
     if (flags.has("--wait") && !bound(box.policy).includes(provider)) return refused("Error:   × provider readiness wait did not complete for every selected sandbox;");
     return said(`${name} / ${provider}: persisted`);
   }
