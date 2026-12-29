@@ -237,6 +237,7 @@
       },
       "refs": [
         { "field": "counsel", "to": "party" },
+        { "field": "tasks[].person", "to": "people" },
         { "field": "counterparty", "to": "party" },
         { "field": "risk", "to": "risk" },
         { "field": "contract", "to": "contract" }

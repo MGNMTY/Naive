@@ -1,0 +1,82 @@
+{
+  "id": "metric-computation",
+  "realizes": [
+    "B17"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-698"
+  ],
+  "no_design": "One field on a record and four pure functions, inside the reading the view already designs: a defined calculation that code computes. Its first commit came after the work, or git can't show otherwise; EE-698 allows this, and `code_came_first` says what happened.",
+  "code_came_first": "Git can't show that the acceptance test was written before the code. The commit named as `skeleton` was made on 2026-12-26 at 17:59:30 UTC and the code was committed 17 seconds later. The code was finished before the two were split. It shows that the acceptance tests fail without the code, not that they were written first. EE-698 lets finished work like this merge when its record says so.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B17 section 6",
+        "case": "MC-1: if a metric names count, then its figure is how many records there are, or how many match",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-2: if a metric names sum, then its figure is the named field added up exactly, as decimals",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-3: if a metric names average, then its figure is that sum over how many records",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-4: if a metric names share, then its figure is how many of every 100 source records match",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-5: if a metric names no computation, then it gets no figure and nothing is kept",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-6: if a record lacks the number a sum or an average needs, then no figure is kept and the record is named",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-7: if the records are in two currencies, or not in the metric's own, then no figure is kept",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-8: if there is no record to take an average of, then no figure is kept, never a 0",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-9: if a metric names a function off the list, a sum without a field or a share without which records, then the router refuses the metric",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-10: if a metric is worked out another way under the same definition date, then no figure is kept until the change is dated",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      },
+      {
+        "source": "B17 section 6",
+        "case": "MC-11: if an agent changes how a metric in force is worked out, then the change is held for a person",
+        "test": "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+    ],
+    "skeleton": "843d825974ca7d17e1b418578336e57db8cd2f72",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/metric-computation-test.ts"
+    ],
+    "agreed_by": "EE-626"
+  }
+}

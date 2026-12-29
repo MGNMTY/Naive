@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each Risk and Compliance activity, and each process with no activity under it, must produce, and whether a record it writes can hold it. The contents were taken from published templates and primary texts, one named per row in source. document-sources.json holds the headings noted from each sourced row's document. A note may say that a content, or a part of it, is not in that document, and where it comes from. That is our own reading, and no check decides it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already holds it, named in holder), add-field (a field the record definition lacks) or drop (not ours to hold). An add-field item with no holder waits for a record type that does not exist yet, named in its note. Legal duties are read from United States sources.",
+ "note": "What each Risk and Compliance activity, and each process with no activity under it, must produce, and whether a record it writes can hold it. Each sourced row names in source one published template or primary text. A row whose basis is proposal is our own. document-sources.json holds the headings noted from each sourced row's document. A note may say that a content, or a part of it, is not in that document, and where it comes from. That is our own reading, and no check decides it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already holds it, named in holder), add-field (a field the record definition lacks) or drop (not ours to hold). An add-field item with no holder waits for a record type that does not exist yet, named in its note. Legal duties are read from United States sources.",
  "function": "risk-and-compliance",
  "baseline": {
   "items": 343,
@@ -2892,42 +2892,42 @@
      "item": "The questions put to the expert",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field of corrective-action holds a question to an expert; advice-given.question does (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "No field of corrective-action holds a question to an expert; advice-given.question does (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "Who the expert is and what qualifies them to answer",
      "state": "absent",
      "fix": "add-field",
-     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "party.name says who somebody is and not why they are competent; advice-given.advisor and knows hold both (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "Any interest of the expert that could bend the advice",
      "state": "absent",
      "fix": "add-field",
-     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "Neither party nor supplier has a field for a conflict of interest; advice-given.stake says what they stand to gain, or that they gain nothing (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "What the expert advised, and what the advice rests on",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "corrective-action.timeline[] holds what happened and not advice; advice-given.told and said hold what they were given and what they advised (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "The answer to each piece of advice: taken, taken in part or refused, with the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "corrective-action.decision settles the whole plan and not one piece of advice; advice-given.done says what was done with it, and why where it was not followed (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "What changed in the plan because of the advice",
      "state": "partly",
      "fix": "add-field",
-     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "steps[] holds the plan as revised, and no step says which advice it came from; advice-given.done says what the advice changed (a record type that is not in the data model yet).",
      "fields": [
       "corrective-action.steps[].step"
      ]
@@ -2956,7 +2956,7 @@
      "item": "The cost of each piece of the repair",
      "state": "absent",
      "fix": "add-field",
-     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "corrective-action.steps[] has no money on it, and budget.lines[] cannot name a step; cost-estimate.lines[].what and amount hold each piece (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -2979,14 +2979,14 @@
      "item": "How far the estimate could be out, with the allowance for what is not yet known",
      "state": "absent",
      "fix": "add-field",
-     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "No field holds a range for a repair; cost-estimate.range and reserve hold how far it could go either way and what is set aside (a record type that is not in the data model yet).",
      "fields": []
     },
     {
      "item": "Where each figure comes from, and what it assumes",
      "state": "absent",
      "fix": "add-field",
-     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "budget.lines[].source does this for a budget line only; cost-estimate.lines[].basis, source and assumptions hold it for an estimate (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -3063,7 +3063,7 @@
      "item": "The dates that cannot be missed, among them the last day a claim can be brought",
      "state": "absent",
      "fix": "add-field",
-     "note": "legal-matter has only opened_on and closed_on, and authority-notice.respond_by is one answer owed; legal-brief.dates[] holds every day that cannot be missed (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "legal-matter has only opened_on and closed_on, and authority-notice.respond_by is one answer owed; legal-brief.dates[] holds every day that cannot be missed (a record type that is not in the data model yet).",
      "fields": []
     },
     {
@@ -3255,7 +3255,7 @@
      "item": "How the people it binds are told, and who has confirmed it",
      "state": "absent",
      "fix": "add-field",
-     "note": "policy has no list of readers; internal-message.about.policy is the telling, and message-receipt.known holds what shows each person knows it (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (who has confirmed it): see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+     "note": "policy has no list of readers; internal-message.about.policy is the telling, and message-receipt.known holds what shows each person knows it (a record type that is not in the data model yet). Part of this is not in the source of this row (who has confirmed it): see https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
      "fields": []
     },
     {
@@ -3410,7 +3410,7 @@
      "item": "What counts as a disruption, and who may start the plan",
      "state": "absent",
      "fix": "add-field",
-     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (what counts as a disruption): our own addition.",
+     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (a record type that is not in the data model yet). Part of this is not in the source of this row (what counts as a disruption): our own addition.",
      "fields": []
     },
     {
@@ -3447,14 +3447,14 @@
      "item": "Who is told during the outage, by when, how, and by whom",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (record type drafted on 2026-12-23, not in the data model yet). Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
+     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (a record type that is not in the data model yet). Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
      "fields": []
     },
     {
      "item": "Where copies of the plan and the contact list are kept, so they open when the usual systems do not",
      "state": "absent",
      "fix": "add-field",
-     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (record type drafted on 2026-12-23, not in the data model yet).",
+     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (a record type that is not in the data model yet).",
      "fields": []
     }
    ]

@@ -106,12 +106,45 @@
         "currency": {
           "type": "string",
           "pattern": "^[A-Z]{3}$"
+        },
+        "method": {
+          "enum": [
+            "lda-definitions",
+            "irc-6033-b-8",
+            "irc-162-e"
+          ],
+          "description": "Which of the form's three reporting methods the sum was counted under, because they give different sums"
         }
       }
     },
     "risk": {
       "type": "string",
       "description": "The risk id this position is read against, which is where a political risk assessment lives"
+    },
+    "lobbyists": {
+      "type": "array",
+      "description": "Each person who lobbied on it",
+      "items": {
+        "type": "object",
+        "required": [
+          "person"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "type": "string",
+            "description": "A person id, or the party id of someone outside"
+          },
+          "former_office": {
+            "type": "string",
+            "description": "Any covered public office they held before, which the disclosure form asks for"
+          }
+        }
+      }
+    },
+    "foreign_interest": {
+      "type": "string",
+      "description": "A foreign entity's interest in the issue, or that there is none"
     },
     "updated": {
       "type": "string",

@@ -1,0 +1,530 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document that each row of document-contents.json with the basis sourced cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "strategy",
+ "entries": [
+  {
+   "activity": "1.1.1.1",
+   "url": "https://marketintelligencetools.com/templates/downloads/competitor-analysis-report-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scope and objectives",
+    "Competitor Type Why it is in scope",
+    "Competitor profiles",
+    "Product and pricing comparison",
+    "SWOT analysis",
+    "Weighted scorecard",
+    "Opportunities, threats and market gaps",
+    "Sources and confidence"
+   ]
+  },
+  {
+   "activity": "1.1.1.2",
+   "url": "https://www.smartsheet.com/sites/default/files/IC-Five-Forces-Model-9233-PDF.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "FIVE FORCES MODEL TEMPLATE",
+    "THREAT OF ENTRY",
+    "THREAT OF SUBSTITUTES",
+    "BARGAINING POWER OF BUYERS",
+    "BARGAINING POWER OF SUPPLIERS",
+    "COMPETITOR RIVALRY"
+   ]
+  },
+  {
+   "activity": "1.1.1.3",
+   "url": "https://marketintelligencetools.com/templates/downloads/business-case-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Problem statement",
+    "Project description and scope",
+    "Options analysis",
+    "Cost estimates",
+    "Expected benefits",
+    "Financial analysis",
+    "Risk register",
+    "Recommendation and approval"
+   ]
+  },
+  {
+   "activity": "1.1.1.4",
+   "url": "https://marketintelligencetools.com/templates/downloads/trend-report-template-blank.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title and scope",
+    "Scope and methodology",
+    "Key trends",
+    "Drivers and market dynamics",
+    "Emerging trends watchlist",
+    "Implications and recommendations",
+    "Sources and appendix"
+   ]
+  },
+  {
+   "activity": "1.1.1.9",
+   "url": "https://marketintelligencetools.com/templates/downloads/target-market-analysis-template-blank.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Market Size: TAM, SAM and SOM",
+    "Segment Profiles",
+    "Demographics / firmographics",
+    "Decision makers",
+    "Buying trigger",
+    "Segment Scoring",
+    "Target Audience Statement",
+    "Source Log"
+   ]
+  },
+  {
+   "activity": "1.1.2.1",
+   "url": "https://4952096.fs1.hubspotusercontent-na1.net/hubfs/4952096/Assets%20-%20Downloads/the-test-card.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Test Card",
+    "step 1: hypothesis",
+    "step 2: test",
+    "step 3: metric",
+    "step 4: criteria",
+    "Data Reliability:",
+    "Time Required:"
+   ]
+  },
+  {
+   "activity": "1.1.2.2",
+   "url": "https://customerdiscovery101.launchbox.psu.edu/files/Customer%20Discovery%20101%20Workbook_Final_1-22-2024.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Assumptions Template",
+    "Assumption Prioritization Matrix",
+    "Interview Question Worksheet",
+    "Interview Preparation Worksheet",
+    "Validating Assumptions Worksheet",
+    "Jobs to Be Done Worksheet",
+    "Customer Personas Worksheet",
+    "Competitive Landscape Worksheet"
+   ]
+  },
+  {
+   "activity": "1.1.2.3",
+   "url": "https://www.smartsheet.com/sites/default/files/2023-09/IC-Segmented-Customer-Profile-11795_WORD.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "SEGMENTED CUSTOMER PROFILE TEMPLATE",
+    "CUSTOMER DESCRIPTION",
+    "DEMOGRAPHICS",
+    "INTERESTS / VALUES",
+    "BEHAVIORS",
+    "MARKETING CHANNELS"
+   ]
+  },
+  {
+   "activity": "1.1.3.5",
+   "url": "https://www.michiganbusiness.org/contentassets/9e9d0c936ff44225b270b26abec9208f/mi-sbdc-english-fullbook.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "The Benefits of Financial Management",
+    "Bookkeeping",
+    "Cash Flow and Cash Flow Projection",
+    "Financial Recordkeeping",
+    "Break-Even Analysis",
+    "Profit and Loss (P&L) Statements (If Applicable)",
+    "Prior Financing (If Applicable)",
+    "Financial Need"
+   ]
+  },
+  {
+   "activity": "1.1.4.3",
+   "url": "https://www.colorado.edu/nvc/sites/default/files/attached-files/copy_of_nvc_-_executive_summary.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "What is an Executive Summary For?",
+    "Tools to communicate your plan",
+    "PAGE ONE - First Impression",
+    "PAGE TWO - More Detail",
+    "1-Line Description",
+    "Problem/Opportunity",
+    "Idea/Solution/Value Prop/Magic",
+    "Evidence of Market Research / Traction"
+   ]
+  },
+  {
+   "activity": "1.1.5.2",
+   "url": "https://pathwaylending.org/wp-content/uploads/2023/04/Guide_to_Due_Diligence.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Due Diligence Checklist",
+    "Organization and Good Standing",
+    "Financial Information",
+    "Intellectual Property",
+    "Employees and Employee Benefits",
+    "Taxes",
+    "Contracts",
+    "Legal Considerations"
+   ]
+  },
+  {
+   "activity": "1.1.5.3",
+   "url": "https://www.sec.gov/Archives/edgar/data/0000826083/000119312513242115/d505470ddefm14a.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "SUMMARY TERM SHEET",
+    "Background of the Merger",
+    "Opinion of J.P. Morgan Securities LLC",
+    "Opinion of Evercore Group L.L.C.",
+    "Certain Effects of the Merger",
+    "Projected Financial Information",
+    "Financing for the Merger",
+    "Recommendations of the Board and the Special Committee"
+   ]
+  },
+  {
+   "activity": "1.2.1.1",
+   "url": "https://www.sba.gov/business-guide/plan-your-business/write-your-business-plan",
+   "opened": "2026-12-28",
+   "headings": [
+    "Company description",
+    "Market analysis",
+    "Service or product line",
+    "Key activities",
+    "Key resources",
+    "Value proposition",
+    "Customer segments",
+    "Revenue streams"
+   ]
+  },
+  {
+   "activity": "1.2.1.3",
+   "url": "https://www.smartsheet.com/sites/default/files/2021-05/IC-Project-Communication-Strategy-11079_PDF.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "SITUATION ANALYSIS",
+    "STAKEHOLDER & TARGET AUDIENCES",
+    "KEY MESSAGES",
+    "COMMUNICATIONS CHANNELS",
+    "BUDGETS",
+    "PROJECT PLAN & SCHEDULES",
+    "EVALUATE"
+   ]
+  },
+  {
+   "activity": "1.2.2.3",
+   "url": "https://www.smartsheet.com/sites/default/files/2023-09/IC-B2B-Ideal-Client-Profile-11795_WORD.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "B2B IDEAL CLIENT PROFILE TEMPLATE",
+    "IDEAL CLIENT PROFILE",
+    "DEMOGRAPHIC CHECKLIST",
+    "PSYCHOGRAPHIC CHECKLIST",
+    "IDEAL CLIENT CRITERIA RATING"
+   ]
+  },
+  {
+   "activity": "1.2.2.4",
+   "url": "https://www.smartsheet.com/sites/default/files/2023-09/IC-Segmented-Customer-Profile-11795_WORD.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "SEGMENTED CUSTOMER PROFILE TEMPLATE",
+    "CUSTOMER DESCRIPTION",
+    "DEMOGRAPHICS",
+    "INTERESTS / VALUES",
+    "BEHAVIORS",
+    "MARKETING CHANNELS"
+   ]
+  },
+  {
+   "activity": "1.2.2.9",
+   "url": "https://www.trade.gov/sample-export-plan",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sample Outline of an Export Plan",
+    "Part I: Export Policy Commitment Statement",
+    "Part II: Situation or Background Analysis",
+    "Part III: Marketing Component",
+    "Distribution Methods",
+    "Primary Target Countries",
+    "Part V: Export Budget",
+    "Part VI: Implementation Schedule"
+   ]
+  },
+  {
+   "activity": "1.2.3.2",
+   "url": "https://www.epa.gov/system/files/documents/2024-06/epas-2024-2027-climate-adaptation-plan-508-compliant.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section 1: Agency Profile",
+    "Section 2: Risk Assessment",
+    "Section 3: Implementation Plan",
+    "Timeline for implementation",
+    "3D. Summary of Major Milestones",
+    "Indicators for success",
+    "4A. Measuring progress",
+    "Process Metric"
+   ]
+  },
+  {
+   "activity": "1.2.3.3",
+   "url": "https://www.gov.mb.ca/foodbusiness/succession/index.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Evaluate Opportunities",
+    "Business Valuation",
+    "Transfer of Ownership (Family)",
+    "Selling to Existing Employees",
+    "Selling Outright"
+   ]
+  },
+  {
+   "activity": "1.2.3.5",
+   "url": "https://digitallibrary.un.org/record/1483804/files/A_72_801-EN.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scope of services",
+    "Selection of shared service centre locations",
+    "Performance framework",
+    "Service-level agreements",
+    "High-level implementation plan",
+    "One-time cost of transition",
+    "Baseline and future costs",
+    "Risk framework"
+   ]
+  },
+  {
+   "activity": "1.2.5.1",
+   "url": "https://sites.ncleg.gov/ped/wp-content/uploads/sites/11/2022/07/Spans_Report_0326.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Total Number of",
+    "Average Span of Control Ratio",
+    "Number of Organizational Layers",
+    "Appendix B: Span of Control by Organizational Layer in State Departments",
+    "Percentage of Department Supervisors",
+    "Does not meet statewide"
+   ]
+  },
+  {
+   "activity": "1.2.5.4",
+   "url": "https://www.k-state.edu/nabc/docs/lerp/CLERPFacGuide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Establishing Workshop Objectives",
+    "Purpose of the Planning Session",
+    "WORKSHOP PARTICIPANTS",
+    "WORKSHOP MATERIALS",
+    "QUESTION SELECTION",
+    "WORKSHOP FORMAT",
+    "Participant Roster",
+    "Closing Checklist"
+   ]
+  },
+  {
+   "activity": "1.2.5.5",
+   "url": "https://www.leg.mn.gov/docs/2021/Mandated/210065.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "MNIT Roles and Responsibilities",
+    "The Agency Roles and Responsibilities",
+    "Budget Scope",
+    "Dispute Management",
+    "What services are included?",
+    "What will the response time be?",
+    "What are the business responsibilities?",
+    "Performance Metrics"
+   ]
+  },
+  {
+   "activity": "1.2.5.8",
+   "url": "https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/CT-METS/Library/General/CTDSSTransitionPlanv11.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Roles and Responsibilities for Planning and Transition",
+    "Transition Milestones",
+    "Transition Communications",
+    "Training",
+    "Situation Management",
+    "Contingency Plans",
+    "Roles and Responsibilities for Operations",
+    "APPENDIX A: Transition Readiness Assessment Checklist"
+   ]
+  },
+  {
+   "activity": "1.2.8.2",
+   "url": "https://digital.gov/2015/08/12/journey-mapping-the-customer-experience-a-usa-gov-case-study",
+   "opened": "2026-12-28",
+   "headings": [
+    "Journey mapping the customer experience: A USA.gov case study",
+    "Preparation is Key",
+    "Results",
+    "Next Steps and Key Takeaways"
+   ]
+  },
+  {
+   "activity": "1.2.8.3",
+   "url": "https://www.ny.gov/new-york-experience-nyx/build-your-customer-experience-cx-team",
+   "opened": "2026-12-28",
+   "headings": [
+    "Build Your Customer Experience (CX) Team",
+    "Overview",
+    "Benefits",
+    "Core Competencies",
+    "CX Job Descriptions"
+   ]
+  },
+  {
+   "activity": "1.2.8.4",
+   "url": "https://www.performance.gov/cx/assets/files/2022%20CX%20Action%20Plan%20Template%20for%20Departments.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Title of the Action Here",
+    "Why is this a priority?",
+    "Date Milestone Brief Notes",
+    "What measure will change as a result of this action?",
+    "Who is responsible for this action happening?",
+    "What do you need for this action to be successful?"
+   ]
+  },
+  {
+   "activity": "1.2.9",
+   "url": "https://www.business.nv.gov/siteassets/content/files/strategic-plan-template-v.1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "MESSAGE FROM THE ADMINISTRATOR/ EXECUTIVE SUMMARY",
+    "MISSION",
+    "VISION",
+    "CORE VALUES",
+    "DIVISION GOALS",
+    "Objectives",
+    "Key Performance"
+   ]
+  },
+  {
+   "activity": "1.3.1.2",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Initiating_Templates_with_Instructions/Project_Charter_Mini_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Goals and Objectives",
+    "Assessment Criteria",
+    "Project Tasks",
+    "Project Assumptions and Constraints",
+    "Project Risks",
+    "Project Roles and Responsibilities",
+    "Project Budget"
+   ]
+  },
+  {
+   "activity": "1.3.2.2",
+   "url": "https://indico.cern.ch/event/940005/sessions/415734/attachments/2334618/3979148/Value-Proposition-Canvas-Template-and-Guide-hd9tp7.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Jobs-to-be-done",
+    "Pains",
+    "Gains",
+    "Products and Services",
+    "Pain Relievers",
+    "Gain Creators"
+   ]
+  },
+  {
+   "activity": "1.3.3.2",
+   "url": "https://ies.ed.gov/ncee/rel/regions/southwest/publications/pdf/5.2.10-comm-plan-508.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Specify goals",
+    "Identify target audiences and objectives",
+    "Craft key messages",
+    "Determine communication strategies",
+    "Develop a dissemination and outreach plan",
+    "Create a timeline",
+    "Measure the results"
+   ]
+  },
+  {
+   "activity": "1.3.5",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Project_Management_Plan_PMP_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Approach",
+    "Roles and Responsibilities",
+    "Change Control Management",
+    "Communications Management",
+    "Governance Management",
+    "Issue Management",
+    "Maintenance and Operations (M&O) Transition Management",
+    "Risk Management"
+   ]
+  },
+  {
+   "activity": "1.3.6",
+   "url": "https://assets.publishing.service.gov.uk/media/68a58d2a0e26ebf0d8fb10e3/Assurance_Review_Report_Template_V3.1_August_2025.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Stage Gate Assessment (SGA)",
+    "Summary of concerns, evidence and recommendations",
+    "Blockers to delivery",
+    "Comments from the SRO",
+    "Review Team findings and recommendations",
+    "Next Assurance Review",
+    "Progress against previous assurance review",
+    "Recommendation Classifications and Priority Order"
+   ]
+  },
+  {
+   "activity": "1.3.7",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Change_Request_Form_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Change Request Category",
+    "Detailed Description of Proposed Change",
+    "Justification for Change",
+    "How much was increased or decreased in Cost, Scope, or Schedule",
+    "Solution Description and Impact on Baselined Items",
+    "Implementation Risks and Mitigation",
+    "Alternative Solutions Considered",
+    "Change Request Disposition"
+   ]
+  },
+  {
+   "activity": "1.4.1.1",
+   "url": "https://www.publications.qld.gov.au/dataset/7e0cffde-21e7-47d2-9922-6269f2b02857/resource/8966b1ad-361c-4f39-bb26-463140063748/download/business-model-canvas-example.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Key partners",
+    "Key activities",
+    "Value propositions",
+    "Customer relationships",
+    "Customer segments",
+    "Channels",
+    "Cost structure",
+    "Revenue streams"
+   ]
+  },
+  {
+   "activity": "1.4.1.4",
+   "url": "https://raw.githubusercontent.com/adr/madr/4.0.0/template/adr-template.md",
+   "opened": "2026-12-29",
+   "headings": [
+    "decision-makers",
+    "Context and Problem Statement",
+    "Decision Drivers",
+    "Considered Options",
+    "Decision Outcome",
+    "Consequences",
+    "More Information"
+   ]
+  },
+  {
+   "activity": "1.4.3",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Governance_Management_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Governing Bodies",
+    "Decision-Making Authority",
+    "Variance Threshold",
+    "Steering Committee Processes",
+    "Project Governance Structure",
+    "Roles and Responsibilities",
+    "Governance Processes",
+    "Project Monitoring"
+   ]
+  }
+ ]
+}
