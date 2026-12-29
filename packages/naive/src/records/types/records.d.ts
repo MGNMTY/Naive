@@ -9084,7 +9084,7 @@ export type ExchangeRate = {
   updated?: string;
 };
 
-/** One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first. At <business>/legal/exercises/<id>.json (ISO 22301:2019 clause 8.5, exercise programme). */
+/** One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first. At <business>/legal/exercises/<id>.json (ISO 22301:2019 clause 8.5, exercise programme). */
 export type Exercise = {
   /** The business this record belongs to */
   venture?: string;
@@ -9092,7 +9092,7 @@ export type Exercise = {
   /** Where it stands in the run lifecycle; it starts planned and moves only along that lifecycle's rows */
   status?: "planned" | "approved" | "running" | "completed" | "failed" | "cancelled";
   /** The continuity plan id exercised */
-  plan: string;
+  plan?: string;
   /** The emergency plan the drill tests */
   emergency_plan?: string;
   title?: string;
@@ -9140,7 +9140,13 @@ export type Exercise = {
    * @format date
    */
   updated?: string;
-};
+} & ({
+  /** The continuity plan id exercised */
+  plan: string;
+} | {
+  /** The emergency plan the drill tests */
+  emergency_plan: string;
+});
 
 /** A phase's canonical exit criteria, at <venture>/strategy/exit-criteria/<phase>.json: what must be true to leave the phase, each serving a goal measure. The lifecycle gate (packages/naive/src/engine/lifecycle.ts) reads these; a criterion is met when a person says so. */
 export type ExitCriteria = {

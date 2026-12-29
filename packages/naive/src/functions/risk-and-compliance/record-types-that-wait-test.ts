@@ -1,7 +1,7 @@
 // The two cases of the record types this function asks for (record-types-asked-for.ts) that need a type of another
 // function: a drill of an emergency plan, for Capabilities' emergency-plan, and who may declare a crisis, for IT's
-// crisis-arrangement. They ask, word for word, what they asked beside the others. The first waits: whoever adds its type
-// takes the `todo` mark off it in the same change (EE-740). The type of the second is there, so its mark is off.
+// crisis-arrangement. They ask, word for word, what they asked beside the others. Both types are there, so neither
+// carries the `todo` mark it had while it waited (EE-740).
 //   node packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts
 
 import { test } from "node:test";
@@ -15,7 +15,7 @@ const register = runSync(readRegister);
 
 /** An exercise as its schema asks for it today, with no plan yet. Test values. */
 const exercise = { id: "test-a", objective: "Test words", kind: "full" };
-test(`exercise has to take a drill of an emergency plan: ${CHANGES.drills_of_an_emergency_plan.change}`, { todo: "needs the type emergency-plan" }, () => {
+test(`exercise has to take a drill of an emergency plan: ${CHANGES.drills_of_an_emergency_plan.change}`, () => {
   assert.deepEqual(validate("exercise", { ...exercise, plan: "test-plan" }).errors, [], "a drill of a continuity plan is taken, as today");
   assert.equal(validate("exercise", exercise).ok, false, "a drill of no plan is refused, as today");
   adds(CHANGES.drills_of_an_emergency_plan, ["id", "kind", "objective"]);

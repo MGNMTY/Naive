@@ -507,13 +507,14 @@
     {
       "id": "exercise",
       "title": "Continuity exercise",
-      "description": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first.",
+      "description": "One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first.",
       "folder": "legal/exercises",
       "data": "transactional",
       "lifecycle": "run",
       "standard": "ISO 22301:2019 clause 8.5, exercise programme",
       "writer": "function",
-      "required": ["plan", "kind", "objective"],
+      "required": ["kind", "objective"],
+      "at_least_one_of": ["plan", "emergency_plan"],
       "properties": {
         "plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The continuity plan id exercised" },
         "emergency_plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The emergency plan the drill tests" },

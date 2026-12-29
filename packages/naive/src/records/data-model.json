@@ -7209,7 +7209,7 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first."
+      "note": "One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first."
     },
     {
       "id": "legal-hold",
