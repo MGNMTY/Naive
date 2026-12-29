@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ScheduleTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, JobRequisition } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 // APQC PCF 8.0, element 10452, name: "Manage requisition dates"
 // APQC PCF 8.0, element 10452, definition: "Determining and managing the dates for the employee requisition process."
@@ -23,7 +24,7 @@ export const e7_2_1_7: Element = {
     clash: proposed({ none: "no record says what gives way when hiring dates collide" }, TEMPLATE_DRAFT),
     changed_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: JobRequisition, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: JobRequisition, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: JobRequisition, place: "inside" },

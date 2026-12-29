@@ -1,6 +1,6 @@
 {
  "version": "1.0.0",
- "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. An entry marked by_hand names a site that refuses some programs: where it does, a person has to open it, and the check then shows nothing about its headings. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and the headings or field labels noted from it, word for word. No passage of a source is copied here. An entry marked by_hand names a site that refuses some programs: where it does, a person has to open it, and the check then shows nothing about its headings. Checked by packages/naive/src/checks/check-document-sources.ts.",
  "function": "risk-and-compliance",
  "entries": [
   {

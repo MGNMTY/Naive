@@ -5,7 +5,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { HumanCapitalAgent, JobRequisition, PublishPostingRequest, StaffingAlignment, StaffingAlignmentComputation } from "../../../shared/owed.ts";
+import { HumanCapitalAgent, PublishPostingRequest, StaffingAlignment, StaffingAlignmentComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -15,6 +15,7 @@ import { MoneySummary } from "../../../../records/types/money-summary.record.ts"
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Role } from "../../../../records/types/role.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { JobRequisition } from "../../../../records/types/job-requisition.record.ts";
 
 const PersonSeatOpened = owed("person-seat-opened", "trigger", "an event with no module yet", "the team plan opens a person seat");
 

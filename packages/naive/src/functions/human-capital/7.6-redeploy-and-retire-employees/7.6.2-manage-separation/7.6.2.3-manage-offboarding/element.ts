@@ -8,11 +8,12 @@ import { Connection } from "../../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { Departure } from "../../../../../records/types/departure.record.ts";
 
 // APQC PCF 8.0, element 21710, name: "Manage offboarding"
 // APQC PCF 8.0, element 21710, definition: "Coordinating activities related to employee departures, including transitions, knowledge transfer, and administrative actions, to support orderly and compliant workforce exits."
 // Ours, printed from the slots below, name: "Run the process for closing out a person who leaves"
-// Ours, printed from the slots below, definition: "Run the process for closing out a person who leaves, so that closing out a person who leaves comes out the same way each time, whoever does the work. What starts it is stated by the separation decision. What it takes in is stated by the people record and the connection record. The steps are stated by nothing, because the steps for handing over work and closing access are not written down yet. The rules it is held to are stated by the decision rights record. What comes out is stated by the people record, a request to revoke access that activity 7.6.2.3 raises and a request to end sponsored workers that activity 7.6.2.3 raises. Whether it goes right is seen from access review, which process 8.3.8 computes. Who answers for it is stated by the delegation record. It starts when a person asks to leave, a leave starts or a separation is decided. It reads the people, connection and separation records. It is held to the decision rights and delegation records. The human capital agent performs it. It writes the people record. It raises a request to revoke access and a request to end sponsored workers."
+// Ours, printed from the slots below, definition: "Run the process for closing out a person who leaves, so that closing out a person who leaves comes out the same way each time, whoever does the work. What starts it is stated by the separation decision. What it takes in is stated by the people record and the connection record. The steps are stated by nothing, because the steps for handing over work and closing access are not written down yet. The rules it is held to are stated by the decision rights record. What comes out is stated by the people record, a request to revoke access that activity 7.6.2.3 raises and a request to end sponsored workers that activity 7.6.2.3 raises. Whether it goes right is seen from access review, which process 8.3.8 computes. Who answers for it is stated by the delegation record. It starts when a person asks to leave, a leave starts or a separation is decided. It reads the people, connection and separation records. It is held to the decision rights and delegation records. The human capital agent performs it. It writes the people and departure records. It raises a request to revoke access and a request to end sponsored workers."
 export const e7_6_2_3: Element = {
   id: "7.6.2.3", level: 4, parent: E7_6_2,
   pcf_id: 21710,
@@ -30,6 +31,7 @@ export const e7_6_2_3: Element = {
     { record: People, type: "stored", place: "inside" },
     { record: RevokeAccessRequestRequest, type: "stored", place: "inside" },
     { record: EndSponsoredWorkersRequest, type: "stored", place: "inside" },
+    { record: Departure, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([

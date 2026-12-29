@@ -4,7 +4,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { HumanCapitalAgent, MeetingObligation, PerformanceReview, PeriodEnded, PeriodStarted } from "../../../shared/owed.ts";
+import { HumanCapitalAgent, MeetingObligation, PeriodEnded, PeriodStarted } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { ActivitySummary } from "../../../../records/types/activity-summary.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
@@ -13,6 +13,7 @@ import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { OrgUnit } from "../../../../records/types/org-unit.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
+import { PerformanceReview } from "../../../../records/types/performance-review.record.ts";
 
 const OneOnOneDue = owed("one-on-one-due", "trigger", "a schedule with no module yet", "a one-on-one meeting falls due");
 
