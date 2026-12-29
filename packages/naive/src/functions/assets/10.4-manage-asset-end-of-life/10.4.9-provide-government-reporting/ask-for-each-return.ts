@@ -13,7 +13,8 @@ import { type Amount, totals } from "../what-records-say.ts";
 
 /**
  * The name of the request about one duty, as every process names it (EE-609). One that comes back is named by the last day
- * of the period it is for, so a due day that moves changes what the request says and asks for no second one.
+ * of the period it is for, so a due day that moves
+ * changes what the request says. It asks for a second one only when it moves so far that another period comes before it.
  */
 const named = (duty: Value, p: Period): string => requestIdFor(Filing, { type: Obligation, id: String(duty["id"]) }, p.to);
 

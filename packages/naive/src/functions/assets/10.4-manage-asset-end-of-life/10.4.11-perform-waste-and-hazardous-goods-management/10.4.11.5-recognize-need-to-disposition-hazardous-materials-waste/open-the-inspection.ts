@@ -1,5 +1,5 @@
 // What 10.4.11.5 does: it opens a work order to inspect where each hazardous material is kept. Code writes all of it, and a
-// person approves it. It keeps one inspection of its own open for each material. The next is due on the day the last one gave, or at once
+// person approves it. One a person rejected or cancelled stays so, and is not opened again. It keeps one inspection of its own open for each material. The next is due on the day the last one gave, or at once
 // when no inspection was performed or it gave no day. An inspection this activity opened counts as the last one only once it
 // was performed. What is due to leave is worked out from the materials when it is read, and never stored.
 import { create, modify, placeOf } from "../../../../../engine/program/acts.ts";

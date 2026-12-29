@@ -1,5 +1,5 @@
 // What ./ask-and-decide.ts promises every activity that asks or puts a choice to a person: a record is written once, its
-// words are written again as soon as one of its facts is missing or stops being so, words that are not true are refused,
+// words are written again at the next run once one of its facts is missing or stops being so, words that are not true are refused,
 // and what a person has answered stands. No model, no files. TEST ONLY records.
 //   node packages/naive/src/functions/assets/ask-and-decide-test.ts
 import { test } from "node:test";
@@ -65,4 +65,40 @@ test("a process that asks for something because of a person's answer starts agai
     const program = allPrograms.find((p) => p.id === id);
     assert.ok(program?.triggers?.some((t) => t.kind === "record-state" && t.type.id === DecisionRecord.id && t.fields?.includes("answer")), id);
   }
+});
+
+test("an amount is not said by a longer one that only ends or begins the same", () => {
+  const p = ask({ ...want, mustSay: ["500 USD", "5 l", "obligation/test-a"], onlyWhile: [] }), says = (about: string): Value => ({ ...good, about });
+  assert.deepEqual(briefs(p, facts([says("500 USD for 5 l, by obligation/test-a.")])), [[], []]);
+  for (const old of ["1500 USD for 5 l, by obligation/test-a", "500 USD for 15 l, by obligation/test-a", "2,500 USD for 5 l, by obligation/test-a", "500 USD for 0.5 l, by obligation/test-a", "500 USD for 5 lb, by obligation/test-a", "500 USD for 5 l, by obligation/test-a-2"])
+    assert.deepEqual(briefs(p, facts([says(old)])), [[], [want.id]], old);
+});
+test("a request another process joined is not out of date because it holds that one's sources too", () => {
+  const joined = { ...good, basis: ["obligation/test-return", "goal/test-other", "5.2.1@run-1"] };
+  assert.deepEqual(briefs(ask(), facts([joined])), [[], []]);
+  assert.equal(ask().finished(facts([joined])), true);
+  assert.deepEqual(briefs(ask(), facts([{ ...joined, basis: ["goal/test-other", "5.2.1@run-1"] }])), [[], [want.id]]);
+});
+test("a request another process raised first is joined once, and its words stay that one's", () => {
+  const theirs = { ...good, from: "5.2.1", about: "TEST words of another process", basis: ["goal/test-other"] };
+  assert.deepEqual(briefs(ask(), facts([theirs])), [[want.id], []]);
+  assert.equal(ask().finished(facts([theirs])), false);
+  const joined = { ...theirs, basis: ["goal/test-other", "obligation/test-return", "10.4.9@run-2"] };
+  assert.deepEqual(briefs(ask(), facts([joined])), [[], []]);
+  assert.equal(ask().finished(facts([joined])), true);
+  assert.deepEqual(briefs(ask(), facts([{ ...theirs, status: "fulfilled" }])), [[], []]);
+});
+test("a decision worded again keeps what a person put in it", () => {
+  const id = "way-out-of-test", fixed = settledDecision("How does it leave?", "legal-or-terms", undefined), by = { kind: "person", id: "test-person" }, agent = { kind: "agent", id: "assets-agent" };
+  const p = deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ids: "way-out-of-", wants: () => [{ id, settled: fixed, shows: {}, mustSay: ["2 l"], onlyWhile: ["nobody takes it"] }] });
+  const idea = { id: "test-idea", label: "TEST give it away", proposed_by: by }, gone = { id: "treated", label: "TEST treat it", proposed_by: agent, withdrawn_by: "test-person" }, said = { kind: "context", claim: "TEST nobody takes it near here", given_by: by };
+  const open: Value = { id, ...fixed, candidates: [{ id: "recycled", label: "TEST old", proposed_by: agent }, gone, idea], reasons: [{ kind: "context", claim: "3 l of it", given_by: agent }, said] };
+  const next: Value = { ...open, candidates: [{ id: "recycled", label: "TEST new", proposed_by: agent }, { ...gone, withdrawn_by: undefined } as unknown as Value], reasons: [{ kind: "context", claim: "2 l of it" }] };
+  const [first, again] = p.tasks;
+  assert.deepEqual(briefs(p, facts([], [open])), [[], [id]]);
+  assert.ok(first.kind === "generate" && again.kind === "generate");
+  const f = facts([], [open]), written = again.finish?.({ id, value: next }, f, []).value as Value;
+  assert.deepEqual(written["candidates"], [{ id: "recycled", label: "TEST new", proposed_by: agent }, gone, idea]);
+  assert.deepEqual(written["reasons"], [{ kind: "context", claim: "2 l of it" }, said]);
+  assert.deepEqual(briefs(p, facts([], [written])), [[], []], "a person's own words never make it out of date");
 });

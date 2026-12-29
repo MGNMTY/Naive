@@ -1,6 +1,7 @@
 // What 10.4.10.3 does: it asks Risk and Compliance, who own obligations, to register the duty to keep watching a place
 // after the business has left it. Each permit that was granted and carries a condition gets one request, unless a duty on
-// record cites that permit already. The watch begins when the lease the permit names ends, or else on the permit's own day.
+// record cites that permit already. The watch begins when the lease the permit names ends, or
+// on the permit's own day where no lease is on record. Where that day is not on record, the request says so.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
 import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
@@ -20,21 +21,27 @@ const isCited = (permit: Value, duties: readonly Value[]): boolean => duties.som
 /** The lease on the permit's place. One that is only proposed was never entered into. */
 const leaseOf = (f: Facts, permit: Value): Value | undefined => live(f, Lease, "proposed").find((l) => l["id"] === permit["lease"]);
 
+const NO_DAY = "no day is on record";
+/** Why the watch begins when it does, or why nobody can say yet. */
+const whyThen = (leased: boolean, dated: boolean): string => leased
+  ? (dated ? "the business leaves when the lease ends" : "the lease does not say when it ends, so when the business leaves is not known")
+  : (dated ? "no lease is on record, so it is the day of the permit" : "no lease is on record, and the permit does not say its day");
+
 const wants: Wants = (f) => {
   const duties = dutiesOnRecord(f), rules = rulesCited(duties);
   return permits(f).filter((p) => !isCited(p, duties)).map((p) => {
-    const lease = leaseOf(f, p), begins = String((lease ? lease["end"] : p["issued"]) ?? "no day is on record"), handedBack = "nothing says how the place was handed back";
+    const lease = leaseOf(f, p), day = lease ? lease["end"] : p["issued"], begins = String(day ?? NO_DAY), handedBack = "nothing says how the place was handed back";
     return {
       id: named(String(p["id"])),
       settled: settledRequest("10.4.10.3", "obligation", f.today, [refOf(Permit, p), ...(lease ? [refOf(Lease, lease)] : [])]),
       shows: {
         asked_by: p["authority"], to_be_watched: p["conditions"], place: p["site"] ?? "not on record",
-        watch_begins: { on: begins, because: lease ? "the business leaves when the lease ends" : "no lease is on record, so it is the day of the permit" },
+        watch_begins: { on: begins, because: whyThen(lease !== undefined, day !== undefined && day !== null) },
         ...(lease ? { handed_back: lease["handback"] ?? handedBack } : {}),
         other_duties_on_record: rules.length ? rules : "No duty is on record that says anything of a place",
       },
       mustSay: [String(p["authority"]), String(p["conditions"]), begins, ...(lease && !lease["handback"] ? [handedBack] : []), ...(rules.length ? rules : ["No duty is on record"])],
-      onlyWhile: [handedBack, "No duty is on record"],
+      onlyWhile: [NO_DAY, handedBack, "No duty is on record"],
     };
   });
 };

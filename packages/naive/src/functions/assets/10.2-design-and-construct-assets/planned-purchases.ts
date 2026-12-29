@@ -84,6 +84,9 @@ export const heldTo = (p: Part, ways: readonly string[], wants: Wants): Part => 
     const extra = got.flatMap((c) => Object.keys(c)).find((k) => !["id", "label", "why", "proposed_by"].includes(k));
     if (extra) return `a candidate holds only id, label, why and proposed_by, and one holds ${extra}`;
     if (got.some((c) => (c["proposed_by"] as Value | undefined)?.["kind"] !== "agent")) return "each candidate is proposed by an agent";
+    // The plan it is about is shown first, and `nameOf` knows a decision by that citation.
+    const plan = Array.isArray(may) ? may[0] : undefined;
+    if (typeof plan === "string" && !cited.includes(plan)) return `no reason cites ${plan}, the plan it is about`;
     const strange = cited.find((r) => !(Array.isArray(may) && may.includes(r)));
     return strange === undefined ? null : `${strange} is not a record that was shown`;
   };

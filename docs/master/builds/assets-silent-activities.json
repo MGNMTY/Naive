@@ -38,8 +38,14 @@
       {
         "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
         "at": "7d1b159aadb2dbc8a656d2f0b4fc699e928945cd",
-        "what": "Each request is expected under the name requestIdFor gives it. What it asks for and rests on is unchanged. Each reason of a decision is expected to name who gave it, which the door writes now (EE-748), so the test asks for more than before.",
+        "what": "Each request is expected under the name requestIdFor gives it. What it asks for and rests on is unchanged.",
         "agreed_by": "EE-609"
+      },
+      {
+        "file": "packages/naive/src/functions/assets/silent-activities-runs.ts",
+        "at": "7d1b159aadb2dbc8a656d2f0b4fc699e928945cd",
+        "what": "Each reason of a decision is expected to name who gave it, which the door writes now (EE-748), so the test asks for more than before. This is a wrong example, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/functions/assets/silent-activities-test.ts",

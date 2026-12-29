@@ -1,7 +1,8 @@
 // What 10.2.1.1 does: it adds each large thing to buy, lease or build to the planned purchases of the maintenance plan that
 // covers it. An item whose life ends by the end of the plan, or whose life nobody has said, gets a line for a new one. A goal of the
 // plan that no such line serves gets a line for what it calls for. Code settles all of a line but two parts: a model
-// words what the item is, and only a person says what it costs. A line this activity did not write stays as it is.
+// words what the item is, and only a person says what it costs. A line somebody else wrote stays
+// as it is, unless it already has the id and the goal or item this activity would give it.
 import { modify, placeOf } from "../../../../../engine/program/acts.ts";
 import { activity, type Check, type Facts, type Rec, task } from "../../../../../engine/program/program.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
@@ -123,7 +124,7 @@ const refresh = task.code.compute({
 const THEIRS = ["item", "cost", "funding", "guaranteed_by", "purchase_orders"];
 const price = task.person({
   title: "Say what each planned purchase costs", act, reads, mayRead, fill: ["capital_lines"], partsStay: true,
-  asks: { id: "purchase-cost", text: "What does each of these cost? Give each line its `cost`, from a quote or a figure of your own. For one you do not want to buy now, set its `funding` to defer instead. Leave every other line as it is." },
+  asks: { id: "purchase-cost", text: "What does each of these cost? Give each line its `cost`, from a quote or a figure of your own. For one you do not want to buy now, set its `funding` to defer instead. Cash is worked out from the budget, so name it only where the budget covers the cost. Leave every other line as it is." },
   only: (r, f) => { const plan = r.value as Value; return plansWith(f, plan).includes(plan) && unpriced(f, plan).length > 0; },
   shows: (r, f) => unpriced(f, r.value as Value).map((l) => `${String(l["item"])} (line ${String(l["id"])}), ${text(l, "need_by") ? `needed by ${String(l["need_by"])}` : "with no day it is needed on record"}, has no cost yet`).join(". "),
   refuses: (r, f) => {
@@ -133,6 +134,9 @@ const price = task.person({
       const old = before[n] ?? l, moved = [...new Set([...Object.keys(old), ...Object.keys(l)])].filter((k) => !same(old[k], l[k]) && !(asked.has(l["id"]) && THEIRS.includes(k)));
       return moved.length ? [`${moved.join(" and ")} of line ${String(l["id"])} cannot be changed here`] : asked.has(l["id"]) && !isSettled(l) ? [`line ${String(l["id"])} has no cost yet`] : [];
     });
+    // What the budget does not cover would be taken out again without a word, so the person is told.
+    const paid = upToDate(f, now);
+    bad.push(...after.flatMap((l, n) => asked.has(l["id"]) && l["funding"] === "cash" && paid[n]?.["funding"] !== "cash" ? [`no budget shows that cash covers line ${String(l["id"])}, so leave its funding out or give another way`] : []));
     return bad.length ? bad.join("; ") : null;
   },
   confirm: (r, f) => ({ capital_lines: upToDate(f, r.value as Value) }),
