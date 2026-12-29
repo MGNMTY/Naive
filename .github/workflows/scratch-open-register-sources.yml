@@ -15,18 +15,16 @@ jobs:
       max-parallel: 8
       matrix:
         include:
-          - { fn: finance, ref: claude/project-thread-t0ebso-register }
-          - { fn: strategy, ref: claude/project-thread-0leaqx-run-cost }
-          - { fn: products, ref: claude/project-thread-0leaqx-run-cost }
-          - { fn: assets, ref: claude/project-thread-s4l06s }
-          - { fn: marketing-and-sales, ref: claude/project-thread-yu58s8 }
-          - { fn: supply-chain, ref: claude/project-thread-pzau79 }
+          - { fn: it, ref: claude/project-thread-j5qpin }
+          - { fn: assets, ref: claude/project-thread-s4l06s-register }
+          - { fn: customer-service, ref: claude/project-thread-6t2k1l }
           - { fn: capabilities, ref: claude/project-thread-pljhgv }
-          - { fn: external-relationships, ref: claude/project-thread-24nuxl }
+          - { fn: service-delivery, ref: claude/project-thread-0leaqx }
     steps:
       - uses: actions/checkout@v4
         with: { ref: "${{ matrix.ref }}", fetch-depth: 0 }
       - uses: actions/setup-node@v4
         with: { node-version: "22.19", cache: npm }
+      - run: git fetch -q origin main && git -c user.name=scratch -c user.email=scratch@example.org merge --no-edit origin/main || git merge --abort
       - run: npm ci --ignore-scripts
       - run: node packages/naive/src/checks/check-document-sources.ts --all ${{ matrix.fn }}
