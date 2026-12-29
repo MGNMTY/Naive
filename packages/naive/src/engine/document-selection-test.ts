@@ -1,14 +1,13 @@
-// Acceptance tests for which records a section reads (build section-filter). Frozen: a builder fills the bodies in
-// document-selection.ts, puts `where`, `everyone` and `because` on a section in the catalog's schema, and makes both
-// renders use them, until these pass, and never edits this file. One test per case that met the gap, then the refusals.
+// Acceptance tests for which records a section reads (build section-filter). Frozen: the bodies in
+// document-selection.ts, `where`, `everyone` and `because` on a section in the catalog's schema, and both renders were
+// built until these passed, and a change to this file is a correction named in the build record. One test per case
+// that met the gap, then the refusals.
 //
-// Until the build, every body in document-selection.ts fails with `not built (section-filter)`, and that thrown error
-// is the only failure the step in the root test.ts takes as owed (packages/daedalus/src/testing/owed-by-build.ts). No
-// assertion here carries those words: a failing assertion says what was wrong and nothing else, so a wrong build is red.
+// No assertion here carries the words "not built": a failing assertion says what was wrong and nothing else, so a
+// wrong build is red. The build is filled, so its step in the root test.ts is a plain run of this file.
 //
-// The owner has not chosen the shape of a condition, whether the privacy rule refuses or warns, who supplies the
-// subject, or what an empty result shows. These tests hold the proposal as written. A different choice is an
-// amendment to the build's spec, and these tests are cut again.
+// The shape of a condition, that the privacy rule refuses, who supplies the subject, and what an empty result shows
+// were agreed (docs/master/builds/section-filter.json, spec.agreed_by). These tests hold them as agreed.
 //
 // Every party here is a test party of the business Magnanimity and says so in its name. The store in the last test
 // is a stand-in that records what it is asked: it proves which questions are asked, not that Postgres answers them.
