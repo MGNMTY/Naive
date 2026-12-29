@@ -121,6 +121,7 @@
     "release-idle-connection",
     "sandbox-sync-killed",
     "worker-end-settled",
+    "revoked-connection-cut",
     "merge-inside-the-grant",
     "daedalus-pin-0-3-6",
     "daedalus-pin-0-3-6-legacy-alias",
@@ -165,6 +166,7 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "live-after-on-postgres",
     "lock-lost-twice",
     "postgres-18",
     "read-back-test-waits",
@@ -198,7 +200,8 @@
     "removals-inventory",
     "document-sources",
     "document-sources-asked-again",
-    "records-and-documents"
+    "records-and-documents",
+    "pins-left-alone"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }
