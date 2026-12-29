@@ -121,7 +121,7 @@
       "request": 21
     },
     "capabilities": {
-      "record-type": 26,
+      "record-type": 17,
       "control": 10,
       "computation": 17,
       "document-kind": 11,

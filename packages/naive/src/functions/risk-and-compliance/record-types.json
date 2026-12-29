@@ -370,6 +370,7 @@
       "required": ["plan", "kind", "objective"],
       "properties": {
         "plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The continuity plan id exercised" },
+        "emergency_plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The emergency plan the drill tests" },
         "title": { "type": "string" },
         "kind": { "enum": ["walkthrough", "tabletop", "restore-test", "failover", "full"], "description": "From a discussion to a live run, in order of how much it touches" },
         "objective": { "type": "string", "minLength": 1, "description": "What the exercise must show against the plan's limits, written before anything runs, including what the exercise itself could break" },
@@ -396,6 +397,7 @@
       },
       "refs": [
         { "field": "plan", "to": "continuity-plan" },
+        { "field": "emergency_plan", "to": "emergency-plan" },
         { "field": "raises[]", "to": "risk" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6 },

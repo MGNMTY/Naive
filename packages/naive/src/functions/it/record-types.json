@@ -111,7 +111,7 @@
     {
       "id": "service-request",
       "title": "Service request",
-      "description": "One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled.",
+      "description": "One request from someone inside the business for something another part of it provides: access to a system, a device, a piece of software, an answer or a small standard change from IT, or a hazard put right, training, leave or cover. A person approves it, and it is fulfilled or cancelled.",
       "folder": "it/service-requests",
       "data": "transactional",
       "lifecycle": "request",
@@ -119,13 +119,14 @@
       "required": ["title", "kind", "description"],
       "properties": {
         "title": { "type": "string", "minLength": 1 },
-        "kind": { "enum": ["access", "equipment", "software", "information", "standard-change", "other"], "description": "What is being asked for" },
-        "description": { "type": "string", "minLength": 1, "description": "What is wanted and why" },
+        "kind": { "enum": ["access", "equipment", "software", "information", "standard-change", "hazard", "training", "leave", "cover", "other"], "description": "What is being asked for" },
+        "description": { "type": "string", "minLength": 1, "description": "What is wanted and why. A request about leave or cover says what is needed and from which day to which, and never why a person is away" },
         "requested_by": { "type": "string", "description": "The person id in people/people.json who asked, or the role that asked" },
         "requested_at": { "type": "string", "format": "date-time" },
         "service": { "type": "string", "description": "The service id the request is against" },
         "connection": { "type": "string", "description": "The connection id of the system access is asked for in" },
         "role": { "type": "string", "description": "The role the access or equipment is for, when it is asked for a role rather than a person" },
+        "entitled_by": { "type": "string", "minLength": 1, "description": "The obligation or policy that gives the person a right to it, when one does. A request about leave names neither the person's reason nor the rule: the leave of absence holds the right" },
         "needed_by": { "type": "string", "format": "date" },
         "priority": { "enum": ["low", "normal", "high"] },
         "cost": {

@@ -7412,6 +7412,8 @@ export type Exercise = {
   status?: "planned" | "approved" | "running" | "completed" | "failed" | "cancelled";
   /** The continuity plan id exercised */
   plan: string;
+  /** The emergency plan the drill tests */
+  emergency_plan?: string;
   title?: string;
   /** From a discussion to a live run, in order of how much it touches */
   kind: "walkthrough" | "tabletop" | "restore-test" | "failover" | "full";
@@ -19503,7 +19505,7 @@ export type ServiceOffer = {
   note?: string;
 };
 
-/** One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled. At <business>/it/service-requests/<id>.json (ISO/IEC 20000-1:2018 8.6.2 service request management). */
+/** One request from someone inside the business for something another part of it provides: access to a system, a device, a piece of software, an answer or a small standard change from IT, or a hazard put right, training, leave or cover. A person approves it, and it is fulfilled or cancelled. At <business>/it/service-requests/<id>.json (ISO/IEC 20000-1:2018 8.6.2 service request management). */
 export type ServiceRequest = {
   /** The business this record belongs to */
   venture?: string;
@@ -19512,8 +19514,8 @@ export type ServiceRequest = {
   status?: "draft" | "submitted" | "approved" | "rejected" | "fulfilled" | "cancelled";
   title: string;
   /** What is being asked for */
-  kind: "access" | "equipment" | "software" | "information" | "standard-change" | "other";
-  /** What is wanted and why */
+  kind: "access" | "equipment" | "software" | "information" | "standard-change" | "hazard" | "training" | "leave" | "cover" | "other";
+  /** What is wanted and why. A request about leave or cover says what is needed and from which day to which, and never why a person is away */
   description: string;
   /** The person id in people/people.json who asked, or the role that asked */
   requested_by?: string;
@@ -19527,6 +19529,8 @@ export type ServiceRequest = {
   connection?: string;
   /** The role the access or equipment is for, when it is asked for a role rather than a person */
   role?: string;
+  /** The obligation or policy that gives the person a right to it, when one does. A request about leave names neither the person's reason nor the rule: the leave of absence holds the right */
+  entitled_by?: string;
   /**
    * @format date
    */
@@ -21611,6 +21615,12 @@ export type TrainingPlan = {
     priority?: "first" | "next" | "later";
     /** What shows this gap is closed: what the person does on the real task, and how well */
     good_when?: string;
+    /** The obligation or risk that calls for it, when a law or a hazard does */
+    required_by?: string;
+    /** When it falls due: when a person starts, when the hazard or the work changes, every year or every three years. The next day is worked out from the training record */
+    repeats?: "on-hire" | "on-change" | "yearly" | "every-three-years";
+    /** The job it is for, when it is for everyone who holds that job and not for people named one by one */
+    role?: string;
   }[];
   /** ISO 10015 designing and planning: one way to close each need */
   actions?: {

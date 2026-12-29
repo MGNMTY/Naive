@@ -36,6 +36,11 @@
       "pattern": "^[a-z0-9-]+$",
       "description": "The continuity plan id exercised"
     },
+    "emergency_plan": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The emergency plan the drill tests"
+    },
     "title": {
       "type": "string"
     },

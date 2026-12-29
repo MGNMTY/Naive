@@ -30,12 +30,14 @@ Three more types came with them and are no kinds, because each record is a dated
 
 Every contract gives each event one sender by the same rule:
 
-- An event the schema gives to code or a person (`cancel-draft`, `create`, `measure`, `retire-proposed`, `revert`, `revise`, `submit`) is sent by code: a program fires it after a model step whose output passed the schema check, or from a figure it read. A person may fire it too.
+- A program writes a draft (`cancel-draft`, `create`, `draft`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check, and drops one (`drop-draft`). The sender is code.
+- Every other act (`complete`, `fulfil`, `pause`) is a person's.
+- An improvement is measured and put back (`measure`, `revert`) by code, from a figure it read. A person may do either too.
 - An event the schema gives to a person stays a person's.
 
-No event of the kinds above but `process` and `postmortem` is open to `anyone`. An agent's attempt at any of them is held for a person.
+The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what an agent could do if the events were open to it.
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -46,7 +48,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla) | Request-design.cfg holds | Request-anyone.cfg breaks AgentNeverMoves |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly.
 
 The table's owner column for two kinds is older than this re-derivation. The placement rule gives the venture for `project`, because 13.2.3 and IT's 8.2.2 both write it, and 13.6 for `knowledge-article`, whose writers all sit in 13.6. The two contracts change with the build that declares those writers ([Open work](README.md#open-work)).
 
@@ -69,9 +71,10 @@ stateDiagram-v2
   reverted --> [*]
 ```
 
-It names the metric that shows whether it worked and the day the result is judged.
+It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). It also names the day the result is judged.
 The figures stay on the metric's readings.
 A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once.
+The self-improve and ship-loop ledgers become these records.
 The guard is condition [CP-8](README.md#conditions).
 
 ## What each new kind holds

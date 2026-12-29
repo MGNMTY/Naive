@@ -6055,6 +6055,11 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {
+          "field": "needs[].role",
+          "to": "role",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
           "field": "actions[].provider",
           "to": "party",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
@@ -6333,7 +6338,7 @@
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
-      "note": "One request from someone inside the business for something the IT side provides: access to a system, a device, a piece of software, an answer or a small standard change. A person approves it, and it is fulfilled or cancelled."
+      "note": "One request from someone inside the business for something another part of it provides: access to a system, a device, a piece of software, an answer or a small standard change from IT, or a hazard put right, training, leave or cover. A person approves it, and it is fulfilled or cancelled."
     },
     {
       "id": "change-request",
@@ -7174,6 +7179,11 @@
         {
           "field": "plan",
           "to": "continuity-plan",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "emergency_plan",
+          "to": "emergency-plan",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         },
         {

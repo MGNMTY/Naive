@@ -7,7 +7,7 @@
   "held": 398,
   "partly": 65,
   "absent": 872,
-  "noHolder": 59,
+  "noHolder": 52,
   "uncovered": 0
  },
  "rows": [
@@ -12848,9 +12848,7 @@
    "basis": "sourced",
    "source": "https://www.epd.gov.hk/epd/misc/env_management_sme/eng/pdf/E_E/EAR-01.pdf",
    "writes": [
-    "environmental-aspect",
-    "metric",
-    "metric-reading"
+    "environmental-aspect"
    ],
    "contents": [
     {
@@ -13482,10 +13480,10 @@
     {
      "item": "The drills held and what each one showed",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-activity is drafted: one of kind drill names its emergency_plan, the day in held_on and what it showed in findings[].what. exercise.plan can only name a continuity plan.",
+     "fix": "other-record",
+     "note": "exercise.emergency_plan holds it, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "exercise"
     },
     {
      "item": "When it was last reviewed",
@@ -13586,18 +13584,18 @@
     {
      "item": "The law or hazard that calls for each topic",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-activity is drafted: for names the rule or danger a course is held for, and obligation and risk point at the record of it. training-plan.needs[].blocks can only name a goal. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "training-plan.needs[].required_by holds it, and another activity writes that record. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "training-plan"
     },
     {
      "item": "When it is due: on hire, when a hazard changes, every year or every three years",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-activity is drafted: planned_on and repeats hold when a course is due, monthly to yearly or before the work. On hire, on a changed hazard and every three years are still missing there.",
+     "fix": "other-record",
+     "note": "training-plan.needs[].repeats holds it, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "training-plan"
     },
     {
      "item": "How it is taught and by whom",
@@ -13646,18 +13644,18 @@
     {
      "item": "What kind of help it is: a hazard to put right, equipment, training, leave or cover",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-support is drafted: kind holds advice, equipment, time, worry or information. Training has no value of its own there. Part of this is not in the source of this row (training, leave and insurance cover as kinds of help): from APQC's definition of the activity.",
+     "fix": "other-record",
+     "note": "service-request.kind holds it, and another activity writes that record. Part of this is not in the source of this row (training, leave and insurance cover as kinds of help): from APQC's definition of the activity.",
      "fields": [],
-     "holder": null
+     "holder": "service-request"
     },
     {
      "item": "The law or policy that entitles them to it",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-support is drafted: ask and answer hold what was asked and given. The obligation or policy that entitles them to it is still missing there. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "service-request.entitled_by holds it, and another activity writes that record. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "service-request"
     },
     {
      "item": "How urgent it is and the date an answer is due",
@@ -14108,10 +14106,10 @@
     {
      "item": "What is taught to everyone, and what is taught only for certain jobs",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-activity is drafted: teaches[] holds what people can do, or must not do, after a course. Which jobs must take it is still missing there.",
+     "fix": "other-record",
+     "note": "training-plan.needs[].role holds it, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "training-plan"
     },
     {
      "item": "Who gives each course and in what form",
@@ -14132,10 +14130,10 @@
     {
      "item": "How often each course is repeated",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type can hold it: ehs-activity is drafted: repeats says how often a course must be held, from once to yearly. training-plan.starts and ends only bound one period.",
+     "fix": "other-record",
+     "note": "training-plan.needs[].repeats holds it, and another activity writes that record.",
      "fields": [],
-     "holder": null
+     "holder": "training-plan"
     },
     {
      "item": "How the business judges that people can now do it",
