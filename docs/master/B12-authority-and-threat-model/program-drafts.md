@@ -116,7 +116,7 @@ Every door that is not the runner is held, whatever it says it is. Each is tried
 | Router call, MCP, HTTP, CLI, agent filesystem | The mark is not a word, so there is nothing to say. A marked call that has been through JSON has lost it. |
 | A kit, a batched call | Each puts its own `via` on the call it was handed, and a mark counts only beside the runner's. |
 | A person's call, or an agent's that says it is a person | The mark is read only on a call that is not a person's. |
-| A record kept in another source | Its connector decides how a write lands, and the rule never applies. |
+| A record kept in another source | The rule never applies. A write that would wait is refused where its connector writes in place, and is a draft pull request where the connector opens one. |
 | An import by a program | It writes a request, whose type has no decision class. A write it made to one that has would be held, because only the runner marks a call. |
 
 Known limits: code in the same process could import the mark, so a test fails when any source file but the runner uses it. A file changed by hand in the moment between the door's compare and its write is written over, as it is for every write today. A process that dies after the bytes and before their line leaves a record the log cannot explain, so it is held from then on until a person looks.
