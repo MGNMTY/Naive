@@ -24,7 +24,7 @@ const unit = {
 };
 const plan = {
   venture: B,
-  roles: [{ id: "test-role", occupant: "person", needed_by: "validation", status: "open", name: "TEST ONLY title", why: "TEST ONLY why the role is there", needed_when: "TEST ONLY ten customers", gap: { found_by: "TEST ONLY count", risk: "TEST ONLY risk", close_by: "hire", owner: "test-founder", by: "2027-03-01" } }],
+  roles: [{ id: "test-role", occupant: "person", needed_by: "validation", status: "open", name: "TEST ONLY title", why: "TEST ONLY why the role is there", needed_when: "TEST ONLY ten customers", gap: { found_by: "TEST ONLY count", risk: "TEST ONLY risk", close_by: "hire", good_when: "TEST ONLY closed when", owner: "test-founder", by: "2027-03-01" } }],
   reviews: [{ on: "2027-01-15", by: "test-founder", around: "TEST ONLY around", changed: ["TEST ONLY changed"] }],
 };
 
@@ -93,11 +93,11 @@ const holds = (kind: keyof Copies, title: string, rows: readonly Row[]): void =>
 test("the organization chart shows when each unit is reviewed, its seats and what each group may decide", () => {
   holds("org-chart", "When each unit is reviewed", [{ Unit: "TEST ONLY unit", "Next review": "2027-06-30" }]);
   holds("org-chart", "Seats in each unit", [{ Unit: "TEST ONLY unit", Seat: "test-seat", Role: "test-role", "Reports to": "test-lead", "Hours a week": "13", "Person who stands in": "test-stand-in", "Role that stands in": "test-stand-in-role" }]);
-  holds("org-chart", "What each group may decide", [{ Group: "TEST ONLY unit", Settles: "TEST ONLY settles", Recommends: "TEST ONLY recommends", "Leaves out": "TEST ONLY leaves out", Meets: "TEST ONLY each month", Chair: "test-chair" }]);
+  holds("org-chart", "What each group may decide", [{ Group: "TEST ONLY unit", Settles: "TEST ONLY settles", Recommends: "TEST ONLY recommends", "Leaves out": "TEST ONLY leaves out", Meets: "TEST ONLY each month", "Enough to decide": "TEST ONLY two", Chair: "test-chair" }]);
 });
 test("the hiring plan shows what each role waits for, how its gap is closed and when the plan was reviewed", () => {
   holds("hiring-plan", "Roles and when they are needed", [{ Role: "test-role", Title: "TEST ONLY title", "Person or agent": "person", "Needed by": "validation", "What has to happen first": "TEST ONLY ten customers", Status: "open", Why: "TEST ONLY why the role is there" }]);
-  holds("hiring-plan", "Gaps and how each is closed", [{ Role: "test-role", "Who found it": "TEST ONLY count", "What goes wrong if it stays open": "TEST ONLY risk", "How it is closed": "hire", "Who closes it": "test-founder", By: "2027-03-01" }]);
+  holds("hiring-plan", "Gaps and how each is closed", [{ Role: "test-role", "Who found it": "TEST ONLY count", "What goes wrong if it stays open": "TEST ONLY risk", "How it is closed": "hire", "Closed when": "TEST ONLY closed when", "Who closes it": "test-founder", By: "2027-03-01" }]);
   holds("hiring-plan", "When the plan was reviewed", [{ On: "2027-01-15", By: "test-founder", Around: "TEST ONLY around", "What changed": "TEST ONLY changed" }]);
 });
 
