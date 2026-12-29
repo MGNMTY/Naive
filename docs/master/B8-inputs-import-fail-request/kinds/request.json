@@ -44,7 +44,7 @@
     {
       "name": "a request for a change after a hand-over is closed only on the words the work was done from",
       "tla": "AnsweredWasLookedAt",
-      "predicate": "closesChange's asRead in packages/naive/src/engine/program/change-after.ts, which the door asks at the write (EE-654); request.schema.json allows answered only on an id that ends in --for-changed-since"
+      "predicate": "closesChange's asRead in packages/naive/src/engine/program/change-after.ts, which the program runner asks at the write (EE-654); request.schema.json allows answered only on an id that ends in --for-changed-since"
     },
     {
       "name": "a finding the judge named is never silent",
