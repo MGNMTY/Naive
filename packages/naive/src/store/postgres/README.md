@@ -54,6 +54,8 @@ On any other system, put the programs of Postgres 18 on the path.
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
 - Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
+A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. [`begin.ts`](./begin.ts) writes the first one, together with the business.
+
 ## What a signed decision says
 
 A decision a person settles in a run is signed as on files: who, when, in which phase, whose words, and the sha256 of each record a reason cites, over the text the record has as a file. The phase comes from the business's own `venture` record. Without one, or with a cited text that Postgres does not keep, nothing is signed and the reason is given. What a run says a person decided waits for that person ([signed-on-postgres-test.ts](../../engine/program/signed-on-postgres-test.ts)).
@@ -77,8 +79,6 @@ A worker keeps what it was deployed as, its reach never widens, and one that end
 The short brief of a hand-off stands on the hand-off itself, in `brief_text`, where a folder keeps a Markdown file beside it (EE-707). It is a part of the same version, so only somebody who may read the hand-off reads it, and erasing reaches it. Once the hand-off is claimed it stays as it was claimed ([handoff-brief-test.ts](./handoff-brief-test.ts)).
 
 ## What waits to go live
-
-A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. [`begin.ts`](./begin.ts) writes the first one, together with the business.
 
 A strategy document, such as the vision or the business model, is drafted at any time, and it goes live only once there is a test plan, a pre-registration (EE-700). The record types that wait are listed once, in [`engine/live-after.ts`](../../engine/live-after.ts), which a business folder reads too. Until then an AI's document waits as a draft, and a person's own document or their yes to a draft is refused, saying that the test plan is missing. A person may make it live anyway and say why: the version keeps the reason and what was missing (`despite`), and the next change is refused again. An AI's reason counts for nothing. [Erasing](./erase.sql), which is only proposed, does not reach that reason. An initiative that is only proposed is not live and does not wait. A test plan that is itself a draft does not count, and one that was taken back counts no more. As in a folder, this holds only while the business runs Strategy: its own `venture` record names the functions in `departments`, and while there is no such record every function counts ([live-after.sql](./live-after.sql), held to a folder's list by [live-after-test.ts](./live-after-test.ts)).
 
