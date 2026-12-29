@@ -4,6 +4,8 @@
 
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { Effect } from "effect";
+import { runSync } from "../../../core/effect/run.ts";
 import { placeOf } from "../../../engine/program/acts.ts";
 import type { Facts, Program } from "../../../engine/program/program.ts";
 import type { RecordHandle } from "../../../records/record-type.ts";
@@ -17,7 +19,8 @@ const drawnUp = (p: Program, type: RecordHandle, id: string, value: Readonly<Rec
   const facts: Facts = { today: "2027-03-01", met: new Set(), verdicts: new Map(), records: new Map([[placeOf(type), [{ id, value }]]]) };
   const [draw] = Object.values(Object.values(p.activities)[0]!.tasks);
   assert.ok(draw?.kind === "compute");
-  return draw.compute(facts).map((r) => r.id);
+  const made = draw.compute(facts);
+  return (Effect.isEffect(made) ? runSync(made) : made).map((r) => r.id);
 };
 const grant = (over: Readonly<Record<string, unknown>>) => ({ from: "founder", to: "test-role", classes: ["test-class"], scope: "venture", may_redelegate: false, may_merge: false, expires: "2027-02-01", ...over });
 const register = (...grants: readonly unknown[]) => ({ register: "delegation", root: "founder", grants });
