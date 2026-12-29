@@ -1,0 +1,67 @@
+{
+  "id": "target-proposed-by-part",
+  "realizes": [
+    "B6"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-266",
+    "EE-211",
+    "EE-689",
+    "EE-698",
+    "EE-749"
+  ],
+  "no_design": "a fix: agents propose the parts of a target as candidates and only a person accepts one (EE-266), and a candidate may carry the whole of a record (EE-211), so an agent could propose replacing every part of a target at once, which Torian ruled out on 2026-12-26. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/unattributed.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-266",
+        "case": "an agent's proposed decision, or its option on an open one, that carries a whole target is refused, names naive target propose --part and writes nothing",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      },
+      {
+        "source": "EE-266",
+        "case": "an agent's option that sets how many parts a target keeps is refused, and one that names its parts by id still passes",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      },
+      {
+        "source": "EE-266",
+        "case": "an agent's or a program's decision record written through the router with a whole target is refused, on a new decision and on an open one",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      },
+      {
+        "source": "EE-266",
+        "case": "an agent may not point a decision's whole-record candidate at a target, or reword a person's whole target",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "a person proposes a whole target, decides it and merges it",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "an agent still rewords a decision that carries a person's whole target, proposes a part, and proposes the whole of another record",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      },
+      {
+        "source": "EE-211",
+        "case": "the unattributed watch still offers a person both versions of a target changed outside the router",
+        "test": "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+    ],
+    "skeleton": "dfb578366276b957c292998971f2afe634c6cd11",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/target-proposed-by-part-test.ts"
+    ],
+    "agreed_by": "EE-749"
+  }
+}

@@ -42,7 +42,7 @@ const nobody: SavedAnswers = { ...saved, answers: { ...saved.answers, identifyCo
 
 const INTERVIEWS = "validation/interviews";
 
-type Left = { readonly ended: string; readonly asked: readonly string[]; readonly live: Readonly<Record<string, unknown>>; readonly held: Readonly<Record<string, unknown>> };
+type Left = { readonly ended: string; readonly asked: readonly string[]; readonly live: Readonly<Record<string, unknown>>; readonly held: Readonly<Record<string, unknown>>; readonly costs: readonly string[] };
 /** Runs the process as `by` until nothing is asked any more, and gives back everything it left. A customer interview is never made up, so the person says they do not have one yet. */
 const walk = (dir: string, by: string, saved: SavedAnswers): Effect.Effect<Left, NaiveError, VentureServices> => Effect.gen(function* () {
   const asked: string[] = [];
@@ -59,7 +59,9 @@ const walk = (dir: string, by: string, saved: SavedAnswers): Effect.Effect<Left,
     for (const r of yield* keeper.read(place)) live[`${place}/${r.id}`] = r.value;
     for (const r of yield* keeper.held(place)) held[`${place}/${r.id}`] = r.value;
   }
-  return { ended: ran.kind === "ran" ? `${ran.trace.outcome}: ${ran.trace.why}` : ran.why, asked, live, held };
+  // What each answer used, and not when or in which run, which differ between any two runs.
+  const costs = (yield* keeper.runs.costs()).map((e) => `${e.step} ${e.attempt}: ${e.model}, ${e.tokens_in ?? "unknown"} in and ${e.tokens_out ?? "unknown"} out${e.estimate ? ", counted by Naive" : ""}`);
+  return { ended: ran.kind === "ran" ? `${ran.trace.outcome}: ${ran.trace.why}` : ran.why, asked, live, held, costs };
 });
 
 const MARKETS = { "with a competitor": saved, "where nobody is found, which a person approves": nobody } as const;

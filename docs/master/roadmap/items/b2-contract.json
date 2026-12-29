@@ -23,6 +23,7 @@
     "record-references-on-postgres",
     "record-schemas",
     "strategy-document-fields",
+    "external-relationships-document-fields",
     "initiative-and-projects"
   ]
 }

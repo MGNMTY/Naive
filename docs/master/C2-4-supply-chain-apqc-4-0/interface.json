@@ -47,7 +47,7 @@
     },
     {
       "member": "C2.12:contract",
-      "why": "Supplier contracts are the supplier part of the contract type, compiled by External relationships (structure)."
+      "why": "A supplier's contract is a `contract`, the one type for every party outside, owned by External relationships (EE-598)."
     }
   ],
   "off_graph": [

@@ -9,7 +9,6 @@
     "alignment",
     "anatomy-answers",
     "architecture-principle",
-    "artifact",
     "audit",
     "audit-finding",
     "authority-notice",
@@ -37,7 +36,6 @@
     "data-stream",
     "deal",
     "decision-queue-order",
-    "decision-record",
     "decision-rights",
     "delegation",
     "department",
@@ -105,7 +103,6 @@
     "marketing-message",
     "marketing-plan",
     "marketing-sitemap",
-    "meeting",
     "metric",
     "metric-reading",
     "mission",
@@ -113,13 +110,11 @@
     "naive-config",
     "obligation",
     "opportunity",
-    "org-unit",
     "ownership",
     "partner",
     "party",
     "pay-run",
     "payment",
-    "people",
     "permission",
     "permit",
     "pillar",
@@ -188,7 +183,6 @@
     "timesheet",
     "trace-span",
     "trade-screening",
-    "training-plan",
     "training-record",
     "triage",
     "validation-feedback",
@@ -211,6 +205,8 @@
     "worker-memory"
   ],
   "unproved": [
-    "request"
+    "artifact",
+    "decision-record",
+    "meeting"
   ]
 }

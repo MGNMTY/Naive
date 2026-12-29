@@ -4,6 +4,9 @@ import type { Lands, Rule, Severity, Subject } from "./schema.ts";
 
 const cmd = (...argv: string[]) => ({ _tag: "command" as const, argv });
 
+/** The command of a candidate rule whose own check is not written yet (EE-431): there is nothing to start. */
+const NOT_WRITTEN = cmd();
+
 /** Canonical sorted list of Daedalus rules. */
 export const RULES: readonly Rule[] = [
   {
@@ -238,6 +241,19 @@ export const RULES: readonly Rule[] = [
     decisions: [],
   },
   {
+    id: "daedalus:document-sources",
+    about: "Every row of a function's register that cites a published document names headings from it, and each source a change touches is opened and holds them.",
+    subject: "product",
+    move: "stays",
+    file: "packages/naive/src/checks/check-document-sources.ts",
+    run: cmd("node", "packages/naive/src/checks/check-document-sources.ts"),
+    says: "a register cites a document that does not hold what was noted from it",
+    lands: "required",
+    severity: "error",
+    before_required: [],
+    decisions: [],
+  },
+  {
     id: "daedalus:done",
     about: "Each agreed item that is done still is, proved by a run and by changes its proof refuses, and no new test or check is run by nothing.",
     subject: "tree",
@@ -311,7 +327,7 @@ export const RULES: readonly Rule[] = [
     subject: "kit",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "kit capability lacks a consumer uses edge",
     lands: "advisory",
     severity: "advisory",
@@ -502,7 +518,7 @@ export const RULES: readonly Rule[] = [
     subject: "kit",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "capability lacks a record of real operation",
     lands: "advisory",
     severity: "advisory",
@@ -723,7 +739,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "import reaches past subsystem black-box contract",
     lands: "advisory",
     severity: "advisory",
@@ -739,7 +755,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "subsystem matches split trigger criteria",
     lands: "advisory",
     severity: "advisory",
@@ -752,7 +768,7 @@ export const RULES: readonly Rule[] = [
     subject: "tree",
     move: "in-kit",
     file: "packages/daedalus/src/rules/registry.ts",
-    run: cmd("node", "packages/daedalus/src/ports/cli.ts", "rules", "list", "--json"),
+    run: NOT_WRITTEN,
     says: "cohesive module group lacks an architecture view",
     lands: "advisory",
     severity: "advisory",

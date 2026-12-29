@@ -4,7 +4,43 @@ Up: [daedalus](../../README.md)
 
 Outside the box: how fast the repository that builds Naive ships, not anything in a business's graph.
 
-It realizes [D11](../../../../docs/master/D11-build-readiness/README.md) and sits in the product zone ([`module.json`](./module.json)). It measures how fast this repository ships, straight from GitHub, for the ship loop (`.claude/skills/ship-loop/SKILL.md`) and the ship steward (`.github/workflows/ship-steward.yml`).
+It realizes [D11](../../../../docs/master/D11-build-readiness/README.md) and sits in the product zone ([`module.json`](./module.json)). It holds the command that has to pass before a push to a ready pull request, and measures how fast this repository ships, straight from GitHub, for the ship loop (`.claude/skills/ship-loop/SKILL.md`) and the ship steward (`.github/workflows/ship-steward.yml`).
+
+## Before a push
+
+`before-push.ts` is the one command that has to pass before a pull request goes up (EE-763). It runs on the author's machine what GitHub runs on a ready pull request, asks for a reader who wrote none of the change, and pushes only what passed.
+
+```
+node packages/daedalus/scripts/ship/before-push.ts --body <file with the pull request's text>
+```
+
+```mermaid
+flowchart TD
+  start[before-push.ts --body file] --> tree{Committed, no conflict with today's main, and joined to it when no gate has passed yet?}
+  tree -- no --> refused[Exit 1: everything wrong is named, nothing goes up]
+  tree -- yes --> gates{Every gate passes?}
+  gates -- no --> refused
+  gates -- yes --> read{Has a reader answered for this change and this text?}
+  read -- not yet --> ask[Exit 3: it names the file a fresh agent reads]
+  ask --> again[The agent writes its answer, and the command is run again] --> tree
+  read -- "a defect, or a claim nothing settles" --> refused
+  read -- "nothing wrong" --> text[The pull request gets this text] --> push[git push]
+  plain[git push by hand] --> hook{The hook: no pull request, a draft, or a pass for this commit and this text?}
+  push --> hook
+  hook -- no --> stopped[Not pushed]
+  hook -- yes --> up[On GitHub, which runs its own checks]
+```
+
+- **The gates** are the list `GATES` in the file: each step of the `preflight` workflow except the drawing of the roadmap, the documents workflow's own shell, the quick check, and the steps of up to 15 seconds that read a changed file without naming it or are new in `test.ts`. The other steps GitHub plans, which is every step when `package.json` changes, are counted and left to it. A change of documents alone gets the steps of GitHub's docs job. Two tests compare the list with the workflows, so a step added there fails here until it is a gate.
+- **Before the gates** it refuses a branch that conflicts with today's main, one that holds the marks of a conflict somebody committed unsettled, and one that does not hold today's main. That last one is asked only until a gate has passed on the commit, so main moving while the reader reads does not start everything again: the merge queue tests the joined result.
+- **What is kept.** A gate that passed on a commit is not run on it again, so a new text alone does not start the slow ones. Those that compare the commit with main (`againstMain`) run again once main moves, and those that ask GitHub or judge the text (`live`) run every time. The passes are inside git's own folder and are never committed.
+- **The reader** gets main's [`verifier.md`](./verifier.md), the evidence files and the answer's shape from `verifier-agent.yml`, and main's rule turns the answer into a verdict. The command starts no model and holds no key: whoever runs it starts a fresh Sonnet agent with the words it prints, which tell it to use only the kinds of tool the verifier on GitHub has. Its answer posts no verdict on GitHub. A pull request in a stack is judged against the one below it, as on GitHub. The answer stays good while the change, its commit messages, the text and main's instructions stay the same, so joining main again does not ask for a second one.
+- **A reading after the first** covers what changed in the branch's commits and in the text since the last reading, every statement that rests on it, and whether the last findings are repaired. Words that explain a fault, admit that nothing shows a claim, or write down a result nobody can check do not repair it while the claim still stands. A stated limit does once nothing in the change claims the same thing any more. A fault in a commit that is already on GitHub is not reported again, because pushed commits are not rewritten. A branch that was rewritten or got another base, and new instructions on main, are read whole again. The verifier on GitHub reads everything each time, so it can still find what a shorter reading passed over (EE-763).
+- **The hook** is [`hooks/pre-push`](./hooks/pre-push), and `npm install` points git at it, except in a checkout that has hooks of its own. A pass holds for half an hour, because another pull request can open and ask for an answer. The text on GitHub has to be the one that passed. How its lines end, how many blank lines stand together, and the closing lines that say Claude Code made it make no other text.
+
+When GitHub or git does not answer the command itself, it ends with exit 2. A gate that gets no answer has not passed, so that is exit 1 with what the gate said. No commit goes up in either case. It replaces nothing on GitHub, where every check still decides. It does not stop these: a pull request opened ready, or marked ready by hand, on a head that never passed; a push with git's hooks turned off; and a failure that shows only in what it leaves to GitHub. That is every check it doesn't run: among them the longer steps, the merge with another pull request, the check of quoted messages, the Lean proofs where `lake` is not installed, and the whole of the site job, of which it runs only the steps the quick check picks when `company/site/` changed. [The model](../../../../docs/master/daedalus/models/before-push/README.md) shows what goes wrong without each rule. `node packages/daedalus/scripts/ship/before-push-test.ts` runs the command on small repositories with a `gh` that answers from a file.
+
+## How fast it ships
 
 `bash packages/daedalus/scripts/ship/cycle-times.sh <owner/repo> [since YYYY-MM-DD]` prints three things: the median, p90 and max hours from opened to merged for PRs merged since the date; the open PRs, oldest first, where anything over 24 hours is backlog; and each CI workflow's run count, median and max minutes, failures and cancellations. It needs `gh`, signed in, and `jq` on the path, which it calls directly to add the run windows up. The default `since` is seven days ago.
 
@@ -19,6 +55,7 @@ The runs API returns at most 1000 results for any `created` filter, so the runs 
 The merge queue in front of main is on (2026-12-18). GitHub's native stacked pull requests in place of the steward moving children, and a review budget, are decided and not built (EE-333).
 
 The verifier agent gives no verdict of its own. An `evidence` job with no secret runs the checks the change touches, stopping the quick check after 12 minutes, writes the change and its commits to files, and the agent reads them beside the checks' output and lists what it checked, each defect and each claim it could not settle. The workflow passes the head only when something was checked, nothing is a defect, and each claim left is settled by a required check (`test`, `docs-required` or `preflight`), which the merge waits for anyway. Any other doubt stops the merge instead of outliving it. The agent follows [`verifier.md`](./verifier.md) as main has it, never the branch's copy. `node packages/daedalus/scripts/ship/verifier-verdict-test.ts` runs the rule on sample answers.
+Two things among others are no doubt to it. A cited source that was not opened (`NOT OPENED HERE`) is left to `test`, which stays red until it has been opened. What a change says it does not show is a limit and not a claim, unless the same change claims it somewhere else.
 
 A merged branch is deleted, so the verifier could not check a build record that says which of its commits came first (EE-743). `builds-history.sh` gives it that history: for each build record the change adds or edits, every commit of the merged pull request that holds the record's skeleton commit, with both of its times. `verifier-agent.yml` runs main's copy of the script in the verifier's own job, where the branch's code never runs. It makes only GET calls to this repository, and uses nothing from a record but a skeleton that is a whole commit id. When GitHub does not answer, the file says so and the claim stays unsettled. A commit's times come from the machine that made it, so they show what git holds and not when a test was first written. `node packages/daedalus/scripts/ship/builds-history-test.ts` runs the script and the workflow's step against a `gh` that answers from a file.
 
@@ -42,7 +79,7 @@ sequenceDiagram
   Y->>S: reads verifier, which waits, and settles it
 ```
 
-`settle-quotes.sh` settles the verdict from both sides, so it does not matter which comes first: each workflow writes its own status before it reads the other's. [The model](../../../../docs/master/daedalus/models/quotes/README.md) shows what goes wrong otherwise. If the verifier's job is stopped between its write and its read, the verdict stays pending, and posting the comparison again settles it. Matching quotes never pass a change with a defect or another doubt.
+`settle-quotes.sh` settles the verdict from both sides, so it does not matter which comes first: each workflow writes its own status before it reads the other's. GitHub's list shows a new status a moment late, so the script goes on looking until nothing has changed for 25 seconds, and `node packages/daedalus/scripts/ship/quotes-late-read-test.ts` tests that. [The model](../../../../docs/master/daedalus/models/quotes/README.md) shows what goes wrong otherwise. If the verifier's job is stopped between its write and its read, or a status shows later than that, the verdict stays pending, and posting the comparison again settles it. Matching quotes never pass a change with a defect or another doubt.
 
 Where the person chose an option on a card and wrote nothing, the record cites the card and the message of the choice, and quotes the whole label of the chosen option. The script reads the choice: another option, another card, or a card that a Claude closed does not count. `node packages/daedalus/scripts/ship/quotes-card-test.ts` tests it.
 

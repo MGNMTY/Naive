@@ -70,8 +70,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business's offerings match its goals and what customers were shown to need. | Goals and weights from Strategy, read as records. |
 | Function | Twelve processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. A need for a missing record type: the needs view. |
 | Authority | Six decisions only a person makes: concept selection, version commit, continue or stop, launch readiness, the warranty promise, the recall strategy. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). An agent never marks a product or a capability live or retired: a person does, or Naive within such a limit, and an agent's attempt is held ([EE-610](../../decisions/EE-610.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of `bug` and `ip-asset` today. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | Ten record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Behavior | Lifecycles of `bug`, `ip-asset`, `product`, `product-capability` and `warranty-claim-code`. The capability's states proposed, building, live, retired (PD-2). | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | Eleven record types owned at 2.0, 2.1, 2.2 and 2.3 (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Three compiled documents: the product roadmap, the product specification, the market study. | Computed inputs: product-market fit, competitor signals, the money summary. |
 | Effects | None of its own. What leaves the box leaves as a delivery of the function that sends it. | None. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -106,14 +106,16 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 Every contract gives each event one sender by the same rule:
 
-- A program writes a draft (`create`, `propose`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
+- A program writes a draft (`create`, `retire-proposed`) after a model step whose output passed the schema check. The sender is code.
 - An agent writes a product or a capability first and moves it to building (`propose` and `build` of those two kinds). The sender is the model, and nothing waits (EE-660).
-- Every other act the code opens to `anyone` (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
+- Every other act (`file`, `mark-duplicate`, `reopen`, `resolve`, `start`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The bug's schema still opens its events to `anyone`, so an agent can fire them itself (not built: narrowing `by: anyone` is one build for every kind, EE-348). The two events of a product and a capability stay open, because a person agreed that (EE-660).
+The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
 
-The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code today.
+The two events of a product and a capability stay open, because a person agreed that (EE-660).
+
+The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is what the code did before.
 
 | Model | Design config | Bug config |
 |---|---|---|
@@ -127,7 +129,7 @@ The Bug and Register design configs also hold PersonOnly (a state only a person'
 
 `ip-asset` moved here from the external relationships view, because the venture view's edge case E4 gives it to Products. Its writers are 2.1.3.1 and 2.1.3.3, and its owner is 2.1.
 
-Kinds the re-derivation owes and no contract holds yet: `version-scope`, `requirement`, `bill-of-materials`, `anatomy-answers`, and the two new record types of the needs, `warranty-policy` and `technology-assessment`. `anatomy-input` and `work-item` are no longer record types of this view ([EE-615](../../decisions/EE-615.json)). Two of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
+Kinds the re-derivation owes and no contract holds yet: `version-scope`, `requirement`, `bill-of-materials`, `anatomy-answers`, and the two new record types of the needs, `warranty-policy` and `technology-assessment`. `anatomy-input` ([EE-573](../../decisions/EE-573.json)) and `work-item` ([EE-615](../../decisions/EE-615.json)) are no longer record types of this view. Two of these have a record schema with no transitions table, so no machine can be generated for them yet (Open work).
 
 ## Runtime view
 
@@ -147,7 +149,7 @@ sequenceDiagram
 
 1. A person writes the bug through the door as a signed act. Node `bug`: absent to open (`file`, person).
 2. A person reads it and acts in the web app. Node `bug`: open to in-progress (`start`, person).
-3. Failure, the bug path of Bug-anyone.cfg: an agent fires `file` itself, with no person. TLC's path is two states long: absent, then open with `by = agent`. Under the design (Bug-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Register-anyone.cfg for the other kinds of this view, and their design configs hold (Register-design.cfg).
+3. Failure, the bug path of Bug-anyone.cfg: an agent fires `file` itself, with no person. TLC's path is two states long: absent, then open with `by = agent`. Under the design (Bug-design.cfg) the agent's attempt is held and the node stays absent. The same path breaks Register-anyone.cfg for the kinds on the Register model, and their design config holds (Register-design.cfg).
 4. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 5. End: the node is in-progress.
 
@@ -230,9 +232,9 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | Model and config | What it allows | Result (TLC) |
 |---|---|---|
 | [Bug](models/bug/Bug.tla), Bug-design.cfg | only a person files, starts, resolves or reopens a bug | holds |
-| Bug-anyone.cfg | the code today: anyone, an agent included, may fire those events | breaks AgentNeverMoves |
+| Bug-anyone.cfg | the code before: anyone, an agent included, could fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for `ip-asset` | holds |
-| Register-anyone.cfg | the code today | breaks AgentNeverMoves |
+| Register-anyone.cfg | the code before | breaks AgentNeverMoves |
 | [Product status](models/product-status/ProductStatus.tla), ProductStatus-product.cfg and ProductStatus-capability.cfg | one order for each record, only a person marks it live or retired or changes what a live one says, and nothing else waits | hold |
 | ProductStatus-unheld.cfg | the code before EE-610: any write sets any status | breaks LiveOrRetiredByPerson |
 | ProductStatus-all-held.cfg | the code before EE-660: an agent's every step waits | breaks DraftsNeverWait |

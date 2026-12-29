@@ -8,13 +8,14 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { TransactionTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EmploymentContract, Founder, PayDueComputation, PayPeriodEnded } from "../../../shared/owed.ts";
+import { Founder, PayDueComputation, PayPeriodEnded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PayRun } from "../../../../records/types/pay-run.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Timesheet } from "../../../../records/types/timesheet.record.ts";
+import { EmploymentContract } from "../../../../records/types/employment-contract.record.ts";
 
 const PayDue = owed("pay-due", "record-type", "a derived record type with no module yet");
 const PayRunRequest = owed("pay-run", "request", "a request kind with no module yet", "pay run");

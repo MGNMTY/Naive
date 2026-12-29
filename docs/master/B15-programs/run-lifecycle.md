@@ -30,6 +30,12 @@ Model [`RunVersion.tla`](models/run-lifecycle/RunVersion.tla). Invariant: a live
 3. When an input is written, each output that read it raises one re-run request by type through the door ([B8](../B8-inputs-import-fail-request/README.md)). A request already open absorbs the next change.
 4. A person-confirmed output that goes stale is never rewritten by code. The re-run drafts a new version beside it, and the person confirms it or keeps the old one.
 
+A program that says `behind: true` is told, before each of its steps, which of its process's own live records rest on an older input ([`behind.ts`](../../../packages/naive/src/engine/program/behind.ts)). For each it gets the record, the activity that read the input, the input, the version that was read and the version that stands, or null when that record is gone. It is worked out each time from what the writes named, in a folder and on Postgres, and decides nothing: a program reads it in a guard or a task and says itself what is worked out again.
+
+An entry also says who moved the input: `by` is the activity of the same process whose task wrote the version that stands, and is left out when anybody else did. So a program can leave a settled question closed when its own activity changed the input afterwards. What a person was shown is kept apart from what the activity's other tasks read, so neither hides that the other rests on something older. When the other tasks have read the version that stands and only the person's words still rest on an older one, the entry says `redone`.
+
+Four things it does not show. A record that a run looked at again and rightly left alone leaves no trace of that look, so it is still shown. A new record of a type that was read is not an older version of anything, so it is not shown. When a person, or the activity's other tasks, read one input more than once for one record, only the last reading of each counts. A run about one record, such as one support case, isn't shown records that belong to another.
+
 Model [`Staleness.tla`](models/staleness/Staleness.tla). Invariants: current means fresh. Stale has an open request.
 
 | Config | Result |
@@ -390,6 +396,7 @@ Shape (pstack architect). A: a person step after each task. B: the run sees its 
 8. A program asks once for each activity by placing its person task after the tasks that fill the record. The runner adds no question and removes none.
 9. A yes given outside the run, on a guarded draft built on another, is that person's own act. It makes the draft live, whatever it was built on.
 10. A draft the door holds may be one that no task of its activity asks a person about, for example when the business wants to approve every request itself. When the activity's check fails, and would pass if those drafts were live, a yes is all that is missing. The run then asks for it once and goes on after the answer (`askToLetThrough` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts)). Work that would not pass with a yes either is tried again first. A no says why, and the work is done again with that reason. The same words are never asked about twice, so work that can only give them again ends at the question whether to try again. Where a person task of the activity asks about that record type, its own rule says when, and nothing is asked beside it.
+11. A draft that a later task writes again is still the run's own, and what was built on it stays built on it. In a folder it keeps its file. On Postgres it is another draft with another name, so the run carries the new name over ([`refill-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/refill-on-postgres-test.ts)). The record it becomes rests on what every task of the draft read, and a record built on the draft rests on the version the draft became.
 
 Model [`HeldChain.tla`](models/held-chain/README.md).
 

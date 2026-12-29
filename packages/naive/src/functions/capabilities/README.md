@@ -21,8 +21,10 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | Path | Holds |
 |---|---|
 | [function.json](./function.json) | The manifest: purpose, intake, measures, capability clusters |
-| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `metric` (`capabilities/metrics/[id]`), `metric-reading` (`capabilities/metric-readings/[id]`), `benchmark-comparison` (`capabilities/benchmarks/[id]`), `knowledge-article` (`capabilities/knowledge-articles/[id]`), `project-stakeholder-register` (`capabilities/stakeholders/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. `project` (`capabilities/projects/[id]`) is listed in [`../shared/record-types.json`](../shared/record-types.json), because Products writes it too (EE-615). |
+| [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `metric` (`capabilities/metrics/[id]`), `metric-reading` (`capabilities/metric-readings/[id]`), `benchmark-comparison` (`capabilities/benchmarks/[id]`), `knowledge-article` (`capabilities/knowledge-articles/[id]`), `project` (`capabilities/projects/[id]`), `project-stakeholder-register` (`capabilities/stakeholders/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
+| [document-contents.json](./document-contents.json) | What each activity, and each process with no activity, must document, from published templates and methods named per row, and whether a record can hold each part. `node packages/naive/src/checks/check-document-contents.ts` holds it to the record schemas |
+| [document-sources.json](./document-sources.json) | For each published document the register cites: its address, the day it was opened and the headings found in it |
 | [design-documents.registry.json](./design-documents.registry.json) | A record |
 | [handoff-v2.md](./handoff-v2.md) | Handoff v2: the handoff format |
 

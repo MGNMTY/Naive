@@ -107,6 +107,26 @@
       "paths": "packages/daedalus/src/rules/registry.ts",
       "verdict": "keep",
       "why": "Registers the counting check beside the others the canary runs."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Names the view the record-changed model sits in, the Element contract view."
+    },
+    {
+      "paths": "packages/naive/src/checks/inputs-on-change.json",
+      "verdict": "add",
+      "why": "The baseline of inputs that state nothing about a changed record, as a file that says it may only shrink, read by check-inputs-on-change.ts."
+    },
+    {
+      "paths": "packages/daedalus/scripts/preflight-baselines.ts",
+      "verdict": "keep",
+      "why": "Registers that baseline with its check, so a change that raises it fails (EE-409)."
+    },
+    {
+      "paths": "packages/naive/src/records/data-model.json",
+      "verdict": "keep",
+      "why": "Names the baseline file packages/naive/src/checks/inputs-on-change.json as repository tooling, not a record, so the data model check covers it."
     }
   ]
 }
