@@ -1,0 +1,51 @@
+{
+  "id": "before-push-repairs-and-mark",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-763",
+    "EE-703"
+  ],
+  "no_design": "It changes two things in the push command of EE-763: what a later reading is told about the last findings, and a mark in the pull request's text that names the commits that went up through the command. What has to pass before a push does not change, and no record, state or event of a business does. The mark is for counting. Anyone can write one by hand, so nothing is decided by it. One expectation of before-push-test.ts, the locked test of the build before-push, now names the mark the text gains.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-763",
+        "case": "a later reading is told that words which explain a fault do not repair it",
+        "test": "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "the text names each commit that went up through the command, once, and keeps the earlier ones",
+        "test": "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a branch with no pull request gets the mark in the file that holds its text",
+        "test": "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "nothing that was refused is marked",
+        "test": "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "the mark makes no other text, and anything else in its place does",
+        "test": "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+    ],
+    "frozen": [
+      "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
+    ],
+    "agreed_by": "EE-763"
+  }
+}
