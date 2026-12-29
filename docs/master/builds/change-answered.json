@@ -10,6 +10,7 @@
     "EE-609",
     "EE-646",
     "EE-654",
+    "EE-689",
     "EE-698"
   ],
   "no_design": "It adds one state to a request, answered, and three building blocks a program may use, on the shape EE-654 agreed. The loop it makes, a change asked for, looked at and asked for again, has a checked model, change-after, and a run walked from start to end on its page. The code came before this record. The name of such a request was begun shortly before Torian agreed the change (EE-654), and the rest after. The tests were written apart from the code, on a branch nobody else could see, so nothing on record shows that they failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
@@ -84,6 +85,20 @@
     "agreed_by": "EE-654",
     "models": [
       "change-after"
+    ],
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/program/change-after-test.ts",
+        "at": "eb876cdb4d3056161a8196c6901e321b2e578951",
+        "what": "One more case: the later process starts when a change is asked for, and again when the open request says a further one. The older cases stay as they were. This is an extra case, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/checks/check-programs-change-after-test.ts",
+        "at": "eb876cdb4d3056161a8196c6901e321b2e578951",
+        "what": "The comment at the top names the condition by its new number, AE-12. No case changes. This is housekeeping, one of the kinds EE-689 names.",
+        "agreed_by": "EE-689"
+      }
     ]
   }
 }
