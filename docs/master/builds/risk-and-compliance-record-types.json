@@ -30,19 +30,19 @@
     "corrections": [
       {
         "file": "packages/naive/src/functions/risk-and-compliance/record-types-that-wait-test.ts",
-        "at": "c4c5b3567ee13e9de65747c34dacad08c45f7500",
+        "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
         "what": "The crisis arrangement case lost its mark `todo`, because the type it waited for is there. It now has to pass, where a failure was allowed before. What it asks is unchanged.",
         "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for.ts",
-        "at": "c4c5b3567ee13e9de65747c34dacad08c45f7500",
+        "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
         "what": "Two comments. One said that the crisis arrangement still waits for its type, and one that no choice is built. Nothing the tests read is changed.",
         "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/functions/risk-and-compliance/record-types-asked-for-test.ts",
-        "at": "c4c5b3567ee13e9de65747c34dacad08c45f7500",
+        "at": "c0031ee498c42c4ed14c170740589b8985537ed0",
         "what": "One comment, which said that the two moved cases land with the types they need. What it asks is unchanged.",
         "agreed_by": "EE-689"
       }
