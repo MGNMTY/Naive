@@ -49,7 +49,15 @@ const run = async (mode: Mode, answers: Readonly<Record<string, readonly Opened[
 };
 const both = { [A]: [page(...HEADINGS)], [B]: [page(...HEADINGS)] };
 
+// The small repository's own list of registers with no headings. The check reads the list of the folder it is run on.
+const list = "packages/naive/src/checks/registers-without-sources.json";
+const listed = (...functions: readonly string[]) => {
+  mkdirSync(join(dir, "packages/naive/src/checks"), { recursive: true });
+  writeFileSync(join(dir, list), JSON.stringify({ says: "", functions }));
+};
+
 try {
+  listed("strategy", "products");
   register("strategy", { "1.1": A });
   register("products", { "2.1": A });
   register("people", { "7.1": A });
@@ -87,10 +95,11 @@ try {
   ok("a new register may leave a source that refuses programs to a person, and says so in its count", fresh.findings.length === 0 && fresh.byHand === 1 && fresh.reads.every((r) => r.problem === null) && fresh.asked.filter((u) => u === A).length === 1, fresh);
 
   // The list of registers with no headings, as main has it with one name fewer than here.
-  const list = "packages/naive/src/checks/registers-without-sources.json";
-  mkdirSync(join(dir, "packages/naive/src/checks"), { recursive: true });
-  writeFileSync(join(dir, list), JSON.stringify({ says: "", functions: ["strategy"] }));
+  listed("strategy");
   git("add", list); git("commit", "-qm", "main keeps the list"); git("update-ref", "refs/remotes/origin/main", "HEAD");
+  const short = await run("none", both);
+  ok("a register whose name was taken out of the list before it has headings fails by name", short.findings.some((f) => f.startsWith("products has a register")) && !short.findings.some((f) => f.startsWith("strategy")), short.findings);
+  listed("strategy", "products");
   const grown = await run("none", both);
   ok("a register that joins the list of those without headings fails by name, and the ones on main do not", grown.findings.filter((f) => f.includes("may only shrink")).join().startsWith("products") && !grown.findings.some((f) => f.startsWith("strategy")), grown.findings);
 } finally { rmSync(dir, { recursive: true, force: true }); }

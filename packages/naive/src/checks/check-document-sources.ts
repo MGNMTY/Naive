@@ -1,4 +1,4 @@
-// Whether the documents a function's register cites hold the headings that were noted from them.
+// Whether the documents that the sourced rows of a function's register cite hold the headings that were noted from them.
 //   node packages/naive/src/checks/check-document-sources.ts                opens what this change touches
 //   node packages/naive/src/checks/check-document-sources.ts --none         opens nothing
 //   node packages/naive/src/checks/check-document-sources.ts --all [<function>]   opens every source that a program can open
@@ -6,9 +6,9 @@
 //
 // Where the machine has a proxy it is used: the check starts itself again with Node told to, and never goes past it.
 //
-// A register (`document-contents.json`, one per function) cites a published document per row. Beside it stands
-// `document-sources.json`: for each of those rows the address, the day it was opened, and at least three headings or field
-// labels found there, word for word. Headings only: no passage of a source is copied here.
+// A row of a register (`document-contents.json`, one per function) with the basis `sourced` cites a published document.
+// Beside the register stands `document-sources.json`: for each of those rows the address, the day it was opened, and at least
+// three headings or field labels found there, word for word. Headings only: no passage of a source is copied here.
 //
 // test.ts names the functions' folder after the script. The script reads that folder anyway; the name is what makes the
 // quick check run this step when only a register or its sources changed.
@@ -29,7 +29,7 @@
 // merge queue and main open nothing, so a site that goes down turns no other change red.
 //
 // What it does not check: that a source is the best one to follow, that all of it was read, or that the contents of a row
-// follow from it. It shows that the document is there and holds the headings the contents were taken from.
+// follow from it. It shows that the document is there and holds the headings noted for the row.
 
 import { join } from "node:path";
 import { Clock, Context, type Duration, Effect, Layer, Schedule, Semaphore } from "effect";
@@ -41,7 +41,7 @@ import { runMain } from "../core/effect/run.ts";
 import { notRead, urlProblem } from "../engine/program/sources.ts";
 import { localDate, now } from "../platform/clock.ts";
 import { type Register, registersIn } from "./check-document-contents.ts";
-import without from "./registers-without-sources.json" with { type: "json" };
+import listed from "./registers-without-sources.json" with { type: "json" };
 import { plain, sourceText } from "./source-text.ts";
 
 const root = new URL("../../../..", import.meta.url).pathname;
@@ -167,8 +167,8 @@ export const OpenerLive: Layer.Layer<"naive/checks/Opener"> = openerThatWaits(PA
 /** The list of registers with no `document-sources.json` yet. */
 type Without = { readonly says: string; readonly functions: readonly string[] };
 const WITHOUT_AT = "packages/naive/src/checks/registers-without-sources.json";
-/** Registers with no `document-sources.json` yet. It may only shrink. */
-export const WITHOUT: Without["functions"] = without.functions;
+/** That list in this repository. It may only shrink. */
+export const WITHOUT: Without["functions"] = listed.functions;
 
 /** The functions that joined the list since the base. A base that has no such list is from before the check. Pure. */
 const joined = (before: Without | null, now: readonly string[]): readonly string[] =>
@@ -178,7 +178,7 @@ const joined = (before: Without | null, now: readonly string[]): readonly string
 export const unnoted = (registers: readonly { readonly function: string; readonly sources: Sources | null }[], without: readonly string[]): readonly string[] =>
   registers.flatMap((r) => {
     const listed = without.includes(r.function);
-    if (r.sources === null && !listed) return [`${r.function} has a register and no document-sources.json, which says for each row what was read in the document it cites`];
+    if (r.sources === null && !listed) return [`${r.function} has a register and no document-sources.json, which says for each sourced row what was read in the document it cites`];
     if (r.sources !== null && listed) return [`${r.function} has its document-sources.json by now: take it out of ${WITHOUT_AT}`];
     return [];
   });
@@ -333,8 +333,10 @@ export const checkDocumentSources = Effect.fn("checkDocumentSources")(function* 
     open.push(...toOpen(from, to));
     ask.push(...toAsk(from, to));
   }
-  findings.push(...unnoted(registers, WITHOUT));
-  if (base !== null) findings.push(...joined((yield* onBase(at, base, WITHOUT_AT)) as Without | null, WITHOUT));
+  // The list of the folder the check is run on, as its registers are. A folder with no list has no register left without.
+  const without = (yield* fs.exists(join(at, WITHOUT_AT))) ? ((yield* readJson(join(at, WITHOUT_AT))) as Without).functions : [];
+  findings.push(...unnoted(registers, without));
+  if (base !== null) findings.push(...joined((yield* onBase(at, base, WITHOUT_AT)) as Without | null, without));
   const reads = [...yield* readEntries(open), ...yield* Effect.forEach(ask, askEntry, { concurrency: 2 })];
   return { findings: findings as readonly string[], reads, entries, byHand, registers: registers.length };
 });
@@ -354,7 +356,7 @@ export const sayRun = (r: { readonly reads: readonly Read[]; readonly findings: 
   return { code: 0, lines: [...said,
     `pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`,
     `pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`,
-    `note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`] };
+    ...(WITHOUT.length ? [`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`] : [])] };
 };
 
 /** Prints the lines and ends with the code once all of them are handed over. What is printed to a pipe waits for its reader, and a process that ends itself before that loses the last lines. */
