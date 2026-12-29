@@ -1,0 +1,62 @@
+{
+  "id": "real-starts",
+  "realizes": [
+    "B15"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-484",
+    "EE-698"
+  ],
+  "no_design": "It narrows what an existing check counts. No record, step or lifecycle is added, so there is nothing to walk or play. The code came before this record: both were split from finished work, after Torian had agreed the change (EE-607), so nothing shows that the tests failed first. Torian allowed such work to merge when its record says so (EE-698), and nothing new may.",
+  "spec": {
+    "version": 2,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Graph.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "B15",
+        "case": "a program that only reads what was written is not counted, and one that also listens for it is counted once",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "twenty-one readers of one record pass the limit and twenty-one listeners do not",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "two runs that wait for one record both go on when it is written, so two readers that write one record are still refused",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a way round through a reader is still refused as a loop",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the limit stays 20 with no exceptions",
+        "test": "packages/naive/src/checks/check-programs-real-starts-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/check-programs-real-starts-test.ts"
+    ],
+    "skeleton": "682febaa86ba6d575b362850d33e257da994af8d",
+    "frozen": [
+      "packages/naive/src/checks/check-programs-real-starts-test.ts"
+    ],
+    "agreed_by": "EE-607",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/check-programs-real-starts-test.ts",
+        "at": "ca12cbdedae7b7015f01d376bf437be32e09424d",
+        "what": "Two made-up processes in one case only listed the record they share, and a listed record no longer counts as written. They now have a step that writes it. What the case expects is the same.",
+        "agreed_by": "EE-681"
+      }
+    ]
+  }
+}

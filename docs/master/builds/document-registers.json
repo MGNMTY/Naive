@@ -45,7 +45,7 @@
     },
     {
       "function": "Assets",
-      "landed": false
+      "landed": true
     },
     {
       "function": "Service Delivery",
