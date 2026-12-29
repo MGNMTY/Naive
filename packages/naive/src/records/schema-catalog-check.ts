@@ -11,6 +11,8 @@
 //   and compares those lines with the shrink-only baseline schema-catalog-baseline.json the way
 //   check-contact-details.ts does: a finding the baseline lacks fails, and a baseline line no longer found fails
 //   until the baseline is lowered.
+// - A schema the branch left as it was where it left main is read as main has it now, so what main changed since is no
+//   finding on a branch that has not joined main yet. One the branch changed is held to main's newest copy.
 // - The command line reads --base <ref> (default origin/main), prints the verdict and exits 1 when the result is not
 //   ok. It is a step of node test.ts, whose arguments also name "packages/naive/src/records", so quick-check runs it
 //   when any record schema changes.
@@ -103,11 +105,14 @@ export const readRecordSchemaCatalog = Effect.fn("readRecordSchemaCatalog")(func
   root: string,
   ref?: string,
 ): Effect.fn.Return<readonly RecordSchemaVersion[], CannotRun | Refused | ParseError | IoError | NotFound, Services> {
-  const contents = ref === undefined ? yield* schemasInTree(root) : yield* schemasAtRef(root, ref);
+  return yield* catalogOf(ref === undefined ? yield* schemasInTree(root) : yield* schemasAtRef(root, ref), ref === undefined ? `${join(root, SCHEMA_DIR)}/` : `${ref}:${SCHEMA_DIR}/`);
+});
+
+/** The schemas of one place, each with its type and version. `where` is what a parse error puts before the file's name. */
+const catalogOf = Effect.fnUntraced(function* (contents: ReadonlyMap<string, string>, where: string): Effect.fn.Return<readonly RecordSchemaVersion[], ParseError> {
   const catalog: RecordSchemaVersion[] = [];
   for (const file of [...contents.keys()].sort()) {
-    const at = ref === undefined ? join(root, SCHEMA_DIR, file) : `${ref}:${SCHEMA_DIR}/${file}`;
-    const schema = yield* parseSchema(at, contents.get(file) ?? "");
+    const schema = yield* parseSchema(`${where}${file}`, contents.get(file) ?? "");
     const v = schema["x-schema-version"];
     catalog.push({
       type: file.slice(0, -SUFFIX.length),
@@ -133,10 +138,24 @@ const listedFindings = Effect.fnUntraced(function* (root: string) {
   return Array.isArray(parsed.findings) ? parsed.findings.filter((l): l is string => typeof l === "string") : [];
 });
 
+/** The working tree's schemas as they will stand joined with the base: one the branch left as it was where it left the base is the base's own. */
+const schemasJoined = Effect.fnUntraced(function* (root: string, base: string) {
+  const joined = yield* schemasInTree(root), theirs = yield* schemasAtRef(root, base);
+  // With no common commit nothing tells whose change a difference is, so the branch answers for all of it, as it did.
+  const fork = yield* git(root, ["merge-base", base, "HEAD"]).pipe(Effect.map((t) => t.trim()), Effect.orElseSucceed(() => base));
+  const before = yield* schemasAtRef(root, fork);
+  for (const name of new Set([...theirs.keys(), ...before.keys()])) {
+    if (joined.get(name) !== before.get(name)) continue;
+    const now = theirs.get(name);
+    if (now === undefined) joined.delete(name); else joined.set(name, now);
+  }
+  return joined;
+});
+
 /** checkSchemaCatalog over the real record schemas against the base ref's copies, judged against the baseline. */
 const judgeSchemaCatalog = Effect.fnUntraced(function* (root: string, base: string): Effect.fn.Return<SchemaCatalogRun, unknown, Services> {
   const before = yield* readRecordSchemaCatalog(root, base);
-  const after = yield* readRecordSchemaCatalog(root);
+  const after = yield* catalogOf(yield* schemasJoined(root, base), `${join(root, SCHEMA_DIR)}/`);
   const result = checkSchemaCatalog(before, after, registeredMigrations(root));
   const findings = result.findings.map((f) => `${f.type}: v${f.fromVersion} to v${f.toVersion}: ${f.reasons.join("; ")}`);
   const listed = yield* listedFindings(root);
