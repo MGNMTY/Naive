@@ -49,7 +49,7 @@
     "acceptance": [
       "packages/naive/src/engine/connections/replies-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d8e9e1373f347a91d14919eebcdef7e1de3907aa",
     "frozen": [
       "packages/naive/src/engine/connections/replies-test.ts"
     ],

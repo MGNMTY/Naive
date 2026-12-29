@@ -189,6 +189,7 @@
     "business-record-on-postgres",
     "rules-read-the-tables",
     "runs-side-by-side",
+    "gmail-replies",
     "empty-fields-on-postgres",
     "column-names-on-postgres",
     "record-tables",
