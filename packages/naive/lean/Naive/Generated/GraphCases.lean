@@ -2440,6 +2440,8 @@ example : step copy_element "missing" "no-such-event" { principal := .system, sy
 
 /-! ## corrective-action: the rows of audit, whose 148 cases are its own -/
 
+/-! ## crisis-arrangement: the rows of advocacy-position, whose 148 cases are its own -/
+
 /-! ## customer-journey: the rows of advocacy-position, whose 148 cases are its own -/
 
 /-! ## customs-declaration: the rows of contract, whose 154 cases are its own -/
@@ -3877,6 +3879,10 @@ example : step idea_slot "empty" "no-such-event" { principal := .system, system 
 
 /-! ## ip-asset: the rows of access-grant, whose 68 cases are its own -/
 
+/-! ## it-calendar-entry: the rows of access-grant, whose 68 cases are its own -/
+
+/-! ## it-customer-need: the rows of audit-finding, whose 148 cases are its own -/
+
 /-! ## job-family: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## job-requisition: 148 cases over 6 states and 6 events -/
@@ -4834,6 +4840,8 @@ example : step opportunity "absent" "no-such-event" { principal := .system, syst
 /-! ## pay-run: the rows of exercise, whose 186 cases are its own -/
 
 /-! ## payment: the rows of background-check, whose 200 cases are its own -/
+
+/-! ## penetration-test: the rows of audit, whose 148 cases are its own -/
 
 /-! ## performance-review: the rows of advocacy-position, whose 148 cases are its own -/
 
@@ -6482,6 +6490,8 @@ example : step role "absent" "no-such-event" { principal := .system, system := "
 
 /-! ## sales-order: the rows of contract, whose 154 cases are its own -/
 
+/-! ## security-alert: the rows of audit-finding, whose 148 cases are its own -/
+
 /-! ## segment: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## service: the rows of access-grant, whose 68 cases are its own -/
@@ -7497,6 +7507,8 @@ example : step support_case "absent" "no-such-event" { principal := .system, sys
 
 /-! ## survey: the rows of audit, whose 148 cases are its own -/
 
+/-! ## system-test: the rows of advocacy-position, whose 148 cases are its own -/
+
 /-! ## target-part: 52 cases over 3 states and 4 events -/
 
 example : step target_part "absent" "add" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "proposed", verdict := .moved } := by decide
@@ -7557,6 +7569,8 @@ example : step target_part "absent" "no-such-event" { principal := .system, syst
 /-! ## timesheet: the rows of background-check, whose 200 cases are its own -/
 
 /-! ## training-plan: the rows of advocacy-position, whose 148 cases are its own -/
+
+/-! ## user-account: the rows of access-grant, whose 68 cases are its own -/
 
 /-! ## venture-data-model: the rows of advocacy-position, whose 148 cases are its own -/
 

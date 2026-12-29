@@ -2393,7 +2393,7 @@
      "item": "What the work will cost",
      "state": "absent",
      "fix": "other-record",
-     "note": "No money field sits on control, policy or corrective-action. obligation-assessment.cost_to_meet holds what meeting a rule is expected to cost, and 11.2.2.2 writes it. Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
+     "note": "No field of control, policy or corrective-action says what the work costs. obligation-assessment.cost_to_meet holds what meeting a rule is expected to cost, and 11.2.2.2 writes it. Not in the source of this row: see https://csrc.nist.gov/files/pubs/sp/800/171/r2/upd1/final/docs/cui-plan-of-action-template-final.docx",
      "fields": [],
      "holder": "obligation-assessment"
     },
@@ -2532,7 +2532,7 @@
    "document": "Compliance scorecard",
    "alternative": "One-page compliance status report with a colour per area",
    "basis": "sourced",
-   "source": "https://bov.vcu.edu/media/bov/assets/pdfs/agendas/audit-integrity-and-compliance-committee/MeetingBook-Audit,IntegrityandComplianceCommittee-OpenSession-1.pdf",
+   "source": "https://www.parklandhealth.org/Uploads/Public/Documents/PDFs/BOM/2025/2025-05-07%20GCEC%20Packet%20OPEN%20SESSION.pdf",
    "writes": [],
    "contents": [
     {
@@ -3246,7 +3246,7 @@
      "item": "Who was consulted while it was drafted, and what they said",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of policy names anyone but its owner; meeting.attendees[].id and minutes[].text hold who was asked and what each said. Part of this is not in the source of this row (what they said): our own addition.",
+     "note": "policy names its owner and who carries each rule out, and nobody who was asked about it; meeting.attendees[].id and minutes[].text hold who was asked and what each said. Part of this is not in the source of this row (what they said): our own addition.",
      "fields": [],
      "holder": "meeting"
     },
@@ -3418,9 +3418,10 @@
     {
      "item": "What counts as a disruption, and who may start the plan",
      "state": "absent",
-     "fix": "add-field",
-     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it (a record type that is not in the data model yet). Part of this is not in the source of this row (what counts as a disruption): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "set_by set the limits and owner keeps the plan current, and neither may declare; crisis-arrangement.signs, may_start and stands_in say when it begins and who may start it. Part of this is not in the source of this row (what counts as a disruption): our own addition.",
+     "fields": [],
+     "holder": "crisis-arrangement"
     },
     {
      "item": "Who does each part, and who takes over when that person cannot",
@@ -3455,16 +3456,18 @@
     {
      "item": "Who is told during the outage, by when, how, and by whom",
      "state": "absent",
-     "fix": "add-field",
-     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, how, and the way used when the usual one is down, but not by when or by whom (a record type that is not in the data model yet). Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
-     "fields": []
+     "fix": "other-record",
+     "note": "continuity-plan.obligations lists duties the plan creates; crisis-arrangement.tells holds who is told, within how many hours, by whom, how, and the way used when the usual one is down. Part of this is not in the source of this row (by when each is told, and by whom): our own addition.",
+     "fields": [],
+     "holder": "crisis-arrangement"
     },
     {
      "item": "Where copies of the plan and the contact list are kept, so they open when the usual systems do not",
      "state": "absent",
-     "fix": "add-field",
-     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it (a record type that is not in the data model yet).",
-     "fields": []
+     "fix": "other-record",
+     "note": "continuity-plan.steps[].needs says where a credential is and never where the plan is; crisis-arrangement.copies holds each place and who has it.",
+     "fields": [],
+     "holder": "crisis-arrangement"
     }
    ]
   },
