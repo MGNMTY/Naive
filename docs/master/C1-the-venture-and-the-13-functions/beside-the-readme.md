@@ -12,7 +12,7 @@ Gap table: covered by [the view's table](README.md#gap-table).
 - R1's "one function or the venture" is replaced by the confirmed T5 and T8 wording (04:18Z).
 - R4 rewritten: the boundary handoff is the B8 request rising to the lowest common ancestor; "handoff" dropped as a concept (confirmed by Torian 04:32Z).
 - R6, R8 and R9 now link the views that define them; R9 places the membership test as the last gate of the need procedure.
-- E2 and E3's first decisions (one `service-level`, one `survey`) are superseded by the T8 splits; E4's original recommendation (contract and legal-matter in 12) is withdrawn and replaced by the T8 line. Section 11 part 11's history lines are folded into each case.
+- E2 and E3's first decisions (one `service-level`, one `survey`) are superseded by the T8 splits; E4's original recommendation (contract and legal-matter in 12) is withdrawn and replaced by the T8 line. EE-598 later put `contract` back in 12 as one type. Section 11 part 11's history lines are folded into each case.
 - "The coverage check of section 6" now points to the planned check in the not-built list.
 
 ## Folded out of the view (pstack review of group C, 2026-12-15, to verify)
