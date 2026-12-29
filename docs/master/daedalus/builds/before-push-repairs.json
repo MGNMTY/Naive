@@ -23,7 +23,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/before-push-repairs-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "048a74eb0e328c33401b27009dc872d4c270d19c",
     "frozen": [
       "packages/daedalus/scripts/ship/before-push-repairs-test.ts"
     ],
