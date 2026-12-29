@@ -68,6 +68,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-document-sources.ts": plain("opens the published documents a register cites and looks for the headings noted from them; it compares letters and digits, and settles nothing symbolic"),
   "packages/naive/src/checks/check-document-sources-test.ts": plain("breaks each rule of check-document-sources.ts on a small register, on files made in the test and on a server on this machine"),
   "packages/naive/src/checks/check-document-sources-run-test.ts": plain("runs check-document-sources.ts whole over a small repository made in the test"),
+  "packages/naive/src/checks/check-document-sources-too-often-test.ts": plain("asks sites on this machine that say they are asked too often, and measures how long check-document-sources.ts waits"),
   "packages/naive/src/checks/check-inputs-on-change.ts": plain("counts the inputs that state nothing about a changed record against a baseline; it counts and compares, and settles nothing symbolic"),
   "packages/naive/src/checks/check-inputs-on-change-test.ts": plain("breaks each counting rule on made-up elements and reads the real elements' counts"),
   "packages/naive/src/checks/check-documents.ts": plain("the document catalog and the ladder (EE-218): formats, kinds and rungs that resolve, and a rung built only above an approved one; it compares ids and reads approved_by, not a term"),
