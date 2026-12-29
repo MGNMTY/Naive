@@ -13,6 +13,7 @@ import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
+import { SiteClosure } from "../../../../records/types/site-closure.record.ts";
 import { WorkOrder } from "../../../../records/types/work-order.record.ts";
 
 const SiteExitDecided = owed("site-exit-decided", "trigger", "an event with no module yet", "the founder decides to leave a site");
@@ -20,7 +21,7 @@ const SiteExitDecided = owed("site-exit-decided", "trigger", "an event with no m
 // APQC PCF 8.0, element 21582, name: "Perform abandonment"
 // APQC PCF 8.0, element 21582, definition: "Planning and performing abandonment activities. Whether facilities or equipment, ensure assets to be abandoned are safe, secure, and meet all legal, regulatory, and social/environmental responsibilities."
 // Ours, printed from the slots below, name: "Carry out the project for leaving a site for good"
-// Ours, printed from the slots below, definition: "Carry out the project for leaving a site for good, so that leaving a site for good is finished once, on time, for what was agreed. What it makes is stated by the lease record and the handover pack record. What is in it and out of it is stated by the lease record and the obligation record. When it starts and ends is stated by the lease record and the work order record. The money and hours it may use are stated by the work order record. Who works on it is stated by the work order record. What could stop it is stated by the risk record. The result is accepted only by the end lease decision. It starts when the founder decides to leave a site. It reads the lease, fixed asset, access grant, obligation and risk records. It is held to the lease's restoration and handover terms and decision rights records. The assets agent performs it. It writes the lease, work order, access grant and fixed asset records. It records the end lease decision. It raises a monitoring obligation request. It compiles handover pack."
+// Ours, printed from the slots below, definition: "Carry out the project for leaving a site for good, so that leaving a site for good is finished once, on time, for what was agreed. What it makes is stated by the lease record and the handover pack record. What is in it and out of it is stated by the lease record and the obligation record. When it starts and ends is stated by the lease record and the work order record. The money and hours it may use are stated by the work order record. Who works on it is stated by the work order record. What could stop it is stated by the risk record. The result is accepted only by the end lease decision. It starts when the founder decides to leave a site. It reads the lease, fixed asset, access grant, obligation and risk records. It is held to the lease's restoration and handover terms and decision rights records. The assets agent performs it. It writes the lease, work order, access grant, fixed asset and site closure records. It records the end lease decision. It raises a monitoring obligation request. It compiles handover pack."
 export const e10_4_10: Element = {
   id: "10.4.10", level: 3, parent: E10_4,
   pcf_id: 21582,
@@ -42,6 +43,7 @@ export const e10_4_10: Element = {
     { record: HandoverPackDocument, type: "compiled", place: "inside" },
     { record: MonitoringObligationRequest, type: "stored", place: "inside" },
     { record: EndLeaseDecision, type: "stored", place: "inside" },
+    { record: SiteClosure, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([

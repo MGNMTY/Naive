@@ -3045,6 +3045,146 @@
       },
       "why": "A founder asks many people for advice, and without the question, the stake and the outcome beside each answer the loudest advisor wins"
     },
+    "construction-plan": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "A build with no written design, order of work and sign-off point is settled day by day by whoever is on the site, and the business pays for every change"
+    },
+    "maintenance-procedure": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.5
+      },
+      "why": "While the way to service a machine lives in one person's head, the step that locks the power is the first to be skipped when someone else does it"
+    },
+    "waste-stream": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.3
+      },
+      "why": "A business that does not know what waste it makes, how dangerous it is and how long it has stood there breaks the law without noticing, and pays the most to be rid of it"
+    },
+    "asset-condition": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.5
+      },
+      "why": "A business that knows only how old its machines are finds out what state they are in on the day one stops"
+    },
+    "part-disposition": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.2,
+        "platform": 0.2
+      },
+      "why": "Once a machine is in pieces nobody can say where its battery or its drive went, unless each part has its own record from the bench to the last place"
+    },
+    "site-closure": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.3
+      },
+      "why": "A business that leaves a place without a record of what it found, shut off, cleaned and handed over can be made to pay for it years later and has nothing to show"
+    },
+    "site-diary": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.3
+      },
+      "why": "When a builder claims for a lost week or a wall has to be opened again, a business with no record of the day has only the builder's memory to go by"
+    },
+    "job-readiness": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.3
+      },
+      "why": "A crew that starts without the part, the paper or the trained person is paid to wait, or works on unsafely because it is already there"
+    },
+    "safe-work-permit": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "The jobs that maim people are short ones that nobody stopped to ask about, and afterwards nobody can show who locked what"
+    },
+    "take-back-route": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.3
+      },
+      "why": "A business that has not found out who takes its old equipment back pays to throw away what somebody would have bought, or puts a battery in the rubbish"
+    },
+    "asset-booking": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.3,
+        "platform": 0.4
+      },
+      "why": "When servicing and orders are booked in two places, the service is put off each time until the machine stops by itself"
+    },
+    "workplace-layout": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A business that takes a place of its own has to show that people can get out of it and that everyone can use it, and moving a wall later costs far more than moving a line on a plan"
+    },
+    "site-survey": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.3,
+        "platform": 0.3
+      },
+      "why": "A business that signs or drills before anyone looked can end up paying for old pollution, a use the city forbids or asbestos in its own air"
+    },
+    "cost-estimate": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.4,
+        "platform": 0.4
+      },
+      "why": "Building work that starts on one unchecked figure runs out of money half way, when stopping costs almost as much as going on"
+    },
     "service-system": {
       "base": {
         "discovery": 0,
