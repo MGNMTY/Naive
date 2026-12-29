@@ -119,7 +119,7 @@ Each Risk and compliance node kind has a build contract in [kinds/](kinds/), one
 | [exercise](kinds/exercise.json) | run | 11.4.3 | 11.4 |
 | [disclosure](kinds/disclosure.json) | its own | the disclose program | the venture |
 
-Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. The code holds an agent's attempt at each of them as a draft for a person, but for one: anyone still drafts a disclosure. That gap counts under gate contract-2.
+Every contract declares a person as the sender of each act and code as the sender of each draft and each event the evidence or the runner reports. No agent fires one of them itself: the code holds its attempt as a draft for a person, or refuses it where a person or the runner must act first-hand. One is still open: anyone drafts a disclosure. That gap counts under gate contract-2.
 
 Disclosure sits here because a disclosure to a regulator or an investor is a compliance act. Its writer is the disclose program, and no element declares that write yet.
 

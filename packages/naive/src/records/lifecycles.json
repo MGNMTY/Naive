@@ -88,7 +88,7 @@
       ]
     },
     "plan": {
-      "says": "A thing planned, then run, then met or missed: a goal, an initiative, a milestone, a raise. Only a person writes it, adopts it or says how it ended, and an agent's attempt waits for a person as a draft.",
+      "says": "A thing planned, then run, then met or missed: a goal, an initiative, a milestone, a raise. Naive's own code or a person writes it, and only a person adopts it or says how it ended. An agent's attempt waits for a person as a draft.",
       "states": {
         "planned": { "stage": "proposed", "says": "Written, and nobody has adopted it" },
         "active": { "stage": "open", "says": "Adopted and being worked" },
