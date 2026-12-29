@@ -565,7 +565,7 @@ export const steps: Step[] = [
   ["ci paths: a plan edit (JSON under docs/master/ or docs/decisions/) runs the suite but stays docs for the preflight", "node", ["packages/daedalus/scripts/ci-plan-data-test.ts"]],
   ["ci paths: a docs-only change skips the suite, and the site job starts only for the website and the files it imports", "node", ["packages/daedalus/scripts/ci-paths-test.ts"]],
   ["doc claims pinned to source lines: fresh, moved, stale, broken and unlocked, on lines in memory", "node", ["packages/daedalus/src/checks/doc-pins-test.ts"]],
-  ["doc claims pinned to source lines: --fix-pins records, repins and drops, --confirm takes a stale claim back, neither writes without --by", "node", ["packages/daedalus/src/checks/doc-pins-cli-test.ts"]],
+  ["doc claims pinned to source lines: --fix-pins records and drops, --renumber-pins repins, --confirm takes a stale claim back, none writes without --by", "node", ["packages/daedalus/src/checks/doc-pins-cli-test.ts"]],
   ["governance: examples", "node", ["packages/naive/src/checks/check-governance.ts", "packages/naive/src/records/examples/workspace"]],
   ["the canonical core and frameworks for thinking (telos-to-goals, canonical exit criteria, fallback)", "node", ["packages/naive/src/interfaces/tests/canonical-core-test.ts"]],
   ["frameworks map onto canonical records only", "node", ["packages/naive/src/engine/check-frameworks.ts"]],
