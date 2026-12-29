@@ -2183,7 +2183,7 @@ export type Contract = {
   replaces?: string;
   /** For a sale, the quote id it accepts, which holds what is sold, how much of it and the prices. Left out when it was signed without one */
   quote?: string;
-  /** The decision record id of the approval of these very terms. It is emptied as soon as a term in the draft changes, and names the new approval once there is one. Nothing is signed while it is empty */
+  /** The decision record id of the approval of these very terms. It is to be empty until these very terms are approved. Not built: emptying it when a term changes, and refusing a signature while it is empty */
   allowed_by?: string;
   /** The notice that was given to end it, or to stop its renewal. Left out while nobody has given notice, and emptied when both sides take the notice back */
   ending?: {
@@ -2192,7 +2192,7 @@ export type Contract = {
      * @format date
      */
     notice_on: string;
-    /** Which side gave it. The business gives notice only after a person decided to */
+    /** Which side gave it. A notice from the business is for a person to decide. Not built: refusing one that no person decided */
     by: "us" | "them";
     /**
      * The last day it runs because of the notice, whatever day was signed in ends
