@@ -28,7 +28,8 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. Prospective investors are covered by widening 12.1.3, directors by widening 12.3.1 and 12.3.2, and board composition by widening 12.4.2. Legal matters, intellectual property and the raise are owned by other functions, and 12 asks for them.
 
-Not built; owner F-master: the re-derived contract of External relationships. The code today holds the kinds listed under Build contracts, a stored stakeholder update and three workflows (intake, the monthly investor update and the weekly raise review).
+Not built; owner F-master: the re-derived contract of External relationships. The code today holds the four kinds listed under Build contracts, a stored stakeholder update and three workflows (intake, the monthly investor update and the weekly raise review).
+The four are `contract`, `press-release`, `partner` and `advocacy-position`. On 2026-12-29 six more joined them in that table: `advice-given`, `counsel-work`, `engagement-program`, `interest-declaration`, `ip-use` and `matter-budget`.
 
 ## Stakeholders and concerns
 
@@ -348,8 +349,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `meeting-obligation` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
-- `engagement-program` has its schema and its contract now; no program writes it yet.
+- Not built; owner F-master: record schemas for `meeting-obligation`, `engagement-program` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
+- Done of the line above on 2026-12-29: `engagement-program` has its schema and its contract, so that line is out of date on this one type. It keeps its words, because the only-shrinks check (EE-699) counts a reworded line as a new one. No program writes the type yet.
 - One build contract each for those types, with lifecycle models, and the `partner` contract folded into the relationship.
 - The writers of all 6 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
