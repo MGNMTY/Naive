@@ -1,6 +1,8 @@
 # Catch-up model
 
-The model of [the catch-up gate](../../../D11-build-readiness/gates-before-work.md#1-the-catch-up-gate): two pull requests that may come to touch one topic, each with a gate result computed on a push and kept until its next push. The gate it models is built: [`gateOf` in packages/daedalus/scripts/catch-up.ts](../../../../../packages/daedalus/scripts/catch-up.ts#L183-L200) holds two overlapping pull requests until one of them has a line for the other, whichever opened first (the bug path of `cu-newer-only.cfg`), and the preflight workflow runs it on every push and body edit (the bug path of `cu-open-only.cfg`). [`catch-up-gate-test.ts`](../../../../../packages/daedalus/scripts/catch-up-gate-test.ts) holds both bug paths as cases the gate refuses, and [`catch-up-either-test.ts`](../../../../../packages/daedalus/scripts/catch-up-either-test.ts) holds the one line that serves both (EE-629).
+The model of a rule no check follows any more ([EE-777](../../../../decisions/EE-777.json)). From 2026-12-21 to 2026-12-29 two pull requests that touched one topic had to answer each other in their text, and a gate held them until one did. The gate is gone. Of what the model names, only the topic two pull requests share is still read, for [the list of open work](../../../../../packages/daedalus/scripts/catch-up.ts#L93-L110).
+
+The files stay because the pinned release of the kit ([`company/daedalus.json`](../../../../../company/daedalus.json)) runs its own copy of the case [`model-catch-up.json`](../../../../../packages/daedalus/corpus/cases/model-catch-up.json) against this repository, and that case reads this model. They can go once the pin names a release without the case.
 
 ## Files
 
@@ -16,5 +18,3 @@ Run one config:
 ```sh
 TLA2TOOLS=~/.cache/naive/tla2tools-1.7.4.jar node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/catch-up cu-design.cfg
 ```
-
-Not modelled: more than two pull requests, a pull request that stops touching a topic, the `after` and `replaces` waits, and branches with no pull request.

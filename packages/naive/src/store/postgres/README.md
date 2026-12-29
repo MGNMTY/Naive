@@ -26,7 +26,9 @@ A business's records on Postgres, for the hosted Naive platform (EE-546). Each b
 | [`jobs.ts`](./jobs.ts) | The engine that remembers which steps of a run are finished, Effect's own, in a schema that the records' role cannot read. It is made for one run at a time. A run that was opened when one engine worked on all of them takes its saved steps along. |
 | [`run-lock.ts`](./run-lock.ts) | The two locks a copy of that engine holds while it works on a run: one named by the run, so copies on different runs never wait for each other, and one for the copy's own number. The command that started the run holds a third, on the run, through [`postgres-keeper.ts`](../../engine/program/postgres-keeper.ts). |
 | [`lock-lost-twice-test.ts`](./lock-lost-twice-test.ts) | Cuts the engine's connection and lets nothing in for a moment: the engine holds its places again, or ends, within eight seconds. |
-| [`erase.sql`](./erase.sql) | Proposed, and loaded only by its test: takes a person's words out of every record, draft and document. |
+| [`erase.sql`](./erase.sql) | Proposed, and loaded only by its tests: takes a person's words out of every record, draft and document. |
+| [`erased-files.ts`](./erased-files.ts) | `emptyFiles` takes those words out of the database's files too. Only tests call it. |
+| [`erased-files-test.ts`](./erased-files-test.ts) | Erases while a write is open in another database, while a read is open in the same one and while a table is in use, and looks for the words in every file. |
 | [`begin-test.ts`](./begin-test.ts) | Begins businesses on a real Postgres: one that cannot be written, two at once, another founder's, and a phase moved by the founder and by their assistant. |
 | [`rights-test.ts`](./rights-test.ts) | Attacks the rules with plain SQL and with many connections at once. |
 | [`people-founder-rows-test.ts`](./people-founder-rows-test.ts) | A list of people that names no founder is refused, as a version, as an AI's draft and in the words of a person's yes. |
@@ -54,6 +56,8 @@ On any other system, put the programs of Postgres 18 on the path.
 - `NAIVE_DATABASE_URL` signs in as `naive_app`, and `NAIVE_JOBS_URL` as `naive_jobs`. Both are the database's direct address, never a pooled one, because a run's claim is a lock of one session.
 - Called by: [`signed-in.ts`](../../interfaces/signed-in.ts), for `naive process` and the MCP server, and [`check-record-references.ts`](../../checks/check-record-references.ts), which reads `NAIVE_DATABASE_URL` alone and writes nothing.
 
+A business keeps one `venture` record of itself, under its own id, with its phase and the functions it runs. [`begin.ts`](./begin.ts) writes the first one, together with the business.
+
 ## What a signed decision says
 
 A decision a person settles in a run is signed as on files: who, when, in which phase, whose words, and the sha256 of each record a reason cites, over the text the record has as a file. The phase comes from the business's own `venture` record. Without one, or with a cited text that Postgres does not keep, nothing is signed and the reason is given. What a run says a person decided waits for that person ([signed-on-postgres-test.ts](../../engine/program/signed-on-postgres-test.ts)).
@@ -79,6 +83,10 @@ The short brief of a hand-off stands on the hand-off itself, in `brief_text`, wh
 ## What waits to go live
 
 A strategy document, such as the vision or the business model, is drafted at any time, and it goes live only once there is a test plan, a pre-registration (EE-700). The record types that wait are listed once, in [`engine/live-after.ts`](../../engine/live-after.ts), which a business folder reads too. Until then an AI's document waits as a draft, and a person's own document or their yes to a draft is refused, saying that the test plan is missing. A person may make it live anyway and say why: the version keeps the reason and what was missing (`despite`), and the next change is refused again. An AI's reason counts for nothing. [Erasing](./erase.sql), which is only proposed, does not reach that reason. An initiative that is only proposed is not live and does not wait. A test plan that is itself a draft does not count, and one that was taken back counts no more. As in a folder, this holds only while the business runs Strategy: its own `venture` record names the functions in `departments`, and while there is no such record every function counts ([live-after.sql](./live-after.sql), held to a folder's list by [live-after-test.ts](./live-after-test.ts)).
+
+## When erased words are gone
+
+Erasing rewrites the versions, drafts, answers and documents that hold the words, and the rows made from those versions in a record type's own table, an earlier period of a dated one too. It does not reach a run, the reason a record was taken back, a person's own name, or what the job engine keeps. Erasing writes new rows, and the old ones stay in the database's files. `emptyFiles` writes every table of the records anew (those of the schema `public`, without its own two, `erased` and `seal`). It does not write the job engine's tables, in the schema `jobs`. It also empties what Postgres keeps about the values in a table, which can hold a name that comes back often. Postgres keeps an old row while a transaction from before the erasing is open: a write in any database of the server, or a read in the same one. So `emptyFiles` measures afterwards what Postgres left out. While an old row had to stay, it refuses, marks nothing, and names the process it waits for when it may see it. A table in use is waited for five seconds. It never ends somebody else's transaction: one that never ends keeps the erasing unfinished until a person ends it, and then `emptyFiles` is asked again. The erasing is finished when `erased.left_files_at` has a time. The write-ahead log and the backups keep the words until they run out.
 
 ## Not built
 

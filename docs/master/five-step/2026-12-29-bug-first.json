@@ -1,0 +1,32 @@
+{
+  "id": "2026-12-29-bug-first",
+  "date": "2026-12-29",
+  "about": "A failing test before the code only for a bug a cheap test shows (EE-778). Question: every build had to show its test failing first, also where that proved nothing. Delete: the run of each test at the earlier commit goes for every other build that corrects no locked file.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/scripts/preflight*.ts",
+      "verdict": "keep",
+      "why": "The check that runs a build's tests. It runs them once for most builds."
+    },
+    {
+      "paths": "packages/daedalus/scripts/ship/**",
+      "verdict": "keep",
+      "why": "The command before a push, which picks the tests a change can break."
+    },
+    {
+      "paths": "packages/daedalus/src/**",
+      "verdict": "keep",
+      "why": "The times of the steps, and what is said of a build's test."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/build*.ts",
+      "verdict": "keep",
+      "why": "The words of the sixth gate, and its test."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "The step of the test that comes."
+    }
+  ]
+}

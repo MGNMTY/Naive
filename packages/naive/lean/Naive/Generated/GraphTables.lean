@@ -435,6 +435,8 @@ def copy_element : Table := {
 def corporate_transaction : Table := audit
 /-- The corrective-action kind's table, as describe in machine.ts gives it. -/
 def corrective_action : Table := audit
+/-- The crisis-arrangement kind's table, as describe in machine.ts gives it. -/
+def crisis_arrangement : Table := advocacy_position
 /-- The customer-journey kind's table, as describe in machine.ts gives it. -/
 def customer_journey : Table := advocacy_position
 /-- The customs-declaration kind's table, as describe in machine.ts gives it. -/
@@ -770,6 +772,10 @@ def inventory_item : Table := access_grant
 def invoice : Table := contract
 /-- The ip-asset kind's table, as describe in machine.ts gives it. -/
 def ip_asset : Table := access_grant
+/-- The it-calendar-entry kind's table, as describe in machine.ts gives it. -/
+def it_calendar_entry : Table := access_grant
+/-- The it-customer-need kind's table, as describe in machine.ts gives it. -/
+def it_customer_need : Table := audit_finding
 /-- The job-family kind's table, as describe in machine.ts gives it. -/
 def job_family : Table := access_grant
 /-- The job-requisition kind's table, as describe in machine.ts gives it. -/
@@ -842,6 +848,21 @@ def ledger_account : Table := access_grant
 def legal_hold : Table := audit
 /-- The legal-matter kind's table, as describe in machine.ts gives it. -/
 def legal_matter : Table := audit_finding
+/-- The limit kind's table, as describe in machine.ts gives it. -/
+def limit : Table := {
+  states := [
+    { name := "in-force", stage := .done, absorbing := false },
+    { name := "off", stage := .gone, absorbing := false }
+  ],
+  events := [
+    { kind := "turn-off", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "turn-on", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "in-force", event := "turn-off", to := some "off", guards := [] },
+    { src := "off", event := "turn-on", to := some "in-force", guards := [] }
+  ]
+}
 /-- The loop-occurrence kind's table, as describe in machine.ts gives it. -/
 def loop_occurrence : Table := {
   states := [
@@ -957,6 +978,39 @@ def obligation : Table := {
     { src := "met", event := "come-round", to := some "upcoming", guards := [] }
   ]
 }
+/-- The opportunity kind's table, as describe in machine.ts gives it. -/
+def opportunity : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "lead", stage := .proposed, absorbing := false },
+    { name := "qualified", stage := .«open», absorbing := false },
+    { name := "proposal", stage := .«open», absorbing := false },
+    { name := "negotiation", stage := .«open», absorbing := false },
+    { name := "won", stage := .done, absorbing := true },
+    { name := "lost", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "capture", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "qualify", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "offer", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "negotiate", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "win", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "lose", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "capture", to := some "lead", guards := [] },
+    { src := "lead", event := "qualify", to := some "qualified", guards := [] },
+    { src := "qualified", event := "offer", to := some "proposal", guards := [] },
+    { src := "negotiation", event := "offer", to := some "proposal", guards := [] },
+    { src := "proposal", event := "negotiate", to := some "negotiation", guards := [] },
+    { src := "proposal", event := "win", to := some "won", guards := [] },
+    { src := "negotiation", event := "win", to := some "won", guards := [] },
+    { src := "lead", event := "lose", to := some "lost", guards := [] },
+    { src := "qualified", event := "lose", to := some "lost", guards := [] },
+    { src := "proposal", event := "lose", to := some "lost", guards := [] },
+    { src := "negotiation", event := "lose", to := some "lost", guards := [] }
+  ]
+}
 /-- The org-unit kind's table, as describe in machine.ts gives it. -/
 def org_unit : Table := access_grant
 /-- The partner kind's table, as describe in machine.ts gives it. -/
@@ -965,6 +1019,8 @@ def partner : Table := access_grant
 def pay_run : Table := exercise
 /-- The payment kind's table, as describe in machine.ts gives it. -/
 def payment : Table := background_check
+/-- The penetration-test kind's table, as describe in machine.ts gives it. -/
+def penetration_test : Table := audit
 /-- The performance-review kind's table, as describe in machine.ts gives it. -/
 def performance_review : Table := advocacy_position
 /-- The permission kind's table, as describe in machine.ts gives it. -/
@@ -1314,6 +1370,8 @@ def role : Table := {
 }
 /-- The sales-order kind's table, as describe in machine.ts gives it. -/
 def sales_order : Table := contract
+/-- The security-alert kind's table, as describe in machine.ts gives it. -/
+def security_alert : Table := audit_finding
 /-- The segment kind's table, as describe in machine.ts gives it. -/
 def segment : Table := access_grant
 /-- The service kind's table, as describe in machine.ts gives it. -/
@@ -1547,6 +1605,8 @@ def support_case : Table := {
 }
 /-- The survey kind's table, as describe in machine.ts gives it. -/
 def survey : Table := audit
+/-- The system-test kind's table, as describe in machine.ts gives it. -/
+def system_test : Table := advocacy_position
 /-- The target-part kind's table, as describe in machine.ts gives it. -/
 def target_part : Table := {
   states := [
@@ -1575,6 +1635,8 @@ def tax_registration : Table := access_grant
 def timesheet : Table := background_check
 /-- The training-plan kind's table, as describe in machine.ts gives it. -/
 def training_plan : Table := advocacy_position
+/-- The user-account kind's table, as describe in machine.ts gives it. -/
+def user_account : Table := access_grant
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := advocacy_position
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/
