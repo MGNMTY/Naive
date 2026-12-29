@@ -11718,6 +11718,10 @@ export type MetricReading = {
    * @format date
    */
   definition_version?: string;
+  /** How many records were left out because they hold no date to put them in the period. Written by code, for a figure that covers one */
+  undated?: number;
+  /** How the figure was worked out, in words, from the metric's computation when it was computed. Readings under one definition_version share it. Written by code */
+  worked_out?: string;
   /** Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale */
   inputs?: {
     route: string;
@@ -11748,6 +11752,20 @@ export type Metric = {
   attribute: string;
   /** How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources */
   measurement_function?: string;
+  /** How code works the figure out from the source records. A metric that names none has no figure code can compute */
+  computation?: {
+    /** count: how many records. sum: their field added up. average: that sum over how many records. share: how many of every 100 records are the ones which names */
+    function: "count" | "sum" | "average" | "share";
+    /** The number a sum or an average reads from each record, with a dot into an object, such as payable_amount.value */
+    field?: string;
+    /** The date that puts a record in the period the figure covers, such as issue_date. The period is the calendar day, week, month, quarter or year of the metric's frequency. A metric that names none covers every record */
+    dated_by?: string;
+    /** Only the records whose field holds one of these values. A share is of every source record; a count, a sum and an average use these records alone */
+    which?: {
+      field: string;
+      is: (string | number | boolean)[];
+    };
+  };
   /** The unit the figure is in: days, percent, a currency code, a count */
   unit: string;
   /** How often it is read, set from how fast it can move and how long the business would take to act */
