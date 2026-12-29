@@ -1,6 +1,6 @@
 // The manifest rule says which line each finding is on (EE-730), so its SARIF result has a region, the line's own text and
-// the lines around it (SARIF 3.29.4, 3.29.5, 3.30.13). A finding about a whole file or a missing one has no line: the
-// standard writes that as a location with no region, and those kinds are named with their reason.
+// the lines around it (SARIF 3.29.4, 3.29.5, 3.30.13). A finding about a whole file, a missing one or a field that isn't
+// there has no line: the standard writes that as a location with no region, and those kinds are named with their reason.
 import assert from "node:assert/strict";
 import { createRequire } from "node:module";
 import { join } from "node:path";
@@ -13,6 +13,7 @@ import { MemoryGitRepoPort } from "../ports/driven.ts";
 import { DaedalusKit, DaedalusKitLive } from "../ports/kit.ts";
 import { RULES } from "../rules/registry.ts";
 import { sarifOf } from "../rules/sarif.ts";
+import { schemaProblems } from "../rules/sarif-schema.ts";
 import { checkConfigManifest, NO_LINE_KINDS } from "./check-config-manifest.ts";
 import { placeInJson } from "./json-lines.ts";
 
@@ -89,7 +90,28 @@ test("two entries with the same text each keep their own line: bin, exports, fil
   assert.ok(findings.every((f) => !("at" in f)), "a finding carries the path it was found by");
 });
 
-test("every finding has a line unless its kind has none by nature, and each such kind is named with a reason that cites the standard", async () => {
+test("a field that is not in the file has no line, and none is made up for it", async () => {
+  const manifest = JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: "." }], allowedTopLevelFolders: [], plugin: { manifestPath: "plugin.json" } });
+  const { findings } = await check({ "/repo/daedalus.manifest.json": manifest, "/repo/package.json": '{ "version": "1.0.0" }', "/repo/plugin.json": "{}" });
+  assert.deepEqual(findings.map((f) => f.rule), ["package-name-mismatch", "plugin-repository-url", "plugin-version-alignment"]);
+  for (const f of findings) assert.equal(f.line, undefined, f.rule);
+});
+
+test("a line ends where an editor ends it: no carriage return in the snippet, and a line separator inside a string starts no new line", () => {
+  assert.deepEqual(placeInJson('{\r\n  "a": "\u2028",\r\n  "name": "x"\r\n}', ["name"]), { line: 3, snippet: '  "name": "x"', context: { startLine: 2, endLine: 4, snippet: '  "a": "\u2028",\r\n  "name": "x"\r\n}' } });
+});
+
+test("a file's address in the log is a valid relative one, whatever its name holds (3.4.3, RFC 3986)", async () => {
+  const dir = "my pkg/50%#1?[a]:é";
+  const manifest = JSON.stringify({ owner: "MGNMTY", repo: "Demo", daedalusVersion: "0.2.0", canonicalUrl: "https://github.com/MGNMTY/Demo", visibility: "private", packages: [{ name: "demo", path: `./${dir}` }], allowedTopLevelFolders: ["my pkg"] });
+  const log = sarifOf([await kitReport({ "/repo/daedalus.manifest.json": manifest, [`/repo/${dir}/package.json`]: '{ "name": "other" }' })], RULES, { version: "0.0.0" });
+  const uri = log.runs[0]!.results![0]!.locations![0]!.physicalLocation!.artifactLocation!.uri!;
+  assert.equal(uri, "my%20pkg/50%25%231%3F%5Ba%5D%3A%C3%A9/package.json");
+  assert.equal(decodeURIComponent(uri), `${dir}/package.json`);
+  assert.deepEqual(schemaProblems(log), []);
+});
+
+test("every finding about a field that is in its file has a line unless its kind has none by nature, and each such kind is named with a reason that cites the standard", async () => {
   for (const files of [repo(TEXT), repo(null), repo("[1, 2]")]) {
     for (const f of (await check(files)).findings) assert.ok(f.line !== undefined || f.rule in NO_LINE_KINDS, `${f.rule} in ${f.file} has no line and is not named`);
   }

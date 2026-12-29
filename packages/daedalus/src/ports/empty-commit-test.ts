@@ -1,10 +1,12 @@
-// A commit given as nothing is refused at the MCP server and the HTTP port too (EE-758), also when both are empty. Read as
+// A commit given as nothing is refused at every door (EE-758), also when both are empty. Read as
 // "not given", a caller who meant to compare two commits would get a run that compared none.
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Effect, Layer } from "effect";
 import { MemoryFs } from "../../../effect-base/src/fs.ts";
 import { fakeProcess, Process } from "../../../effect-base/src/process.ts";
+import { CAPABILITIES } from "./capabilities.ts";
+import { runCli } from "./cli.ts";
 import { MemoryGitRepoPort } from "./driven.ts";
 import { handleHttpRequest } from "./http.ts";
 import { DaedalusKitLive } from "./kit.ts";
@@ -38,4 +40,19 @@ test("the HTTP port refuses an empty commit, for one rule and for all, and start
       assert.deepEqual(proc.calls, []);
     }
   }
+});
+
+test("the command line refuses a commit flag with nothing after it, for one rule and for all, and starts nothing", async () => {
+  for (const flags of [["--base"], ["--head"], ["--base", "main", "--head"], ["--base", "", "--head", ""]]) {
+    for (const what of ["all", "daedalus:lost-sentences"]) {
+      const { proc, layer } = world();
+      const refused = await Effect.runPromise(Effect.flip(Effect.provide(runCli(["check", what, "--root", "/repo", ...flags]), layer)));
+      assert.match(refused.message, /go together|is empty/, `${what} ${flags.join(" ")}`);
+      assert.deepEqual(proc.calls, []);
+    }
+  }
+});
+
+test("the capability table names the two commits as inputs of both", () => {
+  for (const id of ["check.all", "check.run"]) assert.deepEqual(Object.keys((CAPABILITIES.find((c) => c.id === id)!.inputSchema as unknown as { fields: object }).fields).filter((k) => k === "base" || k === "head"), ["base", "head"], id);
 });
