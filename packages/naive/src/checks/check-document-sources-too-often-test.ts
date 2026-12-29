@@ -116,6 +116,8 @@ const cut = await scripted([empty, page], [1, 1, 1]);
 ok("a document that comes without any text is asked for once more, because it may have come in half", cut.came?.problem === null && cut.asked === 2, cut);
 const picture = await scripted([empty], [1, 1, 1]), wall = await scripted([notice], [1, 1, 1]);
 ok("one that has none twice, or none of the headings twice, fails, and more patience does not help it", picture.asked === 2 && wall.asked === 2 && [picture, wall].every((x) => x.came !== undefined && /^FAIL /.test(sayRead(x.came))), [picture, wall]);
+const late = await scripted([silent, empty, page], [1, 1, 1]), lateWall = await scripted([silent, notice, page], [1, 1, 1]), never2 = await scripted([silent, empty], [1, 1, 1]);
+ok("that one more time is given whenever such an answer comes, after a silence too, and only once", late.came?.problem === null && lateWall.came?.problem === null && never2.asked === 3 && never2.came?.problem !== null, [late, lateWall, never2]);
 const lacks = await scripted([{ _tag: "Open", bytes: new TextEncoder().encode("<p>Goals</p>") }], [1, 1, 1]), gone = await scripted([{ _tag: "Missing", why: "is not there" }], [1, 1, 1]);
 ok("a page that lacks a heading, and one that is gone, fail at once", [lacks, gone].every((x) => x.asked === 1 && x.came !== undefined && /^FAIL /.test(sayRead(x.came))), [lacks, gone]);
 
