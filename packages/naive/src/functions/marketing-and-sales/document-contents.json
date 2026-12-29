@@ -3775,7 +3775,7 @@
      "item": "Credit earned, redeemed, lapsed and still owed to members",
      "state": "absent",
      "fix": "add-field",
-     "note": "loyalty-program.credit holds the rules and sales-order.total what earned the credit. The drafted customer-account type holds what a member has not spent yet. No type in use or drafted holds one dated earning, redemption, lapse or correction, so a new type is needed for that.",
+     "note": "loyalty-program.credit holds the rules and sales-order.total what earned the credit. The drafted customer-account type holds what a member has not spent yet. No type in use or drafted holds one dated earning, redemption, lapse or correction, so a new type for that, `loyalty-entry`, is needed.",
      "fields": [],
      "holder": null
     },
