@@ -415,7 +415,7 @@ export const CHANGES = {
     type: "policy", asked_by: "risk-and-compliance",
     change: "Add `kind` to each limit, in the words a risk's own category has",
     fields: {
-      "limits[].kind": [{ one_of: ["legal", "regulatory", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"] }, "The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk"],
+      "limits[].kind": [{ one_of: ["legal", "regulatory", "political", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"] }, "The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk"],
     }, required: [], closes: [{ activity: "11.1.1.1", at: 2 }],
     why: "A limit's name is free text, so no rule can hold a risk against the limit for its kind.",
   },
