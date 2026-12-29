@@ -127,7 +127,7 @@ How the program meets each face, one row per aspect, then the parts that say it 
 
 ## Runtime view
 
-The 19 runtime scenarios, each with its sequence diagram:
+The 20 runtime scenarios, each with its sequence diagram:
 
 | Scenario | Where | Summary |
 |---|---|---|
@@ -224,7 +224,7 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 
 ## Models
 
-What each model checks: [the models of this view](run-lifecycle.md#814-the-models-of-this-view). What holds and what breaks (scenarios 6 to 19 are named with the scenario or there), each a folder in `models/`:
+What each model checks: [the models of this view](run-lifecycle.md#814-the-models-of-this-view). What holds and what breaks (scenarios 6 to 20 are named with the scenario or there), each a folder in `models/`:
 
 - activity: `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break.
 - run-lifecycle: `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break.
