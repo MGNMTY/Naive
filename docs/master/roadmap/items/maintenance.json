@@ -166,6 +166,7 @@
     "record-tables",
     "person-moves-on-postgres",
     "signed-on-postgres",
+    "live-after-on-postgres",
     "lock-lost-twice",
     "postgres-18",
     "read-back-test-waits",
