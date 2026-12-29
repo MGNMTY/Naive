@@ -11,6 +11,8 @@
 // or when its size at the head is above its size on main. The head is taken joined with main, so a list main shortened
 // after the branch was made is not one the branch made longer. Size is `listSize`: entries in its lists, plus numbers.
 // A baseline that names `moves` is also held entry by entry (`moveProblems`), so one entry cannot take another's place.
+// A baseline that names `namedIn` leaves out an entry its registry does not name on main: the list of rules with one
+// result for a whole run has to hold every new rule, so a rule that arrives with the change is no growth (EE-784).
 //
 // A baseline may grow in exactly two changes (EE-371 point 3, pre-build audit B2): a Daedalus upgrade pull request,
 // which moves the version pin (company/daedalus.json `version`, or daedalus.manifest.json `daedalusVersion`) to a
@@ -42,9 +44,12 @@ export interface Baseline {
   /** The baseline's lists, in the order an entry may move along. Set, the file is held entry by entry: an entry may
    *  leave or move to a later list, and none joins or moves back, also when the number of entries stays the same. */
   readonly moves?: readonly string[];
+  /** The registry the entries come from. Set, an entry that registry does not name on the base came with this change and
+   *  is no growth (EE-784); every entry the base's registry already names is held as before. */
+  readonly namedIn?: string;
 }
 
-const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?: readonly string[]): Baseline => ({ file, check, owner: "F-master", routing: "checkable", fixes, ...(moves ? { moves } : {}) });
+const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?: readonly string[], namedIn?: string): Baseline => ({ file, check, owner: "F-master", routing: "checkable", fixes, ...(moves ? { moves } : {}), ...(namedIn ? { namedIn } : {}) });
 
 /** Every shrink-only baseline in this repository, with the check that decides it. */
 export const BASELINES: readonly Baseline[] = [
@@ -54,7 +59,7 @@ export const BASELINES: readonly Baseline[] = [
   b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),
   b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
   b("packages/daedalus/src/rules/sarif-validator-notes.json", "packages/daedalus/src/rules/sarif-validator-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }]),
-  b("packages/daedalus/src/rules/sarif-whole-run.json", "packages/daedalus/src/rules/sarif-findings-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }, { paths: "packages/daedalus/src/ports/kit.ts" }]),
+  b("packages/daedalus/src/rules/sarif-whole-run.json", "packages/daedalus/src/rules/sarif-findings-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }, { paths: "packages/daedalus/src/ports/kit.ts" }], ["rules"], "packages/daedalus/src/rules/registry.ts"),
   b("packages/daedalus/src/research/practices.json", "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
   b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
   b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
@@ -219,6 +224,14 @@ export function moveProblems(moves: readonly string[], before: unknown, after: u
   }));
 }
 
+/** A baseline without the entries that came with this change: those the base's registry does not name in quotes and the
+ *  base's own list does not hold. Pure. */
+export function withoutNew(registry: string, lists: readonly string[], before: unknown, after: unknown): unknown {
+  if (after === null || typeof after !== "object" || Array.isArray(after)) return after;
+  const old = (list: string, x: unknown): boolean => { const l = field(before, list); return typeof x !== "string" || registry.includes(JSON.stringify(x)) || (Array.isArray(l) && l.includes(x)); };
+  return Object.fromEntries(Object.entries(after).map(([k, v]) => [k, lists.includes(k) && Array.isArray(v) ? v.filter((x) => old(k, x)) : v]));
+}
+
 /** What the meta-check sees of one JSON file: its size on main (null when new) and at the head (null when gone), and what `moveProblems` finds in one held entry by entry. */
 export interface Seen { readonly path: string; readonly baseline: boolean; readonly base: number | null; readonly head: number | null; readonly moves?: readonly string[] }
 
@@ -282,12 +295,15 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
     }
     const quick = registered.has(path) || /\/(checks|scripts|src|engine|platform|metamodel|site)\/|^docs\/master\/[^/]+\.json$/.test(path);
     if (!quick) continue;
-    const at = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
-    const baseline = looksLikeBaseline(path, at);
+    const whole = parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => "")));
+    const baseline = looksLikeBaseline(path, whole);
     if (!registered.has(path) && (!baseline || !held.has(path))) continue;
     const before = yield* git(["show", `${base}:${path}`]).pipe(Effect.map(parse), Effect.option);
     const onBase = before._tag === "Some" ? before.value : undefined;
-    const order = BASELINES.find((x) => x.file === path)?.moves;
+    const entry = BASELINES.find((x) => x.file === path), order = entry?.moves;
+    // With no registry on the base there is nothing to tell a new entry from an old one, so every entry counts.
+    const names = entry?.namedIn === undefined ? "" : yield* git(["show", `${base}:${entry.namedIn}`]).pipe(Effect.orElseSucceed(() => ""));
+    const at = names === "" ? whole : withoutNew(names, order ?? [], onBase, whole);
     seen.push({ path, baseline, base: onBase === undefined ? null : listSize(onBase), head: at === undefined ? null : listSize(at), ...(order && onBase !== undefined ? { moves: moveProblems(order, onBase, at) } : {}) });
   }
   for (const dir of dirs) {

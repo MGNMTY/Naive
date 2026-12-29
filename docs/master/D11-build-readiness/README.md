@@ -160,7 +160,7 @@ Binding: `packages/daedalus/scripts/preflight.ts`, `packages/naive/src/engine/ki
 ### Derivation
 
 - `packages/naive/src/engine/kinds/build.ts` computes readiness purely from `(buildRecord, views, fiveStep, decisions, diff, frozenCheck)` with zero stored status field.
-- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no shrink-only baseline of the head, joined with `origin/main`, is longer than main's, and that no entry joined or moved back in a baseline held entry by entry (`moves`), except on a Daedalus upgrade pull request that raises the version pin or one that adds a person-signed baseline-reset decision (EE-371).
+- `packages/daedalus/scripts/preflight-baselines.ts` verifies that no shrink-only baseline of the head, joined with `origin/main`, is longer than main's, and that no entry joined or moved back in one held entry by entry (`moves`), except on a Daedalus upgrade that raises the version pin, with a person-signed baseline-reset decision (EE-371), or for a rule new in the change (EE-784).
 - `packages/daedalus/src/checks/check-context-budgets.ts` derives byte sizes of living docs and enforces `context-budgets.json` shrinking. Binding: `packages/naive/src/engine/kinds/build.ts`, `packages/daedalus/scripts/preflight-baselines.ts`, `packages/daedalus/src/checks/check-context-budgets.ts`.
 
 ### Effects
@@ -270,7 +270,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 
 - **Zero stale readiness:** Derived on every read from the records (`Build.tla`).
 - **Deterministic pinned verification:** TLC runs against a pinned TLA+ jar (`tla.ts`) with reproducible exit codes.
-- **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease, except on a Daedalus upgrade pull request or under a person-signed baseline-reset decision (EE-371).
+- **Monotonic baselines:** Every shrink-only list (`preflight-baselines.ts`) may only decrease, except on a Daedalus upgrade or under a person-signed baseline-reset decision (EE-371).
 - **Bounded context:** Living docs and builder context packs stay within EE-416 byte and token limits.
 
 ## Standards
