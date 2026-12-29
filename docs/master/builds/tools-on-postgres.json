@@ -11,7 +11,7 @@
     "EE-698",
     "EE-689"
   ],
-  "no_design": "The rules it builds were designed before designs were code, on the harness page (EE-554) and the running-on-Neon page (EE-546), and its acceptance tests were cut from those. The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance tests fail without the code, not that they were written first. It may merge under EE-698.",
+  "no_design": "Two of its rules stand on design pages written before designs were code: who may see a row (HP-1, the running-on-Neon page, EE-546) and that nothing a harness says counts as the person's answer (the harness page, EE-554). Which tools are offered on Postgres, and that a write names the versions it was worked out from, stand on no design page. They are written in packages/naive/src/interfaces/README.md and held by its acceptance tests. The code already existed when the commit named as `skeleton` was made. That commit shows that the acceptance tests fail without the code, not that they were written first. It may merge under EE-698.",
   "spec": {
     "version": 1,
     "kinds": [],

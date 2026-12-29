@@ -156,7 +156,7 @@ export async function handle(msg: Message, notify: (m: unknown) => void = () => 
       if (ctx === undefined) client = params.clientInfo ? [params.clientInfo.name, params.clientInfo.version].filter(Boolean).join(" ") : null;
       if (ctx === undefined) atWindow = windowOver(abilitiesOf(params.capabilities), notify);
       return reply({ protocolVersion: ctx === undefined && params.protocolVersion === WITH_LINKS ? WITH_LINKS : PROTOCOL, capabilities: { tools: {}, resources: {} }, serverInfo: { name: "mentura", version: "0.1.0" },
-        instructions: onPostgres?.STARTS ?? "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
+        instructions: onPostgres?.starts(ctx !== undefined) ?? "Start with mentura_decisions to see which decisions are due and what is held, then mentura_run on system/need-now to see what a venture needs now, so you build only that. Start a process with mentura_process and show the person what it asks: only they answer. Read before you write. Gated records are drafts until a person accepts them." });
     case "notifications/initialized": case "notifications/cancelled": return null;
     case "ping": return reply({});
     case "tools/list": return reply({ tools: onPostgres === null ? TOOLS : onPostgres.offered(TOOLS, ctx !== undefined) });

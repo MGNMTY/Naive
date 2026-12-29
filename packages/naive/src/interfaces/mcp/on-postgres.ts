@@ -2,6 +2,7 @@
 // here, so they are not offered.
 //
 //   offered(all, http)            the tools a harness is told of
+//   starts(http)                the first message a harness gets
 //   answers(name, given, http)    what one of them says, or null for a tool that needs no business and runs as it always did
 //
 // Every read and write goes through the one door to the records (../../store/postgres/records.ts) with the caller's key, so
@@ -24,7 +25,11 @@ type Tool = { readonly name: string };
 const AS_EVER: ReadonlySet<string> = new Set(["mentura_routes", "mentura_template", "mentura_library_search", "mentura_library_facts", "mentura_library_person"]);
 const PROCESS = "mentura_process", MOST = 50;
 
-export const STARTS = "Start with mentura_process to see what waits on the person, and show them each question: only they answer. mentura_decisions lists the changes that wait for a yes. Read a record with mentura_read before you write it with mentura_write, and name the versions you read. A change that needs a person's yes waits until they give it.";
+const STARTS = "Start with mentura_process to see what waits on the person, and show them each question: only they answer. mentura_decisions lists the changes that wait for a yes. Read a record with mentura_read before you write it with mentura_write, and name the versions you read. A change that needs a person's yes waits until they give it.";
+/** The first message, which names only what `offered` gives the same caller. */
+export const starts = (http: boolean): string => http
+  ? "This business keeps its records on Postgres, and signing in over HTTP is not built, so no business can be opened here. Run Naive's MCP server beside the harness, with a key of its own. The tools offered here need no business."
+  : STARTS;
 
 const venture = { type: "string", description: "The business's id. Leave it out: your key opens one business" };
 const route = { type: "string", description: "A record's route, such as strategy/problem, or a list's, such as strategy/icp. One of a list is <route>/<id>" };
