@@ -7,10 +7,12 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { OrderTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerAccount, Founder } from "../../../shared/owed.ts";
+import { Founder } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
+import { LoyaltyEntry } from "../../../../records/types/loyalty-entry.record.ts";
 import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { ReturnAuthorisation } from "../../../../records/types/return-authorisation.record.ts";
@@ -22,7 +24,7 @@ const OutletPurchaseMade = owed("outlet-purchase-made", "trigger", "an event wit
 // APQC PCF 8.0, element 21427, name: "Perform sales at physical outlets"
 // APQC PCF 8.0, element 21427, definition: "Execution of sales at physical / brick and mortar locations."
 // Ours, printed from the slots below, name: "Take each order for products bought in person at a shop or stall"
-// Ours, printed from the slots below, definition: "Take each order for products bought in person at a shop or stall, so that what was ordered of products bought in person at a shop or stall arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the sales order record. What is ordered, and how much, is stated by the sales order record. What it costs is stated by the price list record and the sales order record. Where and by when it arrives is stated by nothing, because the buyer takes the products away at once. Its progress is stated by the sales order record. What happens when it is late, wrong or sent back is stated by the return authorisation record. It starts when a buyer buys at an outlet. It reads the price list, product, customer account and relationship records. It is held to the decision rights record. The founder performs it. It writes the sales order and interaction records."
+// Ours, printed from the slots below, definition: "Take each order for products bought in person at a shop or stall, so that what was ordered of products bought in person at a shop or stall arrives, complete and on time, and is paid for once. Who orders, and from whom, is stated by the sales order record. What is ordered, and how much, is stated by the sales order record. What it costs is stated by the price list record and the sales order record. Where and by when it arrives is stated by nothing, because the buyer takes the products away at once. Its progress is stated by the sales order record. What happens when it is late, wrong or sent back is stated by the return authorisation record. It starts when a buyer buys at an outlet. It reads the price list, product, customer account and relationship records. It is held to the decision rights record. The founder performs it. It writes the sales order, interaction and loyalty entry records."
 export const e3_5_6: Element = {
   id: "3.5.6", level: 3, parent: E3_5,
   pcf_id: 21427,
@@ -35,10 +37,11 @@ export const e3_5_6: Element = {
     state: proposed({ record: SalesOrder }, TEMPLATE_DRAFT),
     short: proposed({ record: ReturnAuthorisation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: SalesOrder, type: "stored", place: "inside" },
     { record: Interaction, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
+    { record: LoyaltyEntry, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: PriceList, place: "inside" },

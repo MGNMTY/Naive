@@ -2898,6 +2898,84 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "customer-account",
+    "record": "customer-account",
+    "schema": "customer-account.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Customer account follows the register lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done",
+        "still_open": [
+          "contacts",
+          "contact_points",
+          "contact_rhythm",
+          "actions",
+          "memberships"
+        ]
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      },
+      "retire-proposed": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "proposed",
+        "on": "retire-proposed",
+        "to": "retired"
+      }
+    ]
+  },
+  {
     "kind": "customer-journey",
     "record": "customer-journey",
     "schema": "customer-journey.schema.json",
@@ -8558,6 +8636,120 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "proposed",
         "on": "retire-proposed",
         "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "partner-course",
+    "record": "partner-course",
+    "schema": "partner-course.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Partner course follows the program lifecycle",
+    "fallback": "proposed",
+    "states": {
+      "proposed": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "open",
+        "still_open": [
+          "sessions",
+          "finished"
+        ]
+      },
+      "on-hold": {
+        "stage": "open"
+      },
+      "completed": {
+        "stage": "done",
+        "absorbing": true
+      },
+      "cancelled": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "create": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as proposed"
+      },
+      "activate": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person puts {id} in force."
+      },
+      "pause": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person pauses {id}."
+      },
+      "resume": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person resumes {id}."
+      },
+      "complete": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person marks {id} completed."
+      },
+      "cancel": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person cancels {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "create",
+        "to": "proposed"
+      },
+      {
+        "from": "proposed",
+        "on": "activate",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "pause",
+        "to": "on-hold"
+      },
+      {
+        "from": "on-hold",
+        "on": "resume",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "complete",
+        "to": "completed"
+      },
+      {
+        "from": "proposed",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "active",
+        "on": "cancel",
+        "to": "cancelled"
+      },
+      {
+        "from": "on-hold",
+        "on": "cancel",
+        "to": "cancelled"
       }
     ]
   },

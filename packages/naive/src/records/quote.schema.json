@@ -262,6 +262,31 @@
         }
       }
     },
+    "exceptions": {
+      "type": "array",
+      "description": "Each requirement or clause of the customer's that we do not accept as it stands, and what we offer in its place. Left out when we accept them all",
+      "items": {
+        "type": "object",
+        "description": "One point we do not accept",
+        "required": [
+          "point",
+          "instead"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "point": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The requirement or clause, by the customer's own number or words"
+          },
+          "instead": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What we offer in its place, or that we offer nothing for it"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
