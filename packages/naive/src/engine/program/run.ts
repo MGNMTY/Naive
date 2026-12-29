@@ -357,8 +357,10 @@ type Carried = {
   seenTo: Map<string, number>;
   /** The ids of the records each task that changes records was last shown, for the run to look once more before it is done. */
   shown: Map<string, ReadonlySet<string>>;
-  /** The records each task that got through its work had read, by task and place. */
+  /** The records each task that got through all its work had read, by task and place. A run that goes back for new records passes over the others, so what the task read before that stands. */
   workedFrom: Map<string, ReadonlyMap<string, readonly Rec[]>>;
+  /** The tasks that left a part of their work undone when they last ran: a draft was left out, or the judge gave no answer. */
+  partly: Set<string>;
   /** What each judge task last asked about each record, as task and id, so the same question is not put twice. */
   posed: Map<string, string>;
   /** The activities that went back only for records that appeared, where nobody is asked a second time about what they saw. */
@@ -542,7 +544,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), workedFrom: new Map(), posed: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), shown: new Map(), workedFrom: new Map(), partly: new Set(), posed: new Map(), again: new Set(), made: new Set(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, shorts = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
@@ -949,6 +951,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const drafts = whole !== null ? [] : !bad ? all : i < DRAFT_TRIES ? [] : soundOf(all, wrongWith);
       if (bad) { error = bad; c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `refused: ${bad}`)); }
       if (bad && !drafts.length) continue;
+      if (bad) c.partly.add(tid);
       if (bad) c.lowered.push(`${aid}: ${all.length - drafts.length} of the ${all.length} records the model wrote ${all.length - drafts.length === 1 ? "was" : "were"} left out: ${inWords(bad)}`);
       c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${drafts.length} draft${drafts.length === 1 ? "" : "s"} valid against ${t.schema}${t.owns ? `, taking only ${t.owns.join(", ")}` : ""}`));
       for (const checked of drafts) {
@@ -1018,6 +1021,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           Effect.mapError((e) => e.message)),
       });
       c.lines.push(lineOf(aid, tid, stepAt(t, "judge"), `${r.id}: ${got.note}`));
+      if (!known && !Object.keys(got.answers as object).length) c.partly.add(tid);
       const d = known ?? t.decide(r, got.answers as Readonly<Record<string, JudgeAnswer>>, facts);
       verdicts.set(r.id, d.verdict);
       judgedAt(tid, r.id, r.held);
@@ -1341,8 +1345,8 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   const taskOnce = Effect.fnUntraced(function* (aid: string, tid: string, t: Task, reason: string | null) {
-    c.workedFrom.delete(tid);
     for (const tool of toolsOf(t)) yield* toolReady(tool);
+    if (!c.again.has(aid)) { c.workedFrom.delete(tid); c.partly.delete(tid); }
     // Going back only for what appeared, it keeps what it already put to a person: the model is not asked about those again.
     if (leavesOf(t) !== null && !c.again.has(aid)) forget(tid);
     const all = yield* readAll(), records = seenBy(all, t.kind === "person" ? [] : placesOf(t)), any = changesAny(t);
@@ -1369,7 +1373,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       case "send":
         c.lines.push(lineOf(aid, tid, undefined, `not built: a ${t.kind} task in a program run`)); break;
     }
-    if ("reads" in t && !c.undrafted.has(tid) && !c.lines.slice(from).some((l) => l.task === tid && l.note?.startsWith(REFUSED))) c.workedFrom.set(tid, new Map(t.reads.map((place) => [place, records.get(place) ?? []])));
+    if ("reads" in t && !c.again.has(aid) && !c.undrafted.has(tid) && !c.partly.has(tid) && !c.lines.slice(from).some((l) => l.task === tid && l.note?.startsWith(REFUSED))) c.workedFrom.set(tid, new Map(t.reads.map((place) => [place, records.get(place) ?? []])));
     return null;
   });
 

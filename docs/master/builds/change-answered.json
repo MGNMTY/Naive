@@ -89,8 +89,8 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/program/change-after-test.ts",
-        "at": "eb876cdb4d3056161a8196c6901e321b2e578951",
-        "what": "One more case: the later process starts when a change is asked for, and again when the open request says a further one. The older cases stay as they were. This is an extra case, one of the kinds EE-689 names.",
+        "at": "acf722e14576652228ac8caa35b5fa8ba8e8edde",
+        "what": "Four more cases: the later process starts when a change is asked for, and again when the open request says a further one; and a request stays open when it came while the work was under way, when one record of the answer was left out, and when the judge gave no answer. The older cases stay as they were. These are extra cases, one of the kinds EE-689 names.",
         "agreed_by": "EE-689"
       },
       {

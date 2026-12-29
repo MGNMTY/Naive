@@ -84,7 +84,7 @@ export const asksForChange = <T>(type: TypedHandle<T>, says: AsksForChange): Rea
 /**
  * The last task of the later process: it closes each request that the task `after` read and got through, as it read it. A
  * request that came or was worded again since then stays open, and so does one while the change to its record waits for a
- * person's yes, and every one when a write of that task was refused. With `ids` it answers for those records alone, and another process may answer for others.
+ * person's yes, and every one when a part of that task's work was refused, left out or not judged. With `ids` it answers for those records alone, and another process may answer for others.
  */
 export const closesChanges = <T>(type: TypedHandle<T>, after: string, ids?: IdStarts): Task => task.code.compute({
   title: `Close the requests for a change to a ${type.id}`, act: closesChange(type, ids), reads: [Request], mayRead: [type], after,
