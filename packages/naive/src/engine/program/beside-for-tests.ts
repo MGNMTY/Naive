@@ -1,6 +1,7 @@
 // The process the tests of a new version beside an approved one use (./beside-test.ts and
 // ../../interfaces/tests/beside-on-postgres-test.ts). It asks no model, and every name in it is made up. It sets up a
-// project from what a supplier says, a person approves the project, and a request for money is worked out from it.
+// project from what a supplier says, a person approves the project, and a request for money is worked out from it. A
+// second process has one step, which changes a record it did not make.
 
 import { Project } from "../../records/types/project.record.ts";
 import { Request } from "../../records/types/request.record.ts";
@@ -31,3 +32,10 @@ export const settingUp = process({ id: "13.2.7", level: 3 }, {
     } }),
   },
 });
+
+/** One step that changes a field of a record it did not make. */
+export const GRADE = "4.2.8.1", grading = process({ id: "4.2.8", level: 3 }, { maxTries: 1, activities: {
+  [GRADE]: activity({ title: "Grade the supplier", entry: has(SUPPLIERS), exit: every(SUPPLIERS, "is there", () => null), tasks: {
+    [`${GRADE}.N1`]: task.code.compute({ title: "Say what it supplies", act: modify(Supplier, ["note"]), reads: [Supplier], compute: (f) => (f.records.get(SUPPLIERS) ?? []).map((r) => ({ id: r.id, value: { ...r.value, note: `${(r.value["supplies"] as readonly string[]).length} kinds` } })) }),
+  } }),
+} });

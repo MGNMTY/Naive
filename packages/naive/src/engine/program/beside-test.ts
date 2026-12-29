@@ -1,6 +1,6 @@
 // What a rerun does with a record its steps made before (./beside.ts, docs/master/B15-programs/run-again.md, EE-597), on the
-// real runner, the real door and a folder. The person is played by the test, and no model is asked. The same on a real
-// Postgres: ../../interfaces/tests/beside-on-postgres-test.ts. The rules are those of models/beside/Beside.tla.
+// real runner, the real door and a folder. The person is played by the test, and no model is asked. What of this holds on a
+// real Postgres too: ../../interfaces/tests/beside-on-postgres-test.ts. The rules are those of models/beside/Beside.tla.
 //   node packages/naive/src/engine/program/beside-test.ts
 
 import { test } from "node:test";
@@ -14,9 +14,9 @@ import { theRouter } from "../../core/effect/router-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { Project } from "../../records/types/project.record.ts";
 import { Supplier } from "../../records/types/supplier.record.ts";
-import { create, modify } from "./acts.ts";
+import { create } from "./acts.ts";
 import { leaving } from "./ask-first.ts";
-import { boxes, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
+import { boxes, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "./beside-for-tests.ts";
 import { activity, every, has, process as program, task, type Program } from "./program.ts";
 import { programLayer, runProgram, type RunTrace, type Said } from "./run.ts";
 
@@ -52,7 +52,7 @@ const business = (p: Program = settingUp) => {
     try { const a = await rt.runPromise(theRouter()!({ venture: `./${basename(dir)}`, workspace: dirname(dir), route: rel, action: "write", input, actor: "person", actor_id: "ana", via: "cli" } as never) as Effect.Effect<{ ok: boolean; error?: string }>); assert.ok(a.ok, a.error); } finally { await rt.dispose(); }
   };
   const drafts = (): readonly string[] => (existsSync(ventureFile(dir, "_drafts")) ? readdirSync(ventureFile(dir, "_drafts")).filter((f) => f.endsWith(".draft")) : []);
-  const draft = (): Value => JSON.parse(readFileSync(ventureFile(dir, `_drafts/${drafts().find((f) => f.includes("boxes") && !f.includes("pay"))}`), "utf8")) as Value;
+  const draft = (of = "projects__boxes"): Value => JSON.parse(readFileSync(ventureFile(dir, `_drafts/${drafts().find((f) => f.includes(of))}`), "utf8")) as Value;
   return { dir, put, get, run, says, end, rerun, writes, drafts, draft };
 };
 /** A business whose project a person approved, and the run that did it. */
@@ -181,12 +181,7 @@ test("an ordinary run still leaves a record that is there as it stands", async (
 });
 
 test("a change to an approved record waits too, not only a record made again", async () => {
-  const says = "4.2.8.1", p = program({ id: "4.2.8", level: 3 }, { maxTries: 1, activities: {
-    [says]: activity({ title: "Grade the supplier", entry: has(SUPPLIERS), exit: every(SUPPLIERS, "is there", () => null), tasks: {
-      [`${says}.N1`]: task.code.compute({ title: "Say what it supplies", act: modify(Supplier, ["note"]), reads: [Supplier], compute: (f) => (f.records.get(SUPPLIERS) ?? []).map((r) => ({ id: r.id, value: { ...r.value, note: `${(r.value["supplies"] as readonly string[]).length} kinds` } })) }),
-    } }),
-  } });
-  const b = business(p);
+  const b = business(grading);
   b.put(`${SUPPLIERS}/sup-1`, { ...boxes, status: "candidate" });
   const old = await b.run();
   assert.equal(b.get(`${SUPPLIERS}/sup-1`)["note"], "1 kinds", "an ordinary run changes it live");
@@ -286,4 +281,66 @@ test("the draft says why it waits: a person stands behind the version in force",
     const a = await rt.runPromise(theRouter()!(said as never) as Effect.Effect<{ ok: boolean; result?: { note?: string } }>);
     assert.match(a.result?.note ?? JSON.stringify(a), /^a person stands behind the version in force/);
   } finally { await rt.dispose(); }
+});
+
+test("a step that changes a record, and whose work comes out as before, keeps what a person put there since and asks nobody (KeepsTheirWords, AsksOnlyForNews)", async () => {
+  const b = business(grading);
+  b.put(`${SUPPLIERS}/sup-1`, { ...boxes, status: "candidate" });
+  const old = await b.run();
+  await b.writes(`${SUPPLIERS}/sup-1`, { ...b.get(`${SUPPLIERS}/sup-1`), note: "TEST good people" });
+  const next = await b.rerun(old);
+  assert.equal(next.outcome, "done", notes(next));
+  assert.deepEqual([b.get(`${SUPPLIERS}/sup-1`)["note"], b.drafts()], ["TEST good people", []], notes(next));
+});
+
+/** An assistant's own change to a record, which waits because a person stands behind the record. */
+const assistant = async (b: ReturnType<typeof business>, rel: string, input: Value, of = "strategy"): Promise<void> => {
+  const rt = ManagedRuntime.make(programLayer(settingUp, b.dir, {}));
+  try {
+    const a = await rt.runPromise(theRouter()!({ venture: `./${basename(b.dir)}`, workspace: dirname(b.dir), route: rel, action: "write", input, actor: "agent", actor_id: of, via: "mcp" } as never) as Effect.Effect<{ ok: boolean; error?: string }>);
+    assert.ok(a.ok, a.error);
+  } finally { await rt.dispose(); }
+};
+
+test("a step that changes a record does not write over somebody else's draft of it either", async () => {
+  const b = business(grading), at = `${SUPPLIERS}/sup-1`;
+  b.put(at, { ...boxes, status: "candidate" });
+  const old = await b.run();
+  await b.writes(at, { ...b.get(at), status: "approved", supplies: ["boxes", "tape"] });
+  await assistant(b, at, { ...b.get(at), name: "TEST by an agent" }, "supply-chain-agent");
+  assert.equal(b.draft("sup-1")["name"], "TEST by an agent");
+  const next = await b.rerun(old);
+  assert.equal(b.draft("sup-1")["name"], "TEST by an agent", notes(next));
+  assert.match(notes(next), /somebody else's draft of sup-1 waits for a person/);
+});
+
+test("a no to a version that an earlier rerun left waiting leaves the approved record as it was, and the version goes", async () => {
+  const approve = Object.keys(settingUp.activities)[1]!, asks = settingUp.activities[approve]!, [name, ask] = Object.entries(asks.tasks)[0]!;
+  assert.ok(ask.kind === "person");
+  const p = program({ id: settingUp.id, level: 3 }, { maxTries: 1, activities: { [SET_UP]: settingUp.activities[SET_UP]!, [approve]: { ...asks, tasks: { [name]: { ...ask, reject: () => ({ status: "cancelled" }) } } } } });
+  const quiet = program({ id: settingUp.id, level: 3 }, { maxTries: 1, activities: { [SET_UP]: settingUp.activities[SET_UP]! } });
+  const b = business(p), old = await b.says(await b.run(), "confirm"), was = b.get(PLAN);
+  await later(b, "TEST Other boxes");
+  const rt = ManagedRuntime.make(programLayer(quiet, b.dir, {}));
+  try { await rt.runPromise(runProgram(quiet, b.dir, { rerun: { from: old.run!, step: SET_UP, by: "ana", met: [] } })); } finally { await rt.dispose(); }
+  assert.equal(b.draft()["purpose"], "TEST ONLY for TEST Other boxes");
+  // Asked about by a run that did not draft it.
+  const rt2 = ManagedRuntime.make(programLayer(p, b.dir, {}));
+  let next: RunTrace;
+  try { next = await rt2.runPromise(runProgram(p, b.dir, { rerun: { from: old.run!, step: approve, by: "ana", met: [SET_UP] } })); } finally { await rt2.dispose(); }
+  assert.equal(next.outcome, "waiting", notes(next));
+  const done = await b.says(next, "reject");
+  assert.deepEqual(b.get(PLAN), was, notes(done));
+  assert.deepEqual(b.drafts(), [], notes(done));
+});
+
+test("somebody else's draft still counts as waiting after the record itself was changed again", async () => {
+  const b = await approved();
+  await assistant(b, PLAN, { ...b.get(PLAN), purpose: "TEST by an agent" });
+  await b.writes(PLAN, { ...b.get(PLAN), manager: "cleo" });
+  assert.equal(b.draft()["purpose"], "TEST by an agent");
+  await later(b, "TEST Other boxes");
+  const next = await b.rerun(b.old);
+  assert.equal(b.draft()["purpose"], "TEST by an agent", notes(next));
+  assert.match(notes(next), /somebody else's draft of boxes waits for a person/);
 });

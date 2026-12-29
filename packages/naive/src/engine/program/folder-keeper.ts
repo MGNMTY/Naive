@@ -207,14 +207,18 @@ const versionsAt = Effect.fnUntraced(function* (dir: string, place: string, id: 
   const keep = Effect.fnUntraced(function* (e: Line, more: Partial<Version> = {}) { const value = yield* said(e); if (value) out.push({ task: by(e).task, value, ...more }); });
   for (const file of filesOf(place).map((f) => f.replace("*", id))) {
     const draft = draftFile(file), at = ventureFile(dir, file);
-    let drafted: readonly Line[] = [], last: string | undefined;
+    // `passed` once the record changed beside a draft: that draft may still wait, and a line of another run then begins a new one.
+    let drafted: readonly Line[] = [], passed = false, last: string | undefined;
+    const sameRun = (a: Line | undefined, b: Line): boolean => a !== undefined && by(a).run !== undefined && by(a).run === by(b).run;
     for (const e of log) {
-      if (e.entity === draft) drafted = e.activity === "draft" ? [...drafted, e] : [];
+      if (e.entity === draft) { drafted = e.activity !== "draft" ? [] : passed && !sameRun(drafted.at(-1), e) ? [e] : [...drafted, e]; passed = false; }
       if (e.entity !== file) continue;
       const taken = e.derived_from?.includes(draft) === true;
-      for (const d of drafted) if (taken || by(d).run === by(e).run) yield* keep(d);
+      const became = drafted.filter((d) => taken || sameRun(d, e));
+      for (const d of became) yield* keep(d);
       yield* keep(e, taken ? { task: null } : {});
-      drafted = [];
+      drafted = drafted.filter((d) => !became.includes(d));
+      passed = true;
       last = e.sha256;
     }
     if ((yield* fs.exists(at)) && (yield* contentHashEffect(at)) !== last) out.push({ task: null, value: (yield* readJson(at)) as Rec["value"] });

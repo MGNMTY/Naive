@@ -15,7 +15,7 @@ import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { runPromise } from "../../core/effect/run.ts";
-import { boxes, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "../../engine/program/beside-for-tests.ts";
+import { boxes, GRADE, grading, PROJECTS, REQUESTS, SET_UP, settingUp, SUPPLIERS } from "../../engine/program/beside-for-tests.ts";
 import { Keeper } from "../../engine/program/keeper.ts";
 import { startRun, type Started } from "../../engine/program/start.ts";
 import { makeJobTables } from "../../store/postgres/jobs.ts";
@@ -37,6 +37,7 @@ const child = async ([does, a, b]: readonly string[]): Promise<void> => {
       return say(yield* (yield* Keeper)(dir).write({ run: "by-hand", task: "test", actor: "test", person: who.person }, a!, { id: rec.id, value: rec }, [], []));
     }
     if (does === "rerun") return tell(yield* startRun(settingUp, dir, { rerun: { run: a!, step: SET_UP, by: who.person }, saved: {} }));
+    if (does === "grade") return tell(yield* startRun(grading, dir, { ...(a ? { rerun: { run: a, step: GRADE, by: who.person } } : {}), saved: {} }));
     const at = yield* startRun(settingUp, dir, { saved: {} });
     if (does === "start" || at.kind !== "ran") return tell(at);
     return tell(yield* startRun(settingUp, dir, { saved: {}, answer: { run: at.trace.run!, wait: at.trace.waitsOn!, answer: does as "confirm", by: who.person } }));
@@ -53,7 +54,7 @@ after(() => { pg.stop(); });
 type Value = Readonly<Record<string, unknown>>;
 
 /** An empty database of its own with one supplier in it, and the founder who may ask. */
-const business = async () => {
+const business = async (supplier: Value = boxes) => {
   const db = await pg.database(), dir = mkdtempSync(join(tmpdir(), "naive-beside-pg-"));
   writeFileSync(join(dir, "naive.config.json"), "{}");
   await pg.sql(db, makeTables.pipe(Effect.andThen(found({
@@ -72,7 +73,7 @@ const business = async () => {
   const put = async (place: string, v: Value): Promise<void> => { const w = await does("put", place, JSON.stringify(v)); assert.equal(w.ok, true, JSON.stringify(w)); };
   const project = async (): Promise<Value> => (await rows<{ value: Value }>("select value from version where type = 'project' order by n desc limit 1"))[0]!.value;
   const drafts = () => rows<{ value: Value; asks: boolean }>("select value, asks from draft where type = 'project' and verdict is null");
-  await put(SUPPLIERS, boxes);
+  await put(SUPPLIERS, supplier);
   return { begin, does, rows, put, project, drafts };
 };
 /** A business whose project a person approved, and the run that did it. */
@@ -138,6 +139,22 @@ describe("an approved record and its new version on Postgres", { concurrency: 2 
     const done = await b.does("confirm");
     assert.deepEqual(await asks(), theirs, JSON.stringify(done));
     assert.deepEqual((await b.rows<{ value: Value }>("select value from draft where type = 'request' and verdict is null")).map((d) => [d.value["about"], d.value["raised"]]), [[NEW, "2026-12-01"]]);
+  });
+
+  test("a step that changes a record keeps a person's words, and its newer version takes the place of its older one (KeepsTheirWords, OneWaits)", async () => {
+    const b = await business({ ...boxes, status: "candidate" }), waits = async () => (await b.rows<{ value: Value }>("select value from draft where type = 'supplier' and verdict is null")).map((d) => [d.value["note"], d.value["supplies"]]);
+    const old = await b.does("grade");
+    assert.equal(old.outcome, "done", JSON.stringify(old));
+    const theirs = { ...boxes, status: "candidate", note: "TEST good people" };
+    await b.put(SUPPLIERS, theirs);
+    const same = await b.does("grade", old.run!);
+    assert.deepEqual(await waits(), [], JSON.stringify(same));
+    await b.put(SUPPLIERS, { ...theirs, supplies: ["boxes", "tape"] });
+    await b.does("grade", old.run!);
+    assert.deepEqual(await waits(), [["2 kinds", ["boxes", "tape"]]]);
+    await b.put(SUPPLIERS, { ...theirs, supplies: ["boxes", "tape", "labels"] });
+    const last = await b.does("grade", old.run!);
+    assert.deepEqual(await waits(), [["3 kinds", ["boxes", "tape", "labels"]]], JSON.stringify(last));
   });
 
   test("killed at eight moments, the rerun leaves one waiting version and never touches the approved one (OneWaits)", async () => {

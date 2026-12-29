@@ -31,16 +31,16 @@ A step that runs again meets the records the run before made. Torian decided on 
 | RA-10 | A step that makes a record it made before makes a new version of it, under the same name. A field it works out as it did the last time keeps what stands, so a state the record has reached since and words a person put in stay. A field it works out differently takes the new value. | `newVersion` in [`beside.ts`](../../../packages/naive/src/engine/program/beside.ts) |
 | RA-11 | A version a person stands behind stays in force, and the new one waits for a person's yes. They stand behind it once they said yes to any version of it or wrote one. A version an assistant wrote outside a run, and a file changed outside the door, count as a person's, because nobody can tell that no person was behind them. The same holds for a rerun's change to such a record. | the router in a folder, and `change` on Postgres |
 | RA-12 | A version nobody stands behind is replaced at once. One of a type that always waits for a yes waits as in any run. The one before stays readable in its history. | `write` in [`run.ts`](../../../packages/naive/src/engine/program/run.ts) |
-| RA-13 | A record the step did not make stands, whoever made it. A task that names no act writes the whole record, so it still does what it does in any run. | `newVersion` |
-| RA-14 | Work that comes out as before writes nothing, and nobody is asked. | `newVersion` |
+| RA-13 | A step that creates leaves a record it did not make as it stands, whoever made it. A step that changes a record it never wrote before, or that names no act, does what it does in any run, except that its change waits when a person stands behind the record. | `newVersion` |
+| RA-14 | Work that comes out as before writes nothing, and nobody is asked. That holds for a step that makes a record and for one that changes it. | `newVersion` |
 | RA-15 | The run does not wait for the answer, unless its process has a task that asks about that record. Work built on the waiting version waits with it, and is taken back when the run ends first ([part 8.13](run-lifecycle.md)). | the runner |
-| RA-16 | A no to the new version writes none of it. Where the question has settled the record already, the record stays as it was. Otherwise the no is written on what is in force. | `person` in `run.ts` |
-| RA-17 | A newer version takes the place of one the same process left waiting. A draft somebody else left waiting stays, and the step is refused. | `write` in `run.ts`, and `change` on Postgres |
+| RA-16 | A no to the new version writes none of it. Where the question has settled the record already, the record stays as it was. Otherwise the no is written on what is in force. The new version goes with the no, also when an earlier rerun left it waiting. | `person` in `run.ts` |
+| RA-17 | A newer version takes the place of one the same process left waiting. A draft somebody else left waiting stays, also when the record itself changes meanwhile, and a step that would write another is refused. | `write` in `run.ts`, and `change` on Postgres |
 
-Not built: a phase gate does not yet list the versions that wait, so they are taken with `naive accept` or in the process that asks.
-Not built: a no is not remembered, so the next rerun that works out the same asks again.
-Not built: a record that another source holds, or that has an attribute mastered in one, does not wait beside itself in a rerun. It is written as in any run.
-Not built: a yes given with `naive accept` does not put the new person's name in a field such as `approved_by`. The record's history names them.
+A phase gate does not list the versions that wait, so they are taken with `naive accept` or in the process that asks.
+A no is not remembered, so the next rerun that works out the same asks again.
+A record that another source holds, or that has an attribute mastered in one, does not wait beside itself in a rerun. It is written as in any run.
+A yes given with `naive accept` does not put the new person's name in a field such as `approved_by`. The record's history names them.
 
 ## An input changes while a run stands at a question
 
@@ -118,9 +118,11 @@ stateDiagram-v2
   b0 --> b1: it works out something else, and a person stands behind the record
   b1 --> b2: a person says yes
   b1 --> b0: a person says no
+  b1 --> b1: a later rerun works out something else again, and its version takes the place
+  b1 --> b0: a later rerun works out what is in force
 ```
 
-[`Beside.tla`](models/beside/Beside.tla), TLC, 2026-12-26. One record and one step done again, a person who may write into the record at any time, and one death of the process right after it wrote.
+[`Beside.tla`](models/beside/Beside.tla), TLC. One record and one step done again, a person who may write into the record at any time, and one death of the process right after it wrote.
 
 | Config | What it changes | Result |
 |---|---|---|
@@ -217,11 +219,11 @@ sequenceDiagram
 ```
 
 - **Reads:** the versions and drafts of the one record, and what the step reads.
-- **Writes:** one draft, and on a yes one version. On a no, no version.
+- **Writes:** one draft. On a yes one version of the project, and one of the request that is worked out from it. On a no, no version of the project.
 - **Authority:** the runner writes as the function's agent. Only the person's own yes puts the version in force.
 - **Keys and money:** none are touched.
 - **Person decides:** whether the new version takes the place of the old.
-- **Failure path:** the TLC path of `bs-twice.cfg`. [`beside-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/beside-on-postgres-test.ts) kills the program at eight moments. The approved version is untouched and at most one version waits after each, and one waits in the end.
+- **Failure path:** the TLC path of `bs-twice.cfg`. [`beside-on-postgres-test.ts`](../../../packages/naive/src/interfaces/tests/beside-on-postgres-test.ts) kills the program eight times, each after a longer wait. The approved version is untouched and at most one version waits after each, and one waits in the end.
 - **Other paths the design refuses:** each is the TLC path of one config.
   With `bs-overwrites.cfg` a program sets a person's yes aside, and RA-11 holds the version back.
   With `bs-forgets.cfg` the manager they named is lost, and RA-10 keeps the field.

@@ -708,9 +708,11 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             const stands = was?.held === undefined ? was : live.find((r) => r.id === was.id);
             if (!stands) return null;
             const versions = yield* keeper.versions(type, stands.id), next = newVersion(versions, makerOf(activity, task), stands.value, rec.value), waiting = versions.filter((v) => v.waits);
-            if (next === "not-its-own") return null;
+            // A create leaves a record it did not make as it stands, so it takes nothing from what waits beside it.
+            if (next === "not-its-own" && act?.act === "create") return null;
             if (waiting.some((v) => v.task === null || !tasksOf.has(v.task))) return next === "nothing-new" ? { ok: true, there: true } satisfies Wrote : { ok: false, error: `somebody else's draft of ${stands.id} waits for a person, so nothing is written over it` } satisfies Wrote;
             if (waiting.length) yield* keeper.settle(type, stands.id, actor, { run, task });
+            if (next === "not-its-own") return null;
             return next === "nothing-new" ? { ok: true, there: true } satisfies Wrote : besideWhat(yield* through(task, type, { id: stands.id, value: next }, from), { id: stands.id, value: next });
           });
           if (!act && redoing && person === undefined) {
@@ -733,7 +735,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             if (answer.go === "refuse") return { ok: false, error: answer.why };
             const own = was?.held !== undefined && ours.includes(was) ? was.held : undefined;
             // A draft the run does not remember was written just before a crash, so the door is asked again how it holds it.
-            const remade = act.act === "create" && person === undefined && redoing ? yield* again(was, own) : null;
+            const remade = person === undefined && redoing ? yield* again(was, own) : null;
             if (remade) return remade;
             if (answer.go === "there-already" && (own === undefined || c.drafts.has(own))) return { ok: true, there: true, ...(own === undefined ? {} : { held: true }) };
           }
@@ -1124,14 +1126,17 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           if (one.why?.trim()) c.undrafted.set(kept.task, `${said.by} said no: ${one.why.trim()}`);
           continue;
         }
-        // A no to a new version leaves the one this question has already settled as it was.
-        const stands = c.drafts.get(was.held ?? "")?.inForce, settled = stands !== undefined && settledBy(t.writes, stands, typeof yes === "function" ? yes({ id: was.id, value: stands }, at.facts, said.by) : yes);
-        if (one.answer === "reject" && (!t.reject || (settled && (!t.whyNo || !!one.why?.trim()))) && (lacking === undefined || one.why?.trim())) {
+        // A no to a new version leaves the one this question has already settled as it was, also when another run left the new one waiting.
+        const left = was.held !== undefined && !c.drafts.has(was.held), stands = left ? at.now.get(t.writes)?.find((x) => x.id === was.id && x.held === undefined)?.value : c.drafts.get(was.held ?? "")?.inForce;
+        const stays = stands !== undefined && settledBy(t.writes, stands, typeof yes === "function" ? yes({ id: was.id, value: stands }, at.facts, said.by) : yes);
+        if (one.answer === "reject" && (!t.reject || (stays && (!t.whyNo || !!one.why?.trim()))) && (lacking === undefined || one.why?.trim())) {
           done.add(was.id);
           const draft = lacking !== undefined ? c.drafts.get(was.held ?? "") : undefined;
           if (draft) { c.turnedDown.set(`${t.writes}/${was.id}`, JSON.stringify(draft.value)); c.undrafted.set(draft.task, `${said.by} said no: ${one.why!.trim()}`); }
           tell(`${said.by} rejected ${was.id}, so nothing is written`);
           if (was.held !== undefined && c.drafts.has(was.held)) yield* takeBack(was.held, `${said.by} said no${one.why ? `: ${one.why}` : ""}`);
+          // Another run's version was answered here, so nobody is asked about it again.
+          else if (stays) yield* Activity.make({ name: `settle/${settled++}`, success: Schema.Void, error: Schema.String, execute: keeper.settle(t.writes, was.id, said.by).pipe(Effect.mapError((e) => e.message)) });
           continue;
         }
         if (one.answer === "reject" && t.whyNo && !one.why?.trim()) { again("a no needs its reason, so what comes next can answer it"); continue; }
