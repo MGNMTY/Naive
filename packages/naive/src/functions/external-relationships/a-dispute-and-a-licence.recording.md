@@ -1,6 +1,6 @@
 # A founder is asked what a dispute and an ending licence call for, once, and in the founder's own words after that
 
-Who: a test founder with one dispute and one licence. Code at `416eb131ce`, on 2026-12-28. Every step went as it should.
+Who: a test founder with one dispute and one licence. Code at `99fb511a16`, on 2026-12-29. Every step went as it should.
 
 ## 1. I start my business
 
@@ -66,7 +66,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"matter-1","na
   "written": "relationships/matters/matter-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "84e991f964b1f2b6ae94f13907c579999ee9637680524c41e7501964b8be1b15",
+  "provenance": "47f0510938393d2635ea28c4642f8ccbab516f0ef470e4733f4d8737f6b6ba7f",
   "note": "written",
   "changed": {
     "record": {
@@ -107,7 +107,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"licence-1","t
   "written": "relationships/contracts/licence-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "210f197c3859b1e6be29b30f31f5fce8414d6b498b835eb878ec4cf36a4c2587",
+  "provenance": "c19ac4eef4b19bb2582509cfa0651f9f4bb48e973971d2defa0851cf7fcfed36",
   "note": "written",
   "changed": {
     "record": {
@@ -148,7 +148,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"licence-1","t
   "written": "relationships/contracts/licence-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "7609b376bd8ff543242c6b8ae3510f2ff9251552ff24a38afdb6f95eef770216",
+  "provenance": "53ede7f821c17f050f2bcd35223160cfa4eec9457690ffd23eb2563415b564be",
   "note": "written",
   "changed": {
     "record": {
@@ -193,7 +193,7 @@ Layers: work-catalogue, rules. As it should be.
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 12.4.6
 Protect intellectual property (12.4.6) did what it can do for now.
   Done: "Administer licensing terms": the records call for wants-contract--2027-03-31--contract--licence-1, and each is there.
-  It needs this first: a right in force falls due for renewal within 90 days.
+  It needs this first: a right in force falls due for renewal within 90 days, or its renewal day has passed.
   Held back: Manage copyrights, patents, and trademarks.
   It needs this first: a right in force states no limits on its use.
   Held back: Maintain intellectual property rights and restrictions.
@@ -232,7 +232,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"resolve-matte
   "written": "decisions/resolve-matter-1.decision.json",
   "draft": false,
   "gate": null,
-  "provenance": "6680368d8d9aa3fea389440a078c1d751265e178b38846fc82537c7fc936cc63",
+  "provenance": "8a87ad2115fc1f40f6d0d339a6f23639e90b8fa3e48591f410cfbcf4e8b41738",
   "note": "written",
   "changed": {
     "record": {
@@ -267,7 +267,7 @@ $ sh -c 'printf %s "$1" > input.json; shift; exec "$@"' sh '{"id":"matter-1","na
   "written": "relationships/matters/matter-1.json",
   "draft": false,
   "gate": "legal-or-terms",
-  "provenance": "cc31df165b57baef5fa0fc32d0bb2fe6dacab8815092cdee59994da3c2d716e8",
+  "provenance": "263ff8f5454af60accc5ce61f5e49f03925156c06a7fa90aa1f4c628f2db5cf3",
   "note": "written",
   "changed": {
     "record": {
@@ -349,7 +349,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide reso
   "decided": "resolve-matter-1",
   "wording": "own",
   "phase": "discovery",
-  "provenance": "7f66213b8b89d2e63557cc690d00dacec70e4c4b27047d35300d8d402af0fd33",
+  "provenance": "d224c655c774282add1d091dd46b21064b64e6d3645bfc0c9d44d1bd81d00634",
   "unlocks": [],
   "reasons": 1,
   "cites": [
