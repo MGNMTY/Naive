@@ -97,6 +97,12 @@
     "at": "0905fb8bc6e21f8ab1da63277969ef945ca13384",
     "what": "The rules the test expects to be started no longer include a rule that compares two commits, because the test gives none, and the case where every rule passes now also asserts that such a rule has no result and is written as a rule that could not run. No case is removed and every other assertion stands, so nothing is asked less: a pass is no longer accepted for a rule that was started with a placeholder.",
     "agreed_by": "EE-758"
+   },
+   {
+    "file": "packages/daedalus/src/rules/rules-test.ts",
+    "at": "579d9d691083d7a3fc113ea15bd061b6737c0e03",
+    "what": "A wrong example. The case that a finding of an advisory rule does not refuse a build used daedalus:first-consumer, whose own check is not written, so it is no longer started. It now uses daedalus:draft, an advisory rule that has a check. Every assertion stands, so the test asks for as much as before.",
+    "agreed_by": "EE-689"
    }
   ]
  }

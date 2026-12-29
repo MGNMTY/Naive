@@ -46,14 +46,6 @@
     ],
     "frozen": [],
     "agreed_by": "EE-392",
-    "skeleton": "fab0b7703995bf433b50c979f76a88ecb523dbf1",
-    "corrections": [
-      {
-        "file": "packages/daedalus/src/rules/rules-test.ts",
-        "at": "579d9d691083d7a3fc113ea15bd061b6737c0e03",
-        "what": "A wrong example. The case that a finding of an advisory rule does not refuse a build used daedalus:first-consumer, whose own check is not written, so it is no longer started. It now uses daedalus:draft, an advisory rule that has a check. Every assertion stands, so the test asks for as much as before.",
-        "agreed_by": "EE-689"
-      }
-    ]
+    "skeleton": "fab0b7703995bf433b50c979f76a88ecb523dbf1"
   }
 }
