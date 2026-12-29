@@ -185,6 +185,7 @@
     "no-held-call",
     "tools-on-postgres",
     "runs-on-postgres",
+    "one-gmail-mail",
     "business-record-on-postgres",
     "rules-read-the-tables",
     "runs-side-by-side",
