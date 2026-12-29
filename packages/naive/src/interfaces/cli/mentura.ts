@@ -19,7 +19,9 @@
 //                                                   one holding a strategy statement asks you to type the route;
 //                                                   [--pick <letter>] [--by <name>] accepts one of drafts kept side by side;
 //                                                   refused when the live record changed after the draft was made, until
-//                                                   [--over <version>] names the version you read
+//                                                   [--over <version>] names the version you read;
+//                                                   [--override --why <text>] makes a strategy document live before there
+//                                                   is a test plan, and keeps your reason (EE-700)
 //   mentura accept recipes/<pattern> --venture <id> [--by <name>] [--over-holdout]
 //                                                   a person accepts the held recipe tip: the one-bit holdout check runs,
 //                                                   and the tip goes live on a pass, or over a failed check with --over-holdout
@@ -100,7 +102,8 @@ import "./guard.ts"; // wf/writes hook: a broken framework file answers with rec
 import { existsSync, readFileSync, rmSync } from "node:fs";
 import { join, relative, resolve } from "node:path";
 import { spawnSync } from "node:child_process";
-import { call, draftOf, files, glob, groups, lockRoutes, repo, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
+import { call, draftOf, files, glob, groups, lockRoutes, registerComputed, repo, resolve as resolveRoute, routes, routesMd, ventureDir, ventures } from "../../router/router.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 import { actingAgent, agentFromEnv, entries, record } from "../../core/provenance.ts";
 import { FRAME, filesOf, statementFiles } from "../../engine/strategy-brief.ts";
@@ -109,6 +112,7 @@ import { reasonsFromArgs, whyLines } from "../../engine/reasons.ts";
 import { impact } from "../../engine/impact.ts";
 import { goesOnLines } from "../../engine/program/open-runs.ts";
 import { runSync } from "../../core/effect/run.ts";
+import { notByHand, writeHelp } from "./write-help.ts";
 // Gate group hook (X-2): held drafts kept side by side.
 import { pick as pickDraft, settle as settleDraft } from "../../engine/gate-drafts.ts";
 import { asRouted, findVenture } from "./find-venture.ts";
@@ -118,9 +122,17 @@ import type { StrategyBrief } from "../../records/types/records.d.ts";
 import { blockingStdio } from "../../core/stdio.ts";
 
 blockingStdio();
+// A business whose records are on Postgres is reached there, and never through the folder this is typed in (EE-546).
+if (process.env["NAIVE_DATABASE_URL"]) {
+  const { atTerminal } = await import("./at-terminal.ts"), { recordsOnPostgres } = await import("./records-on-postgres.ts"), args = process.argv.slice(2);
+  await atTerminal(".", (dir, prompt) => recordsOnPostgres(dir, args, prompt));
+  process.exit();
+}
 // The route lock (packages/naive/src/router/router.ts): the capability registry, which refuses the doing of a
 // capability no checkpoint has unlocked yet (packages/naive/src/engine/capabilities.ts).
 lockRoutes(capabilityRefusal);
+// What works out the records that are kept nowhere (packages/naive/src/router/computed.ts, EE-639).
+registerComputed(computedStore);
 
 /** A strategy statement in the strategy brief frame. */
 type Statement = StrategyBrief["questions"][number]["statements"][number];
@@ -303,7 +315,7 @@ if (cmd === "accept") {
   const by = opt("by") ?? process.env.MENTURA_PERSON;
   const w = await call({ venture, route: d.route, action: "write", input: page ? { text } : JSON.parse(text), actor: "person", ...(page && by ? { actor_id: by } : {}), workspace, via: "cli",
     ...(opt("over") === undefined ? {} : { base: opt("over") === "none" ? null : opt("over") }),
-    provenance: { activity: "accept", derived_from: [chosen], note: opt("note"), ...(opt("by") ? { agent: { id: opt("by") } } : {}) } });
+    provenance: { activity: "accept", derived_from: [chosen], note: opt("note"), ...(opt("by") ? { agent: { id: opt("by") } } : {}), ...(flag("override") ? { override: { by, why: opt("why") } } : {}) } });
   if (!w.ok) {
     console.error(`not accepted: ${w.error}`);
     // The live record moved on after the draft was made, so the person reads both before they say yes again.
@@ -495,14 +507,14 @@ if (cmd === "propose") {
 }
 
 if (cmd === "understand") {
-  // The Understand gate (EE-069): the founder has looked over the map and the graph, corrected what
-  // Mentura got wrong, and confirms the understanding before the ideas are routed.
+  // The Understand gate (EE-069): the founder has looked over the map, and the graph worked out from it,
+  // corrected what Mentura got wrong, and confirms the understanding before the ideas are routed.
   const venture = opt("venture"), dir = venture && ventureDir(venture, workspace);
   if (!dir) usage();
-  const hits = ["purpose/ideas/map.mdx", "purpose/ideas/graph.json"].filter((f) => existsSync(ventureFile(dir, f)));
+  const hits = ["purpose/ideas/map.mdx"].filter((f) => existsSync(ventureFile(dir, f)));
   if (!hits.length) { console.error(`${venture} has no idea map yet: map the idea dump first (purpose/ideas)`); process.exit(1); }
   if (!(await typed("ideas", `Confirming Mentura's understanding of your ideas: ${hits.join(", ")}`, "Your ideas are routed to their records from this understanding."))) { console.error("not confirmed: the confirmation did not match"); process.exit(1); }
-  for (const f of hits) record(dir, { entity: f, route: f.endsWith(".mdx") ? "purpose/ideas" : "purpose/ideas/graph", activity: "confirm", statement: "ideas", agent: agentFromEnv("person", "cli"), note: opt("note") });
+  for (const f of hits) record(dir, { entity: f, route: "purpose/ideas", activity: "confirm", statement: "ideas", agent: agentFromEnv("person", "cli"), note: opt("note") });
   out("confirmed: ideas");
   process.exit(0);
 }
@@ -592,6 +604,14 @@ if (opt("confidence") !== undefined) provenance.confidence = Number(opt("confide
 if (flag("revert")) provenance.activity = "rollback";
 // Prerequisites hook (EE-217): a person's explicit override of the lock on this route, kept on the provenance line.
 if (flag("override")) provenance.override = { by: opt("by") ?? process.env.MENTURA_PERSON, why: opt("why") };
+// A write with nothing to write says which file it takes and what the record holds.
+if (action === "write" && input === undefined) {
+  const { r: at, params } = resolveRoute(cmd);
+  if (at?.kind === "record" && at.form === "json" && at.schema && at.actions.includes("write")) {
+    console.error(at.writer === "projection" ? notByHand(cmd) : runSync(writeHelp(cmd, at.collection === "item" ? String(params.id) : undefined, join(repo, at.schema), { flags: scope ? " --scope workspace" : "", onlyPerson: at.writer === "person" })));
+    process.exit(2);
+  }
+}
 const as = opt("as");
 const actor = as === "person" || as === "public" ? as : "agent";
 // The person a call is for. A name is never dropped: one given for a call that is no person's is refused.

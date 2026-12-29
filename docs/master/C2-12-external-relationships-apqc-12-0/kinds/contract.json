@@ -173,7 +173,7 @@
       "packages/naive/src/engine/generators/contract.ts"
     ],
     "non_goals": [
-      "the split of contracts by counterparty role into their functions (C1 E4), not built",
+      "a record type of its own for one role's contracts, such as a supplier's: `contract` is the one type for every party outside (EE-598)",
       "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
       "the timers the clock reads would start"
     ],

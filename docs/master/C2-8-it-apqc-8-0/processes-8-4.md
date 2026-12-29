@@ -23,8 +23,8 @@ Definition: Decides what the business wants from its information and analytics a
 | Trigger | the IT intake, or a goal needs data the business does not hold |
 | End state | objectives and governance decided |
 | Primary output | decision: data objectives and governance |
-| Outputs | decision: data objectives and governance (Decision); data-capability (Computed) |
-| Inputs | goal (boundary); requirement (boundary); system-of-record (own); connection (function) |
+| Outputs | decision: data objectives and governance (Decision); data-capability (Computed); goal (Stored); decision-rights (Stored); decision-record (Stored); service-request (Stored); request (Request) |
+| Inputs | goal (boundary); requirement (boundary); knowledge-sources (venture); connection (function); venture-data-model (function); metric (boundary); people (boundary); policy (venture) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |
 | Measures | goals with the data they need |
@@ -41,16 +41,16 @@ Definition: Says what the business stores and where each kind of record is kept:
 | 8.4.2.1 Determine enterprise business information requirements | information requirements per function, read from goals and products |
 | 8.4.2.2 Define enterprise data models | the business's own data model (venture-data-model) |
 | 8.4.2.3 Identify and understand external data sources | external sources linked per record type: a setting moves from external to synced through a connection |
-| 8.4.2.4 Establish data ownership and stewardship responsibilities | a steward per record type, on its system-of-record setting |
+| 8.4.2.4 Establish data ownership and stewardship responsibilities | a steward per record type, on its line of the business's map of its sources (EE-614) |
 | 8.4.2.5 Maintain and evolve enterprise data and information architecture | the setting kept current: begin cutover (freeze the old tool), complete once drained, revert, retire; each a person's act |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | onboarding asks whether the business runs on other systems; a connection is declared; a person asks to move a record type |
 | End state | every record type the business keeps elsewhere has a setting; one system of record per type |
-| Primary output | system-of-record |
-| Outputs | system-of-record (Stored); venture-data-model (Stored) |
-| Inputs | connection (function); goal (boundary); product (boundary); requirement (boundary); system-of-record recommendation (computed) |
+| Primary output | knowledge-sources |
+| Outputs | knowledge-sources (Stored); venture-data-model (Stored); data-source-check (Stored); change-request (Stored); request (Request) |
+| Inputs | connection (function); goal (boundary); product (boundary); requirement (boundary); system-of-record recommendation (computed); people (boundary); configuration-item (function); architecture-principle (function) |
 | Controls | decision rights (moves are person-only, never delegated); retire is a one-way door: override and reason |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | record types with a setting; types in cutover with writes pending |
@@ -60,20 +60,20 @@ APQC note (verbatim): "Creating strategies to manage the organization's informat
 
 ### 8.4.3 Define and execute business information lifecycle planning and control (APQC 20776)
 
-Definition: Sets how information is kept through its life (retention, residency, erasure) by asking Risk and compliance for the policy, and checks the records follow it. (drafted, person confirms)
+Definition: Sets how information is kept through its life (retention, residency, erasure) by writing IT's own policy, and checks the records follow it. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
-| 8.4.3.1 Define and maintain enterprise information policies, standards, and procedures | information policies (retention, residency), as requests to Risk and compliance for policy |
+| 8.4.3.1 Define and maintain enterprise information policies, standards, and procedures | information policies (retention, residency), written as IT's own policies |
 | 8.4.3.2 Implement and execute data administration responsibilities | data administration: retention and erasure (crypto-shredding) run by code, conformance computed |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a new obligation or record type, or the yearly review |
-| End state | policy requested; conformance computed |
+| End state | policy written; conformance computed |
 | Primary output | data-lifecycle-conformance |
 | Outputs | data-lifecycle-conformance (Computed); policy (Stored, IT's own) |
-| Inputs | obligation (boundary); policy (boundary); system-of-record (own); venture-data-model (own) |
+| Inputs | obligation (boundary); policy (venture); knowledge-sources (venture); venture-data-model (own) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | records past retention (should be 0) |
@@ -97,8 +97,8 @@ Definition: Keeps the business's information healthy: fresh, fed, used as intend
 | Trigger | a sync cadence passes, or a connection fails |
 | End state | information health computed |
 | Primary output | information-health |
-| Outputs | information-health (Computed) |
-| Inputs | system-of-record (own); connection (function); permission (function) |
+| Outputs | information-health (Computed); request (Request); connection (Stored); venture-data-model (Stored) |
+| Inputs | knowledge-sources (venture); connection (function); permission (function); configuration-item (function); policy (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile) |
 | Measures | synced types stale |

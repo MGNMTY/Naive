@@ -8,19 +8,22 @@ This file holds the full prose for two kinds of document, working copies, docume
 
 Every document is a rendered view, with a layout, a template and loading states. It holds no state of its own. It renders records; an export to PDF, Word or slides is a snapshot of it. In the web app a document is a React view built with Next.js and shadcn, decided for stage 1. That realization belongs to a binding view.
 
-| | Master document | Key document |
+| | Document of a process group's set | Key document |
 |---|---|---|
-| Where | one per process group (level 2) | declared by a function at level 1, or by the view that owns the node kind it is bound to (EE-380), any number |
-| Title | the head noun of the level 2 name ("1.1 Define the business concept and long-term vision" gives "Business concept and long-term vision") | its own (business plan, pitch deck, SWOT, board update) |
-| Sections | one per level 3 process; a level 4 activity is a subsection only when it produces a record; tasks and steps never show | its own outline |
-| Reads | its process group's own records, including its master record ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
-| Purpose | the state of that process group | an instrument activities use (a mechanism in ICOM), for one or more audiences |
+| Where | in the set of its process group (level 2), produced by an activity (level 4); steps and tasks produce its parts ([EE-566](../../decisions/EE-566.json)) | declared by a function at level 1, or by the view that owns the node kind it is bound to (EE-380), any number |
+| Title | its own; the cover of the set takes the head noun of the level 2 name ("1.1 Define the business concept and long-term vision" gives "Business concept and long-term vision") | its own (business plan, pitch deck, SWOT, board update) |
+| Sections | its own parts; an activity that makes only a part of a document owns that named part | its own outline |
+| Reads | the records its process group owns ([B7](../B7-ownership-and-master-records/README.md)) | records from anywhere, compiled |
+| Owner | its own, with its own approver, retention and lifecycle | the function or view that declares it |
+| Purpose | what its activity has to show | an instrument activities use (a mechanism in ICOM), for one or more audiences |
+
+Each process group keeps a cover of one page. It lists the documents of the set and the state of each, and holds none of their contents. The set replaces the one master document per process group, which nobody approved, versioned or handed over as a whole.
 
 A view that owns a node kind may declare a document kind bound to it, as the Decisions view declares the disputed-question article and the FAQ entry for a decision (EE-380); that view's owning element owns its artifact. A key document is a compiled output ([B4](../B4-output-types-and-derivation/README.md)). It cites records and adds no facts. It obeys the boundary rule of [B1](../B1-levels-0-to-6/README.md), so it reads only what its function receives at level 1. A business plan in Strategy makes Strategy declare Finance's budget and Products' roadmap as inputs. Its audiences come from the audience catalog; a key document may have several, such as the co-founders, the team and investors. One key document may serve activities in several functions.
 
-A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. Master and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
+A section whose record is missing renders its RecordMissing chain ([B8](../B8-inputs-import-fail-request/README.md)): what is blocked, who owns it, what it would take. The documents of a set, their cover and key documents are views beside the web app's other views, such as a CRM board, a table and a calendar.
 
-Each of the 57 document kinds in today's catalog maps to a master or key document. Nobody has written that mapping yet.
+Each of the 57 document kinds in today's catalog maps to a document of a set or to a key document. Nobody has written that mapping yet.
 
 ## Working copies
 
@@ -193,10 +196,10 @@ The black-box view, under Daedalus's standard for a complete architecture ([Inte
 | Aspect | Provided | Required |
 |---|---|---|
 | Purpose | the AI share of every publication, shown on every publish card ([AI publication controls](#ai-publication-controls), EE-400) | the audience of each document (authority view, prose); the publication policy's AI fields (venture control, off graph) |
-| Function | master documents per process group and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
+| Function | a set of documents per process group, and key documents, each declared by a function or by the view that owns its bound kind (EE-380) | records from anywhere, compiled; the output types view's `Compiled` and disclosures (off graph) |
 | Authority | anyone drafts a rung (an agent's draft is held); a person approves, publishes, requests a publication and rolls back; above a policy's second-approver line two distinct persons decide (EE-400) | the Decisions view's `decision`: a publication needs a decided public-commitment decision, decided by N distinct persons (request AP1); the authority view's entry classes (EE-387); the visibility ladder and the door's read filter (authority view, off graph) |
 | Behavior | rungs missing, drafted, approved, stale, published; publications unpublished, requested, deploying, live, stale, failed; copy elements missing, held, undecided, decided, withdrawn, live | the Decisions view's `decide`, `withdraw` and `reopen` (a copy element moves on them) |
-| Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route`; the master record (ownership view prose, off graph) |
+| Structure | artifact records, the publications manifest, marketing message records | the ownership view's `route` |
 | Effects | render a rung; deploy and read back (fails `DeployFailed`); roll back; merge chosen words | `VentureFs`, `NaiveProcess`, `Deployer`, `PublishLock` |
 | Observation | spans `document.render`, `publish`, `Deployer.deploy`, `publish.rollback`, `copy-element.*` | the timeline and the clock |
 | Rules | `LadderHolds`, `PublishedNeedsDecision`, `LiveWasDecided`, `LiveIsServed`, `AdviceWorks`, `RecordTrue`, `LiveWithinCap`, `EnoughApprovers` | none |
@@ -213,7 +216,7 @@ Off the graph, on the shrink-only list:
 
 - B12, the audience of each document, the visibility ladder and the door's read filter (authority): authority view prose.
 - B4, Compiled and disclosures (function): output types view, no kind.
-- B7, the route and the master record (structure): ownership view prose.
+- B7, the route (structure): ownership view prose.
 
 Requests filed against this view:
 
@@ -237,3 +240,48 @@ The white-box view: how each face above is met, from the same kind contracts.
 | Effects | a refused publish raises a request; `DeployFailed` raises a request; an `IoError` retries; `VentureFs`, `NaiveProcess` run, `Deployer` deploy and served, `PublishLock` |
 | Observation | ordering by the sha256 of each bound record against `built_from`, the target sha256 and the manifest's earlier versions, and the order copy elements are read |
 
+
+## Proposed decisions moved out of the README
+
+Neither is decided.
+They moved word for word out of [the README](README.md#folded-out-of-this-view) to keep the view README under 32 KB.
+
+- **Proposed EE: Promote the publication policy to a first-class node kind.** Give policy versions a statechart (`in-force` to `superseded`) so deploy rechecks pin policy version ids cleanly.
+- **Proposed EE: Serialize concurrent publishes per channel.** Add a channel publish lock so two publishes to one channel cannot race on the publications manifest.
+
+## Decisions on copies, publishing, exports and design tools
+
+- **Working copy versus snapshot (2026-12-15 13:45Z):** editable in-box design copy is a working copy; snapshot means only the frozen copy leaving the box ([B4](../B4-output-types-and-derivation/README.md) rule 2).
+- **AI publication controls (EE-400, EE-401, 2026-12-17):** AI share is computed from timeline entry classes, enforced at request and deploy recheck, with distinct-person approver sets.
+- **Renderings, document kind parts, issuance and exports (2026-12-15 07:07Z to 07:41Z, Torian):** defined in [document-kinds.md](document-kinds.md). The box lives only on the Naive platform, so every export is a snapshot (card, 07:33Z).
+- **Platform-independent separation:** React/Next.js rendering and outside design tools (Google Slides, PPTX, Canva, Gamma, Figma) belong in binding views ([D8](../D8-outside-design-tools/README.md)).
+
+## Open work
+
+1. **The documents of a set, key document views, working copies, and drift detection:** implement compiled views, per-passage permissions, drift detection, and R5 rebinding when a document definition or bound field schema changes (row 1).
+2. **Door admission for rungs and copy elements:** enforce code-only draft senders, drafter/person senders on copy elements, timeline element events, and superseded rung state.
+3. **Channel publish serialization and hosted deploy hook:** serialize concurrent publishes per channel and wire the hosted deploy host hook.
+4. **AI publication controls and publication policy kind (EE-400, EE-401):** implement AI policy fields as a node kind, AI-share derivation, request guard, deploy recheck, publish card share line, and detector step, plus close outgoing requests AP1 and AP2.
+
+## Rungs, copy elements, publications, and AI controls
+
+- **Document rungs ([document](kinds/document.json)):** missing, drafted, approved, stale, published; a rung is drafted only once the one below is approved (LadderHolds). An approved version stays in force until a person takes the new one (EE-543).
+- **Copy elements ([copy-element](kinds/copy-element.json)):** marketing words move on Decisions view events (decide, withdraw, reopen); the copy gate advises only valid moves (AdviceWorks) and rechecks at build time so the manifest never records a retracted choice (RecordTrue).
+- **Publications ([publication](kinds/publication.json)):** move through unpublished, requested, deploying, live, stale, failed; a publication needs a decided public-commitment decision covering the exact sha256 (PublishedNeedsDecision, LiveWasDecided) and moves to live only after read-back confirms the host serves those bytes (LiveIsServed).
+- **AI publication controls (EE-400, EE-401):** every publication computes its AI share from timeline entry classes (EE-387); policy fields cap AI share (LiveWithinCap), require two distinct person approvers above the second-approver line (EnoughApprovers), and recheck policy before going live. Policy table and EU AI Act labelling rule: [runtime-and-controls.md](runtime-and-controls.md).
+
+## Fold notes moved out of the README
+
+These notes moved word for word out of [the README](README.md#folded-out-of-this-view) to keep the view README under 32 KB.
+
+- Torian's ask of 2026-12-17 09:22Z and his 10:26Z instruction to take recommendations (EE-400, EE-401): AI publication controls added as their own section.
+- 2026-12-17: added the Interfaces and Design sections (EE-376, EE-379); a key document may be declared by the view that owns its bound node kind as well as by a function (EE-380).
+- Torian's yes 2026-12-15 13:45Z (pstack review renames): the editable design copy is a "working copy". "Snapshot" now means only the frozen copy that leaves the box ([B4](../B4-output-types-and-derivation/README.md) rule 2). The model file keeps its name.
+- pstack review 2026-12-15: the runtime view writes the mission at strategy/business-strategy#mission ("foundation" was retired); the chart gains accept, decline and refile; the open questions were dropped.
+- "React view in the web app (Next.js and shadcn)" now reads "rendered view", with the React and Next.js realization noted as binding, so the metamodel names no web framework.
+- 2026-12-26: the one master document per process group, with a section per process, left this view; a set of documents with a cover replaces it ([EE-566](../../decisions/EE-566.json)).
+- Master document reads now name the process group's master record (section 20, decided 15:15Z to 15:23Z, after section 18). (confirmed by Torian 04:18Z) that a master document is the rendering of its process group's master record.
+- Key documents are marked as compiled outputs (section 22's output types, Compiled), linking [B4](../B4-output-types-and-derivation/README.md).
+- References to sections 14, 16 and 17 now link [C5](../C5-channels-activities-conversations-identity-and-con/README.md), [B8](../B8-inputs-import-fail-request/README.md) and [B1](../B1-levels-0-to-6/README.md); internal section numbers removed; the runtime view's hosted box now names the Naive platform.
+- Phase A (per-audience rendering and the send log, the fifth step of section 18) is built and its disclosure lifecycle is designed in [C2.11](../C2-11-risk-and-compliance-apqc-11-0/README.md); this view's stage line still says the send log is implemented, evidence to link.
+- (confirmed by Torian 04:18Z) "Design tools" names specific outside tools (Google Slides, PPTX, Canva, Gamma, Figma): it is specific to those tools, so it may belong in a binding view rather than the metamodel.

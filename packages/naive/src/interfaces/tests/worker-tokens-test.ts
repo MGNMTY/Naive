@@ -6,7 +6,7 @@
 //
 //   node packages/naive/src/interfaces/tests/worker-tokens-test.ts
 
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -106,6 +106,22 @@ try {
   expect("ending the worker revokes every token it held", listTokens(dir).every((x) => x.revoked_at) && !tokenWorker(dir, issued.token).ok && !tokenWorker(dir, third.token ?? "").ok);
   const [ended] = await write(bearer, "eta");
   expect("an ended worker's token is a 401", ended === 401);
+
+  // The API looks a token up in one process while a person issues others in a second one: the lookup takes no lock.
+  const busy = runSync(move(dir, runSync(deploy(dir, { role: "strategy-agent", by: "strategy-agent", sponsor: PERSON, task: "Answer while others are issued.", writes: ["purpose/competitor/*"] })).id, { event: "activate", by: PERSON }));
+  const asked = issueWorkerToken(dir, busy.id, PERSON).token;
+  const api = spawn(process.execPath, ["--input-type=module", "-e", `
+    const { tokenWorker } = await import(${JSON.stringify(join(repo, "packages/naive/src/platform/worker-tokens.ts"))});
+    let on = true, asked = 0; const wrong = new Set(); process.stdin.on("data", () => { on = false; }); console.log("asking");
+    while (on) { for (let i = 0; i < 50; i++) { asked++; try { const a = tokenWorker(${JSON.stringify(dir)}, ${JSON.stringify(asked)}); if (!a.ok) wrong.add(a.error); } catch (e) { wrong.add(String(e)); } } await new Promise((r) => setImmediate(r)); }
+    console.log(JSON.stringify({ asked, wrong: [...wrong] })); process.exit(0);`], { env, stdio: ["pipe", "pipe", "inherit"] });
+  let heard = "";
+  const closed = new Promise((r) => api.on("close", r));
+  await new Promise<void>((r) => api.stdout.on("data", (d) => { heard += d; r(); }));
+  for (let i = 0; i < 300; i++) issueWorkerToken(dir, busy.id, PERSON);
+  api.stdin.end("stop"); await closed;
+  const said = JSON.parse(heard.split("\n")[1] ?? "{}") as { asked?: number; wrong?: string[] };
+  expect("a live token answers every time while other tokens are issued", (said.asked ?? 0) > 0 && said.wrong?.length === 0, heard);
 }
 catch (e) { expect("the test ran", false, e instanceof Error ? e.stack ?? e.message : String(e)); }
 finally { rmSync(ws, { recursive: true, force: true }); }

@@ -44,6 +44,20 @@
         }
       }
     },
+    "limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What Naive may decide by itself, and what this business turned off (EE-542, EE-643, packages/naive/src/engine/kinds/limit.ts). A limit left out is in force, as Naive ships it. An agent's write is a draft, so only a person turns one off or on.",
+      "properties": {
+        "passages-that-only-repeat": {
+          "enum": [
+            "in-force",
+            "off"
+          ],
+          "description": "Naive approves a passage of a document that shows nothing but values of records somebody who signs for the business approved (packages/naive/src/engine/passage-limit.ts). Off: a person approves every passage. Publishing asks a person either way"
+        }
+      }
+    },
     "loops": {
       "type": "object",
       "additionalProperties": false,

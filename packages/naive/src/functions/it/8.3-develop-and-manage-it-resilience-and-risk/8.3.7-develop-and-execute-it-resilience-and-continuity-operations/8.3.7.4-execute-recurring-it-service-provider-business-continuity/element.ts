@@ -7,11 +7,12 @@ import { ContinuityPlanRequest, ItAgent } from "../../../../shared/owed.ts";
 import { Connection } from "../../../../../records/types/connection.record.ts";
 import { ContinuityPlan } from "../../../../../records/types/continuity-plan.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20753, name: "Execute recurring IT service provider business continuity"
 // APQC PCF 8.0, element 20753, definition: "Review and implement resources (including external parties) necessary to support uninterrupted operations of critical IT services."
 // Ours, printed from the slots below, name: "Rehearse the continuity of each IT service that a supplier runs for the business"
-// Ours, printed from the slots below, definition: "Rehearse the continuity of each IT service that a supplier runs for the business, so that each IT service that a supplier runs for the business keeps going, or comes back in time, when something breaks. What must not stop is stated by the connection record. What could stop it is stated by the connection record. How long it may stop is stated by the continuity plan record. How it is brought back is stated by the continuity plan record. It is set in motion by nothing, because no record names who may say that an IT recovery has begun. That it works is shown by a continuity plan request that activity 8.3.7.4 raises. It starts when a release is deployed or a continuity exercise falls due. It reads the continuity plan, supplier and connection records. The IT agent performs it. It raises a continuity plan request."
+// Ours, printed from the slots below, definition: "Rehearse the continuity of each IT service that a supplier runs for the business, so that each IT service that a supplier runs for the business keeps going, or comes back in time, when something breaks. What must not stop is stated by the connection record. What could stop it is stated by the connection record. How long it may stop is stated by the continuity plan record. How it is brought back is stated by the continuity plan record. It is set in motion by nothing, because no record names who may say that an IT recovery has begun. That it works is shown by a continuity plan request that activity 8.3.7.4 raises. It starts when a release is deployed or a continuity exercise falls due. It reads the continuity plan, supplier and connection records. The IT agent performs it. It writes the request record. It raises a continuity plan request."
 export const e8_3_7_4: Element = {
   id: "8.3.7.4", level: 4, parent: E8_3_7,
   pcf_id: 20753,
@@ -24,7 +25,10 @@ export const e8_3_7_4: Element = {
     declared_by: proposed({ none: "no record names who may say that an IT recovery has begun" }, TEMPLATE_DRAFT),
     tested: proposed({ request: ContinuityPlanRequest, raised_by: E8_3_7_4 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ContinuityPlanRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ContinuityPlanRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ContinuityPlan, place: "inside" },

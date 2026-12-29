@@ -39,8 +39,11 @@
 // with the evidenced baseline value when the baseline differs (merge stamps it accepted by the person who merges) and
 // which is a label when the baseline is unknown, so the maker proposes the new part with naive target propose. A rerun
 // leaves a decision already filed as it is, whatever its status. Only a person decides. A decided change-the-target
-// clears the block when the person gave a reason (mentura decide <id> --answer change-the-target --reason <text>),
-// and a decided change-the-thing clears it once the evidence matches.
+// clears the block when the person who decided gave a reason of their own (mentura decide <id> --answer
+// change-the-target --reason <text>), and a decided change-the-thing clears it once the evidence matches. Whose a
+// reason is comes from the provenance log: an approval's line names the claims the person gave with it, and any other
+// claim is whoever's version it first stood in. A reason an agent drafted, or one the log cannot place because the
+// versions before it are gone from the blob store, never clears the block.
 //
 // The phase change refuses on a blocking gap (build plan item 6): gateGaps gives the phase gate
 // (packages/naive/src/engine/phase-gate.ts) every blocking gap with its decision and what clears it, and
@@ -68,6 +71,7 @@ import { addCandidate, decisionFile, propose } from "./decisions.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, normalize, readValues, type GapDecision, type Reading } from "./gap-state.ts";
 import { gapStateOf, holds, type GapState } from "./kinds/gap.ts";
 import { CANVAS } from "./lean-canvas.ts";
+import { ownReasons } from "./own-reasons.ts";
 import { filesFor } from "./phase-gate.ts";
 import { SETTLES } from "./phase-proof.ts";
 import { TELOS_ROUTE, telosRecord } from "./telos-record.ts";
@@ -172,7 +176,7 @@ export function personBacked(file: string, bytesSha: string, lines: readonly Ent
 /** The decision id of a part's gap. Pure. */
 export const gapId = (level: Level, part: string): string => (level.product ? `gap-product-${level.product}-${part}` : `gap-business-${part}`);
 
-/** A decision record as the statechart reads it. Pure. */
+/** A decision record as the statechart reads it. Its reasons are read as the person's own, so a caller hands it a record that keeps no others (ownReasons). Pure. */
 export function decisionOf(d: Partial<DecisionRecord>): GapDecision {
   const reason = (d.reasons ?? []).map((r) => r.claim).filter((c) => typeof c === "string" && c.trim() !== "").join("; ");
   const who = typeof d.provenance?.approved_by === "string" ? d.provenance.approved_by : null;
@@ -262,12 +266,12 @@ const baselineOf = Effect.fnUntraced(function* (ctx: Ctx, p: Part, level: Level)
   return { target, ...valueBaseline(p.value, look) };
 });
 
-/** The gap decision filed for a part, or null. */
-const readDecision = Effect.fnUntraced(function* (dir: string, id: string) {
-  const file = decisionFile(dir, id);
+/** The gap decision filed for a part, with the reasons its person gave, or null. */
+const readDecision = Effect.fnUntraced(function* (ctx: Ctx, id: string) {
+  const file = decisionFile(ctx.dir, id);
   if (!file) return null;
-  const rec = yield* readRecord(dir, file);
-  return isObject(rec) ? (rec as Partial<DecisionRecord>) : null;
+  const rec = yield* readRecord(ctx.dir, file);
+  return isObject(rec) ? yield* ownReasons(ctx.dir, file, rec as Partial<DecisionRecord>, ctx.lines) : null;
 });
 
 /** One target's gaps against the gate's record types. */
@@ -280,7 +284,7 @@ const targetGap = Effect.fnUntraced(function* (ctx: Ctx, level: Level, gate: Rea
     const b = yield* baselineOf(ctx, p, level);
     const reads = readsOf(p.slot, ctx.def);
     const id = gapId(level, p.id);
-    const d = yield* readDecision(ctx.dir, id);
+    const d = yield* readDecision(ctx, id);
     const node = gapStateOf({ reading: b.reading, decision: d ? decisionOf(d) : null, id, at: ctx.at });
     const state = node.s;
     const gated = reads.some((r) => gate.has(r));
@@ -325,7 +329,7 @@ export function clearsOf(g: PartGap, id: string): string {
   if (g.state === "changing_thing") return `a person chose change-the-thing in ${id}; it clears once a record cites evidence that matches ${JSON.stringify(g.target)} (now: ${g.why})`;
   if (!g.decision) return `no decision is filed yet: naive target gap --propose files ${id}, then a person decides it (${decide})`;
   if (g.decision.status === "open") return `${id} is open: a person decides it (${decide})`;
-  if (g.decision.status === "decided") return `${id} is decided ${g.decision.answer ?? "with no answer"}, which leaves the gap open (change-the-target needs the person's reason): a person reopens it with mentura reopen ${id} --by <person> and decides again`;
+  if (g.decision.status === "decided") return `${id} is decided ${g.decision.answer ?? "with no answer"}, which leaves the gap open (change-the-target needs a reason of the person's own, and the log shows none from them): a person reopens it with mentura reopen ${id} --by <person> and decides again`;
   return `${id} is ${g.decision.status}: a person reopens it with mentura reopen ${id} --by <person> and decides it`;
 }
 

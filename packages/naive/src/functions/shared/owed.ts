@@ -1,5 +1,12 @@
 // Things that more than one element names and that have no module of their own yet: each is owed, with its kind and the reason.
 import { owed } from "../../records/record-type.ts";
+// These have a module now; the elements of other functions still take them from here.
+export { BenefitEnrollment } from "../../records/types/benefit-enrollment.record.ts";
+export { CompensationPlan } from "../../records/types/compensation-plan.record.ts";
+export { EmployeeSuggestion } from "../../records/types/employee-suggestion.record.ts";
+export { EmploymentContract } from "../../records/types/employment-contract.record.ts";
+export { JobRequisition } from "../../records/types/job-requisition.record.ts";
+export { PerformanceReview } from "../../records/types/performance-review.record.ts";
 
 export const AccessAndRetentionDecision = owed("access-and-retention", "decision", "a decision kind with no module yet", "access and retention");
 export const AccessReview = owed("access-review", "record-type", "a derived record type with no module yet");
@@ -23,7 +30,6 @@ export const AnalyticModel = owed("analytic-model", "record-type", "a derived re
 export const AnalyticModelComputation = owed("analytic-model", "computation", "a computation with no module yet");
 export const AnalyticsProjectRequest = owed("analytics-project", "request", "a request kind with no module yet", "analytics project");
 export const AnalyticsScopeSet = owed("analytics-scope-set", "trigger", "an event with no module yet", "the scope of the analytics project is set");
-export const AnatomyAnswers = owed("anatomy-answers", "record-type", "the function views name it; its schema is not built");
 export const AnatomyInput = owed("anatomy-input", "record-type", "the function views name it; its schema is not built");
 export const AnswerClusterDecision = owed("answer-cluster", "decision", "a decision kind with no module yet", "answer cluster");
 export const AnswerClusterRequestRequest = owed("answer-cluster-request", "request", "a request kind with no module yet", "answer cluster");
@@ -53,7 +59,6 @@ export const AvailableToPromise = owed("available-to-promise", "record-type", "a
 export const AvailableToPromiseComputation = owed("available-to-promise", "computation", "a computation with no module yet");
 export const BankSyncReportedMoneyIn = owed("bank-sync-reported-money-in", "trigger", "an event with no module yet", "the bank sync reports money in");
 export const BenchmarkSourcesDecision = owed("benchmark-sources", "decision", "a decision kind with no module yet", "benchmark sources");
-export const BenefitEnrollment = owed("benefit-enrollment", "record-type", "the function views name it; its schema is not built");
 export const BenefitReconciliation = owed("benefit-reconciliation", "record-type", "a derived record type with no module yet");
 export const BenefitReconciliationComputation = owed("benefit-reconciliation", "computation", "a computation with no module yet");
 export const BillFinalAmountRequest = owed("bill-final-amount", "request", "a request kind with no module yet", "bill final amount");
@@ -134,7 +139,6 @@ export const CommunicateWarrantyRequest = owed("communicate-warranty", "request"
 export const CommunicationCalendarDocument = owed("communication-calendar", "document-kind", "a document kind with no module yet", "communication calendar");
 export const CommunicationStrategyDocument = owed("communication-strategy", "document-kind", "a document kind with no module yet", "communication strategy");
 export const CommunicationsRequest = owed("communications", "request", "a request kind with no module yet", "communications");
-export const CompensationPlan = owed("compensation-plan", "record-type", "the function views name it; its schema is not built");
 export const CompetitivePricingReview = owed("competitive-pricing-review", "record-type", "a derived record type with no module yet");
 export const CompetitivePricingReviewComputation = owed("competitive-pricing-review", "computation", "a computation with no module yet");
 export const ComplaintAnalysis = owed("complaint-analysis", "record-type", "a derived record type with no module yet");
@@ -260,12 +264,10 @@ export const EhsReportDocument = owed("ehs-report", "document-kind", "a document
 export const EhsTrainingRequest = owed("ehs-training", "request", "a request kind with no module yet", "EHS training");
 export const EmployeeCase = owed("employee-case", "record-type", "the function views name it; its schema is not built");
 export const EmployeeCommunication = owed("employee-communication", "record-type", "the function views name it; its schema is not built");
-export const EmployeeSuggestion = owed("employee-suggestion", "record-type", "the function views name it; its schema is not built");
 export const EmployeeSuggestionArrived = owed("employee-suggestion-arrived", "trigger", "an event with no module yet", "an employee suggestion arrives");
 export const EmployeeSurvey = owed("employee-survey", "record-type", "the function views name it; its schema is not built");
 export const EmployeeSurveyResponse = owed("employee-survey-response", "record-type", "the function views name it; its schema is not built");
 export const EmployerBrandRequest = owed("employer-brand", "request", "a request kind with no module yet", "employer brand");
-export const EmploymentContract = owed("employment-contract", "record-type", "the function views name it; its schema is not built");
 export const EmploymentObligationRequest = owed("employment-obligation", "request", "a request kind with no module yet", "employment obligation");
 export const EndLeaseDecision = owed("end-lease", "decision", "a decision kind with no module yet", "end lease");
 export const EndOfLifeWatchlist = owed("end-of-life-watchlist", "record-type", "a derived record type with no module yet");
@@ -403,7 +405,6 @@ export const ItRiskToleranceDecision = owed("it-risk-tolerance", "decision", "a 
 export const ItSecurityReview = owed("it-security-review", "record-type", "a derived record type with no module yet");
 export const ItSecurityReviewComputation = owed("it-security-review", "computation", "a computation with no module yet");
 export const ItServiceCatalogDocument = owed("it-service-catalog", "document-kind", "a document kind with no module yet", "IT service catalog");
-export const ItServiceLevel = owed("it-service-level", "record-type", "the function views name it; its schema is not built");
 export const ItServicePerformance = owed("it-service-performance", "record-type", "a derived record type with no module yet");
 export const ItServicePerformanceComputation = owed("it-service-performance", "computation", "a computation with no module yet");
 export const ItSpend = owed("it-spend", "record-type", "a derived record type with no module yet");
@@ -413,7 +414,6 @@ export const ItThreatAssessment = owed("it-threat-assessment", "record-type", "a
 export const ItThreatAssessmentComputation = owed("it-threat-assessment", "computation", "a computation with no module yet");
 export const ItValueCriteriaDecision = owed("it-value-criteria", "decision", "a decision kind with no module yet", "IT value criteria");
 export const ItVisionDecision = owed("it-vision", "decision", "a decision kind with no module yet", "IT vision");
-export const JobRequisition = owed("job-requisition", "record-type", "the function views name it; its schema is not built");
 export const JoinKeepOrLeaveDecision = owed("join-keep-or-leave", "decision", "a decision kind with no module yet", "join, keep or leave");
 export const JurisdictionControl = owed("jurisdiction", "control", "a rule the function views name, with no module yet", "jurisdiction");
 export const KeepChangeOrStopDecision = owed("keep-change-or-stop", "decision", "a decision kind with no module yet", "keep, change or stop");
@@ -470,7 +470,6 @@ export const MarketingBudgetLineRequest = owed("marketing-budget-line", "request
 export const MarketingContent = owed("marketing-content", "record-type", "the function views name it; its schema is not built");
 export const MarketingCosts = owed("marketing-costs", "record-type", "a derived record type with no module yet");
 export const MarketingCostsComputation = owed("marketing-costs", "computation", "a computation with no module yet");
-export const MarketingMatrixControl = owed("marketing-matrix", "control", "a rule the function views name, with no module yet", "marketing matrix");
 export const MarketingRoi = owed("marketing-roi", "record-type", "a derived record type with no module yet");
 export const MarketingRoiComputation = owed("marketing-roi", "computation", "a computation with no module yet");
 export const MasterProductionScheduleDocument = owed("master-production-schedule", "document-kind", "a document kind with no module yet", "master production schedule");
@@ -541,7 +540,6 @@ export const PayablesComputation = owed("payables", "computation", "a computatio
 export const PayrollTaxFormsDocument = owed("payroll-tax-forms", "document-kind", "a document kind with no module yet", "payroll tax forms");
 export const PayrollTaxPlanDecision = owed("payroll-tax-plan", "decision", "a decision kind with no module yet", "payroll tax plan");
 export const PerformanceReportDocument = owed("performance-report", "document-kind", "a document kind with no module yet", "performance report");
-export const PerformanceReview = owed("performance-review", "record-type", "the function views name it; its schema is not built");
 export const PerformanceTrends = owed("performance-trends", "record-type", "a derived record type with no module yet");
 export const PerformanceTrendsComputation = owed("performance-trends", "computation", "a computation with no module yet");
 export const PeriodEnded = owed("period-ended", "trigger", "a schedule with no module yet", "a period ends");
@@ -817,7 +815,6 @@ export const SustainabilityStatementDocument = owed("sustainability-statement", 
 export const SustainabilityTrainingRequest = owed("sustainability-training", "request", "a request kind with no module yet", "sustainability training");
 export const SustainedPerformance = owed("sustained-performance", "record-type", "a derived record type with no module yet");
 export const SustainedPerformanceComputation = owed("sustained-performance", "computation", "a computation with no module yet");
-export const SystemOfRecord = owed("system-of-record", "record-type", "the function views name it; its schema is not built");
 export const SystemOfRecordRecommendation = owed("system-of-record-recommendation", "record-type", "the function views name it; its schema is not built");
 export const SystemPartRequest = owed("system-part", "request", "a request kind with no module yet", "system part");
 export const TakeBackRoute = owed("take-back-route", "record-type", "the function views name it; its schema is not built");

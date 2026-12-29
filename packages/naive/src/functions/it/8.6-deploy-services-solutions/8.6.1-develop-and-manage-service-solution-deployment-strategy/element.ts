@@ -16,6 +16,11 @@ import { Policy } from "../../../../records/types/policy.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { SoftwareRelease } from "../../../../records/types/software-release.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { ItCalendarEntry } from "../../../../records/types/it-calendar-entry.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Connection } from "../../../../records/types/connection.record.ts";
+import { ConfigurationItem } from "../../../../records/types/configuration-item.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
 
 const FirstDeployment = owed("first-deployment", "trigger", "an event with no module yet", "the first deployment");
 const DeploymentOutcomesCrossedLine = owed("deployment-outcomes-crossed-line", "trigger", "an event with no module yet", "deployment outcomes cross a line");
@@ -23,7 +28,7 @@ const DeploymentOutcomesCrossedLine = owed("deployment-outcomes-crossed-line", "
 // APQC PCF 8.0, element 20825, name: "Develop and manage service/solution deployment strategy"
 // APQC PCF 8.0, element 20825, definition: "Creating and implementing a strategy for the deployment of IT service/solution. Define all of the activities that make the IT function available for use. Establish the change policies for IT services and solutions. Define the deployment process, procedures, and tools. Select the most feasible and practical methodologies for the deployment process."
 // Ours, printed from the slots below, name: "Develop the strategy for putting IT changes into use"
-// Ours, printed from the slots below, definition: "Develop the strategy for putting IT changes into use, so that the separate choices about putting IT changes into use pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the software release record. The approach chosen is stated by the deployment standards decision. What it chooses not to do is stated by the deployment standards decision. Why it should work is stated by the change request record. Whether it works is seen from deployment outcomes, which activity 8.6.1.6 computes. It is settled, and changed, only by the decision rights record. It starts when the first deployment or deployment outcomes cross a line. It reads the process, team plan, software release and change request records. It is held to the decision rights and delegation records. The IT agent performs it. It writes the policy record. It records the deployment standards decision. It computes deployment outcomes."
+// Ours, printed from the slots below, definition: "Develop the strategy for putting IT changes into use, so that the separate choices about putting IT changes into use pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the software release record. The approach chosen is stated by the deployment standards decision. What it chooses not to do is stated by the deployment standards decision. Why it should work is stated by the change request record. Whether it works is seen from deployment outcomes, which activity 8.6.1.6 computes. It is settled, and changed, only by the decision rights record. It starts when the first deployment or deployment outcomes cross a line. It reads the process, team plan, software release, change request, connection, configuration item, service and delegation records. It is held to the decision rights and delegation records. The IT agent performs it. It writes the policy, it calendar entry, request and decision rights records. It records the deployment standards decision. It computes deployment outcomes."
 export const e8_6_1: Element = {
   id: "8.6.1", level: 3, parent: E8_6,
   pcf_id: 20825,
@@ -41,6 +46,9 @@ export const e8_6_1: Element = {
     { record: DeploymentStandardsDecision, type: "stored", place: "inside" },
     { record: Policy, type: "stored", place: "inside" },
     { record: DeploymentOutcomes, type: "computed", place: "inside", by: DeploymentOutcomesComputation },
+    { record: ItCalendarEntry, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+    { record: DecisionRights, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -48,6 +56,10 @@ export const e8_6_1: Element = {
     { record: TeamPlan, place: "inside" },
     { record: SoftwareRelease, place: "inside" },
     { record: ChangeRequest, place: "inside" },
+    { record: Connection, place: "inside" },
+    { record: ConfigurationItem, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: Delegation, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: DecisionRights, source: BUSINESS },

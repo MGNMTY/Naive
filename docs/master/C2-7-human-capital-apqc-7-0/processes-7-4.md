@@ -35,7 +35,7 @@ Definition: Negotiates collective terms with employee representatives and record
 | Trigger | a representative asks to bargain, or an agreement nears its end |
 | End state | a collective agreement signed, or the talks ended by a person's decision |
 | Primary output | employment-contract |
-| Outputs | employment-contract (Stored); decision: labor agreement (Decision) |
+| Outputs | employment-contract (Stored); decision: labor agreement (Decision); bargaining-round (Stored) |
 | Inputs | relationship (venture); compensation-plan (function); budget (boundary); money-summary (boundary); obligation (boundary) |
 | Controls | decision rights; founder agreement |
 | Mechanisms | human capital agent (generate, judge); the founder or a person the delegation names (decide, person store) |

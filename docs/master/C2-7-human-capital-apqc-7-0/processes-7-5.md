@@ -46,7 +46,7 @@ Definition: Enrolls people in the benefits the business chose, through the provi
 |---|---|
 | 7.5.2.1 Deliver employee benefits program | the benefits program delivered through the provider's connection |
 | 7.5.2.2 Administer benefit enrollment | enrollments synced from the provider (system of record external, R8) |
-| 7.5.2.3 Process benefits claims | claims stay with the provider (no record) |
+| 7.5.2.3 Process benefits claims | a record of each claim, which the provider decides (EE-615) |
 | 7.5.2.4 Perform benefit reconciliation | a computed reconciliation of enrollments against what Finance paid |
 
 | Contract (drafted, person confirms) | Value |
@@ -54,7 +54,7 @@ Definition: Enrolls people in the benefits the business chose, through the provi
 | Trigger | a person joins, a life event, or the enrollment window opens |
 | End state | every eligible person enrolled or declined, and the period reconciled |
 | Primary output | benefit-enrollment |
-| Outputs | benefit-enrollment (Stored); benefit reconciliation (Computed); request: pay benefits (Request) |
+| Outputs | benefit-enrollment (Stored); benefit reconciliation (Computed); request: pay benefits (Request); benefit-claim (Stored) |
 | Inputs | compensation-plan (function); people (function); connection (boundary); money-summary (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); human capital agent (generate, judge); the founder or a person the delegation names (decide, person store) |
@@ -69,8 +69,8 @@ Definition: Offers programs that support work-life balance and the families of t
 
 | Activity | What it adds |
 |---|---|
-| 7.5.3.1 Deliver programs to support work/life balance for employees | work-life programs in the compensation plan |
-| 7.5.3.2 Develop employee and family support systems | family support in the compensation plan |
+| 7.5.3.1 Deliver programs to support work/life balance for employees | each work-life program, in a record of its own (EE-615; not built) |
+| 7.5.3.2 Develop employee and family support systems | each family support program, in a record of its own (EE-615; not built) |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|

@@ -1,7 +1,7 @@
 // What a record type's class obliges of it, and whether the repository keeps that obligation.
 //
-//   obligationsOf("master")        the five things a master record owes, each with the reason
-//   keptBy(record, what)           which of its class's obligations this record type keeps today
+//   obligationsOf("master")        the two things a master record owes, each with the reason
+//   unkept("master", known)        which of its class's obligations a record type leaves unkept today
 //
 // The data model already says what each record type is to the business, in data management's terms (DAMA-DMBOK):
 // `master` a lasting fact kept as one current record, `reference` a list other records are read against,
@@ -13,21 +13,22 @@
 // This module is the other half of that field. A class is a promise about how a record behaves over time, and each
 // promise has consequences a check can read:
 //
-//   master        One current record, so it needs dated versions, or a stated reason it has none. It is the only
-//                 class a phase gate can sensibly ask a founder to revisit, because it is the only one that is
-//                 meant to change. It owes a retention period.
+//   master        One current record, so it owes dated versions. It is the only class a phase gate can sensibly ask a
+//                 founder to revisit, because it is the only one that is meant to change. It owes a retention
+//                 period.
 //   transactional An event, so nothing supersedes it: a correction is another event. It must not be dated, because
 //                 dating implies a version of the same fact. It owes a retention period.
-//   reference     A list, so it owes an owner and a version of the list itself, and the records read against it
-//                 must survive a change to it.
+//   reference     A list other records are read against, so it owes an owner, and a retention period for its old
+//                 versions.
 //   derived       Computed, so it owes nothing to retention and must be stored nowhere: a derived record with a
 //                 table of its own is the same fact in two places.
 //
 // What is checkable today and what is not. Dating and storage are read off the Postgres shape, which works out
 // every record type's table from its schema. Retention is read off nothing, because no field anywhere in the data
 // model holds a retention period, which is the gap the document control register exposed: "transcripts are never
-// deleted" lives in a conversation and in no place a check can read. So `retention` is reported as owed by every
-// record type, as a baseline that may only shrink, rather than demanded now.
+// deleted" lives in a conversation and in no place a check can read. So the retention period is reported as unkept
+// by every record type of the three classes that owe one, with no baseline, rather than demanded now. The owner of
+// a list is reported the same way.
 //
 // Not built: a golden record is a master record the business has named as one of the few it reviews at a phase
 // gate. Nothing marks one yet, and which types they are is a person's judgment, not a rule's.

@@ -25,6 +25,7 @@ import { configOf } from "../core/effect/config.ts";
 import type { IoError, ParseError } from "../core/effect/errors.ts";
 import { canonicalJson, idHolds, signalId } from "../core/signal-id.ts";
 import { ventureFile } from "../core/venture-paths.ts";
+import { isComputedOnRead } from "../records/computed-on-read.ts";
 import { globRegExp } from "../records/index.ts";
 import { glob, routes } from "../records/routes/routes.ts";
 import { Validator, registryOf, validateValue } from "../records/validate.ts";
@@ -422,13 +423,13 @@ export const projectedSubjects = (log: readonly ProvLine[]) => [...new Set(log.f
 /** The venture file a rendered route names: competitors/acme-robotics/signals is competitors/acme-robotics/signals.json. */
 export const recordFile = (route: string) => `${route}.json`;
 
-type RouteRow = { kind: string; route: string; files?: string[]; collection?: string; actions: string[] };
+type RouteRow = { kind: string; route: string; record?: string; files?: string[]; collection?: string; actions: string[] };
 /**
- * The router route that reads and writes a venture file, from the data model's paths: competitors/acme-robotics/
+ * The router route that reads and writes a venture file, or only reads one that is kept nowhere (EE-639), from the data model's paths: competitors/acme-robotics/
  * signals.json is purpose/competitor-signals/acme-robotics. Null when no record type lives there.
  */
 export function routerRoute(file: string): string | null {
-  for (const r of (routes() as RouteRow[]).filter((x) => x.kind === "record" && x.collection !== "list" && x.actions.includes("write"))) {
+  for (const r of (routes() as RouteRow[]).filter((x) => x.kind === "record" && x.collection !== "list" && (x.actions.includes("write") || isComputedOnRead(x.record)))) {
     for (const g of r.files ?? []) {
       const m = globRegExp(g.replace("*", "\u0001")).source.replace("\u0001", "([a-z0-9][a-z0-9-]*)");
       const hit = new RegExp(m).exec(file);

@@ -17,6 +17,31 @@
         "entity": { "type": "string", "description": "What is measured: a process id, a function, a product or the business itself" },
         "attribute": { "type": "string", "minLength": 1, "description": "The property of that entity the metric quantifies, such as days from trigger to done" },
         "measurement_function": { "type": "string", "description": "How a derived measure or an indicator is computed, written so a reader could recompute it from the named sources" },
+        "computation": {
+          "type": "object",
+          "required": ["function"],
+          "additionalProperties": false,
+          "description": "How code works the figure out from the source records. A metric that names none has no figure code can compute",
+          "properties": {
+            "function": { "enum": ["count", "sum", "average", "share"], "description": "count: how many records. sum: their field added up. average: that sum over how many records. share: how many of every 100 records are the ones which names" },
+            "field": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "The number a sum or an average reads from each record, with a dot into an object, such as payable_amount.value" },
+            "dated_by": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$", "description": "The date that puts a record in the period the figure covers, such as issue_date. The period is the calendar day, week, month, quarter or year of the metric's frequency. A metric that names none covers every record" },
+            "which": {
+              "type": "object",
+              "required": ["field", "is"],
+              "additionalProperties": false,
+              "description": "Only the records whose field holds one of these values. A share is of every source record; a count, a sum and an average use these records alone",
+              "properties": {
+                "field": { "type": "string", "pattern": "^[a-z0-9_]+(\\.[a-z0-9_]+)*$" },
+                "is": { "type": "array", "minItems": 1, "items": { "type": ["string", "number", "boolean"] } }
+              }
+            }
+          },
+          "allOf": [
+            { "if": { "required": ["function"], "properties": { "function": { "enum": ["sum", "average"] } } }, "then": { "required": ["field"] } },
+            { "if": { "required": ["function"], "properties": { "function": { "const": "share" } } }, "then": { "required": ["which"] } }
+          ]
+        },
         "unit": { "type": "string", "minLength": 1, "description": "The unit the figure is in: days, percent, a currency code, a count" },
         "frequency": { "enum": ["per-run", "daily", "weekly", "monthly", "quarterly", "yearly"], "description": "How often it is read, set from how fast it can move and how long the business would take to act" },
         "sources": { "type": "array", "items": { "type": "string" }, "description": "The record routes the figure is computed from, such as capabilities/processes or finance/spend" },
@@ -28,6 +53,7 @@
           }
         },
         "decision_criteria": { "type": "string", "description": "What reading would make the business do something different (ISO/IEC 15939 decision criteria). A metric with none is dropped" },
+        "drivers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What moves the number, in plain words" },
         "goal": { "type": "string", "description": "The goal it serves, as a goal id or <goal>/<measure>" },
         "owner": { "type": "string", "description": "The person or role who answers for the definition and the reading" },
         "defined_on": { "type": "string", "format": "date", "description": "The day this definition took force; readings before it belong to the metric it replaced. It is the definition version a reading names" },
@@ -39,7 +65,25 @@
             "warning": { "type": "number" },
             "breach": { "type": "number" }
           }
-        }
+        },
+        "perspective": {"enum": ["financial", "customer", "internal-process", "learning-and-growth"], "description": "Which view of the business it takes (Kaplan and Norton's balanced scorecard)"},
+        "result_level": {"enum": ["activity", "output", "use", "outcome"], "description": "Whether it reads what was done, what was made, whether it was used or what it changed"},
+        "boundary": {"type": "string", "minLength": 1, "description": "What is counted in and what is left out, such as which sites, sources and activities"},
+        "breakdowns": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The parts every reading must be split into, such as by site or by kind of customer"},
+        "collection_method": {"type": "string", "minLength": 1, "description": "How the first figures are gathered, by whom and with which tool"},
+        "precision": {"type": "string", "minLength": 1, "description": "How exact a reading must be and how much error it may carry"},
+        "limitations": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "What it cannot show and what it takes for granted, every time it is read"},
+        "verification": {"type": "string", "minLength": 1, "description": "How a reading is checked and by whom, and what is done when a figure is wrong or missing"},
+        "standard_reference": {"type": "string", "minLength": 1, "description": "The published standard it follows, and where it departs from it"},
+        "baseline": {"type": "object", "required": ["reading"], "additionalProperties": false, "properties": {"reading": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric reading later ones are compared with"}, "why": {"type": "string", "description": "Why that reading was chosen"}}, "description": "The starting point"},
+        "target_basis": {"type": "string", "minLength": 1, "description": "Why the target is set where it is"},
+        "response": {"type": "object", "required": ["do", "by"], "additionalProperties": false, "properties": {"do": {"type": "string", "minLength": 1, "description": "What is done first"}, "by": {"type": "string", "minLength": 1, "description": "Which role decides and does it"}}, "description": "What happens when a reading crosses a band or a limit"},
+        "frequency_basis": {"type": "string", "minLength": 1, "description": "How fast the figure can move and how soon the business could act on it"},
+        "report_frequency": {"enum": ["per-run", "daily", "weekly", "monthly", "quarterly", "yearly"], "description": "How often readings are put in front of the reviewer, which may be less often than it is read"},
+        "reviewer": {"type": "string", "minLength": 1, "description": "The person or role who reads each result and decides what to do"},
+        "last_reviewed": {"type": "string", "format": "date", "description": "The day the definition was last read against the goals it serves"},
+        "change_note": {"type": "string", "minLength": 1, "description": "What was changed in the definition or why it was withdrawn"},
+        "supersedes": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric this one replaces"}
       },
       "refs": [{ "field": "goal", "to": "goal" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
@@ -66,6 +110,8 @@
         "source": { "type": "string", "description": "Where the figure came from: a record route, a handoff id or a named export" },
         "note": { "type": "string", "description": "What the figure cannot tell, and anything that changed in the business before it moved" },
         "definition_version": { "type": "string", "format": "date", "description": "The metric's defined_on when the reading was computed; a reading under another version is not compared. Written by code" },
+        "undated": { "type": "integer", "minimum": 0, "description": "How many records were left out because they hold no date to put them in the period. Written by code, for a figure that covers one" },
+        "worked_out": { "type": "string", "description": "How the figure was worked out, in words, from the metric's computation when it was computed. Readings under one definition_version share it. Written by code" },
         "inputs": {
           "type": "array",
           "description": "Each source record the figure was computed from and the version it was read at. Written by code; a source that has moved since makes the metric stale",
@@ -76,7 +122,10 @@
               "version": { "type": "string", "minLength": 1 }
             }
           }
-        }
+        },
+        "collected_on": {"type": "string", "format": "date", "description": "The day the data was gathered"},
+        "components": {"type": "array", "description": "Each raw figure the value was worked out from", "items": {"type": "object", "required": ["name", "value"], "additionalProperties": false, "properties": {"name": {"type": "string", "minLength": 1, "description": "What the figure is"}, "value": {"type": "number"}, "unit": {"type": "string", "description": "The unit it is in"}}}},
+        "verified_by": {"type": "string", "minLength": 1, "description": "Who checked the reading, and never the person who took it"}
       },
       "refs": [{ "field": "metric", "to": "metric" }],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.4, "scale": 0.8, "platform": 0.8 },
@@ -111,7 +160,9 @@
         "our_position": { "enum": ["bottom-quartile", "below-median", "above-median", "top-quartile", "unknown"] },
         "comparable": { "type": "boolean", "description": "False when the definitions, the window or the size of the business make the two figures incomparable" },
         "source": { "type": "string", "description": "The reference id of the public source the peer figure was read from" },
-        "note": { "type": "string", "description": "What the gap would be worth in hours or money a month, and what closing it would take" }
+        "note": { "type": "string", "description": "What the gap would be worth in hours or money a month, and what closing it would take" },
+        "peer_selection": {"type": "string", "minLength": 1, "description": "The peers by name, where the source names them, and how they were picked"},
+        "comparability_note": {"type": "string", "minLength": 1, "description": "What differs in definition, period, size or data quality"}
       },
       "refs": [
         { "field": "metric", "to": "metric" },
@@ -143,7 +194,15 @@
         "owner": { "type": "string", "description": "The person or role who answers for it" },
         "reviewed": { "type": "string", "format": "date", "description": "When it was last read against what is true now" },
         "review_due": { "type": "string", "format": "date", "description": "When it must be read again or retired" },
-        "reuse_count": { "type": "integer", "minimum": 0, "description": "How many times it has been used to answer someone, which is what says whether keeping it pays" }
+        "reuse_count": { "type": "integer", "minimum": 0, "description": "How many times it has been used to answer someone, which is what says whether keeping it pays" },
+        "category": {"type": "string", "minLength": 1, "description": "Its place in the business's own list of subjects"},
+        "internal_notes": {"type": "string", "minLength": 1, "description": "What only staff may see, whatever the audience"},
+        "related": {"type": "array", "description": "The articles it overlaps", "items": {"type": "object", "required": ["article", "relation"], "additionalProperties": false, "properties": {"article": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The other article's id"}, "relation": {"enum": ["reuses", "updates", "adds-to"], "description": "What this article does with it"}}}},
+        "expert": {"type": "string", "minLength": 1, "description": "The person or role whose knowledge it rests on"},
+        "needed_by": {"type": "string", "format": "date", "description": "The day it must be ready"},
+        "supersedes": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The article this one replaces"},
+        "retain_until": {"type": "object", "required": ["rule"], "additionalProperties": false, "properties": {"rule": {"type": "string", "minLength": 1, "description": "The policy or obligation that sets how long it is kept"}, "on": {"type": "string", "format": "date", "description": "The earliest day it may be destroyed, once it is known"}}, "description": "How long it must be kept"},
+        "archive_location": {"type": "string", "minLength": 1, "description": "Where the kept copy sits and in what format"}
       },
       "refs": [
         { "field": "product", "to": "product" },
@@ -165,6 +224,7 @@
         "name": { "type": "string", "minLength": 1 },
         "purpose": { "type": "string", "minLength": 1, "description": "What the business gets from it, in a sentence" },
         "kind": { "enum": ["capital", "fit-out", "it", "move", "process", "product", "other"] },
+        "initiative": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The strategic initiative id this project carries out. The initiative decides what is done and in what order" },
         "portfolio": { "type": "string", "description": "The portfolio or program it sits in, so projects can be ranked against each other (ISO 21504)" },
         "sponsor": { "type": "string", "minLength": 1, "description": "The one person accountable for the benefits, by name or role id. A project with two sponsors has none" },
         "manager": { "type": "string", "description": "The person or role running it day to day" },
@@ -186,7 +246,7 @@
         },
         "budget": {
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
-          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" }, "source": { "type": "string", "description": "The budget record the money is drawn from, as finance/budget/<id>" } }
         },
         "cost_to_date": {
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
@@ -200,13 +260,29 @@
             "properties": {
               "what": { "type": "string", "minLength": 1 },
               "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric id that would show it" },
-              "target": { "type": "number" }
+              "target": { "type": "number" },
+              "for": {"enum": ["business", "customer"], "description": "Who gains it"},
+              "due": {"type": "string", "format": "date", "description": "The date it should show"}
             }
           }
         },
-        "decision": { "type": "string", "description": "The decision id a person took to start it" }
+        "decision": { "type": "string", "description": "The decision id a person took to start it" },
+        "problem": {"type": "string", "minLength": 1, "description": "What is wrong today or what the chance is, where and since when, in figures where there are any, and why it cannot wait"},
+        "serves": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The goal and policy ids it is for"},
+        "informs": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The decision ids its result is written for"},
+        "method": {"type": "string", "minLength": 1, "description": "The way of working chosen, its stages, the checks between them and what is left out"},
+        "dependencies": {"type": "array", "description": "Each other piece of work or outside event it waits on, or that waits on it", "items": {"type": "object", "required": ["on", "side", "needs"], "additionalProperties": false, "properties": {"on": {"type": "string", "minLength": 1, "description": "The project or initiative id, or the outside event"}, "side": {"enum": ["waits-on", "holds-up"], "description": "waits-on: this project needs the other. holds-up: the other needs this project"}, "needs": {"type": "string", "minLength": 1, "description": "What one needs from the other"}, "effect": {"type": "string", "description": "What happens to either side if it slips"}, "severity": {"enum": ["low", "medium", "high"], "description": "How serious that is"}, "confidence": {"enum": ["low", "medium", "high"], "description": "How sure the estimate is"}, "action": {"type": "string", "description": "What will be done about it"}, "link_owner": {"type": "string", "description": "Who answers for the link"}, "action_owner": {"type": "string", "description": "Who carries out the action"}, "raised": {"type": "string", "format": "date", "description": "The day it was raised"}, "closed": {"type": "string", "format": "date", "description": "The day it stopped mattering"}}}},
+        "priority": {"type": "integer", "minimum": 1, "description": "Its rank among the projects of its portfolio, 1 first"},
+        "working_agreement": {"type": "string", "minLength": 1, "description": "How often the team meets, where it talks and who keeps it moving"},
+        "hours_allowed": {"type": "number", "minimum": 0, "description": "The working hours that may be spent on it"},
+        "acceptance": {"type": "array", "description": "What must be true for the result to be accepted", "items": {"type": "object", "required": ["test", "accepted_by"], "additionalProperties": false, "properties": {"test": {"type": "string", "minLength": 1, "description": "The test the result must pass"}, "accepted_by": {"type": "string", "minLength": 1, "description": "Who accepts it"}, "accepted_on": {"type": "string", "format": "date", "description": "The day they accepted it. Left out until they have"}}}},
+        "forecast_cost": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}, "description": "What the work is now expected to cost by its end"},
+        "issues": {"type": "array", "description": "Each problem that has come up on the work", "items": {"type": "object", "required": ["id", "what", "owner"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "what": {"type": "string", "minLength": 1, "description": "The problem"}, "urgency": {"enum": ["low", "medium", "high"], "description": "How soon it hurts the work"}, "owner": {"type": "string", "minLength": 1, "description": "Who is dealing with it"}, "due": {"type": "string", "format": "date", "description": "When it should be settled"}, "settled_on": {"type": "string", "format": "date", "description": "The day it was settled"}, "outcome": {"type": "string", "description": "How it was settled"}}}},
+        "closed_on": {"type": "string", "format": "date", "description": "The day the work really ended"},
+        "handed_to": {"type": "string", "minLength": 1, "description": "Who runs the result once the work ends, which is seldom the manager"}
       },
       "refs": [
+        { "field": "initiative", "to": "strategic-initiative", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "benefits[].metric", "to": "metric" },
         { "field": "decision", "to": "decision-record" }
       ],
@@ -235,7 +311,16 @@
         "engagement": { "enum": ["inform", "consult", "involve", "collaborate"], "description": "What the business owes them: to tell them, to ask them, to work with them" },
         "needs": { "type": "string", "description": "What they must know and be able to do before the change lands" },
         "frequency": { "type": "string", "description": "How often they hear from the business, such as weekly or at each milestone" },
-        "owner": { "type": "string", "description": "The person or role who holds the relationship" }
+        "owner": { "type": "string", "description": "The person or role who holds the relationship" },
+        "headcount": {"type": "integer", "minimum": 1, "description": "How many people the entry stands for"},
+        "knows": {"type": "string", "minLength": 1, "description": "What they already know about it"},
+        "attitude_needed": {"enum": ["champion", "supporter", "neutral"], "description": "Where they have to stand for the change to hold"},
+        "involvement": {"type": "array", "description": "How closely they take part at each stage", "items": {"type": "object", "required": ["stage", "level"], "additionalProperties": false, "properties": {"stage": {"type": "string", "minLength": 1, "description": "The stage of the work"}, "level": {"enum": ["inform", "consult", "involve", "collaborate"], "description": "The level wanted then"}}}},
+        "channel": {"type": "string", "minLength": 1, "description": "How they are reached, such as a team meeting, a call or a message. Never an address or a number"},
+        "sensitivities": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "What could confuse or upset them, and what follows if they are told badly"},
+        "tolerance": {"type": "string", "minLength": 1, "description": "How far money, dates and scope may each move before they object"},
+        "feedback": {"type": "array", "description": "What they have said about the work", "items": {"type": "object", "required": ["on", "said"], "additionalProperties": false, "properties": {"on": {"type": "string", "format": "date", "description": "The day they said it"}, "said": {"type": "string", "minLength": 1, "description": "What they said"}, "answer": {"type": "string", "description": "What was done about it"}}}},
+        "agreed": {"type": "array", "description": "What they have agreed to do or back", "items": {"type": "object", "required": ["what", "on"], "additionalProperties": false, "properties": {"what": {"type": "string", "minLength": 1, "description": "What they agreed to"}, "on": {"type": "string", "format": "date", "description": "The day they agreed"}, "kept_on": {"type": "string", "format": "date", "description": "The day it was done"}}}}
       },
       "refs": [
         { "field": "party", "to": "party" },
