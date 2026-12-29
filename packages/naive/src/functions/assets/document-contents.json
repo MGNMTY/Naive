@@ -5609,7 +5609,7 @@
    "document": "Hazardous waste determination, with the disposal route chosen",
    "alternative": "Waste profile sheet agreed with the receiving facility",
    "basis": "sourced",
-   "source": "https://ars.usda.gov/ARSUserFiles/60401000/iSHEMs/Hazardous%20Waste%20Determination%20Form.PDF",
+   "source": "https://portal.ct.gov/-/media/deep/waste_management_and_disposal/hazardous_waste/hazardouswastedeterminationsummarysheetpdf.pdf",
    "writes": [],
    "contents": [
     {
@@ -5624,7 +5624,7 @@
      "item": "How much of it the business makes in a month",
      "state": "absent",
      "fix": "add-field",
-     "note": "hazardous-substance.quantity is what is on site now, not a monthly rate; the generator category is computed from the monthly rate and is not stored. Part of this is not in the source of this row (that the amount is per month): our own addition. The drafted waste-stream holds it in made[].month, made[].size; candidate: waste-stream",
+     "note": "hazardous-substance.quantity is what is on site now, not a monthly rate; the generator category is computed from the monthly rate and is not stored. The drafted waste-stream holds it in made[].month, made[].size; candidate: waste-stream",
      "fields": [],
      "holder": null
     },
@@ -5632,7 +5632,7 @@
      "item": "What it is made of, with the share of each part",
      "state": "absent",
      "fix": "add-field",
-     "note": "hazardous-substance holds nothing from section 3 of the sheet, where the ingredients are. The drafted waste-stream holds it in contains[].what, contains[].percent; candidate: waste-stream",
+     "note": "hazardous-substance holds nothing from section 3 of the sheet, where the ingredients are. Not in the source of this row: our own addition. The drafted waste-stream holds it in contains[].what, contains[].percent; candidate: waste-stream",
      "fields": [],
      "holder": null
     },
@@ -5648,7 +5648,7 @@
      "item": "The final determination: hazardous, universal waste, used oil, medical or not hazardous",
      "state": "absent",
      "fix": "add-field",
-     "note": "no field of hazardous-substance says how it is classed as waste; status only runs from proposed to retired. The drafted waste-stream holds part of it in judged.result, but the lighter federal rules are one value, so universal waste, used oil and medical waste cannot be told apart; candidate: waste-stream",
+     "note": "no field of hazardous-substance says how it is classed as waste; status only runs from proposed to retired. Part of this is not in the source of this row (medical waste): our own addition. The drafted waste-stream holds part of it in judged.result, but the lighter federal rules are one value, so universal waste, used oil and medical waste cannot be told apart; candidate: waste-stream",
      "fields": [],
      "holder": null
     },
