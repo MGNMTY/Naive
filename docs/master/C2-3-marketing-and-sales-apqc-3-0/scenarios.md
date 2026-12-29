@@ -58,7 +58,7 @@ sequenceDiagram
 2. Before that write lands, the co-founder records that the buyer walked away. Node `opportunity:O`: negotiation to lost (`lose`, person), with its line on the timeline.
 3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `opportunity:O`: stays lost.
 4. Failure: without that compare, the pipeline would count a sale the buyer had turned down (Opportunity-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (Opportunity-anyone.cfg). The door holds its write as a draft, and the node does not move.
+5. Failure: an agent captures or qualifies an opportunity itself (Opportunity-anyone.cfg). The door holds its write as a draft, and the node does not move.
 6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Opportunity-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
 7. End: O is lost once, with its reason, and the founder knows.
 

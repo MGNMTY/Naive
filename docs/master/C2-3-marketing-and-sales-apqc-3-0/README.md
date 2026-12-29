@@ -322,7 +322,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
 | 5 | open | not built (owner F-master): nobody is reminded of an opportunity whose expected close has passed |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
-| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, then Naive's code or a person qualifies it ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
 | 9 | not applicable | an offer leaves as a quote, a record of its own |
 | 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-opportunity-and-a-process-dies-353)) |
