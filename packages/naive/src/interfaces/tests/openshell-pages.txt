@@ -34,6 +34,8 @@ policies/advisor
 policies/prover
   coverage: domains=filesystem,network_l4,network_rest,process,landlock
   The `coverage` line lists the parts of a policy that the prover can check.
+  connections, and REST requests. If a policy uses anything else, such as GraphQL
+  or MCP rules, the prover reports that it cannot check the policy instead of
   Only `within_boundary` means that the check passed.
 ```
 

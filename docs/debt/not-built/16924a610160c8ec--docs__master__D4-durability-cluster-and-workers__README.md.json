@@ -1,6 +1,0 @@
-{
-  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
-  "anchor": "16924a610160c8ec",
-  "owner": "F-sandbox-mcp",
-  "text": "- **Not built:** a policy `openshell-prover` can check in full. [Its page](https://docs.nvidia.com/openshell/v0.1.11/how-it-works/policies/prover) names the parts it covers, and a credential binding, which every worker's policy has, is not one of them. Where the prover is installed, the bridge starts a sandbox only when the prover accepts the policy."
-}

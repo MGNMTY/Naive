@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/D4-durability-cluster-and-workers/README.md",
+  "anchor": "f5ad23388621e7d2",
+  "owner": "F-sandbox-mcp",
+  "text": "- **Not built:** a policy the real `openshell-prover` can check. It answers `unsupported` for a policy with a credential binding, which every worker's policy has, so where the prover is installed no sandbox is started."
+}
