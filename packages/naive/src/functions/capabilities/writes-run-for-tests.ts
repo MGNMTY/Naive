@@ -157,12 +157,14 @@ export const standIns = (s: Specification, c: Case) => {
     const mine = ready.filter((r) => text.includes(`JSON array of ${placeOf(r.w.record)} records`) && fieldsBy(r.w, "written").length > 0 && (about === undefined || JSON.stringify(r.id) === about));
     return { text: JSON.stringify(mine.map((r) => ({ ...("id" in whole(s, r.w) ? { id: r.id } : {}), ...pick(r.value, fieldsBy(r.w, "written")) }))), calls: [], usage: null, model: "stand-in" };
   });
-  const answersTo = (q: Question): Readonly<Record<string, { readonly answer: "confirm"; readonly fill: Values } | { readonly answer: "reject" }>> => {
+  const answersTo = (q: Question): Readonly<Record<string, { readonly answer: "confirm"; readonly fill: Values } | { readonly answer: "reject"; readonly why?: string }>> => {
     if (q.type === DecisionRecord.id && q.records.some((r) => r.id === THEIRS.id)) saw.strayed = true;
     const no = typeof c.person === "string" ? null : c.person.no;
     return Object.fromEntries(q.records.map((r) => {
       const one = ready.find((x) => x.w.record.id === q.type && x.id === r.id && x.n !== no);
-      return [r.id, one ? { answer: "confirm" as const, fill: pick(asKept(one.value), fieldsBy(one.w, "asked").filter((f) => q.fill.includes(f))) } : { answer: "reject" as const }];
+      // Where a person settles the state, a record that ends retired is one the person says no to, with the reason.
+      const why = one && "asked" in (one.w.fields["status"] ?? {}) && one.w.act === "create" && one.value["status"] === "retired" ? String(one.value["reason"]) : null;
+      return [r.id, why !== null ? { answer: "reject" as const, why } : one ? { answer: "confirm" as const, fill: pick(asKept(one.value), fieldsBy(one.w, "asked").filter((f) => q.fill.includes(f))) } : { answer: "reject" as const }];
     }));
   };
   return { model, answersTo, saw };

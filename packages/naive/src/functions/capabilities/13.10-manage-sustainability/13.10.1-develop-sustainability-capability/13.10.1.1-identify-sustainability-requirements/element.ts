@@ -11,7 +11,7 @@ import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
-import { SustainabilityTopic } from "../../../../../records/types/sustainability-topic.record.ts";
+import { MaterialTopic } from "../../../../../records/types/material-topic.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -35,7 +35,7 @@ export const e13_10_1_1: Element = {
   outputs: [
     { record: SustainabilityPolicyDecision, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
-    { record: SustainabilityTopic, type: "stored", place: "inside" },
+    { record: MaterialTopic, type: "stored", place: "inside" },
   ],
   output_types: ["stored"],
   inputs: proposed([

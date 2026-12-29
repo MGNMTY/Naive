@@ -9,7 +9,6 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
-import { E13_1_1, E13_8_1 } from "../../handles.ts";
 import { all, basisOf, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
 import { aStudy, models, show, studies } from "../study.ts";
 
@@ -67,5 +66,4 @@ export const program = process(e13_8_2, {
     }),
   },
   triggers: [{ kind: "request" }, changed(Project, ["sponsor"])],
-  requires: { meetings: [E13_1_1, E13_8_1] },
 });

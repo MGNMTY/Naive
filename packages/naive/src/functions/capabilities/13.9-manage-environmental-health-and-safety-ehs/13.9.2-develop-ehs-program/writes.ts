@@ -7,13 +7,13 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { EhsEvent } from "../../../../records/types/ehs-event.record.ts";
 import { HazardousSubstance } from "../../../../records/types/hazardous-substance.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { asks, type Specifications, type Unspecified, type Write } from "../../specified.ts";
 
@@ -41,13 +41,12 @@ const eachDay = (r: Parameters<typeof asks>[0]): Write => {
   return { ...w, fields: { ...w.fields, id: { set: `${id}, then the day it is written down, and a number when it is not the first that day` } }, example: { ...w.example, id: `${id}-2026-01-02` } };
 };
 /** Where the fields of an entry for one subject come from. */
-const subject = (id: string, name: string, effect: readonly string[], saying: string) => ({
-  id: { set: id }, name: { set: name },
+const subject = (id: string, name: string, pillar: "environmental" | "social", effect: readonly string[], saying: string) => ({
+  id: { set: id }, name: { set: name }, pillar: { set: pillar }, value_chain: { set: ["own-operations"] },
   effect: { written: effect, saying },
   obligations: { written: ["obligation.title", "obligation.basis", "hazardous-substance.name"], saying: "the duties on the register that fall under this subject, by id, or none" },
-  material: { asked: "Is this large enough here that you must manage it and tell others about it?" },
-  reason: { asked: "Why is it, or why not?" },
-  status: { set: "proposed" },
+  reason: { asked: "Why is it large enough to manage and tell others about, or why not?" },
+  status: { asked: "Is this large enough here that you must manage it and tell others about it?" },
 }) as const;
 
 export const writes: Specifications = {
@@ -62,20 +61,20 @@ export const writes: Specifications = {
         about: "Test value: two duties are missing. The lease with the test landlord asks for fire cover. Test operations takes it out, and the paper from the insurer proves it. The test cleaning fluid can burn, so the law on such liquids says how it is kept. Test operations sees to it, and a dated photo of the cupboard proves it.",
       }),
       {
-        record: SustainabilityTopic, act: "create", one: "the one entry for safe work, with the duties that fall under it",
-        fields: subject("health-and-safety-at-work", "Health and safety at work", ["team-plan.roles", "hazardous-substance.name"], "how the work here can hurt people or keep them well"),
+        record: MaterialTopic, act: "create", one: "the one entry for safe work, with the duties that fall under it",
+        fields: subject("health-and-safety-at-work", "Health and safety at work", "social", ["team-plan.roles", "hazardous-substance.name"], "how the work here can hurt people or keep them well"),
         example: {
           id: "health-and-safety-at-work", name: "Health and safety at work", effect: "Test value: test operations works with a fluid that can burn", obligations: ["test-clear-exits"],
-          material: true, reason: "Test value: one accident would stop the work", status: "proposed",
+          pillar: "social", value_chain: ["own-operations"], reason: "Test value: one accident would stop the work", status: "active",
         },
         closes: [3],
       },
       {
-        record: SustainabilityTopic, act: "create", one: "the one entry for the environment, with the duties that fall under it, such as those on air, noise, waste or water",
-        fields: subject("care-for-the-environment", "Care for the environment", ["lease.kind", "hazardous-substance.name"], "what the places and the substances of the business do to the world around it"),
+        record: MaterialTopic, act: "create", one: "the one entry for the environment, with the duties that fall under it, such as those on air, noise, waste or water",
+        fields: subject("care-for-the-environment", "Care for the environment", "environmental", ["lease.kind", "hazardous-substance.name"], "what the places and the substances of the business do to the world around it"),
         example: {
           id: "care-for-the-environment", name: "Care for the environment", effect: "Test value: the workshop uses electricity, and rags with cleaning fluid are thrown away", obligations: [],
-          material: false, reason: "Test value: a few rags a month", status: "proposed",
+          pillar: "environmental", value_chain: ["own-operations"], reason: "Test value: a few rags a month", status: "retired",
         },
         closes: [],
       },

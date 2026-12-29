@@ -25,7 +25,7 @@ export type From =
   /** What a person is asked. */
   | { readonly asked: string }
   /** A value code sets, the same every time. */
-  | { readonly set: string };
+  | { readonly set: string | readonly string[] };
 
 type Fields = Readonly<Record<string, From>>;
 type Values = Readonly<Record<string, unknown>>;

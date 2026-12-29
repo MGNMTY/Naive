@@ -14,7 +14,7 @@ import { EhsEvent } from "../../../../records/types/ehs-event.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 
 const EhsImpactsDetermined = owed("ehs-impacts-determined", "trigger", "an event with no module yet", "the EHS impacts are known");
@@ -40,7 +40,7 @@ export const e13_9_2: Element = {
     { record: EhsPolicyDecision, type: "stored", place: "inside" },
     { record: EhsEvent, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
-    { record: SustainabilityTopic, type: "stored", place: "inside" },
+    { record: MaterialTopic, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

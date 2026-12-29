@@ -25,8 +25,8 @@ Definition: Decides how IT services are delivered: the portfolio, the model, whe
 | Trigger | the IT intake, or the catalog changes |
 | End state | a delivery model decided |
 | Primary output | decision: IT delivery model |
-| Outputs | decision: IT delivery model (Decision); request: supplier (Request) |
-| Inputs | goal (boundary); product (boundary); service (function); spend-register (boundary); budget (boundary); supplier (boundary) |
+| Outputs | decision: IT delivery model (Decision); request: supplier (Request); request (Request); decision-record (Stored) |
+| Inputs | goal (boundary); product (boundary); service (function); spend-register (boundary); budget (boundary); supplier (boundary); team-plan (boundary); decision-rights (boundary); configuration-item (function); obligation (boundary) |
 | Controls | spend approval classes |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | services with a delivery model |
@@ -52,8 +52,8 @@ Definition: Decides how IT support is given: the portfolio, the model, sourcing,
 | Trigger | the first service request, or support load crosses a line |
 | End state | a support model decided |
 | Primary output | decision: IT support model |
-| Outputs | decision: IT support model (Decision); request: supplier (Request) |
-| Inputs | support-policy (boundary); support-case (boundary); product (boundary); service (function); team-plan (boundary); spend-register (boundary) |
+| Outputs | decision: IT support model (Decision); request: supplier (Request); service (Stored); request (Request); decision-record (Stored) |
+| Inputs | support-policy (boundary); support-case (boundary); product (boundary); service (function); team-plan (boundary); spend-register (boundary); configuration-item (function); service-request (function); process (boundary); connection (function) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | requests per support route |
@@ -74,8 +74,8 @@ Definition: Plans the routine operational work each service needs: checks, jobs 
 | Trigger | a service becomes active |
 | End state | each active service has a decided operations schedule |
 | Primary output | decision: operations plan |
-| Outputs | decision: operations plan (Decision) |
-| Inputs | service (function); process (boundary); configuration-item (own); it-service-level (function) |
+| Outputs | decision: operations plan (Decision); it-calendar-entry (Stored) |
+| Inputs | service (function); process (boundary); configuration-item (own); service-level (venture) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | services with a schedule |
@@ -100,8 +100,8 @@ Definition: Plans infrastructure: what capacity the business needs, what changes
 | Trigger | capacity crosses a line, or the budget cycle |
 | End state | capacity computed; changes and budget requested |
 | Primary output | infrastructure-capacity |
-| Outputs | infrastructure-capacity (Computed); request: change (Request); request: budget (Request) |
-| Inputs | goal (boundary); product (boundary); configuration-item (own); fixed-asset (boundary); spend-register (boundary); budget (boundary) |
+| Outputs | infrastructure-capacity (Computed); request: change (Request); request: budget (Request); decision-record (Stored); metric (Stored); requirement (Stored); change-request (Stored); forecast (Stored); request (Request) |
+| Inputs | goal (boundary); product (boundary); configuration-item (own); fixed-asset (boundary); spend-register (boundary); budget (boundary); continuity-plan (boundary); team-plan (boundary); metric-reading (boundary) |
 | Controls | spend approval classes |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge) |
 | Measures | items over capacity |
@@ -131,8 +131,8 @@ Definition: Plans support: demand, people, knowledge, escalation, outside provid
 | Trigger | a period ends, or a case could have run long since the last run |
 | End state | demand computed; incidents triaged |
 | Primary output | support-demand |
-| Outputs | support-demand (Computed); incident (Stored); decision: escalation (Decision); request: knowledge article (Request) |
-| Inputs | support-case (boundary); support-policy (boundary); bug (boundary); service-request (own); supplier (boundary); postmortem (boundary); team-plan (boundary) |
+| Outputs | support-demand (Computed); incident (Stored); decision: escalation (Decision); request: knowledge article (Request); request (Request); training-plan (Stored); it-customer-need (Stored); shift-schedule (Stored); service (Stored); metric (Stored) |
+| Inputs | support-case (boundary); support-policy (boundary); bug (boundary); service-request (own); supplier (boundary); postmortem (boundary); team-plan (boundary); skill (boundary); change-request (function); people (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | incidents triaged within the target |
@@ -160,8 +160,8 @@ Definition: Runs the business's systems day to day: watches them, keeps workload
 | Trigger | a probe or check fails, or a job misses |
 | End state | each failure is an incident, recovered and recorded |
 | Primary output | incident |
-| Outputs | incident (Stored); operations-health (Computed) |
-| Inputs | connection (function); configuration-item (own); service (function); continuity-plan (boundary); fixed-asset (boundary); postmortem (boundary) |
+| Outputs | incident (Stored); operations-health (Computed); service (Stored); metric (Stored); metric-reading (Stored); job-run (Stored); decision-record (Stored); it-calendar-entry (Stored); artifact (Stored); security-alert (Stored); request (Request) |
+| Inputs | connection (function); configuration-item (own); service (function); continuity-plan (boundary); fixed-asset (boundary); postmortem (boundary); people (boundary); service-request (function); policy (venture) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); IT agent (generate, judge); person with the decision right (decide, person store) |
 | Measures | time to detect; time to recover |
@@ -214,7 +214,7 @@ Definition: Helps the business's people with their systems: takes each issue or 
 | Trigger | a person or agent asks for help, or a connection is failing |
 | End state | each request fulfilled or cancelled; each incident closed by a person |
 | Primary output | service-request |
-| Outputs | service-request (Stored); incident (Stored) |
+| Outputs | service-request (Stored); incident (Stored); user-account (Stored); system-test (Stored) |
 | Inputs | support-policy (boundary); permission (function); connection (function); service (function); people (boundary) |
 | Controls | none |
 | Mechanisms | IT agent (generate, judge); code (store, compute, compile); person with the decision right (decide, person store) |

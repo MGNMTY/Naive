@@ -20,7 +20,7 @@ import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 
@@ -51,7 +51,7 @@ export const e13_10_1: Element = {
     { record: Project, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
     { record: ProjectStep, type: "stored", place: "inside" },
-    { record: SustainabilityTopic, type: "stored", place: "inside" },
+    { record: MaterialTopic, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

@@ -13,6 +13,7 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { EhsEvent } from "../../../../records/types/ehs-event.record.ts";
 import { HazardousSubstance } from "../../../../records/types/hazardous-substance.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
@@ -20,7 +21,6 @@ import { Process } from "../../../../records/types/process.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { all, basisOf, leftBehind, RAISED, request, requestId, requestsFor } from "../../activity-parts.ts";
 import { applying, duties, held, PORTFOLIO, safeguards, show } from "../ehs-parts.ts";
@@ -77,7 +77,7 @@ type Role = { readonly status?: unknown };
 const filled = (f: Facts): readonly Role[] => all(f, TeamPlan).flatMap((p) => (Array.isArray(p.value["roles"]) ? p.value["roles"] as readonly Role[] : [])).filter((r) => r.status === "filled");
 const someoneWorks: Guard = { says: `${TEAM} holds a role that somebody fills`, reads: [TEAM], holds: (f) => filled(f).length > 0 };
 const CLEAN = "safe-and-clean-work", SAFETY = "health-and-safety-at-work", CARE = "care-for-the-environment";
-const SUBJECTS = [{ id: SAFETY, name: "Health and safety at work" }, { id: CARE, name: "Care for the environment" }] as const;
+const SUBJECTS = [{ id: SAFETY, name: "Health and safety at work", pillar: "social" }, { id: CARE, name: "Care for the environment", pillar: "environmental" }] as const;
 const isSubject = (r: Rec): boolean => SUBJECTS.some((s) => s.id === r.id);
 /** A subject may name only duties that are on the register and apply. */
 const strangeDuty = (r: Rec, f: Facts): string | null => {
@@ -137,7 +137,7 @@ export const program = process(e13_9_2, {
       entry: someoneWorks,
       exit: leftBehind("the duties the register lacks are asked for, and the ones it has stand under safe work or care for the environment", [
         { record: Request, which: requestsFor(Obligation, CLEAN), fields: RAISED },
-        ...SUBJECTS.map(({ id }) => ({ record: SustainabilityTopic, which: idIs(id), fields: ["id", "name", "effect", "obligations", "material", "reason", "status"] })),
+        ...SUBJECTS.map(({ id }) => ({ record: MaterialTopic, which: idIs(id), fields: ["id", "name", "pillar", "value_chain", "effect", "obligations", "reason", "status"] })),
       ], [Lease, HazardousSubstance, Obligation]),
       tasks: {
         "13.9.2.1.N1": request({
@@ -151,17 +151,17 @@ export const program = process(e13_9_2, {
           },
         }),
         "13.9.2.1.N2": leaving(task.worker.generate({
-          title: "Put the duties under safe work and under the environment", act: create(SustainabilityTopic, "id", { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
+          title: "Put the duties under safe work and under the environment", act: create(MaterialTopic, "id", { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
           prompt: prompts.underOneSubject, fills: ["effect", "obligations"], refuse: strangeDuty,
-          each: (f) => SUBJECTS.map(({ id, name }) => ({
+          each: (f) => SUBJECTS.map(({ id, name, pillar }) => ({
             about: id, inputs: { subject: name, roles: filled(f), places: show(all(f, Lease), "kind", "status"), substances: show(all(f, HazardousSubstance), "name", "status"), duties: show(applying(f), "title", "basis") },
-            fixed: { id, name, status: "proposed" },
+            fixed: { id, name, pillar, value_chain: ["own-operations"], status: "proposed" },
           })),
-        }), ["material", "reason"]),
+        }), ["reason"]),
         "13.9.2.1.N3": task.person({
-          title: "Say whether each subject matters enough to manage", act: create(SustainabilityTopic, "id", { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
-          asks: { id: "material", text: "For each of these subjects: is what the business does large enough that you must manage it and tell others about it? Why is it, or why not?" },
-          only: isSubject, fill: ["material", "reason"], confirm: {},
+          title: "Say whether each subject matters enough to manage", act: create(MaterialTopic, "id", { ids: [SAFETY, CARE] }), reads: [TeamPlan], mayRead: [Lease, HazardousSubstance, Obligation],
+          asks: { id: "material", text: "For each of these subjects: is what the business does large enough that you must manage it and tell others about it? If yes, say why. If no, say no and why not, and the subject is closed with that reason." },
+          only: isSubject, fill: ["reason"], confirm: { status: "active" }, whyNo: true, reject: (why) => ({ status: "retired", reason: why }),
         }),
       },
     }),

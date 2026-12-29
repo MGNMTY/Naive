@@ -97,7 +97,7 @@ Inspect at the source, not at the end (Shingo). A defect is caught at the statio
 | Every edge case enumerated | each build spec edge case names a test (preflight) | local |
 | Traced to a signed intent | `agreed_by` on items and builds (preflight) | local |
 | Docs true | docs claims, the not-built ledger, docs required | local |
-| Caught up with main | the catch-up gate, lost sentences | local |
+| Caught up with main | lost sentences | local |
 | Fits the newest main | the merge group | queue |
 | Validated | no rule: each system's goals settled by a person from measures taken in real use | main, in use |
 | Code matches its model | no rule | |

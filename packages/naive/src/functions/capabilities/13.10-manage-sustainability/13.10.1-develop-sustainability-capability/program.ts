@@ -11,6 +11,7 @@ import { Contract } from "../../../../records/types/contract.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
@@ -22,14 +23,16 @@ import { ProjectStakeholderRegister } from "../../../../records/types/project-st
 import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
 import { all, basisOf, leftBehind, RAISED, request, requestInTheirWords, requestsFor, stillToSay } from "../../activity-parts.ts";
 
-/** The subjects a duty on people or the environment can fall under, each the id of its record. */
-const SUBJECTS = [
-  "energy", "water", "waste", "materials", "emissions-to-air", "land-and-wildlife", "noise-and-nuisance", "pay-and-hours", "health-and-safety", "equal-treatment",
-  "training", "forced-and-child-labor", "neighbors", "customer-safety", "privacy", "bribery-and-fair-dealing",
-] as const;
+/** The subjects a duty on people or the environment can fall under, each the id of its record, by the pillar it belongs to. 13.9.2.1 writes the one on safety at work under the same id. */
+const PILLARS = {
+  environmental: ["energy", "water", "waste", "materials", "emissions-to-air", "land-and-wildlife", "noise-and-nuisance"],
+  social: ["pay-and-hours", "health-and-safety-at-work", "equal-treatment", "training", "forced-and-child-labor", "neighbors", "customer-safety", "privacy"],
+  governance: ["bribery-and-fair-dealing"],
+} as const;
+const SUBJECTS: readonly string[] = Object.values(PILLARS).flat();
+const pillarOf = (id: string): string | undefined => Object.entries(PILLARS).find(([, ids]) => ids.some((s) => s === id))?.[0];
 const LEAVE_OUT = "An entry with leave_out is shown only so that you know it is there: use nothing of it, for the reason it gives.";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
@@ -44,7 +47,7 @@ export const prompts = {
   },
   subjectsOfDuties: {
     id: "subjectsOfDuties",
-    text: `Sort the duties you are given by the subject they bear on. Write one record for each subject that at least one duty falls under. Its id is one of these and no other: ${SUBJECTS.join(", ")}. Give its name in a word or two, what the work of this business does to people or the environment on that subject, good and bad, and under obligations the ids of the duties that fall under it. Put a duty under one subject only. Leave out a duty that has nothing to do with people or the environment, such as a tax return, and answer with an empty array when all of them are left out. Do not say whether a subject is large enough to matter, because a person says that.`,
+    text: `Sort the duties you are given by the subject they bear on. Write one record for each subject that at least one duty falls under. Its id is one of these and no other: ${SUBJECTS.join(", ")}. Give its name in a word or two, what the work of this business does to people or the environment on that subject, good and bad, under value_chain where it happens (upstream for what suppliers do, own-operations for its own work, downstream for customers and after), and under obligations the ids of the duties that fall under it. Put a duty under one subject only. Leave out a duty that has nothing to do with people or the environment, such as a tax return, and answer with an empty array when all of them are left out. Do not say whether a subject is large enough to matter, because a person says that.`,
   },
   goalsForPromises: {
     id: "goalsForPromises",
@@ -149,7 +152,7 @@ export const program = process(e13_10_1, {
       exit: leftBehind("the duties that bind the business are asked for, the subjects they fall under are on record, and a person said what is met by choice", [
         { record: Request, which: requestsFor(Obligation, ABOUT), fields: RAISED },
         { record: DecisionRecord, which: (r) => r.id === BY_CHOICE, fields: ["id", "question", "options", "answer", "reasons", "decided_by", "decided_at", "status"], unless: "nobody asked for more than the law and the contracts do" },
-        { record: SustainabilityTopic, which: (r) => SUBJECTS.some((s) => s === r.id), fields: ["id", "name", "effect", "material", "reason", "obligations", "status"], unless: "no duty on record bears on people or the environment" },
+        { record: MaterialTopic, which: (r) => SUBJECTS.some((s) => s === r.id), fields: ["id", "name", "pillar", "value_chain", "effect", "reason", "obligations", "status"], unless: "no duty on record bears on people or the environment" },
       ], [Contract, Obligation, Supplier]),
       tasks: {
         "13.10.1.1.1": request({
@@ -177,7 +180,7 @@ export const program = process(e13_10_1, {
           fill: ["answer", "reasons", "decided_by"], confirm: (_r, f) => ({ status: "decided", decided_at: f.today }),
         }),
         "13.10.1.1.N1": leaving(task.worker.generate({
-          title: "Sort the duties by subject", act: create(SustainabilityTopic, "id", { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation], prompt: prompts.subjectsOfDuties, fills: ["id", "name", "effect", "obligations"],
+          title: "Sort the duties by subject", act: create(MaterialTopic, "id", { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation], prompt: prompts.subjectsOfDuties, fills: ["id", "name", "value_chain", "effect", "obligations"],
           each: (f) => (applying(f).length ? [{ inputs: { work: active(f).map((p) => show(p, ["name", "purpose"])), duties: applying(f).map((o) => ({ id: o.id, ...show(o, ["title", "authority", "basis"]) })) }, fixed: { status: "proposed" } }] : []),
           refuse: (d, f, answer) => {
             const own = listed<string>(d, "obligations"), known = applying(f).map((o) => o.id), stray = own.filter((o) => !known.includes(o));
@@ -187,10 +190,12 @@ export const program = process(e13_10_1, {
             const twice = own.filter((o) => answer.some((x) => x !== d && listed<string>(x, "obligations").includes(o)));
             return twice.length ? `${twice.join(", ")} is under two subjects` : null;
           },
-        }), ["material", "reason"]),
+          finish: (d) => ({ ...d, value: { ...d.value, pillar: pillarOf(d.id) } }),
+        }), ["reason"]),
         "13.10.1.1.N2": task.person({
-          title: "Say which subjects matter", act: create(SustainabilityTopic, "id", { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation],
-          asks: { id: "material", text: "Is what we do on this subject large enough that we must manage it and tell others about it? And why is it, or why is it not?" }, only: stillToSay(SUBJECTS, ["material", "reason"]), fill: ["material", "reason"], confirm: {},
+          title: "Say which subjects matter", act: create(MaterialTopic, "id", { ids: SUBJECTS }), reads: [Process], mayRead: [Obligation],
+          asks: { id: "material", text: "Is what we do on this subject large enough that we must manage it and tell others about it? If yes, say why. If no, say no and why not, and the subject is closed with that reason." }, only: stillToSay(SUBJECTS, ["reason"]), fill: ["reason"], confirm: { status: "active" },
+          whyNo: true, reject: (why) => ({ status: "retired", reason: why }),
         }),
       },
     }),

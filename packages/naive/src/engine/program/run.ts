@@ -79,6 +79,7 @@ import {
   type Searched, lackOf,
 } from "./program.ts";
 import { RepositoryReader, RepositoryReaderLive, sourceIdOf, type RepositoryRead } from "./repository.ts";
+import { NOT_KEPT } from "./rule-files.ts";
 import { DEFAULT_SERVICE, Found, SERVICES, serviceNames, WebSearch, WebSearchLive, type Search } from "./search.ts";
 import { SourceReader, SourceReaderLive, citedUrls, withoutForged, rehash, sha256, type PageRead } from "./sources.ts";
 
@@ -233,6 +234,8 @@ export const answerOf = (given: WaitAnswer): WaitAnswer | null => {
 const Facts$ = Schema.Unknown;
 /** Why a tool cannot be used, as the run's journal keeps it. */
 const Lack = Schema.Struct({ tool: Schema.Literals(["model", "search"]), service: Schema.optionalKey(Schema.String), ours: Schema.optionalKey(Schema.Boolean), key_env: Schema.optionalKey(Schema.String), reason: Schema.Literals(["not-built", "not-chosen", "not-signed-in", "refused", "not-answering"]), says: Schema.String });
+/** A hand-written rule asked for what this business's records do not hold (./rule-files.ts). */
+const isNotKept = (e: NaiveError): e is Refused => e._tag === "Refused" && e.rule === NOT_KEPT;
 const isLack = (e: unknown): e is ToolLack => typeof e === "object" && e !== null && "reason" in e && "tool" in e;
 
 /**
@@ -292,6 +295,8 @@ type Carried = {
   tries: Map<string, number>;
   failed: Map<string, string>;
   ended: Set<string>;
+  /** The activities whose `when` rule asked for what this business's records do not hold, and what it asked for. */
+  unsure: Map<string, string>;
   /** How many times each activity, or each person task, has waited on a person in this run, which names its next wait. */
   waits: Map<string, number>;
   /** What a person gave with a yes that was not taken, by task and record, with the record as they saw it and who gave each field. */
@@ -480,7 +485,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   const today = yield* Activity.make({ name: "today", success: Schema.String, execute: Effect.sync(() => now().toISOString().slice(0, 10)) });
   const lines: TraceLine[] = [];
   live.set(run, lines);
-  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
+  const c: Carried = { today, met: new Set(), handed: new Set(), tries: new Map(), failed: new Map(), ended: new Set(), unsure: new Map(), waits: new Map(), given: new Map(), back: new Map(), wouldWait: new Map(), undrafted: new Map(), found: new Map(), opened: new Map(), read: new Map(), whys: new Map(), searched: [], lowered: [], verdicts: new Map(), judgedOn: new Map(), drafts: new Map(), proposed: new Map(), turnedDown: new Map(), lines, tools: new Map(), later: new Map(), seenTo: new Map(), ...(call ? { about: call.about } : {}),
     ...(p.subject && payload.subject && !call ? { subject: { type: p.subject, place: placeOf(p.subject), id: payload.subject, others: [] } } : {}) };
   const ruleOf = (step: string) => ({ dir, workflow: programKey(p), run, step, ...(payload.subject ? { subject: payload.subject } : {}) });
   let lacks = 0, tools = 0, reads = 0, helds = 0, asks = 0, labels = 0, writes = 0, fetches = 0, looks = 0, days = 0, settled = 0, rules = 0, behinds = 0;
@@ -1023,6 +1028,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const goes = along.length ? `\nWaiting with ${left.length === 1 ? "it" : "them"}, and taken back with a no: ${along.join(", ")}` : "";
       const question: Question = { kind: "confirm", text: t.asks.text, type: typeAt(t.writes), schema: t.act?.record.schema ?? null, fill: [...(t.fill ?? []), ...(t.mayFill ?? [])], ...(t.mayFill?.length ? { mayFill: t.mayFill } : {}), why: !changing && (t.reject?.length ?? 0) > 0, ...(t.whyNo && !changing ? { whyNeeded: t.whyNo } : {}), ...(t.partsStay ? { partsStay: t.partsStay } : {}), ...(along.length ? { along } : {}), records: askedOf };
       c.lines.push({ ...lineOf(aid, tid, stepAt(t, "ask"), `${t.asks.text}${about}${goes}${about || goes ? "\n" : " "}Waiting on a person to confirm or reject ${ids}${lacking === undefined ? "" : `. Until then: ${lacking}`}`), wait, question });
+      // What the person is shown beside the record they answer for, as it stands while they are asked.
+      const shown = basedOnOf(at.now, t.reads), nameOf = (f: string) => f.slice(0, f.lastIndexOf("@"));
+      // The record they answer for counts as it stands when it is written, and everything else as they were shown it.
+      const besides = (r: Rec, from: readonly string[] = basedOnOf(at.now, [t.writes]).filter((f) => nameOf(f) === routeOf(t.writes, r.id))) => { const named = new Set([routeOf(t.writes, r.id), ...from.map(nameOf)]); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
       const said = yield* DurableDeferred.await(confirmPoint(wait));
       // The answer is judged and dated on the day it is given, by the records as they are then, not as they were when it was asked.
       yield* readDay();
@@ -1139,12 +1148,12 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         let unput: string | null = null;
         for (const { act, rec } of one.answer === "confirm" ? (t.puts ?? []).flatMap((x) => x.records({ id: r.id, value }, at.facts, said.by).map((rec) => ({ act: x.act, rec }))) : []) {
-          const p = yield* write(aid, tid, act.place, rec, basedOnOf(at.now, [t.writes]), act, at.now.get(act.place) ?? [], said.by);
+          const p = yield* write(aid, tid, act.place, rec, besides(r), act, at.now.get(act.place) ?? [], said.by);
           c.lines.push(writeLine(aid, tid, t, at.now.get(act.place) ?? [], rec.id, p, act.place));
           if (!p.ok) { unput = p.error ?? "the door refused it"; break; }
         }
         if (unput !== null) { again(unput); continue; }
-        const w = yield* write(aid, tid, t.writes, { id: r.id, value }, kept?.basedOn ?? basedOnOf(at.now, [t.writes]), t.act, at.open, said.by);
+        const w = yield* write(aid, tid, t.writes, { id: r.id, value }, besides(r, kept?.basedOn), t.act, at.open, said.by);
         if (kept && w.there) { drop(`${was.id} is there already, because somebody made it while this was asked. Nothing is written over it, and what ${said.by} said is not used`); continue; }
         if (kept && w.ok) {
           c.proposed.delete(`${t.writes}/${r.id}`);
@@ -1254,7 +1263,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       case "rule": {
         const r = yield* Activity.make({
           name: `rule/${tid}/${rules++}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,
-          execute: t.code.run(ruleOf(tid)).pipe(Effect.mapError((e) => e.message)),
+          execute: keeper.answer(t.code.run(ruleOf(tid))).pipe(Effect.catchIf(isNotKept, (e) => Effect.succeed({ ok: false, why: e.message })), Effect.mapError((e) => e.message)),
         });
         c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `${t.code.from}#${t.code.step}: ${r.why}`));
         return r.ok ? null : `${tid}: ${r.why}`;
@@ -1372,9 +1381,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     const exit = finishes ? a.exit : allOf(...tasks.flatMap(([, t]) => "check" in t && t.check ? [t.check] : []));
     for (const w of a.when ?? []) {
       const r = yield* Activity.make({
-        name: `when/${aid}/${w.step}`, success: Schema.Struct({ holds: Schema.Boolean, why: Schema.String }), error: Schema.String,
-        execute: w.run(ruleOf(aid)).pipe(Effect.mapError((e) => e.message)),
+        name: `when/${aid}/${w.step}`, success: Schema.Struct({ holds: Schema.NullOr(Schema.Boolean), why: Schema.String }), error: Schema.String,
+        execute: keeper.answer(w.run(ruleOf(aid))).pipe(Effect.catchIf(isNotKept, (e) => Effect.succeed({ holds: null, why: e.message })), Effect.mapError((e) => e.message)),
       });
+      // Nobody can say whether it is needed, so it is neither done nor passed over, and the activities beside it go on.
+      if (r.holds === null) {
+        c.unsure.set(aid, r.why);
+        c.lines.push({ activity: aid, state: "waiting", note: `nobody can say whether it is needed now (${w.from}#${w.step}): ${r.why}` });
+        return;
+      }
       if (!r.holds) {
         c.met.add(aid);
         c.lines.push({ activity: aid, state: "met", note: `not needed now (${w.from}#${w.step}): ${r.why}` });
@@ -1537,14 +1552,14 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     if (states.every(([, s]) => s === "met")) {
       return yield* close({ outcome: "done", why: `every activity is met${c.handed.size ? " or handed on" : ""}: ${ids.join(", ")}`, ...gradeOf(c) });
     }
-    const held = new Set([...c.tools.values()].flatMap((t) => [...t.held]));
+    const held = new Set([...c.unsure.keys(), ...[...c.tools.values()].flatMap((t) => [...t.held])]);
     const open = parts.find((x, n) => states[n]![1] === "open" && !held.has(x.id));
     if (!open) {
       const closed = states.filter(([, s]) => s === "waiting").map(([id]) => [id, p.activities[id]!.entry] as const);
       const missing = yield* missingRecords(closed, facts);
       if (missing.length || c.tools.size) { yield* askLacks(missing, facts); continue; }
       const reads = closed.some(([, g]) => g === unwritten) ? [] : [...new Set(closed.flatMap(([, g]) => g.reads))].toSorted();
-      return yield* close({ outcome: "waiting", why: closed.map(([id, g]) => `${id} waits on ${lackOf(g, facts)}`).join("; ") || "no activity is written", ...(reads.length ? { waitsFor: reads } : {}), ...gradeOf(c) });
+      return yield* close({ outcome: "waiting", why: [...[...c.unsure].map(([id, why]) => `${id} cannot tell whether it is needed now: ${why}`), ...closed.map(([id, g]) => `${id} waits on ${lackOf(g, facts)}`)].join("; ") || "no activity is written", ...(reads.length ? { waitsFor: reads } : {}), ...gradeOf(c) });
     }
     yield* runActivity(open, p.activities[open.id]!);
   }

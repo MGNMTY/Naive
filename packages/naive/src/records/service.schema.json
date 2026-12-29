@@ -111,6 +111,102 @@
       "type": "string",
       "description": "How a person gets help with it and where a request for it goes"
     },
+    "user_groups": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "Who depends on it, one id each: a person, a role, an org unit or a customer segment, where users says it in words"
+    },
+    "excludes": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What it does not cover, one plain sentence each, so nobody counts on something it never promised"
+    },
+    "eligibility": {
+      "type": "string",
+      "description": "Who may ask for it and on what condition, which can be wider or narrower than who uses it today"
+    },
+    "request_time": {
+      "type": "string",
+      "description": "How long an ordinary request for it takes to fulfil, as people are told, such as within one working day"
+    },
+    "outage_impact": {
+      "type": "array",
+      "description": "What the business loses as an outage goes on, earliest first",
+      "items": {
+        "type": "object",
+        "required": [
+          "after_hours",
+          "loss"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "after_hours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How many hours into the outage this loss begins"
+          },
+          "loss": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is lost from then on, and for whom"
+          }
+        }
+      }
+    },
+    "health_check": {
+      "type": "object",
+      "required": [
+        "tries"
+      ],
+      "additionalProperties": false,
+      "description": "How the business finds out that it is down before anybody reports it",
+      "properties": {
+        "tries": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The address or action that is tried"
+        },
+        "every_minutes": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "expects": {
+          "type": "string",
+          "description": "The answer that counts as up"
+        }
+      }
+    },
+    "alert_route": {
+      "type": "array",
+      "description": "Who is alerted when it goes down, in the order they are tried",
+      "items": {
+        "type": "object",
+        "required": [
+          "who"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "who": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person, role or agent alerted"
+          },
+          "how": {
+            "type": "string",
+            "description": "The channel used, such as a phone call or a message"
+          },
+          "after_minutes": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How long the alert goes unanswered before it reaches them"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

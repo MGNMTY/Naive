@@ -5,6 +5,7 @@ import { Contract } from "../../../../records/types/contract.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
+import { MaterialTopic } from "../../../../records/types/material-topic.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
@@ -15,7 +16,6 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { ProjectStakeholderRegister } from "../../../../records/types/project-stakeholder-register.record.ts";
 import { ProjectStep } from "../../../../records/types/project-step.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
-import { SustainabilityTopic } from "../../../../records/types/sustainability-topic.record.ts";
 import { asks, type Specifications, type Unspecified } from "../../specified.ts";
 
 /** A duty the law sets, as test values. Each activity below reads it for a different reason. */
@@ -58,20 +58,21 @@ export const writes: Specifications = {
         closes: [],
       },
       {
-        record: SustainabilityTopic, act: "create", one: "one subject for each that a duty on record falls under",
+        record: MaterialTopic, act: "create", one: "one subject for each that a duty on record falls under",
         only_when: "a duty on record that applies to the business bears on people or the environment", due: { in_order: true, by: "rule" },
         fields: {
           id: { written: ["obligation.title"], saying: "which of a fixed list of subjects it is, such as energy, water, waste, materials or pay" },
           name: { written: ["obligation.title"], saying: "the subject, in a word or two" },
           effect: { written: ["process.name", "process.purpose"], saying: "what the work of the business does to people or the environment on this subject" },
-          material: { asked: "Is what we do here large enough that we must manage it and tell others about it?" },
-          reason: { asked: "Why is it, or why is it not?" },
+          pillar: { computed: ["obligation.title"], by: "whether the subject it falls under is about the environment, people or how the business is run" },
+          value_chain: { written: ["obligation.title", "process.purpose"], saying: "whether it happens at suppliers, in the business's own work, or with customers and after" },
+          reason: { asked: "Why is it large enough to manage and tell others about, or why is it not?" },
           obligations: { written: ["obligation.id", "obligation.title"], saying: "the ids of the duties on record that fall under it, each under one subject" },
-          status: { set: "proposed" },
+          status: { asked: "Is what we do here large enough that we must manage it and tell others about it?" },
         },
         example: {
-          id: "materials", name: "Materials", effect: "Test value: packing goods uses material that is thrown away once the goods arrive", material: true,
-          reason: "Test value: we send out packaging with every order", obligations: ["test-duty"], status: "proposed",
+          id: "materials", name: "Materials", effect: "Test value: packing goods uses material that is thrown away once the goods arrive", pillar: "environmental", value_chain: ["own-operations", "downstream"],
+          reason: "Test value: we send out packaging with every order", obligations: ["test-duty"], status: "active",
         },
         closes: [5],
       },

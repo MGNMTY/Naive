@@ -18,7 +18,7 @@ In short:
 - People are outside.
   Inside, a person is a pointer, a channel and a role, and a person's input enters only as a signed act through the router.
 - Every stateful thing is a node of a node kind on one machine.
-  On main, 156 kinds are registered (28 hand-written, 128 generated from record schemas) and 140 of 216 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with reasons.
+  On main, 164 kinds are registered (28 hand-written, 136 generated from record schemas) and 148 of 225 stateful things are on the graph; the rest are listed in `packages/naive/src/checks/graph-coverage.json` with reasons.
 - Code decides.
   A model only answers questions, at a line a detector sets.
 
@@ -247,9 +247,9 @@ Each moves with its pin in one pull request, or `node packages/daedalus/scripts/
   It also runs on heads that Cursor's bot pushes (`allowed_bots: cursor`); any other bot's push gets no verdict until a person pushes.
   `.github/workflows/verifier.yml` turns a trusted comment whose first line is `PASS <sha>` or `FAIL <sha>` for the current head into that status.
   The author never comments PASS on their own pull request.
-  There is no pass with notes: a doubt the change and its check results don't settle is a FAIL, and nothing files a finding as an issue.
+  There is no pass with notes: only a fault it can name is a FAIL, and nothing files a finding as an issue.
 - `.github/workflows/preflight.yml` runs `node packages/daedalus/scripts/preflight.ts` on every pull request and merge group (EE-339, [D11](./docs/master/D11-build-readiness/README.md)).
-  A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry, and decisions on main first.
+  A PR changing code carries `<id>.json` (in its build folder) naming its views, five-step entry and decisions, which may come in it.
 - A verdict covers one head; a later head keeps it only when its `git patch-id` matches (EE-333).
   A stack lands from the bottom, one pull request at a time.
 - The ship steward (`.github/workflows/ship-steward.yml`, `.claude/skills/ship-loop/SKILL.md`) merges green, verified pull requests and moves a merged pull request's children to main.

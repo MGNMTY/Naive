@@ -130,7 +130,13 @@ test("over HTTP nobody signs in yet, so a caller reaches no business with the se
   const b = await business(), { env } = serverEnv(t, `${b}-ada-ai`), port = 20_000 + Math.floor(Math.random() * 20_000);
   const api = spawn(process.execPath, [fileURLToPath(new URL("../cli/api.ts", import.meta.url)), "--port", String(port)], { env, stdio: ["ignore", "pipe", "pipe"] });
   stopped(t, api);
-  await new Promise<void>((done) => { for (const s of [api.stdout, api.stderr]) s.once("data", () => { done(); }); });
+  // It listens once it says so. Node's own warnings come before that, and a server that ends first never listened.
+  await new Promise<void>((done, fail) => {
+    let said = "", wrong = "";
+    api.stdout.on("data", (d) => { said += String(d); if (said.includes("mentura API on http")) done(); });
+    api.stderr.on("data", (d) => { wrong += String(d); });
+    api.once("exit", (code) => { fail(new Error(`the server ended with ${code} before it listened: ${wrong}`)); });
+  });
   const post = async (method: string, params: unknown): Promise<string> => (await fetch(`http://127.0.0.1:${port}/mcp`, { method: "POST", headers: { "content-type": "application/json", accept: "application/json, text/event-stream", "mcp-protocol-version": "2025-06-18" }, body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) })).text();
   for (const name of ["mentura_read", "mentura_process", "mentura_ventures"]) assert.match(await post("tools/call", { name, arguments: { route: ROUTE, process: "1.1.1" } }), /signing in over HTTP is not built/, name);
   assert.doesNotMatch(await post("tools/list", {}), /mentura_(read|write|process|decisions|ventures)"/);

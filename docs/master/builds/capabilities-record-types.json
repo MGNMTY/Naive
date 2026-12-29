@@ -20,7 +20,7 @@
     "acceptance": [
       "packages/naive/src/functions/capabilities/new-types-acceptance-test.ts"
     ],
-    "skeleton": "88c3d840d390e0b52e704b016cf18f88917e98f8",
+    "skeleton": "4f7e4333800d7b789ea5f313a619560894bebb52",
     "frozen": [
       "packages/naive/src/functions/capabilities/new-types-acceptance-test.ts",
       "packages/naive/src/functions/capabilities/new-types-check-for-tests.ts",

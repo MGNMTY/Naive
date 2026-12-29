@@ -7764,6 +7764,307 @@
       "note": "One reading of one metric at one moment: the figure, the window it covers, the count behind it and where it came from. It is appended once and never edited, so the series is the readings in order and a trend is read across several of them."
     },
     {
+      "id": "crisis-arrangement",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/crisis-arrangement.schema.json",
+      "generator": "packages/naive/src/engine/generators/crisis-arrangement.ts",
+      "route": "it/crisis-arrangements",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/crisis-arrangements/*.json",
+        "packages/naive/src/records/examples/**/it/crisis-arrangements/*.json"
+      ],
+      "refs": [
+        {
+          "field": "signs[].starts[]",
+          "to": "continuity-plan",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "crisis-arrangement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "When these signs show, these people may declare a crisis, this person leads it, and these people are told by this hour.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "data-source-check",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/data-source-check.schema.json",
+      "generator": "packages/naive/src/engine/generators/data-source-check.ts",
+      "route": "it/data-source-checks",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/data-source-checks/*.json",
+        "packages/naive/src/records/examples/**/it/data-source-checks/*.json"
+      ],
+      "refs": [
+        {
+          "field": "connection",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "On one day, one outside source of data was looked at and tested before the business relied on it, and this is what was found.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "it-calendar-entry",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/it-calendar-entry.schema.json",
+      "generator": "packages/naive/src/engine/generators/it-calendar-entry.ts",
+      "route": "it/calendar",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/calendar/*.json",
+        "packages/naive/src/records/examples/**/it/calendar/*.json"
+      ],
+      "refs": [
+        {
+          "field": "services[]",
+          "to": "service",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "configuration_items[]",
+          "to": "configuration-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "connection",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "artifact",
+          "to": "artifact",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "after[]",
+          "to": "it-calendar-entry",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "At these hours one job runs on the business's systems, or its services may or may not be taken down or changed, and this is how often that comes back.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "it-customer-need",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/it-customer-need.schema.json",
+      "generator": "packages/naive/src/engine/generators/it-customer-need.ts",
+      "route": "it/needs",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/needs/*.json",
+        "packages/naive/src/records/examples/**/it/needs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "service",
+          "to": "service",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "requirements[]",
+          "to": "requirement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One group of the business's own people or agents needs something of its systems that it does not get today.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "job-run",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/job-run.schema.json",
+      "generator": "packages/naive/src/engine/generators/job-run.ts",
+      "route": "it/job-runs",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/job-runs/*.json",
+        "packages/naive/src/records/examples/**/it/job-runs/*.json"
+      ],
+      "refs": [
+        {
+          "field": "job",
+          "to": "it-calendar-entry",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One job that was due at this hour ran and ended this way, or never started.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "penetration-test",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/penetration-test.schema.json",
+      "generator": "packages/naive/src/engine/generators/penetration-test.ts",
+      "route": "it/penetration-tests",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/penetration-tests/*.json",
+        "packages/naive/src/records/examples/**/it/penetration-tests/*.json"
+      ],
+      "refs": [
+        {
+          "field": "leave[].system",
+          "to": "configuration-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "found[].finding",
+          "to": "audit-finding",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "Between these days this tester attacked these systems with the written leave of the owner of each, and cleared everything away on this day.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "security-alert",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/security-alert.schema.json",
+      "generator": "packages/naive/src/engine/generators/security-alert.ts",
+      "route": "it/security-alerts",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/security-alerts/*.json",
+        "packages/naive/src/records/examples/**/it/security-alerts/*.json"
+      ],
+      "refs": [
+        {
+          "field": "control",
+          "to": "control",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "incident",
+          "to": "incident",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "This guard raised this warning at this moment, and whoever read it judged it real or not, for this reason.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "system-test",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/system-test.schema.json",
+      "generator": "packages/naive/src/engine/generators/system-test.ts",
+      "route": "it/system-tests",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/system-tests/*.json",
+        "packages/naive/src/records/examples/**/it/system-tests/*.json"
+      ],
+      "refs": [
+        {
+          "field": "change",
+          "to": "change-request",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "release",
+          "to": "software-release",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "services[]",
+          "to": "service",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "configuration_items[]",
+          "to": "configuration-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "incident",
+          "to": "incident",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "system-test",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One change, release, system or service was to be tried on these tasks, each with a pass mark set beforehand, and this is what was seen and who stands behind the answer.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "user-account",
+      "layer": "operations",
+      "function": "it",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/user-account.schema.json",
+      "generator": "packages/naive/src/engine/generators/user-account.ts",
+      "route": "it/user-accounts",
+      "catalog": "packages/naive/src/functions/it/record-types.json",
+      "paths": [
+        "instance/**/it/user-accounts/*.json",
+        "packages/naive/src/records/examples/**/it/user-accounts/*.json"
+      ],
+      "refs": [
+        {
+          "field": "directory",
+          "to": "configuration-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "opens[].system",
+          "to": "configuration-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "opens[].asked_in[]",
+          "to": "service-request",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "reviewed.audit",
+          "to": "audit",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "This holder can sign in to these systems with this account, proves who they are in these ways, and was last found to still need it or not on this day.",
+      "source_role": "of-record"
+    },
+    {
       "id": "assessment-tool",
       "layer": "operations",
       "function": "human-capital",
@@ -10099,6 +10400,18 @@
       "reason": "The files that sit away from everything that uses them (EE-523), a list that may only shrink, read by packages/daedalus/scripts/code-placement.ts; repository tooling, not a record"
     },
     {
+      "path": "packages/daedalus/src/rules/sarif-whole-run.json",
+      "reason": "The rules that still give one SARIF result for a whole run (EE-730), a list that may only shrink, read by packages/daedalus/src/rules/sarif-findings-test.ts; repository tooling, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-schema-2.1.0.json",
+      "reason": "The JSON schema for SARIF 2.1.0 as fetched from OASIS's address, kept with OASIS's notice (EE-747) and read by packages/daedalus/src/rules/sarif-schema.ts; a standard's schema, not a record"
+    },
+    {
+      "path": "packages/daedalus/src/rules/sarif-validator-notes.json",
+      "reason": "The notes Microsoft's SARIF validator gives that Daedalus accepts, each with its reason (EE-735), a list that may only shrink, read by packages/daedalus/src/rules/sarif-validator-test.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/daedalus/scripts/layers.json",
       "reason": "The layer of every source file (A record store, B framework, C harnesses, D agents), read by packages/daedalus/scripts/layer-rules.ts; repository tooling, not a record"
     },
@@ -10209,10 +10522,6 @@
     {
       "path": "packages/daedalus/scripts/roadmap-coverage.json",
       "reason": "What the master roadmap misses, a baseline that may only shrink, decided by packages/daedalus/scripts/roadmap-coverage.ts (EE-418, EE-409); repository tooling, not a record"
-    },
-    {
-      "path": "packages/daedalus/scripts/catch-up-excused.json",
-      "reason": "The pull requests open when the catch-up gate landed, which are not asked for Caught up lines of their own, a list that may only shrink, read by packages/daedalus/scripts/catch-up.ts (EE-485); repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/scripts/decisions-unsettled.json",

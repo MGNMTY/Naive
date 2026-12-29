@@ -6,7 +6,7 @@ import { CONTRACT_CHOICE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.t
 import { CapabilitiesAgent } from "../../../../shared/owed.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
-import { SustainabilityTopic } from "../../../../../records/types/sustainability-topic.record.ts";
+import { MaterialTopic } from "../../../../../records/types/material-topic.record.ts";
 
 // APQC PCF 8.0, element 11188, name: "Identify regulatory and stakeholder requirements"
 // APQC PCF 8.0, element 11188, definition: "Determining any protocols or standards to comply with, set by regulatory agencies or the organization's stakeholders. Closely examine all standards and matters of compliance relating to the environment, health, and safety."
@@ -25,7 +25,7 @@ export const e13_9_2_1: Element = {
     broken: proposed({ record: Obligation }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: [
-    { record: SustainabilityTopic, type: "stored", place: "inside" },
+    { record: MaterialTopic, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
   ],
   output_types: ["stored"],
