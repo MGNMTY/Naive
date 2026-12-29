@@ -606,6 +606,173 @@
         "keep": "Only a person decides that {id} is kept.",
         "revert": "Naive's code or a person marks {id} put back, because it made a figure worse or twice moved nothing. An agent's try waits for a person."
       }
+    },
+    "system": {
+      "start": "draft",
+      "absorbing": [
+        "retired"
+      ],
+      "rows": [
+        {
+          "event": "agree",
+          "from": "draft",
+          "to": "planned",
+          "who": "person"
+        },
+        {
+          "event": "turn-down",
+          "from": "draft",
+          "to": "turned-down",
+          "who": "person"
+        },
+        {
+          "event": "revise",
+          "from": "turned-down",
+          "to": "draft",
+          "who": "code-or-person"
+        },
+        {
+          "event": "revise",
+          "from": "planned",
+          "to": "draft",
+          "who": "code-or-person"
+        },
+        {
+          "event": "start",
+          "from": "planned",
+          "to": "starting",
+          "who": "code-or-person"
+        },
+        {
+          "event": "go-live",
+          "from": "starting",
+          "to": "live",
+          "who": "person"
+        },
+        {
+          "event": "hold",
+          "from": "starting",
+          "to": "held",
+          "who": "code-or-person"
+        },
+        {
+          "event": "hold",
+          "from": "live",
+          "to": "held",
+          "who": "code-or-person"
+        },
+        {
+          "event": "restart",
+          "from": "held",
+          "to": "starting",
+          "who": "code-or-person"
+        },
+        {
+          "event": "retire",
+          "from": "planned",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "draft",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "turned-down",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "starting",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "live",
+          "to": "retired",
+          "who": "person"
+        },
+        {
+          "event": "retire",
+          "from": "held",
+          "to": "retired",
+          "who": "person"
+        }
+      ],
+      "stages": {
+        "draft": "proposed",
+        "turned-down": "proposed",
+        "planned": "open",
+        "starting": "open",
+        "live": "done",
+        "held": "open",
+        "retired": "gone"
+      },
+      "why": {
+        "agree": "Only a person agrees the plan for {id}, because they answer for its parts and what it can carry.",
+        "turn-down": "Only a person turns the plan for {id} down, and says why.",
+        "revise": "Naive's code or a person opens {id} for change again before it is started up: its plan was turned down, or what it must deliver changed. A person then agrees it anew.",
+        "start": "Only code or a person starts {id} up, and an agent's try waits for a person: its parts are checked and it is tried on a test case.",
+        "go-live": "Only a person puts {id} live, because customers rely on it from then on.",
+        "hold": "Only code or a person holds {id} when a part fails, so nothing more is run on it. An agent's try waits for a person.",
+        "restart": "Only code or a person starts {id} up again once the failing part is put right. It is checked and tried again before a person puts it live.",
+        "retire": "Only a person retires {id}, because retiring takes it out of use for good."
+      }
+    },
+    "service-run": {
+      "start": "due",
+      "absorbing": [
+        "done",
+        "missed"
+      ],
+      "rows": [
+        {
+          "event": "finish",
+          "from": "due",
+          "to": "done",
+          "who": "code-or-person"
+        },
+        {
+          "event": "miss",
+          "from": "due",
+          "to": "missed",
+          "who": "code-or-person"
+        },
+        {
+          "event": "interrupt",
+          "from": "due",
+          "to": "interrupted",
+          "who": "code-or-person"
+        },
+        {
+          "event": "finish",
+          "from": "interrupted",
+          "to": "done",
+          "who": "code-or-person"
+        },
+        {
+          "event": "miss",
+          "from": "interrupted",
+          "to": "missed",
+          "who": "code-or-person"
+        }
+      ],
+      "stages": {
+        "due": "open",
+        "interrupted": "open",
+        "done": "done",
+        "missed": "gone"
+      },
+      "why": {
+        "finish": "Only code or a person records that {id} was delivered, from what its performer reports. An agent's try waits for a person.",
+        "miss": "Only code or a person records that {id} was not delivered. The cause is written on it, and an agent's try waits for a person.",
+        "interrupt": "Only code or a person records that {id} was stopped part way. An agent's try waits for a person."
+      }
     }
   }
 }

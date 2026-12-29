@@ -1044,7 +1044,20 @@ export const SHARD_SECONDS = {
     "before a push: the closing lines that say Claude Code made a text make no other text (EE-763)": 0.8,
     "capabilities kinds: every move a process and a postmortem may make, written out by hand, and every pair of states they may not, for a person, an agent and Naive's own code": 0.9,
     "capabilities at the router's door: an agent adopts no process and reviews no postmortem, a retired process and a closed postmortem stay so when two people act at once, and one killed halfway goes on": 12.2,
-    "a person confirms an idea slot in exactly the words shown: show and next print the words and the command, a confirm of a reading replaced since is refused, writes nothing and shows the new words, and a confirm at a terminal that names no reading is refused (EE-279)": 52.6
+    "a person confirms an idea slot in exactly the words shown: show and next print the words and the command, a confirm of a reading replaced since is refused, writes nothing and shows the new words, and a confirm at a terminal that names no reading is refused (EE-279)": 52.6,
+    "service delivery records: the fields added to the offer, the engagement and the service level take what a document says, and a malformed one is refused": 0.2,
+    "what service delivery's silent activities should write: a row for each one, every field and input real, and every request named after the record it wants": 0.8,
+    "the runner service delivery's activity tests stand on: it passes an activity built as agreed and names what is wrong with fourteen built wrongly": 27.1,
+    "Service Delivery 5.1.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 11.2,
+    "Service Delivery 5.2.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 12.2,
+    "Service Delivery 5.2.2 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 13.9,
+    "Service Delivery 5.2.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 16.1,
+    "Service Delivery 5.3.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 19.4,
+    "Service Delivery 5.3.2 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 6.8,
+    "Service Delivery 5.3.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 11.1,
+    "Service Delivery 5.3.4 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 8,
+    "Service Delivery 5.4.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 4.2,
+    "the record types service delivery asks for: each shape takes a full practice record and refuses a wrong one, and points only at types that exist": 20.9
   }
 } as {
   readonly defaultSeconds: number;

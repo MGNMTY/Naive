@@ -1,5 +1,5 @@
 {
-  "framework": "0.8.0",
+  "framework": "0.9.0",
   "note": "Naive's versions, the migrations that move a venture from one to the next, and each package's version and channel (EE-076, the Next.js translation's chapter 18). naive upgrade reads this file from the installed copy, so a venture always upgrades to the framework it runs on. A version's guide is bundled here, in packages/naive/upgrades/, so agents read the guide for the version installed (I-29).",
   "channels": {
     "stable": "Packages Naive models and computes fit for. The default.",
@@ -74,6 +74,15 @@
       "guide": "packages/naive/upgrades/0.8.0.md",
       "migrations": [
         "strategy-names"
+      ]
+    },
+    {
+      "version": "0.9.0",
+      "date": "2026-12-26",
+      "summary": "A service level is kept by the business (EE-614): its records, and the drafts of them that wait for a person, move from service-delivery/service-levels/ to business/service-levels/, and every record that names the old place names the new one.",
+      "guide": "packages/naive/upgrades/0.9.0.md",
+      "migrations": [
+        "service-levels-folder"
       ]
     }
   ],
@@ -178,6 +187,12 @@
       "module": "packages/naive/src/engine/migrations/strategy-names.ts",
       "package": null,
       "decision": "EE-352"
+    },
+    {
+      "id": "service-levels-folder",
+      "module": "packages/naive/src/engine/migrations/service-levels-folder.ts",
+      "package": null,
+      "decision": "EE-614"
     }
   ],
   "packages": {

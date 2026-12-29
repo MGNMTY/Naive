@@ -6,11 +6,12 @@
 //
 // The data model settles an overlap when its function names one of the functions whose steps write the
 // record type, and that function's category is one of the attached elements. That category is the
-// accountable element. A null function settles nothing, except for a record type every function agent may write
-// (SHARED_WRITES in ../../platform/access.ts: decisions, handoffs, requests), which belongs to the venture, element 0. The source map settles what the data model does
-// not, the way a source-of-truth rule resolves (EE-042): one matching rule, no tie, and an owner that is
-// one of the writing functions. An owner is a function id, a <function>-agent role, or a role whose
-// accountable elements are that one function.
+// accountable element. A null function settles nothing, except for two record types that belong to the venture,
+// element 0: one every function agent may write (SHARED_WRITES in ../../platform/access.ts: decisions, handoffs,
+// requests), and one filed in the venture's own catalog (../../functions/shared/record-types.json), which holds the
+// types several functions write. The source map settles what the data model does not, the way a source-of-truth rule
+// resolves (EE-042): one matching rule, no tie, and an owner that is one of the writing functions. An owner is a
+// function id, a <function>-agent role, or a role whose accountable elements are that one function.
 //
 // Every overlap neither settles is one open decision, overlap-<record type>, filed through the decision
 // door (the same door the router uses to propose). A decision already filed is left as it is.
@@ -24,6 +25,7 @@ import { CannotRun, Refused } from "../../core/effect/errors.ts";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import { runMain } from "../../core/effect/run.ts";
 import { readDataModel, venturePaths } from "../../records/index.ts";
+import { CATALOG_PATH } from "../../records/record-catalog.ts";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
 import { decisionFile, PHASES, propose } from "../decisions.ts";
 import { SHARED_WRITES } from "../../platform/access.ts";
@@ -33,7 +35,16 @@ import { ventureFile } from "../../core/venture-paths.ts";
 /** One write the graph attaches to an element. */
 export type Claim = { readonly record: string; readonly element: string; readonly function: string };
 /** The part of a data-model record type the rule reads. */
-export type ModelType = { readonly id: string; readonly function: string | null; readonly route?: string | null };
+export type ModelType = {
+  readonly id: string; readonly function: string | null; readonly route?: string | null;
+  /** True when the venture's own catalog holds the type, so the venture is its declared owner and not merely the absence of one. */
+  readonly venture?: boolean;
+};
+/** The folder a record type's one path stands in, for a type that names no route: `decisions` for a decision record. */
+const folderOf = (paths: readonly string[]): string | null => (paths.length === 1 ? /^([^*]+)\/\*/.exec(paths[0] ?? "")?.[1] ?? null : null);
+/** Every record type as the rule reads it from the data model. A type that states no route has the folder of its one path, as decision-record does. */
+export const modelTypes = (): ModelType[] =>
+  readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? folderOf(venturePaths(r)), venture: r.function === null && r.catalog === CATALOG_PATH("shared") }));
 /** An overlap the data model or the source map settled on one element. */
 export type Kept = { readonly record: string; readonly element: string; readonly function: string; readonly by: "data-model" | "source-map" };
 /** An overlap neither source settled. */
@@ -134,7 +145,7 @@ export function classify(claims: readonly Claim[], types: readonly ModelType[], 
     else byRecord.set(c.record, [c]);
   }
   const typeOf = new Map(types.map((t) => [t.id, t.function]));
-  const sharedOf = new Set(types.filter((t) => t.route && SHARED_WRITES.includes(`${t.route}/*`)).map((t) => t.id));
+  const ventures = new Set(types.filter((t) => t.venture || (t.route && SHARED_WRITES.includes(`${t.route}/*`))).map((t) => t.id));
   const kept: Kept[] = [];
   const open: OpenCase[] = [];
   for (const record of [...byRecord.keys()].sort(byString)) {
@@ -144,7 +155,7 @@ export function classify(claims: readonly Claim[], types: readonly ModelType[], 
     const functions = [...new Set(group.map((c) => c.function))].sort(byString);
     const writing = new Set(functions);
     const fn = typeOf.get(record) ?? null;
-    if (fn === null && sharedOf.has(record)) { kept.push({ record, element: "0", function: "venture", by: "data-model" }); continue; }
+    if (fn === null && ventures.has(record)) { kept.push({ record, element: "0", function: "venture", by: "data-model" }); continue; }
     const element = fn ? categoryOf.get(fn) : undefined;
     if (fn && element && writing.has(fn) && elements.includes(element)) { kept.push({ record, element, function: fn, by: "data-model" }); continue; }
     const picked = sourceOwner(map, phase, accountable, record, writing);
@@ -183,9 +194,6 @@ const textOf = (report: Report): string => [
   report.filed.length ? `filed ${report.filed.join(", ")}` : "filed nothing",
 ].join("\n");
 
-/** The folder a record type's one path stands in, for a type that names no route: `decisions` for a decision record. */
-const folderOf = (paths: readonly string[]): string | null => (paths.length === 1 ? /^([^*]+)\/\*/.exec(paths[0] ?? "")?.[1] ?? null : null);
-
 /** Reads the venture and classifies. With propose, files each open decision that is not already there. */
 export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecisions: boolean): Effect.fn.Return<Report, NaiveError, "kernel/Files"> {
   const venture = yield* readJson(ventureFile(dir, "venture.json"));
@@ -197,7 +205,7 @@ export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecis
   const graph = buildGraph(input);
   const categoryOf = new Map(input.functions.map((f) => [f.id, f.category]));
   const map = sourceMapOf(yield* readJson(ventureFile(dir, "knowledge/sources.json")).pipe(Effect.catchTag("NotFound", () => Effect.succeed({}))));
-  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? folderOf(venturePaths(r)) }));
+  const types = modelTypes();
   const found = classify(claimsOf(graph), types, categoryOf, map, phase, accountableOf(graph));
   const filed: string[] = [];
   const open = found.open.map((o) => ({ ...o, already: decisionFile(dir, o.decision) !== undefined }));

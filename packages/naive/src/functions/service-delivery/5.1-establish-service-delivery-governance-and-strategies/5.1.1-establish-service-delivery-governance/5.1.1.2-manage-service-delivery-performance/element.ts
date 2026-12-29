@@ -3,11 +3,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_1_1, E5_1_1_2, E5_3_4 } from "../../../handles.ts";
-import { DeliveryDirectionDecision, EngagementMargin, EngagementMarginComputation, RemedyRequest, ServiceDeliveryAgent, ServicePerformance, ServicePerformanceComputation, ServiceRun } from "../../../../shared/owed.ts";
+import { DeliveryDirectionDecision, EngagementMargin, EngagementMarginComputation, RemedyRequest, ServiceDeliveryAgent, ServicePerformance, ServicePerformanceComputation } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceLevel } from "../../../../../records/types/service-level.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
+import { ServiceRun } from "../../../../../records/types/service-run.record.ts";
 import { SpendRegister } from "../../../../../records/types/spend-register.record.ts";
 import { Timesheet } from "../../../../../records/types/timesheet.record.ts";
 
