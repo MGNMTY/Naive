@@ -1,0 +1,48 @@
+{
+  "id": "asset-register-shows",
+  "realizes": [
+    "C2.10",
+    "B9"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-706",
+    "EE-773"
+  ],
+  "no_design": "It adds columns and sections to a document that is there, drawn by the code that draws every document: no record type, screen, state or question is added. The columns were first written on 2026-12-26 with the document register and were taken out of its pull request, because a change to a document needs an agreement of its own (EE-706). They come back under EE-773. The failing test of this record went up before them.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-773",
+        "case": "each asset shows its model, whose it is, who services it, its order, since when it is out of service and what it replaced",
+        "test": "packages/naive/src/functions/assets/asset-register-shows-test.ts"
+      },
+      {
+        "source": "EE-773",
+        "case": "each added section shows one row for what the record holds, every value under its own heading",
+        "test": "packages/naive/src/functions/assets/asset-register-shows-test.ts"
+      },
+      {
+        "source": "EE-773",
+        "case": "an added section is left out when no record holds anything for it",
+        "test": "packages/naive/src/functions/assets/asset-register-shows-test.ts"
+      },
+      {
+        "source": "EE-773",
+        "case": "somebody who may read assets and not leases sees nothing a lease holds",
+        "test": "packages/naive/src/functions/assets/asset-register-shows-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/assets/asset-register-shows-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/functions/assets/asset-register-shows-test.ts"
+    ],
+    "agreed_by": "EE-773"
+  }
+}

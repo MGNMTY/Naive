@@ -10,7 +10,8 @@
     "C2.10"
   ],
   "builds": [
-    "assets-kinds"
+    "assets-kinds",
+    "asset-register-shows"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }
