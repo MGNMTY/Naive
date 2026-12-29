@@ -1,0 +1,67 @@
+{
+  "id": "marketing-and-sales-activities",
+  "realizes": [
+    "C2.3"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-543",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "Activities that already stand in the Marketing and Sales view get tasks that write what their specifications name. They add no record type, no lifecycle and no rule of the runner. The specifications were written on 2026-12-26. The activities were built that day and the next, and were laid on the newest main on 2026-12-29. Some specifications changed on the way. A line that waited for a record type is gone where the type is on main, and 3.5.5.2 keeps back a piece that carries a private name. On 2026-12-29 readers held each sentence against the code: words that promised more than the code does were made exact, and cases were added for faults they found. The commit named here as the skeleton holds the locked specifications and tests, and it was made after the activities. So the order of the commits does not show that the failing tests came first; EE-698 allows this. The activities left out are in silent-activities.ts, each with its reason.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-acceptance-test.ts"
+    ],
+    "skeleton": "ee7f150604098221ae6def6cabcc28a82d0897af",
+    "frozen": [
+      "packages/naive/src/functions/marketing-and-sales/silent-activities.ts",
+      "packages/naive/src/functions/marketing-and-sales/what-an-activity-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-acceptance-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/what-each-activity-writes-on-postgres-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/run-one-activity-for-tests.ts",
+      "packages/naive/src/functions/marketing-and-sales/run-one-activity-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.3-develop-and-manage-marketing-plans/what-code-settles-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/what-code-sends-back-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/what-the-sales-rules-settle-test.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.2-develop-and-manage-brands/3.2.2.4-assess-brand-performance-management/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.3-define-pricing-strategy/3.2.3.2-establish-guidelines-for-applying-pricing-and-discounting-of-products-services/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.3-define-pricing-strategy/3.2.3.3-establish-pricing-targets/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.3-define-pricing-strategy/3.2.3.4-approve-pricing-strategies-policies-and-targets/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.5-analyze-and-manage-channel-performance/3.2.5.3-monitor-and-report-events-influencing-factors/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.5-analyze-and-manage-channel-performance/3.2.5.4-analyze-channel-performance/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.6-develop-marketing-communication-strategy/3.2.6.1-develop-customer-communication-calendar/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.7-design-and-manage-customer-loyalty-program/3.2.7.2-acquire-members-to-customer-loyalty-program/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.2-develop-marketing-strategy/3.2.7-design-and-manage-customer-loyalty-program/3.2.7.4-monitor-customer-loyalty-program-benefits-to-the-enterprise-and-the-customer/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.3-develop-and-manage-marketing-plans/3.3.2-establish-marketing-budgets/3.3.2.4-determine-projected-roi-for-marketing-investment/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.3-develop-and-manage-marketing-plans/3.3.7-develop-and-manage-packaging-strategy/3.3.7.1-plan-packaging-strategy/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.3-develop-and-manage-marketing-plans/3.3.7-develop-and-manage-packaging-strategy/3.3.7.2-test-packaging-options/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.3-develop-and-manage-marketing-plans/3.3.7-develop-and-manage-packaging-strategy/3.3.7.4-refine-packaging/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.10-develop-promotional-and-category-management-calendars-trade-marketing-calendars/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.12-communicate-planning-information-to-customer-teams/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.2-design-alliance-programs-and-methods-for-selecting-and-managing-relationships/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.3-select-alliances/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.6-conduct-planning-activities-for-major-trade-customers/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.2-develop-sales-partner-alliance-relationships/3.4.2.7-develop-partner-and-alliance-management-strategies/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.4-develop-sales-strategy/3.4.5-establish-customer-management-measures/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.1-manage-leads-opportunities/3.5.1.7-determine-sales-resource-allocation/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.2-manage-customers-and-accounts/3.5.2.1-select-key-customers-accounts/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.2-manage-customers-and-accounts/3.5.2.3-manage-sales-key-account-plan/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.2-manage-customers-and-accounts/3.5.2.4-manage-customer-relationships/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.10-conduct-profitability-analysis/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.11-manage-internal-reviews/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.12-manage-internal-approvals/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.3-review-rfp-rfq-request/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.3-develop-and-manage-sales-proposals-bids-and-quotes/3.5.3.5-validate-with-strategy-business-plans/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.5-manage-sales-partners-and-alliances/3.5.5.2-provide-marketing-materials-to-sales-partners-alliances/what-it-writes.ts",
+      "packages/naive/src/functions/marketing-and-sales/3.5-develop-and-manage-sales-plans/3.5.5-manage-sales-partners-and-alliances/3.5.5.3-evaluate-partner-alliance-results/what-it-writes.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+  }
+}
