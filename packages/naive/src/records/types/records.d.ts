@@ -13658,6 +13658,11 @@ export type NaiveConfig = {
       };
     };
   };
+  /** What Naive may decide by itself, and what this business turned off (EE-542, EE-643, packages/naive/src/engine/kinds/limit.ts). A limit left out is in force, as Naive ships it. An agent's write is a draft, so only a person turns one off or on. */
+  limits?: {
+    /** Naive approves a passage of a document that shows nothing but values of records somebody who signs for the business approved (packages/naive/src/engine/passage-limit.ts). Off: a person approves every passage. Publishing asks a person either way */
+    "passages-that-only-repeat"?: "in-force" | "off";
+  };
   /** How far the loop goes on its own when a function workflow is due (EE-183, packages/naive/src/engine/loop.ts, naive loop): manual, the default, starts nothing; ask files a decision per due occurrence and starts on the answer start; auto starts the workflow as its function agent. The most specific mode wins: workflow, then function, then mode. No mode goes past the gate. `retry` says how a start the harness refused is asked again inside the tick. packages/naive/src/checks/check-config.ts holds each name to the venture's functions and workflows. */
   loops?: {
     /** The mode for every workflow that has none of its own */

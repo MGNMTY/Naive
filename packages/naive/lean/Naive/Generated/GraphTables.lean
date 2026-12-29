@@ -858,6 +858,21 @@ def ledger_account : Table := access_grant
 def legal_hold : Table := audit
 /-- The legal-matter kind's table, as describe in machine.ts gives it. -/
 def legal_matter : Table := audit_finding
+/-- The limit kind's table, as describe in machine.ts gives it. -/
+def limit : Table := {
+  states := [
+    { name := "in-force", stage := .done, absorbing := false },
+    { name := "off", stage := .gone, absorbing := false }
+  ],
+  events := [
+    { kind := "turn-off", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "turn-on", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "in-force", event := "turn-off", to := some "off", guards := [] },
+    { src := "off", event := "turn-on", to := some "in-force", guards := [] }
+  ]
+}
 /-- The loop-occurrence kind's table, as describe in machine.ts gives it. -/
 def loop_occurrence : Table := {
   states := [
