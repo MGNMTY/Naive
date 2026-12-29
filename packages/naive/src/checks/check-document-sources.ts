@@ -349,6 +349,21 @@ const openOne = Effect.fn("openOne")(function* (url: string) {
   return { ok: text !== "", line: text === "" ? `FAIL  ${url} opens, and no text can be read in it` : `pass  ${url} opens and holds ${text.length} letters and digits` };
 });
 
+/** What a whole run says, a line for each source it opened and each finding, and the code it ends with. Pure. */
+export const sayRun = (r: { readonly reads: readonly Read[]; readonly findings: readonly string[]; readonly entries: number; readonly registers: number; readonly byHand: number }): { readonly lines: readonly string[]; readonly code: 0 | 1 } => {
+  const said = [...r.reads.map(sayRead), ...r.findings.map((f) => `FAIL  ${f}`)];
+  if (r.findings.length > 0 || r.reads.some((x) => x.problem !== null)) return { lines: said, code: 1 };
+  return { code: 0, lines: [...said,
+    `pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`,
+    `pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`,
+    ...(WITHOUT.length ? [`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`] : [])] };
+};
+
+/** Prints the lines and ends with the code once all of them are handed over. What is printed to a pipe waits for its reader, and a process that ends itself before that loses the last lines. */
+export const endWith = (lines: readonly string[], code: number): void => {
+  process.stdout.write(`${lines.join("\n")}\n`, () => process.exit(code));
+};
+
 /** This same command again, with Node told to use the machine's proxy. What it prints goes straight out. */
 const again = runProcess({ feature: "check-document-sources", command: process.execPath, args: process.argv.slice(1), env: { [USE_PROXY]: "1" }, stdout: "inherit", stderr: "inherit" });
 
@@ -371,15 +386,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const mode: Mode = all >= 0 ? "all" : landing || process.argv.includes("--none") ? "none" : "changed";
   const r = await runMain(checkDocumentSources(root, mode, localDate(now(), "UTC"), all >= 0 ? process.argv[all + 1] : undefined).pipe(Effect.provide(OpenerLive)));
   if (r) {
-    for (const x of r.reads) console.log(sayRead(x));
-    for (const f of r.findings) console.log(`FAIL  ${f}`);
-    const bad = r.reads.filter((x) => x.problem !== null).length;
-    if (!bad && !r.findings.length) {
-      console.log(`pass  ${r.reads.filter((x) => !x.by_hand).length} sources opened and every heading noted from them found`);
-      console.log(`pass  ${r.entries} rows of ${r.registers} registers name the headings they rest on, ${r.byHand} of them left to a person, because their site refuses programs or they are a picture`);
-      if (WITHOUT.length) console.log(`note  ${WITHOUT.length} registers have no headings noted yet: ${WITHOUT.join(", ")}`);
-    }
-    process.exit(bad || r.findings.length ? 1 : 0);
-  }
-  process.exit(1);
+    const { lines, code } = sayRun(r);
+    endWith(lines, code);
+  } else process.exit(1);
 }
