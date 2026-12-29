@@ -1,0 +1,144 @@
+// A question to a person that an activity keeps up to date: opened once for each occasion, drawn up again while it is open,
+// and left alone once somebody has answered it or put it off. What would now be proposed waits beside an answer. 3.2.2.4,
+// 3.2.5.4 and 3.2.7.4 each ask one. Code settles which occasions there are, the id, the state and who proposed what. A
+// worker writes the choices and the reasons, and code sends back an open question that does not rest on the records there
+// are. Of what a worker puts beside an answer it checks that it is on the table, or the one new choice, and no answer in force.
+//
+//   questionTasks(topic)   the three tasks: draw an open question up again, propose beside an answer, open a new one
+//   questionAsked(topic)   the exit check
+//   proposeBeside(...)     the second of the three by itself, for a question that is drawn up another way, as 3.2.3's is
+import { create, modify, own, placeOf, type FieldOf } from "../../../engine/program/acts.ts";
+import { ofOwn, task, type Check, type Facts, type GenerateTask, type Prompt, type Rec } from "../../../engine/program/program.ts";
+import type { RecordHandle } from "../../../records/record-type.ts";
+import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
+import { AGENT, besideTheirs, drawnUp, newOn, tooFew, wrongNextAnswer, type Candidate, type Reason } from "../reasons-and-choices.ts";
+
+/**
+ * What a worker wrote of a question: its choices less any a person put there or took off the table, which nobody but them
+ * may change. off holds the ids of the ones taken off, so that a choice a question has to offer is not asked for again.
+ */
+export type Words = { readonly question: string; readonly candidates: readonly Candidate[]; readonly reasons: readonly Reason[]; readonly off: readonly string[] };
+
+/** One thing to ask about, as the records are now. */
+export type Occasion = {
+  /** The decision's id. Null when it follows from the words, and then `named` gives it. */
+  readonly id: string | null;
+  readonly named?: (_w: Words) => string | null;
+  /** The decision there is about it already. */
+  readonly stands: DecisionRecord | undefined;
+  /** Whether a question is owed when there is none. */
+  readonly opens: boolean;
+  /** What code gives the question itself. */
+  readonly settled: Pick<Partial<DecisionRecord>, "question" | "decides">;
+  readonly shown: Readonly<Record<string, unknown>>;
+  /** What in these words does not rest on the records, or null. */
+  readonly wrong: (_w: Words) => string | null;
+  /** Something came in that may belong in an open question whose words still hold. */
+  readonly news?: boolean;
+};
+export type Topic = {
+  /** The activity that asks. */
+  readonly at: string;
+  /** How the ids of its decisions begin. */
+  readonly ids: readonly [string, ...string[]];
+  readonly reads: readonly [RecordHandle, ...RecordHandle[]];
+  readonly mayRead?: readonly RecordHandle[];
+  readonly occasions: (_f: Facts) => readonly Occasion[];
+  readonly prompts: { readonly open: Prompt; readonly again: Prompt; readonly propose: Prompt };
+  /** Whether the worker words the question too. */
+  readonly wordsTheQuestion?: true;
+  /** Whether the worker may answer that there is nothing to ask. Unset, code alone settles that. */
+  readonly mayFindNothing?: true;
+  /** Whether a proposal beside an answer may bring a choice of its own. */
+  readonly addsChoices?: true;
+};
+
+/** The id of the choice to change nothing, where a question has one, so that code can see that it is there. */
+export const LEAVE = "leave-as-it-is";
+
+const wordsOf = (d: Readonly<Record<string, unknown>>, stands: DecisionRecord | undefined): Words => {
+  const { question = "", reasons = [] } = d as Partial<DecisionRecord>;
+  return { question, candidates: drawnUp(d, stands), reasons, off: (stands?.candidates ?? []).filter((c) => c.withdrawn_at !== undefined).map((c) => c.id) };
+};
+const isStale = (o: Occasion): string | null => o.stands ? o.wrong(wordsOf(o.stands, o.stands)) ?? (o.settled.question !== undefined && o.stands.status === "open" && o.stands.question !== o.settled.question ? "its question has changed" : null) : null;
+const toRedraw = (o: Occasion): boolean => o.stands?.status === "open" && (o.news === true || isStale(o) !== null);
+const toPropose = (o: Occasion): boolean => o.stands?.status === "decided" && !o.stands.proposed && isStale(o) !== null;
+const toOpen = (o: Occasion): boolean => !o.stands && o.opens;
+
+/** A question a person answered and what is now shown beside it. */
+export type Answered = { readonly stands: DecisionRecord; readonly shown: Readonly<Record<string, unknown>>; readonly no_longer_holds: string | null };
+/**
+ * The task that puts what would now be proposed beside an answer. The answer, the question and every choice there stay as
+ * they are. addsChoices lets it bring a choice of its own, stamp gives that choice what code knows of it, and unfit says
+ * what is wrong with the choice it names.
+ */
+export const proposeBeside = (t: {
+  readonly names: { readonly ids: readonly [string, ...string[]] }; readonly reads: readonly RecordHandle[]; readonly mayRead: readonly RecordHandle[]; readonly prompt: Prompt;
+  readonly answered: (_f: Facts) => readonly Answered[]; readonly addsChoices?: true; readonly stamp?: () => Partial<Candidate>; readonly unfit?: (_c: Candidate, _f: Facts) => string | null;
+}): GenerateTask => {
+  const standing = (id: string, f: Facts): DecisionRecord | undefined => t.answered(f).find((a) => a.stands.id === id)?.stands;
+  return task.worker.generate({
+    title: "Put what would now be proposed beside the answer a person gave", act: t.addsChoices ? modify(DecisionRecord, ["proposed", "candidates"], t.names) : modify(DecisionRecord, ["proposed"], t.names),
+    reads: t.reads, mayRead: t.mayRead, fills: ["id", "proposed", ...(t.addsChoices ? ["candidates"] : [])], prompt: t.prompt,
+    each: (f) => t.answered(f).map(({ stands: { id, question, candidates = [], reasons = [], answer }, shown, no_longer_holds }) => ({ about: id, inputs: { ...shown, answered: { question, candidates, reasons, answer }, no_longer_holds } })),
+    refuse: (d, f) => {
+      const stands = standing(d.id, f), draft = d.value as Partial<DecisionRecord>, next = draft.proposed?.answer;
+      if (!stands) return `${d.id} is no question a person has answered`;
+      if (next === stands.answer) return "the answer in force is that choice already: answer with an empty array when it still holds";
+      const chosen = [...(stands.candidates ?? []), ...newOn(draft, stands)].find((c) => c.id === next);
+      return wrongNextAnswer(draft, stands) ?? (chosen && t.unfit ? t.unfit(chosen, f) : null);
+    },
+    finish: (d, f) => {
+      const was = standing(d.id, f), draft = d.value as Partial<DecisionRecord>;
+      return { ...d, value: { ...d.value, candidates: [...(was?.candidates ?? []), ...newOn(draft, was).map((c) => ({ ...c, proposed_by: AGENT, ...t.stamp?.() }))], proposed: { answer: draft.proposed?.answer, drafted_by: AGENT } } };
+    },
+  });
+};
+
+const taskIds = (t: Topic) => ({ again: `${t.at}.N1`, propose: `${t.at}.N2`, open: `${t.at}.N3` });
+
+export const questionTasks = (t: Topic): Readonly<Record<string, GenerateTask>> => {
+  const ids = taskIds(t), names = { ids: t.ids }, words: readonly FieldOf<DecisionRecord>[] = [...(t.wordsTheQuestion ? ["question" as const] : []), "candidates", "reasons"], mayRead = t.mayRead ?? [];
+  const occasionOf = (id: string, f: Facts): Occasion | undefined => { const all = t.occasions(f); return all.find((o) => o.stands?.id === id || o.id === id) ?? all.find((o) => o.id === null && toOpen(o)); };
+  const refuse = (d: Rec, f: Facts): string | null => {
+    const o = occasionOf(d.id, f), w = wordsOf(d.value, o?.stands);
+    if (!o) return `${d.id} is nothing to ask about`;
+    return tooFew(besideTheirs(d.value, o.stands)) ?? o.wrong(w) ?? (o.named && !o.stands && o.named(w) === null ? "it rests on nothing that would name it" : null);
+  };
+  /** The draft with who proposed each choice, the choices people added, and the id its words give it. */
+  const finish = (d: Rec, f: Facts): Rec => {
+    const o = occasionOf(d.id, f), w = wordsOf(d.value, o?.stands), id = (o?.stands ? null : o?.named?.(w)) ?? d.id;
+    return { id, value: { ...d.value, id, candidates: besideTheirs(d.value, o?.stands) } };
+  };
+  const drawn = { refuse, finish };
+  return {
+    [ids.again]: task.worker.generate({
+      title: "Draw an open question up again from the records as they are now", act: modify(DecisionRecord, ["question", "candidates", "reasons"], names), reads: t.reads, mayRead,
+      fills: ["id", ...words], prompt: t.prompts.again, ...drawn,
+      each: (f) => t.occasions(f).filter(toRedraw).map((o) => ({ about: o.stands!.id, inputs: { ...o.shown, now: wordsOf(o.stands!, o.stands), ...(isStale(o) ? { no_longer_holds: isStale(o) } : {}) }, fixed: o.settled.question === undefined ? {} : { question: o.settled.question } })),
+    }),
+    [ids.propose]: proposeBeside({
+      names, reads: t.reads, mayRead, prompt: t.prompts.propose, ...(t.addsChoices ? { addsChoices: true as const } : {}),
+      answered: (f) => t.occasions(f).filter(toPropose).map((o) => ({ stands: o.stands!, shown: o.shown, no_longer_holds: isStale(o) })),
+    }),
+    [ids.open]: task.worker.generate({
+      title: "Open the question", act: create(DecisionRecord, "id", names), reads: t.reads, mayRead,
+      fills: ["id", ...words], prompt: t.prompts.open, ...drawn,
+      each: (f) => t.occasions(f).filter(toOpen).map((o) => ({ ...(o.id === null ? {} : { about: o.id }), inputs: o.shown, fixed: { ...o.settled, status: "open" } })),
+    }),
+  };
+};
+
+/** The exit check: every question owed is there, and each open one rests on the records. */
+export const questionAsked = (t: Topic, asked: (_f: Facts) => string | null = () => null): Check => ofOwn(t.at.split(".").slice(0, 3).join("."), {
+  says: "each question that is owed is open or answered, and what an open one says rests on the records as they are",
+  reads: [...t.reads, ...(t.mayRead ?? []), DecisionRecord].map(placeOf),
+  check: (f) => {
+    const ids = taskIds(t), refused = (id: string): boolean => f.undrafted?.has(id) ?? false, lowers = asked(f);
+    const why = t.occasions(f).flatMap((o): readonly string[] =>
+      toOpen(o) ? (!t.mayFindNothing || refused(ids.open) ? [`${o.id ?? "the question"} is not open yet`] : [])
+        : o.stands?.status === "open" && isStale(o) ? [`${o.stands.id}: ${isStale(o)}`]
+          : toPropose(o) && refused(ids.propose) ? [`${o.stands!.id} has nothing beside its answer yet`] : []);
+    return why.length ? { ok: false, why: why.join("; ") } : { ok: true, why: "every question that is owed is asked", ...(lowers ? { lowers } : {}) };
+  },
+}, own(DecisionRecord, t.ids));

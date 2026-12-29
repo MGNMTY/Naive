@@ -90,6 +90,7 @@
         "field": { "type": "string", "minLength": 1, "description": "The field path of the status (packages/naive/src/core/field-path.ts): `status` for the record's own, `agenda[].status` for one of a list's items, each item then a node of its own" },
         "part_id": { "type": "string", "minLength": 1, "default": "id", "description": "For a `[]` field, the field of each item that is its id, so one item is one node. Read only for a part" },
         "kind": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The node kind's id. It defaults to the record type for a record's own status, and to `<record type>-<list>` for a part" },
+        "own_field_only": { "const": true, "description": "For a second lifecycle of the record itself, beside the one on its status: it judges the moves of its own field alone. Who may change what else the record says is judged by the other lifecycle" },
         "says": { "type": "string", "minLength": 1 },
         "default": { "$ref": "#/$defs/stateName", "description": "The state a record with no value at `field` claims, for a status the schema leaves out. With none, a written record that names no status is refused" },
         "extends": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "A shared lifecycle of this catalog, merged under the block's own states, events and rows" },

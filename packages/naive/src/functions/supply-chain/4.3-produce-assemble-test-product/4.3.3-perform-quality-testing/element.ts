@@ -6,13 +6,14 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { AssessmentTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
-import { CorrectiveActionRequest, FunctionSwitchControl, NoResultReportedFromEquipmentPastItsCalibrationDateControl, NonconformanceTrend, NonconformanceTrendComputation, QualityStandard, SupplyChainAgent } from "../../../shared/owed.ts";
+import { CorrectiveActionRequest, FunctionSwitchControl, NoResultReportedFromEquipmentPastItsCalibrationDateControl, NonconformanceTrend, NonconformanceTrendComputation, SupplyChainAgent } from "../../../shared/owed.ts";
 import { E4, E4_3, E4_3_3_6, E4_3_4 } from "../../handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Inspection } from "../../../../records/types/inspection.record.ts";
 import { Lot } from "../../../../records/types/lot.record.ts";
 import { ProductionOrder } from "../../../../records/types/production-order.record.ts";
+import { QualityStandard } from "../../../../records/types/quality-standard.record.ts";
 import { Shipment } from "../../../../records/types/shipment.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 

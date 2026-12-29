@@ -2,10 +2,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { SystemTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ProductionNetworkModel, ProductionNetworkModelComputation, ProductionPerformanceComputation, ProductionStrategy, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { ProductionNetworkModel, ProductionNetworkModelComputation, ProductionPerformanceComputation, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_4, E4_1_4_1, E4_3_2_6 } from "../../../handles.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 
 // APQC PCF 8.0, element 20023, name: "Model production network to enable simulation and optimization"
 // APQC PCF 8.0, element 20023, definition: "Create representative logical system that provides the framework to attain strategic objectives based on resources, product volumes, and processes. Provides the general sequential flow and capacity requirement relationships among raw materials, parts, resources, finished products, and product families."
