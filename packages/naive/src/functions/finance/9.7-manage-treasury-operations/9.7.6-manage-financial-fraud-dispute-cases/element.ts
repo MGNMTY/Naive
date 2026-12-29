@@ -5,8 +5,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { IssueTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CustomerAccount, FinanceAgent, LegalMatterRequest } from "../../../shared/owed.ts";
+import { FinanceAgent, LegalMatterRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { FraudCase } from "../../../../records/types/fraud-case.record.ts";
 import { Invoice } from "../../../../records/types/invoice.record.ts";
