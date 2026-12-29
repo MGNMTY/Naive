@@ -9,7 +9,7 @@
     "EE-746",
     "EE-764"
   ],
-  "no_design": "It changes words in two registers that are on main, and no field, state, step or record type. Two documents of Strategy get the names EE-764 agreed. Many notes now say that a content, or a named part of it, is not in the source of its row, and where it comes from instead. No check compares those contents with the documents.",
+  "no_design": "It changes words in two registers that are on main, and no field, state, step or record type. Two documents of Strategy get the names EE-764 agreed. The notes of the contents are worded again. A note may say that a content is not in the document its row cites, which is our own reading, and no check decides it.",
   "spec": {
     "version": 1,
     "kinds": [],
