@@ -103,7 +103,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| `org-unit` | Register | 7.1.2 | 7.1 | [contract](kinds/org-unit.json) |
+| `org-unit` | Register | 7.1 | 7.1 | [contract](kinds/org-unit.json) |
 | `skill` | Register | 7.1.4 | 7.1 | [contract](kinds/skill.json) |
 | `training-plan` | Document | 7.3 | 7.3 | [contract](kinds/training-plan.json) |
 | `timesheet` | Request | 7.7.6 | 7.7 | [contract](kinds/timesheet.json) |
