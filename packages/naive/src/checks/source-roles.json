@@ -24,6 +24,7 @@
       "metric-reading",
       "postmortem",
       "process",
+      "project",
       "project-stakeholder-register"
     ],
     "customer-service": [
@@ -225,7 +226,6 @@
       "pcf",
       "pcf-roles",
       "pillar",
-      "project",
       "provenance",
       "public-assets",
       "publication-policy",

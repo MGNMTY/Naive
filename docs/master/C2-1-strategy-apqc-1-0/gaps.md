@@ -4,7 +4,7 @@ Up: [C2.1 Strategy (APQC 1.0)](README.md)
 
 Gap table: covered by [the view's table](README.md#gap-table)
 
-The rows of the two kinds' gap tables in [the view](README.md#gap-table), by number. Rows 5 and 10 of each are open and stand there.
+The rows of the two kinds' gap tables in [the view](README.md#gap-table), by number. Row 5 of each is open and stands there, and row 10 is answered there.
 
 ## Topic
 

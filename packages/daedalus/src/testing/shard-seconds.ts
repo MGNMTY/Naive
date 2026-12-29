@@ -766,7 +766,7 @@ export const SHARD_SECONDS = {
     "a pull request that stands on another branch holds only its own change, and nothing main changed (EE-485)": 0.9,
     "the build kit's canary says why: a case that cannot run names the signal or exit code that ended it and the machine's memory, still fails, and is run once (EE-359)": 0.7,
     "strategy document fields: the markets a unit serves, what drives a metric, and which stage of a customer journey matters and how it feels are taken in their shape and refused in any other": 3,
-    "record schemas: every record type has a schema but the nine named with a reason, and each schema of Naive's own reference files takes every real file and refuses a broken copy": 0.5,
+    "record schemas: every record type has a schema but the eight named with a reason, and each schema of Naive's own reference files takes every real file and refuses a broken copy": 0.5,
     "text records: each text file of the example businesses whose record type has a schema reads as a record that meets it, with no front matter lost, and each schema refuses an empty text and an unknown field": 1.2,
     "a business keeps a founder: a list of people that names none is refused, it can change hands in one step, and a founder an older list left off still answers and puts themselves back": 10.8,
     "two people moving one record at once: a finished record stays finished, the later write is refused, and a killed write leaves a state the table has": 15.2,

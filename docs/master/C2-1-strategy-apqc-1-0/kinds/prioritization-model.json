@@ -140,7 +140,7 @@
       "prompt": "the questions of packages/naive/src/engine/generators/prioritization-model.ts (describe), answered from what the person said",
       "output": "prioritization-model",
       "check": "catalogGenerator(\"prioritization-model\").draft validates the answer against packages/naive/src/records/prioritization-model.schema.json; code writes it only when valid",
-      "fixture": "packages/naive/src/engine/kinds/record-acts-test.ts: a ModelFake answer for prioritization-model"
+      "fixture": "packages/naive/src/engine/generators/generators-test.ts: an answer for prioritization-model that the schema passes, and one it refuses"
     }
   ],
   "time": {
