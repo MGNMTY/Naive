@@ -173,12 +173,12 @@ def bug : Table := {
     { name := "duplicate", stage := .gone, absorbing := true }
   ],
   events := [
-    { kind := "file", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "file", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "drop", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "mark-duplicate", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+    { kind := "mark-duplicate", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
     { src := "absent", event := "file", to := some "open", guards := [] },
@@ -656,7 +656,7 @@ def goal : Table := {
     { name := "superseded", stage := .gone, absorbing := false }
   ],
   events := [
-    { kind := "propose", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "propose", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
     { kind := "activate", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "meet", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "miss", cls := .act, fire := .person, agent := .hold, overridable := false },
@@ -1214,10 +1214,10 @@ def risk : Table := {
     { name := "closed", stage := .done, absorbing := false }
   ],
   events := [
-    { kind := "file", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+    { kind := "file", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
     { src := "absent", event := "file", to := some "open", guards := [] },
@@ -1462,13 +1462,13 @@ def support_case : Table := {
     { name := "waiting-on-customer", stage := .«open», absorbing := false }
   ],
   events := [
-    { kind := "file", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "start", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "resolve", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "reopen", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "file", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
-    { kind := "wait", cls := .act, fire := .anyone, agent := .hold, overridable := false },
-    { kind := "hear", cls := .act, fire := .anyone, agent := .hold, overridable := false }
+    { kind := "wait", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "hear", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],
   moves := [
     { src := "absent", event := "file", to := some "new", guards := [] },
