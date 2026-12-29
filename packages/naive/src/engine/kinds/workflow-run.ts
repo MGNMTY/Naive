@@ -27,7 +27,7 @@
 // a run abandoned or failed abandons its running children, and `finish` holds only when every child finished
 // (`children-finished`), which is the model's NoOrphanChild and FinishedMeansChildFinished.
 //
-// A person may rerun a run from a step (`naive workflow rerun <run> --from <step> --by <person>`): a new run node,
+// A person may rerun a run from a step (`naive process rerun`, or `naive workflow rerun` for the old runner): a new run node,
 // begun by `rerun` in place of `start`, which carries the steps before that one that the run it reran proved and
 // runs the rest. `rerun` is a person's act, and it carries only steps that still prove in the new run's own check
 // (`carries-only-proven`), which is the model's RerunCarriesOnlyProven. A carried step fires no step-start of its

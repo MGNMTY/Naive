@@ -53,7 +53,7 @@ runtime.must("derivation", G, "Two steps that rest on each other keep the order 
 runtime.must("derivation", G, "A step that rests on one after the named step runs again, because that one does.", ["mayCarry"], folder("a step that rests on one listed after"));
 runtime.not("derivation", [T], "It reads one program and one set of records, and writes nothing.");
 runtime.must("derivation", D, "What is taken over is worked out from a journaled read, so a run that is picked up again takes over the same.", ["carryOver"], postgres(KILLED));
-runtime.not("effects", ALL, "A rerun does nothing outside by itself. A step that sends asks a person as in any run.");
+runtime.not("effects", ALL, "A rerun does nothing outside by itself. No step sends anything out of the business.");
 runtime.must("observation", W, "The run's lines say which run each step was taken over from, and the run log keeps which ones.", ["runLine"], postgres(NEW_RUN));
 runtime.must("observation", E, "A step that might have been taken over and was not has a line that says why.", ["carryOver"], folder("a step before it that was worked out"));
 runtime.not("observation", [G, T], "There is one set of lines for each run.");
@@ -198,7 +198,7 @@ export const design = {
       { decision: "EE-213", holds: true, because: "What a run finished is read from its line. A step that was taken over counts as finished, because its records passed when the rerun began." },
       { decision: "EE-227", holds: true, because: "No step is taken over on the word of the run before. Its exit check is asked again." },
       { decision: "EE-181", holds: true, because: "Every activity of a program is owed by each run, and a rerun owes them all." },
-      { decision: "EE-263", holds: true, because: "A judge answers inside the run that asked. A step whose exit check reads such an answer runs again." },
+      { decision: "EE-263", holds: true, because: "A judge answers inside the run that asked. A step whose exit check needs such an answer runs again, because the new run has none." },
       { decision: "EE-484", holds: true, because: "A rerun writes through the same door, so what its writes set off is worked out as for any run." },
       { decision: "EE-490", holds: true, because: "A rerun is asked for by a person, so it closes no circle." },
       { decision: "EE-553", holds: true, because: "A step that reaches an outside tool runs again as it ran before. The port that never repeats an unclear call is not built, and this adds no call of its own." },
