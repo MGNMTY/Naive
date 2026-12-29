@@ -92,6 +92,127 @@
       "type": "string",
       "description": "The person or role who holds the relationship"
     },
+    "headcount": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many people the entry stands for"
+    },
+    "knows": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What they already know about it"
+    },
+    "attitude_needed": {
+      "enum": [
+        "champion",
+        "supporter",
+        "neutral"
+      ],
+      "description": "Where they have to stand for the change to hold"
+    },
+    "involvement": {
+      "type": "array",
+      "description": "How closely they take part at each stage",
+      "items": {
+        "type": "object",
+        "required": [
+          "stage",
+          "level"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "stage": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The stage of the work"
+          },
+          "level": {
+            "enum": [
+              "inform",
+              "consult",
+              "involve",
+              "collaborate"
+            ],
+            "description": "The level wanted then"
+          }
+        }
+      }
+    },
+    "channel": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How they are reached, such as a team meeting, a call or a message. Never an address or a number"
+    },
+    "sensitivities": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "What could confuse or upset them, and what follows if they are told badly"
+    },
+    "tolerance": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How far money, dates and scope may each move before they object"
+    },
+    "feedback": {
+      "type": "array",
+      "description": "What they have said about the work",
+      "items": {
+        "type": "object",
+        "required": [
+          "on",
+          "said"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they said it"
+          },
+          "said": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they said"
+          },
+          "answer": {
+            "type": "string",
+            "description": "What was done about it"
+          }
+        }
+      }
+    },
+    "agreed": {
+      "type": "array",
+      "description": "What they have agreed to do or back",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they agreed to"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they agreed"
+          },
+          "kept_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was done"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",
