@@ -145,7 +145,7 @@ Outbound: what a process asks of another owner when its work produces that owner
 | RO14 | 12.4.6 | file, renew or defend a right; rules on its use; licence contracts | Products (2.0); Risk and compliance (11.0); the function of the licensee's role |
 | RO15 | 12.4.7 | open the dispute matter | Risk and compliance (11.0) |
 | RO16 | 12.4.8 | answer a legal question | Risk and compliance (11.0) |
-| RO17 | 12.4.9 | document the contract for another counterparty role | the function of that role (3 customers, 4 suppliers, 7 employees and contractors) |
+| RO17 | 12.4.9 | document an employee's terms, which are no `contract` (EE-598) | Human capital (7.0) |
 | RO18 | 12.5.3 | civic spend | Finance (9.0) |
 | RO19 | 12.5.5 | log the publication and put it on the business's pages | Marketing and sales (3.0), writer of publications and site-presence |
 | RO20 | 12.0 port intake (code rule, not an element) | route an unmatched inbound item to its owner | the owner of the record it asks for, by T5 (C5 inbound routing) |
@@ -210,7 +210,7 @@ Membership tests (B5 part 4), run on this table by hand before the widening rule
 | 2. Every boundary row was a handoff | Each is now a B8 request to the record type's owner by T5 and T8: filing, audit and audit-finding to Risk and compliance (RQ), statements and raise to Finance (RQ), and twenty outbound requests (RO1 to RO20). No process writes another function's record. |
 | 3. Relationship roles and their owners | One relationship kind with a role field is decided, owned by the venture, which agrees with C6. 12 writes its roles (section 4); customer is written by Marketing and sales, employee, cofounder and advisor by Human capital, supplier by Supply chain. The stakeholder list stays a venture-level derived record. |
 | 4. 12.1.3 shareholder register | Restated as need N4: the shareholder list is derived from ownership (Finance), whose only writer is the intake step. 12.1.3 imports it with a request to Finance (RQ ownership). |
-| 5. Investor obligations, legal matters, contracts, raise | meeting-obligation is owned by 12.1 (writers 12.1.1, 12.1.3). legal-matter goes to Risk and compliance, ip-asset to Products, board-meeting to the venture; contract keeps only 12's counterparty roles (owner 12.4). raise moves to Finance: 12.1.1 no longer writes it and requests it (RO1). |
+| 5. Investor obligations, legal matters, contracts, raise | meeting-obligation is owned by 12.1 (writers 12.1.1, 12.1.3). legal-matter goes to Risk and compliance, ip-asset to Products, board-meeting to the venture; contract holds every agreement with a party outside (EE-598, owner 12.4). raise moves to Finance: 12.1.1 no longer writes it and requests it (RO1). |
 | 6. Prospecting investors and lenders | Lenders: resolved inside 12.1.1 (MT1). Investors: 12.1.3 is widened to equity investors, current and prospective (section 4a), and need N5 is met by it. |
 | added. The two added processes | The processes added on 2026-12-15 for investors and directors are replaced by widenings of 12.1.3, 12.3.1, 12.3.2 and 12.4.2 (section 4a), under the rule of 2026-12-21. |
 

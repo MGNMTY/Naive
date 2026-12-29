@@ -7,7 +7,7 @@
   "held": 22,
   "partly": 23,
   "absent": 257,
-  "noHolder": 32,
+  "noHolder": 29,
   "uncovered": 0
  },
  "rows": [
@@ -2565,9 +2565,9 @@
      "item": "The question, narrow enough to answer, with the law and the place it turns on",
      "state": "absent",
      "fix": "other-record",
-     "note": "legal-matter.name is a label; legal-brief, drafted and not yet on main, holds question and turns_on, and its draft has no place whose law applies",
+     "note": "legal-matter.question holds it and turns_on the laws; no field holds the place whose law applies, and the activity writes no record",
      "fields": [],
-     "holder": null
+     "holder": "legal-matter"
     },
     {
      "item": "The short answer, and how sure it is",
@@ -2581,17 +2581,17 @@
      "item": "The facts the answer rests on",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field of legal-matter holds facts; legal-brief, drafted and not yet on main, holds them in facts",
+     "note": "legal-matter.facts holds them, one per line; the activity writes no record",
      "fields": [],
-     "holder": null
+     "holder": "legal-matter"
     },
     {
      "item": "The rule that applies, with the statutes and cases it comes from",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation.basis cites law only once a duty is registered; legal-brief, drafted and not yet on main, holds the laws in turns_on",
+     "note": "legal-matter.turns_on holds the laws, duties and contracts it turns on; the activity writes no record",
      "fields": [],
-     "holder": null
+     "holder": "legal-matter"
     },
     {
      "item": "How the rule applies to these facts, with the best argument against the answer",

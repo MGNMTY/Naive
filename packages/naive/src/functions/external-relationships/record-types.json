@@ -465,7 +465,7 @@
         "allowed_by": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "The decision record id of the approval of these very terms. It is emptied as soon as a term in the draft changes, and names the new approval once there is one. Nothing is signed while it is empty"
+          "description": "The decision record id of the approval of these very terms. It is to be empty until these very terms are approved. Not built: emptying it when a term changes, and refusing a signature while it is empty"
         },
         "ending": {
           "type": "object",
@@ -487,7 +487,7 @@
                 "us",
                 "them"
               ],
-              "description": "Which side gave it. The business gives notice only after a person decided to"
+              "description": "Which side gave it. A notice from the business is for a person to decide. Not built: refusing one that no person decided"
             },
             "last_day": {
               "type": "string",
