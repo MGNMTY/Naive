@@ -904,7 +904,7 @@
      "item": "Which procedure was reviewed, when and by whom",
      "state": "partly",
      "fix": "add-field",
-     "note": "process.last_reviewed holds the date and nobody. The drafted performance-assessment holds it in subject, assessed_on and assessed_by; it lacks process, a process id, because subject is only words",
+     "note": "process.last_reviewed holds the date and nobody. performance-assessment holds it in record, assessed_on and assessed_by, and this activity writes none",
      "fields": [
       "process.name",
       "process.last_reviewed"
@@ -926,7 +926,7 @@
      "item": "The verdict: keep, change or withdraw",
      "state": "partly",
      "fix": "add-field",
-     "note": "process.status can end at retired but cannot say it was read and kept, or must change. The drafted performance-assessment holds the verdict in advice[].do, which is keep, change or stop. Part of this is not in the source of this row (withdraw as a possible verdict): our own addition.",
+     "note": "process.status can end at retired but cannot say it was read and kept, or must change. performance-assessment holds the verdict in advice[].do, which is keep, change or stop. Part of this is not in the source of this row (withdraw as a possible verdict): our own addition.",
      "fields": [
       "process.status"
      ],
@@ -936,7 +936,7 @@
      "item": "Each change wanted, the step it touches and why",
      "state": "partly",
      "fix": "add-field",
-     "note": "change-request.description and reason hold what and why, but it can name only IT services and configuration items. The drafted process-improvement holds the procedure in process, the change in ideas[] and change.what, and why in today and cause; it lacks the step the change touches. Part of this is not in the source of this row (why each change is wanted): our own addition.",
+     "note": "change-request.description and reason hold what and why, but it can name only IT services and configuration items. process-improvement holds the procedure in process, the change in change, and why in problem and cause; it has no field for the step the change touches. Part of this is not in the source of this row (why each change is wanted): our own addition.",
      "fields": [
       "change-request.description",
       "change-request.reason"
@@ -968,7 +968,7 @@
      "item": "Who approved the change",
      "state": "partly",
      "fix": "add-field",
-     "note": "change-request.status can say approved but not by whom. The drafted process-improvement points in choice at the decision that let the change go ahead, and decision-record.provenance.approved_by names the person",
+     "note": "change-request.status can say approved but not by whom. process-improvement points in decision at the decision that let the change go ahead, and decision-record.provenance.approved_by names the person",
      "fields": [
       "change-request.status",
       "decision-record.provenance.approved_by"
@@ -1762,7 +1762,7 @@
      "item": "What caused the error and how much each cause explains",
      "state": "partly",
      "fix": "add-field",
-     "note": "metric-reading.note can say what changed, as one block of text. The drafted performance-assessment holds each cause in causes[], beside the readings it rests on; it lacks causes[].amount, how much of the error each cause explains.",
+     "note": "metric-reading.note can say what changed, as one block of text. performance-assessment holds each cause in causes[], beside the readings it rests on, and how much each explains in causes[].explains.",
      "fields": [
       "metric-reading.note"
      ],
@@ -5128,7 +5128,7 @@
      "item": "What fell short, and the condition that caused it",
      "state": "partly",
      "fix": "other-record",
-     "note": "review covers only why something overran, and postmortem holds contributing causes but names no job; the drafted performance-assessment holds what fell short in gap and each condition behind it in causes[].cause, and its facts[] can name the engagement. Part of this is not in the source of this row (the condition that caused it): see https://media.path.org/documents/Template_After_Action_Review.docx.",
+     "note": "review covers only why something overran, and postmortem holds contributing causes but names no job; performance-assessment holds what fell short in summary and each condition behind it in causes[].cause, and its record can name the engagement. Part of this is not in the source of this row (the condition that caused it): see https://media.path.org/documents/Template_After_Action_Review.docx.",
      "fields": [
       "service-engagement.review",
       "postmortem.contributing_causes[]"
