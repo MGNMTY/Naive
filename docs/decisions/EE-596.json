@@ -2,7 +2,7 @@
   "id": "EE-596",
   "date": "2026-12-26",
   "decision": "A record added to a metric's source after a reading makes that reading stale, the same as a record that changed or went away, so the metric's state reads stale until it is computed again.",
-  "why": "The state compared only the records the reading had named, so a late entry left the old figure standing as current. Torian was asked on 2026-12-26, with yes recommended, and agreed at 16:24Z (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). EE-769, on main, holds the question and the answer word for word.",
+  "why": "The state compared only the records the reading had named, so a late entry left the old figure standing as current. A post of 2026-12-26 at 15:51Z listed under its point A: \"A late addition to a metric's source makes its reading stale.\", and said \"I recommend yes to A, B and C.\" (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti). At 16:20Z the agent asked: \"Do you agree to points A to C in\" that post (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2). At 16:24Z Torian answered: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). EE-769 holds the same words.",
   "status": "in-force",
   "related": [
     "EE-769"
