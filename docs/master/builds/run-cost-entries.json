@@ -80,6 +80,14 @@
     "frozen": [
       "packages/naive/src/engine/program/run-cost-test.ts"
     ],
-    "agreed_by": "EE-766"
+    "agreed_by": "EE-766",
+    "corrections": [
+      {
+        "file": "packages/naive/src/store/postgres/rights-test.ts",
+        "at": "b32b2cdb77fba8d1f2fd1a8fa75739834581c355",
+        "what": "Housekeeping, and one question more. The case about erasing wrote four tables anew once, and Postgres keeps the old rows while any write on the same server is open, so another test's write made it fail. It now asks emptyFiles until the erasing is finished, and also asks that it says so. Every other question stays as it was, the one about the files on disk included.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
