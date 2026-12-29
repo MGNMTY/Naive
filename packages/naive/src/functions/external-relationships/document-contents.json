@@ -1653,7 +1653,7 @@
      "item": "Every service contract, lease and worker agreement, signed and on file, with each worker put in the right class",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.contract_type tells an employee from a contractor, and contract.signed_on, contract.ends and contract.document show it is signed, when it ends and where it sits. Part of this is not in the source of this row (the worker agreements, and that each paper is signed): our own addition.",
+     "note": "contract.contract_type tells a contractor's agreement from a lease or a service contract, and contract.signed_on, contract.ends and contract.document show it is signed, when it ends and where it sits. An employee's terms are in Human Capital's employment-contract. Part of this is not in the source of this row (the worker agreements, and that each paper is signed): our own addition.",
      "fields": [],
      "holder": "contract"
     },
