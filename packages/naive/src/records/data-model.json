@@ -7729,7 +7729,7 @@
     },
     {
       "path": "packages/naive/src/functions/*/document-contents.json",
-      "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published template or named method each content item came from. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
+      "reason": "A function's document control register as data: per activity, the document it produces, the contents that document must hold with the field of a record that holds each, and the published document or named method each row cites. Read by packages/naive/src/checks/check-document-contents.ts, which holds it against the records each activity writes; the register is a claim about documents, not a record of a business"
     },
     {
       "path": "packages/naive/src/functions/*/document-sources.json",
