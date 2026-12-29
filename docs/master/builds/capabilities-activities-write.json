@@ -20,7 +20,7 @@
     "acceptance": [
       "packages/naive/src/functions/capabilities/writes-acceptance-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e9356277cd3d61c5a6102505d1304786e49f82b2",
     "frozen": [
       "packages/naive/src/functions/capabilities/specified.ts",
       "packages/naive/src/functions/capabilities/writes-test.ts",
