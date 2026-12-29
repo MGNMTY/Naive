@@ -67,6 +67,6 @@ test("a rule that fails when it is worked out again leaves nothing to say yes to
   b.supplier("none");
   const after = await b.says(t, yes);
   assert.equal(b.project(), null);
-  assert.match(notes(after), /13\.2\.3\.1\.N1: the price list is empty/);
+  assert.match(notes(after), /so it is worked out again\n[^\n]*\n13\.2\.3\.1\.N1: the price list is empty/, "the reason stands where the rule failed, before any later try");
   assert.ok(!after.lines.some((l) => l.wait === after.waitsOn && l.question?.kind === "confirm"), "nobody is asked to say yes to a record that is not there");
 });

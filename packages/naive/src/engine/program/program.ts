@@ -302,7 +302,7 @@ export type LabelTask = Acting & {
   readonly decide: (_r: Rec, _answers: Readonly<Record<string, JudgeAnswer>>, _f: Facts) => Labelled;
   readonly owns: readonly [string, ...string[]];
 };
-/** A task code settles by a rule over the facts, writing what the rule worked out. The rule is an Effect; one that fails writes nothing, and its reason is the try's (EE-542). A plain function is still taken from the tasks written before. */
+/** A task code settles by a rule over the facts, writing what the rule worked out. The rule may be an Effect: one that fails writes nothing, and its reason is the try's (EE-542). A plain function is taken too. */
 export type ComputeTask = Acting & {
   readonly kind: "compute";
   readonly title: string;

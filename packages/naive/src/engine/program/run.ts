@@ -776,8 +776,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       forget(tid);
       c.lines.push({ activity: aid, task: tid, note: "something it was worked out from changed while a person was asked, so it is worked out again" });
       const records = seenBy(all, placesOf(t));
-      // A rule that fails here keeps nothing, so the task runs again after it and gives the reason.
-      if (t.kind === "compute") yield* compute(aid, tid, t, records, builtFrom(all, t)); else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
+      // A rule that fails here keeps nothing, and the run says why in a line of its own.
+      if (t.kind === "compute") { const why = yield* compute(aid, tid, t, records, builtFrom(all, t)); if (why) c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), why)); }
+      else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
     }
     return all;
   });
