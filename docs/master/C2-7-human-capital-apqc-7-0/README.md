@@ -28,6 +28,7 @@ This view is the function's contract. The detail sits on two pages:
 No element is added to APQC's tree. Payroll's record is Finance's pay run. A founder is a person entry with the role founder. One-on-one meeting obligations are Human capital's.
 
 Not built; owner F-master: the re-derived contract of Human capital. The code today holds the 26 kinds listed under Build contracts, and no Human capital workflow writes any of them.
+Built since: 7.4.3 writes an `org-unit`, and 7.3.4.1 a `training-plan`.
 
 ## Stakeholders and concerns
 
@@ -103,7 +104,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| `org-unit` | Register | 7.1 | 7.1 | [contract](kinds/org-unit.json) |
+| `org-unit` | Register | 7.0 | 7.0 | [contract](kinds/org-unit.json) |
 | `skill` | Register | 7.1.4 | 7.1 | [contract](kinds/skill.json) |
 | `training-plan` | Document | 7.3 | 7.3 | [contract](kinds/training-plan.json) |
 | `timesheet` | Request | 7.7.6 | 7.7 | [contract](kinds/timesheet.json) |
@@ -141,7 +142,7 @@ No event of these kinds is open to `anyone` in the resolved tables of [`blocks.t
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that.
 
-Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg` breaks AgentNeverMoves. The models are Document, Register, Request, Case, Commitment, Program, Opening and Mirror, all in [`record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/).
+Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg` breaks AgentNeverMoves. The models are Document, Register, Request, Case, Commitment, Program, Opening and Mirror, all beside `Acts.tla`.
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
