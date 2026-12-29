@@ -7733,7 +7733,7 @@
     },
     {
       "path": "packages/naive/src/functions/*/document-sources.json",
-      "reason": "What was read in the documents a function's register cites: per row with the basis sourced, the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
+      "reason": "What was read in the documents that the sourced rows of a function's register cite: per row the address, the day it was opened and the headings found there. packages/naive/src/checks/check-document-sources.ts opens the ones a change touches. It is a file of the repository, never a record a business holds."
     },
     {
       "path": "packages/naive/src/functions/metamodel/proposals.json",

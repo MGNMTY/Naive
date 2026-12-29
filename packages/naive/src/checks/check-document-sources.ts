@@ -1,4 +1,4 @@
-// Whether the documents a function's register cites hold the headings that were noted from them.
+// Whether the documents that the sourced rows of a function's register cite hold the headings that were noted from them.
 //   node packages/naive/src/checks/check-document-sources.ts                opens what this change touches
 //   node packages/naive/src/checks/check-document-sources.ts --none         opens nothing
 //   node packages/naive/src/checks/check-document-sources.ts --all [<function>]   opens every source that a program can open
