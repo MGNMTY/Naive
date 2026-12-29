@@ -64,13 +64,13 @@
       {
         "file": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
         "at": "3dc91990ed8bcb54e8e31405acd4a622980ea61b",
-        "what": "Stricter. An agent's new offering in Discovery was written at once. It waits for a person now, as its other moves do, because no event of a record type with a lifecycle and a contract is open to anyone. Naive's own code and a person may still add one. One question more: what an agent changes in an offering waits too. Every other question stays.",
+        "what": "A wrong example, a renamed question and an extra case (EE-689). The test expected an agent's new offering in Discovery to be written at once. The code holds it as a draft for a person now, as it holds the agent's other moves. Naive's own code and a person may still add one. The question that says who adds an offering is renamed to match. The extra case: what an agent changes in an offering waits too. Every other question stays, so the test asks for at least as much as before.",
         "agreed_by": "EE-689"
       },
       {
         "file": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
         "at": "b92f089f7e58c49241bae595fb964dfb9611ceae",
-        "what": "Stricter. An agent's new offering in Discovery was written at once. It waits for a person now, as its other moves do, because no event of a record type with a lifecycle and a contract is open to anyone. Naive's own code and a person may still add one. Every other question stays.",
+        "what": "A wrong example and a renamed question (EE-689). The test expected an agent's new offering in Discovery to be written at once. The code holds it as a draft for a person now, as it holds the agent's other moves. Naive's own code and a person may still add one. The question is renamed to match. Every other question stays, so the test asks for at least as much as before.",
         "agreed_by": "EE-689"
       }
     ]
