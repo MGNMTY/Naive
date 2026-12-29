@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/before-push-text-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e8808eea218c2126e3767eecae48380f1e8bda6c",
     "frozen": [
       "packages/daedalus/scripts/ship/before-push-text-test.ts"
     ],
