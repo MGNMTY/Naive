@@ -181,6 +181,7 @@
     "older-inputs-by-whom",
     "refill-on-postgres",
     "run-again",
+    "version-beside",
     "no-held-call",
     "tools-on-postgres",
     "runs-on-postgres",
