@@ -80,5 +80,72 @@
     "effective_from": {"type": "string", "format": "date", "description": "The day this version must be followed"},
     "review_due": {"type": "string", "format": "date", "description": "The day it must be read again"},
     "replaces": {"type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The id of the process this one takes over from"}
-  }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Where one business process stands. A person adopts it and retires it.",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as a draft."
+        },
+        "adopt": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person adopts {id}, because people will work by it."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once people work by it."
+        },
+        "drop-draft": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person drops {id} while it is a draft."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "draft",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "adopt",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "drop-draft",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
 }
