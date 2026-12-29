@@ -812,16 +812,15 @@
   },
   {
    "activity": "3.3.4.1",
-   "url": "https://old.wmo.int/wiswiki/tiki-download_file.php%3FfileId=3136",
-   "opened": "2026-12-28",
+   "url": "https://www.cancer.gov/publications/health-communication/pink-book.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Overview / Context analysis",
-    "Overarching Objectives",
-    "Communications Objectives",
-    "Positioning",
-    "Channel Selection",
-    "Control",
-    "Risks"
+    "Define Communication Objectives",
+    "Define and Learn About Intended Audiences",
+    "Explore Settings, Channels, and Activities",
+    "Develop a Communication Strategy Statement (Creative Brief)",
+    "Draft Communication Plan",
+    "Strategy Statement/Creative Brief Template"
    ]
   },
   {
@@ -839,15 +838,14 @@
   },
   {
    "activity": "3.3.4.3",
-   "url": "https://cfpub.epa.gov/npstbx/files/getnstepguide.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.cancer.gov/publications/health-communication/pink-book.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Segmenting the audience",
-    "Attitudes and behavior patterns",
-    "Deciding which segment to target",
-    "Stages of behavior change",
-    "Understanding beliefs",
-    "The roles people play"
+    "Move From Intended Population to Specific Intended Audiences",
+    "Select Intended Audiences",
+    "Learn More About the Intended Audiences",
+    "Primary intended audiences",
+    "Secondary intended audiences"
    ]
   },
   {
@@ -1865,27 +1863,25 @@
   },
   {
    "activity": "3.5.5.3",
-   "url": "https://webarchive.library.unt.edu/eot2008/20090507202615id_/http://www.buyusa.gov/utah/28.pdf",
-   "opened": "2026-12-28",
+   "url": "https://www.revspire.io/resources/templates/partner-scorecard-template",
+   "opened": "2026-12-29",
    "headings": [
-    "Evaluating distributor performance",
-    "Compare ratios of your sales with competitor sales",
-    "Match sales against past performance",
-    "Check against market-survey targets",
-    "Compare short-term and long-term effectiveness"
+    "Quarterly scorecard",
+    "Readiness and engagement",
+    "Tier progress",
+    "Action plan"
    ]
   },
   {
    "activity": "3.5.5.4",
-   "url": "https://webarchive.library.unt.edu/eot2008/20090507202615id_/http://www.buyusa.gov/utah/28.pdf",
-   "opened": "2026-12-28",
+   "url": "https://startpac.com/wp-content/uploads/2025/10/Dealer-Questionnaire.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Prospective business partner questionnaire",
-    "General information",
-    "Company Organization",
-    "Principal officers or owners",
-    "Financial information",
-    "Marketing information"
+    "REPRESENTATIVE/DISTRIBUTOR QUESTIONNAIRE",
+    "TERRITORY COVERED",
+    "NUMBER OF EMPLOYEES",
+    "LIST OF CURRENT COMPANIES THAT YOUR REPRESENT",
+    "GIVE 3 CUSTOMER REFERENCES"
    ]
   },
   {

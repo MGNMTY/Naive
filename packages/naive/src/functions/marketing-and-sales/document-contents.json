@@ -5173,7 +5173,7 @@
    "document": "Promotional strategy",
    "alternative": "One-page campaign brief",
    "basis": "sourced",
-   "source": "https://old.wmo.int/wiswiki/tiki-download_file.php%3FfileId=3136",
+   "source": "https://www.cancer.gov/publications/health-communication/pink-book.pdf",
    "writes": [
     "campaign"
    ],
@@ -5211,7 +5211,7 @@
      "item": "The one idea every message shares and how it sets us apart",
      "state": "partly",
      "fix": "other-record",
-     "note": "campaign.offer is what a buyer is promised, not the idea behind it. A message whose marketing-message.kind is positioning holds the idea in marketing-message.text and what sets us apart in marketing-message.positioning.difference. Part of this is not in the source of this row (the one idea that every message shares): our own addition.",
+     "note": "campaign.offer is what a buyer is promised, not the idea behind it. A message whose marketing-message.kind is positioning holds the idea in marketing-message.text and what sets us apart in marketing-message.positioning.difference. Part of this is not in the source of this row (how the idea sets us apart): our own addition.",
      "fields": [
       "campaign.offer"
      ],
@@ -5231,7 +5231,7 @@
      "item": "What the business will and will not say in public",
      "state": "absent",
      "fix": "other-record",
-     "note": "campaign has no field for this. marketing-brand.voice.tone holds how the business sounds and marketing-brand.voice.rules[].avoid the phrases it never uses. Part of this is not in the source of this row (what the business will not say in public): from APQC's definition of the activity.",
+     "note": "campaign has no field for this. marketing-brand.voice.tone holds how the business sounds and marketing-brand.voice.rules[].avoid the phrases it never uses. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "marketing-brand"
     },
@@ -5249,7 +5249,7 @@
      "item": "How often progress is checked and what would make us change course",
      "state": "absent",
      "fix": "other-record",
-     "note": "campaign.targets[].by gives only the day a target is judged. marketing-plan.controls holds how progress is checked, how often, and what would make the plan change. Not in the source of this row: our own addition.",
+     "note": "campaign.targets[].by gives only the day a target is judged. marketing-plan.controls holds how progress is checked, how often, and what would make the plan change.",
      "fields": [],
      "holder": "marketing-plan"
     }
@@ -5345,7 +5345,7 @@
    "document": "Target audience profile",
    "alternative": "Persona sheet, one per audience",
    "basis": "sourced",
-   "source": "https://cfpub.epa.gov/npstbx/files/getnstepguide.pdf",
+   "source": "https://www.cancer.gov/publications/health-communication/pink-book.pdf",
    "writes": [
     "campaign"
    ],
@@ -5408,7 +5408,7 @@
      "item": "The other people who sway them, and who is left out on purpose",
      "state": "held",
      "fix": null,
-     "note": "campaign.audience_detail.others[].who and campaign.audience_detail.others[].role hold the other people and their part, and campaign.audience_detail.left_out who is not addressed and why. Part of this is not in the source of this row (a place to write down which people are left out on purpose): our own addition.",
+     "note": "campaign.audience_detail.others[].who and campaign.audience_detail.others[].role hold the other people and their part, and campaign.audience_detail.left_out who is not addressed and why.",
      "fields": [
       "campaign.audience_detail.others[].who",
       "campaign.audience_detail.others[].role",
@@ -11728,14 +11728,14 @@
    "document": "Partner performance review",
    "alternative": "Partner scorecard",
    "basis": "sourced",
-   "source": "https://webarchive.library.unt.edu/eot2008/20090507202615id_/http://www.buyusa.gov/utah/28.pdf",
+   "source": "https://www.revspire.io/resources/templates/partner-scorecard-template",
    "writes": [],
    "contents": [
     {
      "item": "Every lead and sale the partner brought",
      "state": "absent",
      "fix": "other-record",
-     "note": "opportunity.partner names the partner that brought or is selling each one, and opportunity.pipeline_stage says whether it was won. A won sale is reached through sales-order.opportunity. Part of this is not in the source of this row (leads the partner brought, and each sale listed singly): our own addition.",
+     "note": "opportunity.partner names the partner that brought or is selling each one, and opportunity.pipeline_stage says whether it was won. A won sale is reached through sales-order.opportunity. Part of this is not in the source of this row (each lead and each sale listed singly): our own addition.",
      "fields": [],
      "holder": "opportunity"
     },
@@ -11743,7 +11743,7 @@
      "item": "Revenue the partner brought, against the period before",
      "state": "absent",
      "fix": "other-record",
-     "note": "The figure is worked out from orders. metric-reading.value holds it for the partner in metric-reading.entity from metric-reading.period_start to metric-reading.as_of, so growth is read across periods.",
+     "note": "The figure is worked out from orders. metric-reading.value holds it for the partner in metric-reading.entity from metric-reading.period_start to metric-reading.as_of, so growth is read across periods. Part of this is not in the source of this row (the comparison with the period before): from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -11751,7 +11751,7 @@
      "item": "The share of its leads that became customers, and how many customers it reached",
      "state": "absent",
      "fix": "other-record",
-     "note": "Both are worked out. metric-reading.value holds each for the partner in metric-reading.entity, and metric-reading.count the number of leads the share rests on. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "Both are worked out. metric-reading.value holds each for the partner in metric-reading.entity, and metric-reading.count the number of leads the share rests on. Part of this is not in the source of this row (how many customers it reached): from APQC's definition of the activity.",
      "fields": [],
      "holder": "metric-reading"
     },
@@ -11759,7 +11759,7 @@
      "item": "The sales targets in the partner's agreement that its results are read against",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.terms[].text holds each target, contract.terms[].on that it binds the partner, contract.terms[].measured_by the record its figure comes from and contract.terms[].due when it is tested. External Relationships owns this record. The drafted partner-agreement type keeps each target with its figure and day.",
+     "note": "contract.terms[].text holds each target, contract.terms[].on that it binds the partner, contract.terms[].measured_by the record its figure comes from and contract.terms[].due when it is tested. External Relationships owns this record. The drafted partner-agreement type keeps each target with its figure and day. Part of this is not in the source of this row (that the targets are those of the partner's agreement): our own addition.",
      "fields": [],
      "holder": "contract"
     },
@@ -11767,7 +11767,7 @@
      "item": "What visits, the partner's customers and its advertising show about its selling effort",
      "state": "absent",
      "fix": "other-record",
-     "note": "interaction.kind has visits, calls and mentions, interaction.outcome holds what was said and interaction.observations[].text each point heard or seen.",
+     "note": "interaction.kind has visits, calls and mentions, interaction.outcome holds what was said and interaction.observations[].text each point heard or seen. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "interaction"
     },
@@ -11775,7 +11775,7 @@
      "item": "The verdict on the partner and the action that follows, with the reason",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.question and decision-record.answer hold what was decided, and decision-record.reasons[].claim why. partner.tier says only how much attention the partner is worth.",
+     "note": "decision-record.question and decision-record.answer hold what was decided, and decision-record.reasons[].claim why. partner.tier says only how much attention the partner is worth. Part of this is not in the source of this row (one verdict on the partner, with its reason): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -11788,7 +11788,7 @@
    "document": "Partner master record",
    "alternative": "Partner profile questionnaire",
    "basis": "sourced",
-   "source": "https://webarchive.library.unt.edu/eot2008/20090507202615id_/http://www.buyusa.gov/utah/28.pdf",
+   "source": "https://startpac.com/wp-content/uploads/2025/10/Dealer-Questionnaire.pdf",
    "writes": [],
    "contents": [
     {
@@ -11803,7 +11803,7 @@
      "item": "The people to deal with for sales, service and administration",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.contacts[].party names each person and partner.contacts[].role the role they hold there. Contact details are kept out of this record on purpose.",
+     "note": "partner.contacts[].party names each person and partner.contacts[].role the role they hold there. Contact details are kept out of this record on purpose. Part of this is not in the source of this row (the people for service and for administration): our own addition.",
      "fields": [],
      "holder": "partner"
     },
@@ -11811,7 +11811,7 @@
      "item": "What the partner is to us, who looks after it and which agreement covers it",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.kind and partner.purpose hold what it is to us, partner.owner who looks after it, partner.agreement the contract and partner.renews_on the renewal date. External Relationships owns this record. Part of this is not in the source of this row (who looks after the partner, and which agreement covers it): our own addition.",
+     "note": "partner.kind and partner.purpose hold what it is to us, partner.owner who looks after it, partner.agreement the contract and partner.renews_on the renewal date. External Relationships owns this record. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "partner"
     },
