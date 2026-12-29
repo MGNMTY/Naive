@@ -84,6 +84,14 @@
       "packages/naive/src/interfaces/tests/connection-revoked-test.ts",
       "packages/naive/src/engine/agents/openshell-for-tests.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/agents/openshell-bridge-test.ts",
+        "at": "16170eed1cdd63cb7b989194ef22c3ae2485f536",
+        "what": "Extra cases: the five checks that build revoked-connection-cut (#1813) added to this file on main, about a revoked tool and a worker that is suspended or ended, now run against this build's stand-in. Nothing that was there is removed or changed, so it asks for more than before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
