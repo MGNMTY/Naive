@@ -18,6 +18,6 @@ Run one with `node packages/daedalus/scripts/tla.ts docs/master/daedalus/models/
 
 | Action | Code |
 |---|---|
-| `Pass` | [the gates](../../../../../packages/daedalus/scripts/ship/before-push.ts#L284-L292) and [the reader's answer](../../../../../packages/daedalus/scripts/ship/before-push.ts#L295-L305) |
-| `Holds` | [what the hook asks](../../../../../packages/daedalus/scripts/ship/before-push.ts#L123-L129) |
-| `Push` | [the text, then the commit](../../../../../packages/daedalus/scripts/ship/before-push.ts#L308-L309) |
+| `Pass` | [the gates](../../../../../packages/daedalus/scripts/ship/before-push.ts#L285-L293) and [the reader's answer](../../../../../packages/daedalus/scripts/ship/before-push.ts#L296-L306) |
+| `Holds` | [what the hook asks](../../../../../packages/daedalus/scripts/ship/before-push.ts#L124-L130) |
+| `Push` | [the text, then the commit](../../../../../packages/daedalus/scripts/ship/before-push.ts#L309-L310) |
