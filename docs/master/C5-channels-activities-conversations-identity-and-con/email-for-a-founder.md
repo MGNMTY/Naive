@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. One mail from a founder's own Gmail is [built](../../../packages/naive/src/engine/connections/README.md): the sign-in, the draft, the yes and the one send, proved against a stand-in for Gmail. The rest of this page is not built, and no founder's mailbox has been connected.
+State: decided by [EE-555](../../decisions/EE-555.json) on 2026-12-25. Naive's own sign-up mail through Cloudflare is live. One mail from a founder's own Gmail is [built](../../../packages/naive/src/engine/connections/README.md): the sign-in, the draft, the yes and the one send. Its tests run against a stand-in for Gmail, and no run on a real account has left a receipt. The rest of this page is not built.
 
 Naive has no email service of its own. A founder connects the mailbox or the email service they already use, through Nango. This page says which mail leaves from where, what a new business with no email does, who says yes, and what can go wrong. How a call reaches the mailbox is [reaching an outside tool](reaching-an-outside-tool.md). How the founder is asked to connect it is [talking with a harness](../A4-how-people-reach-the-box-channels-and-harnesses/talking-with-a-harness.md).
 
@@ -46,19 +46,51 @@ Nango has [a Gmail sign-in of its own that is ready to use](https://nango.dev/do
 
 ## 3. Where a guest's address is kept
 
-A box never holds an address ([identity linking](activities-and-identity.md)): it can recognize one and cannot produce one. An invitation needs one. So the address stays in the mailbox it is sent from:
+No record holds an address. An invitation needs one, so it is kept in one table of the business's database, `contact_detail`, beside the code that records use for the person (EE-563):
 
-1. The founder types the address on Naive's page, or picks it from their own mail. The harness is not asked for it.
-2. Naive writes a draft in the founder's own mailbox, with the address and the words, and keeps the draft's id and the address's keyed hash.
+1. The founder types the address on Naive's page or picks it from their own mail, or, as proposed, an assistant adds one it found and never reads one back.
+2. Naive writes a draft in the founder's own mailbox, with the address and the words, and keeps the draft's id with the invitation.
 3. A yes covers that draft: the address, the subject and the words, by their hash.
 4. Right before sending, Naive reads the draft again. If anything changed, it asks again.
 5. A reminder is an answer in the same conversation, so it needs no address either.
 
-The same keyed hash lets Naive see that two founders are about to invite one person, and that a person said no before.
+The person's code lets Naive see that two founders are about to invite one person, and that a person said no before.
+
+When a person asks to be deleted, their name and addresses leave the table. What the business learned stays. A keyed hash of each address stays too, so that nobody writes to them again (EE-563).
+
+### What a guest agrees to
+
+The invitation holds a link to a page of Naive's. The guest has no account there. The page has one box and one sentence, with the business's name in it: "Magnanimity will record this talk and keep the recording and transcript. I agree." Under it opens the business's privacy policy for interviews, which holds the longer explanation. The policy is kept with the sentence, so a business needs no website, and an answer always leads back to the policy the guest could read. A guest who does not tick it can still talk, and nothing is recorded. That much is decided (EE-563).
+
+An answer can change until the talk begins. After that a yes can still be taken back, and what was kept before stays (EE-563).
+
+Proposed, and not agreed yet: the box is never ticked beforehand; no invitation gets a link before a person of the business agreed the words, the policy among them; no yes is given once the talk began; and quotes and findings are kept as the table shows.
+
+```mermaid
+stateDiagram-v2
+  [*] --> Unanswered: the link is sent
+  Unanswered --> Answered: the box is saved, ticked or not
+  Answered --> Answered: changed before the talk
+  Answered --> Begun: the talk begins
+  Unanswered --> Begun: the talk begins
+  Begun --> Begun: a yes is taken back, never given
+```
+
+| The box | What the database takes |
+|---|---|
+| Not ticked, or no answer | no recording and no transcript (decided), and no quote (proposed). The founder may keep their own findings from the talk (proposed) |
+| Ticked before the talk began | also the recording and the transcript (decided), and quotes (proposed) |
+
+One box is enough because Naive starts in the United States only. Federal law and most states ask for [one party's consent](https://www.law.cornell.edu/uscode/text/18/2511). Some ask for everybody's, such as [California](https://law.justia.com/codes/california/code-pen/part-1/title-15/chapter-1-5/section-632/), and [Illinois](https://www.ilga.gov/Documents/legislation/ilcs/documents/072000050K14-2.htm) when the recording is secret. So every guest is asked, wherever they are. This is our reading, and no lawyer has checked it.
+
+Whether something may be kept is asked again in the moment it is kept, so a no that comes first wins, as in the [Consent model](README.md#9-model-check-obligations-handle-links-and-consent). Its bug path is the failure to test: agreed when the talk was booked, taken back, and kept all the same.
+
+The weak place is the link. Whoever can read the invitation can answer it, and the founder's sent mail holds it. Not built: a mail to the guest that says what was answered.
 
 ## 4. What Naive may read
 
 - Only conversations it started, found by the conversation's id. The mailbox's permission is wider than that, because Gmail has none so narrow. The page says this before the founder signs in, and the port refuses every other read.
+- One case goes further, and it is built. When Gmail's answer to making a draft was lost, Naive looks for that draft. It lists the drafts made since then whose subject holds the same words, whoever wrote them, and reads one header of each to find its own mark. It keeps nothing of the others.
 - A reply is kept as the guest's words, with who and when. Attachments stay in the mailbox, and Naive opens none.
 - A reply is information. If it asks for money, a password or a change, the founder sees it, and nothing is done because of it.
 
@@ -75,6 +107,8 @@ The same keyed hash lets Naive see that two founders are about to invite one per
 | It went to the wrong person | it cannot be taken back, and Naive says so. It offers one line of apology |
 | Maybe sent | [looked up in the mailbox, never sent again to be safe](reaching-an-outside-tool.md#3-how-a-call-can-end) |
 
+AI reads which of these a reply is. A clear no counts at once. Anything else waits for the founder to confirm what the AI read ([EE-561](../../decisions/EE-561.json)).
+
 Every invitation says who writes, why this person, and that a no is enough. It says that an assistant helped to write it when the business's rules want that. It is sent inside the guest's working hours when the place is known, and the founder's when it is not. In the United States a mail that sells something needs [a postal address and a way out that is honoured within 10 working days](https://www.ftc.gov/business-guidance/resources/can-spam-act-compliance-guide-business), between businesses too. A post office box counts. Naive does not send a campaign before the business has given one. Which law covers a mail to another country is a question for a lawyer, and Naive says so.
 
 ## 6. When somebody leaves, or an account goes
@@ -89,15 +123,17 @@ Every invitation says who writes, why this person, and that a no is enough. It s
 | Id | Condition | Test kind | Binding |
 |---|---|---|---|
 | EM-1 | If a mail leaves, then one row of the table in part 1 let it, and the record names the row. | code predicate | `none: not built` |
-| EM-2 | If a mail goes to more than one person, then it never leaves from a personal mailbox. | code predicate | `none: not built` |
+| EM-2 | If a mail goes to more than one person, then it never leaves from a personal mailbox. | code predicate | [`gmail.ts`](../../../packages/naive/src/engine/connections/gmail.ts) `sendMail` |
 | EM-3 | If an invitation was sent, then its address and its words are the ones the founder said yes to. | model invariant `SentAsApproved` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-4 | If a person said no to any sender of the business, then none of its senders writes to them. | code predicate | `none: not built` |
 | EM-5 | If the guest answered, or the founder wrote by hand, then Naive sends nothing more in that conversation. | model invariant `NothingAfterAnAnswer` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-6 | If the account changes, then a conversation that is open stays where it began, or stops. | model invariant `OneMailbox` | [`FounderEmail.tla`](models/founder-email/FounderEmail.tla) |
 | EM-7 | If Naive reads a mailbox, then only conversations it started. | code predicate | `none: not built` |
-| EM-8 | If a guest's address is known, then it is in the founder's mailbox and in no record of the business. | code predicate | [`gmail.ts`](../../../packages/naive/src/engine/connections/gmail.ts) `draftMail` |
+| EM-8 | If a guest's address is known, then it is in the founder's mailbox and in `contact_detail`, and in no record of the business. | code predicate | `none: not built` |
 | EM-9 | If a mail comes in, then nothing is done because its words ask for it. | code predicate | `none: not built` |
 | EM-10 | If a campaign goes out, then every person on it asked for it, and it holds a postal address and a way out. | code predicate | `none: not built` |
+| EM-11 | If a recording or a transcript of a talk is kept, then the guest agreed to it before the talk, and had not taken it back when it was kept. Proposed: the same for a quote. | code predicate | `none: not built` |
+| EM-12 | If a person is deleted, then their name and addresses are gone and the transcript stays. | code predicate | `none: not built` |
 
 "Sent nothing more" has one limit. An answer that lands in the second between Naive's look and its mail cannot be seen. The founder is told when it happened.
 
@@ -239,7 +275,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for one mail.
 | 5 | answered | one reminder, then nothing: [part 5](#5-how-an-invitation-can-end) |
 | 6 | answered | a reply that is told and also found is written once: [reaching an outside tool](reaching-an-outside-tool.md#4-what-comes-in) |
 | 7 | answered | a wrong address comes back, and a wrong person cannot be undone: [part 5](#5-how-an-invitation-can-end) |
-| 8 | open | not built: how many invitations a business may send in a day, below what Gmail allows |
+| 8 | open | not built: counting the interview invitations one mailbox sends in a day and stopping at 20, below what Gmail allows, and counting Naive's own mails to one person and stopping at 3 ([EE-586](../../decisions/EE-586.json)) |
 | 9 | answered | a sent mail cannot be taken back, so the yes covers the exact words: EM-3 in [part 7](#7-rules) |
 | 10 | answered | two founders and one guest give one mail: E-12 in [part 8](#8-the-use-cases-and-how-each-is-tested) |
 | 11 | answered | a founder who leaves takes their mailbox along, and nothing else: [part 6](#6-when-somebody-leaves-or-an-account-goes) |

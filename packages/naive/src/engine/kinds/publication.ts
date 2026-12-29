@@ -28,8 +28,8 @@
 // publisher's act (the system), never a person's or an agent's, because what it does is fixed by the decision.
 // A rebuild of the artifact from changed records is a reaction the projector fires.
 
-import type { Actor, EdgeKind, Effective, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { Actor, EdgeKind, Effective, EventSpec, Instant, KindId, NodeId, NodeKind, Parsed, RegisteredKind, StepCtx } from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type {} from "../../platform/graph/naive-words.ts";
 
 const KIND = "publication" as KindId;

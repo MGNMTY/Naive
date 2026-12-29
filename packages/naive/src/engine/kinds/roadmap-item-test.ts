@@ -1,7 +1,7 @@
 // The roadmap item's rule (D12): the first unmet gate, read in order, and an item has no events.
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import type { EdgeKind, Effective, NodeId } from "../../../../kernel/src/machine/machine.ts";
+import type { EdgeKind, Effective, NodeId } from "../../../../statechart/src/machine.ts";
 import { REGISTERED, rollup, roadmapItemState } from "./roadmap-item.ts";
 
 const item = (id: string, done: boolean): Effective => ({
@@ -56,4 +56,17 @@ test("a roadmap item has no events: every event is refused", () => {
   const [k] = REGISTERED;
   assert.equal(k!.source, "edges");
   assert.equal(k!.stepRaw({ s: "done", data: null, causes: [] }, "merge", {}, { actor: { kind: "person", id: "p", verified: true }, at: "2026-01-01T00:00:00Z" as never, depends: () => [], override: null, party: () => false, admitted: false }).refused?.rule, "no-event");
+});
+
+test("Truthful: at every pair of view levels the kind derives an item from what it reads now, whatever it derived before", () => {
+  const LEVELS = ["undesigned", "gapped", "building", "built", "done"];
+  const [k] = REGISTERED;
+  const read = (first: string, second: string) => {
+    const derived = (e: Partial<Record<EdgeKind, Effective[]>>): string => k!.derive!(edges(e), "2026-01-01T00:00:00Z" as never).s;
+    const one = derived({ requires: [view("view/B1", first)] });
+    return [one, derived({ "naive:follows": [item("roadmap-item/one", one === "done")], requires: [view("view/B2", second)] })];
+  };
+  const pairs = LEVELS.flatMap((first) => LEVELS.map((second) => [first, second] as const));
+  // Forward and then back, so each pair is read after a better one and after a worse one.
+  for (const [first, second] of [...pairs, ...pairs.toReversed()]) assert.deepEqual(read(first, second), [first, first === "done" ? second : "waiting"], `${first}, ${second}`);
 });

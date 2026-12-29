@@ -1,0 +1,71 @@
+{
+  "id": "books-balance",
+  "realizes": [
+    "C2.9"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-305",
+    "EE-348"
+  ],
+  "no_design": "It adds no part of its own: it builds the value the Finance view's journal-entry contract already defines as balanced, on the door every entry goes through.",
+  "spec": {
+    "version": 1,
+    "kinds": [
+      {
+        "kind": "journal-entry",
+        "model": "docs/master/D2-element-and-record-type-modules-in-effect/models/record-types",
+        "design_cfg": "Commitment-design.cfg",
+        "bug_cfgs": [
+          "Commitment-anyone.cfg"
+        ]
+      }
+    ],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.9",
+        "case": "a person's command that issues an entry whose debits and credits differ is refused and says each side's total, and a draft may differ",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "a new entry does not start as issued out of balance",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "each currency balances by itself",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "sides are compared as decimals: 0.1 and 0.2 make 0.3, and the smallest difference counts",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "an issued, disputed or settled entry is not edited out of balance",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "an entry already issued out of balance still reads, takes a memo, and can be voided or put right",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      },
+      {
+        "source": "C2.9",
+        "case": "an agent's move is held, and an entry of an agent's that does not balance is refused",
+        "test": "packages/naive/src/engine/kinds/journal-entry-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/kinds/journal-entry-test.ts"
+    ],
+    "skeleton": "7756cca813b21d794d578b2c4e3663872a6ae92a",
+    "frozen": [
+      "packages/naive/src/engine/kinds/journal-entry-test.ts"
+    ],
+    "agreed_by": "EE-615"
+  }
+}

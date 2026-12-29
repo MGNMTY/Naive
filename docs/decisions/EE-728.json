@@ -1,0 +1,29 @@
+{
+  "id": "EE-728",
+  "date": "2026-12-28",
+  "decision": "What Daedalus's checks establish is written as an assurance case, in the words and shapes of OMG's assurance case standard, SACM.\n\nWhat Torian agreed: (1) The argument part is adopted for Daedalus's checks, which is claims, their declared states and evidence links. (2) The standard is adopted whole. (3) Its evidence part comes in for Daedalus's own evidence. This widens the answer of 06:05Z, which had held that part back. (4) SPEM is left.\n\nThe rules we work by under it, told to Torian before the answer of 06:05Z, some of them as what the standard says: a claim carries a declared state, which is asserted, needs support, assumed, axiomatic, defeated, or as cited from another claim. Evidence is tied to a claim by a stated link, and a link can be marked as counter-evidence. A run against a stand-in is a claim that is assumed, not supported. A check that fails is counter-evidence, and its claim is defeated. Writing an argument down is separate from judging whether it is valid, so which check may set a declaration, and when a claim counts as defeated, are our own rules.\n\nWhat the agents added, and Torian has not answered by itself: (i) The edition is 2.3, the formal one. The agent recommended it at 06:46Z and said at 07:28Z that it took Torian's answer of that minute to cover it. Torian has not objected and has not named it. (ii) Claims and evidence are written as typed TypeScript modules, as EE-727 says for Essence. (iii) A piece of evidence says its version and its date, where it is, and which activity, technique and participant made it. (iv) We claim no conformance to the standard, and no passage of it is copied into this repository, which is public.\n\nNot decided here: how the business's own ledger keeps its provenance. That waits until W3C PROV and OMG's PPMN have been read. No view of the master design changes with this record. Not built: no check of Daedalus writes a claim, and the standards catalog has no record that names the edition and the sections read. This record states our rules and vouches for no reading of the standard.",
+  "why": "On 2026-12-28 at 06:00Z the agent offered to adopt \"SACM's words and shapes for claims and evidence in Daedalus's checks\" (cmsg_01TRojivaFzywKqAKrsycdv8D5CJaYpYiFJSeHj6sfuu7T). After reading further it asked again at 06:04Z, with option A recommended: \"Adopt the assurance standard's argument part (claims, their declared states, evidence links) for Daedalus's checks. Hold its evidence part until I have read the provenance standards (PPMN and W3C PROV) against it. Leave SPEM.\" (cmsg_01TRojivaFzywKqAKrsycdv83mj7kzKjvhfMXCXg58nYSj). At 06:05Z Torian answered: \"Yes, let's adopt these.\" (cmsg_01TRojivaFzywKqAKrsycdv8VUVaPkWCzhyopcfPtpX3h9). At 06:44Z Torian added: \"So let's make sure we're adopting the standards whole.\" (cmsg_01TRojivaFzywKqAKrsycdv81KF5b4RcXuKfiebiPA1ME8).\n\nAt 06:46Z the agent compared the editions and recommended 2.3 (cmsg_01TRojivaFzywKqAKrsycdv8358hN3RqLwMnxt28ba179j), and at 07:28Z it told Torian that it took the answer of that minute to cover \"the assurance standard in its formal edition 2.3\" (cmsg_01TRojivaFzywKqAKrsycdv8Dtf8TKQArHqpSf3GRwwxah).\n\nAt 07:35Z the agent asked on a decision card: \"Bring the assurance standard's evidence chapter into Daedalus now, or keep holding it?\" (cmsg_01TRojivaFzywKqAKrsycdv81YFMLL3qHTnZSNcZkSGXgm). Torian chose the first option, \"Bring it in for Daedalus\", whose consequence reads: \"Daedalus's checks use the standard whole: claims, links and the evidence they point at. The product ledger's provenance is decided later.\" The choice is recorded in cmsg_01TRojivaFzywKqAKrsycdv8Fhxe4DTryKfQMtm5oJLAYv.\n\nThe reasons the agent gave Torian: the standard names things that keep going wrong, such as a run against a stand-in that is reported as proof. An evidence link has to point at a piece of evidence, so without the evidence part it has nothing in the standard to point at.",
+  "status": "in-force",
+  "related": [
+    "EE-727"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/README.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/skills/check-design/SKILL.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A check of Daedalus that reports a claim as supported when its evidence came from a stand-in, that hides a failed check instead of recording it against its claim, or that takes this record as deciding how the business's own ledger keeps its provenance.",
+    "owner": "F-master"
+  }
+}

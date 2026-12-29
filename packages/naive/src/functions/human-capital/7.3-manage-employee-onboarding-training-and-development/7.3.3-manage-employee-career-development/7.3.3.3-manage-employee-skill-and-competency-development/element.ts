@@ -3,11 +3,12 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CompetenceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, PerformanceReview } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { People } from "../../../../../records/types/people.record.ts";
 import { Skill } from "../../../../../records/types/skill.record.ts";
 import { TrainingPlan } from "../../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../../records/types/training-record.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 17051, name: "Manage employee skill and competency development"
 // APQC PCF 8.0, element 17051, definition: "Administering the development of employee skills. Conduct training, coaching and mentoring, job-rotation and cross training, lateral moves, etc. Maintain records of employee skills and competencies."

@@ -1,0 +1,337 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "candidate-assessment.schema.json",
+  "title": "Candidate assessment",
+  "description": "What one judge found about one candidate with one tool: what the candidate was told and agreed to first, what was seen for each thing the job asks for, how they think, what they want, anything that bears on safety at work, and the mark with its reason. The judge writes it once, before the judges talk to each other; a correction is a new one that replaces it. Health facts are never written in it. At <business>/people/candidate-assessments/<id>.json (ISO 30405:2023 4.5 (candidates assessed on the knowledge, skills and abilities the work needs); ISO 10667-1:2020 (what results may be used for); APQC PCF 8.0, Interview candidates and Test candidates).",
+  "type": "object",
+  "required": [
+    "id",
+    "candidate",
+    "requisition",
+    "tool",
+    "judge",
+    "on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "candidate": {
+      "type": "string",
+      "description": "The candidate, by the id of their relationship with the business; no name or contact details are held here",
+      "minLength": 1
+    },
+    "requisition": {
+      "type": "string",
+      "description": "The job requisition they are judged for"
+    },
+    "tool": {
+      "type": "string",
+      "description": "The assessment tool they were judged with"
+    },
+    "judge": {
+      "type": "string",
+      "description": "The person who judged and answers for the mark, also when a computer did the marking"
+    },
+    "on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was taken, or the day it was to be taken when it was not"
+    },
+    "meeting": {
+      "type": "string",
+      "description": "The interview it was seen in, when it was one"
+    },
+    "told": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "what"
+      ],
+      "description": "What the candidate was told and agreed to before it began",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were told"
+        },
+        "what": {
+          "type": "array",
+          "description": "What they were told: what it is for, how it goes, who sees the result and how long it is kept",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "agreed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they agreed to take it; left out when they did not"
+        }
+      }
+    },
+    "not_taken": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "why"
+      ],
+      "description": "Why there is no result, when there is none",
+      "properties": {
+        "why": {
+          "enum": [
+            "withdrew",
+            "did-not-come",
+            "did-not-agree",
+            "stopped-part-way",
+            "called-off"
+          ],
+          "description": "What happened"
+        },
+        "note": {
+          "type": "string",
+          "description": "The reason in a sentence, with no health facts"
+        }
+      }
+    },
+    "changes_made": {
+      "type": "array",
+      "description": "What was changed in how this candidate took it, on their request; it says only what was changed and never why, so no health fact is written",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "change"
+        ],
+        "properties": {
+          "change": {
+            "type": "string",
+            "description": "What was changed, such as more time",
+            "minLength": 1
+          },
+          "agreed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was agreed with the candidate"
+          }
+        }
+      }
+    },
+    "findings": {
+      "type": "array",
+      "description": "What the judge saw for each thing the job asks for",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "need",
+          "saw",
+          "meets"
+        ],
+        "properties": {
+          "need": {
+            "type": "string",
+            "description": "The id of the need on the job requisition",
+            "minLength": 1
+          },
+          "asked": {
+            "type": "array",
+            "description": "The ids of the tool's questions or tasks it was seen in",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "saw": {
+            "type": "string",
+            "description": "What the candidate said or did, as evidence and not as an opinion",
+            "minLength": 1
+          },
+          "meets": {
+            "enum": [
+              "yes",
+              "partly",
+              "no",
+              "not-shown"
+            ],
+            "description": "How far that shows the need is met"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The level of the skill it showed"
+          }
+        }
+      }
+    },
+    "thinks": {
+      "type": "string",
+      "description": "How they go about a problem, with what showed it"
+    },
+    "wants": {
+      "type": "string",
+      "description": "What they want from the work, as they said it"
+    },
+    "work_done": {
+      "type": "string",
+      "description": "The work they have done, and what else they chose to tell that bears on the job; nothing on health, age, faith, family or origin, even when they told it"
+    },
+    "safety": {
+      "type": "array",
+      "description": "Anything seen that bears on safety at work, about what they do and never about their health",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "saw"
+        ],
+        "properties": {
+          "saw": {
+            "type": "string",
+            "description": "What was seen",
+            "minLength": 1
+          },
+          "task": {
+            "type": "string",
+            "description": "The task of the job it bears on"
+          }
+        }
+      }
+    },
+    "mark": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "good_enough",
+        "why"
+      ],
+      "description": "The mark and its reason",
+      "properties": {
+        "mark": {
+          "type": "string",
+          "description": "One of the marks of the tool's scoring"
+        },
+        "good_enough": {
+          "type": "boolean",
+          "description": "Whether it reaches what the requisition set as good enough before anyone took the tool"
+        },
+        "why": {
+          "type": "string",
+          "description": "The reason for the mark; for a drug test or a medical exam it says only that the result is kept apart",
+          "minLength": 1
+        }
+      }
+    },
+    "before_judges_talked": {
+      "type": "boolean",
+      "description": "Whether the judge wrote this before talking with the other judges"
+    },
+    "may_see": {
+      "type": "array",
+      "description": "The people who may read it",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "kept_apart": {
+      "type": "array",
+      "description": "Papers with health facts, which are kept outside the business's records and apart from the candidate's file",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what",
+          "where",
+          "may_see"
+        ],
+        "properties": {
+          "what": {
+            "enum": [
+              "drug-test-result",
+              "medical-result",
+              "request-for-a-change"
+            ],
+            "description": "Which papers they are"
+          },
+          "where": {
+            "type": "string",
+            "description": "Where they are kept, outside this record",
+            "minLength": 1
+          },
+          "may_see": {
+            "type": "array",
+            "description": "The people who may read them",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The assessment this one corrects"
+    },
+    "run_by_rules": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "by",
+        "on"
+      ],
+      "description": "The statement of the one who ran it that it was run by the rules",
+      "properties": {
+        "by": {
+          "type": "string",
+          "description": "Who says so",
+          "minLength": 1
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they said so"
+        },
+        "but": {
+          "type": "string",
+          "description": "Where it was not, and why",
+          "minLength": 1
+        }
+      }
+    },
+    "conflict": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "tie",
+        "handled"
+      ],
+      "description": "A tie between the judge and the candidate",
+      "properties": {
+        "tie": {
+          "type": "string",
+          "description": "What the tie is",
+          "minLength": 1
+        },
+        "handled": {
+          "type": "string",
+          "description": "What was done about it",
+          "minLength": 1
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

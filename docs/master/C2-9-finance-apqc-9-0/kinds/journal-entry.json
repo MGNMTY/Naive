@@ -39,7 +39,7 @@
     {
       "name": "a state only a person's event reaches was reached by a person",
       "tla": "PersonOnly",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
     },
     {
       "name": "a model never moves it",
@@ -49,7 +49,7 @@
     {
       "name": "a state only code reaches was reached by code",
       "tla": "SystemOnly",
-      "predicate": "mayFire's system case in packages/kernel/src/machine/machine.ts (models/record-types/Commitment.tla)"
+      "predicate": "mayFire's system case in packages/statechart/src/machine.ts (models/record-types/Commitment.tla)"
     }
   ],
   "operations": [
@@ -170,7 +170,7 @@
       "test_layer": "ProvenanceLog over MemoryFs"
     },
     {
-      "service": "Connection (the one connection port, not built)",
+      "service": "Connection (the one connection port, built for Gmail only)",
       "methods": [
         "pull"
       ],
@@ -190,7 +190,7 @@
   "derived": [
     {
       "value": "balanced",
-      "formula": "the sum of the debit values equals the sum of the credit values, in one currency",
+      "formula": "the sum of the debit values equals the sum of the credit values in each currency, compared as decimals; the door refuses a write that leaves an issued, disputed or settled entry out of balance (outOfBalance in packages/naive/src/engine/kinds/journal-entry.ts), and a draft may differ",
       "examples": [
         {
           "inputs": {
@@ -220,7 +220,7 @@
   ],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/journal-entry-test.ts",
+      "path": "packages/naive/src/engine/kinds/journal-entry-moves-test.ts",
       "scenario": "record-types/Commitment-anyone.cfg: an agent fires dispute on a journal-entry itself",
       "end_state": "the event is held for a person and the status does not move"
     }
@@ -240,7 +240,8 @@
     "paths": [
       "packages/naive/src/records/journal-entry.schema.json",
       "packages/naive/src/engine/generators/journal-entry.ts",
-      "packages/naive/src/engine/kinds/blocks.ts"
+      "packages/naive/src/engine/kinds/blocks.ts",
+      "packages/naive/src/engine/kinds/journal-entry.ts"
     ],
     "non_goals": [
       "the trial balance: it is read from the entries, never stored",

@@ -148,7 +148,7 @@ The mechanism arrow names a role, never an actor (EE-411). Who performs is worke
 1. **The contract names a role.** The mechanism slot of an element holds a role and its place. A contract never names a person, a worker, a Claude thread or Hermes.
 2. **A task resolves its performer when it starts.** The performer is an actor whose holding of that role is held at that moment. No such holding is a person wait with a deadline and a delegate ([B15 8.5](../B15-programs/README.md#85-every-wait-on-a-person-is-a-person-step)).
 3. **The door checks the holding again at the act.** An actor whose holding was suspended or ended mid-task has its act refused, and the task goes back to resolve a performer again.
-4. **Only a person holder decides.** A worker may hold the same role and draft, but a decide act is admitted only from a person whose holding of the role is held (the operators view, rule 4).
+4. **A person holder decides, or Naive within a limit the business set (EE-542).** Until the limits exist, a worker may hold the same role and draft, and a decide act is admitted only from a person whose holding of the role is held (the operators view, rule 4).
 5. **A mechanism at place outside is an outside system the role reaches through a connection** ([C5](../C5-channels-activities-conversations-identity-and-con/README.md)); the role is still the performer of record.
 
 The model is [MechanismBinding](models/mechanism-binding/README.md): MechanismBinding-design holds; MechanismBinding-nodoorcheck breaks `NoActWithoutHolding` and MechanismBinding-anyholder breaks `OnlyAPersonDecides`.
@@ -258,7 +258,7 @@ Person decisions: Human capital's suspension, and later a person accepts or reje
 |---|---|---|
 | [version-pin](../B1-levels-0-to-6/models/version-pin/VersionPin.tla) | A contract change never reaches a run part way (Contract versions) | as its README says |
 | [person-wait](../B15-programs/models/person-wait/PersonWait.tla) | A parse waiting for a person has a deadline and a delegate (Waits and endings) | as its README says |
-| [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and only a person decides (Mechanism) | design holds (60 distinct states); nodoorcheck breaks in 4 steps and anyholder breaks in 3 steps |
+| [mechanism-binding](models/mechanism-binding/README.md) | A performer is an actor with a held holding at the act, and until the business sets limits only a person decides (Mechanism, EE-542) | design holds (60 distinct states); nodoorcheck breaks in 4 steps and anyholder breaks in 3 steps |
 
 ## 9. Quality
 

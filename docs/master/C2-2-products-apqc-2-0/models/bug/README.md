@@ -3,8 +3,8 @@
 A TLA+ model of the `bug` node kind's lifecycle, written from its registered table. The kind's table extends a shared lifecycle with events of its own, so it has a module of its own. It checks the rules the shared lifecycle models in [record-types](../../../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla) check: a model never moves the record, a state only a person reaches was reached by a person, and a state only code reaches was reached by code. The view that owns the kind is [C2.2 Products](../../README.md).
 
 - `Rows` is the kind's transitions block, [the schema's `transitions`](../../../../../packages/naive/src/records/bug.schema.json#L9-45), which `node packages/naive/importers/record-kinds.ts` turns into the kind in `packages/naive/src/engine/kinds/blocks.ts`.
-- `Fire` and `Allowed` are the door's authority check, [`mayFire`](../../../../../packages/kernel/src/machine/machine.ts#L424-L431).
-- `Hold` is the event's `agent` column: [an actor who may not fire a held event gets a draft](../../../../../packages/kernel/src/machine/machine.ts#L489), and the status does not move.
+- `Fire` and `Allowed` are the door's authority check, [`mayFire`](../../../../../packages/statechart/src/machine.ts#L427-L434).
+- `Hold` is the event's `agent` column: [an actor who may not fire a held event gets a draft](../../../../../packages/statechart/src/machine.ts#L492), and the status does not move.
 
 ## Files
 
@@ -12,6 +12,6 @@ A TLA+ model of the `bug` node kind's lifecycle, written from its registered tab
 |---|---|
 | [`Bug.tla`](./Bug.tla) | The model: the status, who moved it last, and the drafts held for a person |
 | [`Bug-design.cfg`](./Bug-design.cfg) | The design, with `by: anyone` narrowed: `TypeOK`, `PersonOnly`, `SystemOnly` and `AgentNeverMoves` hold, and nothing leaves an absorbing state. 18 distinct states |
-| [`Bug-anyone.cfg`](./Bug-anyone.cfg) | The code today, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `file` itself |
+| [`Bug-anyone.cfg`](./Bug-anyone.cfg) | The code before, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `file` itself |
 
 Run pstack's statechart command (its `pstack/scripts/statechart`, TLC) on `Bug.tla` once per config with `--config <file>`.

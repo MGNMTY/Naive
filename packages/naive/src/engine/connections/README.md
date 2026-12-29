@@ -6,7 +6,7 @@ Up: [engine](../README.md)
 
 The one way a step reaches a tool outside the business ([EE-553](../../../../../docs/decisions/EE-553.json), [EE-555](../../../../../docs/decisions/EE-555.json)). A step asks the connection port for a job by its name, such as sending a mail. The port checks that the tool is connected and that a person said yes, writes the call down in Postgres, and only then asks the vendor. Nango is the vendor and Gmail is the one tool. [The design](../../../../../docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md) says why.
 
-It has run against a stand-in for Nango and Gmail on a real Postgres. No real mail has been sent.
+Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of them reaches the real Gmail, and [what the code expects of it](#what-it-expects-of-gmail-and-nango) is below.
 
 ## Where things are
 
@@ -15,21 +15,23 @@ It has run against a stand-in for Nango and Gmail on a real Postgres. No real ma
 | [`port.ts`](./port.ts) | The port, `Connections`, and the errors a call can end with. `Outside` is what a vendor must do, so another vendor is another adapter. |
 | [`nango.ts`](./nango.ts) | The Nango adapter, the only file that knows Nango. It reads `NANGO_API_KEY`. |
 | [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail` and `sendMail`. |
+| [`reading-mail.ts`](./reading-mail.ts) | The parts, the headers and the one address of a mail as Gmail gives it. Pure. |
 | [`../../store/postgres/connections.sql`](../../store/postgres/connections.sql) | The tables, and the functions that decide who may connect, who said yes and whether a change may be made. The app cannot write these tables itself. |
-| [`connections-test.ts`](./connections-test.ts) | The tests. |
-| [`on-real-gmail.ts`](./on-real-gmail.ts) | The same on two real test accounts, run by a person. |
+| [`connections-test.ts`](./connections-test.ts), [`business-for-tests.ts`](./business-for-tests.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, the business each one starts with, and the stand-in for Nango and Gmail. |
 
 ## Signing in
 
 1. `askToSignIn(who, GMAIL)` gives a connection and a link that is good for half an hour. The link holds a secret: give it to that person, and never store or log it.
-2. Ask `signedIn(who, GMAIL, connection)` every few seconds. It says `connected` with the address of the account, `waiting` or `expired`.
-3. Show the address. If it is the wrong account, call `end` and ask again.
+2. Ask `signedIn(who, GMAIL, connection)` every few seconds. It says `connected` with the address of the account, `waiting` or `expired`. While the sign-in is of another account than the connection was made with, it fails with `another-account`.
+3. Show the address. If it is the wrong account, call `end` and ask again. A connection that is connected gets no new link (`connected-already`), because the link could bring in another account behind it. A sign-in that turns out to be of another account makes the connection `failing`.
 
-Nango sends nothing when a person says no at Google, so a no looks like `waiting` until the link runs out. After `expired`, ask again: the connection stays the same and the link is new.
+The port asks Nango only whether there is a sign-in, so a person's no at Google looks like `waiting` until the link runs out. After `expired`, ask again: the connection stays the same and the link is new.
+
+When the service later refuses the sign-in, the connection becomes `failing` and `failed_why` on its row in `account` says why. Nothing leaves over it until the person signs in again, which clears the reason.
 
 ## Sending one mail
 
-`draftMail` puts the draft in the founder's own mailbox. `seeMail` reads it back with a hash of everything the founder sees, and `permitMail` keeps their yes to that hash. `sendMail` reads the draft once more and refuses with `changed-since` when it differs. The business keeps ids and hashes, and never an address or a word of the mail.
+`draftMail` puts the draft in the founder's own mailbox. `seeMail` reads it back with a hash of its addresses, its subject, its words and the name, type and size of each file, and `permitMail` keeps their yes to that hash. That a mail needs a yes stands in the connection's record, and only the connection's owner changes that part, in person. `sendMail` reads the draft once more and refuses with `changed-since` when it differs. The caller also gives the one address the mail was planned for, and a draft that goes anywhere else, or to anyone more, is refused with `another-address`, even after a yes. The record of a call keeps ids and hashes, and never an address or a word of the mail.
 
 ```mermaid
 stateDiagram-v2
@@ -43,16 +45,26 @@ stateDiagram-v2
   Failed --> [*]
 ```
 
-An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, a person looks, and `looked` keeps what they saw.
+An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, or the connection is not connected any more, a person looks, and `looked` keeps what they saw.
+
+A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. Gmail drops that header once a person changes the draft. Gmail finds every draft whose subject holds the same words. So one of those with no mark means a person has to look, and no second draft is made. A lost draft whose subject the person changed, or that they sent themselves, is not found, and a second one is made. It waits for a yes like any other.
+
+## What it expects of Gmail and Nango
+
+The code rests on these, and the stand-in answers this way. No run on a real account has left a receipt, so none of them is proved.
+
+- Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
+- Gmail keeps a header of our own on a draft until a person changes the draft. Then it rewrites the mail without it.
+- A sent mail is in its draft's own conversation.
+- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. When the person took the access away at Google, the same 424 holds Nango's own `invalid_credentials`.
 
 ## Run and test
 
 - `node packages/naive/src/engine/connections/connections-test.ts`: starts a Postgres of its own and prints one line for each test. It needs no key and reaches nothing outside.
-- `node packages/naive/src/engine/connections/on-real-gmail.ts <private folder>`: writes one sign-in link for each of two test accounts into the folder, waits for both, then sends mail from the first to the second. It loses one answer on purpose, so it takes about five minutes.
 
 ## How it connects
 
-- Called by: nothing yet. The sign-in page and the steps that send mail are joined to it next.
+- Called by: nothing yet.
 - Calls: [`Records`](../../store/postgres/records.ts) for who is asking, and Nango over HTTPS.
 - Loaded by: [`makeTables`](../../store/postgres/tables.ts), which makes these tables with the others.
 

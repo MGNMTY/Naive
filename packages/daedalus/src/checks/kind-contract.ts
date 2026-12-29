@@ -22,9 +22,9 @@
 import { createHash } from "node:crypto";
 import { join } from "node:path";
 import { Effect, Schema } from "effect";
-import type { KindId, MachineTable, RegisteredKind } from "../../../kernel/src/machine/machine.ts";
-import { runMain } from "../../../kernel/src/ports/run.ts";
-import { Files, writeJson } from "../../../kernel/src/ports/fs.ts";
+import type { KindId, MachineTable, RegisteredKind } from "../../../statechart/src/machine.ts";
+import { runMain } from "../../../effect-base/src/run.ts";
+import { Files, writeJson } from "../../../effect-base/src/fs.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
 import { MASTER, root, viewId } from "./check-design-docs-baseline.ts";
 
@@ -49,7 +49,11 @@ export const KindContract = Schema.Struct({
   planned: Schema.optional(Schema.String),
   machine: Schema.Union([Schema.Struct({ from_schema: Schema.String }), Schema.Struct({ table: Schema.Unknown })]),
   events: Schema.Array(Schema.Struct({ kind: Schema.String, payload: Schema.String, sender: Who })),
-  invariants: Schema.Array(Schema.Struct({ name: Schema.String, tla: Schema.String, predicate: Schema.String })),
+  invariants: Schema.Array(Schema.Struct({
+    name: Schema.String, tla: Schema.String, predicate: Schema.String,
+    /** The outside service the rule's tests met only a stand-in of. The live state then never says passing (EE-558). */
+    stands_in_for: Schema.optionalKey(Schema.NonEmptyString),
+  })),
   operations: Schema.Array(Schema.Struct({
     name: Schema.String,
     effect: Schema.Literals(["read", "write", "outside"]),

@@ -3,10 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CompensationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, EmploymentContract, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../records/types/delegation.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
+import { EmploymentContract } from "../../../../../records/types/employment-contract.record.ts";
 
 // APQC PCF 8.0, element 10502, name: "Administer compensation and rewards to employees"
 // APQC PCF 8.0, element 10502, definition: "Managing the provision of compensations and rewards to the employees while maintaining consistency with the compensation and benefits plan. Follow the compensation and benefits plan rigorously in order to avoid any discrepancies."
@@ -24,7 +26,7 @@ export const e7_5_1_5: Element = {
     when: proposed({ record: EmploymentContract }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EmploymentContract, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: EmploymentContract, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CompensationPlan, place: "inside" },

@@ -2,8 +2,8 @@
 // (docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md, EE-553).
 //
 //   const port = yield* Connections;
-//   const { connection, link } = yield* port.askToSignIn(who, terms);   // a link for this person, good for half an hour
-//   yield* port.signedIn(who, connection);                              // "connected", or "waiting", or "expired"
+//   const { connection, link } = yield* port.askToSignIn(who, service);   // a link for this person, good for half an hour
+//   yield* port.signedIn(who, service, connection);                       // "connected", or "waiting", or "expired"
 //   yield* port.read(who, connection, job, input);
 //   yield* port.change(who, connection, job, { key, input, covers });   // at most once in the tool for one key
 //
@@ -36,8 +36,8 @@ export type Looked<Kept> = { readonly there: Kept } | "not-there" | "cannot-tell
 
 /** The sign-in is refused at the service, or gone. The connection is failing until the person signs in again. */
 export class SignInRefused extends Data.TaggedError("SignInRefused")<{ readonly service: string; readonly message: string }> {}
-/** The tool said no and did nothing. */
-export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string }> {}
+/** The tool said no and did nothing. `missing` is true when what was asked about is not there. */
+export class TurnedDown extends Data.TaggedError("TurnedDown")<{ readonly service: string; readonly message: string; readonly missing?: boolean }> {}
 /** The service, or Naive's way to it, is not taking calls now. Nothing was done. `wait` is in milliseconds, when it was said. */
 export class NotTaken extends Data.TaggedError("NotTaken")<{ readonly service: string; readonly message: string; readonly wait: number | null }> {}
 /** No answer. A change may have been made. */
@@ -64,7 +64,8 @@ export class Outside extends Context.Service<Outside, {
 }>()("naive/connections/Outside") {
   /** How long an answer is waited for. */
   static readonly PATIENCE = "60 seconds";
-  /** How long a call may still land after it left: the vendor works on one for two minutes at most, and a minute for the road. */
+  /** How long a call may still land after it left: Nango works on a tool's call for two minutes at most
+   *  (https://nango.dev/docs/guides/platform/limits), and a minute for the road. */
   static readonly LANDS_WITHIN = "3 minutes";
 }
 
@@ -99,7 +100,6 @@ export class Connections extends Context.Service<Connections, {
   readonly change: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _change: Change<I>) => Effect.Effect<K, ConnectionError>;
   /** What a change came to that was made already. */
   readonly made: <I, O, K>(_who: Session, _connection: string, _job: ChangeJob<I, O, K>, _key: string) => Effect.Effect<K, ConnectionError>;
-  /** What a person saw in the tool, when it could not be asked. */
   readonly looked: (_who: Session, _call: string, _there: boolean) => Effect.Effect<void, ConnectionError>;
 }>()("naive/connections/Connections") {}
 
@@ -121,7 +121,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   });
   /** Writes down that the service refuses this sign-in, whenever a call shows it. */
   const noticing = (who: Session, connection: string) => <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A, E | NaiveError> =>
-    Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_seen(${connection}, false) as it`) : Effect.void);
+    Effect.tapError(work, (e) => e instanceof SignInRefused ? ask(who, sql`select connect_failed(${connection}, ${e.message}) as it`) : Effect.void);
 
   const askToSignIn = Effect.fn("naive.connection.ask")(function* (who: Session, service: Service) {
     const a = yield* ask<{ connection: string; ref: string; outside: string | null; status: ConnectionStatus }>(who, sql`select connect_ask(${service.id}, ${JSON.stringify(service.terms)}::text::json) as it`);
@@ -135,9 +135,14 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     if (!mine) return yield* new Refused({ rule: "no-connection", message: `${who.person} has no connection ${connection}` });
     if (mine.ended) return yield* new Refused({ rule: "connection-ended", message: `connection ${connection} was ended. Connect again to make a new one.` });
     const found = yield* outside.find({ service: service.id, ref: mine.ref });
-    if (!found?.works) return { is: mine.over ? "expired" : "waiting" } as const;
-    const account = yield* service.whose.pipe(Effect.provideService(ReaderOf, readOver(found.outside)));
-    yield* ask(who, sql`select connect_done(${connection}, ${found.outside}, ${account}) as it`);
+    const notYet = { is: mine.over ? "expired" : "waiting" } as const;
+    if (!found?.works) return notYet;
+    // Nango may still hold a sign-in that the service refuses, until the person signs in again.
+    const account = yield* service.whose.pipe(Effect.provideService(ReaderOf, readOver(found.outside)), noticing(who, connection), Effect.catchTag("SignInRefused", () => Effect.succeed(null)));
+    if (account === null) return notYet;
+    // A sign-in that now belongs to another account is not used any more, also when the connection was connected.
+    yield* ask(who, sql`select connect_done(${connection}, ${found.outside}, ${account}) as it`).pipe(Effect.tapError((e) =>
+      e instanceof Refused && e.rule === "another-account" ? ask(who, sql`select connect_failed(${connection}, ${"the sign-in is of another account"}) as it`) : Effect.void));
     return { is: "connected", account } as const;
   });
 
@@ -170,7 +175,8 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
   const keptOf = <I, O, K>(job: ChangeJob<I, O, K>, key: string, s: Stands) => Schema.decodeUnknownEffect(job.kept)(s.outcome).pipe(
     Effect.mapError(() => new Refused({ rule: "made-unnamed", message: `a person saw that ${key} was made, so it is not made again. Naive has no id for it.` })));
 
-  const change = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>): Effect.Effect<K, ConnectionError> => {
+  /** Everything about one change, asked for by one person. */
+  const oneChange = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>) => {
     const unclear = (s: Pick<Stands, "call" | "lands_by">, person = false) => new Unclear({ service: job.service, call: s.call, until: s.lands_by, person, message: person ? `${job.service} cannot say whether ${c.key} was made, so a person has to look` : `${c.key} may have been made. Naive looks after ${s.lands_by}.` });
 
     const asks = canon(job.gives(c.input)), standing = stands(who, c.key, asks);
@@ -216,6 +222,11 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
       return next ? yield* earlier(next) : Option.none();
     });
 
+    return { asks, standing, earlier, go };
+  };
+
+  const change = <I, O, K>(who: Session, connection: string, job: ChangeJob<I, O, K>, c: Change<I>): Effect.Effect<K, ConnectionError> => {
+    const { asks, standing, earlier, go } = oneChange(who, connection, job, c);
     return ending(Effect.gen(function* () {
       const was = yield* standing, done = was ? yield* earlier(was) : Option.none<K>();
       if (Option.isSome(done)) return done.value;

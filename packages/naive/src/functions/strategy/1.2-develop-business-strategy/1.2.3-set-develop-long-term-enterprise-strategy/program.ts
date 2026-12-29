@@ -5,9 +5,7 @@ import { e1_2_3 } from "./element.ts";
 import { developInnovationStrategyRule } from "./1.2.3.4-develop-innovation-strategy/develop-innovation-strategy.ts";
 import { developSharedServicesStrategyRule } from "./1.2.3.6-develop-shared-services-strategy/runs-several-lines.ts";
 import { activity, asWhen, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E1_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
 
 export const program = process(e1_2_3, {
   title: "Set/Develop long-term enterprise strategy",
@@ -58,6 +56,5 @@ export const program = process(e1_2_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E1_1_1], records: [PreRegistration] },
   writes: [DecisionRecord],
 });

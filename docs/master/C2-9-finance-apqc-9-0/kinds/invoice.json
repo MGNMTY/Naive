@@ -39,7 +39,7 @@
     {
       "name": "a state only a person's event reaches was reached by a person",
       "tla": "PersonOnly",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Commitment.tla)"
     },
     {
       "name": "a model never moves it",
@@ -49,12 +49,12 @@
     {
       "name": "a state only code reaches was reached by code",
       "tla": "SystemOnly",
-      "predicate": "mayFire's system case in packages/kernel/src/machine/machine.ts (models/record-types/Commitment.tla)"
+      "predicate": "mayFire's system case in packages/statechart/src/machine.ts (models/record-types/Commitment.tla)"
     },
     {
       "name": "never overpaid",
       "tla": "NeverOverpaid",
-      "predicate": "not built: no code counts the approved payments against an invoice (owner F-master)"
+      "predicate": "overpays in packages/naive/src/engine/kinds/payment.ts, asked at each payment's write; an invoice's own write counts no payment"
     },
     {
       "name": "settled only when fully paid",
@@ -185,7 +185,7 @@
       "test_layer": "ProvenanceLog over MemoryFs"
     },
     {
-      "service": "Connection (the one connection port, not built)",
+      "service": "Connection (the one connection port, built for Gmail only)",
       "methods": [
         "pull"
       ],

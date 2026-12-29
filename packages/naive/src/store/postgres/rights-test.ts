@@ -10,7 +10,7 @@ import { Cause, Deferred, Effect, Exit, Fiber, Layer, ManagedRuntime, Redacted }
 import * as SqlClient from "effect/sql/SqlClient";
 import { NodeFs } from "../../core/effect/fs.ts";
 import { type Kept, type Read, Records, RecordsLive, type Session, type Value } from "./records.ts";
-import { startPostgres } from "./test-server.ts";
+import { startPostgres } from "./postgres-for-tests.ts";
 import { type Can, found, makeTables } from "./tables.ts";
 
 type Row = Record<string, unknown>;
@@ -58,7 +58,12 @@ const plain = (key: string | null, ...statements: readonly string[]) => said(Eff
 const has = (x: unknown, field: string): boolean => typeof x === "object" && x !== null && field in x;
 const count = (x: unknown): number => (Array.isArray(x) ? x.length : -1);
 /** What the tables hold, read as their owner. */
-const truth = (q: string) => Effect.promise(() => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q)))) as Effect.Effect<readonly Row[]>;
+// The suite's own microscope. `version` is forced, so even the owner obeys its policies, which is the point of the
+// force. A look at what was kept marks itself as the engine for the length of its own transaction, exactly as the
+// write path does. It asserts nothing: what each case checks is unchanged, and the attacks below still run as a
+// stranger, as the app, or as a person who may not.
+const truth = (q: string) => Effect.promise(() => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) =>
+  sql.withTransaction(Effect.flatMap(sql.unsafe("select set_config('naive.engine', 'yes', true)"), () => sql.unsafe<Row>(q)))))) as Effect.Effect<readonly Row[]>;
 const tell = (q: string) => said(Effect.tryPromise({ try: () => owner.runPromise(Effect.flatMap(SqlClient.SqlClient, (sql) => sql.unsafe<Row>(q))), catch: (e) => e as Error }));
 
 /** Starts `later` while `first` is done but not yet committed, then commits. */
@@ -86,7 +91,8 @@ const RIGHTS: Readonly<Record<string, Readonly<Record<string, readonly Can[]>>>>
 let made = 0;
 /** A copy of Magnanimity for one case. `who` maps a name to a role; keys are `<business>-<name>` and `<business>-<name>-ai`. */
 const business = (who: Readonly<Record<string, string>>, o: { readonly gated?: readonly string[]; readonly called?: string } = {}) => Effect.gen(function* () {
-  const b = `b${++made}`;
+  // No letter that a draft's id can hold: `b63` would now and then be found inside one, and the two walks' questions would not match.
+  const b = `shop${++made}`;
   yield* Effect.promise(() => owner.runPromise(found({ business: { id: b, name: o.called ?? "Magnanimity" }, rights: RIGHTS, gated: o.gated ?? ["icp"],
     people: Object.entries(who).map(([name, role]) => ({ id: `${b}-${name}`, name: `Test person ${name}`, role, key: `${b}-${name}`, aiKey: `${b}-${name}-ai` })) })));
   const r = yield* Records;
@@ -335,6 +341,27 @@ holds("a person with several roles may do what any of them may, until that one e
   const both = yield* x.list("cam", "icp");
   yield* tell(`update member set until = now() where business = '${x.b}' and person = '${x.b}-cam' and role = 'strategist'`);
   return { "an investor may not": no(before), "a strategist too may": is(count(both) === 1, both), "after that ends, not": no(yield* x.list("cam", "icp")), "but still what an investor may": is(!no(yield* x.list("cam", "competitor")), "refused") };
+}));
+
+holds("what a run spent is added by those who may carry the run on, read by those who see it, and never changed", Effect.gen(function* () {
+  const x = yield* business({ ada: "owner", ben: "strategist", cam: "investor" }), y = yield* business({ ada: "owner" }), b = x.b;
+  yield* plain(x.key("ben"), `insert into run (business, name, version, reads, person) values ('${b}', 'p', '1', '{icp}', '${b}-ben')`);
+  const run = String((yield* truth(`select run::text as run from run where business = '${b}'`))[0]?.["run"]);
+  const spend = (at: string, n: number, more = "") => `insert into cost_entry (business, run, step, attempt, process, engine, model, tokens_in, tokens_out${more && ", at"}) values ('${at}', '${run}', 's', ${n}, 'p', 'model', 'm', 5, 1${more})`;
+  const ben = yield* plain(x.key("ben"), spend(b, 1)), again = yield* plain(x.key("ben"), spend(b, 1)), dated = yield* plain(x.key("ben"), spend(b, 2, ", '2001-01-01'"));
+  const cam = yield* plain(x.key("cam"), spend(b, 3)), other = yield* plain(y.key("ada"), spend(y.b, 4)), across = yield* plain(y.key("ada"), spend(b, 5));
+  const lost = (n: number, inside: string, mark: string) => plain(x.key("ben"), `insert into cost_entry (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate) values ('${b}', '${run}', 'lost', ${n}, 'p', 'model', 'm', ${inside}, null, ${mark})`);
+  const unanswered = yield* lost(1, "null", "false"), half = yield* lost(2, "5", "false"), guessed = yield* lost(3, "null", "true");
+  const less = yield* plain(x.key("ben"), "update cost_entry set tokens_in = 0"), gone = yield* plain(x.key("ben"), "delete from cost_entry");
+  const reads = (key: string) => plain(key, "select tokens_in from cost_entry"), bens = yield* reads(x.key("ben")), cams = yield* reads(x.key("cam")), theirs = yield* reads(y.key("ada"));
+  yield* tell(`update run set closed = clock_timestamp() where run = '${run}'`);
+  const late = yield* plain(x.key("ben"), spend(b, 6)), kept = yield* truth(`select count(*)::int as n from cost_entry where run = '${run}'`);
+  return {
+    "Ben may": is(!no(ben), ben), "one attempt twice, not": no(again), "nor dated by hand": no(dated), "an investor may not": no(cam), "another business may not, in its name or in ours": is(no(other) && no(across), { other, across }),
+    "nobody lowers it": no(less), "or deletes it": no(gone), "an answer that never came is kept with no tokens": is(!no(unanswered), unanswered), "but not with half a count": no(half), "nor as an estimate of nothing": no(guessed),
+    "Ben reads both": is(count(bens) === 2, bens), "an investor sees none": is(count(cams) === 0, cams), "nor does another business": is(count(theirs) === 0, theirs),
+    "a closed run takes no more": no(late), "two were kept": is(kept[0]?.["n"] === 2, kept),
+  };
 }));
 
 // What must not be learned

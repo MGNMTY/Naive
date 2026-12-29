@@ -3,13 +3,16 @@
 //
 //   const seen = yield* draftMail(who, connection, "invite/ana", { to, subject, words });   // a draft in their own Gmail
 //   yield* permitMail(who, connection, "invite/ana", seen.covers);                          // the founder's yes to exactly that
-//   yield* sendMail(who, connection, "invite/ana");                                         // sent once, or why not
+//   yield* sendMail(who, connection, "invite/ana", to);                                     // sent once, or why not
 //
-// The address and the words are in the founder's mailbox and nowhere else. The business keeps the ids of the draft and
-// the mail, and a keyed hash of what the founder said yes to. Right before a mail leaves, the draft is read again, and one
-// that changed waits for a new yes (EM-3).
+// The address and the words are in the founder's mailbox, and nothing here keeps them. The record of a call holds the ids
+// of the draft and the mail, and a keyed hash of what the founder said yes to. Right before a mail leaves, the draft is read again, and one
+// that changed waits for a new yes (EM-3). One whose address was changed is never sent, because it was made for one person.
 //
-// Not built: replies, reminders, who said no before (EM-4, EM-5), and a count of the mails a day.
+// Of the mailbox Naive reads the drafts and conversations it made. When Gmail's answer to making a draft was lost, it also lists
+// the drafts since then whose subject holds the same words, whoever wrote them, and reads one header of each.
+//
+// Not built: reading a reply, reminders, and a count of the mails a day.
 
 import { createHash } from "node:crypto";
 import { DateTime, Effect, Result, Schema } from "effect";
@@ -17,62 +20,65 @@ import * as Base64 from "effect/encoding/Base64";
 import * as Base64Url from "effect/encoding/Base64Url";
 import { Refused } from "../../core/effect/errors.ts";
 import type { Session } from "../../store/postgres/records.ts";
-import { type ChangeJob, Connections, type ReadJob, ReaderOf, type Service } from "./port.ts";
+import { type ChangeJob, type ConnectionError, Connections, type ReadJob, type ReadOver, ReaderOf, type Service, TurnedDown } from "./port.ts";
+import { addressIn, headerOf, Listed, Part, partsOf } from "./reading-mail.ts";
 
 const service = "google-mail";
-const PAGE = 500, PAGES = 10;
+/** A header of our own on every draft. It leaves with the mail, so it does not say whose it is. */
+const MARK = "X-Draft-Mark", PAGE = 100;
+/** Drafts with these words in the subject since a minute before, because Gmail's clock is not ours. Null when it has no word. Pure. */
+const draftsLike = (subject: string, at: DateTime.Utc): string | null => {
+  const words = subject.match(/[\p{L}\p{N}]+/gu);
+  return words && `subject:"${words.join(" ")}" after:${Math.floor(DateTime.toEpochMillis(at) / 1000) - 60}`;
+};
 const Ids = Schema.Struct({ id: Schema.String, threadId: Schema.String });
-/** One part of a mail, which may hold more. */
-type Part = { readonly headers?: readonly { readonly name: string; readonly value: string }[] | undefined; readonly mimeType?: string | undefined; readonly filename?: string | undefined; readonly body?: { readonly data?: string | undefined; readonly size?: number | undefined } | undefined; readonly parts?: readonly Part[] | undefined };
-const Part: Schema.Codec<Part> = Schema.Struct({
-  headers: Schema.optional(Schema.Array(Schema.Struct({ name: Schema.String, value: Schema.String }))), mimeType: Schema.optional(Schema.String), filename: Schema.optional(Schema.String),
-  body: Schema.optional(Schema.Struct({ data: Schema.optional(Schema.String), size: Schema.optional(Schema.Number) })), parts: Schema.optional(Schema.Array(Schema.suspend((): Schema.Codec<Part> => Part))),
-});
-
 const job = <I, O>(id: string, tool: string, gives: (_i: I) => unknown, output: Schema.Codec<O, unknown>): ReadJob<I, O> => ({ id, service, tool, gives, output });
-const next = Schema.optional(Schema.String);
 
 const senders = job("mail-account", "list-send-as-aliases", (_: null) => ({}), Schema.Struct({ sendAsAliases: Schema.Array(Schema.Struct({ sendAsEmail: Schema.optional(Schema.String), isPrimary: Schema.optional(Schema.Boolean) })) }));
-const drafts = job("mail-drafts", "list-drafts", (i: { readonly q?: string; readonly pageToken?: string }) => ({ maxResults: PAGE, ...i }), Schema.Struct({ drafts: Schema.Array(Schema.Struct({ id: Schema.String, message: Schema.optional(Ids) })), nextPageToken: next }));
-const sent = job("mail-sent", "list-messages", (i: { readonly q: string; readonly pageToken?: string }) => ({ maxResults: PAGE, labelIds: ["SENT"], ...i }), Schema.Struct({ messages: Schema.Array(Ids), nextPageToken: next }));
+const drafts = job("mail-drafts", "list-drafts", (q: string) => ({ maxResults: PAGE, q }), Schema.Struct({ drafts: Schema.Array(Schema.Struct({ id: Schema.String, message: Schema.optional(Ids) })), nextPageToken: Schema.optional(Schema.String) }));
+/** Reads one header of a mail, our own, and nothing else of it. */
+const markOn = job("mail-mark", "get-message", (id: string) => ({ id, format: "metadata", metadataHeaders: [MARK] }), Schema.Struct({ payload: Schema.optional(Part) }));
 const readDraft = job("mail-read-draft", "get-draft", (id: string) => ({ id }), Schema.Struct({ message: Schema.Struct({ payload: Part }) }));
+const conversation = job("mail-replies", "get-thread", (id: string) => ({ id, format: "full" }), Schema.Struct({ messages: Schema.optional(Schema.Array(Listed)) }));
 
-/** The first thing on a list that fits, null when the whole list has none, and "too-long" when it was not read to its end. */
-const onList = Effect.fnUntraced(function* <T, E>(page: (_at: { readonly pageToken?: string }) => Effect.Effect<{ readonly items: readonly T[]; readonly next?: string | undefined }, E>, fits: (_t: T) => boolean) {
-  let at: { readonly pageToken?: string } = {};
-  for (let n = 0; n < PAGES; n++) {
-    const got = yield* page(at), hit = got.items.find(fits);
-    if (hit !== undefined) return { hit };
-    if (got.next === undefined) return null;
-    at = { pageToken: got.next };
-  }
-  return "too-long" as const;
-});
+/** Nothing, when the tool says that what was asked about is not there. */
+const ifThere = <A, E>(work: Effect.Effect<A, E>): Effect.Effect<A | null, E> => Effect.catchIf(work, (e) => e instanceof TurnedDown && e.missing === true, () => Effect.succeed(null));
+/** Whether a draft that Naive made still waits. */
+const waiting = (read: ReadOver, draft: string) => Effect.map(ifThere(read(readDraft, draft)), (d) => d !== null);
+/** The first mail that left in a draft's conversation, by Naive or by hand. Null when none did, or the conversation is gone. */
+const leftIn = (read: ReadOver, thread: string) => Effect.map(ifThere(read(conversation, thread)), (t) => t?.messages?.find((m) => m.labelIds?.includes("SENT"))?.id ?? null);
 
 const DraftKept = Schema.Struct({ draft: Schema.String, thread: Schema.String });
-/** `mark` is the mail's own Message-ID, by which a draft is found again when Gmail's answer was lost. */
-const makeDraft: ChangeJob<{ readonly raw: string; readonly mark: string }, typeof Ids.Type, typeof DraftKept.Type> = {
+/**
+ * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. Gmail keeps it and cannot search
+ * for it, and it replaces a Message-ID with its own. So the drafts since then whose subject holds the same words are listed, and
+ * that header of each is read. A longer subject with those words in it is found too, and no other draft is opened. Gmail drops the header once a person
+ * changes the draft, so one that is found and has no mark may be ours, and a person has to look. One whose subject the person changed, or that
+ * they sent themselves, is not found, and a second draft is made. It leaves only with a yes of its own.
+ */
+const makeDraft: ChangeJob<{ readonly raw: string; readonly mark: string; readonly subject: Effect.Effect<string, ConnectionError> }, typeof Ids.Type, typeof DraftKept.Type> = {
   ...job("mail-draft", "create-draft", ({ raw }) => ({ raw }), Ids),
   kept: DraftKept, keep: (o) => ({ draft: o.id, thread: o.threadId }),
-  look: ({ mark }, _at, read) => Effect.map(onList((at) => Effect.map(read(drafts, { q: `rfc822msgid:${mark}`, ...at }), (r) => ({ items: r.drafts, next: r.nextPageToken })), (d) => d.message !== undefined), (f) =>
-    f === null ? "not-there" : f === "too-long" ? "cannot-tell" : { there: { draft: f.hit.id, thread: f.hit.message!.threadId } }),
+  look: Effect.fnUntraced(function* ({ mark, subject }, at, read) {
+    const like = draftsLike(yield* subject, at);
+    if (like === null) return "cannot-tell";
+    const { drafts: all, nextPageToken } = yield* read(drafts, like);
+    const marks = yield* Effect.forEach(all, (d) => d.message ? Effect.map(ifThere(read(markOn, d.message.id)), (m) => m?.payload ? headerOf(m.payload, MARK.toLowerCase()) : null) : Effect.succeed(null), { concurrency: 4 });
+    const hit = all[marks.indexOf(mark)];
+    return hit ? { there: { draft: hit.id, thread: hit.message!.threadId } } : nextPageToken === undefined && !marks.includes(null) ? "not-there" : "cannot-tell";
+  }),
 };
 const SentKept = Schema.Struct({ mail: Schema.String, thread: Schema.String });
 const sendDraft: ChangeJob<typeof DraftKept.Type, typeof Ids.Type, typeof SentKept.Type> = {
   ...job("mail-send", "send-draft", ({ draft }) => ({ id: draft }), Ids),
   kept: SentKept, keep: (o) => ({ mail: o.id, thread: o.threadId }),
-  // The draft's conversation is on the list of sent mail once it left, and the draft is on the list of drafts until then.
-  // On neither, the founder deleted one of them, and Gmail cannot say which. Only ids are read.
-  look: Effect.fnUntraced(function* ({ draft, thread }, at, read) {
-    const since = Math.floor(DateTime.toEpochMillis(at) / 1000) - 60;
-    const left = yield* onList((p) => Effect.map(read(sent, { q: `after:${since}`, ...p }), (r) => ({ items: r.messages, next: r.nextPageToken })), (m) => m.threadId === thread);
-    if (left === "too-long") return "cannot-tell";
-    if (left) return { there: { mail: left.hit.id, thread } };
-    const waits = yield* onList((p) => Effect.map(read(drafts, p), (r) => ({ items: r.drafts, next: r.nextPageToken })), (d) => d.id === draft);
-    return waits === null || waits === "too-long" ? "cannot-tell" : "not-there";
+  // The mail is in the draft's own conversation once it left, and the draft waits until then. With neither, the person deleted
+  // one of them, and Gmail cannot say which.
+  look: Effect.fnUntraced(function* ({ draft, thread }, _at, read) {
+    const mail = yield* leftIn(read, thread);
+    return mail !== null ? { there: { mail, thread } } : (yield* waiting(read, draft)) ? "not-there" : "cannot-tell";
   }),
 };
-
 const grant = (j: { readonly id: string }) => ({ what: j.id, scope: "https://mail.google.com/" });
 /** Gmail as a business connects it: the words its connection record starts with. */
 export const GMAIL: Service = {
@@ -83,13 +89,13 @@ export const GMAIL: Service = {
   }),
   terms: {
     title: "A person's own Gmail", cluster: "messaging-delivery", system: "Gmail", authoritative_for: [], sync: { direction: "tool-to-repo", references_only: true }, events: [],
-    access: { reads: [senders, drafts, sent, readDraft].map(grant), writes: [makeDraft, sendDraft].map(grant) },
+    access: { reads: [senders, drafts, markOn, readDraft, conversation].map(grant), writes: [makeDraft, sendDraft].map(grant) },
     external_id: { field: "message id", provenance: true, last_synced: null },
     actions: [
       { id: makeDraft.id, kind: "create", approval: null, note: "A draft in the person's own mailbox, which nobody else sees" },
       { id: sendDraft.id, kind: "send", approval: "public-commitment", note: "The person says yes to each mail, to exactly its address and its words" },
     ],
-    idempotency: { key: "one name for each mail, kept with the record of the call", retries: { max: 0 }, reconciliation: { cadence: "daily", compares: "a mail that may have been sent against the mailbox's drafts and sent mail" } },
+    idempotency: { key: "one name for each mail, kept with the record of the call", retries: { max: 0 }, reconciliation: { cadence: "daily", compares: "a mail that may have been sent against the draft and its own conversation" } },
     exit: { deletion: "Nothing of the mailbox is copied, so nothing is left to delete.", export: "The mail is in the person's own mailbox.", disconnect: "The person ends the connection, and the sign-in is deleted at Nango." },
     failure: { stale: [], blocks: ["mail from this person's mailbox"], degrades: [] },
   },
@@ -105,7 +111,7 @@ const b64 = (s: string): string => Base64.encode(new TextEncoder().encode(s));
 const sha = (s: string): string => createHash("sha256").update(s).digest("hex");
 /** The mail as Gmail takes it. Every header is made here from checked parts, so no word of a mail can add one. Pure. */
 export const mimeOf = (m: Mail, mark: string): string => [
-  `To: ${m.to}`, `Subject: ${chunks(m.subject, 40).map((c) => `=?UTF-8?B?${b64(c)}?=`).join("\r\n ")}`, `Message-ID: <${mark}>`, "MIME-Version: 1.0",
+  `To: ${m.to}`, `Subject: ${chunks(m.subject, 40).map((c) => `=?UTF-8?B?${b64(c)}?=`).join("\r\n ")}`, `${MARK}: ${mark}`, "MIME-Version: 1.0",
   "Content-Type: text/plain; charset=UTF-8", "Content-Transfer-Encoding: base64", "", ...(b64(m.words).match(/.{1,76}/g) ?? [""]),
 ].join("\r\n");
 /** Cut by bytes, because one encoded piece of a header holds 45 of them at most, and never through a character. Pure. */
@@ -115,10 +121,10 @@ const chunks = (s: string, bytes: number): readonly string[] => {
   return out;
 };
 
-const partsOf = (p: Part): readonly Part[] => [p, ...(p.parts ?? []).flatMap(partsOf)];
-/** What a person sees of a draft. A field Gmail has and this does not show still changes `covers`. Pure. */
+/** What a person sees of a draft. `covers` is the hash of who it is from and to, every copy, where an answer goes, the subject,
+ *  and each part's type, file name, size and text. It does not hold another header, or what is inside a file Gmail keeps apart. Pure. */
 const seenOf = (payload: Part): Seen => {
-  const header = (name: string) => payload.headers?.filter((h) => h.name.toLowerCase() === name).map((h) => h.value).join(", ") || null;
+  const header = (name: string) => headerOf(payload, name);
   const parts = partsOf(payload), text = parts.find((p) => p.mimeType === "text/plain" && !p.filename)?.body?.data;
   const copies = [header("cc"), header("bcc")].filter((x) => x !== null).join(", ") || null;
   const all = [["from", "to", "cc", "bcc", "reply-to", "subject"].map(header), parts.map((p) => [p.mimeType ?? "", p.filename ?? "", p.body?.data ?? "", p.body?.size ?? 0])];
@@ -127,13 +133,15 @@ const seenOf = (payload: Part): Seen => {
 };
 
 const draftKey = (name: string) => `${name}/draft`, sendKey = (name: string) => `${name}/send`;
+/** The draft's own mark. It is worked out from the name, so a draft is found when nothing else is known of it. */
+const markOf = (who: Session, name: string) => sha(`${who.business}/${who.person}/${name}`).slice(0, 32);
 
 /** Writes the mail as a draft in the person's own mailbox, once for one name, and reads it back as they would see it. */
 export const draftMail = Effect.fn("draftMail")(function* (who: Session, connection: string, name: string, mail: Mail) {
   if (!ADDRESS.test(mail.to)) return yield* new Refused({ rule: "one-address", message: "a mail from a person's own mailbox goes to one address" });
   if (/[\r\n]/.test(mail.subject)) return yield* new Refused({ rule: "one-line", message: "a subject is one line" });
-  const port = yield* Connections, mark = `${sha(`${who.business}/${who.person}/${name}`).slice(0, 32)}@mail.naive`;
-  yield* port.change(who, connection, makeDraft, { key: draftKey(name), input: { raw: Base64Url.encode(new TextEncoder().encode(mimeOf(mail, mark))), mark } });
+  const port = yield* Connections, mark = markOf(who, name);
+  yield* port.change(who, connection, makeDraft, { key: draftKey(name), input: { raw: Base64Url.encode(new TextEncoder().encode(mimeOf(mail, mark))), mark, subject: Effect.succeed(mail.subject) } });
   return yield* seeMail(who, connection, name);
 });
 /** The draft of one name as it stands in the mailbox now. */
@@ -145,8 +153,16 @@ export const seeMail = Effect.fn("seeMail")(function* (who: Session, connection:
 export const permitMail = Effect.fn("permitMail")(function* (who: Session, connection: string, name: string, covers: string) {
   yield* (yield* Connections).permit(who, connection, sendDraft, { key: sendKey(name), covers });
 });
-/** Sends the draft of one name, once, when it still is what the person said yes to. */
-export const sendMail = Effect.fn("sendMail")(function* (who: Session, connection: string, name: string) {
+/**
+ * Sends the draft of one name, once, when it still is what the person said yes to and still goes to one address, `to`. That
+ * is asked for only when nothing was sent yet, so a mail that left can be asked about after its person was deleted.
+ */
+export const sendMail = Effect.fn("sendMail")(function* (who: Session, connection: string, name: string, to: Effect.Effect<string, ConnectionError>) {
   const port = yield* Connections, input = yield* port.made(who, connection, makeDraft, draftKey(name));
-  return yield* port.change(who, connection, sendDraft, { key: sendKey(name), input, covers: Effect.map(seeMail(who, connection, name).pipe(Effect.provideService(Connections, port)), (s) => s.covers) });
+  const covers = Effect.gen(function* () {
+    const seen = yield* seeMail(who, connection, name), planned = yield* to;
+    if (addressIn(seen.to) !== planned.trim().toLowerCase() || seen.copies !== null) return yield* new Refused({ rule: "another-address", message: `the draft of ${name} does not go to the one address it was made for, so it is not sent. Put the address back in Gmail, or delete the draft and make a new one.` });
+    return seen.covers;
+  }).pipe(Effect.provideService(Connections, port));
+  return yield* port.change(who, connection, sendDraft, { key: sendKey(name), input, covers });
 });

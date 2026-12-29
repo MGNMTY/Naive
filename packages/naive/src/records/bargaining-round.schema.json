@@ -1,0 +1,617 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "bargaining-round.schema.json",
+  "title": "Bargaining round",
+  "description": "One round of talks with the union or other body that speaks for a group of employees: who speaks for each side and for whom, what is on the table, the notices given, the figures each side asked for and was given, each offer with what it would cost, and where the talks stuck and who was called in to help. The agreement it ends in is an employment contract. At <business>/people/bargaining-rounds/<id>.json (APQC PCF 8.0, 10484 Manage collective bargaining process).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "employees_side",
+    "asked_on",
+    "asked_by"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "description": "What the round is called",
+      "minLength": 1
+    },
+    "asked_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day one side asked to bargain"
+    },
+    "asked_by": {
+      "enum": [
+        "employees",
+        "business"
+      ],
+      "description": "The side that asked"
+    },
+    "current_agreement": {
+      "type": "string",
+      "description": "The collective agreement now in force that the round is to renew or change"
+    },
+    "employees_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "body",
+        "jobs"
+      ],
+      "description": "Who speaks for the employees, and for which of them; no employee's membership of a union is ever named",
+      "properties": {
+        "body": {
+          "type": "string",
+          "description": "The relationship id of the union or body",
+          "minLength": 1
+        },
+        "speakers": {
+          "type": "array",
+          "description": "The relationship ids of those who speak for it",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "jobs": {
+          "type": "string",
+          "description": "The jobs or grades it speaks for",
+          "minLength": 1
+        },
+        "org_units": {
+          "type": "array",
+          "description": "The org units they are in",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "chosen_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was shown that most of these employees chose it"
+        },
+        "shown_by": {
+          "type": "string",
+          "description": "What shows it, such as a vote or a certificate"
+        }
+      }
+    },
+    "business_side": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "speakers"
+      ],
+      "description": "Who speaks for the business",
+      "properties": {
+        "speakers": {
+          "type": "array",
+          "description": "The people who speak for it",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "may_agree_to": {
+          "type": "string",
+          "description": "How far they may go without asking again; not shown to the other side"
+        },
+        "delegation": {
+          "type": "string",
+          "description": "The grant in the delegation that lets them"
+        }
+      }
+    },
+    "topics": {
+      "type": "array",
+      "description": "What is on the table",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "kind",
+          "text",
+          "raised_by"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "kind": {
+            "enum": [
+              "pay",
+              "hours",
+              "benefits",
+              "leave",
+              "safety",
+              "job-security",
+              "complaints",
+              "other"
+            ],
+            "description": "What it is about"
+          },
+          "text": {
+            "type": "string",
+            "description": "What is asked for or proposed",
+            "minLength": 1
+          },
+          "raised_by": {
+            "enum": [
+              "employees",
+              "business"
+            ],
+            "description": "The side that raised it"
+          },
+          "agreed_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day both sides agreed on it"
+          }
+        }
+      }
+    },
+    "notices": {
+      "type": "array",
+      "description": "The notices given",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "by",
+          "to",
+          "on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "enum": [
+              "end-or-change-the-agreement",
+              "dispute-to-mediators",
+              "strike",
+              "lockout",
+              "other"
+            ],
+            "description": "What it gives notice of"
+          },
+          "by": {
+            "enum": [
+              "employees",
+              "business"
+            ],
+            "description": "The side that gave it"
+          },
+          "to": {
+            "enum": [
+              "employees",
+              "business",
+              "authority"
+            ],
+            "description": "Who was given it"
+          },
+          "authority": {
+            "type": "string",
+            "description": "Which authority, when it went to one"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was given"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation that says it must be given, and how long before"
+          },
+          "document": {
+            "type": "string",
+            "description": "The artifact of the notice"
+          }
+        }
+      }
+    },
+    "figures": {
+      "type": "array",
+      "description": "The figures each side asked for and was given to bargain with",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "asked_by",
+          "asked_on",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "asked_by": {
+            "enum": [
+              "employees",
+              "business"
+            ],
+            "description": "The side that asked"
+          },
+          "asked_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they asked"
+          },
+          "what": {
+            "type": "string",
+            "description": "What they asked for",
+            "minLength": 1
+          },
+          "given_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were given it"
+          },
+          "given": {
+            "type": "array",
+            "description": "The routes of the records the figures came from",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "document": {
+            "type": "string",
+            "description": "The artifact they were given"
+          },
+          "not_given": {
+            "type": "string",
+            "description": "Why it was not given, or not all of it"
+          }
+        }
+      }
+    },
+    "offers": {
+      "type": "array",
+      "description": "Each offer, in the order made",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "by",
+          "on",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "by": {
+            "enum": [
+              "employees",
+              "business"
+            ],
+            "description": "The side that made it"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was made"
+          },
+          "topics": {
+            "type": "array",
+            "description": "The ids of the topics it is about",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "text": {
+            "type": "string",
+            "description": "What it offers",
+            "minLength": 1
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "currency"
+            ],
+            "description": "What it would cost the business over a year",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "cost_from": {
+            "type": "string",
+            "description": "How the cost was worked out, and from which figures"
+          },
+          "meeting": {
+            "type": "string",
+            "description": "The meeting it was made in"
+          },
+          "answer": {
+            "enum": [
+              "accepted",
+              "refused",
+              "answered-with-another-offer"
+            ],
+            "description": "What the other side said"
+          },
+          "answered_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they answered"
+          },
+          "why": {
+            "type": "string",
+            "description": "The reason they gave"
+          }
+        }
+      }
+    },
+    "meetings": {
+      "type": "array",
+      "description": "The meetings of the round, which hold what was said",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      }
+    },
+    "stuck": {
+      "type": "array",
+      "description": "Each time the two sides could not agree, and what was done about it",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on",
+          "where"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was clear"
+          },
+          "topics": {
+            "type": "array",
+            "description": "The ids of the topics it was about",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "where": {
+            "type": "string",
+            "description": "Where each side stood",
+            "minLength": 1
+          },
+          "called_in": {
+            "enum": [
+              "mediator",
+              "arbitrator",
+              "authority",
+              "court",
+              "nobody"
+            ],
+            "description": "Who was called in to help"
+          },
+          "who": {
+            "type": "string",
+            "description": "The relationship id of whoever it was"
+          },
+          "called_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were called in"
+          },
+          "steps": {
+            "type": "array",
+            "description": "The steps the law sets for this that were taken, with the obligation each comes from",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "what",
+                "on"
+              ],
+              "properties": {
+                "what": {
+                  "type": "string",
+                  "description": "The step",
+                  "minLength": 1
+                },
+                "on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The day it was taken"
+                },
+                "obligation": {
+                  "type": "string",
+                  "description": "The obligation"
+                }
+              }
+            }
+          },
+          "came_of_it": {
+            "type": "string",
+            "description": "What came of it"
+          }
+        }
+      }
+    },
+    "decision": {
+      "type": "string",
+      "description": "The labor agreement decision a person took, to sign or to end the talks"
+    },
+    "ratified": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "on"
+      ],
+      "description": "The vote of the union's members on the settlement, which binds nobody before it",
+      "properties": {
+        "answer": {
+          "enum": [
+            "yes",
+            "no"
+          ],
+          "description": "What the vote was"
+        },
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day of the vote"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Bargaining round follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

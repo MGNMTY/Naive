@@ -29,12 +29,12 @@
     {
       "name": "a state only a person's event reaches was reached by a person",
       "tla": "PersonOnly",
-      "predicate": "mayFire in packages/kernel/src/machine/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Risk.tla)"
+      "predicate": "mayFire in packages/statechart/src/machine.ts, through eventSpec in packages/naive/src/engine/kinds/record-kind.ts (models/record-types/Risk.tla)"
     },
     {
       "name": "a model never moves it",
       "tla": "AgentNeverMoves",
-      "predicate": "the agent column (hold) of each event in the risk transitions block; holds once its by-anyone events are narrowed (models/record-types/Risk.tla)"
+      "predicate": "the agent column (hold) of each event in the risk transitions block (models/record-types/Risk.tla)"
     }
   ],
   "operations": [
@@ -192,8 +192,7 @@
       "packages/naive/src/engine/kinds/blocks.ts"
     ],
     "non_goals": [
-      "dropping a risk: a risk nobody treats stays open",
-      "narrowing the by-anyone events: one later build for every kind"
+      "dropping a risk: a risk nobody treats stays open"
     ],
     "prerequisites": []
   },

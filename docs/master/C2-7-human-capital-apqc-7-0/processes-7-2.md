@@ -19,7 +19,7 @@ Definition: Opens, approves, posts and tracks requisitions, each for a seat in t
 | 7.2.1.3 Approve job requisition | approval (a person's act on the requisition) |
 | 7.2.1.4 Post job requisitions | posted, with a request to the port to publish |
 | 7.2.1.5 Modify job requisitions | changes to the requisition |
-| 7.2.1.6 Notify hiring manager | a notice to the hiring person (an event on the requisition's state change, no record) |
+| 7.2.1.6 Notify hiring manager | a notice to the hiring person (an event on the requisition's state change, noted on the requisition) |
 | 7.2.1.7 Manage requisition dates | the requisition's dates |
 
 | Contract (drafted, person confirms) | Value |
@@ -43,7 +43,7 @@ Definition: Finds people who could fill an open seat, a cofounder included, and 
 | Activity | What it adds |
 |---|---|
 | 7.2.2.1 Determine recruitment methods and channels | methods and channels on the requisition |
-| 7.2.2.2 Perform recruiting activities/events | recruiting activities, as proposed candidate relationships |
+| 7.2.2.2 Perform recruiting activities/events | each recruiting event (`recruiting-event`) |
 | 7.2.2.3 Develop and maintain candidate pool | the candidate pool: relationships with role candidate, employee, cofounder or advisor (cofounder sourcing; its commit is a person's governance act) |
 | 7.2.2.4 Manage recruitment vendors | a request to the owner of supplier records for a recruitment vendor |
 | 7.2.2.5 Manage employee referral programs | referrals, as the introduced_by edge on each relationship |
@@ -54,9 +54,9 @@ Definition: Finds people who could fill an open seat, a cofounder included, and 
 | Trigger | a requisition is approved, or the founder seeks a cofounder (the cofounder stakeholder profile) |
 | End state | a pool per requisition, each candidate matched to the role's stakeholder profile |
 | Primary output | relationship |
-| Outputs | relationship (Stored); job-requisition (Stored); channel yield (Computed); request: recruitment vendor (Request) |
+| Outputs | relationship (Stored); job-requisition (Stored); channel yield (Computed); request: recruitment vendor (Request); recruiting-event (Stored) |
 | Inputs | job-requisition (own); stakeholder-profile (boundary); party (venture); marketing-brand (boundary); budget (boundary) |
-| Controls | publication policy; no contact details in the box (C3) |
+| Controls | publication policy; no contact details in any record (C3, EE-563) |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
 | Measures | candidates per requisition; cost per candidate reaching interview |
 | Done conditions | every candidate cites a public source or a referral [code: reference check]; only a person accepts a proposed candidate [person: signed act] |
@@ -69,9 +69,9 @@ Definition: Judges candidates with tools chosen in advance, interviews and tests
 
 | Activity | What it adds |
 |---|---|
-| 7.2.3.1 Identify and deploy candidate selection tools | the selection tools, written on the requisition before the first interview |
-| 7.2.3.2 Interview candidates | interviews as meetings, evidence on the relationship |
-| 7.2.3.3 Test candidates | test results as evidence on the relationship |
+| 7.2.3.1 Identify and deploy candidate selection tools | the selection tools (`assessment-tool`), named on the requisition before the first interview |
+| 7.2.3.2 Interview candidates | interviews as meetings, and what each judge found (`candidate-assessment`) |
+| 7.2.3.3 Test candidates | test results (`candidate-assessment`) |
 | 7.2.3.4 Select and reject candidates | selected or rejected on the relationship, by a person's decision |
 
 | Contract (drafted, person confirms) | Value |
@@ -79,7 +79,7 @@ Definition: Judges candidates with tools chosen in advance, interviews and tests
 | Trigger | a candidate is accepted into the pool |
 | End state | each candidate selected or rejected with evidence |
 | Primary output | decision: selection |
-| Outputs | decision: selection (Decision); relationship (Stored); job-requisition (Stored) |
+| Outputs | decision: selection (Decision); relationship (Stored); job-requisition (Stored); assessment-tool (Stored); candidate-assessment (Stored) |
 | Inputs | job-requisition (own); relationship (venture); role (function); skill (function); meeting (venture) |
 | Controls | selection tools fixed before the first interview |
 | Mechanisms | human capital agent (generate, judge); code (store, compute, compile); the founder or a person the delegation names (decide, person store) |
@@ -118,7 +118,7 @@ Definition: Keeps what the business knows about applicants lawful and current, a
 
 | Activity | What it adds |
 |---|---|
-| 7.2.5.1 Obtain candidate background information | background information as consented evidence on the relationship |
+| 7.2.5.1 Obtain candidate background information | background information with the candidate's consent (`background-check`) |
 | 7.2.5.2 Create applicant record | the applicant record is the candidate relationship |
 | 7.2.5.3 Manage/track applicant data | tracked state on the relationship |
 | 7.2.5.4 Archive and retain records of non-hires | non-hires ended and kept only until the obligation's date; each removal a person's decision |
@@ -128,7 +128,7 @@ Definition: Keeps what the business knows about applicants lawful and current, a
 | Trigger | a candidate enters the pool, or a retention date passes |
 | End state | every applicant's information has a source and a retention date |
 | Primary output | relationship |
-| Outputs | relationship (Stored) |
+| Outputs | relationship (Stored); background-check (Stored); job-requisition (Stored) |
 | Inputs | relationship (venture); obligation (boundary); connection (boundary) |
 | Controls | no personal data beyond what consent allows |
 | Mechanisms | code (store, compute, compile); human capital agent (generate, judge); the founder or a person the delegation names (decide, person store) |

@@ -18,15 +18,15 @@
 // so an agent cannot reach a person's state that way. A record that already exists moves exactly one hop, which is
 // what keeps a met goal from reaching dropped through active in one write.
 //
-// Not built: guards, because a guard is a condition code reads and cannot be data; a block that needs one gets a
-// hand-written guard beside its generated table, and adding a `when` key to the shape is purely additive. The
+// A block holds no guard, because a guard is a condition code reads and cannot be data; one that needs it gets a
+// hand-written rule beside its generated table (`guarded`), and a `when` key in the shape is not built. The
 // kinds have no `timers`, no `reduce` and no `raises` either, so nothing a block declares raises a cause yet.
 
 import type {
   Actor, EventSpec, FieldPath, Instant, KindId, NodeId, NodeKind, NodeState, Parsed, RefuseRule,
   RegisteredKind, Stage,
-} from "../../../../kernel/src/machine/machine.ts";
-import { describe, nodeId } from "../../../../kernel/src/machine/machine.ts";
+} from "../../../../statechart/src/machine.ts";
+import { describe, nodeId } from "../../../../statechart/src/machine.ts";
 import type { Admission, Intent as DoorIntent } from "../../platform/graph/admit.ts";
 import { admit, isRunner } from "../../platform/graph/admit.ts";
 import { approvedEdit, personStates } from "./approved-edit.ts";
@@ -442,3 +442,13 @@ export function recordDoors(blocks: readonly ResolvedBlock[]): ReadonlyMap<strin
   }
   return out;
 }
+
+/** Why a write breaks a rule the table cannot say, or null. `facts` is what the record type's reader returned. */
+export type Guard = (before: unknown, after: unknown, facts: unknown) => string | null;
+
+/** A record type's door with a hand-written guard after its table: a write the guard refuses is refused, for a person too, and never waits as a draft. */
+export const guarded = (door: RecordDoor, guard: Guard) => (before: unknown, after: unknown, actor: Actor, facts: unknown): Admission => {
+  const table = door(before, after, actor);
+  const why = table.then === "refuse" ? null : guard(before, after, facts);
+  return why === null ? table : refuse("guard", why);
+};
