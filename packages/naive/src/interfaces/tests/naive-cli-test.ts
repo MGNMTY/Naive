@@ -130,6 +130,18 @@ t("the help for a decision of the workspace keeps the scope in the command", () 
   const r = naive(dir, "decisions/first-choice", "write", "--scope", "workspace");
   assert.match(r.stderr, /naive decisions\/first-choice write --scope workspace --input <file\.json> --as person/);
 });
+t("the help for a write says what each line of a list holds, also when another schema describes it", () => {
+  const problem = naive(dir, "purpose/validation/problem", "write");
+  assert.match(problem.stderr, /^ {2}evidence: a list, each a group with id \(text\), kind \(one of /m);
+  const all = join(repo, "packages/naive/src/records"), files = readdirSync(all, { recursive: true, encoding: "utf8" }).filter((x) => x.endsWith(".schema.json"));
+  assert.ok(files.length > 100);
+  for (const file of files) {
+    const help = runSync(writeHelp("a/route", undefined, join(all, file)));
+    assert.doesNotMatch(help, /\$ref|undefined/, file);
+    const s = JSON.parse(readFileSync(join(all, file), "utf8"));
+    for (const k of s.required ?? []) if (s.properties?.[k]?.items?.$ref) assert.doesNotMatch(help, new RegExp(`^ {2}${k}: a list[^,]*, each any value`, "m"), `${file} ${k}`);
+  }
+});
 t("the help says how a record is written from a file", () => {
   assert.match(naive(root, "help").stderr, /naive <route>\/<id> write --input <file\.json> --as person/);
 });
