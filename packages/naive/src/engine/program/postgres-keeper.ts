@@ -23,6 +23,7 @@ import { namedGivers } from "../../records/reason-givers.ts";
 import type { DecisionRecord as Decision, Venture } from "../../records/types/records.d.ts";
 import { signedAs } from "../decisions.ts";
 import { decisionAdmission } from "../kinds/decision.ts";
+import type { Version } from "./beside.ts";
 import { RecordMissing, requestFor } from "./import.ts";
 import { type CostEntry, Keeper, type KeeperShape, type Rested, type Writer, type Written, type Wrote } from "./keeper.ts";
 import { type Saw, sawOf, type Seen, seenOf } from "./open-runs.ts";
@@ -138,7 +139,7 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
     const task = `run:${by.run}/${by.task}`, read = reads.find((r) => r.type === type && r.id === rec.id)?.n;
     const others = theirs && read !== undefined ? yield* records.as(person, sql`select 1 from version where type = ${type} and id = ${rec.id} and n > ${read} and (task is distinct from ${task} or person <> ${person.person})`) : [null];
     const base = read === undefined || !others.length ? yield* newest(type, rec.id) : read;
-    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task, ...(builtOn.length ? { builtOn } : {}) });
+    const did = yield* records.change(who, { type, id: rec.id, base, value, reads, task, ...(builtOn.length ? { builtOn } : {}), ...(by.beside ? { beside: true } : {}) });
     return "waits" in did ? { ok: true, held: true, draft: did.waits, ...(did.asks ? {} : { waits: true }) } : { ok: true };
   }).pipe(Effect.catch((e) => Effect.succeed<Wrote>({ ok: false, error: told(e).message })));
 
@@ -173,6 +174,19 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
       const values = wanted.length ? yield* sql<Read & { readonly value: Value }>`select v.type, v.id, v.n, v.value from version v join (select distinct x.type, x.id, x.n from jsonb_to_recordset(${JSON.stringify(wanted)}::text::jsonb) x(type text, id text, n int)) x on x.type = v.type and x.id = v.id and x.n = v.n` : [];
       const read = new Map(values.map((v) => [`${v.type}/${v.id} ${v.n}`, versionOf(v.value)]));
       return [...last.values()].map((r): Rested => ({ place: placeOf.get(r.type)!, id: r.id, task: r.task, ...(r.stands ? { stands: true as const } : {}), on: r.reads.flatMap((x) => { const place = placeOf.get(x.type), was = read.get(`${x.type}/${x.id} ${x.n}`); return place === undefined || was === undefined ? [] : [{ place, id: x.id, read: was }]; }) }));
+    })),
+    versions: (place, id) => asRun(Effect.gen(function* () {
+      const type = typeAt(place), of = (task: string | null) => { const [, by, step] = /^run:([^/]+)\/(.+)$/.exec(task ?? "") ?? []; return { run: by, task: step ?? null }; };
+      const kept = yield* sql<{ n: number; task: string | null; value: Value; draft: string | null }>`select n, task, value, draft::text as draft from version where type = ${type} and id = ${id} order by n`;
+      const drafts = yield* sql<{ draft: string; task: string | null; value: Value; verdict: string | null; base: number }>`select draft::text as draft, task, value, verdict, base from draft where type = ${type} and id = ${id} and verdict is distinct from 'no' and (verdict is distinct from 'withdrawn' or decided_by is null) order by at`;
+      /** The drafts one run wrote over each other before this version, or before the one that waits. One that somebody took back became nothing, so it is not read. */
+      const before = (n: number, by: string | undefined, name: string | null) => drafts.filter((d) => d.draft === name || (d.verdict === "withdrawn" && d.base === n && by !== undefined && of(d.task).run === by));
+      const live = kept.flatMap((v): readonly Version[] => {
+        const from = v.draft === null ? undefined : drafts.find((d) => d.draft === v.draft);
+        return [...before(v.n - 1, of(from?.task ?? v.task).run, v.draft).map((d) => ({ task: of(d.task).task, value: d.value })), { task: from ? null : of(v.task).task, value: v.value }];
+      });
+      const open = drafts.find((d) => d.verdict === null);
+      return [...live, ...(open ? before(open.base, of(open.task).run, open.draft).map((d): Version => ({ task: of(d.task).task, value: d.value, waits: true })) : [])];
     })),
     // Whoever holds the key is who answers. The name typed only has to be theirs, said as in a folder (`personMeant` in ../decisions.ts): by id, by name, or by first name.
     meant: (said) => person.via !== null ? Effect.succeed({ why: `an assistant is signed in here for ${person.person}` }) : asRun(sql<{ name: string }>`select name from person where id = ${person.person}`).pipe(Effect.map((rows) => {
