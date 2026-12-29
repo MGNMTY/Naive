@@ -333,7 +333,8 @@ The [shared gap table](../README.md#shared-gap-table-for-record-types) answers t
 
 ## Open work
 
-- Not built; owner F-master: record schemas for `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product-capability`, `version-scope` and `requirement`.
+- Not built; owner F-master: record schemas for `warranty-policy` and `technology-assessment`, a proposed state on `product-capability`, and transitions tables for `product`, `product-capability`, `version-scope` and `requirement`.
+- Since 2026-12-29 `product` has the table of its phases ([Build contracts](#build-contracts)). The other three wait.
 - Not built; owner F-master: the hold on an agent that marks a `product` or a `product-capability` live or retired, and the order of their statuses; today any write may set any status (EE-610).
 - Not built; owner F-master: a process that starts at once when its required inputs are ready, and the start of the maker of a missing record (EE-542, EE-544).
 - Then one build contract and one lifecycle model per kind listed under Build contracts.
