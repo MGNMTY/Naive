@@ -6,4 +6,6 @@ import contract from "../../../../../docs/master/C2-2-products-apqc-2-0/kinds/bu
 import { provesRule } from "./record-rules.ts";
 import "../agents/workers.ts"; // the decoders a business loads
 
+provesRule("PersonOnly", contract);
+provesRule("AgentNeverMoves", contract);
 provesRule("SystemOnly", contract);
