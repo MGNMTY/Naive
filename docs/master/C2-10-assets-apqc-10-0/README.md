@@ -216,7 +216,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), Request-design.cfg | only a person approves a work order, a permit, an asset booking or a safe work permit; code drafts and submits | holds |
 | Request-anyone.cfg | an agent may fire those events | breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | the same rule for property options, access grants, hazardous substances, take-back routes and waste streams | holds |
-| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for maintenance plans and procedures and cost estimates; a workplace layout is put forward by a person | holds |
+| [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), Document-design.cfg | the same rule for maintenance plans, procedures and cost estimates; a person puts a workplace layout forward | holds |
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | the same rule for waste manifests | holds |
 | Case, Case-design.cfg | the same rule for part dispositions | holds |
 | Program, Program-design.cfg | the same rule for construction plans and site closures | holds |
@@ -385,7 +385,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - The re-derived contract of Assets.
-- The day the business looks at its position on property again: the decision that holds the position has no field for it.
+- The day the business looks at its property again: the decision that holds its position has no field for it.
 - The access grant's contract brought to owner 10.0.
 - The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
 - The checker script and its rule tests brought into the repository.
