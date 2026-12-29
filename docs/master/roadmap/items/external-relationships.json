@@ -9,5 +9,8 @@
   "views": [
     "C2.12"
   ],
+  "builds": [
+    "external-relationships-relationship-owners"
+  ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }
