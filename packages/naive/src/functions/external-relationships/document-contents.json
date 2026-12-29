@@ -398,7 +398,7 @@
      "item": "Who made the appointment, with their signature and the date",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.decided_by and decided_at hold it; the element names a responsible executive decision that is not built. Part of this is not in the source of this row (the date of the letter): see https://www.archives.gov/files/federal-register/write/handbook/liaison-letter.docx.",
+     "note": "decision-record.decided_by and decided_at hold it; this activity opens the question of who leads as a decision-record. Part of this is not in the source of this row (the date of the letter): see https://www.archives.gov/files/federal-register/write/handbook/liaison-letter.docx.",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1031,7 +1031,7 @@
      "item": "The meetings still to come, with what each is meant to cover",
      "state": "held",
      "fix": null,
-     "note": "each future meeting is its own planned record; how often to meet is not held, because the engagement program the element names is not built",
+     "note": "each future meeting is its own planned record; engagement-program.spacing.wait holds how long to wait between two contacts",
      "fields": [
       "meeting.scheduled_for",
       "meeting.goal",
@@ -1054,7 +1054,7 @@
      "item": "The group, what kind of organization it is and what it exists to do",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner.party, partner.kind (trade-group, standards-body, community) and partner.topics hold it once the group is entered with status proposed; this activity writes no record",
+     "note": "partner.party, partner.kind (trade-group, standards-body, community) and partner.topics hold it once the group is entered with status proposed; this activity reads it",
      "fields": [],
      "holder": "partner"
     },
@@ -1102,7 +1102,7 @@
      "item": "Approval before the cost is taken on, with who gave it and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.answer, decision-record.provenance.approved_by and decision-record.provenance.approved_at hold it; the join, keep or leave decision is owed and has no module yet",
+     "note": "decision-record.answer, decision-record.provenance.approved_by and decision-record.provenance.approved_at hold it; this activity opens the question whether to join as a decision-record",
      "fields": [],
      "holder": "decision-record"
     }
@@ -1198,7 +1198,7 @@
      "item": "The two parties",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty names the other side and contract.our_role the business's side; this activity writes no record",
+     "note": "contract.counterparty names the other side and contract.our_role the business's side; this activity asks for the contract with a request",
      "fields": [],
      "holder": "contract"
     },
@@ -1504,7 +1504,7 @@
      "item": "The values the code rests on",
      "state": "absent",
      "fix": "other-record",
-     "note": "values.values holds each value with its meaning and the behaviours that show it; this activity reads it and writes nothing",
+     "note": "values.values holds each value with its meaning and the behaviours that show it; this activity reads it and asks for the policy with a request",
      "fields": [],
      "holder": "values"
     },
@@ -2301,7 +2301,7 @@
      "item": "Each right the business claims, what kind it is and which product it protects",
      "state": "absent",
      "fix": "other-record",
-     "note": "ip-asset.title, ip-asset.right_type and ip-asset.products hold it; the activity reads ip-asset and writes nothing",
+     "note": "ip-asset.title, ip-asset.right_type and ip-asset.products hold it; the activity reads ip-asset and asks for a renewal with a request",
      "fields": [],
      "holder": "ip-asset"
     },
@@ -2374,7 +2374,7 @@
      "item": "What the policy is for and which names, marks and works it covers",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity reads policy and writes nothing. Part of this is not in the source of this row (that it covers works (copyright); the source covers marks and logos only): our own addition.",
+     "note": "policy.purpose and policy.scope hold it, with ip-asset as the list of assets; the activity asks for the policy with a request. Part of this is not in the source of this row (that it covers works (copyright); the source covers marks and logos only): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -2434,7 +2434,7 @@
      "item": "Who grants the licence, who receives it and that it is a licence",
      "state": "absent",
      "fix": "other-record",
-     "note": "contract.counterparty, contract.our_role (licensor or licensee) and contract.contract_type hold it; the activity's element names contract and it is in neither its reads nor its writes",
+     "note": "contract.counterparty, contract.our_role (licensor or licensee) and contract.contract_type hold it; the activity's element reads the contract",
      "fields": [],
      "holder": "contract"
     },
@@ -2618,7 +2618,7 @@
      "item": "Whether to settle, defend or do nothing, with the reasons and who approved it",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options, answer, reasons[] and decided_by hold it; the element's own output, the settle or defend decision, is a kind with no module yet. Part of this is not in the source of this row (defend or do nothing as named choices): our own addition.",
+     "note": "decision-record.options, answer, reasons[] and decided_by hold it; this activity opens the question how the matter is resolved as a decision-record. Part of this is not in the source of this row (defend or do nothing as named choices): our own addition.",
      "fields": [],
      "holder": "decision-record"
     }
