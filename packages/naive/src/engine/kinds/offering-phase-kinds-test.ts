@@ -19,10 +19,10 @@ test("an offering's phases are the business's phases, in the same order", () => 
   assert.deepEqual(Object.keys(BLOCKS.find((b) => b.kind === "product")?.states ?? {}), [...PHASES]);
 });
 
-test("anyone adds an offering in Discovery, and only a person may write one where it already stands", () => {
+test("a person or Naive's own code adds an offering in Discovery, an agent's waits, and only a person may write one where it already stands", () => {
   for (const phase of PHASES) {
     assert.equal(ask("product", null, at("product", phase), "code").then, phase === "discovery" ? "pass" : "hold", `written in ${phase} at once by code`);
-    assert.equal(ask("product", null, at("product", phase), "agent").then, phase === "discovery" ? "pass" : "hold", `written in ${phase} by an agent`);
+    assert.equal(ask("product", null, at("product", phase), "agent").then, "hold", `written in ${phase} by an agent`);
     assert.equal(ask("product", null, at("product", phase), "person").then, "pass", `written in ${phase} by a person`);
   }
 });

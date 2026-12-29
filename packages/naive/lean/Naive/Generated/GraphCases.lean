@@ -5254,8 +5254,8 @@ example : step process "absent" "no-such-event" { principal := .system, system :
 /-! ## product: 76 cases over 6 states and 3 events -/
 
 example : step product "absent" "create" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
-example : step product "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
-example : step product "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
+example : step product "absent" "create" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
+example : step product "absent" "create" { principal := .agent, system := "", party := true, overriding := false } (fun _ => false) = { to := "absent", verdict := .held } := by decide
 example : step product "absent" "create" { principal := .system, system := "clock", party := false, overriding := false } (fun _ => false) = { to := "discovery", verdict := .moved } := by decide
 example : step product "absent" "advance" { principal := .person, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide
 example : step product "absent" "advance" { principal := .agent, system := "", party := false, overriding := false } (fun _ => false) = { to := "absent", verdict := .refused .noRow } := by decide

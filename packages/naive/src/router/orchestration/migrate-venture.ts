@@ -294,7 +294,8 @@ export async function apply(dir: string) {
     const a = answerOf(d);
     if (a === "leave" || !a) { it.status = "left"; done.left++; continue; }
     if (a === "point") { it.status = "pointed"; pointed = true; done.pointed++; continue; }
-    const r = await call({ workspace: dirname(dir), venture: basename(dir), route: it.route, action: "write", input: it.record, actor: "agent", actor_id: "naive-migrate", via: "migrate",
+    // Naive's own code writes what the person decided, so a record its code may put forward does not wait for a second yes.
+    const r = await call({ workspace: dirname(dir), venture: basename(dir), route: it.route, action: "write", input: it.record, actor: "agent", actor_id: "naive-migrate", via: "program",
       provenance: { note: `migrated from ${it.from.map((f) => join(p.from, f)).join(", ")}: ${it.reshaping}`, decision: d.id, derived_from: it.from.map((f) => `file://${join(p.from, f)}`) } });
     if (!r.ok) { it.status = "failed"; it.why = r.error; done.failed++; continue; }
     // A record write answers what it wrote and whether it is a draft (packages/naive/src/router/router.ts).

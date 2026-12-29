@@ -1137,7 +1137,7 @@ def product : Table := {
     { name := "platform", stage := .«open», absorbing := false }
   ],
   events := [
-    { kind := "create", cls := .act, fire := .anyone, agent := .hold, overridable := false },
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
     { kind := "advance", cls := .act, fire := .person, agent := .hold, overridable := false },
     { kind := "recycle", cls := .act, fire := .person, agent := .hold, overridable := false }
   ],

@@ -24,7 +24,7 @@
     {
       "name": "a model never moves the record",
       "tla": "AgentNeverMoves",
-      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/product.schema.json: false for an agent on advance and recycle. create is open to anyone today (not built: narrowing it), and reaches discovery only"
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/product.schema.json: false for an agent on create, advance and recycle. Naive's own code fires create alone, and reaches discovery only"
     },
     {
       "name": "a person's state is reached by a person",

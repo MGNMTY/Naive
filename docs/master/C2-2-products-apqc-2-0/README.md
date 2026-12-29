@@ -102,7 +102,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `ip-asset` | Register | 2.1.3 | 2.1 | [ip-asset.json](kinds/ip-asset.json) |
 | `product` | Product | 2.1 | 2.1 | [product.json](kinds/product.json) |
 
-Each offering keeps a phase of its own, in the field `phase`, beside the phase of the business. A business in Scale may start an offering in Discovery, and an offering written with no phase is in Discovery. A person moves it one phase at a time, forward or back. A person who registers an offering that is already on sale may write it straight into the phase it is in. An agent may add an offering in Discovery, as it could before, and may move none (not built: narrowing `create`, with the other events open to `anyone`). `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+Each offering keeps a phase of its own, in the field `phase`, beside the phase of the business. A business in Scale may start an offering in Discovery, and an offering written with no phase is in Discovery. A person moves it one phase at a time, forward or back. A person who registers an offering that is already on sale may write it straight into the phase it is in. Naive's own code may add an offering in Discovery, and moves none. An agent adds and moves none. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
 
 ```mermaid
 stateDiagram-v2
@@ -135,8 +135,6 @@ Every contract gives each event one sender by the same rule:
 - An event the schema gives to a person stays a person's.
 
 The schemas now open none of these events to `anyone`. An agent's attempt is held as a draft for a person, and Naive fires none of a person's events itself, because the limits it may act within are not built (EE-542).
-
-The one event of this view still open to `anyone` is the `create` of an offering, which reaches Discovery only.
 
 An offering's `status` (idea, building, live or retired) has no steps drawn: it stays a plain field (not built).
 

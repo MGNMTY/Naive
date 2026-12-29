@@ -28,7 +28,7 @@ try {
   const drafted = await products.write(offering("retreats", "scale"), AGENT);
   expect("an AI's new offering written straight into Scale waits as a draft", drafted.ok && drafted.result?.draft === true && products.stored("retreats") === null, drafted);
   const added = await products.write(offering("retreats"), AGENT);
-  expect("its new offering in Discovery is written, as it was before offerings had a phase", added.ok && added.result?.draft === false && products.stored("retreats") !== null, added);
+  expect("and so does its new offering in Discovery", added.ok && added.result?.draft === true && products.stored("retreats") === null, added);
   const plain = await products.write(offering("coaching"));
   expect("a founder's offering is written with no phase named, which is Discovery", plain.ok && products.stored("coaching") !== null && phase("coaching") === undefined, plain);
   const skips = await products.write(offering("coaching", "beachhead"));

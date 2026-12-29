@@ -8762,9 +8762,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "create": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "A new offering starts in Discovery; writing {id} straight into a later phase waits for a person."
+        "why": "A person, or Naive's own code, adds {id} in Discovery; an agent's waits for a person, and so does one written straight into a later phase."
       },
       "advance": {
         "class": "act",
