@@ -28,7 +28,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-queue-beside-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "f85b1d16ce44095c6a4ed470aec04a236a1ba67d",
     "frozen": [
       "packages/daedalus/scripts/preflight-queue-beside-test.ts"
     ],
