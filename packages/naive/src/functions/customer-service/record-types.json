@@ -15,21 +15,74 @@
         "purpose": { "type": "string", "description": "What the business wants to learn" },
         "method": { "enum": ["nps", "csat", "ces", "custom"], "description": "Net Promoter Score, customer satisfaction, customer effort, or the business's own" },
         "questions": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "required": ["id", "text", "answer"], "additionalProperties": false,
+            "type": "object",
+            "required": ["id", "text", "answer"],
+            "additionalProperties": false,
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "text": { "type": "string", "minLength": 1 },
               "answer": { "enum": ["scale-0-10", "scale-1-5", "choice", "text"] },
-              "choices": { "type": "array", "items": { "type": "string" } }
+              "choices": { "type": "array", "items": { "type": "string" } },
+              "measures": { "type": "string", "description": "The one aspect of the experience the question measures, as a short name used the same way in every survey, such as time-taken, staff, outcome, value or a channel", "pattern": "^[a-z0-9-]+$" },
+              "scale": {
+                "type": "object",
+                "additionalProperties": false,
+                "description": "What a rating means: the ends of the scale as numbers and the words shown beside each end",
+                "properties": {
+                  "from": { "type": "integer", "description": "The lowest number offered" },
+                  "to": { "type": "integer", "description": "The highest number offered" },
+                  "low_means": { "type": "string", "description": "The words shown at the lowest number" },
+                  "high_means": { "type": "string", "description": "The words shown at the highest number" }
+                }
+              },
+              "ask_when": {
+                "type": "object",
+                "required": ["question", "answers"],
+                "additionalProperties": false,
+                "description": "The earlier answer that makes this question apply; everyone is asked it when absent",
+                "properties": {
+                  "question": { "type": "string", "description": "The id of the earlier question", "pattern": "^[a-z0-9-]+$" },
+                  "answers": { "type": "array", "description": "The answers to it that bring this question up", "minItems": 1, "items": { "type": "string" } }
+                }
+              },
+              "shows": { "type": "string", "description": "The artifact id of what the customer is shown with the question, such as the advertisement being tested" },
+              "many": { "type": "boolean", "description": "True when the customer may pick more than one of the choices" }
             }
           }
         },
         "audience": { "type": "string", "description": "Who it goes to, in a sentence (a segment id, every customer of a product, the cases closed in a week)" },
         "opens": { "type": "string", "format": "date" },
         "closes": { "type": "string", "format": "date" },
-        "owner": { "type": "string", "description": "The person or role who answers for it" }
+        "owner": { "type": "string", "description": "The person or role who answers for it" },
+        "use": { "type": "string", "description": "What the business will do with the answers, and which decision or measure they feed" },
+        "selection": { "type": "string", "description": "How the people asked are picked from the audience: everyone, everyone after an event, or a sample and how it is drawn" },
+        "expected_responses": { "type": "integer", "description": "How many answers the survey is planned to collect", "minimum": 0 },
+        "asked_by": {
+          "type": "array",
+          "description": "How the answers are collected (OMB Circular A-11, section 280 request form)",
+          "uniqueItems": true,
+          "items": { "enum": ["web", "telephone", "in-person", "mail", "other"] }
+        },
+        "asked_when": { "type": "string", "description": "The moment a customer is asked, such as the day after their case is resolved" },
+        "minutes": { "type": "number", "description": "How long one person needs to answer, in minutes", "exclusiveMinimum": 0 },
+        "incentive": { "type": "string", "description": "What a person gets for answering, or that nothing is given" },
+        "personal_data": { "type": "string", "description": "What personal data the answers may hold and how long it is kept, or that none is collected" },
+        "left_out": {
+          "type": "array",
+          "description": "Each group that was deliberately not asked, and why",
+          "items": {
+            "type": "object",
+            "required": ["who", "why"],
+            "additionalProperties": false,
+            "properties": { "who": { "type": "string", "description": "The group not asked" }, "why": { "type": "string", "description": "The reason it was not asked" } }
+          }
+        },
+        "invited": { "type": "integer", "description": "How many people the survey was sent to, which is what a response rate is counted against", "minimum": 0 },
+        "introduction": { "type": "string", "description": "The words a customer reads before the first question: who is asking, why, how the answers are used, that answering is voluntary and how long it takes" },
+        "campaign": { "type": "string", "description": "The campaign id the survey tests, when it asks about advertising", "pattern": "^[a-z0-9-]+$" }
       },
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.6, "scale": 0.8, "platform": 0.8 },
       "why": "Once there are paying customers, the business asks them how it is doing on a schedule instead of guessing"
@@ -49,19 +102,28 @@
         "case": { "type": "string", "description": "The support case it followed, when it did" },
         "answered_at": { "type": "string", "format": "date-time" },
         "answers": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "required": ["question"], "additionalProperties": false,
+            "type": "object",
+            "required": ["question"],
+            "additionalProperties": false,
             "properties": {
               "question": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "score": { "type": "number" },
               "choice": { "type": "string" },
-              "text": { "type": "string" }
+              "text": { "type": "string" },
+              "choices": { "type": "array", "description": "Every choice picked, when the question lets the customer pick more than one", "items": { "type": "string" } }
             }
           }
-        }
+        },
+        "product": { "type": "string", "description": "The product id the answers are about", "pattern": "^[a-z0-9-]+$" }
       },
-      "refs": [{ "field": "survey", "to": "survey" }, { "field": "customer", "to": "customer" }, { "field": "case", "to": "support-case" }],
+      "refs": [
+        { "field": "survey", "to": "survey" },
+        { "field": "customer", "to": "customer" },
+        { "field": "case", "to": "support-case" }
+      ],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A survey's answers are the evidence a score and a decision cite"
     },
@@ -84,9 +146,83 @@
         "regulator": { "type": "string", "description": "The authority notified, when one is" },
         "decision": { "type": "string", "description": "The decision id a person took to start it" },
         "notified": { "type": "integer", "minimum": 0, "description": "How many holders were reached" },
-        "remedied": { "type": "integer", "minimum": 0, "description": "How many units were remedied" }
+        "remedied": { "type": "integer", "minimum": 0, "description": "How many units were remedied" },
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "Which units are affected and how far down the chain the recall reaches",
+          "properties": {
+            "lots": {
+              "type": "array",
+              "description": "The lot ids the recall covers, so its units and dates can be read from the lots",
+              "items": { "type": "string", "description": "A lot id" }
+            },
+            "sold_from": { "type": "string", "description": "The first day an affected unit was sold", "format": "date" },
+            "sold_to": { "type": "string", "description": "The last day an affected unit was sold", "format": "date" },
+            "sold_where": {
+              "type": "array",
+              "description": "The countries, stores and sites the affected units were sold in",
+              "items": { "type": "string", "description": "A country, region, store or site" }
+            },
+            "depth": { "description": "How far down the chain the recall reaches; each level takes in the ones above it (21 CFR 7.42(b)(1))", "enum": ["wholesale", "retail", "consumer"] },
+            "sales_stopped_on": { "type": "string", "description": "The day the business stopped selling and shipping the affected units", "format": "date" },
+            "sold_by": {
+              "type": "array",
+              "description": "The businesses that sold the affected units, this one included",
+              "items": { "type": "string", "description": "A seller's name or party id" }
+            }
+          }
+        },
+        "corrective_action": { "type": "string", "description": "The corrective action id that holds the cause and the steps that stop it happening again" },
+        "instructions": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What a holder is told to do, as the recall notice says it",
+          "properties": {
+            "remedies": {
+              "type": "array",
+              "description": "Every remedy the holder may choose between, when more than one is offered; remedy then names the main one (Regulation (EU) 2023/988 Article 37(2))",
+              "items": { "description": "One remedy offered", "enum": ["repair", "replace", "refund"] }
+            },
+            "do_now": { "type": "string", "description": "What a person holding the product must do at once, starting with whether to stop using it" },
+            "claim": { "type": "string", "description": "How a holder gets the remedy, step by step, and what it costs them, which is normally nothing" },
+            "incentive": { "type": "string", "description": "Anything extra offered for coming forward, such as a voucher" },
+            "contact": { "type": "string", "description": "The business's own page, address or phone line for the recall, never a private person's details" }
+          }
+        },
+        "owner": { "type": "string", "description": "The person or role who runs the recall and speaks for it to the authority, by people record id or role" },
+        "risk_assessment": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The judgment of how badly and how likely the hazard could hurt somebody",
+          "properties": {
+            "at_risk": { "type": "string", "description": "Which people are most at risk and why, as a group and never as a named person" },
+            "injury": { "description": "The worst harm the hazard could reasonably do to a person (FDA health hazard evaluation worksheet, question 8)", "enum": ["life-threatening", "permanent-impairment", "needs-intervention", "temporary", "limited", "none", "unknown"] },
+            "likelihood": { "description": "How likely that harm is when the product is used (FDA health hazard evaluation worksheet, question 9)", "enum": ["every-time", "reasonable-probability", "remote", "unlikely", "unknown"] },
+            "basis": { "type": "string", "description": "The tests, reports and reasoning the injury and likelihood rest on, naming the records read" },
+            "assessed_by": { "type": "string", "description": "Who made the assessment, by people record id or role, or the outside laboratory or expert" },
+            "assessed_on": { "type": "string", "description": "The day the assessment was made; new evidence makes a new date", "format": "date" }
+          }
+        },
+        "regulator_reference": { "type": "string", "description": "The case or recall number the authority gave it, quoted on every report" },
+        "filings": { "type": "array", "description": "The filing ids of the reports made to authorities about this recall", "items": { "type": "string", "description": "A filing id" } },
+        "termination": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How the recall was brought to an end",
+          "properties": {
+            "decision": { "type": "string", "description": "The decision id a person took to end the recall" },
+            "requested_on": { "type": "string", "description": "The day the business asked the authority to close the recall", "format": "date" },
+            "confirmed_on": { "type": "string", "description": "The day the authority confirmed in writing that the recall is over, when one oversees it", "format": "date" },
+            "notice_until": { "type": "string", "description": "The day until which the notice and the contact line stay up after the end", "format": "date" }
+          }
+        },
+        "review": { "type": "string", "description": "The postmortem id of the review held after the recall ended" }
       },
-      "refs": [{ "field": "product", "to": "product" }, { "field": "decision", "to": "decision-record" }],
+      "refs": [
+        { "field": "product", "to": "product" },
+        { "field": "decision", "to": "decision-record" }
+      ],
       "decision_class": "public-commitment",
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.5, "platform": 0.5 },
       "why": "A business that ships physical products needs a record of each recall, from the decision to the last unit remedied"
@@ -106,20 +242,43 @@
         "order": { "type": "string", "description": "The order or invoice the goods were sold on" },
         "reason": { "type": "string", "minLength": 1 },
         "lines": {
-          "type": "array", "minItems": 1,
+          "type": "array",
+          "minItems": 1,
           "items": {
-            "type": "object", "required": ["item", "quantity"], "additionalProperties": false,
+            "type": "object",
+            "required": ["item", "quantity"],
+            "additionalProperties": false,
             "properties": { "item": { "type": "string" }, "quantity": { "type": "integer", "minimum": 1 }, "condition": { "type": "string" } }
           }
         },
         "resolution": { "enum": ["refund", "replace", "repair", "credit"] },
         "amount": {
-          "type": "object", "required": ["value", "currency"], "additionalProperties": false,
+          "type": "object",
+          "required": ["value", "currency"],
+          "additionalProperties": false,
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
         },
-        "received": { "type": "string", "format": "date" }
+        "received": { "type": "string", "format": "date" },
+        "decision": { "type": "string", "description": "The decision id a person authorised or refused the return with" },
+        "valid_until": { "type": "string", "description": "The last day the goods can be sent back under this authorisation", "format": "date" },
+        "send_back": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "How the goods travel back",
+          "properties": {
+            "to": { "type": "string", "description": "The business's own place the goods go to, such as a warehouse or a returns desk" },
+            "method": { "type": "string", "description": "How they travel, such as a prepaid label, a carrier collection or drop-off" },
+            "paid_by": { "description": "Who pays for the return shipping", "enum": ["business", "customer"] },
+            "instructions": { "type": "string", "description": "How to pack and mark the goods, including where the return number goes" }
+          }
+        },
+        "reason_code": { "type": "string", "description": "The confirmed reason as one entry of the support policy's reasons list, so returns can be counted by cause; reason keeps the customer's words", "pattern": "^[a-z][a-z0-9-]*$" },
+        "recall": { "type": "string", "description": "The recall id the goods came back under, so units recovered can be counted from the returns" }
       },
-      "refs": [{ "field": "customer", "to": "customer" }, { "field": "case", "to": "support-case" }],
+      "refs": [
+        { "field": "customer", "to": "customer" },
+        { "field": "case", "to": "support-case" }
+      ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.7 },
       "why": "A business that sells goods takes some back, and each return moves money and stock"

@@ -29,6 +29,7 @@
     "before-push-made-by",
     "before-push-repairs",
     "three-checks",
+    "bug-first",
     "baselines-joined-with-main",
     "preflight-queue-beside"
   ],
