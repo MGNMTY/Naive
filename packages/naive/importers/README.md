@@ -22,7 +22,7 @@ The commands that bring outside reference data into the business model and write
 | [`generate-programs.ts`](./generate-programs.ts) | One program module per level 3 process, the indexes, `programs-graph.json` and `programs-facts.json` (EE-340), where a program carries the role its element's mechanism names once one is declared (`mechanismRole`, EE-487) |
 | [`record-catalog.ts`](./record-catalog.ts) | Every file a catalog record type needs: schema, generator, data-model entry, route, priors and package entry |
 | [`record-kinds.ts`](./record-kinds.ts) | `engine/kinds/blocks.ts` and `checks/graph-coverage.json` from the record schemas' `transitions` blocks (EE-300, EE-305) |
-| [`person-moves.ts`](./person-moves.ts) | `src/store/postgres/person-moves.json`, which moves of a record are a person's, from the kinds |
+| [`person-moves.ts`](./person-moves.ts) | `src/store/postgres/person-moves.json`, which moves of a record are a person's, from the kinds, and which record types wait to go live, from `src/engine/live-after.ts` |
 | [`record-type-modules.ts`](./record-type-modules.ts) | One module per record type, `records/types/<id>.record.ts`, from the data model, each exporting the handle an element imports to name the record type (EE-483), with `sourceRole` when the data model declares the type's `source_role` (EE-390) |
 | [`reference-methods.ts`](./reference-methods.ts) | The research method of every reference, from its id or its kind (EE-233) |
 | [`run-program.ts`](./run-program.ts) | Runs one level 3 process's program on a business and prints its trace (EE-340), for the loop. A person uses `naive process` ([interfaces](../src/interfaces/README.md#naive-process)); both start a run through [`start.ts`](../src/engine/program/start.ts) |
