@@ -227,12 +227,12 @@ Not built: the pack compiler, the agent per role, and the toolkit served over MC
 What each model checks: [the models of this view](run-lifecycle.md#814-the-models-of-this-view). What holds and what breaks (scenarios 6 to 20 are named with the scenario or there), each a folder in `models/`:
 
 - activity: `design.cfg` holds; `noguard.cfg` and `noreturn.cfg` break.
-- run-lifecycle: `rv-design.cfg` holds; `rv-nopin.cfg` and `rv-noguard.cfg` break.
+- run-lifecycle: rv-design holds; rv-nopin and rv-noguard break.
 - staleness: `st-design.cfg` holds; `st-noversions.cfg` and `st-norequest.cfg` break.
-- trigger-cycle: `tc-design.cfg` and `tc-acyclic.cfg` hold; `tc-nocheck.cfg` breaks.
-- action-effects: `ae-design.cfg`, `ae-line.cfg`, `ae-feeds.cfg` and `ae-two.cfg` hold.
-- fan-out: `fo-design.cfg`, `fo-fork.cfg`, `fo-after.cfg`, `fo-keys.cfg`, `fo-creates.cfg` and `fo-listens.cfg` hold.
-- request-owner: `ro-design.cfg`, `ro-one.cfg` and `ro-unowned.cfg` hold.
+- trigger-cycle: tc-design and tc-acyclic hold; tc-nocheck breaks.
+- action-effects: ae-design, ae-line, ae-feeds and ae-two hold.
+- fan-out: fo-design, fo-fork, fo-after, fo-keys, fo-creates and fo-listens hold.
+- request-owner: ro-design, ro-one and ro-unowned hold.
 - person-wait: `design.cfg` and `nodelegate.cfg` hold; `modelanswers.cfg`, `nodeadline.cfg` and `nolatch.cfg` break.
 - out-of-tries: `oot-design.cfg` holds.
 - last-look: `ll-design.cfg` holds.
@@ -240,10 +240,10 @@ What each model checks: [the models of this view](run-lifecycle.md#814-the-model
 - answer-again: `aa-design.cfg` holds.
 - missing-records: `mr-design.cfg` holds.
 - retire: `design.cfg` holds; `nofreeze.cfg` and `noguard.cfg` break.
-- workflow-run: WorkflowRunFixed, ConcurrentClaimed, ConcurrentClaimedCrash, ConcurrentDurableClaimed, WorkflowWait and WorkflowWaitDurable hold; WorkflowRun, Concurrent, ConcurrentDurable, WorkflowWaitNoAnswerFirst, WorkflowWaitOldReply and WorkflowWaitSkip break.
+- workflow-run: `WorkflowRunFixed.cfg`, `ConcurrentClaimed.cfg`, `ConcurrentClaimedCrash.cfg`, `ConcurrentDurableClaimed.cfg`, `WorkflowWait.cfg` and `WorkflowWaitDurable.cfg` hold; `WorkflowRun.cfg`, `Concurrent.cfg`, `ConcurrentDurable.cfg`, `WorkflowWaitNoAnswerFirst.cfg`, `WorkflowWaitOldReply.cfg` and `WorkflowWaitSkip.cfg` break.
 - loop: `LoopExact.cfg` holds; `Loop.cfg`, `LoopNoJournal.cfg`, `LoopRetryAnyFailure.cfg`, `LoopTrustsExit.cfg` and `LoopRetriesKilled.cfg` break.
-- recipe: Chart, Recipe and Landing (a killed accept) hold; ShippedGate, ShippedMask, ShippedRollback, LandingNoJournal and LandingAnyLock break.
-- work-instruction: `WorkInstruction-design.cfg` holds; `WorkInstruction-nopin.cfg` and `WorkInstruction-agentapproves.cfg` break.
+- recipe: `Chart.cfg`, `Recipe.cfg` and `Landing.cfg` (a killed accept) hold; `ShippedGate.cfg`, `ShippedMask.cfg`, `ShippedRollback.cfg`, `LandingNoJournal.cfg` and `LandingAnyLock.cfg` break.
+- work-instruction: WorkInstruction-design holds; WorkInstruction-nopin and WorkInstruction-agentapproves break.
 - subject-runs: `sr-design.cfg` and `sr-chart.cfg` hold.
 - subject-question: `sq-design.cfg` holds.
 - split-intake: `si-design.cfg` and `si-chart.cfg` hold.
