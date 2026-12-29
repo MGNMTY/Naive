@@ -2,6 +2,8 @@
 
 The model of [what an element's role needs from outside](../../capability-need.md): one element whose role requires one tool, one connection, the role's tooling and one run with the policy it holds. The lock at the start of a run is built in [`tool-lock.ts`](../../../../../packages/naive/src/engine/tool-lock.ts). The read at each call, the narrowing of a running worker's policy and the parked run's request are not built.
 
+Without them, a narrowing or a revoke reaches a running worker's sandbox when a person next runs `naive workers sandbox sync` ([the walk](../../../C5-channels-activities-conversations-identity-and-con/a-revoke-and-a-running-sandbox.md)), and not before.
+
 ## Files
 
 | File | Holds |
