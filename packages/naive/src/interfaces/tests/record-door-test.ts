@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 // A generated kind's lifecycle through the router (EE-305, EE-300) on a venture made with init-venture. No record
 // type is named in the router: each of these doors comes from its schema's transitions block, so what is tested
-// here is the one generic path, with a bug (the shared case lifecycle), a meeting (its own status and each agenda
+// here is the one generic path, with a bug and a support case (the shared case lifecycle), a meeting (its own status and each agenda
 // item's, which is a list item) and a goal (the plan lifecycle that replaced the hand-written table in goals.ts).
 //
 //   node packages/naive/src/interfaces/tests/record-door-test.ts
@@ -49,31 +49,71 @@ try {
   expect("init-venture makes the venture", init.status === 0, init.stderr);
   writeFileSync(join(dir, "people/people.json"), JSON.stringify({ venture: "v", mode: "solo", people: [{ id: "founder", name: "Torian", role: "founder" }] }, null, 2));
 
-  // A bug: the shared case lifecycle, where every move is anyone's, so the door only holds the table's own order.
-  const filed = await write("product/bugs/b1", bug("open"), "products-agent");
-  expect("an agent files a bug, which the table's first row allows from absent", filed.ok === true, filed);
+  // A bug: the shared case lifecycle, where every move is a person's, so an agent's is held as a draft (EE-628).
+  const agentFiles = await write("product/bugs/b1", bug("open"), "products-agent");
+  expect("an agent filing a bug is held as a draft, and no bug is written",
+    agentFiles.ok === true && agentFiles.result?.draft === true && /only a person/.test(agentFiles.result?.note ?? "") && !existsSync(join(dir, "product/bugs/b1.json")), agentFiles);
+  const filed = await write("product/bugs/b1", bug("open"));
+  expect("a person files it, which the table's first row allows from absent", filed.ok === true && filed.result?.draft !== true, filed);
   expect("the record says open", stored("product/bugs/b1.json").status === "open", stored("product/bugs/b1.json"));
 
-  const started = await write("product/bugs/b1", bug("in-progress"), "products-agent");
-  expect("an agent starts it, because starting is anyone's", started.ok === true && stored("product/bugs/b1.json").status === "in-progress", started);
+  const agentStarts = await write("product/bugs/b1", bug("in-progress"), "products-agent");
+  expect("an agent starting it is held as a draft, and it stays open",
+    agentStarts.ok === true && agentStarts.result?.draft === true && stored("product/bugs/b1.json").status === "open", agentStarts);
+  const started = await write("product/bugs/b1", bug("in-progress"));
+  expect("a person starts it", started.ok === true && stored("product/bugs/b1.json").status === "in-progress", started);
 
-  const unfixed = await write("product/bugs/b1", bug("open"), "products-agent");
-  expect("a move no row carries is refused, naming where it is and where it does not go",
-    unfixed.ok === false && /b1 is in-progress: a bug does not go from in-progress to open/.test(unfixed.error ?? "")
-    && unfixed.gate_rule === "record-lifecycle" && unfixed.refused_by === "bug", unfixed);
+  for (const agent of [undefined, "products-agent"]) {
+    const unfixed = await write("product/bugs/b1", bug("open"), agent);
+    expect(`a move no row carries is refused for ${agent ? "an agent" : "a person"}, naming where it is and where it does not go`,
+      unfixed.ok === false && /b1 is in-progress: a bug does not go from in-progress to open/.test(unfixed.error ?? "")
+      && unfixed.gate_rule === "record-lifecycle" && unfixed.refused_by === "bug", unfixed);
+  }
   expect("the refusal wrote nothing", stored("product/bugs/b1.json").status === "in-progress", stored("product/bugs/b1.json"));
 
-  const fixed = await write("product/bugs/b1", bug("fixed"), "products-agent");
-  expect("fixing it passes", fixed.ok === true && stored("product/bugs/b1.json").status === "fixed", fixed);
-  const dup = await write("product/bugs/b1", bug("duplicate"), "products-agent");
+  const agentFixes = await write("product/bugs/b1", bug("fixed"), "products-agent");
+  expect("an agent calling it fixed is held as a draft",
+    agentFixes.ok === true && agentFixes.result?.draft === true && stored("product/bugs/b1.json").status === "in-progress", agentFixes);
+  const fixed = await write("product/bugs/b1", bug("fixed"));
+  expect("a person calling it fixed passes", fixed.ok === true && stored("product/bugs/b1.json").status === "fixed", fixed);
+  const dup = await write("product/bugs/b1", bug("duplicate"));
   expect("a fixed bug does not become a duplicate: mark-duplicate comes from open or in-progress",
     dup.ok === false && /does not go from fixed to duplicate/.test(dup.error ?? ""), dup);
 
-  const edited = await write("product/bugs/b1", { ...bug("fixed"), title: "The page does not load on a phone" }, "products-agent");
-  expect("a write that keeps the status is a plain write", edited.ok === true && stored("product/bugs/b1.json").title === "The page does not load on a phone", edited);
+  const phone = { ...bug("fixed"), title: "The page does not load on a phone" };
+  const agentEdits = await write("product/bugs/b1", phone, "products-agent");
+  expect("an agent's change to a bug a person calls fixed is held too, though the status stays",
+    agentEdits.ok === true && agentEdits.result?.draft === true && stored("product/bugs/b1.json").title === "The page does not load", agentEdits);
+  const edited = await write("product/bugs/b1", phone);
+  expect("a person's write that keeps the status is a plain write", edited.ok === true && stored("product/bugs/b1.json").title === "The page does not load on a phone", edited);
 
-  const b2 = await write("product/bugs/b2", { ...bug("fixed"), id: "b2" }, "products-agent");
-  expect("a bug that is already fixed may be written whole, because every hop from absent is anyone's", b2.ok === true, b2);
+  const agentWhole = await write("product/bugs/b2", { ...bug("fixed"), id: "b2" }, "products-agent");
+  expect("an agent writing a bug whole as already fixed is held as a draft",
+    agentWhole.ok === true && agentWhole.result?.draft === true && !existsSync(join(dir, "product/bugs/b2.json")), agentWhole);
+  const b2 = await write("product/bugs/b2", { ...bug("fixed"), id: "b2" });
+  expect("a person may write a bug that is already fixed whole, because every hop from absent is a person's", b2.ok === true && b2.result?.draft !== true, b2);
+
+  // A support case: only a person moves it, and Naive's own triage (6.2.2.2) still fills in what a new one is about.
+  const supportCase = (more: Record<string, unknown>): Record<string, unknown> => ({ id: "c1", opened: "2026-12-08T10:00:00Z", channel: "email", kind: "problem", customer: "test-cafe", summary: "The draft is empty", status: "new", ...more });
+  const triaging = (input: unknown): Promise<Result> =>
+    call({ venture: "v", workspace: ws, route: "support/cases/c1", action: "write", actor: "agent", actor_id: "customer-service-agent", via: "program", input }) as Promise<Result>;
+  const programFiles = await triaging(supportCase({}));
+  expect("a program filing a case is held as a draft", programFiles.ok === true && programFiles.result?.draft === true && !existsSync(join(dir, "support/cases/c1.json")), programFiles);
+  const caseFiled = await write("support/cases/c1", supportCase({}));
+  expect("a person files a case", caseFiled.ok === true && caseFiled.result?.draft !== true, caseFiled);
+  const labels = { reason: "billing", severity: "P2" };
+  const agentLabels = await write("support/cases/c1", supportCase(labels), "customer-service-agent");
+  expect("an agent labelling a new case is held as a draft", agentLabels.ok === true && agentLabels.result?.draft === true && stored("support/cases/c1.json").reason === undefined, agentLabels);
+  const labelled = await triaging(supportCase(labels));
+  expect("Naive's own triage labels a new case", labelled.ok === true && labelled.result?.draft === false && stored("support/cases/c1.json").reason === "billing" && stored("support/cases/c1.json").severity === "P2", labelled);
+  const reworded = await triaging(supportCase({ ...labels, summary: "All is well" }));
+  expect("a program changing what the customer said is held", reworded.ok === true && reworded.result?.draft === true && stored("support/cases/c1.json").summary === "The draft is empty", reworded);
+  const programTakes = await triaging(supportCase({ ...labels, status: "open" }));
+  expect("a program taking the case on is held, because that is a person's", programTakes.ok === true && programTakes.result?.draft === true && stored("support/cases/c1.json").status === "new", programTakes);
+  const taken = await write("support/cases/c1", supportCase({ ...labels, status: "open" }));
+  expect("a person takes it on", taken.ok === true && stored("support/cases/c1.json").status === "open", taken);
+  const relabelled = await triaging(supportCase({ status: "open", reason: "billing", severity: "P3" }));
+  expect("once a person has taken it on, a program's change to its severity is held", relabelled.ok === true && relabelled.result?.draft === true && stored("support/cases/c1.json").severity === "P2", relabelled);
 
   // A meeting: only a person ends one, so an agent's close is held as a draft rather than refused.
   const called = await write("operations/meeting/m1", meeting("planned", [{ id: "a1", title: "What ships", status: "pending" }]), "operations-agent");
@@ -137,7 +177,10 @@ try {
 
   // A goal: the plan lifecycle, which is what the hand-written LIFECYCLE in engine/goals.ts used to say.
   const proposed = await write("strategy/goals/g1", goal("proposed"), "strategy-agent");
-  expect("an agent proposes a goal", proposed.ok === true, proposed);
+  expect("an agent proposing a goal is held as a draft",
+    proposed.ok === true && proposed.result?.draft === true && !existsSync(join(dir, "strategy/goals/g1.json")), proposed);
+  const planned = await write("strategy/goals/g1", goal("proposed"));
+  expect("a person proposes it", planned.ok === true && planned.result?.draft !== true && stored("strategy/goals/g1.json").status === "proposed", planned);
   const activated = await write("strategy/goals/g1", goal("active"));
   expect("a person activates it", activated.ok === true && stored("strategy/goals/g1.json").status === "active", activated);
   const agentMeets = await write("strategy/goals/g1", { ...goal("met"), result: { note: "eleven of them" } }, "strategy-agent");
