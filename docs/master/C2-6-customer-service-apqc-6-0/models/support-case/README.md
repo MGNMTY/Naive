@@ -12,6 +12,6 @@ A TLA+ model of the `support-case` node kind's lifecycle, written from its regis
 |---|---|
 | [`SupportCase.tla`](./SupportCase.tla) | The model: the status, who moved it last, and the drafts held for a person |
 | [`SupportCase-design.cfg`](./SupportCase-design.cfg) | The design, with `by: anyone` narrowed: `TypeOK`, `PersonOnly`, `SystemOnly` and `AgentNeverMoves` hold, and nothing leaves an absorbing state. 18 distinct states |
-| [`SupportCase-anyone.cfg`](./SupportCase-anyone.cfg) | The code today, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `file` itself |
+| [`SupportCase-anyone.cfg`](./SupportCase-anyone.cfg) | The code before, with `by: anyone` open to an agent. `AgentNeverMoves` is violated in 1 step: an agent fires `file` itself |
 
 Run pstack's statechart command (its `pstack/scripts/statechart`, TLC) on `SupportCase.tla` once per config with `--config <file>`.
