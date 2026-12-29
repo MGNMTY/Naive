@@ -65,11 +65,16 @@ export const onRecords = Effect.fnUntraced(function* <A>(read: KeeperShape["read
     if (!found && holder.kept.type === OWN) missing(path);
     return found ? JSON.stringify(found.value) : null;
   });
-  const namesIn = Effect.fnUntraced(function* (path: string) {
+  /** Every file below a folder, by its path from there. */
+  const filesIn = Effect.fnUntraced(function* (path: string) {
     const kept = inFolder(path);
     if (!kept.length) missing(path);
-    return (yield* Effect.forEach(kept, (k) => Effect.map(recordsOf(k), (rs) => rs.map((r) => `${k.before.slice(path.length + 1)}${r.id}${k.after}`)))).flat().toSorted();
+    return (yield* Effect.forEach(kept, (k) => Effect.map(recordsOf(k), (rs) => rs.map((r) => `${k.before.slice(path.length + 1)}${r.id}${k.after}`)))).flat();
   });
+  /** What stands in the folder itself: a file, or the folder a record has of its own, once. */
+  const entriesIn = (path: string) => Effect.map(filesIn(path), (all) => [...new Map(all.map((f) => { const name = f.split("/")[0]!; return [name, { name, isDirectory: name !== f }] as const; })).values()].toSorted((a, b) => (a.name < b.name ? -1 : 1)));
+  /** The files below it, with the folders they are in. */
+  const treeIn = (path: string) => Effect.map(filesIn(path), (all) => [...new Set(all.flatMap((f) => f.split("/").map((_, i, parts) => parts.slice(0, i + 1).join("/"))))].toSorted());
   const readText = Effect.fnUntraced(function* (path: string) { return (yield* textAt(path)) ?? (yield* new NotFound({ what: "record", path })); });
   const refused = (path: string): Effect.Effect<never, IoError> => Effect.fail(new IoError({ path, op: "write", cause: "a rule only reads" }));
   /** A path in the business's folder is answered here. Any other is the code's own, such as the phases, and is read as it is. */
@@ -78,9 +83,9 @@ export const onRecords = Effect.fnUntraced(function* <A>(read: KeeperShape["read
     exists: (path) => of(path, (rel) => rel === "" || inFolder(rel).length ? Effect.succeed(true) : Effect.map(textAt(rel), (t) => t !== null), () => ours.exists(path)),
     readText: (path) => of<ReturnType<FilesShape["readText"]>>(path, readText, () => ours.readText(path)),
     readBytes: (path) => of<ReturnType<FilesShape["readBytes"]>>(path, (rel) => Effect.map(readText(rel), (t) => Buffer.from(t)), () => ours.readBytes(path)),
-    list: (path) => of<ReturnType<FilesShape["list"]>>(path, namesIn, () => ours.list(path)),
-    listEntries: (path) => of<ReturnType<FilesShape["listEntries"]>>(path, (rel) => Effect.map(namesIn(rel), (names) => names.map((name) => ({ name, isDirectory: false }))), () => ours.listEntries(path)),
-    listTree: (path) => of<ReturnType<FilesShape["listTree"]>>(path, namesIn, () => ours.listTree(path)),
+    list: (path) => of<ReturnType<FilesShape["list"]>>(path, (rel) => Effect.map(entriesIn(rel), (all) => all.map((e) => e.name)), () => ours.list(path)),
+    listEntries: (path) => of<ReturnType<FilesShape["listEntries"]>>(path, entriesIn, () => ours.listEntries(path)),
+    listTree: (path) => of<ReturnType<FilesShape["listTree"]>>(path, treeIn, () => ours.listTree(path)),
     isDirectory: (path) => of(path, (rel) => Effect.succeed(rel === "" || inFolder(rel).length > 0), () => ours.isDirectory(path)),
     stat: (path) => of<ReturnType<FilesShape["stat"]>>(path, (rel) => Effect.sync(() => { missing(`when ${rel} was saved`); return null; }), () => ours.stat(path)),
     writeText: refused, writePrivate: refused, append: refused, createExclusive: refused, makeDirectory: refused, makeTempDirectory: refused, rename: refused, remove: refused, link: refused,

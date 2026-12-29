@@ -19,7 +19,7 @@ import { onRecords } from "./rule-files.ts";
 const acme = { id: "acme", value: { id: "acme", kind: "competitor", basis: "public-source", sources: [{ url: "https://example.org", read: "2020-01-01" }] } };
 const beta = { id: "beta", value: { id: "beta", kind: "competitor" } };
 const heard = { id: "acme", value: { competitor: "acme", last_seen: "2027-04-01" } };
-const holds: Readonly<Record<string, readonly Rec[]>> = { competitors: [acme, beta], "competitor-signals": [heard] };
+const holds: Readonly<Record<string, readonly Rec[]>> = { competitor: [acme, beta], "competitor-signals": [heard] };
 
 const onTables = <A>(rule: (_dir: string) => Effect.Effect<A, NaiveError, "kernel/Files">): Promise<A> =>
   runPromise(onRecords((place) => Effect.succeed(holds[place] ?? []), "/no-folder", rule("/no-folder")));
