@@ -42,9 +42,18 @@ export const RulesListOutput = Schema.Struct({
   ids: Schema.Array(Schema.String),
 });
 
+/** The two commits to compare, given together or not at all (EE-758). */
+const commits = { base: Schema.optional(Schema.String), head: Schema.optional(Schema.String) };
+
 export const RuleCheckInput = Schema.Struct({
   root: Schema.String,
   id: Schema.String,
+  ...commits,
+});
+
+export const CheckAllInput = Schema.Struct({
+  root: Schema.String,
+  ...commits,
 });
 
 export const RuleCheckOutput = Schema.Struct({
@@ -159,7 +168,7 @@ export const CAPABILITIES: readonly Capability[] = [
     actor: "agent",
     writes: false,
     longRunning: true,
-    inputSchema: RootInput,
+    inputSchema: CheckAllInput,
     outputSchema: SarifLogOutput,
   },
   {

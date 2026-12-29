@@ -38,10 +38,13 @@ const refuse = (id: string, why: string): never => {
   throw new Refused({ rule: "daedalus:rule-registry", message: `rule ${id} ${why}, so the log cannot name it` });
 };
 
+/** A path inside the repository as a relative reference (SARIF 3.4.3, RFC 3986): each name percent-encoded, with no `.` or empty segment. */
+const addressOf = (file: string): string => file.split("/").filter((name) => name !== "" && name !== ".").map(encodeURIComponent).join("/");
+
 /** A finding whose file is a plain path inside the repository and whose line is a whole number from 1 up, or a refusal. */
 const placed = (id: string, found: Located): Located => {
   const { file, line } = found;
-  if (file !== undefined && (file === "" || file.startsWith("/") || file.includes("\\") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(file) || file.split("/").includes(".."))) {
+  if (file !== undefined && (addressOf(file) === "" || file.startsWith("/") || file.includes("\\") || /^[A-Za-z][A-Za-z0-9+.-]*:/.test(file) || file.split("/").includes(".."))) {
     return refuse(id, `gave a finding in ${JSON.stringify(file)}, which is not a path inside the repository`);
   }
   if (line !== undefined && (file === undefined || !Number.isInteger(line) || line < 1)) {
@@ -76,7 +79,7 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
       built.result.ruleIndex = ruleIndex;
       built.result.properties = properties;
       if (at?.file !== undefined) {
-        built.setLocationArtifactUri({ uri: at.file, uriBaseId: SRCROOT });
+        built.setLocationArtifactUri({ uri: addressOf(at.file), uriBaseId: SRCROOT });
         if (at.line !== undefined) {
           built.setLocationRegion({ startLine: at.line, ...(at.snippet === undefined ? {} : { snippet: { text: at.snippet } }) });
           if (at.context !== undefined) {

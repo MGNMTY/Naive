@@ -30,7 +30,7 @@ Daedalus driving and driven ports ([EE-392](../../../../docs/decisions/EE-392.js
 A rule that cannot run, or that has no check of its own yet, is written into the log as a rule that could not run, and the rules after it still run.
 `--base <commit> --head <commit>` hands the two commits to the rules that compare two commits; `check <rule-id>`, the MCP tools and the HTTP port (`base` and `head`) take them the same way (EE-758).
 Without them such a rule is not started and is written as a rule that could not run; one commit without the other, an empty one, or one that begins with `-` is refused before anything starts.
-`check-range-test.ts` holds this, and `empty-commit-test.ts` holds the refusal of an empty commit at the MCP server and the HTTP port.
+`check-range-test.ts` holds this, and `empty-commit-test.ts` holds the refusal of an empty commit, or of a flag with nothing after it, at the command line, the MCP server and the HTTP port.
 The command exits 1 when a rule a change must pass failed or could not run.
 A finding in a file outside the repository, which a manifest that names such a path can cause, refuses the whole run, and there is no log.
 The MCP tool `daedalus_check_all` and the HTTP route `/v1/check/all` give the same log.

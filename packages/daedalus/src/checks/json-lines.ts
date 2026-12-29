@@ -42,12 +42,14 @@ export function placeInJson(text: string, path: JsonPath): Place | undefined {
   }
   if (at === undefined) return undefined;
   const lines = text.split("\n");
-  const index = file.getLineAndCharacterOfPosition(at.getStart(file)).line;
+  // Counted here, because the compiler also ends a line at U+2028, which JSON allows inside a string.
+  const index = text.slice(0, at.getStart(file)).split("\n").length - 1;
+  const bare = (line: string) => line.replace(/\r$/, "");
   const from = Math.max(0, index - 1);
   const to = Math.min(lines.length - 1, index + 1);
   return {
     line: index + 1,
-    snippet: lines[index]!,
-    ...(to > from ? { context: { startLine: from + 1, endLine: to + 1, snippet: lines.slice(from, to + 1).join("\n") } } : {}),
+    snippet: bare(lines[index]!),
+    ...(to > from ? { context: { startLine: from + 1, endLine: to + 1, snippet: bare(lines.slice(from, to + 1).join("\n")) } } : {}),
   };
 }
