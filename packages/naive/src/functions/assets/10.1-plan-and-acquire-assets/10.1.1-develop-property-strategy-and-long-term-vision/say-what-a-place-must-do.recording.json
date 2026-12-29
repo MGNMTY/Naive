@@ -1,0 +1,97 @@
+{
+  "use": "say-what-a-place-must-do",
+  "who": "a founder who needs a place for the business",
+  "wants": "A founder says what a place must do, and Naive works out what to ask next",
+  "commit": "d74eabc04b7d0d19c0255d721bc3f7e79b29f9be",
+  "changed": false,
+  "at": "2026-12-26T17:40:54.708Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start the property strategy, and Naive asks for the goal and the requirement it lacks",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 10.1.1",
+      "exit": 5,
+      "saw": "Question 98agn. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  The goal is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  What it needs:\n    statement (needed): The goal in one sentence\n    kind (needed): venture: the end the venture exists for. owner: what the owners intend once it is reached (hold, sell, list, wind down). scale: how far through the phases the venture means to go. product, function: a goal of one product or function. learning: what the venture must find out\n\n  naive process yes 98agn --by <you> --set statement=\"...\" --set kind=\"...\"\n  naive process no 98agn --by <you>   if you do not have it yet\n\nQuestion tgsc2. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  The requirement is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Appraise the external environment.\n\n  What it needs:\n    statement (needed)\n    derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)\n\n  naive process yes tgsc2 --by <you> --set statement=\"...\" --set derives_from=\"...\"\n  naive process no tgsc2 --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say what the business is after",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 98agn --by Founder --set 'statement=TEST goal: open a test room for ten people' --set kind=product",
+      "exit": 5,
+      "saw": "Your yes is recorded, Founder.\n\n1 question you have seen still waits: tgsc2. naive process shows it.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look at what is still asked",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process",
+      "exit": 0,
+      "saw": "1 question waits on you.\n\nQuestion tgsc2. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  The requirement is not written down yet, and only a person can give the first one.\n\n  Waiting for it: Appraise the external environment.\n\n  What it needs:\n    statement (needed)\n    derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)\n\n  naive process yes tgsc2 --by <you> --set statement=\"...\" --set derives_from=\"...\"\n  naive process no tgsc2 --by <you>   if you do not have it yet",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say what the place must do",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes tgsc2 --by Founder --set 'statement=TEST requirement: a test room that seats ten test people' --set derives_from=goal-1",
+      "exit": 1,
+      "saw": "Your yes is recorded, Founder.\nStopped: Develop property strategy and long term vision (10.1.1) cannot go further yet.\n  It needs this first: a goal is active.\n  Held back: Confirm alignment of property requirements with business strategy.\n  It needs this first: a requirement that binds the assets function is on record.\n  Held back: Appraise the external environment.\n  One later part of this process is not in Naive yet, so nothing is asked of you there.",
+      "missing": [
+        "no \"a requirement that binds the assets function is on record\", and it was there"
+      ]
+    },
+    {
+      "step": "Type",
+      "says": "I put the goal in force",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts goals status goal-1 active --by Founder",
+      "exit": 0,
+      "saw": "goal-1: proposed -> active by Founder at 2026-12-26T17:40:53Z (provenance 108d0c033d2d)",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "Naive goes on with the goal, and says it needs a model to word the question",
+      "at": [
+        "harness",
+        "models"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 10.1.1",
+      "exit": 5,
+      "saw": "Question 2wky2. Develop property strategy and long term vision (10.1.1). Asked on 26 December 2026.\n\n  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.\n  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.\n  Say yes once it is fixed, and the work goes on.\n\n  Waiting for it: Confirm alignment of property requirements with business strategy.\n\n  naive process yes 2wky2 --by <you>\n  naive process no 2wky2 --by <you>   to leave it for later",
+      "missing": []
+    }
+  ]
+}

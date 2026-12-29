@@ -5,6 +5,8 @@ import { readFileSync } from "node:fs";
 import { splitField, type Register } from "../../checks/check-document-contents.ts";
 import { readSchema } from "../../records/index.ts";
 import { type Json, validateValue } from "../../records/validate.ts";
+import { everyRecord } from "./run-silent-activity-for-tests.ts";
+import { SPECIFIED } from "./silent-activities.ts";
 import { TEST_RECORDS } from "./test-records.ts";
 
 type Shape = { readonly properties?: Readonly<Record<string, Shape>>; readonly items?: Shape; readonly type?: string | readonly string[] };
@@ -62,7 +64,12 @@ ok("every field the register names on a record Assets owns has a value there", n
   const s = splitField(f), record = s && TEST_RECORDS[s.type];
   return s && record && valueAt(record, stepsOf(s.path)) === undefined ? [`${at}: ${f} is empty`] : [];
 }));
-ok("every item the register calls held is held on a record Assets owns", named.filter((n) => n.held && !TEST_RECORDS[splitField(n.f)?.type ?? ""]).map((n) => `${n.at}: ${n.f}`));
+/** A decision the activity's own run leaves, once a person has answered it. No function owns a decision, so it is no record of Assets. */
+const answered = (activity: string): readonly Json[] => { const s = SPECIFIED.find((x) => x.activity === activity); return s ? everyRecord(s).filter(([t, v]) => t === "decision-record" && v["status"] === "decided").map(([, v]) => v as Json) : []; };
+ok("every item the register calls held is held on a record Assets owns, or on a decision a run of that activity leaves", named.filter((n) => {
+  const s = splitField(n.f);
+  return n.held && !TEST_RECORDS[s?.type ?? ""] && !(s?.type === "decision-record" && answered(n.at.split(" ")[0] ?? "").some((v) => valueAt(v, stepsOf(s.path)) !== undefined));
+}).map((n) => `${n.at}: ${n.f}`));
 
 console.log(`${pass} pass, ${fail} fail; ${named.length} fields named by ${register.rows.length} documents`);
 if (fail > 0) process.exitCode = 1;
