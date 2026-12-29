@@ -143,10 +143,10 @@
     {
      "item": "A dated rating of how well each group's work is served by its people, steps, information and tools",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No record type in the model holds it; drafted performance-assessment would, in its judgement and gap with the day it was judged, because process.measures counts runs and says nothing about how well the people, steps and tools serve the work. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "performance-assessment.judgement and summary hold it, with assessed_on for the day it was judged, because process.measures counts runs and says nothing about how well the people, steps and tools serve the work. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "performance-assessment"
     },
     {
      "item": "What the business loses where a group cannot do its work",
@@ -5068,10 +5068,10 @@
     {
      "item": "Whether each project is on course, at risk or off course, with the reason",
      "state": "absent",
-     "fix": "add-field",
-     "note": "no record type in the model holds it; drafted performance-assessment would, in its judgement, gap and causes, with the project as its subject; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
+     "fix": "other-record",
+     "note": "performance-assessment.judgement, summary and causes hold it, with the project as its record; project.status tells only its place in the lifecycle. Part of this is not in the source of this row (an on course, at risk or off course mark with its reason for each project): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "performance-assessment"
     },
     {
      "item": "Money spent on each project beside what was allowed",
