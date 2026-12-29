@@ -231,7 +231,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 
 | Quality | Target | Measured by |
 |---|---|---|
-| One owner per record type | every record type of Assets has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check lists only `permit` and `waste-manifest` as having no settled writer in code yet |
+| One owner per record type | every record type of Assets has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the placement check lists `access-grant`, `lease`, `permit` and `waste-manifest` as having no settled writer |
 | No orphan read | every input has a writer, a computing element or a request | the same script |
 | A person commits | no agent signs a lease, approves a build, or disposes of an item | the design configs of the six shapes, Lease and FixedAsset |
 | One fact, one place | cost sits on the work order, the lease and the capital plan line, each citing its spend line, and is never copied from the spend register | not measured yet |
@@ -385,7 +385,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 ## Open work
 
 - The access grant's contract brought to owner 10.0.
-- The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
+- The writers of `access-grant`, `lease`, `permit` and `waste-manifest` settled in code, so the placement check proves their owners.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions AS-2 and AS-4 to AS-8.
 - Gap rows 7, 9, 10 and 11, and row 5 of the `lease` kind.

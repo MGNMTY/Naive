@@ -3,7 +3,8 @@ import { heldLikeItsParent, readersOfWhatItWrites, readsAndWritesExist, servesIt
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CreditDecision, CreditReviewDue, CreditScoreComputation, CustomerAccount, Exposure, ExposureComputation, FinanceAgent } from "../../../../../shared/owed.ts";
+import { CreditDecision, CreditReviewDue, CreditScoreComputation, Exposure, ExposureComputation, FinanceAgent } from "../../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { Invoice } from "../../../../../../records/types/invoice.record.ts";
 import { Payment } from "../../../../../../records/types/payment.record.ts";
 import { Policy } from "../../../../../../records/types/policy.record.ts";
