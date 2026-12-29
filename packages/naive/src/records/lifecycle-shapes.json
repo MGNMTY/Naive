@@ -409,6 +409,83 @@
         "cancel": "Only a person cancels {id}."
       }
     },
+    "opening": {
+      "start": "opened",
+      "absorbing": [
+        "filled",
+        "closed"
+      ],
+      "rows": [
+        {
+          "event": "approve",
+          "from": "opened",
+          "to": "approved",
+          "who": "person"
+        },
+        {
+          "event": "post",
+          "from": "approved",
+          "to": "posted",
+          "who": "person"
+        },
+        {
+          "event": "revise",
+          "from": "approved",
+          "to": "opened",
+          "who": "person"
+        },
+        {
+          "event": "revise",
+          "from": "posted",
+          "to": "opened",
+          "who": "person"
+        },
+        {
+          "event": "fill",
+          "from": "approved",
+          "to": "filled",
+          "who": "person"
+        },
+        {
+          "event": "fill",
+          "from": "posted",
+          "to": "filled",
+          "who": "person"
+        },
+        {
+          "event": "close",
+          "from": "opened",
+          "to": "closed",
+          "who": "person"
+        },
+        {
+          "event": "close",
+          "from": "approved",
+          "to": "closed",
+          "who": "person"
+        },
+        {
+          "event": "close",
+          "from": "posted",
+          "to": "closed",
+          "who": "person"
+        }
+      ],
+      "stages": {
+        "opened": "proposed",
+        "approved": "open",
+        "posted": "open",
+        "filled": "done",
+        "closed": "gone"
+      },
+      "why": {
+        "approve": "Only a person approves {id}, because approving commits the business to hire.",
+        "post": "Only a person posts {id}, because posting speaks for the business outside the box.",
+        "revise": "Only a person sends {id} back to be approved again, because the notice no longer says what is true.",
+        "fill": "Only a person fills {id}, because a hire is a person's signed act.",
+        "close": "Only a person closes {id}, giving the reason."
+      }
+    },
     "mirror": {
       "start": "pending",
       "absorbing": [

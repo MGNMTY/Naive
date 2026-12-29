@@ -169,7 +169,7 @@ TLC 1.8.0 results for the models these kinds use:
 | InvoicePayment.cfg | holds: NeverOverpaid, SettledMeansPaid, VoidMeansNothingPaid, NoPaymentOnDraft (476 distinct states) |
 | InvoicePaymentNaive.cfg | breaks NeverOverpaid |
 
-The lifecycle shapes (commitment, register, document, request, run, case, mirror) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds, and each but mirror has an anyone config that breaks AgentNeverMoves. No event of mirror was ever open to anyone, so [Mirror-design.cfg](../D2-element-and-record-type-modules-in-effect/models/record-types/Mirror-design.cfg) is its only config. The view of the kinds that share the shape names them.
+The lifecycle shapes (commitment, register, document, request, run, case, mirror) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds, and each has an anyone config that breaks AgentNeverMoves. The view of the kinds that share the shape names them.
 
 ### Scenario 2: a founder records a SAFE (9.7.4)
 

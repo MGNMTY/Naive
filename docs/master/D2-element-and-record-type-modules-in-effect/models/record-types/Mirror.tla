@@ -1,18 +1,17 @@
 ---- MODULE Mirror ----
-\* The shared mirror lifecycle of these schema-generated kinds: pay-deduction, withholding-statement.
-\* Written from their transitions blocks, one row per move. who: system (the connection's report from the outside system
-\* of record). No person, code or agent in the box moves one of these records, so there is no draft and no act to narrow,
-\* and one config checks it.
+\* The lifecycle of a record another system decides, which Naive only copies: benefit-enrollment, benefit-claim, pay-deduction and withholding-statement.
+\* Written from their transitions blocks, one row per move. Every event is the connection's own. Narrowed FALSE is the bug:
+\* the events left open to anyone, so a model could say that a claim was paid.
 EXTENDS Naturals, Sequences
 CONSTANT Narrowed
 Rows == <<
-    [e |-> "create", from |-> "absent", to |-> "pending", who |-> "system"],
-    [e |-> "accept", from |-> "pending", to |-> "accepted", who |-> "system"],
-    [e |-> "refuse", from |-> "pending", to |-> "refused", who |-> "system"],
-    [e |-> "appeal", from |-> "refused", to |-> "pending", who |-> "system"],
-    [e |-> "end", from |-> "accepted", to |-> "ended", who |-> "system"],
-    [e |-> "end", from |-> "refused", to |-> "ended", who |-> "system"],
-    [e |-> "end", from |-> "pending", to |-> "ended", who |-> "system"]
+    [e |-> "create", from |-> "absent", to |-> "pending", who |-> IF Narrowed THEN "system" ELSE "draft"],
+    [e |-> "accept", from |-> "pending", to |-> "accepted", who |-> IF Narrowed THEN "system" ELSE "draft"],
+    [e |-> "refuse", from |-> "pending", to |-> "refused", who |-> IF Narrowed THEN "system" ELSE "draft"],
+    [e |-> "appeal", from |-> "refused", to |-> "pending", who |-> IF Narrowed THEN "system" ELSE "draft"],
+    [e |-> "end", from |-> "accepted", to |-> "ended", who |-> IF Narrowed THEN "system" ELSE "draft"],
+    [e |-> "end", from |-> "refused", to |-> "ended", who |-> IF Narrowed THEN "system" ELSE "draft"],
+    [e |-> "end", from |-> "pending", to |-> "ended", who |-> IF Narrowed THEN "system" ELSE "draft"]
   >>
 Absorbing == {"ended"}
 VARIABLES status, by, held

@@ -44,9 +44,10 @@ type Schema = {
  * Postgres folds an unquoted name to lower case, and refuses its own reserved words as a column name. A field named
  * `for`, `case` or `primary` is real (survey-response has `case`, icp has `primary`), so such a name gets a trailing
  * underscore rather than a quoted column, which would make every query that reads it quote it too. A field that
- * collides with a column of ours, such as `business`, moves aside the same way: ours decides.
+ * collides with a column of ours, such as `business`, moves aside the same way: ours decides. ./column-names-test.ts
+ * tries every word Postgres knows.
  */
-const RESERVED = new Set("all analyse analyze and any array as asc asymmetric both case cast check collate column constraint create current_catalog current_date current_role current_time current_timestamp current_user default deferrable desc distinct do else end except false fetch for foreign from grant group having in initially intersect into lateral leading limit localtime localtimestamp not null offset on only or order placing primary references returning select session_user some symmetric system_user table then to trailing true union unique user using variadic when where window with".split(" "));
+const RESERVED = new Set("all analyse analyze and any array as asc asymmetric both case cast check collate column constraint create current_catalog current_date current_role current_time current_timestamp current_user default deferrable desc distinct do else end except false fetch for foreign from grant group having in initially intersect into lateral leading limit localtime localtimestamp not null offset on only or order placing primary references returning select session_user some symmetric system_user table then to trailing true union unique user using variadic when where window with authorization binary collation concurrently cross current_schema freeze full ilike inner is isnull join left like natural notnull outer overlaps right similar tablesample verbose".split(" "));
 const OURS = new Set("business id n known during rest".split(" "));
 
 const columnName = (field: string): string => {

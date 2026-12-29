@@ -1,0 +1,893 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "job-requisition.schema.json",
+  "title": "Job requisition",
+  "description": "One seat the business wants a person to fill: why it is open and why an agent cannot do the work, the job and what it truly calls for, its grade, pay and dates, who opened it and who hires, the ways it is looked for and how candidates will be judged. A person approves it before it is posted, and it ends filled or closed with a reason. At <business>/people/requisitions/<id>.json (schema.org JobPosting (title, employmentType, baseSalary, qualifications, experienceRequirements, datePosted, validThrough); ISO 30405:2023 recruitment (job description, person specification)).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "seat",
+    "reason",
+    "why_person",
+    "hiring_manager"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "opened",
+        "approved",
+        "posted",
+        "filled",
+        "closed"
+      ],
+      "description": "Where it stands in the opening lifecycle; it starts opened and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "description": "The job's title",
+      "minLength": 1
+    },
+    "seat": {
+      "type": "string",
+      "description": "The role id of the team plan's seat it fills",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "org_unit": {
+      "type": "string",
+      "description": "The org unit the seat sits in"
+    },
+    "reason": {
+      "enum": [
+        "vacancy",
+        "new-work",
+        "replacement-planned"
+      ],
+      "description": "Why the job is to be filled"
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The person whose seat it was, when somebody left or is leaving"
+    },
+    "why_person": {
+      "type": "string",
+      "description": "Why an agent cannot do the work",
+      "minLength": 1
+    },
+    "opened_by": {
+      "type": "string",
+      "description": "The person who opened it"
+    },
+    "opened_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was opened"
+    },
+    "hiring_manager": {
+      "type": "string",
+      "description": "The person who hires, and who is told of every change"
+    },
+    "duties": {
+      "type": "array",
+      "description": "What the person will do, one task per line",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "description": "The task",
+            "minLength": 1
+          },
+          "share": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1,
+            "description": "The part of the working time it takes, from 0 to 1"
+          }
+        }
+      }
+    },
+    "openings": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "How many people it hires for this one seat's work; one when left out"
+    },
+    "employment_type": {
+      "enum": [
+        "full-time",
+        "part-time",
+        "contractor",
+        "temporary",
+        "intern",
+        "volunteer",
+        "per-diem"
+      ],
+      "description": "schema.org employmentType"
+    },
+    "place": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "kind"
+      ],
+      "description": "Where the work is done",
+      "properties": {
+        "kind": {
+          "enum": [
+            "on-site",
+            "remote",
+            "hybrid"
+          ],
+          "description": "At a place, away from one, or some of each"
+        },
+        "location": {
+          "type": "string",
+          "description": "The town or site, when there is one"
+        },
+        "travel": {
+          "type": "string",
+          "description": "How much travel it takes"
+        }
+      }
+    },
+    "needs": {
+      "type": "array",
+      "description": "The skills and qualifications the work truly calls for, and nothing it does not",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "text",
+          "kind"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "text": {
+            "type": "string",
+            "description": "What the work calls for",
+            "minLength": 1
+          },
+          "skill": {
+            "type": "string",
+            "description": "The skill id it is, when the register holds it"
+          },
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "The level of the skill the work takes"
+          },
+          "kind": {
+            "enum": [
+              "essential",
+              "helpful"
+            ],
+            "description": "Whether the work cannot be done without it"
+          },
+          "why": {
+            "type": "string",
+            "description": "The task that calls for it"
+          }
+        }
+      }
+    },
+    "experience": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How much experience its tasks take, and of what kind",
+      "properties": {
+        "years": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Years of it"
+        },
+        "of": {
+          "type": "string",
+          "description": "In what work"
+        },
+        "why": {
+          "type": "string",
+          "description": "The tasks that take it"
+        }
+      }
+    },
+    "classification": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "Where the position is placed, and by which rule",
+      "properties": {
+        "grade": {
+          "type": "string",
+          "description": "The pay grade or band it sits in"
+        },
+        "rule": {
+          "type": "string",
+          "description": "The rule that places it there"
+        },
+        "overtime_paid": {
+          "type": "boolean",
+          "description": "Whether overtime is paid, which rests on its duties and salary and never on its title"
+        },
+        "overtime_why": {
+          "type": "string",
+          "description": "The duties and the salary that decide it"
+        },
+        "placed_by": {
+          "type": "string",
+          "description": "The person who placed it"
+        },
+        "placed_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was placed"
+        }
+      }
+    },
+    "pay": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "currency",
+        "per"
+      ],
+      "description": "The pay range the business will offer",
+      "properties": {
+        "min": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The least"
+        },
+        "max": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The most"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        },
+        "per": {
+          "enum": [
+            "hour",
+            "day",
+            "month",
+            "year",
+            "project"
+          ],
+          "description": "The period it is for"
+        }
+      }
+    },
+    "dates": {
+      "type": "array",
+      "description": "The dates people work to, each with what it rests on; a moved date keeps what it was",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "date"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "enum": [
+              "posted-by",
+              "applications-close",
+              "decide-by",
+              "fill-by",
+              "starts"
+            ],
+            "description": "Which date it is"
+          },
+          "date": {
+            "type": "string",
+            "format": "date"
+          },
+          "rests_on": {
+            "type": "string",
+            "description": "What the date rests on"
+          },
+          "moved_from": {
+            "type": "string",
+            "format": "date",
+            "description": "The date it was before it moved"
+          },
+          "moved_why": {
+            "type": "string",
+            "description": "Why it moved"
+          }
+        }
+      }
+    },
+    "approval": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "answer",
+        "why"
+      ],
+      "description": "The answer to the request to fill the seat",
+      "properties": {
+        "answer": {
+          "enum": [
+            "yes",
+            "yes-with-conditions",
+            "no"
+          ],
+          "description": "Yes, yes with conditions, or no"
+        },
+        "conditions": {
+          "type": "array",
+          "description": "What the yes hangs on",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "why": {
+          "type": "string",
+          "description": "The reason for the answer"
+        },
+        "decision": {
+          "type": "string",
+          "description": "The decision record a person took"
+        }
+      }
+    },
+    "ways": {
+      "type": "array",
+      "description": "The ways chosen to look for people, before anyone is sought",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "way",
+          "why"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "way": {
+            "enum": [
+              "own-people",
+              "referral",
+              "job-board",
+              "networking-site",
+              "advertising",
+              "event",
+              "headhunting",
+              "agency"
+            ],
+            "description": "How people are looked for"
+          },
+          "where": {
+            "type": "string",
+            "description": "The channel, site or firm"
+          },
+          "cost": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "value",
+              "currency"
+            ],
+            "description": "What it may cost",
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$"
+              }
+            }
+          },
+          "why": {
+            "type": "string",
+            "description": "Why this way for this job",
+            "minLength": 1
+          },
+          "reaches": {
+            "type": "string",
+            "description": "Whom this way reaches that the others miss",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "description": "The person or role who carries it out",
+            "minLength": 1
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is to be done"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was done"
+          }
+        }
+      }
+    },
+    "judged_by": {
+      "type": "array",
+      "description": "The tools candidates are judged with, chosen before the first interview and the same for everyone",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "tool",
+          "shows"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "tool": {
+            "type": "string",
+            "description": "The assessment tool they are judged with, such as an interview, a work sample or a test",
+            "minLength": 1
+          },
+          "stage": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "Which round it is used in"
+          },
+          "shows": {
+            "type": "array",
+            "description": "The ids of the needs it shows",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "pass_at": {
+            "type": "string",
+            "description": "What counts as good enough"
+          },
+          "run_by": {
+            "type": "string",
+            "description": "The person who runs it"
+          }
+        }
+      }
+    },
+    "tools_fixed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the tools were fixed; no interview is held before it"
+    },
+    "posted": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on"
+      ],
+      "description": "Where the notice is up, once it is posted",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it went up"
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day to apply"
+        },
+        "inside": {
+          "type": "boolean",
+          "description": "Whether the business's own people can see it"
+        },
+        "takes_down": {
+          "type": "string",
+          "description": "The person or role who takes it down"
+        },
+        "places": {
+          "type": "array",
+          "description": "Every place the notice is up, inside and outside",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "where"
+            ],
+            "properties": {
+              "where": {
+                "type": "string",
+                "description": "The place",
+                "minLength": 1
+              },
+              "url": {
+                "type": "string",
+                "format": "uri",
+                "description": "Its address, when it has one"
+              }
+            }
+          }
+        },
+        "wording_checked": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "by",
+            "on"
+          ],
+          "description": "The check that the wording prefers nobody for the group they are in",
+          "properties": {
+            "by": {
+              "type": "string",
+              "description": "The person who checked it",
+              "minLength": 1
+            },
+            "on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day it was checked"
+            },
+            "found": {
+              "type": "string",
+              "description": "What had to be changed",
+              "minLength": 1
+            }
+          }
+        }
+      }
+    },
+    "changes": {
+      "type": "array",
+      "description": "Each change after it was opened: what it said before stays in the record's history",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on",
+          "what",
+          "why"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date"
+          },
+          "what": {
+            "type": "string",
+            "description": "What changed",
+            "minLength": 1
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it changed",
+            "minLength": 1
+          },
+          "needs_approval": {
+            "type": "boolean",
+            "description": "Whether it must be approved again"
+          },
+          "told": {
+            "type": "array",
+            "description": "The people who had to know and have seen it",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "notice": {
+            "enum": [
+              "corrected-in-place",
+              "put-up-again",
+              "not-posted-yet"
+            ],
+            "description": "What the change does to the notice"
+          },
+          "applicants_told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day those who had already applied were told"
+          }
+        }
+      }
+    },
+    "closed": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "why"
+      ],
+      "description": "How it ended",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it ended"
+        },
+        "why": {
+          "enum": [
+            "filled",
+            "refused",
+            "no-longer-needed",
+            "an-agent-can-do-it",
+            "no-budget",
+            "no-suitable-candidate"
+          ],
+          "description": "Why it ended"
+        },
+        "note": {
+          "type": "string",
+          "description": "The reason in a sentence"
+        }
+      }
+    },
+    "hours": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [],
+      "description": "The working hours and days",
+      "properties": {
+        "a_week": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Hours a week"
+        },
+        "days": {
+          "type": "string",
+          "description": "Which days, and from when to when",
+          "minLength": 1
+        }
+      }
+    },
+    "if_left_empty": {
+      "type": "string",
+      "description": "What goes wrong if the seat stays empty",
+      "minLength": 1
+    },
+    "budget": {
+      "type": "string",
+      "description": "The budget the pay comes from; whether it still fits is worked out from the two",
+      "minLength": 1
+    },
+    "ends_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the job ends, when it is not a lasting one"
+    },
+    "how_to_apply": {
+      "type": "string",
+      "description": "How to apply and what to send; the last day is posted.until",
+      "minLength": 1
+    },
+    "next_step": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "what"
+      ],
+      "description": "What the hiring manager has to do next",
+      "properties": {
+        "what": {
+          "type": "string",
+          "description": "The step",
+          "minLength": 1
+        },
+        "by": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it is due"
+        }
+      }
+    },
+    "steps": {
+      "type": "array",
+      "description": "The steps of the search and who does each",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "step"
+        ],
+        "properties": {
+          "step": {
+            "enum": [
+              "read-applications",
+              "first-calls",
+              "interviews",
+              "references",
+              "decide"
+            ],
+            "description": "Which step it is"
+          },
+          "who": {
+            "type": "string",
+            "description": "The person who does it",
+            "minLength": 1
+          },
+          "by_when": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is to be done"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was done"
+          }
+        }
+      }
+    },
+    "stands_in": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "person"
+      ],
+      "description": "Who decides while the hiring manager is away",
+      "properties": {
+        "person": {
+          "type": "string",
+          "description": "The person who stands in",
+          "minLength": 1
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day"
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day"
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Job requisition follows the opening lifecycle",
+      "default": "opened",
+      "states": {
+        "opened": {
+          "stage": "proposed"
+        },
+        "approved": {
+          "stage": "open"
+        },
+        "posted": {
+          "stage": "open"
+        },
+        "filled": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "closed": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as opened"
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving commits the business to hire."
+        },
+        "post": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person posts {id}, because posting speaks for the business outside the box."
+        },
+        "revise": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person sends {id} back to be approved again, because the notice no longer says what is true."
+        },
+        "fill": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person fills {id}, because a hire is a person's signed act."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, giving the reason."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "opened"
+        },
+        {
+          "from": "opened",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "post",
+          "to": "posted"
+        },
+        {
+          "from": "approved",
+          "on": "revise",
+          "to": "opened"
+        },
+        {
+          "from": "posted",
+          "on": "revise",
+          "to": "opened"
+        },
+        {
+          "from": "approved",
+          "on": "fill",
+          "to": "filled"
+        },
+        {
+          "from": "posted",
+          "on": "fill",
+          "to": "filled"
+        },
+        {
+          "from": "opened",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "approved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "posted",
+          "on": "close",
+          "to": "closed"
+        }
+      ]
+    }
+  ]
+}
