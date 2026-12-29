@@ -7,7 +7,7 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { answerTo, asking, deciding, entryOf, exitOf, refOf, settledDecision, settledRequest, tasksOf, type Wants } from "../../../ask-and-decide.ts";
-import { cashFor, costOf, heldTo, linesOf, money, nameOf, type Planned, plansOf, sayingWhatWaits, standing, text } from "../../planned-purchases.ts";
+import { cashFor, costOf, linesOf, money, nameOf, type Planned, plansOf, sayingWhatWaits, standing, text } from "../../planned-purchases.ts";
 
 /** The name of the request for the loan a decision chose, as every process names it (EE-609). */
 const named = (decision: string): string => requestIdFor(FinancialInstrument, { type: DecisionRecord, id: decision });
@@ -49,10 +49,10 @@ const wants: Wants = (f) => {
     }];
   });
 };
-const decide = heldTo(deciding({
-  title: "Put to a person how a purchase is paid for", reads: [MaintenancePlan, Budget], mayRead: [], wants, ids: PAY,
+const decide = deciding({
+  title: "Put to a person how a purchase is paid for", reads: [MaintenancePlan, Budget], mayRead: [], wants, ways: Object.keys(WAYS), ids: PAY,
   words: "Give one candidate for each of the ways shown, with the way's own id, proposed by the agent assets-agent. Each says in `why` what that way costs, and names no price, rate or fee that is not shown. Give a reason for what the purchase costs, citing the plan, and one for what the budget opens with and what it leaves for this purchase, citing the budget. Write each sum as it is shown. Add nothing that is not shown, and choose nothing.",
-}), Object.keys(WAYS), wants);
+});
 
 // The answer is what counts here, so a loan is asked for even when the plan already says that it is borrowed.
 const wantsLoan: Wants = (f) => {

@@ -1,10 +1,10 @@
 // What the processes of 10.2 share about the purchases a maintenance plan lists: which plans count, what cash is left in
-// the month a purchase is needed, how the decision about one is named, and what a model may put in that decision.
-import type { Check, Facts, Rec, Task } from "../../../engine/program/program.ts";
+// the month a purchase is needed, and how the decision about one is named.
+import type { Check, Facts } from "../../../engine/program/program.ts";
 import { Budget } from "../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../records/types/decision-record.record.ts";
 import { MaintenancePlan } from "../../../records/types/maintenance-plan.record.ts";
-import type { Part, Value, Wants } from "../ask-and-decide.ts";
+import type { Value } from "../ask-and-decide.ts";
 import { live, refOf } from "../ask-and-decide.ts";
 
 type Money = { readonly value: number; readonly currency: string };
@@ -71,28 +71,6 @@ export const nameOf = (f: Facts, begins: string, all: readonly Planned[], p: Pla
 };
 /** Where a decision stands. One a person withdrew is not asked again. */
 export const standing = (f: Facts, id: string): string | null => { const d = decisionOf(f, id); return d ? String(d["status"]) : null; };
-
-/**
- * Holds a model to the ways that are open and to the records it was shown. An answer is a candidate's id, and later work
- * reads it, so the ids are code's. A candidate that carries a change to a record is refused too, because an answer would write it.
- */
-export const heldTo = (p: Part, ways: readonly string[], wants: Wants): Part => {
-  const wrong = (d: Rec, f: Facts): string | null => {
-    const v = d.value as Value, got = list(v, "candidates"), may = wants(f).find((w) => w.id === d.id)?.shows["may_cite"];
-    const ids = got.map((c) => String(c["id"])), cited = list(v, "reasons").flatMap((r) => list(r, "citations")).map((c) => String(c["ref"]));
-    if (ids.toSorted().join() !== ways.toSorted().join()) return `the candidates have to be ${ways.join(", ")}, each once, and they are ${ids.join(", ") || "none"}`;
-    const extra = got.flatMap((c) => Object.keys(c)).find((k) => !["id", "label", "why", "proposed_by"].includes(k));
-    if (extra) return `a candidate holds only id, label, why and proposed_by, and one holds ${extra}`;
-    if (got.some((c) => (c["proposed_by"] as Value | undefined)?.["kind"] !== "agent")) return "each candidate is proposed by an agent";
-    // The plan it is about is shown first, and `nameOf` knows a decision by that citation.
-    const plan = Array.isArray(may) ? may[0] : undefined;
-    if (typeof plan === "string" && !cited.includes(plan)) return `no reason cites ${plan}, the plan it is about`;
-    const strange = cited.find((r) => !(Array.isArray(may) && may.includes(r)));
-    return strange === undefined ? null : `${strange} is not a record that was shown`;
-  };
-  const hold = (t: Task): Task => t.kind === "generate" ? { ...t, refuse: (d, f, all) => t.refuse?.(d, f, all) ?? wrong(d, f) } : t;
-  return { ...p, tasks: [hold(p.tasks[0]), hold(p.tasks[1])] };
-};
 
 /** An exit check that says, when it passes, which purchases it had to leave out and why. */
 export const sayingWhatWaits = (c: Check, waits: (_f: Facts) => readonly string[]): Check => ({

@@ -86,7 +86,7 @@ Two rows are open because Torian has not answered them. Neither is guessed at he
 | 4 | answered | it waits, or goes on and says what was not known ([the 14](#the-14-that-are-specified)) |
 | 5 | open | not built: nobody answers a request yet, so 10.1.1.2 waits for a requirement that 10.1.1.1 can only ask for |
 | 6 | answered | the id comes from what the record is about, so a second arrival writes the same record ([rule 3](./silent-activities.ts)) |
-| 7 | answered | a request must cite the records it was made from, and an activity is not done while its decision has no answer from a person ([the test](./silent-activities-test.ts)) |
+| 7 | answered | a request must cite the records it was made from, and an activity is not done while its decision is open: a person answers it, puts it off or withdraws it ([the test](./silent-activities-test.ts)) |
 | 8 | answered | the program's own budget of model calls and its number of tries ([the programs view](../../../../../docs/master/B15-programs/README.md)) |
 | 9 | not applicable | nothing leaves the business: each activity asks another function, or a person |
 | 10 | answered | a write carries the version it read, and the second is refused ([the tables test](./on-its-own-tables-test.ts)) |

@@ -30,7 +30,10 @@ const wantedFor = (f: Facts, m: Value, names: readonly unknown[]): Rec => {
   // A work order has no field for a material, so one that a person raised is known by the name in its summary.
   const inspections = live(f, WorkOrder, "cancelled").filter((w) => w["kind"] === "inspection" && w["status"] !== "rejected" && (isOurs(w) || isNamedIn(w["summary"], m["name"], names)));
   const last = inspections.filter(isDone).toSorted((a, b) => (performed(a).finished ?? "").localeCompare(performed(b).finished ?? "") || String(a["id"]).localeCompare(String(b["id"]))).at(-1);
-  const open = inspections.find((w) => isOurs(w) && !isDone(w)), id = open ? String(open["id"]) : nextId(start, last);
+  const open = inspections.find((w) => isOurs(w) && !isDone(w)), taken = (x: string): boolean => inspections.some((w) => w["id"] === x);
+  // One marked done with no day on it does not count as the last one by its day, so its name may be used already.
+  let id = open ? String(open["id"]) : nextId(start, last);
+  while (!open && taken(id)) id = nextId(start, { id });
   // One that was due at once stays due on the day it was opened, and does not move on with each day nobody does it.
   const since = open?.["due"], atOnce = typeof since === "string" && since < f.today ? since : f.today;
   const find = [...(m["quantity"] ? [] : ["how much there is"]), ...(m["location"] ? [] : ["where it is kept"])];

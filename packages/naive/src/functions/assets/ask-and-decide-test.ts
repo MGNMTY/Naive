@@ -51,7 +51,7 @@ test("a request somebody has answered stands as it is", () => {
 });
 test("a decision is finished only when a person has answered it, and then it stands", () => {
   const id = "way-out-of-test", fixed = settledDecision("How does it leave?", "legal-or-terms", "2027-03-01");
-  const p = deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ids: "way-out-of-", wants: () => [{ id, settled: fixed, shows: {}, mustSay: ["2 l"] }] });
+  const p = deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ways: ["recycled", "treated"], ids: "way-out-of-", wants: () => [{ id, settled: fixed, shows: {}, mustSay: ["2 l"] }] });
   const open: Value = { id, ...fixed, candidates: [], reasons: [{ claim: "2 l of it" }] }, answered: Value = { ...open, status: "decided", answer: "recycled", reasons: [] };
   assert.equal(p.finished(facts([], [open])), false);
   assert.deepEqual(briefs(p, facts([], [{ ...open, due: "2027-04-01T00:00:00Z" }])), [[], [id]]);
@@ -59,6 +59,16 @@ test("a decision is finished only when a person has answered it, and then it sta
   assert.equal(answerTo(facts([], [answered]), id), "recycled");
   assert.equal(p.finished(facts([], [answered])), true);
   assert.deepEqual(briefs(p, facts([], [answered])), [[], []]);
+  for (const status of ["deferred", "withdrawn"]) assert.equal(p.finished(facts([], [{ ...open, status }])), true, status);
+});
+test("the options are the ones code names, and none carries a change to a record", () => {
+  const p = deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ways: ["recycled", "treated"], ids: "way-out-of-", wants: () => [{ id: "way-out-of-test", settled: {}, shows: { may_cite: ["goal/test"] }, mustSay: [] }] });
+  const way = (id: string, more: Value = {}): Value => ({ id, label: "TEST", proposed_by: { kind: "agent" }, ...more });
+  const no = (candidates: Value[], ref = "goal/test"): string => String(refusal(p, facts([]), { id: "way-out-of-test", candidates, reasons: [{ claim: "TEST", citations: [{ ref }] }] } as Value));
+  assert.equal(no([way("recycled"), way("treated")]), "null");
+  assert.match(no([way("recycle-it"), way("treated")]), /have to be recycled, treated/);
+  assert.match(no([way("recycled", { body: {} }), way("treated")]), /one holds body/);
+  assert.match(no([way("recycled"), way("treated")], "goal/test-other"), /no reason cites goal\/test/);
 });
 test("a process that asks for something because of a person's answer starts again when they answer", () => {
   for (const id of ["10.2.1", "10.4.1"]) {
@@ -90,15 +100,16 @@ test("a request another process raised first is joined once, and its words stay 
 });
 test("a decision worded again keeps what a person put in it", () => {
   const id = "way-out-of-test", fixed = settledDecision("How does it leave?", "legal-or-terms", undefined), by = { kind: "person", id: "test-person" }, agent = { kind: "agent", id: "assets-agent" };
-  const p = deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ids: "way-out-of-", wants: () => [{ id, settled: fixed, shows: {}, mustSay: ["2 l"], onlyWhile: ["nobody takes it"] }] });
+  const p = deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ways: ["recycled", "treated"], ids: "way-out-of-", wants: () => [{ id, settled: fixed, shows: {}, mustSay: ["2 l"], onlyWhile: ["nobody takes it"] }] });
   const idea = { id: "test-idea", label: "TEST give it away", proposed_by: by }, gone = { id: "treated", label: "TEST treat it", proposed_by: agent, withdrawn_by: "test-person" }, said = { kind: "context", claim: "TEST nobody takes it near here", given_by: by };
   const open: Value = { id, ...fixed, candidates: [{ id: "recycled", label: "TEST old", proposed_by: agent }, gone, idea], reasons: [{ kind: "context", claim: "3 l of it", given_by: agent }, said] };
-  const next: Value = { ...open, candidates: [{ id: "recycled", label: "TEST new", proposed_by: agent }, { ...gone, withdrawn_by: undefined } as unknown as Value], reasons: [{ kind: "context", claim: "2 l of it" }] };
+  const anew: Value = { ...gone, label: "TEST treat 2 l" }; delete (anew as Record<string, unknown>)["withdrawn_by"];
+  const next: Value = { ...open, candidates: [{ id: "recycled", label: "TEST new", proposed_by: agent }, anew], reasons: [{ kind: "context", claim: "2 l of it" }] };
   const [first, again] = p.tasks;
   assert.deepEqual(briefs(p, facts([], [open])), [[], [id]]);
   assert.ok(first.kind === "generate" && again.kind === "generate");
   const f = facts([], [open]), written = again.finish?.({ id, value: next }, f, []).value as Value;
-  assert.deepEqual(written["candidates"], [{ id: "recycled", label: "TEST new", proposed_by: agent }, gone, idea]);
+  assert.deepEqual(written["candidates"], [{ id: "recycled", label: "TEST new", proposed_by: agent }, { ...anew, withdrawn_by: "test-person" }, idea]);
   assert.deepEqual(written["reasons"], [{ kind: "context", claim: "2 l of it" }, said]);
   assert.deepEqual(briefs(p, facts([], [written])), [[], []], "a person's own words never make it out of date");
 });

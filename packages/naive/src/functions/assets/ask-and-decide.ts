@@ -6,7 +6,7 @@
 //   - a second words it again when what it rests on has changed, for as long as nobody has answered it;
 //   - a record a person has answered stands as it is;
 //   - a request another process raised first is joined, and its words stay that process's own;
-//   - what a person put in an open decision stays when it is worded again.
+//   - the options and reasons a person added to an open decision, and an option a person withdrew, stay when it is worded again.
 //
 // `mustSay` is what holds a model to the facts: words that leave one out are refused, and words that no longer hold one
 // are out of date. `onlyWhile` is the other half: a phrase that stopped being so makes them out of date too. Used by the file of each such activity.
@@ -99,28 +99,43 @@ export const asking = (x: Reads): Part => part(Request, REQUESTS, x, (b, isNew) 
 }));
 const listOf = (v: Value, k: string): readonly Value[] => Array.isArray(v[k]) ? v[k] as readonly Value[] : [];
 const byPerson = (who: Json | undefined): boolean => (who as Value | undefined)?.["kind"] === "person";
-/** What a person put in a decision, or took off the table there. */
 const reasonsOfTheirs = (v: Value): readonly Value[] => listOf(v, "reasons").filter((r) => byPerson(r["given_by"]));
-const candidatesOfTheirs = (v: Value): readonly Value[] => listOf(v, "candidates").filter((c) => byPerson(c["proposed_by"]) || c["withdrawn_by"] !== undefined);
+const candidatesOfTheirs = (v: Value): readonly Value[] => listOf(v, "candidates").filter((c) => byPerson(c["proposed_by"]));
 const DECISIONS: Kept = {
   open: "open", joins: () => false, theirs: () => false,
   worded: (v) => [listOf(v, "candidates").filter((c) => !candidatesOfTheirs(v).includes(c)), listOf(v, "reasons").filter((r) => !byPerson(r["given_by"]))],
   moved: (v, w) => ["question", "due"].some((k) => k in w.settled && !same(v[k], w.settled[k])),
 };
-/** New words beside what a person put there. An id a person used or withdrew is not given out again. */
+/** That a person took an option off the table, which its new words do not undo. */
+const withdrawal = (c: Value | undefined): Value => Object.fromEntries(Object.entries(c ?? {}).filter(([k]) => k.startsWith("withdrawn_")));
+/** New words beside what a person put there. An id a person used is not given out again. */
 const besideTheirs = (d: Rec, f: Facts): Rec => {
   const was = there(f, DecisionRecord, d.id)?.value as Value | undefined, next = d.value as Value;
   if (!was) return d;
-  const candidates = candidatesOfTheirs(was), taken = new Set(candidates.map((c) => c["id"]));
-  return { id: d.id, value: { ...next, candidates: [...listOf(next, "candidates").filter((c) => !taken.has(c["id"])), ...candidates], reasons: [...listOf(next, "reasons"), ...reasonsOfTheirs(was)] } };
+  const candidates = candidatesOfTheirs(was), taken = new Set(candidates.map((c) => c["id"])), before = (c: Value): Value | undefined => listOf(was, "candidates").find((x) => x["id"] === c["id"]);
+  return { id: d.id, value: { ...next, candidates: [...listOf(next, "candidates").filter((c) => !taken.has(c["id"])).map((c) => ({ ...c, ...withdrawal(before(c)) })), ...candidates], reasons: [...listOf(next, "reasons"), ...reasonsOfTheirs(was)] } };
 };
-/** Puts a choice to a person. It is done only once they have answered. */
-export const deciding = (x: Reads): Part => {
+/** What is wrong with the options a model gave, or null. Later work reads an answer by its id, so the ids are code's. An option that carries a change to a record is refused, because an answer would write it. */
+const strayed = (v: Value, w: Wanted | undefined, ways: readonly string[]): string | null => {
+  const got = listOf(v, "candidates"), may = w?.shows["may_cite"], ids = got.map((c) => String(c["id"])), cited = listOf(v, "reasons").flatMap((r) => listOf(r, "citations")).map((c) => String(c["ref"]));
+  if (ids.toSorted().join() !== ways.toSorted().join()) return `the candidates have to be ${ways.join(", ")}, each once, and they are ${ids.join(", ") || "none"}`;
+  const extra = got.flatMap((c) => Object.keys(c)).find((k) => !["id", "label", "why", "proposed_by"].includes(k));
+  if (extra) return `a candidate holds only id, label, why and proposed_by, and one holds ${extra}`;
+  if (got.some((c) => (c["proposed_by"] as Value | undefined)?.["kind"] !== "agent")) return "each candidate is proposed by an agent";
+  // The record it is about is shown first. The decision about a purchase is known again by that citation.
+  const [first] = Array.isArray(may) ? may : [];
+  if (typeof first === "string" && !cited.includes(first)) return `no reason cites ${first}, which it is about`;
+  const strange = cited.find((r) => !(Array.isArray(may) && may.includes(r)));
+  return strange === undefined ? null : `${strange} is not a record that was shown`;
+};
+/** Puts a choice to a person, with one option for each of `ways`. It is done only once they have answered, put it off or withdrawn it. */
+export const deciding = (x: Reads & { readonly ways: readonly string[] }): Part => {
   const p = part(DecisionRecord, DECISIONS, x, (b, isNew) => task.worker.generate({
     title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: x.mayRead, fills: ["id", "candidates", "reasons"], prompt: { id: "decision-words", text: x.words }, ...b, ...(isNew ? {} : { finish: besideTheirs }),
+    refuse: (d, f) => b.refuse(d, f) ?? strayed(d.value as Value, x.wants(f).find((w) => w.id === d.id), x.ways),
     act: isNew ? create(DecisionRecord, "id", { ids: [x.ids] }) : modify(DecisionRecord, ["candidates", "reasons", "question", "due"], { ids: [x.ids] }),
   }));
-  return { ...p, finished: (f) => p.finished(f) && x.wants(f).every((w) => answerTo(f, w.id) !== null) };
+  return { ...p, finished: (f) => p.finished(f) && x.wants(f).every((w) => there(f, DecisionRecord, w.id)?.value["status"] !== "open") };
 };
 /** The answer a person gave to a decision, or null while it is open. */
 export const answerTo = (f: Facts, id: string): string | null => {

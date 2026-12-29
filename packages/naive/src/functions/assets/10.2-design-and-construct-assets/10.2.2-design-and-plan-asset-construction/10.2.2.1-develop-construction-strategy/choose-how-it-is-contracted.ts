@@ -8,7 +8,7 @@ import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.r
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { deciding, entryOf, exitOf, live, refOf, settledDecision, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
-import { costOf, heldTo, linesOf, list, money, nameOf, type Planned, plansOf, sayingWhatWaits, standing, text } from "../../planned-purchases.ts";
+import { costOf, linesOf, list, money, nameOf, type Planned, plansOf, sayingWhatWaits, standing, text } from "../../planned-purchases.ts";
 
 const CONTRACT = "contract-for-";
 /** The ways to contract a build, by the id an answer names. */
@@ -58,10 +58,10 @@ const wants: Wants = (f) => {
     }];
   });
 };
-const decide = heldTo(deciding({
-  title: "Put to a person how a build is contracted", reads: [MaintenancePlan], mayRead: [Supplier, Risk, Lease], wants, ids: CONTRACT,
+const decide = deciding({
+  title: "Put to a person how a build is contracted", reads: [MaintenancePlan], mayRead: [Supplier, Risk, Lease], wants, ways: Object.keys(WAYS), ids: CONTRACT,
   words: "Give one candidate for each of the ways shown, with the way's own id, proposed by the agent assets-agent. Where one builder does the work, name the builders shown who could, and say of each one that is not approved yet that it is not. Give a reason for what the build costs and the day it is needed, one for each risk with how it is handled, and one for each lease with what the space may be used for, each citing the record it comes from. Where no risk or no lease is on record, say so in the words shown. Add nothing that is not shown, and choose nothing.",
-}), Object.keys(WAYS), wants);
+});
 
 export const chooseHowItIsContracted = activity({
   title: "Develop construction strategy",

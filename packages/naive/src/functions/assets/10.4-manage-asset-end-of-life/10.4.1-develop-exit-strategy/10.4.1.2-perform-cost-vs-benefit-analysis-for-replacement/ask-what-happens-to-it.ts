@@ -53,14 +53,15 @@ const futures: Wants = (f) => items(f).map((item) => {
       item: { ref, name: item["name"], cost: paid, life_ends: end ?? "Its expected life is not on record" },
       repairs: { together: said, each: repairs.map((w) => ({ ref: refOf(WorkOrder, w), cost: w["cost"] ?? "not on record", days_it_stood_still: doneOn(w).downtime_days ?? "not on record" })) },
       a_new_one: prices.length ? { prices, planned: lines } : { prices: "not known", planned: lines },
+      may_cite: [ref, ...repairs.map((w) => refOf(WorkOrder, w))],
     },
     mustSay: [paid, ref, ...said, ...repairs.map((w) => refOf(WorkOrder, w)), end ?? "Its expected life is not on record", ...(prices.length ? prices : ["not known"])],
     onlyWhile: ["No repair is on record", "What the repair cost is not on record", "How long it stood still is not on record", /(What|in) \d+ of \d+ repairs (cost )?is not on record/, "Its expected life is not on record", "not known"],
   };
 });
 const decide = deciding({
-  title: "Put to a person what happens to the item", reads: [FixedAsset], mayRead: [WorkOrder, MaintenancePlan], wants: futures, ids: "future-of-",
-  words: "Give four candidates, with the ids keep, repair, replace and do-without. Each says in `why` what it gains and what it risks. The one to replace names each price shown, or says that the price is not known. Give a reason for what was paid for the item, one for what its repairs cost and how long it stood still, and one for the life it has left. Each cites the record it comes from by its ref. Use every phrase of must_say word for word. Add nothing that is not shown, and choose nothing.",
+  title: "Put to a person what happens to the item", reads: [FixedAsset], mayRead: [WorkOrder, MaintenancePlan], wants: futures, ways: ["keep", "repair", "replace", "do-without"], ids: "future-of-",
+  words: "Give four candidates, with the ids keep, repair, replace and do-without, proposed by the agent assets-agent. Each says in `why` what it gains and what it risks. The one to replace names each price shown, or says that the price is not known. Give a reason for what was paid for the item, one for what its repairs cost and how long it stood still, and one for the life it has left. Each cites the record it comes from by its ref. Use every phrase of must_say word for word. Add nothing that is not shown, and choose nothing.",
 });
 
 const purchases: Wants = (f) => items(f).filter((item) => answerTo(f, idOf(item)) === "replace").map((item) => {
