@@ -3,9 +3,10 @@
 import { valueOf } from "../functions/metamodel/element.ts";
 import { pcfElements } from "../functions/metamodel/pcf-elements.ts";
 import { dataOf, readDataModel } from "../records/index.ts";
+import { COMPUTED_ON_READ } from "../records/computed-on-read.ts";
 import { keeps, obligationsOf, unclassed, unkept, type Known } from "../records/obligations.ts";
 import { shapeOfRecords } from "../store/postgres/shape/all-tables.ts";
-import { BASELINE, countsOf, failures, keptTwice, over, rowsFor } from "./check-record-obligations.ts";
+import { BASELINE, countsOf, failures, fileProblems, keptTwice, over, rowsFor } from "./check-record-obligations.ts";
 
 let pass = 0, fail = 0;
 const ok = (what: string, cond: boolean, saw?: unknown) => {
@@ -53,7 +54,23 @@ ok("a count at the baseline passes and one above it fails", over({ ...BASELINE }
 // The real data model.
 const model = readDataModel();
 ok("every record type the data model holds is read", rowsFor(model.records as never, () => nothing).length === model.records.length);
-ok("the unclassed record types are the ones the baseline counts", unclassed(model.records as never).length === BASELINE.unclassed, unclassed(model.records as never).length);
+// The seven computed record types this build relies on, each with its class: the first four are worked out on read, the
+// other three are derived and still kept in a file. How many types have no class is not this build's fact:
+// check-record-obligations.ts holds that total to its baseline, exactly.
+const RELIED_ON: Readonly<Record<string, string>> = {
+  "activity-summary": "derived", "competitive-landscape": "derived", "decision-impact": "derived", "idea-graph": "derived",
+  "money-summary": "derived", "venture-package": "derived", "where-used": "derived",
+};
+for (const [type, data] of Object.entries(RELIED_ON)) {
+  const held = model.records.filter((r) => r.id === type).map((r) => r.data ?? "none");
+  ok(`${type} is in the data model once, and its class is ${data}`, held.join() === data, held);
+}
+ok("every type worked out on read is one of the seven named here", COMPUTED_ON_READ.every((type) => Object.hasOwn(RELIED_ON, type)), COMPUTED_ON_READ);
+const real = rowsFor(model.records as never, () => nothing);
+const classed = real.filter((r) => obligationsOf(r.data ?? undefined).length > 0).map((r) => r.type);
+const without = unclassed(model.records as never);
+ok("a record type has a class or has none, and each is counted once", classed.length + without.length === real.length
+  && new Set([...classed, ...without]).size === real.length && countsOf(real).unclassed === without.length, [classed.length, without.length, real.length]);
 
 // The money summary is computed from the money accounts and the budget, so the same figures must not be kept twice.
 const shape = shapeOfRecords();
@@ -62,6 +79,22 @@ ok("the money summary has no table of its own, and the shape says it is because 
 const summaryOutputs = pcfElements.flatMap((e) => (valueOf(e.outputs) ?? [])
   .filter((o) => o.record.id === "money-summary").map((o) => `${e.id} ${o.type}`));
 ok("every activity that puts out the money summary computes it, and none stores it", summaryOutputs.includes("9.7.2.1 computed") && summaryOutputs.every((o) => o.endsWith(" computed")), summaryOutputs);
+
+// The record types that are worked out when they are read (EE-639): none has a table, and none has a file.
+for (const type of ["activity-summary", "competitive-landscape", "decision-impact", "idea-graph"]) {
+  ok(`${type} is worked out when it is read, so it is computed and has no table of its own`, (COMPUTED_ON_READ as readonly string[]).includes(type) && dataOf(type) === "derived"
+    && !shape.tables.some((t) => t.type === type) && (shape.owed.find((o) => o.type === type)?.why.includes("computed from other records") ?? false), shape.owed.find((o) => o.type === type));
+}
+const model5 = [
+  { id: "idea-graph", data: "derived", paths: ["instance/**/ideas/graph.json", "packages/naive/src/records/examples/**/ideas/graph.json"] },
+  { id: "money-summary", data: "derived", paths: ["packages/naive/src/records/examples/**/money/_summary.json"] },
+  { id: "goal", data: "master", paths: ["packages/naive/src/records/examples/**/strategy/goals/*.json"] },
+];
+const graph = "packages/naive/src/records/examples/x/ideas/graph.json";
+ok("a file at the address of a type that is worked out on read fails, and is named", fileProblems(model5, ["idea-graph"], [graph, "packages/naive/src/records/examples/x/strategy/goals/a.json"]).join().includes(graph)
+  && fileProblems(model5, ["idea-graph"], [graph]).length === 1, fileProblems(model5, ["idea-graph"], [graph]));
+ok("a file of a computed type that is not on the list yet does not fail", fileProblems(model5, ["idea-graph"], ["packages/naive/src/records/examples/x/money/_summary.json"]).length === 0);
+ok("a type on the list that is not computed fails, and so does one the data model does not hold", fileProblems(model5, ["goal"], []).length === 1 && fileProblems(model5, ["nobody"], []).length === 1);
 
 console.log(`${pass} passed, ${fail} failed`);
 process.exit(fail ? 1 : 0);

@@ -1,13 +1,13 @@
 // Tests for decision impact: merging a decided version maps what depends on the changed records across
-// the venture's functions, marks them stale, writes decisions/<id>.impact.json and proposes one open
-// follow-up decision per affected function, never deciding it.
+// the venture's functions, marks them stale and proposes one open follow-up decision per affected function,
+// never deciding it. The map is worked out when it is read and kept nowhere (EE-639).
 
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { approve, decisions, merge, propose } from "./decisions.ts";
-import { impact } from "./impact.ts";
+import { impact, impactOf } from "./impact.ts";
 import { record } from "../core/provenance.ts";
 import { stale } from "./stale.ts";
 import type { DecisionImpact } from "../records/types/records.d.ts";
@@ -36,7 +36,9 @@ try {
   const m = merge(v, "shop-price", { by: "Founder" });
   expect("merge returns the impact summary", m.ok && "affected" in m.result.impact && m.result.impact.affected === 2, m);
 
-  const im: DecisionImpact = json("product/decisions/shop-price.impact.json");
+  const map = impactOf(v, "shop-price");
+  expect("the merge writes no map", !existsSync(join(v, "product/decisions/shop-price.impact.json")) && map !== null);
+  const im = map as DecisionImpact;
   type Fn = DecisionImpact["functions"][number];
   const fn = (id: string): Fn => im.functions.find((f) => f.function === id) as Fn;
   expect("the impact record lists every function", im.functions.length === 10 && im.decision === "shop-price" && im.version === 1, im);
@@ -44,14 +46,15 @@ try {
   expect("a data-model ref lands in its function (customers)", fn("customers").affected_records.includes("accounts/acme/account.json"), fn("customers"));
   expect("an unrelated record is not affected", !im.functions.some((f) => f.affected_records.includes("marketing/notes.json")));
   expect("affected records are marked stale", stale(v).map((s) => s.file).sort().join() === "accounts/acme/account.json,people/team-plan.json", stale(v));
-  expect("the note waits for an agent's draft", im.functions.every((f) => f.note === null));
+  expect("the note is empty, because nothing writes one", im.functions.every((f) => f.note === null));
 
   const ds = decisions(v).decisions;
   const follow = ds.find((d) => d.id === "revise-people-after-shop-price-v1");
   expect("a follow-up decision is proposed for each affected function", fn("people").proposed_decisions[0] === follow?.id && fn("customers").proposed_decisions.length === 1 && fn("marketing").proposed_decisions.length === 0, im);
   expect("follow-ups are open, never decided", ["revise-people-after-shop-price-v1", "revise-customers-after-shop-price-v1"].every((id) => json(`${id.split("-")[1]}/decisions/${id}.decision.json`).status === "open"));
 
-  const s = spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", "decision-impact.schema.json", "--file", join(v, "product/decisions/shop-price.impact.json")], { encoding: "utf8" });
+  put("map.json", im);
+  const s = spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", "decision-impact.schema.json", "--file", join(v, "map.json")], { encoding: "utf8" });
   expect("the impact record matches packages/naive/src/records/decision-impact.schema.json", s.status === 0, s.stdout + s.stderr);
 
   const marks = () => json(".naive/stale.json").marks.length;
@@ -62,6 +65,7 @@ try {
 
   propose(v, { at: "product", id: "shop-name", question: "What is Shop called?", answer: "Shoppe", applies_to: [{ file: "product/shop.json", field: "name" }] }, { agentId: "cos" });
   approve(v, "shop-name", { by: "Founder" });
+  expect("a decision never merged has no map", impactOf(v, "shop-name") === null);
   const never = impact(v, "shop-name");
   expect("impact on a decision never merged is refused and marks nothing", !never.ok && /never merged/.test(never.error ?? "") && marks() === n, never);
   expect("an unknown decision is refused", !impact(v, "nope").ok);

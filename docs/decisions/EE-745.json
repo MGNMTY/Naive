@@ -1,0 +1,30 @@
+{
+  "id": "EE-745",
+  "date": "2026-12-26",
+  "decision": "What Torian agreed: when a run asks a person for a record it lacks, the question names everything the work needs, and an answer that falls short comes back once with the reason. This is rule RL-15 of the page on what a run lacks.\n\nWhat the agents chose under it, none of which was in the question Torian answered: (a) What the work needs is found by running the waiting activity's own entry guard on the record as far as it is known, so no list of fields is kept by hand. (b) The answer goes back before anything is written. (c) The same answer given a second time is taken as it is. (d) Where two processes lack the same record, one question asks for what both check. A field both check keeps only the values both accept, and where no one value suits both, each process keeps a question of its own.",
+  "why": "On 2026-12-26 at 17:59Z the agent put three questions to Torian and said: \"I recommend yes to all three\" (cmsg_01TRojivaFzywKqAKrsycdv85zziTgzfdkrgBTzkH7RWga). The third, under the heading \"Complete questions\", began: \"a founder can answer everything Naive asked and still be left waiting without a word.\" It asked whether \"the question name everything the work needs\" may be the rule, \"and come back once with the reason if the answer falls short?\" At 18:08Z Torian answered: \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8KNKDhauMMj29N1agywFW8G). EE-600 rests on the second question of the same post.\n\nThis record was written on 2026-12-28, after the code.",
+  "status": "in-force",
+  "related": [
+    "EE-544",
+    "EE-582",
+    "EE-600"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/B8-inputs-import-fail-request/what-a-run-lacks.md",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/program/looked-at.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/program/looked-at-test.ts"
+  }
+}
