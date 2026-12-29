@@ -6131,6 +6131,8 @@ export type DocumentCatalog = {
       }[];
       /** A field path (EE-300) naming an array inside each record whose items become the rows of a table or the bullets of a list, such as lines in a budget. Without it each record is one row. */
       items?: string;
+      /** The fields that make a row of a table worth showing (EE-773): a row that holds none of them is left out, so an optional table with no such row leaves its section out. Each is a field path (EE-300) read from the row, and one of the table's columns shows it. */
+      holding?: string[];
       /** What must hold before anyone drafts this section (EE-312). records, meetings and decisions are the EE-217 shape that packages/naive/src/engine/prerequisites.ts reads. status is the one thing that shape cannot say: the EE-217 records key says a record is live, not which state it is in, and a version scope an agent proposed is live from the moment it is written. Only a bound section carries a requires. The document kind (packages/naive/src/engine/kinds/document.ts) reads it: a rung is not drafted while a section of it still waits. */
       requires?: {
         /** Logical record paths or route patterns that must be live, each one the section binds. */
