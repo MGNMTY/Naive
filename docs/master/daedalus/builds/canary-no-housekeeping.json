@@ -1,0 +1,34 @@
+{
+  "id": "canary-no-housekeeping",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "decisions": [
+    "EE-359",
+    "EE-371"
+  ],
+  "no_design": "a fix: the runner takes turns adding, pruning and removing git worktrees, but its commits also start git's own housekeeping, which since git 2.54 removes a worktree another case is halfway through adding. This branch starts from the failing test, and its code is written after it.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "tools/repos/effect/packages/effect/src/Effect.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-359",
+        "case": "a case commits its edit while another case's worktree is half made: the worktree stays, and no git call of the runner starts git's housekeeping",
+        "test": "packages/daedalus/src/testing/git-housekeeping-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/testing/git-housekeeping-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/testing/git-housekeeping-test.ts"
+    ],
+    "agreed_by": "EE-359"
+  }
+}
