@@ -120,8 +120,8 @@
     {
       "type": "org-unit",
       "route": "<business>/people/org-units/<id>.json",
-      "writer": "7.1",
-      "owner": "7.1",
+      "writer": "7.0",
+      "owner": "7.0",
       "version": 1,
       "migration_from": null
     }
