@@ -5,10 +5,11 @@
   ],
   "five_step": "2026-12-23-first-functions",
   "decisions": [
+    "EE-775",
     "EE-334",
     "EE-303"
   ],
-  "no_design": "a fix that widens the build outsider-never-founder-audience. A disclosure goes to a party outside the business and names who that party is (EE-334), and an audience cleared for internal fields reads what an outside party does not (EE-303). The founder is one of four such audiences; the team, an employee and the board are the others. EE-749 records Torian's yes for the founder only. Whether the rule covers the other three is a question put to Torian on 2026-12-29 and not answered yet, so agreed_by is empty and this build may not merge. This branch starts from the failing test, and its code is written after it.",
+  "no_design": "a fix that widens the build outsider-never-founder-audience. A disclosure goes to a party outside the business and names who that party is (EE-334), and an audience cleared for internal fields reads what an outside party does not (EE-303). The founder is one of four such audiences; the team, an employee and the board are the others, and EE-775 refuses a mark for any of them. This branch starts from the failing test, and its code is written after it.",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -49,6 +50,6 @@
     "frozen": [
       "packages/naive/src/interfaces/tests/disclose-inside-audience-test.ts"
     ],
-    "agreed_by": ""
+    "agreed_by": "EE-775"
   }
 }
