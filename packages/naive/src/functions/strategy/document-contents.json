@@ -1439,7 +1439,7 @@
    "document": "Mission communication pack",
    "alternative": "Communication strategy, one page per audience",
    "basis": "sourced",
-   "source": "https://dhr.delaware.gov/policies/documents/workforce-comm-strategy-template.pdf",
+   "source": "https://www.smartsheet.com/sites/default/files/2021-05/IC-Project-Communication-Strategy-11079_PDF.pdf",
    "writes": [
     "communicate-mission-request"
    ],
@@ -1456,7 +1456,7 @@
      "item": "The message and any branding",
      "state": "absent",
      "fix": "other-record",
-     "note": "marketing-message and marketing-brand already exist",
+     "note": "marketing-message and marketing-brand already exist. Part of this is not in the source of this row (the branding): our own addition.",
      "fields": [],
      "holder": "marketing-message"
     },
