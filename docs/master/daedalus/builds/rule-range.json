@@ -1,0 +1,74 @@
+{
+ "id": "rule-range",
+ "realizes": [
+  "D11"
+ ],
+ "five_step": "2026-12-28-rule-range",
+ "no_design": "It gives the existing dispatch one more input, the two commits to compare, and hands it on from the kit and the three ports. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+ "decisions": [
+  "EE-758",
+  "EE-730",
+  "EE-424",
+  "EE-703"
+ ],
+ "spec": {
+  "version": 1,
+  "kinds": [],
+  "effect": [],
+  "edge_cases": [
+   {
+    "source": "EE-758",
+    "case": "the registry holds rules that compare two commits, and each names both",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-758",
+    "case": "a rule that compares two commits is started with the commits in place of their names",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-758",
+    "case": "given no commits, such a rule is not started at all, and the reason says what it needs",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-758",
+    "case": "a commit written as an option, or as nothing, is refused before anything is started",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-758",
+    "case": "a rule that compares nothing is started the same with or without commits",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-758",
+    "case": "no rule is ever started with a name still in braces",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-730",
+    "case": "a run of every rule with the commits gives those rules a result, and without them writes each as a rule that could not run",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-424",
+    "case": "the command line hands the commits on, for one rule and for all, and refuses one commit without the other",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   },
+   {
+    "source": "EE-424",
+    "case": "the MCP tool and the HTTP port hand the commits on too",
+    "test": "packages/daedalus/src/ports/check-range-test.ts"
+   }
+  ],
+  "acceptance": [
+   "packages/daedalus/src/ports/check-range-test.ts"
+  ],
+  "skeleton": "7ad9a6271d03d3d10bcaf356f0deee65b6bf2f24",
+  "frozen": [
+   "packages/daedalus/src/ports/check-range-test.ts"
+  ],
+  "agreed_by": "EE-758"
+ }
+}

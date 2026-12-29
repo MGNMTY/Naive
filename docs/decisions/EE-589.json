@@ -1,7 +1,7 @@
 {
   "id": "EE-589",
   "date": "2026-12-26",
-  "decision": "No build is finished while its recorded use fails. A recorded use is somebody doing, step by step, what the thing is for, as the person it is for (EE-557). It is recorded before the build and is meant to fail then, so a failing recording is allowed on main and refuses no pull request by itself. What it stops is the word finished: a build whose design names a recorded use counts as finished only when every step of that recording went as it should. This adds to EE-360, whose state a code works out. Not built: the state of a build does not look at its recorded use yet.",
+  "decision": "No build is finished while its recorded use fails. A recorded use is somebody doing, step by step, what the thing is for, as the person it is for (EE-557). It is recorded before the build and is meant to fail then, so a failing recording is allowed on main and refuses no pull request by itself. What it stops is the word finished: a build whose design names a recorded use counts as finished only when every step of that recording went as it should. This adds to EE-360, whose state a code works out.",
   "why": "Torian was asked on 2026-12-26 at 15:51Z, as point 25 of a list with a recommendation each (cmsg_01TRojivaFzywKqAKrsycdv84zcXcLbVCp4EyVirRi7j26), and answered at 15:52Z: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA). On 2026-12-26 the one use on main that fails, a founder who invites a person to an interview, had 6 of its 7 steps failing, and nothing would have stopped a build of it from being called finished with every test green.",
   "status": "in-force",
   "related": [

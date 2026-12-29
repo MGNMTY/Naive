@@ -28,8 +28,8 @@ export type Writer = { readonly run: string; readonly task: string; readonly act
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
 
-/** The last thing one task wrote in one record that went live, and the version of each record it was worked out from. */
-export type Rested = { readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
+/** The last thing one task wrote in one record that went live, the version of each record it was worked out from, and whether that task wrote the version that stands now. */
+export type Rested = { readonly stands?: true; readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
 
 /** What one answer of a model used, in the run and the step that asked for it. It holds no price and nothing that was said. */
 export type Spent = {
@@ -68,6 +68,8 @@ export type KeeperShape = {
   readonly walks: boolean;
   /** Holds one record, so two writers of it take turns. */
   readonly hold: (_record: string) => Does<void, Scope>;
+  /** Runs a hand-written rule, which asks for records by the files a folder keeps them in. It is refused by name when it asks for what is not kept here (./rule-files.ts). */
+  readonly answer: <A>(_rule: Effect.Effect<A, NaiveError, "kernel/Files">) => Does<A>;
   /** What one raw source says. */
   readonly text: (_source: string) => Does<string>;
   /** What runs wrote at these places, the oldest first, or only what one run wrote. */

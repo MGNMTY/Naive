@@ -1,0 +1,3422 @@
+{
+ "version": "1.0.0",
+ "note": "What was read in the document each row of document-contents.json cites: its address, the day it was opened, and headings or field labels found there, word for word. No passage of a source is copied here. Checked by packages/naive/src/checks/check-document-sources.ts.",
+ "function": "it",
+ "entries": [
+  {
+   "activity": "8.1.1.1",
+   "url": "https://gds.blog.gov.uk/2016/01/11/discovering-user-profiles/",
+   "opened": "2026-12-28",
+   "headings": [
+    "What we discovered",
+    "Mobility",
+    "Interactions",
+    "Standard applications use",
+    "Departmental applications use",
+    "Security classification",
+    "The profiles"
+   ]
+  },
+  {
+   "activity": "8.1.1.2",
+   "url": "https://www2.lbl.gov/ehs/training/blt/Resources/docs/NeedsAnalysisProcess.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Describe the target group",
+    "Describe Desired Performance",
+    "Describe Current performance",
+    "Describe performance gaps and causes",
+    "Tools / Resources / Environment",
+    "Skills & Knowledge",
+    "Recommend Actions"
+   ]
+  },
+  {
+   "activity": "8.1.2.1",
+   "url": "https://arcgisportal.baltimorepolice.org/gisunit/pdfs/Business_Needs_Statement.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Section 2: Business Requirements - Purpose, Scope and Description of Request",
+    "Who needs the service or product",
+    "What is the deadline for this request?",
+    "Impact if deadline is not met?",
+    "Section 4: Funding and Acquisition (Estimated Budget and Cost Breakdown)"
+   ]
+  },
+  {
+   "activity": "8.1.2.2",
+   "url": "https://watech.wa.gov/sites/default/files/2026-08/App%20%26%20Infrastructure%20Inventory%20Template_2026_v2.1.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Application Inventory",
+    "Infrastructure Inventory",
+    "Business Criticality",
+    "Core business function",
+    "Version information",
+    "Relationship to other applications",
+    "Is on an unsupported version?",
+    "Cost Center"
+   ]
+  },
+  {
+   "activity": "8.1.2.3",
+   "url": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Agency Drivers",
+    "IT Context",
+    "Define future state",
+    "IT Vision, Mission, and Guiding",
+    "Metrics and",
+    "IT Roadmap"
+   ]
+  },
+  {
+   "activity": "8.1.2.4",
+   "url": "https://indianastate.edu/administration/academic-affairs/information-technology/oit-strategic-roadmap",
+   "opened": "2026-12-28",
+   "headings": [
+    "What Are Strategic Roadmaps?",
+    "Common Goals",
+    "Purposes of the Strategic Service Roadmap",
+    "Desired End State",
+    "Desired Goals"
+   ]
+  },
+  {
+   "activity": "8.1.3.1",
+   "url": "https://it.wp.worc.ac.uk/wp-content/uploads/2024/12/IT-Service-Staff-Customer-Charter-v3.2.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary of Services Covered",
+    "Our Expectations from Staff",
+    "Affiliates and Partners",
+    "Logging Incidents, Service Requests and Changes",
+    "IT Support Response times",
+    "Planned Maintenance",
+    "Performance & Feedback"
+   ]
+  },
+  {
+   "activity": "8.1.3.2",
+   "url": "https://documents.egi.eu/public/RetrieveFile?docid=2550&filename=EGI-SDTP-Template.docx&version=24",
+   "opened": "2026-12-28",
+   "headings": [
+    "Value Proposition",
+    "Service Phase",
+    "Demand assessment",
+    "Expected organisational impact on the service provider",
+    "Expected Cost",
+    "Technical service architecture",
+    "Service Transition Plan",
+    "Supplier Evaluation"
+   ]
+  },
+  {
+   "activity": "8.1.3.3",
+   "url": "https://opb.georgia.gov/document/publication/performance-measure-template/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Measure Description",
+    "Purpose",
+    "Method of Calculation",
+    "Source/Data Collection",
+    "Frequency of Collection",
+    "Data Limitations",
+    "Desired Target",
+    "National Benchmark Information and Performance"
+   ]
+  },
+  {
+   "activity": "8.1.3.4",
+   "url": "https://www.k-state.edu/it/projects/documents/Change%20Communications%20-%20Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Elevator Pitch / Vision Statement",
+    "Key Messages",
+    "What is happening?",
+    "Why is it happening?",
+    "Audience Analysis",
+    "Cascading Plan"
+   ]
+  },
+  {
+   "activity": "8.1.3.5",
+   "url": "https://www.dpc.sa.gov.au/responsibilities/government-marketing-communications/documents/Detailed-Communications-Strategy-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Objectives for the communication plan",
+    "Target audience",
+    "Communication tools/tactics",
+    "Project management",
+    "Action plan and critical dates",
+    "Budget",
+    "Evaluation",
+    "Approval"
+   ]
+  },
+  {
+   "activity": "8.1.4.1",
+   "url": "https://howardcountymd.gov/resource/2015itstrategicplandtcs",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary Current State Findings",
+    "Defining the Target Future State",
+    "Howard County 3-Year IT Strategy Roadmap",
+    "Related Projects",
+    "Estimated Labor Cost",
+    "RACI Development",
+    "Develop Sourcing Strategy"
+   ]
+  },
+  {
+   "activity": "8.1.4.2",
+   "url": "https://www.uthsc.edu/its/project-management/documents/project-request-form-template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Brief Project Description",
+    "What is the age of this request?",
+    "Describe the need, problem, or opportunity that this project will address.",
+    "Which UTHSC groups are affected by this project?",
+    "Approximately how many people will be affected by this project?",
+    "What are the potential risks of this project?"
+   ]
+  },
+  {
+   "activity": "8.1.4.3",
+   "url": "https://watech.wa.gov/sites/default/files/2026-07/Gap%20Analysis%20Report%20Template%20v1.1.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Current State Summary",
+    "Current Pain Points and Limitations",
+    "Target Capabilities",
+    "Gap Identification",
+    "Capability Gaps",
+    "Organizational Staffing Gaps",
+    "Gap Analysis Summary",
+    "Recommendations"
+   ]
+  },
+  {
+   "activity": "8.1.4.4",
+   "url": "https://pace.edu/sites/default/files/files/ITS/pmo/PMO%20Rubric%20v5.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "PMO – Scoring Rubric",
+    "Scorecard Criteria",
+    "Value Add / Impact",
+    "Urgency",
+    "Funding",
+    "Goals clearly articulated",
+    "Risks"
+   ]
+  },
+  {
+   "activity": "8.1.4.5",
+   "url": "https://watech.wa.gov/sites/default/files/2026-03/Future%20State%20Alternatives%20Analysis%20and%20Target%20Architecture%20Template%20v1.0.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Future State Alternatives",
+    "Evaluation Criteria",
+    "Comparative Analysis",
+    "Recommended Target Architecture",
+    "Recommendation Statement",
+    "Target Architecture",
+    "Risk Ownership"
+   ]
+  },
+  {
+   "activity": "8.1.4.6",
+   "url": "https://www.leg.mn.gov/docs/2010/mandated/100754.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Future Direction of Information Systems",
+    "Current Information Systems Situation",
+    "Gap between Current Situation and Future Direction",
+    "Action Plan",
+    "Proposed Initiatives",
+    "Anticipated Outcomes",
+    "Staging",
+    "Performance Measurements"
+   ]
+  },
+  {
+   "activity": "8.1.4.7",
+   "url": "https://www.its.ms.gov/sites/default/files/ServicesPDFs/IT-Project-Business-Case-Workbook.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CURRENT SITUATION AND BUSINESS NEED FOR THE PROJECT",
+    "PROPOSED SOLUTION",
+    "IMPACT IF NO ACTION TAKEN",
+    "PROJECT COST / RESOURCE ESTIMATE SUMMARY",
+    "COST BENEFIT ANALYSIS / RETURN ON INVESTMENT",
+    "ALTERNATIVES TO THE PROPOSED SOLUTION"
+   ]
+  },
+  {
+   "activity": "8.1.4.8",
+   "url": "https://watech.wa.gov/sites/default/files/2026-12/Feasibility%20Study%20Template%20v2.0.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Feasibility Findings",
+    "Recommended Direction & Decision Requested",
+    "Assumptions",
+    "Feasibility Assessment",
+    "Alternatives Evaluation",
+    "Estimated Lifecycle Costs",
+    "Cost-Benefit Evaluation"
+   ]
+  },
+  {
+   "activity": "8.1.4.9",
+   "url": "https://one.wa.gov/sites/default/files/2021-12/Modernization%20Roadmap%2012.1.21_1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Modernization Roadmap",
+    "Phase 1a: Core financials",
+    "Phase 2: Human Capital Management (HCM)",
+    "Phase 1a: Go live",
+    "Agency readiness efforts (includes baseline assessment)",
+    "HRMS replacement"
+   ]
+  },
+  {
+   "activity": "8.1.5.1",
+   "url": "https://www.cs.uic.edu/~i440/VolereTemplate.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Users of the Product",
+    "Rationale",
+    "Fit criterion",
+    "Speed and Latency Requirements",
+    "Reliability and Availability Requirements",
+    "Capacity Requirements",
+    "Robustness or Fault-Tolerance Requirements",
+    "Supportability Requirements"
+   ]
+  },
+  {
+   "activity": "8.1.5.2",
+   "url": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assumptions/Constraints",
+    "Analysis of Capacity",
+    "Current Capacity Analysis",
+    "Planned/Expected Growth and Recommendations",
+    "Findings Summary",
+    "% Increase Needed Per",
+    "Capacity Threshold(s)",
+    "Threshold Response Strategy"
+   ]
+  },
+  {
+   "activity": "8.1.5.3",
+   "url": "https://events.educause.edu/sites/default/files/library/presentations/EC151/SESS22/EDUCAUSE_service_offering_template.docx",
+   "opened": "2026-12-29",
+   "headings": [
+    "Service Offering Template",
+    "Service Owner",
+    "Audience",
+    "Service Levels",
+    "Service Cost",
+    "Requesting the Service",
+    "Support Contact"
+   ]
+  },
+  {
+   "activity": "8.1.5.4",
+   "url": "https://www.oregon.gov/eis/data-center-services/Documents/eis-ss-enterprise-technology-services-service-level-agreement.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service levels/ performance targets",
+    "Performance metrics",
+    "SLA performance measure data dictionary",
+    "Metric calculation formula",
+    "Exclusions",
+    "Severity Definition Response Time Resolution",
+    "Quarterly reports"
+   ]
+  },
+  {
+   "activity": "8.1.5.5",
+   "url": "https://www.wa.gov.au/system/files/2025-11/template-contracts-register-15092025.XLSX",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contracts Register",
+    "Extension Register",
+    "Variation Register",
+    "Supplier Name",
+    "Final Contract Expiry Date",
+    "Extension Options Available",
+    "Total Expenditure Spent under the Contract",
+    "Contract Manager"
+   ]
+  },
+  {
+   "activity": "8.1.5.6",
+   "url": "https://www.dpo.uab.edu/it/home/images/files/Tableau_2023.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "AGREEMENT DURATION",
+    "REVIEW PROCESS",
+    "User Requirements",
+    "Service Level Exceptions",
+    "CONTRACT & AGREEMENT PROCESS",
+    "APPENDIX B: PRIORITY DEFINITIONS",
+    "Escalation Process"
+   ]
+  },
+  {
+   "activity": "8.1.5.7",
+   "url": "https://www.tusla.ie/uploads/content/QI_Framework_Service_Improvement_Plan_Template_1809171.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Rationale",
+    "Anticipated Outcome",
+    "Lead Personnel & Timeframes",
+    "Evaluation Method",
+    "Budget and Resource Implications",
+    "Service Improvement Issue",
+    "Evidence of Success/Failure",
+    "Signed off by"
+   ]
+  },
+  {
+   "activity": "8.1.6.1",
+   "url": "https://it.fdu.edu/wp-content/uploads/2026/04/FDU_BRMO_Charter.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Statement of Purpose",
+    "What BRMO Is and Is Not",
+    "Relationship Alignment Model",
+    "Meeting Cadence and Engagement Model",
+    "How Needs Surface and Get Addressed",
+    "Escalation Path",
+    "Key Metrics"
+   ]
+  },
+  {
+   "activity": "8.1.6.2",
+   "url": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Agency Drivers",
+    "Current IT",
+    "IT Strategic",
+    "Metrics and",
+    "IT Roadmap",
+    "SWOT Analysis"
+   ]
+  },
+  {
+   "activity": "8.1.6.3",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/IR/nistir7432.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Context of use",
+    "User groups",
+    "Goals",
+    "Technical environment (equipment)",
+    "Physical and social environments",
+    "Scenarios of use",
+    "Training"
+   ]
+  },
+  {
+   "activity": "8.1.6.4",
+   "url": "https://www.admin.sc.gov/sites/admin/files/Documents/PMOOTIS/IT_Shared_Services_Overview.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "IT Shared Services General Summary",
+    "Overview of Shared Services",
+    "Shared Services",
+    "IT Shared Services Overview"
+   ]
+  },
+  {
+   "activity": "8.1.6.5",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Requirements_Management_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Requirement Types",
+    "Requirement Assumptions and Constraints",
+    "Requirements Analysis",
+    "Requirements Validation through Traceability",
+    "Requirements Change Management",
+    "Recommend Requirements Best Practices"
+   ]
+  },
+  {
+   "activity": "8.1.7.1",
+   "url": "https://www.in.gov/iot/files/IOT-May-2025-Performance-Metrics.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Performance Report",
+    "Key Performance Indicators",
+    "Windows and Linux Server Availability",
+    "Core Services Delivery Level",
+    "Within Tolerance",
+    "Out of compliance",
+    "Insufficient Data"
+   ]
+  },
+  {
+   "activity": "8.1.7.2",
+   "url": "https://www.enlighta.com/blog/vendor-sla-management/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contractual target",
+    "Actual result and unit",
+    "Exception and business impact",
+    "Action owner and corrective action",
+    "Due date and resolution date",
+    "Step 6: Review Trends and Recurring Issues",
+    "What Happens When a Vendor Breaches an SLA?",
+    "Breach and Exception Management"
+   ]
+  },
+  {
+   "activity": "8.1.7.3",
+   "url": "https://www.mtu.edu/it/about/surveys-reports/documents/it-survey-2018.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Quantitative Results",
+    "General Satisfaction",
+    "Satisfaction with IT Support",
+    "Timeliness of problem resolution",
+    "Frequency and helpfulness of",
+    "Participation rates for the last five surveys",
+    "Comment counts for the last five surveys"
+   ]
+  },
+  {
+   "activity": "8.1.7.4",
+   "url": "https://www.ea.govt.nz/documents/8452/September_2025_-_Registry_manager_monthly_report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SLA Achievement",
+    "Unscheduled Outages",
+    "Scheduled Outages",
+    "Total transaction volume",
+    "Summary of Incidents",
+    "Application Release",
+    "Change Control",
+    "Status of CR"
+   ]
+  },
+  {
+   "activity": "8.2.1.1",
+   "url": "https://www.gov.uk/government/publications/horizon-scanning-template/horizon-scanning-template",
+   "opened": "2026-12-28",
+   "headings": [
+    "Overarching horizon scanning question",
+    "Topic of scan",
+    "Date submitted",
+    "Potential scale of impact",
+    "Certainty of outcome",
+    "Impact time horizon",
+    "Source/s and further reading"
+   ]
+  },
+  {
+   "activity": "8.2.1.2",
+   "url": "https://www.thoughtworks.com/content/dam/thoughtworks/documents/radar/2026/04/tr_technology_radar_vol_34_en.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Technology Radar",
+    "About the Radar",
+    "Radar at a glance",
+    "Caution Assess Trial Adopt",
+    "New Moved in/out No change",
+    "Languages and Frameworks"
+   ]
+  },
+  {
+   "activity": "8.2.1.3",
+   "url": "https://www.undp.org/sites/g/files/zskgke326/files/2023-10/mapa_puta_eng.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Situation analysis - analytical overview and",
+    "Vision of digital transformation, key principles",
+    "Main priorities",
+    "Alignment with the",
+    "Baseline values Target values",
+    "Indicative financial",
+    "Action Plan"
+   ]
+  },
+  {
+   "activity": "8.2.1.4",
+   "url": "https://architecture.digital.gov.au/sites/default/files/2024-02/Fictional_Case_Study_1.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Benefit Realisation Summary",
+    "Linked Project Output",
+    "Linked Business Outcome",
+    "Business Change",
+    "Benefit Owner",
+    "Benefit Assumptions",
+    "Benefits Realisation Reviews"
+   ]
+  },
+  {
+   "activity": "8.2.1.5",
+   "url": "https://www.cp.eng.chula.ac.th/~fyta/684%20ISA/Papers/DOE-CH%20Principles.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Orientation",
+    "Value-Added",
+    "Standards-Based Decisions",
+    "STATEMENT:",
+    "RATIONALE:",
+    "IMPLICATIONS:"
+   ]
+  },
+  {
+   "activity": "8.2.1.6",
+   "url": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ANNUAL AGENCY IT STRATEGIC PLAN PROGRESS REPORT OUTLINE",
+    "Strategic Objectives",
+    "Metrics and Targets",
+    "Initiatives",
+    "Resource Allocation",
+    "Risks and Mitigation Strategies",
+    "Next Steps"
+   ]
+  },
+  {
+   "activity": "8.2.2.1",
+   "url": "https://pace.edu/sites/default/files/files/ITS/pmo/PMO%20Rubric%20v5.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scorecard Criteria",
+    "Strategy Weight Criteria Value",
+    "Value Add / Impact",
+    "Required?",
+    "Mission Supported",
+    "Goals clearly articulated",
+    "Risk Score"
+   ]
+  },
+  {
+   "activity": "8.2.2.2",
+   "url": "https://www.lrl.mn.gov/docs/2023/Mandated/231488.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ITA Fund Balance",
+    "BUDGET STATUS",
+    "PROJECT BALANCES",
+    "EEPMO PROJECT STATUS",
+    "Released Unexpended",
+    "Pending Release",
+    "Pending Cancel"
+   ]
+  },
+  {
+   "activity": "8.2.2.3",
+   "url": "https://apps.legislature.ky.gov/CommitteeDocuments/9/13404/5B%20CPE%20IT%20Project%20Review%20Criteria.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Case",
+    "Efficiency",
+    "Total Cost of Ownership",
+    "Data Classification",
+    "Solution Definition",
+    "Implementation Timeline",
+    "Risk Factors"
+   ]
+  },
+  {
+   "activity": "8.2.2.4",
+   "url": "https://www.lbb.texas.gov/Documents/Appropriations_Bills/84/Senate_Adopted/IT_3_26_2015_9_14_53_AM_ADOPTED.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Priority Listing for Senate Finance Committee - IT Workgroup",
+    "Items Not Included in Bill as Introduced",
+    "Pended Items",
+    "Outstanding Items for Consideration",
+    "Tentative Workgroup Decisions"
+   ]
+  },
+  {
+   "activity": "8.2.2.5",
+   "url": "https://hcpc-uk.org/globalassets/meetings-attachments3/finance-and-resources-committee/2009/march/finance_and_resources_committee_20090316_enclosure14-information-technology-workplan",
+   "opened": "2026-12-28",
+   "headings": [
+    "Resource allocation",
+    "Role descriptions",
+    "Existing services",
+    "Financial resources",
+    "IT Strategic Objectives",
+    "IT Action Plan",
+    "Category HPC IT FTE"
+   ]
+  },
+  {
+   "activity": "8.2.2.6",
+   "url": "https://it.nc.gov/documents/files/strategic-planning-guidance/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "IT Plan Initiative Table",
+    "Statewide Information Technology Goals",
+    "How you will measure outcomes",
+    "The required budget",
+    "How it will be funded",
+    "Supported Agency"
+   ]
+  },
+  {
+   "activity": "8.2.3.1",
+   "url": "https://leadership.usask.ca/documents/administration/ict/enterprise-architecture-principles.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Summary of the Principles",
+    "Data Principles",
+    "Application Principles",
+    "Technology Principles",
+    "Rationale:",
+    "Implications:",
+    "Use of Principles"
+   ]
+  },
+  {
+   "activity": "8.2.3.2",
+   "url": "https://handbook.gitlab.com/handbook/eta/arb",
+   "opened": "2026-12-28",
+   "headings": [
+    "Within ARB Authority",
+    "Outside ARB Authority",
+    "ARB Leadership (Decision Authority)",
+    "Intake Issue Template Requirements",
+    "Review Process",
+    "Decision Outcomes",
+    "Exception Management:"
+   ]
+  },
+  {
+   "activity": "8.2.3.3",
+   "url": "https://docs.google.com/document/d/1I2O2pNLQhoX8Ze2G8dnnKSoQytJpaA8aFDi-MNuNrAs/export?format=pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "PoC goals",
+    "PoC Scenarios",
+    "PoC Constraints & Assumptions:",
+    "Define success criteria",
+    "PoC Results (after POC completed)",
+    "Recommendations"
+   ]
+  },
+  {
+   "activity": "8.2.3.4",
+   "url": "https://interoperable-europe.ec.europa.eu/sites/default/files/document/2018-10/ESS_Enterprise%20Architecture%20Reference%20Framework_Version%201.0_A7_Compliance%20review.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "ESS EARF Principles",
+    "Reviewer comments",
+    "SPRA Building Blocks, Services and Standards",
+    "Overall analysis",
+    "Required improvement steps",
+    "Additional review plans"
+   ]
+  },
+  {
+   "activity": "8.2.4.1",
+   "url": "https://www.oregon.gov/employ/Agency/Documents/2026/2023-2027%20IT%20Services%20Strategic%20Plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "OUR VISION",
+    "OUR GUIDING PRINCIPLES",
+    "OUR GOALS",
+    "Goals and Initiatives",
+    "Outcome Measurements:",
+    "Strength, Weakness, Opportunities, Threats",
+    "Initiative Roadmap: Improve IT Excellence"
+   ]
+  },
+  {
+   "activity": "8.2.4.2",
+   "url": "https://www.tomshardware.com/reviews/service_level_agreement-sla-it_organization-laura_paoletti,5590-4.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Environment",
+    "Service Availability",
+    "Availability Restrictions",
+    "Service Measurements",
+    "Service Requests",
+    "Service Maintenance",
+    "Maintenance Window",
+    "Application Data Backup"
+   ]
+  },
+  {
+   "activity": "8.2.4.3",
+   "url": "https://events.educause.edu/sites/default/files/library/presentations/EC151/SESS22/EDUCAUSE_service_offering_template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Description",
+    "Audience",
+    "Service Levels",
+    "Requirements",
+    "Service Cost",
+    "Requesting the Service",
+    "Support Contact"
+   ]
+  },
+  {
+   "activity": "8.2.4.4",
+   "url": "https://documents.egi.eu/public/RetrieveFile?docid=2302&version=1&filename=EGI-ITSM_Service-Mgmt-Plan_Vfinal.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Management Policy",
+    "Management Reviews",
+    "Process Owner",
+    "Processes and Interfaces",
+    "Support Tools",
+    "Measurements and KPIs",
+    "Roles and Responsibilities"
+   ]
+  },
+  {
+   "activity": "8.2.4.5",
+   "url": "https://committee.iso.org/files/live/sites/jtc1sc40/files/SM%20Plan%20template%20SC40-2%20202501",
+   "opened": "2026-12-28",
+   "headings": [
+    "List of services",
+    "Known limitations that can impact the SMS and the services",
+    "Approach to be taken for working with other parties",
+    "Technology used to support the SMS",
+    "Authorities and responsibilities for the SMS and the services"
+   ]
+  },
+  {
+   "activity": "8.2.4.6",
+   "url": "https://its.yale.edu/sites/default/files/IncidentManagementProcessDocument_v02.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Incident Management Policies",
+    "Prioritization scheme",
+    "Functional Escalation",
+    "Incident Logging",
+    "Search Knowledge Base, Known Error",
+    "Process Metrics",
+    "First incident resolution"
+   ]
+  },
+  {
+   "activity": "8.2.4.7",
+   "url": "https://www.ea.govt.nz/documents/8452/September_2025_-_Registry_manager_monthly_report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SLA Achievement",
+    "Measurement Requirement Result",
+    "Production System Performance",
+    "Unscheduled Outages",
+    "Scheduled Outages",
+    "Completed by 07:30",
+    "Provider Code or agreement breach"
+   ]
+  },
+  {
+   "activity": "8.2.5.1",
+   "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-55v1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Measures Documentation",
+    "Formula:",
+    "Target:",
+    "Implementation evidence:",
+    "Time-based reference:",
+    "Responsible parties:",
+    "Data source:"
+   ]
+  },
+  {
+   "activity": "8.2.5.2",
+   "url": "https://it.smartsheet.com/sites/default/files/2025-12/IC-Risk-Control-Matrix-Template_PDF.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Risk Description",
+    "Control Description",
+    "Control Owner",
+    "Test Steps",
+    "Test Result",
+    "Residual"
+   ]
+  },
+  {
+   "activity": "8.2.5.3",
+   "url": "https://watech.wa.gov/sites/default/files/2023-11/WaTech%2520Q3%2520FY21%2520Dashboard---FINAL%25206-7-21.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Delivery - Incidents and requests",
+    "Transport and connectivity",
+    "Change requests",
+    "End of transaction survey results",
+    "Revenue and expenses",
+    "Customer satisfaction"
+   ]
+  },
+  {
+   "activity": "8.2.5.4",
+   "url": "https://democracy.spelthorne.gov.uk/documents/s3520/Revenue%20Report%20August%202015%20appendix%20C2.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Results to",
+    "Outturn",
+    "Variance",
+    "Comments",
+    "Other Expenditure",
+    "Income",
+    "Information & Comms Technology"
+   ]
+  },
+  {
+   "activity": "8.2.5.5",
+   "url": "https://aqua.kingcounty.gov/council/clerk/OldOrdsMotions/Motion%2014006.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Primary project benefit?",
+    "Benefit Achievement Summary",
+    "Business Owner Name and Title",
+    "When is the benefit likely to be achieved?",
+    "Projects under development",
+    "Annual Reporting",
+    "Completed projects"
+   ]
+  },
+  {
+   "activity": "8.2.5.6",
+   "url": "https://smartsheet.com/file/ic-it-resource-planning-9260pdfpdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "RESOURCES ALLOCATED",
+    "DETAILED RESOURCE REQUIREMENTS",
+    "ASSOCIATED TASKS",
+    "AVAILABLE",
+    "RESOURCE NET CHANGE",
+    "STAFFING OVERVIEW",
+    "KEY RESPONSIBILITIES"
+   ]
+  },
+  {
+   "activity": "8.2.5.7",
+   "url": "https://pmresourcehub.com/library/inter-project-dependency-register-template-free-word-download/",
+   "opened": "2026-12-29",
+   "headings": [
+    "Core Data Columns",
+    "The Provider (The “Give”)",
+    "The Receiver (The “Get”)",
+    "Required Date (The Need)",
+    "Agreed/Committed Date (The Promise)",
+    "The Mitigation Plan",
+    "The Master Table Columns"
+   ]
+  },
+  {
+   "activity": "8.2.5.8",
+   "url": "https://its.idaho.gov/wp-content/uploads/2024/09/information-technology-services_office-of-FY-2024-ADA.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Part II – Performance Measures",
+    "Performance Measure Explanatory Notes",
+    "Key Services Explanatory Note:",
+    "FY 2024 Performance Highlights",
+    "Project Successes",
+    "Cases Managed and/or Key Services Provided"
+   ]
+  },
+  {
+   "activity": "8.2.5.9",
+   "url": "https://www.cdt.ca.gov/wp-content/uploads/policy/simm/SIMM-19B.2-Stage-2-Alternatives-Analysis-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Requirements and Outcomes",
+    "Viable Alternative Solutions",
+    "Market Research",
+    "Verification of need(s) fulfillment",
+    "Annual Future Ops. Costs (M&O)",
+    "Existing System Interfaces",
+    "Data Cleansing, Conversion, and Migration"
+   ]
+  },
+  {
+   "activity": "8.2.6.1",
+   "url": "https://www.cdt.ca.gov/wp-content/uploads/policy/simm/SIMM-50-PIER-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Goals/Key Performance Indicators Assessment",
+    "Final Actual One-Time Cost",
+    "Project End Date (Actual)",
+    "Business Objective Traceability",
+    "Planned Target Measurement",
+    "Lessons Learned and Retrospectives",
+    "Actual Measure"
+   ]
+  },
+  {
+   "activity": "8.2.6.2",
+   "url": "https://evaluation.treasury.gov.au/sites/evaluation.treasury.gov.au/files/2025-07/guide-cost-benefit-analysis.docx",
+   "opened": "2026-12-29",
+   "headings": [
+    "The base case and options",
+    "Costs and benefits",
+    "The discount rate (r)",
+    "Result metrics",
+    "Interpreting results",
+    "Sensitivity analysis"
+   ]
+  },
+  {
+   "activity": "8.2.6.3",
+   "url": "https://oit.alabama.gov/wp-content/uploads/2026/08/FY2025_Annual-Report_FINAL.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "FY2025 INITIATIVES & PROJECTS",
+    "State IT Spend",
+    "OIT Business Vision Survey Results",
+    "OIT Financial Report",
+    "IT Satisfaction",
+    "IT Value"
+   ]
+  },
+  {
+   "activity": "8.2.6.4",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Template_Shells/Corrective_Action_Plan_Template_Shell.docx",
+   "opened": "2026-12-29",
+   "headings": [
+    "Associated Issue or Risk ID",
+    "Corrective Action Plan Owner",
+    "Project Change request Necessary",
+    "Expected Action Plan Implementation Date",
+    "Root Cause Evaluation",
+    "Action Steps",
+    "Alternatives Considered",
+    "Improvement Metric and Timeframe"
+   ]
+  },
+  {
+   "activity": "8.2.7.1",
+   "url": "https://www.ou.edu/content/dam/ai/documents/Summer%20AI%20Pilot%20Program%20Scoring%20Rubric.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Scoring Rubric",
+    "Project Summary and Goals",
+    "Innovation",
+    "Budget and Justification",
+    "Scoring Guide",
+    "Total Score:"
+   ]
+  },
+  {
+   "activity": "8.2.7.2",
+   "url": "https://raw.githubusercontent.com/wso2/ETAC/master/ETAC.md",
+   "opened": "2026-12-28",
+   "headings": [
+    "Trigger:",
+    "Players:",
+    "Drivers:",
+    "Micro Impact",
+    "Technical Merit",
+    "Tools, Ecosystem, & Skills",
+    "Timeline:",
+    "Risks:"
+   ]
+  },
+  {
+   "activity": "8.2.7.3",
+   "url": "https://tech-radar.justice.gov.uk/help-and-about-tech-radar/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Quadrants",
+    "Rings",
+    "Technology Entry Format",
+    "What is it?",
+    "Why MoJ uses/recommends it",
+    "Considerations"
+   ]
+  },
+  {
+   "activity": "8.2.7.4",
+   "url": "https://docs.google.com/document/d/1avfa-yscLHXAceHwXkgA3_BoULLDxdnkSlp2jJc7yR4/export?format=pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Goals",
+    "PoC Scenarios",
+    "PoC Constraints & Assumptions",
+    "PoC Project Timeline",
+    "Defining Success Criteria",
+    "PoC Results (Post-Completion)"
+   ]
+  },
+  {
+   "activity": "8.2.7.5",
+   "url": "https://www.gov.uk/government/publications/ai-coding-assistant-trial/ai-coding-assistant-trial-uk-public-sector-findings-report",
+   "opened": "2026-12-28",
+   "headings": [
+    "Key findings",
+    "Data collection and analysis methods",
+    "Assumptions",
+    "Time savings",
+    "Limitations",
+    "User satisfaction results",
+    "Additional considerations",
+    "Conclusions"
+   ]
+  },
+  {
+   "activity": "8.2.7.6",
+   "url": "https://www.nice.org.uk/media/default/About/what-we-do/Into-practice/HTAP/HTAPBuildingaBusinessCaseResource.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "The goal of the business case",
+    "Option appraisal",
+    "Proposing a recommendation",
+    "Impact analysis",
+    "Risks",
+    "Implementation"
+   ]
+  },
+  {
+   "activity": "8.2.7.7",
+   "url": "https://bos.ocgov.com/finance/SFP2020/PDF/10.PDF",
+   "opened": "2026-12-28",
+   "headings": [
+    "INFORMATION TECHNOLOGY (IT) PROJECT PROPOSAL SUMMARY",
+    "Legend: C = Continuing IT Project, N = New IT Project",
+    "Sources and Uses",
+    "Funding Source:",
+    "ANNUAL NCC REQUEST",
+    "Proposal:"
+   ]
+  },
+  {
+   "activity": "8.3.1.1",
+   "url": "https://responsehub.ai/policy-templates/legal-regulatory-and-contractual-requirements-register/",
+   "opened": "2026-12-28",
+   "headings": [
+    "What it covers",
+    "Why it is listed",
+    "Addressed in",
+    "Evidence",
+    "Status",
+    "Contractual Requirements",
+    "How Requirements Are Identified",
+    "Next review date:"
+   ]
+  },
+  {
+   "activity": "8.3.1.2",
+   "url": "https://www.london.gov.uk/moderngovopdc/documents/s63209/06.01%20Appendix%201-%20OPDC%20Risk%20Appetite%20May%202026%20DRAFT.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Overall Risk Appetite",
+    "Category examples",
+    "Statement of Risk Appetite",
+    "Next review date",
+    "Category Averse / Minimal Cautious Open Hungry"
+   ]
+  },
+  {
+   "activity": "8.3.1.3",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Example Risk Appetite Statement Example Risk Tolerance Statement",
+    "Risk Appetite and Risk Tolerance",
+    "Example risk tolerance results assessment",
+    "Risk Monitoring and Communication Activities",
+    "Notional examples of risk appetite and risk tolerance"
+   ]
+  },
+  {
+   "activity": "8.3.1.4",
+   "url": "https://www.nsw.gov.au/departments-and-agencies/nsw-treasury/documents-library/risk-management-toolkit/appendices",
+   "opened": "2026-12-28",
+   "headings": [
+    "Appendix E - Risk Register",
+    "Risk Owners",
+    "Roles and Responsibilities table",
+    "Comprehensive risk register",
+    "Reports to the Audit and Risk Committee (ARC)"
+   ]
+  },
+  {
+   "activity": "8.3.1.5",
+   "url": "https://www.bu.edu/policies/information-security-home/cyber-risk-management-standard/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Roles and Responsibilities",
+    "Risk Owner:",
+    "Risk Approver:",
+    "BU Information Security:",
+    "Secondary Approval",
+    "Escalation and Remediation",
+    "Approval of Decision"
+   ]
+  },
+  {
+   "activity": "8.3.1.6",
+   "url": "https://public.powerdms.com/MAComptroller/documents/2669333",
+   "opened": "2026-12-28",
+   "headings": [
+    "Internal Control Plan Checklist",
+    "Define Goals, Objectives, Risk Appetite and Risk Tolerances",
+    "Event Identification Component",
+    "Control Activities Component",
+    "Monitoring Component",
+    "Definition of Risk Appetite and Risk Tolerance"
+   ]
+  },
+  {
+   "activity": "8.3.1.7",
+   "url": "https://www.icann.org/en/system/files/files/governance-risk-compliance-solution-rfp-05aug26-en.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Compliance Management:",
+    "Automation:",
+    "Integration:",
+    "High Level Selection Criteria",
+    "Financial Value / Pricing:",
+    "Reporting & Dashboards:",
+    "High Level Functional Requirements"
+   ]
+  },
+  {
+   "activity": "8.3.1.8",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Ar1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Notional risk detail record",
+    "Risk Scenario Description",
+    "Asset(s) Affected",
+    "System Affected:",
+    "Current Risk Analysis",
+    "Source of risk information",
+    "Follow-up date"
+   ]
+  },
+  {
+   "activity": "8.3.1.9",
+   "url": "https://www.cisa.gov/sites/default/files/publications/2_CRR%25204.0_Self-Assessment_User_Guide_April_2020.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Critical Service Scoping",
+    "CRR Performance Summary",
+    "Identify Gaps",
+    "Analyze Identified Gaps",
+    "Prioritize and Plan",
+    "Service Continuity Management (SCM)",
+    "External Dependencies Management (EDM)"
+   ]
+  },
+  {
+   "activity": "8.3.1.10",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286B-upd1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Selection of Risk Response Types",
+    "Response types for negative cybersecurity risks",
+    "Risk Transfer",
+    "Risk Mitigation",
+    "Risk Response Cost",
+    "Planned Response Cost ($)",
+    "Leading KRI"
+   ]
+  },
+  {
+   "activity": "8.3.2.1",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Information System Target Priority and Recovery",
+    "Determine Business Processes and Recovery Criticality",
+    "Identify System Resource Recovery Priorities",
+    "Sequence of Recovery Activities",
+    "Hot Sites",
+    "Tabletop Exercises",
+    "Service-Level Agreement"
+   ]
+  },
+  {
+   "activity": "8.3.2.2",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286Cr1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Adjudicate key risks",
+    "Examples of cybersecurity risk analysis",
+    "Notional ERP example",
+    "Exposure",
+    "Considerations in Priority: Dependencies Among Enterprise Functions and Technology"
+   ]
+  },
+  {
+   "activity": "8.3.2.3",
+   "url": "https://nvlpubs.nist.gov/nistpubs/ir/2025/NIST.IR.8286B-upd1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Prioritizing Cybersecurity Risks",
+    "Factors Influencing Prioritization",
+    "Fiscal optimization",
+    "Visualizing Risk Priority",
+    "Risk Acceptance",
+    "Implicit Acceptance",
+    "Exposure Rating before controls ($):"
+   ]
+  },
+  {
+   "activity": "8.3.2.4",
+   "url": "https://www.nsw.gov.au/sites/default/files/2023-06/Risk_Management_Resource_FINAL.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "RISK TREATMENT PLAN TEMPLATE AND EXAMPLE",
+    "SELECT THE MOST SUITABLE RISK TREATMENT OPTION(S)",
+    "Proposed actions:",
+    "Resources required:",
+    "Timing for implementation:",
+    "TARGET DATE:",
+    "IMPLEMENT AND REVIEW RISK TREATMENTS"
+   ]
+  },
+  {
+   "activity": "8.3.3.1",
+   "url": "https://www.spreadsheetusa.com/spreadsheet/compliance-risk-assessment/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Requirement / Regulation",
+    "Compliance Area",
+    "Likelihood",
+    "Impact",
+    "Existing Controls",
+    "Control Effectiveness",
+    "Action Plan",
+    "Risk Rating"
+   ]
+  },
+  {
+   "activity": "8.3.3.2",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "TEMPLATE – IDENTIFICATION OF THREAT EVENTS",
+    "EXAMPLES OF ADVERSE IMPACTS",
+    "TEMPLATE – IDENTIFICATION OF ADVERSE IMPACTS",
+    "ASSESSMENT SCALE – IMPACT OF THREAT EVENTS",
+    "Affected Asset",
+    "Maximum Impact"
+   ]
+  },
+  {
+   "activity": "8.3.3.3",
+   "url": "https://oregon.gov/eis/cyber-security-services/Documents/eis-css-system-security-plan-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Controls Status Summary Table",
+    "Control Descriptions",
+    "Shared responsibility model",
+    "Regulatory compliance",
+    "In Place Partially In Place Not In Place Not Applicable"
+   ]
+  },
+  {
+   "activity": "8.3.3.4",
+   "url": "https://nitc.nebraska.gov/docs/chapter-8-information-security-policy.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Acceptable use.",
+    "Scope.",
+    "Policy exception process.",
+    "Passwords.",
+    "Minimum server configuration.",
+    "System maintenance.",
+    "Awareness and training.",
+    "Privileged access accounts."
+   ]
+  },
+  {
+   "activity": "8.3.3.5",
+   "url": "https://www.oregon.gov/eis/cyber-security-services/Documents/eis-css-HRM-ISAT-Program-Plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Information Security Awareness Training",
+    "Social Engineering Awareness",
+    "Phishing Awareness",
+    "Targeted Training for Privileged Users:",
+    "METRICS",
+    "Phishing Susceptibility Rate",
+    "INFORMATION SECURITY AWARENESS TRAINING PROCEDURE"
+   ]
+  },
+  {
+   "activity": "8.3.3.6",
+   "url": "https://www.nsw.gov.au/departments-and-agencies/nsw-treasury/documents-library/risk-management-toolkit/appendices",
+   "opened": "2026-12-28",
+   "headings": [
+    "Appendix F - Reporting",
+    "Report type Users Frequency Purpose and content",
+    "Risk trends:",
+    "Operational risk reports",
+    "Incident report",
+    "Risk Management Function"
+   ]
+  },
+  {
+   "activity": "8.3.3.7",
+   "url": "https://marshall.edu/policies/files/2025/03/ITP-2-IT-Communications-Procedure-FINAL.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Communications Responsibility and Authority",
+    "Distribution of Communications",
+    "Content of Communications",
+    "Types & Expectations of Communications",
+    "Scheduled Outages & Maintenance Windows",
+    "Unscheduled Outages"
+   ]
+  },
+  {
+   "activity": "8.3.3.8",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-30r1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "RISK ASSESSMENT REPORTS",
+    "ESSENTIAL ELEMENTS OF INFORMATION",
+    "Executive Summary",
+    "Body of the Report",
+    "TEMPLATE – IDENTIFICATION OF ADVERSARIAL THREAT SOURCES",
+    "TEMPLATE – IDENTIFICATION OF VULNERABILITIES",
+    "TAXONOMY OF PREDISPOSING CONDITIONS"
+   ]
+  },
+  {
+   "activity": "8.3.3.9",
+   "url": "https://www.mangoapps.com/templates/inspections/shadow-it-application-discovery-review",
+   "opened": "2026-12-28",
+   "headings": [
+    "Potential unsanctioned applications listed",
+    "Discovery sources reviewed",
+    "Applications matched against sanctioned inventory",
+    "Triage outcome assigned",
+    "Sensitive data exposure assessed",
+    "Exceptions or known pilot tools documented",
+    "Exception approval path documented"
+   ]
+  },
+  {
+   "activity": "8.3.3.10",
+   "url": "https://security.cms.gov/policy-guidance/cms-plan-action-and-milestones-poam-handbook",
+   "opened": "2026-12-28",
+   "headings": [
+    "Finding weaknesses",
+    "Weakness risk level",
+    "Develop a Corrective Action Plan (CAP)",
+    "Appropriate milestones",
+    "Determine resource and funding availability",
+    "Changes to Milestones",
+    "Verify weakness completion",
+    "Closing a POA&M"
+   ]
+  },
+  {
+   "activity": "8.3.4.1",
+   "url": "https://csrc.nist.gov/files/pubs/sp/800/34/r1/upd1/final/docs/sp800-34-rev1_bia_template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify Outage Impacts and Estimated Downtime",
+    "Determine Process and System Criticality",
+    "Estimated Downtime",
+    "Identify Resource Requirements",
+    "Identify Recovery Priorities for System Resources",
+    "Mission/Business Process MTD RTO RPO"
+   ]
+  },
+  {
+   "activity": "8.3.4.2",
+   "url": "https://www.admin.sc.gov/sites/admin/files/Documents/PMOOTIS/Gap_Analysis_Business_Continuity_Management_Policy.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Policy Requirement",
+    "Conduct a Business Impact Analysis",
+    "Designate critical business partners, vendors and service providers",
+    "Develop a Disaster Recovery Plan",
+    "Information System Backup Processes",
+    "Establishing Telecommunications Services"
+   ]
+  },
+  {
+   "activity": "8.3.4.3",
+   "url": "https://www.ready.gov/sites/default/files/2020-03/business-continuity-plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Continuity Organization",
+    "Incident Management",
+    "Business continuity plan activation",
+    "Alerting and notifcations",
+    "Manual Workarounds",
+    "Training, Testing & Exercising",
+    "Plan Distribution & Access",
+    "Business Continuity Strategies & Requirements"
+   ]
+  },
+  {
+   "activity": "8.3.5.1",
+   "url": "https://www.csbs.org/sites/default/files/2023-07/FTC%20Safeguards%20Rule%20Compliance%20Checklist.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "§314.3 – Standards for Safeguarding Customer Information",
+    "§314.4 – Elements",
+    "Y/N",
+    "Notes",
+    "§314.6 – Exceptions"
+   ]
+  },
+  {
+   "activity": "8.3.5.2",
+   "url": "https://www.tameside.gov.uk/documents/d/guest/information-governance-framework-v1-2-june-2025-pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "GOVERNANCE AND REPORTING",
+    "ROLES AND RESPONSIBILITIES",
+    "Senior Information Risk",
+    "Information Asset Owner",
+    "System Owners",
+    "INFORMATION GOVERNANCE FRAMEWORK DIAGRAM",
+    "DOCUMENTS MATRIX"
+   ]
+  },
+  {
+   "activity": "8.3.5.3",
+   "url": "https://www.irs.gov/pub/irs-pdf/p5708.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "IDENTIFIED RESPONSIBLE OFFICIALS",
+    "PII Collection and Retention Policy",
+    "Personnel Accountability Policy",
+    "Firm User Access Control Policy",
+    "Remote Access Policy",
+    "Connected Devices Policy",
+    "Sample Attachment A: Record Retention Policies",
+    "Sample Attachment D: Employee/Contractor Acknowledgement of Understanding"
+   ]
+  },
+  {
+   "activity": "8.3.5.4",
+   "url": "https://www.rit.edu/security/sites/rit.edu.security/files/documents/AccountManagement-checklist-2019.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Account Authentication",
+    "Account Authorization",
+    "Account Provisioning",
+    "Account Management and Maintenance",
+    "Additional Requirements for Provisioning Administrator and Service Accounts",
+    "Additional Requirements Shared & Generic Accounts",
+    "Next scheduled review date"
+   ]
+  },
+  {
+   "activity": "8.3.5.5",
+   "url": "https://zeltser.com/media/archive/security-assessment-report-template.md",
+   "opened": "2026-12-28",
+   "headings": [
+    "What Was Tested",
+    "What Was Excluded",
+    "Findings Summary",
+    "Affected Asset(s)",
+    "Significance",
+    "Validation",
+    "Remediation Priorities",
+    "Standards and Frameworks"
+   ]
+  },
+  {
+   "activity": "8.3.5.6",
+   "url": "https://static.aviva.io/content/dam/document-library/risk-solutions/server_comms_rooms_checklist.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Location",
+    "Completed by (name and signature)",
+    "General Overview",
+    "Design",
+    "Housekeeping and Self Inspections",
+    "Scheduled Inspection Checklist"
+   ]
+  },
+  {
+   "activity": "8.3.5.7",
+   "url": "https://nutthakorn7.github.io/SOC-SOP/11_Reporting_Templates/Monthly_SOC_Report.en",
+   "opened": "2026-12-28",
+   "headings": [
+    "Key Performance Indicators (KPIs)",
+    "Incident Breakdown by Category",
+    "Incident Highlights",
+    "Alert Trend Analysis",
+    "False Positive Rate",
+    "MTTD (Mean Time To Detect)",
+    "MTTC (Mean Time To Contain)",
+    "Projects & Improvements"
+   ]
+  },
+  {
+   "activity": "8.3.6.1",
+   "url": "https://it.nc.gov/media/568/open",
+   "opened": "2026-12-28",
+   "headings": [
+    "Weakness Description",
+    "Resources Required",
+    "Overall Remediation Plan",
+    "Scheduled Completion Date",
+    "Planned Milestones",
+    "Vendor Dependency",
+    "Adjusted Risk Rating",
+    "CLOSED CAP ITEMS"
+   ]
+  },
+  {
+   "activity": "8.3.6.2",
+   "url": "https://fhb.hhs.texas.gov/sites/default/files/documents/security-assessment-report.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "SUMMARY OF SECURITY ASSESSMENT RESULTS",
+    "Number of Security Controls Not Assessed",
+    "LIST OF NON-COMPLIANT CONTROLS",
+    "COMPREHENSIVE LIST OF SECURITY CONTROLS ASSESSED",
+    "SECURITY ASSESSMENT METHODOLOGY",
+    "INFORMATION SYSTEM DESCRIPTION",
+    "INFORMATION SYSTEM SECURITY BASELINE"
+   ]
+  },
+  {
+   "activity": "8.3.6.3",
+   "url": "https://it.nc.gov/documents/files/2018-guidance-annual-legislative-reporting-security-0/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "AGENCY ANNUAL ASSESSMENT AND COMPLIANCE REPORT TEMPLATE",
+    "Agency Compliance Report",
+    "SECURITY / BUDGET DEFICIENCIES",
+    "Cost to Remediate",
+    "Vulnerability Management",
+    "Signature of Secretary/CIO or Designee"
+   ]
+  },
+  {
+   "activity": "8.3.6.4",
+   "url": "https://students.brunel.ac.uk/documents/Policies/2020-21/BUL-PROC-18.2.3-Corrective-And-Preventive-Action-v1.0.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Correction and Corrective Process",
+    "Name of the person raising the NCR",
+    "Date raised",
+    "Details of the non-conformity",
+    "Investigating & identifying the cause of the specific non-conformity",
+    "Specifying the actions taken to remove the non-conformity",
+    "Management review"
+   ]
+  },
+  {
+   "activity": "8.3.6.5",
+   "url": "https://www.docsie.io/assets/templates/accounting-audit/pbc-request-list/template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Request List Overview",
+    "Request Log",
+    "Evidence Specifications",
+    "Dependencies and Open Questions",
+    "Quality Review",
+    "Late or Revised Items",
+    "Completion Signoff"
+   ]
+  },
+  {
+   "activity": "8.3.7.1",
+   "url": "https://privacy.wa.gov/sites/default/files/2023-12/PM-01-02-S%20IT%20Project%20Charter.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Problem/Opportunity",
+    "Goals and Objectives",
+    "Out of Scope",
+    "Key Milestones and Deliverables",
+    "Project Sponsor",
+    "Funding",
+    "Assumptions",
+    "Risks"
+   ]
+  },
+  {
+   "activity": "8.3.7.2",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-34r1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Maximum Tolerable Downtime (MTD)",
+    "Activation Criteria and Procedure",
+    "Notification Procedures",
+    "Sequence of Recovery Activities",
+    "Validation Data Testing",
+    "Validation Functionality Testing",
+    "INTERCONNECTIONS TABLE",
+    "TEST AND MAINTENANCE SCHEDULE"
+   ]
+  },
+  {
+   "activity": "8.3.7.3",
+   "url": "https://www.clemson.edu/ccit/cybersecurity/policy/change-mgt-policy.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Post Implementation Review (PIR)",
+    "Unauthorized Changes",
+    "Emergency Changes",
+    "Approval Process",
+    "Required Documentation",
+    "Standard Change (Pre-Approvals)",
+    "Risk Scorecard",
+    "Trend Analysis & Metrics"
+   ]
+  },
+  {
+   "activity": "8.3.7.4",
+   "url": "https://cms.gov/files/document/rmhvii4-5contingencyplanexercisepdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "EXERCISE SCENARIO FORMAT",
+    "AFTER ACTION REPORT FORMAT",
+    "Exercise Participants (Sample)",
+    "Exercise Objectives (Sample)",
+    "Objective Fulfillment (Sample)",
+    "Summary of Exercise Results",
+    "Recommendations"
+   ]
+  },
+  {
+   "activity": "8.3.7.5",
+   "url": "https://www.hud.gov/sites/documents/train_plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Audience",
+    "Training Curriculum",
+    "Training Database",
+    "Testing and Evaluation",
+    "Course Administration",
+    "Schedules",
+    "Future Training",
+    "Course Length"
+   ]
+  },
+  {
+   "activity": "8.3.7.6",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-84.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "System Test: Data Backup and Restoration",
+    "Test data backup integrity verification procedures",
+    "Test offsite data retrieval procedures",
+    "SAMPLE SYSTEM TEST VALIDATION WORKSHEET",
+    "SYSTEM TEST AFTER ACTION REPORT",
+    "SYSTEM TEST SPECIFIC FINDINGS"
+   ]
+  },
+  {
+   "activity": "8.3.8.1",
+   "url": "https://gta.georgia.gov/document/publication/information-system-security-plan-template/download",
+   "opened": "2026-12-28",
+   "headings": [
+    "Type of Users",
+    "Authorized Privileges and Functions Performed",
+    "Separation of Duties",
+    "Duty Description",
+    "System Interconnections / External Systems and Services",
+    "Authorized Users/Authentication",
+    "SYSTEM SECURITY PLAN APPROVALS"
+   ]
+  },
+  {
+   "activity": "8.3.8.2",
+   "url": "https://www.idealhealthfacility.org.za/App/Document/Download/340",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assigning permissions",
+    "Enable a disabled user account",
+    "Generate a user account list and review user account access rights",
+    "User account request form",
+    "User account review form",
+    "List of user accounts to be reviewed form",
+    "Cover sign off page for user account activity log"
+   ]
+  },
+  {
+   "activity": "8.3.8.3",
+   "url": "https://www.c7f.navy.mil/Portals/8/CENTRIXS-K%20SAAR%202022%20-%20Blank_2.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "TYPE OF REQUEST",
+    "SYSTEM NAME (Platform or Applications)",
+    "JUSTIFICATION FOR ACCESS",
+    "TYPE OF ACCESS REQUESTED",
+    "VERIFICATION OF NEED TO KNOW",
+    "ACCESS EXPIRATION DATE",
+    "SUPERVISOR SIGNATURE",
+    "DATE PROCESSED"
+   ]
+  },
+  {
+   "activity": "8.3.8.4",
+   "url": "https://www.idmanagement.gov/docs/playbook-dira-dias-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "User Groups/Roles",
+    "Initial Impact/Risk Assessment",
+    "Identity Assurance Level (IAL)",
+    "Authentication Assurance Level (AAL)",
+    "Selected Assurance Levels",
+    "Compensating Controls",
+    "Continuous Evaluation and Improvement Process"
+   ]
+  },
+  {
+   "activity": "8.3.8.5",
+   "url": "https://www.northwestern.edu/controller/financial-operations-it/annual-security-access-recertification/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Instructions for Performing the Recertification Review",
+    "Review steps",
+    "Finalization and submission of User Access Recertification",
+    "Active but Incorrect Access",
+    "Not in Unit / School",
+    "No longer @ NU",
+    "Terminate Date"
+   ]
+  },
+  {
+   "activity": "8.3.8.6",
+   "url": "https://www.cisa.gov/sites/default/files/publications/Federal_Government_Cybersecurity_Incident_and_Vulnerability_Response_Playbooks_508C.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Declare Incident",
+    "Determine Investigation Scope",
+    "Collect and Preserve Data",
+    "Correlate Events and Document Timeline",
+    "Identify Root Cause and Enabling Conditions",
+    "Finalize Reports",
+    "Incident Response Checklist",
+    "Date Completed"
+   ]
+  },
+  {
+   "activity": "8.3.8.7",
+   "url": "https://raw.githubusercontent.com/hmaverickadams/TCM-Security-Sample-Pentest-Report/master/TCMS%20-%20Demo%20Corp%20-%20Findings%20Report%20-%20Example%202.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assessment Components",
+    "Finding Severity Ratings",
+    "Scope Exclusions",
+    "Client Allowances",
+    "Key Strengths and Weaknesses",
+    "Vulnerability Summary & Report Card",
+    "Internal Penetration Test Findings",
+    "Steps to Domain Admin"
+   ]
+  },
+  {
+   "activity": "8.3.8.8",
+   "url": "https://media.defense.gov/2023/Mar/21/2003183448/-1/-1/0/ESF%20IDENTITY%20AND%20ACCESS%20MANAGEMENT%20RECOMMENDED%20BEST%20PRACTICES%20FOR%20ADMINISTRATORS%20PP-23-0248_508C.PDF",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identity Governance",
+    "Environmental Hardening",
+    "Identity Federation and Single Sign-On",
+    "IAM Auditing and Monitoring",
+    "Actions to Take Now Checklist"
+   ]
+  },
+  {
+   "activity": "8.4.1.1",
+   "url": "https://www.in.gov/mph/cdo/files/State-of-Indiana-OCDO-Data-Strategy-Development-Guidance-Template.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Strategic Intent",
+    "Core Principles",
+    "Privacy and Ethics First",
+    "Data-Enabled Strategic Objectives",
+    "Success Metrics",
+    "Initiative Prioritization Framework",
+    "Implementation Timeframe",
+    "Strategic Performance Tracking"
+   ]
+  },
+  {
+   "activity": "8.4.1.2",
+   "url": "https://healthdata.vermont.gov/sites/healthdata/files/documents/HIE%20Data%20Governance%20Council%20Charter_v1.5_Final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "PURPOSE OF DATA GOVERNANCE COUNCIL",
+    "DATA GOVERNANCE COUNCIL GUIDING PRINCIPLES",
+    "DATA GOVERNANCE COUNCIL ROLES AND RESPONSIBILITIES",
+    "DATA GOVERNANCE COUNCIL MEMBERSHIP",
+    "DECISION MAKING",
+    "MEETINGS"
+   ]
+  },
+  {
+   "activity": "8.4.1.3",
+   "url": "https://www.qmul.ac.uk/pctu/media/pragmatic-clinical-trials-pctu/events-page/documents/PCTU_TEM_IG_02_Data-Access-Request-template_v1.0.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Approvals",
+    "Period of access",
+    "Data required",
+    "Permitted users and Purpose for which the Data are to be used",
+    "Individuals who will have access to and use of the data",
+    "User Obligations",
+    "Agreement Signatures"
+   ]
+  },
+  {
+   "activity": "8.4.2.1",
+   "url": "https://www.vic.gov.au/sites/default/files/2020-08/Data%20Exchange%20Request%20Template.DOCX",
+   "opened": "2026-12-28",
+   "headings": [
+    "Details of Requestor",
+    "Initiative objectives",
+    "Data description",
+    "Frequency of data provision",
+    "Uses of the data",
+    "Will the data be joined or integrated with other data?",
+    "Does the data requested contain ‘sensitive’ data?"
+   ]
+  },
+  {
+   "activity": "8.4.2.2",
+   "url": "https://www.hhs.gov/guidance/sites/default/files/hhs-guidance-documents/CMS/part-ii-chapter-4-logical-data-model-3.0.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Components of the Logical Data Model",
+    "Class Properties",
+    "Attributes",
+    "Relationships",
+    "Related Standards",
+    "Entity-Relationship Diagram (ERD)",
+    "Developing the Logical Data Model"
+   ]
+  },
+  {
+   "activity": "8.4.2.3",
+   "url": "https://apps.bea.gov/icsp/fcsm/assets/docs/DataQualityAssessmentTool.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Relevance",
+    "Accessibility",
+    "Interpretability",
+    "Coherence",
+    "Accuracy",
+    "Institutional Environment",
+    "Compendium of Questions Across All Three Phases"
+   ]
+  },
+  {
+   "activity": "8.4.2.4",
+   "url": "https://provost.mcmaster.ca/budget-planning/data-governance/data-governance-roles-and-responsibilities-raci-model/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Data Governance RACI Matrix",
+    "Domain Stewards",
+    "Data Custodians",
+    "Data System Stewards",
+    "Data Quality Management",
+    "Data Access & Usage Governance",
+    "Metadata & Data Catalogue Management",
+    "RACI Legend"
+   ]
+  },
+  {
+   "activity": "8.4.2.5",
+   "url": "https://ets.hawaii.gov/wp-content/uploads/2012/09/EA_5.0.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "EIA CURRENT STATE",
+    "EIA FUTURE STATE",
+    "COMMON INFORMATION FRAMEWORK",
+    "INFORMATION INTEGRITY",
+    "CONCEPTUAL INFORMATION ARCHITECTURE",
+    "REQUIREMENTS FOR INFORMATION DELIVERY AND SHARING",
+    "EIA TRANSITION AND SEQUENCING PLANNING SUMMARY"
+   ]
+  },
+  {
+   "activity": "8.4.3.1",
+   "url": "https://dyfedpowys-pcc.org.uk/media/jufjtgao/retention-disposal-policy-v2-apr-25-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Retention and Disposal of Records",
+    "Relevant Legislation",
+    "Digital Data Handling",
+    "Ongoing monitoring and review of Policy and Schedule",
+    "APPENDIX 1: RETENTION SCHEDULE"
+   ]
+  },
+  {
+   "activity": "8.4.3.2",
+   "url": "https://sos.wa.gov/sites/default/files/2025-02/destruction-log-template-%28december-2024%29.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "DISPOSITION AUTHORITY NUMBER (DAN)",
+    "ELIGIBLE DESTRUCTION DATE",
+    "METHOD OF DESTRUCTION",
+    "VOLUME DESTROYED",
+    "Signatures of Approving Officials",
+    "DATE OF DESTRUCTION"
+   ]
+  },
+  {
+   "activity": "8.4.4.1",
+   "url": "https://assets.publishing.service.gov.uk/media/690b8da814b040dfe829237f/DQAP_Supporting_Materials_Template.xlsx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Data Criticality Matrix",
+    "Data Issues Log",
+    "Data Quality Action Plan: Rules",
+    "Data Quality Action Plan: Results",
+    "Data Quality Action Plan: Causes",
+    "Data Quality Action Plan: Actions"
+   ]
+  },
+  {
+   "activity": "8.4.4.2",
+   "url": "https://www.hud.gov/sites/documents/int_con.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Interface Overview",
+    "Interface Processing Time Requirements",
+    "Message (or File) Requirements",
+    "Flow Control",
+    "System Identification",
+    "Security and Integrity"
+   ]
+  },
+  {
+   "activity": "8.4.4.3",
+   "url": "https://www.process.st/templates/user-access-log-audit-checklist-for-iso-iec-27002-compliance/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Select Log Sources",
+    "Log Retrieval Date Range",
+    "Analyze User Login Trends",
+    "Check Unauthorized Access Attempts",
+    "Verify User Access Permissions",
+    "Document Audit Findings",
+    "Responsible Team Member"
+   ]
+  },
+  {
+   "activity": "8.4.4.4",
+   "url": "https://www.naa.gov.au/sites/default/files/2021-06/Information-Asset-Register-template.XLSX",
+   "opened": "2026-12-28",
+   "headings": [
+    "Information asset register template",
+    "Security classification",
+    "Permissions",
+    "Rights statement",
+    "Attribution",
+    "Release date",
+    "Location"
+   ]
+  },
+  {
+   "activity": "8.5.1.1",
+   "url": "https://documents.cabq.gov/pcr/3%20-%20paa.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "DESCRIBE THE RESEARCH PERFORMED FOR THIS ANALYSIS",
+    "SUMMARIZE EXISTING SOLUTIONS ALREADY USED BY THE CITY",
+    "DESCRIBE THE CRITERIA BY WHICH YOU WILL DETERMINE THE BEST ALTERNATIVE",
+    "COMPLETE THE ALTERNATIVES ANALYSIS SPREADSHEET",
+    "ESTABLISH THE PROPOSED ALTERNATIVE",
+    "DECISION CONDITIONS"
+   ]
+  },
+  {
+   "activity": "8.5.1.2",
+   "url": "https://defra.github.io/software-development-standards/standards/common_coding_standards",
+   "opened": "2026-12-28",
+   "headings": [
+    "All coding is done on a branch",
+    "All branches have CI",
+    "Unit test coverage is at least 90%",
+    "All code is reviewed",
+    "All code is checked for simplicity",
+    "Significant changes"
+   ]
+  },
+  {
+   "activity": "8.5.1.3",
+   "url": "https://ppklau.github.io/network_automation_handbook/templates/tool-evaluation-scorecard/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Functional Fit",
+    "Team Fit",
+    "Cost Fit",
+    "Risk Assessment",
+    "Qualitative Assessment",
+    "Comparison Summary"
+   ]
+  },
+  {
+   "activity": "8.5.1.4",
+   "url": "https://best.openssf.org/Concise-Guide-for-Evaluating-Open-Source-Software.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Consider Necessity",
+    "Verify Authenticity",
+    "Maintenance & Sustainability",
+    "Security Practices",
+    "Interface Stability",
+    "License Clarity"
+   ]
+  },
+  {
+   "activity": "8.5.1.5",
+   "url": "https://joinup.ec.europa.eu/sites/default/files/sc73_d02.03_reusability_factsheet_v4.00.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Domain of applicability",
+    "Dependencies and reuse constraints",
+    "Intellectual Property Rights and licensing",
+    "Use of standards",
+    "Maturity",
+    "Actual reuse",
+    "Cost considerations"
+   ]
+  },
+  {
+   "activity": "8.5.1.6",
+   "url": "https://www.oregon.gov/eis/Documents/107-004-010_software_PR_draft%2020260406%20for%20comment.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Application Description",
+    "Business Owner Name",
+    "Unit Cost",
+    "Renewal Date",
+    "Business Criticality",
+    "End of Support Date",
+    "Lifecycle Phase",
+    "Funding Source"
+   ]
+  },
+  {
+   "activity": "8.5.1.7",
+   "url": "https://www.in.gov/iot/files/P.09_Exceptions_Management_Policy_32520261230PM.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Exceptions Management Policy",
+    "3.1 Request Management",
+    "The Policy or Standard for which the Exception is needed",
+    "The business justification and impact, including precise details",
+    "The identified risks",
+    "3.2 Acknowledgement",
+    "5. Ultimate Authority"
+   ]
+  },
+  {
+   "activity": "8.5.2.1",
+   "url": "https://www.gov.uk/government/publications/horizon-scanning-template/horizon-scanning-template",
+   "opened": "2026-12-28",
+   "headings": [
+    "Overarching horizon scanning question",
+    "Date submitted",
+    "Potential scale of impact",
+    "Certainty of outcome",
+    "Impact time horizon",
+    "Source/s and further reading"
+   ]
+  },
+  {
+   "activity": "8.5.2.2",
+   "url": "https://events.educause.edu/sites/default/files/library/presentations/EC151/SESS22/EDUCAUSE_service_offering_template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Description",
+    "Service Owner",
+    "Audience",
+    "Service Levels",
+    "Service Cost",
+    "Requesting the Service",
+    "Support Contact"
+   ]
+  },
+  {
+   "activity": "8.5.2.3",
+   "url": "https://watech.wa.gov/sites/default/files/2023-11/121appendix-May-30-2018.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Problem to Be Solved and Scope of the Solution",
+    "Proposed Technology Solution to Business Problem",
+    "Phase/Milestone/Deliverable",
+    "Total Project Cost",
+    "Maintenance Funding",
+    "Business Benefits/ Performance Outcome and Measures",
+    "Project Risks"
+   ]
+  },
+  {
+   "activity": "8.5.2.4",
+   "url": "https://www.oregon.gov/eis/Documents/107-004-010_software_PR_draft%2020260406%20for%20comment.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Software Lifecycle Plan",
+    "Lifecycle Phase",
+    "End of Support",
+    "Targeted Replacement Date",
+    "Estimated Cost",
+    "Risks / Mitigating Support",
+    "Retirement reason"
+   ]
+  },
+  {
+   "activity": "8.5.2.5",
+   "url": "https://www.hud.gov/sites/documents/decom_plan2.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Stakeholder Impact",
+    "Notifications and Communications",
+    "Schedule and Activities",
+    "Data Disposition",
+    "Software Disposition",
+    "Removal of all access accounts and security permissions"
+   ]
+  },
+  {
+   "activity": "8.5.3.1",
+   "url": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Analysis of Capacity",
+    "Current Capacity Analysis",
+    "Planned/Expected Growth and Recommendations",
+    "Capacity Threshold(s)",
+    "Threshold Response Strategy",
+    "Area/Item Monitored"
+   ]
+  },
+  {
+   "activity": "8.5.3.2",
+   "url": "https://www.cs.uic.edu/~i440/VolereTemplate.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Mandated Constraints",
+    "Solution Constraints",
+    "Partner or Collaborative Applications",
+    "Schedule Constraints",
+    "Budget Constraints",
+    "Compliance Requirements",
+    "The Hands-On Users of the Product",
+    "Fit Criterion"
+   ]
+  },
+  {
+   "activity": "8.5.3.3",
+   "url": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Interface-Control-Document.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Data Transfer",
+    "Field/Element Definition",
+    "Security Requirements",
+    "Technical Interface Requirements",
+    "General Processing Steps",
+    "Flow Control",
+    "Quality Assurance"
+   ]
+  },
+  {
+   "activity": "8.5.3.4",
+   "url": "https://joinup.ec.europa.eu/sites/default/files/sc73_d02.03_reusability_factsheet_v4.00.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Assess solution reuse",
+    "Evaluation of overall feasibility of reuse",
+    "Total Cost of Ownership analysis",
+    "Intellectual Property Rights and licensing",
+    "Potential impact on reuse cost",
+    "Dependencies and reuse constraints"
+   ]
+  },
+  {
+   "activity": "8.5.3.5",
+   "url": "https://docs.google.com/document/d/1vLSJzk_Xt-SDrGU556-TJaD1AcW__Rx2/export?format=pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Stakeholder Overview",
+    "Stakeholder Priorities",
+    "Key Messages",
+    "Communication Requirements",
+    "Key Activities and Associated Milestones",
+    "Communications Matrix"
+   ]
+  },
+  {
+   "activity": "8.5.3.6",
+   "url": "https://www.hud.gov/sites/documents/sol_arc.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Architecture Goals and Constraints",
+    "Architectural Assumptions and Decisions",
+    "Component Models",
+    "Data Architecture",
+    "Security Architecture",
+    "Deployment Models",
+    "Document History"
+   ]
+  },
+  {
+   "activity": "8.5.3.7",
+   "url": "https://interoperable-europe.ec.europa.eu/sites/default/files/document/2018-10/ESS_Enterprise%20Architecture%20Reference%20Framework_Version%201.0_A7_Compliance%20review.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "ESS EARF Principles",
+    "Compliance outcomes",
+    "Reviewer comments",
+    "Overall assessment",
+    "Overall Rating",
+    "Required improvement steps",
+    "Additional review plans"
+   ]
+  },
+  {
+   "activity": "8.5.3.8",
+   "url": "https://www.azcourts.gov/Portals/0/87/Enterprise%20Architecture%20Standards/EAS_Exception.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Specific Exception Being Requested",
+    "Title of Related Project",
+    "What is the long-term support strategy?",
+    "Development Costs for Proposed Exception",
+    "Will the exception component or system stand alone?",
+    "How is overall project risk reduced"
+   ]
+  },
+  {
+   "activity": "8.5.4.1",
+   "url": "https://swehb.nasa.gov/display/SWEHBVD/5.08+-+SDP-SMP+-+Software+Development+-+Management+Plan",
+   "opened": "2026-12-28",
+   "headings": [
+    "Work Breakdown Structure (WBS)",
+    "Engineering Environment",
+    "Software life cycle model",
+    "Process for Scheduling, Tracking, and Reporting",
+    "Software Peer Review/Inspection Process",
+    "Configuration management",
+    "Document Deliverables"
+   ]
+  },
+  {
+   "activity": "8.5.5.1",
+   "url": "https://www.nrc.gov/docs/ML1032/ML103230386.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identification of Event",
+    "Classification of Corrective Action",
+    "Corrective Maintenance",
+    "Adaptive Maintenance",
+    "Perfective Maintenance",
+    "Implementation of Corrective Maintenance"
+   ]
+  },
+  {
+   "activity": "8.6.1.1",
+   "url": "https://www.cdt.ca.gov/wp-content/uploads/policy/simm/SIMM-50-PIER-Template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Objective Traceability",
+    "Original Baseline Measurement",
+    "Actual Measure",
+    "Cost Variance",
+    "Business Benefit(s) Realized",
+    "Risks and Issues Management",
+    "Lessons Learned and Retrospectives"
+   ]
+  },
+  {
+   "activity": "8.6.1.2",
+   "url": "https://info.montgomerycollege.edu/_documents/offices/information-technology/standards/production-maintenance-window.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "PRODUCTION MAINTENANCE WINDOW",
+    "SCOPE",
+    "Maintenance Window Schedule",
+    "Maintenance Window Notification",
+    "EXCEPTIONS",
+    "Production Change Blackout Periods"
+   ]
+  },
+  {
+   "activity": "8.6.1.3",
+   "url": "https://www.va.gov/vdl/documents/Clinical/Telehealth_Management_Platform/tmp_deployment_installation_rollback_backout_guide_tmp_4-6.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Roles and Responsibilities",
+    "Code Deployment Responsibilities",
+    "Deployment Environments",
+    "High Level Milestones",
+    "Installation Procedure",
+    "Installation Verification Procedure",
+    "Access Requirements and Skills Needed for the Installation"
+   ]
+  },
+  {
+   "activity": "8.6.1.4",
+   "url": "https://students.brunel.ac.uk/documents/Policies/2020-21/BUL-POL-12.5-Release-Management-v1.1.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Release Procedure",
+    "Major software releases and hardware upgrades",
+    "Minor software releases and hardware upgrades",
+    "Emergency software and hardware fixes",
+    "Plan and Deployment",
+    "Build and test of releases",
+    "Release Exception"
+   ]
+  },
+  {
+   "activity": "8.6.1.5",
+   "url": "https://www.reed.edu/it/change-board-standard.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Change Classifications",
+    "Approval Requirements",
+    "Emergency",
+    "Roles and Responsibilities",
+    "Risk and Impact Analysis",
+    "Post-Implementation Review (PIR)"
+   ]
+  },
+  {
+   "activity": "8.6.2.1",
+   "url": "https://nvlpubs.nist.gov/nistpubs/Legacy/SP/nistspecialpublication800-128.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CONDUCT SECURITY IMPACT ANALYSIS",
+    "SAMPLE SECURITY IMPACT ANALYSIS TEMPLATE",
+    "Understand the Change",
+    "Identify Vulnerabilities",
+    "Assess Risks",
+    "Assess Impact on Existing Security Controls",
+    "Plan Safeguards and Countermeasures",
+    "System(s) Impacted by change"
+   ]
+  },
+  {
+   "activity": "8.6.2.2",
+   "url": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Implementation-Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Implementation Schedule",
+    "Major Tasks",
+    "Key Person(s) Responsible",
+    "Dependencies",
+    "Implementation Requirements/Procedures by Site",
+    "Site Rollback Plan"
+   ]
+  },
+  {
+   "activity": "8.6.2.3",
+   "url": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Implementation-Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Infrastructure & Data Support",
+    "Hardware",
+    "Software",
+    "Data",
+    "Personnel Requirements and Staffing",
+    "Site Requirements",
+    "Site Implementation Verification",
+    "System/Situation Description"
+   ]
+  },
+  {
+   "activity": "8.6.2.4",
+   "url": "https://www.justice.gov/archive/jmd/irm/lifecycle/appendixc15.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "User Acceptance Test",
+    "Test Environment and Schedules",
+    "Organizations and Locations",
+    "Schedule",
+    "Personnel",
+    "Criteria",
+    "Conditions",
+    "Procedures"
+   ]
+  },
+  {
+   "activity": "8.6.2.5",
+   "url": "https://www.cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Training-Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Training Needs",
+    "Personnel to be Trained",
+    "Current Skill Level",
+    "Required Competencies",
+    "Timeframe Needed",
+    "Methods & Tools",
+    "Training Evaluation",
+    "Monitoring & Reporting"
+   ]
+  },
+  {
+   "activity": "8.6.2.6",
+   "url": "https://hyperping.com/blog/outage-notification-templates",
+   "opened": "2026-12-28",
+   "headings": [
+    "What every outage notification must contain",
+    "When to send outage notifications and how often",
+    "Who is affected",
+    "Planned outage notification template",
+    "Scheduled maintenance notice",
+    "Expected downtime",
+    "What you should do",
+    "What still works"
+   ]
+  },
+  {
+   "activity": "8.6.2.7",
+   "url": "https://www.va.gov/vdl/documents/Financial_Admin/Integrated_Billing_(IB)/ib_2_0_p778_dibrg.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Back-out Strategy",
+    "Back-out Criteria",
+    "Back-out Risks",
+    "Authority for Back-out",
+    "Back-out Procedure",
+    "Back-out Verification Procedure",
+    "Rollback Procedure"
+   ]
+  },
+  {
+   "activity": "8.6.3.1",
+   "url": "https://uh.edu/infotech/services/cmc/field_desc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Business Impact",
+    "Impact Details",
+    "Risk of Not Doing",
+    "Service Unavailable",
+    "Increased Latency",
+    "Machine Name",
+    "Start Date, Start Time, End Date, and End Time"
+   ]
+  },
+  {
+   "activity": "8.6.3.2",
+   "url": "https://it.kaust.edu.sa/docs/default-source/default-document-library/cab-checklist.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CAB CHECKLIST",
+    "IT CHANGE MANAGEMENT ‐ CHECKLIST PRIOR TO CAB",
+    "Conduct and Document an Impact Analysis",
+    "Implementation Plan",
+    "Testing and Validation",
+    "Rollback Plan",
+    "Post CAB"
+   ]
+  },
+  {
+   "activity": "8.6.3.3",
+   "url": "https://uit.stanford.edu/service/changemgt/impacts_risks",
+   "opened": "2026-12-28",
+   "headings": [
+    "Change Impacts and Risks",
+    "Risk/Impact",
+    "Risk Analysis",
+    "Visibility",
+    "Potential Service Disruption",
+    "Technical Difficulty",
+    "Risk Assessment questions"
+   ]
+  },
+  {
+   "activity": "8.6.3.4",
+   "url": "https://hud.gov/sites/dfiles/OCIO/documents/Agile_Rel_Dep.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Release Scope",
+    "Rationale",
+    "Release Content",
+    "Dependencies",
+    "Release Testing",
+    "Release Schedule",
+    "Release Roles and Responsibilities",
+    "Contingency"
+   ]
+  },
+  {
+   "activity": "8.6.3.5",
+   "url": "https://it.ucf.edu/wp-content/uploads/sites/3/2017/04/UCF-IT-Change-Management_Change-Record-Procedure_Excluding-Standard-Chan....pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CHANGE CALENDAR REPORTS",
+    "WINDOWS AND CHANGES REPORT",
+    "Planned start date",
+    "Planned end date",
+    "Change States",
+    "Blackout Dates",
+    "Requires downtime",
+    "Communication plan"
+   ]
+  },
+  {
+   "activity": "8.6.3.6",
+   "url": "https://it.ucf.edu/wp-content/uploads/sites/3/2017/04/UCF-IT-Change-Management_Change-Record-Procedure_Excluding-Standard-Chan....pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CAB recommendation",
+    "CAB date",
+    "Risk and impact analysis",
+    "Backout plan",
+    "Test plan",
+    "Change Advisory Board (CAB)"
+   ]
+  },
+  {
+   "activity": "8.6.3.7",
+   "url": "https://docs.ivanti.com/neurons-for-itsm/admin-user-help/enu/latest/post-implementation-review-pir",
+   "opened": "2026-12-28",
+   "headings": [
+    "Change Implementation Result",
+    "Did the change have the desired effect and meet the stated objectives?",
+    "Was the change implemented on time and within budget?",
+    "Did the backout plan function correctly?",
+    "Step To Avoid Recurrence",
+    "Customer Impact",
+    "Root Cause"
+   ]
+  },
+  {
+   "activity": "8.6.4.1",
+   "url": "https://www.researchgo.ucla.edu/sites/default/files/sites/default/Operational%20Qualification%20Protocol%20Template_SEPT2016.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Technical Requirements Testing",
+    "User Functional Requirements Testing",
+    "Expected Result",
+    "Actual Result",
+    "Pass / Fail",
+    "Protocol Deviations Resolution",
+    "Completed By",
+    "System Name"
+   ]
+  },
+  {
+   "activity": "8.6.4.2",
+   "url": "https://it.emory.edu/documentation/Learning%20Management%20System%20SLA.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Hours",
+    "Maintenance Windows",
+    "Availability Target",
+    "Service Level Reporting",
+    "Service Performance Review",
+    "Attachment A – Availability",
+    "Unplanned Downtime"
+   ]
+  },
+  {
+   "activity": "8.6.4.3",
+   "url": "https://cms.gov/Research-Statistics-Data-and-Systems/CMS-Information-Technology/TLC/Downloads/Implementation-Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "System/Situation Description",
+    "Implementation Schedule",
+    "Implementation Procedures",
+    "Key Person(s) Responsible",
+    "Dependencies",
+    "Site Implementation Verification",
+    "Site Rollback Plan"
+   ]
+  },
+  {
+   "activity": "8.6.4.4",
+   "url": "https://portal.ct.gov/-/media/Departments-and-Agencies/DSS/CT-METS/Library/General/CTDSSDeliverableAcceptanceDocv11.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Deliverable Acceptance Form",
+    "DELIVERABLE",
+    "Acceptance Criteria",
+    "CONDITIONAL ACCEPTANCE",
+    "Change/Issue Log #",
+    "Approvals",
+    "Date Deliverable Submitted"
+   ]
+  },
+  {
+   "activity": "8.6.4.5",
+   "url": "https://www.shotuk.org/wp-content/uploads/2025/03/IT-cutover-planning-template.-March-2025-final.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Task details",
+    "Start date",
+    "Action by",
+    "Date completed",
+    "‘Go - no go’ discussion point",
+    "Definition of scope",
+    "Risk management and contingency plans",
+    "Supplier validation to confirm successful upgrade/replacement"
+   ]
+  },
+  {
+   "activity": "8.6.4.6",
+   "url": "https://www.hud.gov/sites/documents/test_rept.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Version/Release Number",
+    "Test Case ID",
+    "Date Tested",
+    "Tester",
+    "Number of Test Cases Planned",
+    "Variances",
+    "Open Defects",
+    "Recommendations"
+   ]
+  },
+  {
+   "activity": "8.6.4.7",
+   "url": "https://nvlpubs.nist.gov/nistpubs/SpecialPublications/NIST.SP.800-40r4.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Deploy the Patch",
+    "Verify Deployment",
+    "Inventory Your Software and Assets",
+    "Assign Each Asset to a Maintenance Group",
+    "Maintenance Plans for Scenario 1, Routine Patching",
+    "Exceptions to Maintenance Plans",
+    "Validate the patch",
+    "Distribute the patch"
+   ]
+  },
+  {
+   "activity": "8.6.4.8",
+   "url": "https://www.justice.gov/archive/jmd/irm/lifecycle/appendixc34.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "General Satisfaction With the System",
+    "Current Cost-Benefit Justification",
+    "Needed Changes or Enhancements",
+    "Purpose and Objectives",
+    "Benefits",
+    "Development Cost"
+   ]
+  },
+  {
+   "activity": "8.6.4.9",
+   "url": "https://www.va.gov/vdl/documents/Financial_Admin/Integrated_Billing_(IB)/ib_2_0_p778_dibrg.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Deployment / Installation / Back-out Checklist",
+    "Individual who completed task",
+    "Back-out Criteria",
+    "Authority for Back-out",
+    "Back-out Procedure",
+    "Back-out Verification Procedure"
+   ]
+  },
+  {
+   "activity": "8.6.5.1",
+   "url": "https://www.england.nhs.uk/wp-content/uploads/2018/11/training-plan-template.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Audience",
+    "Training environment (systems training)",
+    "Training materials",
+    "Timescales",
+    "Assessment",
+    "Training Administration",
+    "Learning Outcomes",
+    "Duration"
+   ]
+  },
+  {
+   "activity": "8.6.5.2",
+   "url": "https://www.bournemouth.ac.uk/sites/default/files/asset/document/ProGRess%20is%20going%20live.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "When will the change from ResearchPAD to ProGRess happen?",
+    "What will happen during the migration?",
+    "What do I need to do?",
+    "What next?"
+   ]
+  },
+  {
+   "activity": "8.6.5.3",
+   "url": "https://vita.am.virginia.gov/media/vitavirginiagov/it-governance/pm-templates/doc/OCM-Plan-Directions-.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Describe the Current State",
+    "Describe the Future State",
+    "Assess the Potential Impacts",
+    "Level of Support",
+    "Policy and procedure changes",
+    "Reallocating roles and responsibilities",
+    "Post Implementation Steps",
+    "Upcoming Changes"
+   ]
+  },
+  {
+   "activity": "8.6.5.4",
+   "url": "https://learn.microsoft.com/en-us/intune/intune-service/fundamentals/intune-planning-guide",
+   "opened": "2026-12-28",
+   "headings": [
+    "Create a rollout plan",
+    "Rollout phase",
+    "Limited Pilot",
+    "Production rollout phase 1",
+    "Define your goals and success metrics",
+    "Roll out your policies in phases",
+    "Communicate changes",
+    "Support help desk and end users"
+   ]
+  },
+  {
+   "activity": "8.6.5.5",
+   "url": "https://www.trupeer.ai/doc-template/hypercare-plan-template",
+   "opened": "2026-12-28",
+   "headings": [
+    "Hypercare summary",
+    "Support model",
+    "Issue priorities",
+    "Response target",
+    "Daily routine",
+    "Knowledge and training",
+    "Exit criteria",
+    "Handover"
+   ]
+  },
+  {
+   "activity": "8.6.5.6",
+   "url": "https://learn.microsoft.com/en-us/dynamics365/guidance/implementation-guide/transition-to-support-scope",
+   "opened": "2026-12-28",
+   "headings": [
+    "Define the support scope",
+    "Dynamics 365 application-level security and access management",
+    "Group- and company-level security and access management",
+    "Support organization roles and resources needed",
+    "Skills required to support the environments",
+    "Performance management",
+    "Business processes"
+   ]
+  },
+  {
+   "activity": "8.6.5.7",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/Issue_Management_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Issue Title",
+    "Issue Originator",
+    "Impact Rating",
+    "Issue Owner",
+    "Issue Resolution Description",
+    "Issue Status",
+    "Issue Closure Date"
+   ]
+  },
+  {
+   "activity": "8.7.1.1",
+   "url": "https://www.oregon.gov/eis/Documents/EIS-Agency-IT-Strategic-Plan-Template-and-Guide.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Agency Drivers",
+    "Current IT Landscape",
+    "IT Strategic Initiatives",
+    "Metrics and Targets",
+    "IT Roadmap",
+    "Gap Analysis",
+    "Customer/User Feedback",
+    "Mission Critical Application Inventory"
+   ]
+  },
+  {
+   "activity": "8.7.1.2",
+   "url": "https://zenodo.org/records/25300505/files/FitSM_Advanced_Training_SPD_V3.4.2.pdf?download=1",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service portfolio",
+    "Service lifecycle",
+    "value proposition",
+    "target customer base",
+    "cost and price",
+    "relevant technical specifications",
+    "Service design and transition plans for new or changed services"
+   ]
+  },
+  {
+   "activity": "8.7.1.3",
+   "url": "https://committee.iso.org/files/live/sites/jtc1sc40/files/SM%20Plan%20template%20SC40-2%20202501",
+   "opened": "2026-12-28",
+   "headings": [
+    "List of services",
+    "Known limitations that can impact the SMS and the services",
+    "Authorities and responsibilities for the SMS and the services",
+    "Technology used to support the SMS",
+    "Approach to be taken for working with other parties involved in the service lifecycle",
+    "Management review schedule, attendees and agenda",
+    "The organization’s SMS processes and their interactions"
+   ]
+  },
+  {
+   "activity": "8.7.2.1",
+   "url": "https://www.hacc.edu/AboutHACC/InstitutionalEffectiveness/AssessmentShowcases/upload/ITS_help_desk_Assessment_Record.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Alignment to Strategic Plan",
+    "Sources of Evidence to be used",
+    "Findings",
+    "Decision-Making",
+    "Benchmarks or Standards",
+    "Performance Target",
+    "To be reassessed in approximately one year"
+   ]
+  },
+  {
+   "activity": "8.7.2.2",
+   "url": "https://zenodo.org/records/25300505/files/FitSM_Advanced_Training_SPD_V3.4.2.pdf?download=1",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service portfolio",
+    "Service lifecycle",
+    "service description",
+    "target customer base",
+    "relevant technical specifications",
+    "cost and price",
+    "Service design and transition plans for new or changed services"
+   ]
+  },
+  {
+   "activity": "8.7.2.3",
+   "url": "https://uwaterloo.ca/ist-project-management-office/sites/default/files/uploads/documents/service_management_plan_2.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Support Model",
+    "Tier 0 support",
+    "Tier 1 support",
+    "Tier 3 support (vendor)",
+    "Hours of Operation",
+    "Point of Contact with Vendor",
+    "Key Performance Indicators",
+    "Service Reviews"
+   ]
+  },
+  {
+   "activity": "8.7.2.4",
+   "url": "https://www.sandiego.gov/it/pdf/110314sourcingstratreport.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "City-Retained Functions",
+    "Sourcing Scenarios",
+    "IT Sourcing Scenario Summaries",
+    "Financial Analysis",
+    "Key SDDPC Personnel",
+    "Exiting the contract",
+    "All Risk Areas with Sourcing Drivers-Based Weightings",
+    "Conclusions & Recommendations"
+   ]
+  },
+  {
+   "activity": "8.7.2.5",
+   "url": "https://hawaii.edu/askus/588",
+   "opened": "2026-12-28",
+   "headings": [
+    "ITS Help Desk Computer Support Policy",
+    "Supported Users",
+    "Technical Support Provided",
+    "Supported Computing Devices",
+    "Operating System (OS) Support",
+    "Software Support",
+    "Limited Hardware Support",
+    "Server Support"
+   ]
+  },
+  {
+   "activity": "8.7.2.6",
+   "url": "https://canadabuys.canada.ca/documents/pub/att/2019/01/24/37311c8ec7a880dab16a734b402e86e8/itsm_attach_4.1_en.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Evaluation of Mandatory Criteria",
+    "Point-Rated Evaluation Criteria",
+    "Software Usability Demonstration and Scoring",
+    "Financial Proposal Evaluation",
+    "Detailed Work Plan for Development of Transition Out Plan",
+    "Determination of Overall Proposal Scores and Ranking of Bidders"
+   ]
+  },
+  {
+   "activity": "8.7.3.1",
+   "url": "https://www.irs.gov/irm/part2/irm_02-007-006r",
+   "opened": "2026-12-28",
+   "headings": [
+    "Systems Scheduling Overview",
+    "Scheduling Requirements",
+    "Building Schedules",
+    "Job Monitoring",
+    "Problem Resolution",
+    "Preparing the Systems Notification or Other Form of Notification",
+    "Master File Processing Status Report"
+   ]
+  },
+  {
+   "activity": "8.7.4.1",
+   "url": "https://www.nwleics.gov.uk/files/documents/foi_1217a/1217a.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "ICT Topology from Feb 2016",
+    "“New world” aligned ICT strategy",
+    "“ICT Strategy”",
+    "ICT Vision",
+    "ICT Roadmap current position"
+   ]
+  },
+  {
+   "activity": "8.7.4.2",
+   "url": "https://static.fortra.com/teamquest/pdfs/2019/how-to-do-capacity-planning.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Get Buy-In from the Business",
+    "Determine Your Requirements",
+    "Analyze Your Resources",
+    "Plan for Future Needs",
+    "Forecast Business Demands",
+    "Capacity Modeling"
+   ]
+  },
+  {
+   "activity": "8.7.4.3",
+   "url": "https://smartsheet.com/sites/default/files/2021-10/IC-ITIL-Capacity-and-Performance-Management-Planning-11201.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CAPACITY PLANNING",
+    "CAPACITY REQUIREMENT",
+    "% INCREASE REQUIRED PER YEAR",
+    "CAPACITY THRESHOLD",
+    "RESPONSE PLAN",
+    "BUSINESS IMPACT ANALYSIS"
+   ]
+  },
+  {
+   "activity": "8.7.4.4",
+   "url": "https://www.weber.edu/wsuimages/ITDivision/replacement-plans/Financial%20Services%20IT%20Equipment%20and%20Replacement%20Plan.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Equipment Categories, Lifecycles and Factors",
+    "Evaluation",
+    "Support/Updates Availability",
+    "Inventory",
+    "Management",
+    "Retirement"
+   ]
+  },
+  {
+   "activity": "8.7.4.5",
+   "url": "https://spreadsheetdaddy.com/templates/software-license-tracking",
+   "opened": "2026-12-28",
+   "headings": [
+    "Comprehensive license tracking columns",
+    "Built-in fields for license utilization and compliance",
+    "Expiration and status tracking for renewals",
+    "Ownership and accountability fields",
+    "Cost and vendor documentation"
+   ]
+  },
+  {
+   "activity": "8.7.5.1",
+   "url": "https://www.fixify.com/it-help-desk-benchmark-report-2026",
+   "opened": "2026-12-28",
+   "headings": [
+    "What hours of the day do tickets come in?",
+    "What days of the week are busiest?",
+    "What months of the year are busiest?",
+    "What categories do tickets fall into?",
+    "What are the most common use cases?",
+    "How many tickets block employee productivity?",
+    "Which applications generate the most tickets?",
+    "Response & resolution benchmarks"
+   ]
+  },
+  {
+   "activity": "8.7.5.2",
+   "url": "https://www.capmf.cdt.ca.gov/files/CA-PMF_Planning_Templates_with_Instructions/HR_and_Staff_Management_Plan_Template_with_Instructions.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Project Staffing Estimates",
+    "Required Staffing Skills and Competencies",
+    "Skills/Proficiency",
+    "Staff Acquisition Strategy",
+    "Skill and Competency Development",
+    "Staff Replacement"
+   ]
+  },
+  {
+   "activity": "8.7.5.3",
+   "url": "https://it.ucf.edu/wp-content/uploads/sites/7/2019/06/UCF-IT-Knowledge-Management-Policy-and-Procedure.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Sources and Creation Methods for Knowledge Base Articles",
+    "Creating an Article from an Incident",
+    "Content Owner/Technical Reviewer",
+    "Retirement Lifecycle",
+    "Article Style Guide",
+    "Rating an Article",
+    "View Count"
+   ]
+  },
+  {
+   "activity": "8.7.5.4",
+   "url": "https://doit.maryland.gov/MITDP-Oversight/Documents/Training%20Plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Training Needs",
+    "Current Skill Level",
+    "Required Competencies",
+    "Methods & Tools",
+    "Training Development Schedule",
+    "Timeframe Needed",
+    "Testing / Certification",
+    "Duration"
+   ]
+  },
+  {
+   "activity": "8.7.5.5",
+   "url": "https://www.angus.gov.uk/sites/default/files/2021-10/Report%20341-21_COVID%20Funding_Tranche%202_Appendix%203_IT%20Service%20Desk.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "IDEAS SUMMARY/PROJECT BRIEF",
+    "Opportunities",
+    "Spend Analysis",
+    "Anticipated Benefits",
+    "Impact Assessment",
+    "Risk Assessment",
+    "Approvals"
+   ]
+  },
+  {
+   "activity": "8.7.5.6",
+   "url": "https://www.wright.edu/sites/www.wright.edu/files/page/attachments/Major_Incident_Process.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Service Level Targets",
+    "On-Call Scheduling",
+    "Contacting On-Call Personnel - Voicemail",
+    "During Regular University Business Hours",
+    "After Regular University Business Hours",
+    "Breach of Service Level Targets"
+   ]
+  },
+  {
+   "activity": "8.7.5.7",
+   "url": "https://asa.washington.edu/wp-content/uploads/sites/13/2022/11/project_support-plan.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Contact Information",
+    "Problem Referral Contacts",
+    "Client Reported Problems",
+    "Support Responsibilities",
+    "Operational and user support",
+    "Support Budgets"
+   ]
+  },
+  {
+   "activity": "8.7.5.8",
+   "url": "https://watech.wa.gov/sites/default/files/2026-04/Vendor%20Support%20Plan%20Template%20v1.0.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Vendor Roles and Responsibilities",
+    "Escalation Paths and Contact Information",
+    "Service Level Agreements (SLAs)",
+    "Communication and Coordination Plan",
+    "Tools, Systems, and Access Requirements",
+    "Defect and Incident Management Process"
+   ]
+  },
+  {
+   "activity": "8.7.5.9",
+   "url": "https://its.yale.edu/sites/default/files/IncidentManagementProcessDocument_v02.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Verify Issue Exists",
+    "Identify Incident Type",
+    "Prioritize Incident",
+    "Prioritization scheme",
+    "Validate Major Incident",
+    "Assign Incident to Functional Group"
+   ]
+  },
+  {
+   "activity": "8.7.5.10",
+   "url": "https://it.wisc.edu/wp-content/uploads/DoIT-Monthly-Operations-Report-March-FY25-FINAL.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "First Contact Resolution Rate",
+    "HD% Resolution",
+    "Customer Satisfaction",
+    "User Services Target",
+    "Incidents Created by HD",
+    "Factors influencing data this month",
+    "Monthly Report"
+   ]
+  },
+  {
+   "activity": "8.7.6.1",
+   "url": "https://www.va.gov/vdl/documents/Clinical/Vista_Imaging_Sys_Archive/mag_vx_8_0_pom.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "System Monitoring, Reporting & Tools",
+    "Availability Monitoring",
+    "Critical Metrics",
+    "System Accessibility",
+    "Dependent System(s)",
+    "Routine Errors",
+    "User Notification Points of Contact"
+   ]
+  },
+  {
+   "activity": "8.7.6.2",
+   "url": "https://www.hud.gov/sites/documents/omm.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Batch Job Inventory",
+    "Run listing and operation schedule",
+    "Estimated run time",
+    "Descriptions of all related files and databases",
+    "Primary User Contact",
+    "Restart/Recovery Procedures"
+   ]
+  },
+  {
+   "activity": "8.7.6.3",
+   "url": "https://www.eesel.ai/blog/support-coverage-planning",
+   "opened": "2026-12-28",
+   "headings": [
+    "Find when customers actually write in",
+    "Decide coverage per channel, not per clock",
+    "Work out how many agents you need each hour",
+    "Pick a coverage model for the hours you can't staff",
+    "Build the schedule and set up your helpdesk",
+    "Plan for peaks, holidays and leave"
+   ]
+  },
+  {
+   "activity": "8.7.6.4",
+   "url": "https://ncifrederick.cancer.gov/programs/itg/media/documents/eplc_capacity_planning_template.doc",
+   "opened": "2026-12-28",
+   "headings": [
+    "Analysis of Capacity",
+    "Current Capacity Analysis",
+    "Planned/Expected Growth and Recommendations",
+    "Findings Summary",
+    "Threshold Response Strategy",
+    "Cost/Budget Management"
+   ]
+  },
+  {
+   "activity": "8.7.6.5",
+   "url": "https://sre.google/sre-book/example-postmortem/",
+   "opened": "2026-12-29",
+   "headings": [
+    "Example Postmortem",
+    "Impact",
+    "Root Causes",
+    "Resolution",
+    "Detection",
+    "Action Items",
+    "Timeline"
+   ]
+  },
+  {
+   "activity": "8.7.6.6",
+   "url": "https://www.hud.gov/sites/documents/omm.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Report Inventory",
+    "Security considerations",
+    "Media (hard copy, electronic media)",
+    "Frequency of reporting",
+    "Output Reports",
+    "Disposition of source and created data"
+   ]
+  },
+  {
+   "activity": "8.7.6.7",
+   "url": "https://smarciz716.github.io/samples/SteffHarrySE_SSP_A_ISCM_V1_20220901.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "CONTINUOUS MONITORING REQUIREMENTS",
+    "Vulnerability Scanning and Analysis",
+    "Vulnerability Tracking and Remediation",
+    "Documenting New POA&M Items",
+    "StateRAMP Monthly Reporting",
+    "RESPONSIBLE ROLES"
+   ]
+  },
+  {
+   "activity": "8.7.6.8",
+   "url": "https://www.mangoapps.com/templates/inspections/backup-job-validation-and-test-restore-check",
+   "opened": "2026-12-28",
+   "headings": [
+    "Backup source and target confirmed",
+    "Backup set is present and readable in the repository",
+    "Repository capacity and retention status acceptable",
+    "Representative test restore completed successfully",
+    "Restored files opened successfully without corruption",
+    "Restore time met recovery objective"
+   ]
+  },
+  {
+   "activity": "8.7.7.1",
+   "url": "https://www.justice.gov/archive/jmd/irm/lifecycle/appendixc7.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "Configuration Item Identification",
+    "Configuration Baseline Management",
+    "Change Management",
+    "CONFIGURATION STATUS ACCOUNTING",
+    "CONFIGURATION AUDITS",
+    "Version Control",
+    "Build Management"
+   ]
+  },
+  {
+   "activity": "8.7.7.2",
+   "url": "https://app.manifest.ly/public/checklists/26124bdd32a77204c3d789fe0fd8e915",
+   "opened": "2026-12-28",
+   "headings": [
+    "Verify last successful backup before window",
+    "Hardware Inspection",
+    "Patching and Firmware",
+    "Reboot and confirm services return healthy",
+    "Check disk free space and growth rate",
+    "Sign off on the maintenance run"
+   ]
+  },
+  {
+   "activity": "8.7.7.3",
+   "url": "https://www.va.gov/vdl/documents/Clinical/Web_VistA_Remote_Access_Mgmt_(WEBVRAM)_Archive/webvram_4_0_dibrg.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Deployment Topology (Targeted Architecture)",
+    "Pre-installation and System Requirements",
+    "Installation Procedure",
+    "System Configuration",
+    "Installation Verification Procedure",
+    "Back-Out Criteria"
+   ]
+  },
+  {
+   "activity": "8.7.7.4",
+   "url": "https://www.vertex42.com/ExcelTemplates/asset-tracking-software.html",
+   "opened": "2026-12-28",
+   "headings": [
+    "Item description",
+    "Location",
+    "Purchase information",
+    "Quantity and value",
+    "Details",
+    "Suppliers"
+   ]
+  },
+  {
+   "activity": "8.7.7.5",
+   "url": "https://homes.cs.washington.edu/~lazowska/ott/software/end_user_2.htm",
+   "opened": "2026-12-28",
+   "headings": [
+    "End-User Software License Agreement",
+    "End User:",
+    "University of Washington",
+    "Title:",
+    "Date:"
+   ]
+  },
+  {
+   "activity": "8.7.7.6",
+   "url": "https://kb.uconn.edu/space/IKB/27452538947.md",
+   "opened": "2026-12-28",
+   "headings": [
+    "Choose a standard or custom build",
+    "Purpose of Server",
+    "Service Level",
+    "What type of data will be stored on this server?",
+    "Business Service Owner",
+    "Primary Technical Contact (NetID)",
+    "Do any additional admins need server access?"
+   ]
+  },
+  {
+   "activity": "8.7.8.1",
+   "url": "https://www.conncoll.edu/information-services/technology-services/it-service-desk/ticket-priority-matrix/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Ticket Priority Matrix",
+    "Urgency (status)",
+    "Impact (scale of affected users)",
+    "Priority Level",
+    "Target Resolution"
+   ]
+  },
+  {
+   "activity": "8.7.8.2",
+   "url": "https://www.process.st/templates/skill-gap-analysis-template/",
+   "opened": "2026-12-28",
+   "headings": [
+    "Identify the competencies required for a particular role",
+    "List the skills and knowledge the employees currently possess",
+    "Conduct worker performance assessments",
+    "Draft an action plan to address the identified skill gaps",
+    "Monitor the effectiveness of the training and development activities",
+    "Post-training performance assessment"
+   ]
+  },
+  {
+   "activity": "8.7.8.3",
+   "url": "https://it.ucf.edu/wp-content/uploads/sites/7/2020/04/UCF-IT-Service-Request-Fulfillment-Policy-Procedure_04_01_2020.pdf",
+   "opened": "2026-12-29",
+   "headings": [
+    "Requested For",
+    "Service Desk Ticket Registration",
+    "Requested Item States",
+    "Awaiting Requester Confirmation",
+    "Closed Complete",
+    "Service and Operational Level Targets"
+   ]
+  },
+  {
+   "activity": "8.7.8.4",
+   "url": "https://computing.ch.cam.ac.uk/files/Escalation2024.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "IT Support and Escalation",
+    "Getting Support",
+    "Urgent requests",
+    "Escalation"
+   ]
+  },
+  {
+   "activity": "8.7.8.5",
+   "url": "https://it.ucf.edu/wp-content/uploads/sites/7/2020/04/UCF-IT-Service-Request-Fulfillment-Policy-Procedure_04_01_2020.pdf",
+   "opened": "2026-12-28",
+   "headings": [
+    "Requested Item States",
+    "Work Notes",
+    "Activity Log",
+    "Pending Codes",
+    "Awaiting Requester Confirmation",
+    "Closed Complete"
+   ]
+  },
+  {
+   "activity": "8.7.8.6",
+   "url": "https://csrc.nist.gov/files/pubs/sp/800/34/r1/upd1/final/docs/sp800-34-rev1_cp_template_low_impact_system.docx",
+   "opened": "2026-12-28",
+   "headings": [
+    "Activation Criteria and Procedure",
+    "Outage Assessment",
+    "Recovery Procedures",
+    "Validation Data Testing",
+    "Notifications (users)",
+    "Event Documentation",
+    "After Action Report"
+   ]
+  }
+ ]
+}

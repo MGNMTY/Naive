@@ -17,7 +17,7 @@ Measure the critical path in **pull requests (PRs)**, always separating three nu
 
 1. **PRs remaining:** total PRs left before the milestone, split into **already open** and **not yet opened** (plus a brief count of PRs already merged toward the milestone when helpful).
 2. **Sequential chain depth (the critical path length):** the length, in PRs, of the longest chain that must land strictly one after another because of either:
-   - a **hard prerequisite** (a later PR builds on an earlier spec, schema, guardrail or five-step entry that must be on main first), or
+   - a **hard prerequisite** (a later PR builds on an earlier spec, schema or guardrail that must be on main first), or
    - a **shared write target** (two or more PRs edit the same file, lockfile, manifest or baseline, so rebasing them in parallel causes merge conflicts).
 3. **Concurrent width:** the number of independent chains whose files and prerequisites are disjoint, meaning one PR from each chain can be rebased, verified and run through CI in parallel.
 
