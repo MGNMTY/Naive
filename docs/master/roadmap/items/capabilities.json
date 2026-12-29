@@ -9,5 +9,8 @@
   "views": [
     "C2.13"
   ],
+  "builds": [
+    "capabilities-kinds"
+  ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8GQLVqRkGsGzojpLU9cQjrm"
 }
