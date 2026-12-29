@@ -1,9 +1,10 @@
-// A site that says it is asked too often (status 429) is waited for, and one site is asked for one address at a time.
+// A site that says it is asked too often (status 429) is waited for, one site is asked for one address at a time, and a site
+// that gives no answer is asked again over several minutes. A source that no run opened never counts as checked.
 //   node packages/naive/src/checks/check-document-sources-too-often-test.ts
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
-import { Effect } from "effect";
+import { Duration, Effect, Layer } from "effect";
 import { runPromise } from "../core/effect/run.ts";
-import { askEntry, type Entry, Opener, openerThatWaits, readEntries } from "./check-document-sources.ts";
+import { AGAIN, askEntry, type Entry, type Opened, Opener, openerThatWaits, readEntries, sayRead } from "./check-document-sources.ts";
 
 let pass = 0, fail = 0;
 const ok = (what: string, cond: boolean, saw?: unknown) => {
@@ -91,6 +92,32 @@ const no = await site((path, _, res) => { res.writeHead(Number(path.slice(1)), {
 const refusals = await runPromise(Effect.forEach([401, 403, 451], (status) => Effect.flatMap(Opener, (o) => o.open(`${no.at}/${status}`))).pipe(Effect.provide(waits(5_000))));
 ok("401, 403 and 451 stay refusals, believed the first time", refusals.every((r) => r._tag === "Refuses") && no.asked.length === 3, [refusals, no.asked.length]);
 no.close();
+
+/** Answers one address from a script, in turn, and counts how often it was asked. */
+const scripted = async (answers: readonly Opened[], pauses: readonly Duration.Input[]) => {
+  let asked = 0;
+  const layer = Layer.succeed(Opener, { open: () => Effect.sync(() => answers[Math.min(asked++, answers.length - 1)] ?? { _tag: "Missing", why: "is not there" } as const) });
+  const [came] = await runPromise(readEntries([entry("1.1", "https://example.org/a")], ...pauses).pipe(Effect.provide(layer)));
+  return { came, asked };
+};
+const page: Opened = { _tag: "Open", bytes: new TextEncoder().encode(PAGE) }, empty: Opened = { _tag: "Open", bytes: new TextEncoder().encode("<p></p>") };
+const notice: Opened = { _tag: "Open", bytes: new TextEncoder().encode("<p>Please wait</p>") };
+const silent: Opened = { _tag: "Missing", why: "does not answer, asked three times", silent: true };
+
+const woke = await scripted([silent, silent, silent, page], [1, 1, 1]);
+ok("a site that gives no answer is asked again after each pause, and its answer counts when it comes", woke.came?.problem === null && woke.asked === 4, woke);
+const total = AGAIN.reduce<number>((sum, pause) => sum + Duration.toMillis(Duration.fromInputUnsafe(pause)), 0);
+ok("the pauses are spread over several minutes", AGAIN.length >= 3 && total >= 240_000 && total <= 600_000, total);
+const dead = await scripted([silent], [1, 1, 1]);
+ok("a site that never answers fails, and what is said is that nobody opened it here and that `test` has to", dead.asked === 4 && dead.came?.problem !== null && dead.came !== undefined && /^NOT OPENED HERE /.test(sayRead(dead.came)) && sayRead(dead.came).includes("`test`"), dead);
+ok("a site that was asked too often and never opened is said to be not opened too", hour !== undefined && /^NOT OPENED HERE /.test(sayRead(hour)), hour && sayRead(hour));
+
+const cut = await scripted([empty, page], [1, 1, 1]);
+ok("a document that comes without any text is asked for once more, because it may have come in half", cut.came?.problem === null && cut.asked === 2, cut);
+const picture = await scripted([empty], [1, 1, 1]), wall = await scripted([notice], [1, 1, 1]);
+ok("one that has none twice, or none of the headings twice, fails, and more patience does not help it", picture.asked === 2 && wall.asked === 2 && [picture, wall].every((x) => x.came !== undefined && /^FAIL /.test(sayRead(x.came))), [picture, wall]);
+const lacks = await scripted([{ _tag: "Open", bytes: new TextEncoder().encode("<p>Goals</p>") }], [1, 1, 1]), gone = await scripted([{ _tag: "Missing", why: "is not there" }], [1, 1, 1]);
+ok("a page that lacks a heading, and one that is gone, fail at once", [lacks, gone].every((x) => x.asked === 1 && x.came !== undefined && /^FAIL /.test(sayRead(x.came))), [lacks, gone]);
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
