@@ -5,7 +5,9 @@
 // Who may fire an event is read from the kind's contract (docs/master/<view>/kinds/<kind>.json) and never from the
 // block under test, so an event the schema opens to somebody else fails here. The contract says `code` for both a draft
 // Naive writes and a fact only one system reports. CODE_ALONE names the second, from the models' rows with who "system"
-// (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla and Run.tla).
+// (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla and Run.tla). MIRRORED
+// names the kinds that copy what an outside system of record says: every event of theirs, `create` too, is the
+// connection's (Mirror.tla beside those two).
 //
 // Not covered: two writes at once, because the door judges one write and the router reads and writes around it.
 
@@ -20,10 +22,11 @@ import { ABSENT, SAME } from "./record-kind.ts";
 export interface Contract { readonly kind: string; readonly events: readonly { readonly kind: string; readonly sender: string }[] }
 
 const CODE_ALONE: Readonly<Record<string, SystemId>> = { settle: "naive:evidence", finish: "runner", fail: "runner" };
+const MIRRORED: Readonly<Record<string, SystemId>> = { "benefit-claim": "sync", "benefit-enrollment": "sync" };
 
 const PERSON: Actor = { kind: "person", id: "ada", verified: true };
 const RUNNER: Actor = { kind: "system", id: "runner" };
-const SYSTEMS: readonly Actor[] = [RUNNER, { kind: "system", id: "naive:evidence" }, { kind: "system", id: "naive:monitor" }, { kind: "system", id: "clock" }];
+const SYSTEMS: readonly Actor[] = [RUNNER, { kind: "system", id: "naive:evidence" }, { kind: "system", id: "naive:monitor" }, { kind: "system", id: "clock" }, { kind: "system", id: "sync" }];
 const MODELS: readonly Actor[] = [{ kind: "agent", id: "an-agent", session: null }, { kind: "worker", id: "w-1", role: "a-role", token: null }];
 const named = (a: Actor): string => `${a.kind} ${a.id}`;
 
@@ -42,7 +45,7 @@ function doorOf(contract: Contract) {
   /** What the door says when an agent's process sends the write under a person's name. */
   const asPretender = (from: string, to: string): string | undefined =>
     admitWrite(block.record, body(from), body(to), { actor: "person", acting: true, id: "ada" })?.then;
-  const who = new Map(contract.events.map((e) => [e.kind, e.sender === "code" ? CODE_ALONE[e.kind] ?? "naive" : e.sender] as const));
+  const who = new Map(contract.events.map((e) => [e.kind, e.sender === "code" ? MIRRORED[kind] ?? CODE_ALONE[e.kind] ?? "naive" : e.sender] as const));
   const moves = block.moves.flatMap((m) => [m.from].flat().map((from) => {
     const by = who.get(m.on);
     assert.ok(by, `the contract of ${kind} declares ${m.on}`);
@@ -54,7 +57,7 @@ function doorOf(contract: Contract) {
   const entered = (only: (by: string) => boolean) => states.filter((s) => moves.some((m) => m.to === s) && moves.every((m) => m.to !== s || only(m.by)));
   return { kind, states, ask, asPretender, moves, alone, entered };
 }
-const isSystem = (by: string): boolean => Object.values(CODE_ALONE).some((s) => s === by);
+const isSystem = (by: string): boolean => [CODE_ALONE, MIRRORED].flatMap((m) => Object.values(m)).some((s) => s === by);
 
 const CASES: Readonly<Record<Rule, (contract: Contract) => void>> = {
   // Paired: Naive's own code makes the drafts the contract gives it, and a person makes every person's move.

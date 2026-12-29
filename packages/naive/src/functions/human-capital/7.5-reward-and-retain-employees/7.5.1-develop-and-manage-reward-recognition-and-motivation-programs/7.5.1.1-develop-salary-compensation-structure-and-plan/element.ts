@@ -3,11 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CompensationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, HumanCapitalAgent, PayComparison } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent, PayComparison } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Ownership } from "../../../../../records/types/ownership.record.ts";
 import { Role } from "../../../../../records/types/role.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10498, name: "Develop salary/compensation structure and plan"
 // APQC PCF 8.0, element 10498, definition: "Creating the framework for the provision of salary/compensation to employees. Break down the salary structure into different components such as fixed pay, variable pay, bonus, and allowances such medical allowance, and rent allowance, etc. Develop, adjust, and maintain a pay structure."
@@ -25,7 +26,7 @@ export const e7_5_1_1: Element = {
     when: proposed({ none: "no record says when the pay for a kind of job falls due" }, TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CompensationPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: CompensationPlan, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: PayComparison, place: "inside" },

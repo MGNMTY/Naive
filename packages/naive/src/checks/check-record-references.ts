@@ -110,6 +110,7 @@ function heldIn(b: Business, records: readonly RecordType[]): ReadonlyMap<string
     const add = (name: unknown): void => { if (typeof name === "string") held.set(at.type, (held.get(at.type) ?? new Set()).add(name)); };
     const body = f.bodies?.[0];
     if (address.how === "entries") for (const id of valuesAt(body, address.at)) add(id);
+    if (address.how === "one") for (const route of at.routes) add(route.replace(/\.jsonl?$/, ""));
     if (address.how !== "file") continue;
     const id = isObject(body) && typeof body.id === "string" ? body.id : at.name;
     for (const name of [id, ...at.routes]) add(name);
@@ -222,6 +223,12 @@ const rowsOf = Effect.fnUntraced(function* (key: Redacted.Redacted, records: rea
     elsewhere: elsewhereIn((files.find((f) => f.at.type === SOURCES)?.bodies?.[0] ?? {}) as SourceMap), unread: { by: who.person, types },
   };
   return [who.business, business] as const;
+});
+
+/** Every value that names a record held in one business, by record type. packages/naive/src/checks/check-roles.ts holds the business's own roles to it. */
+export const heldRecords = Effect.fn("heldRecords")(function* (dir: string): Effect.fn.Return<ReadonlyMap<string, ReadonlySet<string>>, NaiveError, "kernel/Files"> {
+  const records = readDataModel().records;
+  return heldIn(yield* filesIn(dir, records), records);
 });
 
 /** Reads every business at or under a folder, each with its path. */

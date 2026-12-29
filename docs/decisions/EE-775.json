@@ -1,0 +1,31 @@
+{
+  "id": "EE-775",
+  "date": "2026-12-29",
+  "decision": "A document set for an outsider is refused when it is marked for any reader inside the business: the founder, the team, an employee or the board. These are the four audiences that audiences.json clears for internal fields. EE-749 says it for the founder only, and still stands. Not built on main: the rule for the other three.",
+  "why": "A document for a party goes outside the business, and a copy marked for the team, an employee or the board shows the same internal fields as the founder's. On 2026-12-29 a decision card asked Torian: \"Also refuse an outsider's document marked for team, employee or board?\" (cmsg_01TRojivaFzywKqAKrsycdv87yLMmCtgqv86jsypse95ew). Torian chose the option \"Refuse all four\" (cmsg_01TRojivaFzywKqAKrsycdv8VypTq4rnhdU81Ds6HQx8xP).",
+  "status": "in-force",
+  "related": [
+    "EE-749",
+    "EE-303",
+    "EE-334"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/router/orchestration/disclose.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/naive/src/functions/audiences.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A document for an outside party that is marked for the founder, the team, an employee or the board is drafted, approved or sent.",
+    "owner": "F-master"
+  }
+}
