@@ -63,8 +63,8 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/kinds/offering-phase-kinds-test.ts",
-        "at": "b92f089f7e58c49241bae595fb964dfb9611ceae",
-        "what": "Stricter. An agent's new offering in Discovery was written at once. It waits for a person now, as its other moves do, because no event of a record type with a lifecycle and a contract is open to anyone. Naive's own code and a person may still add one. Every other question stays.",
+        "at": "3dc91990ed8bcb54e8e31405acd4a622980ea61b",
+        "what": "Stricter. An agent's new offering in Discovery was written at once. It waits for a person now, as its other moves do, because no event of a record type with a lifecycle and a contract is open to anyone. Naive's own code and a person may still add one. One question more: what an agent changes in an offering waits too. Every other question stays.",
         "agreed_by": "EE-689"
       },
       {
