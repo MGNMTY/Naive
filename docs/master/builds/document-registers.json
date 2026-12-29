@@ -41,7 +41,7 @@
     },
     {
       "function": "Supply Chain",
-      "landed": false
+      "landed": true
     },
     {
       "function": "Assets",
