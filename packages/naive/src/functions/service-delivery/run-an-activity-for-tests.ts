@@ -9,6 +9,8 @@ import { test } from "node:test";
 import { Effect, ManagedRuntime } from "effect";
 import { layerMemory } from "effect/workflow/WorkflowEngine";
 import { ModelFake } from "../../core/effect/model.ts";
+import type { ProgramFacts } from "../../engine/program/facts.ts";
+import { makerOf } from "../../engine/program/lacks.ts";
 import type { Program } from "../../engine/program/program.ts";
 import { programLayer, runProgram, type RunTrace } from "../../engine/program/run.ts";
 import { ROWS, type Input } from "./what-silent-activities-write.ts";
@@ -141,6 +143,12 @@ const over = (given: Records, t: Turn): Records => { const rest = without(given,
 const filed = (given: Records): Files => new Map(Object.entries(given).flatMap(([type, rs]) => rs.map((r) => [fileOf(type, String(r["id"])), r] as const)));
 const step = (t: Turn, answer: Answer = null): Step => t.put === null ? { away: [t.record], answer } : { put: { [t.record]: t.put }, answer };
 
+const FACTS = JSON.parse(readFileSync(join(import.meta.dirname, "../programs-facts.json"), "utf8")) as ProgramFacts;
+const placeOf = (type: string): string => type === "people" ? type : dirname(fileOf(type, "x"));
+/** Whether another process can make the missing record from what is there. The runner then waits for that one and asks nobody. */
+const comesByItself = (program: Program, type: string, there: Records): boolean =>
+  makerOf(FACTS, program.id, placeOf(type), new Set(Object.entries(there).filter(([, rs]) => rs.length).map(([t]) => placeOf(t)))) !== null;
+
 /** Everything that is not as the case has it, in words. Empty when the activity is built as agreed. `required` are the inputs it cannot begin without. */
 export const problemsOf = async (program: Program, activity: string, c: Case, required: readonly string[]): Promise<readonly string[]> => {
   const out: string[] = [];
@@ -162,7 +170,10 @@ export const problemsOf = async (program: Program, activity: string, c: Case, re
     hold(when, got!, filed(records), t.leaves, [], wants);
     if (t.said && !said(got!.trace).includes(t.said)) out.push(`${when}: the run does not say "${t.said}": ${got!.trace.why}`);
   };
-  for (const type of required) await oneRun(`with no ${type}`, without(c.given, type), { leaves: [] }, type);
+  for (const type of required) {
+    const there = without(c.given, type), comes = comesByItself(program, type, there);
+    await oneRun(`with no ${type}`, there, comes ? { leaves: [], said: `waits on ${placeOf(type)} exists` } : { leaves: [] }, comes ? null : type);
+  }
   for (const t of c.without) await oneRun(`with no ${t.record}`, without(c.given, t.record), t);
   for (const t of c.notGoodEnough) await oneRun(`with a ${t.record} not good enough`, over(c.given, t), t);
   const ids = (ls: readonly Leaf[]) => ls.map((l) => l.value.id);
