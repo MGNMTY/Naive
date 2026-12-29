@@ -62,6 +62,20 @@
       "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"
     ],
     "skeleton": "f02303c1877bf48e4f6ebdaf90e88ba59f88fa7e",
+    "corrections": [
+      {
+        "file": "packages/naive/src/engine/program/behind-test.ts",
+        "at": "f8f7b9f4e0a274ba73a379d0e4a293609f18cee1",
+        "what": "A wrong example. One case waits for a purchase order that is held for a person. Since orders move on the graph a program keeps its own draft of one live, so the case now gives the business a rule that holds every order. What it checks is unchanged.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/behind-test.ts",
+        "at": "9f996ba6fea05cfbd2b9fcff44a5156e4fccfb04",
+        "what": "Extra cases. The case about a draft now names the version that was read, where it only said that it was not the present one. One case more: a run about one record is told about that record's own and not about those of another. Both ask for more than before.",
+        "agreed_by": "EE-689"
+      }
+    ],
     "frozen": [
       "packages/naive/src/engine/program/behind-test.ts",
       "packages/naive/src/interfaces/tests/behind-on-postgres-test.ts"

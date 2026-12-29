@@ -3,20 +3,24 @@
 
 import { basename, dirname } from "node:path";
 import { Effect } from "effect";
+import { blobFile, readBlobEffect } from "../../core/blobs.ts";
 import { claimFile, claimRun, noteRunAgain, noteRunAnswer, noteRunWait, openRunEffect, openRunVersion, openRuns, runStanding } from "../../core/effect/durable.ts";
-import { CannotRun, type NaiveError } from "../../core/effect/errors.ts";
+import { CannotRun, IoError, type NaiveError, ParseError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
 import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { journalFile } from "../../core/timeline-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
+import { nowIso } from "../../platform/clock.ts";
+import { appendLine } from "../../platform/graph/timeline.ts";
 import { lacksRight, notListedPerson, personMeant, signed } from "../decisions.ts";
 import { knownKeys, readRuns, recordRun } from "../due.ts";
 import { BUILT_ON_DRAFT, draftFile, outOfDate, settle, sidecar } from "../gate-drafts.ts";
 import { mayStartWorkerEffect } from "../prerequisites.ts";
 import { pinRunSchemaVersion } from "./door-migration.ts";
 import { importRecord } from "./import.ts";
-import type { KeeperShape, Rested, Writer, Written, Wrote } from "./keeper.ts";
+import type { CostEntry, KeeperShape, Rested, Spent, Writer, Written, Wrote } from "./keeper.ts";
 import { beganAt, dropRun, freedBy, newsSince, PROGRAMS } from "./open-runs.ts";
 import type { Rec } from "./program.ts";
 import { filesOf, idOfFile, onlyIdOf, readType, routeOf, subjectAt, typeAt } from "./records.ts";
@@ -91,10 +95,10 @@ const liveVersion = Effect.fnUntraced(function* (dir: string, type: string, id: 
 });
 
 /** One write through the door, under the task's session, and whether it is live or held. */
-const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
+const through = Effect.fnUntraced(function* (dir: string, { run, task, actor, person, base, corrects }: Writer, type: string, rec: Rec, from: readonly string[], answers: readonly string[]) {
   const door = theRouter();
   if (!door) return { ok: false, error: NO_ROUTER } satisfies Wrote;
-  const by = { run, task };
+  const by = { run, task, ...(corrects ? { corrects } : {}) };
   const said = {
     venture: `./${basename(dir)}`, workspace: dirname(dir), route: routeOf(type, rec.id), action: "write", input: rec.value, actor: person ? "person" : "agent", actor_id: person ?? actor, via: "program",
     provenance: { agent: { id: person ?? actor, session: runSession(by) }, ...(answers.length ? { activity: "accept" } : {}), derived_from: [...answers, ...from] },
@@ -134,8 +138,8 @@ const placedAt = (places: readonly string[], name: string): { readonly place: st
 /**
  * What the live records at these places rest on, from the log (`KeeperShape.rests`). A draft's lines count once its record is
  * live. A line that names a draft, and no version, means the record that draft became: its version is worked out from the
- * file when nobody changed it since, and is the start of the file's own hash when somebody did. The Markdown page that
- * goes with a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
+ * bytes the log kept of it (../../core/blobs.ts), and it is left out when those are gone. The Markdown page that goes with
+ * a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
  */
 const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
   const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
@@ -147,8 +151,10 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
     const from = log.findLastIndex((e, n) => n < until && e.entity === draft);
     const e = log.find((x, n) => n > from && n < until && !isDraft(x) && draftFile(x.entity) === draft), at = e?.route === undefined ? null : placedAt(places, e.route);
     if (!e?.sha256 || at === null) return [];
-    const file = ventureFile(dir, e.entity), same = (yield* fs.exists(file)) && (yield* contentHashEffect(file)) === e.sha256;
-    return [{ ...at, read: same ? versionOf(yield* readJson(file)) : e.sha256.slice(0, 12) }];
+    const kept = blobFile(dir, e.sha256), read = yield* readBlobEffect(dir, e.sha256).pipe(
+      Effect.flatMap((bytes) => Effect.try({ try: () => versionOf(JSON.parse(String(bytes))), catch: (cause) => new ParseError({ path: kept, cause }) })),
+      Effect.catchTags({ NotFound: () => Effect.succeed(null), ParseError: () => Effect.succeed(null) }));
+    return read === null ? [] : [{ ...at, read }];
   });
   const readFor = Effect.fnUntraced(function* (e: Line, until: number) {
     const on = new Map<string, Rested["on"][number]>();
@@ -188,6 +194,22 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
   return [...last.values()];
 });
 
+/** What the business's model answers used, from their journal. */
+const costsIn = Effect.fnUntraced(function* (dir: string, run?: string) {
+  const fs = yield* VentureFs, path = journalFile(dir, "costs")!;
+  if (!(yield* fs.exists(path))) return [];
+  const text = yield* fs.readText(path);
+  const lines = yield* Effect.try({ try: () => text.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l) as CostEntry & { readonly seq?: number; readonly prev?: string; readonly hash?: string; readonly timeline_key?: string }), catch: (cause) => new ParseError({ path, cause }) });
+  return lines.filter((l) => run === undefined || l.run === run).map(({ seq: _seq, prev: _prev, hash: _hash, timeline_key: _key, ...entry }): CostEntry => entry);
+});
+
+/** Adds one entry to that journal. One process holds a run, so nobody else numbers its attempts meanwhile. */
+const spend = Effect.fnUntraced(function* (dir: string, what: Spent) {
+  const attempt = 1 + (yield* costsIn(dir, what.run)).filter((e) => e.step === what.step).length;
+  const entry: CostEntry = { ...what, attempt, at: nowIso() };
+  yield* appendLine(dir, "costs", entry, [], `${what.run}/${what.step}/${attempt}`).pipe(Effect.mapError((e) => e._tag === "ChainBroken" ? new IoError({ path: journalFile(dir, "costs")!, op: "append", cause: e }) : e));
+});
+
 /** Fails when the business does not run the function, or the process is blocked. */
 const mayStart = Effect.fnUntraced(function* (dir: string, key: string, fn: string, process: string) {
   if (!(yield* knownKeys(dir)).includes(key)) return yield* new CannotRun({ message: `this business does not list the function ${fn} in venture.json, so ${process} was not started. To add it, run: naive add ${fn}` });
@@ -218,6 +240,8 @@ export const folderKeeper = (dir: string): KeeperShape => ({
   runs: {
     may: (key, fn, process) => mayStart(dir, key, fn, process),
     ended: (line) => recordRun(dir, line),
+    spent: (what) => spend(dir, what),
+    costs: (run) => costsIn(dir, run),
     scheduled: true,
     engine: null,
     within: (work) => work,

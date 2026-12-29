@@ -2,7 +2,7 @@
 
 Up: [B8 Inputs](README.md)
 
-State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Thirteen of the fifteen rules in part 3 run. [One test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process, holds twelve of them, and [another](../../../packages/naive/src/engine/program/looked-at-test.ts) holds RL-15. RL-15 came after EE-544, with the build `looked-at`. RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
+State: decided by [EE-544](../../decisions/EE-544.json) on 2026-12-25. Sixteen of the eighteen rules in part 3 run. [One test](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts), which starts the real process, holds twelve of them, and [another](../../../packages/naive/src/engine/program/looked-at-test.ts) holds RL-15. RL-15 came after EE-544, with the build `looked-at`. A [third](../../../packages/naive/src/engine/program/there-but-lacks-test.ts) holds RL-16 to RL-18, which came with [EE-651](../../decisions/EE-651.json). RL-2 and RL-9 are not built, and neither is the reminder of RL-13. Part 1 says what ran before.
 
 A run can lack two things: a record it reads, or a tool it calls. This page says what happens then, which of them reach a person, where the question shows, and how the run goes on.
 
@@ -27,6 +27,7 @@ Three parts were there already and are used as they are. `naive process` and the
 | a record whose maker waits on something else | follows that wait, and asks only about where it ends |
 | a record in a circle: its maker waits, directly or through others, on the record itself | asks the founder to state it |
 | a record elements only add to and none creates, or one only a person may give | asks that person |
+| a record that is there and lacks something the work needs | asks a person for just that part (RL-16) |
 | a record type nobody owns or writes | raises a need ([B5](../B5-needs-amendments-and-the-membership-test/README.md)), and the question says so |
 | a tool that is not usable | asks the founder, with the exact reason |
 
@@ -65,17 +66,25 @@ Each rule becomes one test, which starts the real process on a real business fol
 | RL-13 | If a person says they do not have it yet, then the question stays open without being put again before its reminder, and what does not need it goes on. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 | RL-14 | If a question or a log line names a tool's reason, then it holds no key and no part of one. | code predicate | [`process-lacks-test.ts`](../../../packages/naive/src/interfaces/tests/process-lacks-test.ts) |
 | RL-15 | If a person is asked for a record, then the question also names each field the waiting work stops at, with what it waits for in its own words, and an answer that would leave the work waiting is sent back once with the reason, before anything is written. The same answer again is taken as it is. | code predicate | [`looked-at-test.ts`](../../../packages/naive/src/engine/program/looked-at-test.ts) |
+| RL-16 | If a record is there and lacks what the waiting work needs, then a person is asked for just that part. The question names the record and shows a value that is filled in already, and only the answer changes it. | code predicate | [`there-but-lacks-test.ts`](../../../packages/naive/src/engine/program/there-but-lacks-test.ts) |
+| RL-17 | If several records could do, then the one that lacks the least is asked about. If none could and no process can make another, then a person is asked for one more. | code predicate | [`there-but-lacks-test.ts`](../../../packages/naive/src/engine/program/there-but-lacks-test.ts) |
+| RL-18 | If a later step of the same process sets the field, a change to the record waits for a yes, or a person stood by their words in this run, then nobody is asked. | code predicate | [`there-but-lacks-test.ts`](../../../packages/naive/src/engine/program/there-but-lacks-test.ts) |
 
-RL-15 lists no field by hand. The waiting activity's own entry guard is run on the record as far as it is known, and the last field it looks at before it says no is the one asked about ([`looked-at.ts`](../../../packages/naive/src/engine/program/looked-at.ts)). A guard that looks at a second field only once the first is right shows the second when the answer comes back. Where two processes lack one record, their one question asks for what both check, whichever process shows it, and a field both check keeps only the values both accept. Where no one value suits both, each keeps a question of its own ([`shared-checks-test.ts`](../../../packages/naive/src/engine/program/shared-checks-test.ts)).
+No field is listed by hand. The waiting activity's own entry guard is tried on the records it reads, filled in with stand-in values until it says yes. Then each value it says yes without is taken away again, and what is left is asked for in one question ([`wants.ts`](../../../packages/naive/src/engine/program/wants.ts)). The guard is asked a bounded number of times, whatever the record types hold ([`wants-test.ts`](../../../packages/naive/src/engine/program/wants-test.ts)). A guard that wants words no stand-in can guess, such as the name of a function, is watched instead, and the field it stops at is asked for ([`looked-at.ts`](../../../packages/naive/src/engine/program/looked-at.ts)). It shows its next field when the answer comes back. A value that is there and is on no list of its schema, such as a last day, counts as said, so work that only waits for that day asks nobody.
+
+Where two processes lack one record, their one question asks for what both check, whichever process shows it, and a field both check keeps only the values both accept. Where no one value suits both, each keeps a question of its own ([`shared-checks-test.ts`](../../../packages/naive/src/engine/program/shared-checks-test.ts)). A question about a record that is there, or about one more beside it, is one run's own: it is shared with no other. The record may change while its question is open. The answer then changes the record as it is now. A part that somebody else changed since is not written over, and the question comes back with what it says now ([`there-but-changed-test.ts`](../../../packages/naive/src/engine/program/there-but-changed-test.ts)). Where an activity looks only at the records its own process writes, nobody is asked what those lack, because the process writes them itself ([`own-not-asked-test.ts`](../../../packages/naive/src/engine/program/own-not-asked-test.ts)).
+
+Not built: a question for a guard that wants what no stand-in can guess and copies its records before it looks at them. Such a run says in its last line what it waits for, as before.
 
 ```mermaid
 stateDiagram-v2
-  [*] --> asked: the record is not there
+  [*] --> asked: the record is not there, or lacks what the work needs
   asked --> sentBack: yes, and the work would still wait
   asked --> written: yes, and the work can go on
   sentBack --> sentBack: yes with other words, and the work would still wait
   sentBack --> written: yes with the reason met, or the same words again
-  written --> [*]
+  written --> asked: the work wants one more record, or a part of another one
+  written --> [*]: the work goes on, or waits for the words they stood by
 ```
 
 ## 4. The eight aspects

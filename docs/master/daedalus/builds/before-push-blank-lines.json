@@ -1,0 +1,37 @@
+{
+  "id": "before-push-blank-lines",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-zones",
+  "decisions": [
+    "EE-763",
+    "EE-703"
+  ],
+  "no_design": "It corrects how the push command compares two texts of one pull request. It refused its own push when GitHub gave the text back with more blank lines in one place. What has to pass before a push does not change, and no record, state or event of a business does.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-763",
+        "case": "a text that comes back with more blank lines in one place is the text that passed",
+        "test": "packages/daedalus/scripts/ship/before-push-text-test.ts"
+      },
+      {
+        "source": "EE-763",
+        "case": "a blank line where there was none, one that is gone and another word are another text",
+        "test": "packages/daedalus/scripts/ship/before-push-text-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/ship/before-push-text-test.ts"
+    ],
+    "skeleton": "e8808eea218c2126e3767eecae48380f1e8bda6c",
+    "frozen": [
+      "packages/daedalus/scripts/ship/before-push-text-test.ts"
+    ],
+    "agreed_by": "EE-763"
+  }
+}

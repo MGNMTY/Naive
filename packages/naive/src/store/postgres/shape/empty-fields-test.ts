@@ -69,10 +69,15 @@ test("every record type with a field that must be there and may be empty keeps i
   assert.ok(found.length >= 3, "people, assets and businesses have one at least");
   // Everything else the table wants gets a value of its column's kind: the tables are asked here, and not the schemas.
   const filler = { text: "x", numeric: 1, boolean: true, timestamptz: "2026-12-01T09:00:00Z", date: "2026-12-01", "text[]": ["x"], jsonb: {} } as const;
+  // A record with a lifecycle also has to begin in a state its lifecycle knows.
+  const { moves } = JSON.parse(readFileSync(new URL("../person-moves.json", import.meta.url), "utf8")) as { readonly moves: readonly { readonly type: string; readonly list: string; readonly at: string; readonly rows: readonly string[] | null }[] };
+  const begins = (type: string): Readonly<Record<string, string>> => Object.fromEntries(moves.flatMap((m) => { const to = m.rows?.find((r) => r.startsWith("absent>"))?.slice("absent>".length); return m.type === type && m.list === "" && to ? [[m.at, to]] : []; }));
   for (const [n, { t, c }] of found.entries()) {
-    const full = Object.fromEntries(t.columns.filter((x) => x.required).map((x) => [x.field, filler[x.type]]));
+    // A list of people names a founder, or it is refused for that.
+    const own: Value = t.type === "people" ? { people: [{ role: "founder" }] } : {};
+    const full: Value = { ...Object.fromEntries(t.columns.filter((x) => x.required).map((x) => [x.field, filler[x.type]])), ...begins(t.type), ...own };
     assert.equal(await round(t.type, { ...full, id: `test-empty-${n}`, [c.field]: null }), "kept", `${t.type}.${c.field}`);
-    const { [c.field]: _out, ...without } = full;
+    const { [c.field]: _out, ...without } = full as Readonly<Record<string, unknown>>;
     assert.match(await round(t.type, { ...without, id: `test-without-${n}` }), new RegExp(c.field), `${t.type} without ${c.field}`);
   }
 });

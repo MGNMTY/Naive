@@ -1,0 +1,47 @@
+{
+  "id": "2026-12-28-moved-line-links",
+  "date": "2026-12-28",
+  "about": "One correction of the only-shrinks check (EE-699). Question: is a sentence reworded when only a line number in its link moved? No, the number follows the code and the sentence says the same. Today it counts as new, so a change above a linked line is refused or leaves the link pointing at the wrong lines. Delete: the habit of leaving such links behind. Simplify: one comparison in the check that is there, no new check and no list. Accelerate: a change of the runner no longer waits on this. Automate: preflight and the quick check already run it. Not built: all of it.",
+  "lines": [
+    {
+      "paths": "packages/daedalus/src/checks/check-only-shrinks.ts",
+      "verdict": "keep",
+      "why": "Compares such a line without the line numbers its links end in; one line gone from a page excuses one there."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/check-only-shrinks-links-test.ts",
+      "verdict": "add",
+      "why": "Its acceptance test, written before the change."
+    },
+    {
+      "paths": "docs/debt/README.md",
+      "verdict": "keep",
+      "why": "Names the fourth kind of entry that is not new."
+    },
+    {
+      "paths": "packages/daedalus/README.md",
+      "verdict": "keep",
+      "why": "The row of the check says so and names the test."
+    },
+    {
+      "paths": "docs/master/daedalus/builds/moved-line-links.json",
+      "verdict": "add",
+      "why": "The build's record."
+    },
+    {
+      "paths": "docs/master/roadmap/items/preflight.json",
+      "verdict": "keep",
+      "why": "Names the build."
+    },
+    {
+      "paths": "packages/naive/src/terms/bypass-guard-test.ts",
+      "verdict": "keep",
+      "why": "Its registry names every checker's test."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "One line registers the new test."
+    }
+  ]
+}

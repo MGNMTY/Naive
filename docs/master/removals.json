@@ -135,8 +135,6 @@
       "passages": [],
       "names": [],
       "used_by": [
-        "packages/naive/src/engine/borrowed-parts.ts",
-        "packages/naive/src/engine/meeting-memory.ts",
         "packages/naive/src/engine/spend-match.ts",
         "packages/naive/src/engine/workflow-run.ts"
       ],
@@ -280,10 +278,7 @@
       "names": [],
       "used_by": [
         "packages/naive/src/engine/init-venture.ts",
-        "packages/naive/src/engine/staffing.ts",
-        "packages/naive/src/engine/need-now.ts",
-        "packages/naive/src/interfaces/cli/mentura.ts",
-        "packages/naive/src/checks/check-team.ts"
+        "packages/naive/src/interfaces/cli/mentura.ts"
       ],
       "pulls": [
         1786

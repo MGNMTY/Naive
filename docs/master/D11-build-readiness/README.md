@@ -77,7 +77,7 @@ The preflight checks `agreed_by` for its form only, an EE id or a message id: re
 | 3 | every cited decision is in force | `cites` (each decision) | passed |
 | 4 | build spec TLA+ model passes TLC (design holds, bug configs break) | `verified_by` | spec-unverified |
 | 5 | build spec has `agreed_by` and skeleton commit, and is the text that agreement was given to | `agreed_by` | spec-unagreed |
-| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton has it, or is the clean git merge of the skeleton and main | `freezes` | frozen-edited |
+| 6 | every frozen file and every acceptance test, listed or not, is as the skeleton or the file's recorded correction has it, or is the clean git merge of that and main | `freezes` | frozen-edited |
 | none fail | | | ready |
 
 #### Claim lifecycle (model checked by `Claim.tla`)
@@ -88,7 +88,7 @@ A claim moves from `free` to `held` via atomic create-only push (`git push --for
 
 | Record | Path | Holds |
 |---|---|---|
-| Build record | `docs/master/daedalus/builds/<id>.json` (for D11/D12/D14) or `docs/master/builds/<id>.json` | `id`, `realizes[]`, `five_step`, `decisions[]`, `design` (the path of its `*.design.ts` module) or `no_design` (why it has none), which the preflight asks of every new build that is not a plan (EE-564), optional `spec` (gates 4 to 6: `model`, `skeleton`, `frozen[]`, `agreed_by`, `version`) |
+| Build record | `docs/master/daedalus/builds/<id>.json` (for D11/D12/D14) or `docs/master/builds/<id>.json` | `id`, `realizes[]`, `five_step`, `decisions[]`, `design` (the path of its `*.design.ts` module) or `no_design` (why it has none), which the preflight asks of every new build that is not a plan (EE-564), optional `spec` (gates 4 to 6: `model`, `skeleton`, `frozen[]`, `agreed_by`, `version`, optional `corrections[]`) |
 | Five-step entry | `docs/master/five-step/<id>.json` | `id`, `date`, `lines[]` (`paths` glob, `verdict`: `keep | merge | delete | add`, `why`) |
 | Decision record | `docs/decisions/EE-<NNN>.json` | `id`, `status` (`in-force`), `affects[]`, `enforcer` |
 | Claim ref payload | `refs/claims/<build>` (annotated tag/commit blob) | `build`, `agent`, `branch`, `claimed_at`, `expires_at` |
@@ -134,6 +134,8 @@ Bind build readiness, frozen build specs, atomic claims, and mechanical docs che
 - Every acceptance test is frozen, whether or not the spec's `frozen` list names it (`packages/daedalus/scripts/preflight-agreed-test.ts`).
   A build that only writes tests for rules the code already keeps lists as its acceptance test one that fails until each of those rules has a test, because the written tests pass from the start and gate 6 needs one that failed.
 - Gate 5 compares the spec with the first text that named a skeleton under the same `agreed_by`: a spec amended after that needs a new agreement, and one put back does not.
+- A build corrects its own locked test only through a line in its spec's `corrections`, naming a decision in force on main that agrees the change.
+  The corrected test must still fail without the build, and the reviewer judges whether the decision does agree it (`packages/daedalus/scripts/preflight-correction-test.ts`).
 
 Not built: the preflight job running the claim check (`--claims`, with `--hold` when the pull request carries the label), because it fails every pull request whose build no agent has claimed; the claim check in a merge group, whose head is GitHub's merge commit and so on no claim's branch; the stacked refusal in the take command, which does not know which builds a build follows; deleting the ref of a merged claim; the ruleset on `refs/claims/*`; and the expiry workflow that runs `expire` every hour.
 
@@ -247,6 +249,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 3. `verifier.yml` turns the comment into the `quotes` status of that head, and only then reads the `verifier` status. If that one waits for the quotes, it becomes a success or a failure.
 4. Failure, in the order `quotes/readfirst.cfg` finds: the agent looks for the quotes and sees none, the comment lands and sees no verdict that waits, and then the agent says it waits. Nobody looks again, so the pull request never merges. Writing first and reading second refuses that order.
 5. Failure, in the order `quotes/norecheck.cfg` finds: one side reads the first comparison, a second comparison lands and is settled, and then the first side writes what it read. Reading again after the write refuses it.
+   A status shows late (`quotes/lateread.cfg`), so both sides look for 25 seconds.
 6. End state: the verdict says what the last comparison said. A pull request without that comparison stays pending and cannot merge.
 
 ## Models
