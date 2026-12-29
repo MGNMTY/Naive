@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-gate-revisit-gaterevisit",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gate-revisit",
+      "cfg": "GateRevisit.cfg"
+    },
+    "args": [
+      "docs/master/C1-the-venture-and-the-13-functions/models/gate-revisit",
+      "GateRevisit.cfg"
+    ],
+    "about": "gate-revisit/GateRevisit.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-gate-revisit-gaterevisitblocking",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gate-revisit",
+      "cfg": "GateRevisitBlocking.cfg"
+    },
+    "args": [
+      "docs/master/C1-the-venture-and-the-13-functions/models/gate-revisit",
+      "GateRevisitBlocking.cfg"
+    ],
+    "about": "gate-revisit/GateRevisitBlocking.cfg is a bug config: TLC must find Invariants broken.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  },
+  {
+    "id": "model-gate-revisit-gaterevisitsilence",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gate-revisit",
+      "cfg": "GateRevisitSilence.cfg"
+    },
+    "args": [
+      "docs/master/C1-the-venture-and-the-13-functions/models/gate-revisit",
+      "GateRevisitSilence.cfg"
+    ],
+    "about": "gate-revisit/GateRevisitSilence.cfg is a bug config: TLC must find Invariants broken.",
+    "expect": "fail",
+    "says": "breaks Invariants"
+  },
+  {
+    "id": "model-gate-revisit-gaterevisitstaleconfirm",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "gate-revisit",
+      "cfg": "GateRevisitStaleConfirm.cfg"
+    },
+    "args": [
+      "docs/master/C1-the-venture-and-the-13-functions/models/gate-revisit",
+      "GateRevisitStaleConfirm.cfg"
+    ],
+    "about": "gate-revisit/GateRevisitStaleConfirm.cfg is a bug config: TLC must find ConfirmRecordsWhatWasOpen broken.",
+    "expect": "fail",
+    "says": "breaks ConfirmRecordsWhatWasOpen"
+  }
+]

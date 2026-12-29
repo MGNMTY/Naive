@@ -2,7 +2,7 @@
 
 Parent view: [D4 Durability: cluster and workers](README.md)
 
-All 27 [TLA+](ref:tla-plus) configurations across the five model folders of D4 were verified with TLC (16 via `node packages/daedalus/scripts/tla.ts`, and 11 via direct pinned `tla2tools-1.7.4.jar` where config filenames do not share a module prefix with their `.tla` file in multi-module folders):
+All 35 [TLA+](ref:tla-plus) configurations across the seven model folders of D4 were verified with TLC (24 via `node packages/daedalus/scripts/tla.ts`, and 11 via direct pinned `tla2tools-1.7.4.jar` where config filenames do not share a module prefix with their `.tla` file in multi-module folders):
 
 | Folder / Model | Config | Result |
 |---|---|---|
@@ -37,6 +37,10 @@ All 27 [TLA+](ref:tla-plus) configurations across the five model folders of D4 w
 | | [TeamBug.cfg](models/team-seat/TeamBug.cfg) | breaks `SeatKept` (12 states) |
 | | [TeamBugRename.cfg](models/team-seat/TeamBugRename.cfg) | breaks `RenameKept` (13 states) |
 | | [TeamSeatOnly.cfg](models/team-seat/TeamSeatOnly.cfg) | breaks `SeatKept` (12 states) |
+| [End.tla](models/worker-end/End.tla) | [End.cfg](models/worker-end/End.cfg) | holds (171 distinct states) |
+| | [EndNoLock.cfg](models/worker-end/EndNoLock.cfg) | breaks `EveryTokenIsListed` (73 states) |
+| | [EndNoSweep.cfg](models/worker-end/EndNoSweep.cfg) | breaks `KilledCanFinish` (7 states) |
+| | [EndNoCompare.cfg](models/worker-end/EndNoCompare.cfg) | breaks `EndedStaysEnded` (19 states) |
 
 ## 3.1 Model
 
@@ -87,3 +91,12 @@ The onewait bug path replayed on main's runner before this change: after one ret
 | [SyncNoLock](models/sandbox-sync/SyncNoLock.cfg) (no lock) | `AtMostOneRunning` breaks in 8 steps: both syncs read the same pending create, and both make a sandbox |
 | [SyncLateLog](models/sandbox-sync/SyncLateLog.cfg) (the name is logged only when the create is finished) | `EveryLiveSandboxIsLogged` breaks in 5 steps: the host is asked, it makes the sandbox, and the sync is killed before it logs that |
 | [SyncNoWait](models/sandbox-sync/SyncNoWait.cfg) (no wait after a create cut short) | `EveryLiveSandboxIsLogged` breaks in 8 steps: a sync is killed once it has asked, the next one deletes a name the host has not made yet, and the host then makes it |
+
+`Worker.tla` takes the end and the revocation as one step. [`End.tla`](models/worker-end/End.tla) takes them apart, with a kill between them, two issues at once and an older copy of the record:
+
+| Config | Result |
+|---|---|
+| [End](models/worker-end/End.cfg) (the code as it is) | no error, 171 distinct states |
+| [EndNoLock](models/worker-end/EndNoLock.cfg) (no lock on the tokens) | `EveryTokenIsListed` breaks in 4 steps: two issues read one list, and the second write drops the first one's token |
+| [EndNoSweep](models/worker-end/EndNoSweep.cfg) (nothing finishes a killed end) | `KilledCanFinish` breaks in 2 steps: the record says ended, and the process is killed before it revokes |
+| [EndNoCompare](models/worker-end/EndNoCompare.cfg) (the router writes over any version) | `EndedStaysEnded` breaks in 3 steps: a copy is judged while the worker is active, the worker ends, and the copy is written |

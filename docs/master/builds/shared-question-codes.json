@@ -1,0 +1,55 @@
+{
+  "id": "shared-question-codes",
+  "realizes": [
+    "B8"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-544"
+  ],
+  "no_design": "a fix: a second element that lacks a record joins the one question and a second answer finds the record there (what a run lacks, gap row 6, EE-544), and the code its process shows was refused",
+  "code_came_first": "Written on 2026-12-28, after the merge (EE-698). The commit named as `skeleton` was made together with the code or after it. It shows that the acceptance tests fail without the code, not that they were written first.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/program/questions.ts",
+      "packages/naive/src/interfaces/cli/process.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-544",
+        "case": "the list asks for a record two processes lack once, and names what waits in both",
+        "test": "packages/naive/src/interfaces/tests/shared-question-test.ts"
+      },
+      {
+        "source": "EE-544",
+        "case": "the code either process shows, or the list shows, answers the question, and neither process asks again",
+        "test": "packages/naive/src/interfaces/tests/shared-question-test.ts"
+      },
+      {
+        "source": "EE-544",
+        "case": "an answer given in one process lets the other go on",
+        "test": "packages/naive/src/interfaces/tests/shared-question-test.ts"
+      },
+      {
+        "source": "EE-544",
+        "case": "not yet, said in one process, is not put again in the list",
+        "test": "packages/naive/src/interfaces/tests/shared-question-test.ts"
+      },
+      {
+        "source": "EE-544",
+        "case": "once the record is written, no code of either process answers it again, so a second answer never writes over the first",
+        "test": "packages/naive/src/interfaces/tests/shared-question-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/interfaces/tests/shared-question-test.ts"
+    ],
+    "skeleton": "42720cc586b987371e8e3bf28725d5a8c4da5738",
+    "frozen": [
+      "packages/naive/src/interfaces/tests/shared-question-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv84eayKMQ15iCthbvBgdEcyn"
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "id": "EE-674",
+  "date": "2026-12-27",
+  "decision": "The list of models and the folder each one sits in is kept in a file beside the test that checks it, and no longer inside that locked test. Not built: the move.",
+  "why": "Torian was asked on 2026-12-27 as number 12 of a list: \"it sits inside a locked test, so 70 open pull requests have to edit that test. May the list move to a file beside it? The test refuses the same mistakes as today. One thing gets weaker: if someone deletes a model and its line together, only the reviewer would notice. I still recommend yes.\" (cmsg_01TRojivaFzywKqAKrsycdv87WFNxGkGHPcYrJZqz7N8HF). At 17:28Z he answered \"Go with your recommendations\" (cmsg_01TRojivaFzywKqAKrsycdv8WPbFGhs5ejr43fYU2RAnRS). The test still refuses a model the list leaves out, a listed one that is gone and one in another folder.",
+  "status": "in-force",
+  "related": [
+    "EE-339"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/checks/models-placed-test.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A new model has to be added inside the locked test, or a model is deleted together with its line and nobody notices.",
+    "owner": "F-master"
+  }
+}

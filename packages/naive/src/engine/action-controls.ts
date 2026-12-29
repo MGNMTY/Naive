@@ -18,7 +18,7 @@ import { Effect, Graph, Schema } from "effect";
 import { CannotRun, type NaiveError } from "../core/effect/errors.ts";
 import { readJson } from "../core/effect/fs.ts";
 import { describe } from "../core/effect/run.ts";
-import { causeEdges, startedBy, titleOf, type Action, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
+import { causeEdges, overlap, startedBy, titleOf, type Action, type CauseEdge, type ProgramRecords } from "./action-effects.ts";
 
 /** One program as the controls read it: its record types, and what stops, orders or keeps apart its runs. */
 export interface ProgramAsWritten extends ProgramRecords {
@@ -32,6 +32,8 @@ export interface ProgramAsWritten extends ProgramRecords {
   readonly keys: ReadonlyMap<string, readonly string[] | null>,
   /** Per record type every one of its writes names records for (an act's `ids`), how their ids begin. The runner refuses any other. */
   readonly ids?: ReadonlyMap<string, readonly string[]>,
+  /** The record types it is listed to write and no task of it writes yet, so nothing says yet which records they will be. */
+  readonly planned?: ReadonlySet<string>,
   /** The record types it only ever makes new records of (a create act), so no write of its lands on a record another holds. */
   readonly creates: ReadonlySet<string>,
   /** The record types it makes new records of and otherwise only changes for the one record its run is for (a modify act in a program with a subject). */
@@ -111,12 +113,11 @@ export const fanOut = (programs: AsWritten): ((_action: Action) => readonly stri
   };
 };
 
-/** Whether one key of a record is the other or lies inside it, as dotted paths. */
-const overlap = (a: string, b: string): boolean => a === b || a.startsWith(`${b}.`) || b.startsWith(`${a}.`);
 /**
  * Whether two programs never write one key of one record: both only make new records of the type, or each says which keys
  * its tasks own and none is shared, or each says how its records are named and no name fits both, or one only makes new records and the other changes only its own subject's, or
- * their acts change no field both do except on the records each raised itself. A create never lands on a record that is there, so the second of two asks for one id
+ * their acts change no field both do except on the records each raised itself, or one names its records and the other only
+ * lists the type, which is held to those names once a task writes it. A create never lands on a record that is there, so the second of two asks for one id
  * changes nothing (./program/acts.ts). Pure.
  */
 const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): boolean => {
@@ -124,6 +125,7 @@ const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): bo
   if ((a.creates.has(record) && b.ownOnly?.has(record)) || (b.creates.has(record) && a.ownOnly?.has(record))) return true;
   const m = a.ids?.get(record), n = b.ids?.get(record);
   if (m && n && !m.some((k) => n.some((l) => k.startsWith(l) || l.startsWith(k)))) return true;
+  if ((m && b.planned?.has(record)) || (n && a.planned?.has(record))) return true;
   const p = a.changes?.get(record), q = b.changes?.get(record), meet = (xs: readonly string[], ys: readonly string[]) => xs.some((k) => ys.some((l) => overlap(k, l)));
   // Changing any record of a type another makes depends on which ran first, unless it is only one's own subject's.
   const early = (x: ProgramAsWritten, made: boolean) => made && Boolean(x.changes?.get(record)?.any.length) && !x.ownOnly?.has(record);
@@ -135,7 +137,8 @@ const keptApart = (a: ProgramAsWritten, b: ProgramAsWritten, record: string): bo
 /**
  * The unordered writers among the programs one action starts. A program is declared to run after another in two ways: its
  * record-state trigger names a record type the other writes, or its `requires` names the other, directly or through
- * programs between. A read declares no order. Pure.
+ * programs between. A trigger declares it whether or not a person acts between, because the write wakes it either way. A
+ * read declares no order. Pure.
  */
 export const unorderedWriters = (programs: AsWritten, started: readonly string[]): Race[] => {
   const writers = new Map<string, string[]>();
@@ -145,7 +148,7 @@ export const unorderedWriters = (programs: AsWritten, started: readonly string[]
   const required = reacher(new Map([...programs].map(([id, p]) => [id, p.after])));
   const then = new Map(started.map((id) => [id, new Set<string>()]));
   for (const id of started) for (const before of required([id])) if (before !== id) then.get(before)?.add(id);
-  for (const e of startEdges(programs)) if (e.cause === "record-state") then.get(e.from)?.add(e.to);
+  for (const e of causeEdges(programs)) if (e.cause === "record-state") then.get(e.from)?.add(e.to);
   const later = reacher(then);
   const after = new Map(started.map((id) => [id, new Set(later([id]))]));
   return shared.flatMap(([record, ids]) => ids.flatMap((a, i) => ids.slice(i + 1).flatMap((b): Race[] =>

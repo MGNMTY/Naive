@@ -3,7 +3,6 @@
 
 import { e7_3_3 } from "./element.ts";
 import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { E7_1_1 } from "../../handles.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 
 export const program = process(e7_3_3, {
@@ -40,6 +39,5 @@ export const program = process(e7_3_3, {
     }),
   },
   triggers: [{ kind: "request" }],
-  requires: { meetings: [E7_1_1] },
   writes: [DecisionRecord],
 });

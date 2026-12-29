@@ -7,9 +7,10 @@
   "five_step": "2026-12-15b",
   "decisions": [
     "EE-300",
-    "EE-305"
+    "EE-305",
+    "EE-698"
   ],
-  "no_design": "a fix: the worker kind and its sandbox rules are on main (docs/master/D4-durability-cluster-and-workers/kinds/worker.json), and the commands that carry them out did not exist in the OpenShell version the policies are written for",
+  "no_design": "a fix: the worker kind and its sandbox rules are on main (docs/master/D4-durability-cluster-and-workers/kinds/worker.json), and the commands that carry them out did not exist in the OpenShell version the policies are written for. The commit named as `skeleton` was cut out of finished work on 2026-12-26: the code existed when it was made. It shows that the acceptance test fails without the code, and not that the test was written first. It merges under EE-698, which Torian agreed on 2026-12-28: work that was finished before that rule may merge when its record says so.",
   "spec": {
     "version": 1,
     "kinds": [
@@ -83,6 +84,6 @@
       "packages/naive/src/interfaces/tests/connection-revoked-test.ts",
       "packages/naive/src/engine/agents/openshell-for-tests.ts"
     ],
-    "agreed_by": "not agreed yet"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }
 }
