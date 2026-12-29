@@ -310,8 +310,8 @@ function heldBy(lines: readonly SandboxLogLine[], sandboxId: string): Held | nul
 /** The end of the log key of a sandbox whose create is not finished, and may not have begun. */
 const MADE = "#made";
 
-/** Whether the log holds a sandbox whose create began and never ended: its sync was killed. */
-const cutShort = (lines: readonly SandboxLogLine[]): boolean => lines.some((made) => made.provenance.endsWith(MADE)
+/** The sandboxes whose create began and never ended: the sync was killed, or could not delete what a failed create left. */
+const cutShort = (lines: readonly SandboxLogLine[]): SandboxLogLine[] => lines.filter((made) => made.provenance.endsWith(MADE)
   && !lines.some((line) => line.sandbox_id === made.sandbox_id && (line.action === "delete" || (line.action === "create" && !line.provenance.endsWith(MADE)))));
 
 /**
@@ -574,7 +574,8 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
     if (!line) return yield* new Refused({ rule: "sandbox", message: `${SANDBOX_LOG} has a line this bridge cannot read` });
     lines.push(line);
   }
-  if (!opts.dryRun && cutShort(lines)) yield* Effect.sleep(LATE_CREATE);
+  const unfinished = cutShort(lines);
+  if (!opts.dryRun && unfinished.length) yield* Effect.sleep(LATE_CREATE);
   const appliedKeys = new Set(lines.map((line) => line.provenance));
   const views = viewsOf(lines);
   const applied: SyncItem[] = [];
@@ -641,6 +642,16 @@ const syncOnce = Effect.fnUntraced(function* (dir: string, opts: SyncOptions, ho
     const { error } = yield* Effect.promise(() => callHook<unknown>(() => (action === "stop" ? hook.stop(id) : hook.delete(id))));
     return { value: id, error };
   });
+  // A sandbox no create finished goes first, before anything is asked: a policy that is refused by now would leave it
+  // running, and nobody may have checked who approves its network rules. An ended worker's goes with its end, below.
+  for (const made of dry ? [] : unfinished) {
+    const began = transitions.find((t) => `${t.key}${MADE}` === made.provenance);
+    if (!began || !made.sandbox_id || blocked.has(made.worker) || ended.has(made.worker)) continue;
+    const kept = yield* remove(began, [made.sandbox_id], made.generation);
+    if (!kept) continue;
+    blocked.add(made.worker);
+    errors.push({ worker: made.worker, error: `sandbox ${made.sandbox_id}, whose create never finished, could not be deleted, so it may still be there: ${kept}` });
+  }
   for (const transition of transitions) {
     const action = sandboxActions(transition.before, transition.after);
     if (!action || appliedKeys.has(transition.key)) continue;
@@ -956,7 +967,7 @@ type RuleAnswered = { readonly error: string | null; readonly gone?: true };
 
 /**
  * Approves a rule a person allowed, when OpenShell still lists it with the host, requests and programs that person was
- * shown. `gone` is a sandbox that does not list it. OpenShell checks a rule again when something changed after it was
+ * shown. `gone` is a sandbox that does not list it. One it lists and that cannot be read is an error, and the answer waits. OpenShell checks a rule again when something changed after it was
  * listed, and asks for it to be read and approved again, so it is tried twice.
  * `wiped`: the sandbox was given a new policy, which drops an approved rule and leaves its status, and an approved rule
  * cannot be approved. It is rejected first.
@@ -969,6 +980,8 @@ const approveRule = Effect.fnUntraced(function* (run: CommandRunner, sandboxId: 
     const read = listed.error ? { ok: false as const, error: listed.error } : parsePending(listed.stdout);
     if (read.ok === false) return { error: read.error };
     const now = read.rules.find((r) => r.hash === rule.hash);
+    const unread = read.unread.find((why) => why.startsWith(`network rule ${rule.hash} `));
+    if (unread) return { error: `${unread}. A person allowed it, and the answer waits until it reads as it did` };
     if (!now) return { error: null, gone: true };
     if (now.rule !== rule.rule) return { error: `the network rule ${rule.hash} now reads "${now.rule}" and a person allowed "${rule.rule}", so it is not approved` };
     if (now.status === "approved") {
