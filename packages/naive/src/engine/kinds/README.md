@@ -233,7 +233,7 @@ stateDiagram-v2
   feeding --> stopped: stop (a person)
 ```
 
-The component kind is one passage of a document. The door admits no write of one yet: the kind's contract ([`component.json`](../../../../../docs/master/B9-documents-and-snapshots/kinds/component.json), under `concurrent_writes` and `non_goals`) says so as `not built` and names F-master as its owner. So nothing stores an approval, and Naive approves no component in a business. Whether it may is [`../passage-limit.ts`](../passage-limit.ts), under the limit `passages-that-only-repeat`, a kind of its own ([`limit.ts`](./limit.ts)): in force or off, turned by a person only, and kept in the business's settings.
+The component kind is one passage of a document. Whether Naive may approve one is [`../passage-limit.ts`](../passage-limit.ts), under the limit `passages-that-only-repeat`, a kind of its own ([`limit.ts`](./limit.ts)): in force or off, turned by a person only, and kept in the business's settings. [What the door still lacks](#not-built) ends this page's list.
 
 ## The transitions block
 
@@ -377,3 +377,7 @@ A kind says in `produces` what its nodes depend on, read off a node's own state 
 - A command that retires a role or drops a proposal, a guard that only a lead or a person adopts a role (`rolePlan` still decides it), refusing a worker deployed as a retired role, and a Lean file of the role's own properties beside `Naive/Workers.lean`; the generated cases cover its table.
 - The guard on `propose` that a deployer deploys only its own role or below, which is `deployPlan`'s rule until the door lands; the seventh unit owns it.
 - Dimensions, members and facts as node kinds. The model places them around the elements beside the other objects with a lifecycle, and none of them is built.
+
+The next line was written before the limit kind came on 2026-12-29. What it says of the limit is over: the kind is here and the guard finds it. What it says of the door still holds, so no approval is stored and Naive approves no component in a business.
+
+- The door admits no component write through the component kind, and there is no limit kind, so its `within-its-limit` guard finds no limit and Naive approves no component yet (not built).
