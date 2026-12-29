@@ -8,7 +8,7 @@ Re-derived on 2026-12-15 under the metamodel. Five points the draft left as choi
 
 T8: the owner is the lowest common ancestor of the writers, lifted to level 2 when it falls lower. Computed by the checker script of 2026-12-15, which ran outside the repository. In a business folder each record is a file, as the last column names it; on the hosted service it is a row in the business's own database (EE-546, EE-559).
 
-A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given, and the new names are not decided.
+A file the table names for a process group ([EE-641](../../decisions/EE-641.json)) or for the function ([EE-675](../../decisions/EE-675.json)) is gone: each record is kept on its own under the owner given. A row with a path names the file it is kept in now; for the others the new names are not decided.
 
 | Record type | Writers | Lowest common ancestor | Owner | Master record (B7) |
 |---|---|---|---|---|
@@ -18,25 +18,41 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | team | 7.1.2.14 | 7.1.2.14 | 7.1 (lifted) | hr-planning.json, section |
 | role | 7.1.2.15, 7.1.2.16 | 7.1.2 | 7.1 (lifted) | hr-planning.json, section |
 | skill | 7.1.4 | 7.1.4 | 7.1 (lifted) | hr-planning.json, section |
-| job-requisition | 7.2.1.2, 7.2.1.3, 7.2.1.4, 7.2.1.5, 7.2.1.7, 7.2.2.1, 7.2.3.1 | 7.2 | 7.2 | recruiting.json, one file per entry |
+| job-requisition | 7.1.2, 7.2.1, 7.2.1.2, 7.2.1.3, 7.2.1.4, 7.2.1.5, 7.2.1.6, 7.2.1.7, 7.2.2, 7.2.2.1, 7.2.3, 7.2.3.1, 7.2.5, 7.2.5.3, 7.2.5.3.1 | 7.0 | 7.0 | `people/requisitions/<id>.json` |
 | training-plan | 7.3.1.1, 7.3.3.1, 7.3.3.2, 7.3.3.3, 7.3.3.4, 7.3.4.3, 7.3.4.4 | 7.3 | 7.3 | employee-development.json, one file per entry |
 | training-record | 7.3.1.2, 7.3.4.5, 7.3.4.6 | 7.3 | 7.3 | employee-development.json, one file per entry |
-| performance-review | 7.3.2.1, 7.3.2.2, 7.3.2.3 | 7.3.2 | 7.3 (lifted) | employee-development.json, one file per entry |
+| performance-review | 7.3.2, 7.3.2.1, 7.3.2.2, 7.3.2.3 | 7.3.2 | 7.3 (lifted) | `people/performance-reviews/<id>.json` |
 | meeting-obligation (one-on-one) (schema not built) | 7.3.2.4 | 7.3.2.4 | 7.3 (lifted) | employee-development.json, section |
 | employee-case (schema not built) | 7.4.4, 7.7.2 | 7.0 | 7.0 | people.json, one file per entry |
-| employment-contract | 7.2.4.1, 7.2.4.2, 7.4.2, 7.5.1.5 | 7.0 | 7.0 | people.json, one file per entry |
-| compensation-plan | 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3.1, 7.5.3.2 | 7.5 | 7.5 | rewards.json, section |
-| benefit-enrollment | 7.5.2.2 | 7.5.2.2 | 7.5 (lifted) | rewards.json, one file per entry |
+| employment-contract | 7.2.4, 7.2.4.1, 7.2.4.2, 7.2.4.3, 7.4.2, 7.5.1, 7.5.1.5 | 7.0 | 7.0 | `people/employment-contracts/<id>.json` |
+| compensation-plan | 7.5.1, 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3, 7.5.3.2 | 7.5 | 7.5 | `people/compensation-plans/<id>.json` |
+| benefit-enrollment | 7.5.2, 7.5.2.2 | 7.5.2 | 7.5 (lifted) | `people/benefit-enrollments/<id>.json` |
 | shift-schedule | 7.7.6 | 7.7.6 | 7.7 (lifted) | employee-information.json, one file per entry |
 | timesheet | 7.7.6 | 7.7.6 | 7.7 (lifted) | employee-information.json, one file per entry |
-| employee-suggestion | 7.7.9 | 7.7.9 | 7.7 (lifted) | employee-information.json, one file per entry |
+| employee-suggestion | 7.7.9 | 7.7.9 | 7.7 (lifted) | `people/suggestions/<id>.json` |
 | employee-survey (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-communication (schema not built) | 7.8.1 | 7.8.1 | 7.8 (lifted) | employee-communication.json, one file per entry |
+| assessment-tool | 7.2.3, 7.2.3.1 | 7.2.3 | 7.2 (lifted) | `people/assessment-tools/<id>.json` |
+| background-check | 7.2.5, 7.2.5.1 | 7.2.5 | 7.2 (lifted) | `people/background-checks/<id>.json` |
+| bargaining-round | 7.4.2 | 7.4.2 | 7.4 (lifted) | `people/bargaining-rounds/<id>.json` |
+| benefit-claim | 7.5.2, 7.5.2.3 | 7.5.2 | 7.5 (lifted) | `people/benefit-claims/<id>.json` |
+| candidate-assessment | 7.2.3, 7.2.3.2, 7.2.3.3 | 7.2.3 | 7.2 (lifted) | `people/candidate-assessments/<id>.json` |
+| career-plan | 7.3.3, 7.3.3.2 | 7.3.3 | 7.3 (lifted) | `people/career-plans/<id>.json` |
+| departure | 7.6.2, 7.6.2.1, 7.6.2.3, 7.6.2.4 | 7.6.2 | 7.6 (lifted) | `people/departures/<id>.json` |
+| employee-certificate | 7.3.4, 7.3.4.6, 7.3.4.6.4 | 7.3.4 | 7.3 (lifted) | `people/certificates/<id>.json` |
+| employee-journey | 7.1.1, 7.1.1.10 | 7.1.1 | 7.1 (lifted) | `people/employee-journeys/<id>.json` |
+| employer-promise | 7.1.1, 7.1.1.9 | 7.1.1 | 7.1 (lifted) | `people/employer-promises/<id>.json` |
+| inclusion-plan | 7.1.2, 7.1.2.5, 7.1.2.6 | 7.1.2 | 7.1 (lifted) | `people/inclusion-plans/<id>.json` |
+| job-family | 7.1.2, 7.1.2.15 | 7.1.2 | 7.1 (lifted) | `people/job-families/<id>.json` |
+| leave-of-absence | 7.6.2, 7.6.2.2 | 7.6.2 | 7.6 (lifted) | `people/leaves-of-absence/<id>.json` |
+| recruiting-event | 7.2.2, 7.2.2.2 | 7.2.2 | 7.2 (lifted) | `people/recruiting-events/<id>.json` |
+| succession-plan | 7.3.3, 7.3.3.4, 7.3.3.4.1, 7.3.3.4.2, 7.3.3.4.4 | 7.3.3 | 7.3 (lifted) | `people/succession-plans/<id>.json` |
+| work-assignment | 7.6.3, 7.6.3.1 | 7.6.3 | 7.6 (lifted) | `people/work-assignments/<id>.json` |
 
-7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
+7.4's cases share employee-case with 7.7.2, so its owner is 7.0. A requisition is written in 7.1.2 as well as in 7.2, so its owner is 7.0 too. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
 
-A benefit claim (7.5.2.3) is a record of its own, `benefit-claim`, with its owner under [Build contracts](README.md#build-contracts), as are the other types listed there and not here. [Open work](README.md#open-work) lists the records still to come; until each support program has its own (EE-615), the writers above show 7.5.3 on the compensation plan.
+Two records have no row yet: the help given to a leaver (7.6.2.4), which `departure` holds a part of, and each support program (7.5.3), which the writers above still show on the compensation plan ([Open work](README.md#open-work), EE-615).
 
 Record types of other owners that Human capital writes:
 
@@ -129,7 +145,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | relationship | 7.2.2 to 7.2.5, 7.4.1 to 7.4.3; there is no employee or candidate relationship record yet | venture (0) by the placement rule | the relationship kind of C3 with Human capital's roles (candidate, employee, cofounder, advisor, labor-representative); adding the role labor-representative passes the membership test (C3 4.2) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | job-requisition | 7.2.1 output; read by 7.1.2, 7.2.2, 7.2.3, 7.2.4 | 7.2 (writers 7.2.1.x, 7.2.2.1, 7.2.3.1) | new transactional type, one file per requisition, with a lifecycle (opened, approved, posted, filled, closed); the placement rule keeps the team plan at 7.1 this way | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`job-requisition`](kinds/job-requisition.json) |
+| N2 | job-requisition | 7.2.1 output; read by 7.1.2, 7.2.2, 7.2.3, 7.2.4 | 7.0 (writers in 7.1.2, 7.2.1, 7.2.2, 7.2.3 and 7.2.5) | new transactional type, one file per requisition, with a lifecycle (opened, approved, posted, filled, closed); the placement rule keeps the team plan at 7.1 this way | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`job-requisition`](kinds/job-requisition.json) |
 | N3 | people sections: account pointer, employment status, assignment | 7.2.4.3, 7.3.1.2, 7.6.2, 7.6.3.1, 7.7.3 | 7.0 (unchanged) | fields on each person entry: pointer to a platform account with lifecycle invited, joined, suspended, removed (A3-C5 draft); status (active, on leave, ended); assignment place and dates. No personal details beyond these: the name, email and phone number are in the table of contact details (EE-612) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N4 | performance-review | 7.3.2 output; read by 7.3.3, 7.6.1 | 7.3 (writers 7.3.2.1 to 7.3.2.3) | new transactional type, one per person per period | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`performance-review`](kinds/performance-review.json) |
 | N5 | meeting-obligation (one-on-one) | 7.3.2.4; C4 assigns one-on-ones to Human capital | 7.3 (writer 7.3.2.4) | C4's meeting-obligation, split by counterparty, as contracts no longer are (finding F9); cadence an RRULE plus a window; occurrences are venture meetings | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
@@ -176,32 +192,32 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
-| 7.1.1 | intake, a goal changes, or Strategy's request for a team plan (RO5 from 1.2.5) | team-plan | team-plan, org-unit, hr-cost, request: HR measures, request: employer brand, request: HR systems | goal, constraints, values, people, money-summary, marketing-brand | 7.1 |
-| 7.1.2 | the team plan is accepted, or Strategy decides an organizational design (RO5) | team-plan | team-plan, org-unit, team, role, decision: workforce programs, policy, policy-practice gaps, request: plan cost in budget | goal, constraints, people, budget, money-summary, policy, job-requisition | 7.1 |
+| 7.1.1 | intake, a goal changes, or Strategy's request for a team plan (RO5 from 1.2.5) | team-plan | team-plan, org-unit, hr-cost, request: HR measures, request: employer brand, request: HR systems, employee-journey, employer-promise | goal, constraints, values, people, money-summary, marketing-brand | 7.1 |
+| 7.1.2 | the team plan is accepted, or Strategy decides an organizational design (RO5) | team-plan | team-plan, org-unit, team, role, decision: workforce programs, policy, policy-practice gaps, request: plan cost in budget, inclusion-plan, job-family, job-requisition | goal, constraints, people, budget, money-summary, policy, job-requisition | 7.1 |
 | 7.1.3 | the quarterly team review (today's quarterly-team-review workflow), or a goal changes | team-plan | team-plan, hr-objective-realization, request: send HR update | team-plan, goal, people, activity-summary, money-summary | 7.1 |
 | 7.1.4 | the team plan or a process changes, or intake | skill | skill, validation-team | team-plan, process, goal, training-record, people | 7.1 |
-| 7.2.1 | the team plan opens a person seat | job-requisition | job-requisition, staffing alignment, request: publish posting | team-plan, role, budget, money-summary | 7.2 |
-| 7.2.2 | a requisition is approved, or the founder seeks a cofounder (the cofounder stakeholder profile) | relationship | relationship, job-requisition, channel yield, request: recruitment vendor | job-requisition, stakeholder-profile, party, marketing-brand, budget | B6 or B8 node |
-| 7.2.3 | a candidate is accepted into the pool | decision: selection | decision: selection, relationship, job-requisition | job-requisition, relationship, role, skill, meeting | B6 or B8 node |
+| 7.2.1 | the team plan opens a person seat | job-requisition | job-requisition, staffing alignment, request: publish posting | team-plan, role, budget, money-summary | 7.0 |
+| 7.2.2 | a requisition is approved, or the founder seeks a cofounder (the cofounder stakeholder profile) | relationship | relationship, job-requisition, channel yield, request: recruitment vendor, recruiting-event | job-requisition, stakeholder-profile, party, marketing-brand, budget | B6 or B8 node |
+| 7.2.3 | a candidate is accepted into the pool | decision: selection | decision: selection, relationship, job-requisition, assessment-tool, candidate-assessment | job-requisition, relationship, role, skill, meeting | B6 or B8 node |
 | 7.2.4 | a candidate is selected | people | people, employment-contract, relationship, request: equity grant, request: founder agreement, request: provision access | relationship, job-requisition, compensation-plan, ownership, budget, obligation | 7.0 |
-| 7.2.5 | a candidate enters the pool, or a retention date passes | relationship | relationship | relationship, obligation, connection | B6 or B8 node |
+| 7.2.5 | a candidate enters the pool, or a retention date passes | relationship | relationship, background-check, job-requisition | relationship, obligation, connection | B6 or B8 node |
 | 7.3.1 | a hire is signed | people | people, training-plan, training-record, onboarding progress, request: provision access | people, role, policy, process, connection | 7.0 |
 | 7.3.2 | a period starts or ends, or a one-on-one occurrence falls due | performance-review | performance-review, meeting-obligation (one-on-one) | people, goal, activity-summary, meeting, org-unit | 7.3 |
-| 7.3.3 | a review names a development need, or the team plan names a successor | training-plan | training-plan | people, skill, team-plan, performance-review, budget | 7.3 |
-| 7.3.4 | a training plan is adopted, or a certificate nears expiry | training-record | training-record, training-plan, development needs, learning evaluation | skill, people, process, postmortem, goal, obligation | 7.3 |
+| 7.3.3 | a review names a development need, or the team plan names a successor | training-plan | training-plan, career-plan, succession-plan | people, skill, team-plan, performance-review, budget | 7.3 |
+| 7.3.4 | a training plan is adopted, or a certificate nears expiry | training-record | training-record, training-plan, development needs, learning evaluation, employee-certificate | skill, people, process, postmortem, goal, obligation | 7.3 |
 | 7.4.1 | employees name a representative, or the law requires one | relationship | relationship | relationship, people, obligation | B6 or B8 node |
-| 7.4.2 | a representative asks to bargain, or an agreement nears its end | employment-contract | employment-contract, decision: labor agreement | relationship, compensation-plan, budget, money-summary, obligation | 7.0 |
+| 7.4.2 | a representative asks to bargain, or an agreement nears its end | employment-contract | employment-contract, decision: labor agreement, bargaining-round | relationship, compensation-plan, budget, money-summary, obligation | 7.0 |
 | 7.4.3 | an agreement is signed, or the representative relationship is quiet past its timer | relationship | relationship | relationship, meeting | B6 or B8 node |
 | 7.4.4 | a person raises a grievance | employee-case | employee-case, decision: grievance outcome, request: legal matter | people, policy, obligation | 7.0 |
 | 7.4.5 | a person is hired in a new place, or a source the obligations cite changes | request: employment obligation | request: employment obligation, employment obligations | obligation, people | B6 or B8 node |
 | 7.5.1 | the rewards decision (7.1.2.2) is taken, or a review falls due | compensation-plan | compensation-plan, employment-contract, pay comparison, engagement and retention indicators | people, budget, money-summary, ownership, employee-survey-response, employee-suggestion, policy | 7.5 |
-| 7.5.2 | a person joins, a life event, or the enrollment window opens | benefit-enrollment | benefit-enrollment, benefit reconciliation, request: pay benefits | compensation-plan, people, connection, money-summary | 7.5 |
+| 7.5.2 | a person joins, a life event, or the enrollment window opens | benefit-enrollment | benefit-enrollment, benefit reconciliation, request: pay benefits, benefit-claim | compensation-plan, people, connection, money-summary | 7.5 |
 | 7.5.3 | the rewards decision names a program, or retention indicators cross a line | compensation-plan | compensation-plan | compensation-plan, people, budget | 7.5 |
 | 7.5.4 | a pay period ends | pay due | pay due, request: pay run | employment-contract, timesheet, people, pay-run, obligation | computed |
 | 7.5.5 | suggestions or survey responses arrive | suggestion themes | suggestion themes | employee-suggestion, employee-survey-response | computed |
 | 7.6.1 | a review or the team plan proposes a move | people | people, decision: promotion or demotion | people, performance-review, team-plan, compensation-plan, budget | 7.0 |
-| 7.6.2 | a person asks to leave, a leave starts, or a separation is decided | people | people, decision: separation, request: revoke access, request: end sponsored workers, request: final pay | people, employment-contract, connection, obligation, money-summary | 7.0 |
-| 7.6.3 | a person decides a relocation or assignment | people | people, request: employment obligation | people, obligation, budget | 7.0 |
+| 7.6.2 | a person asks to leave, a leave starts, or a separation is decided | people | people, decision: separation, request: revoke access, request: end sponsored workers, request: final pay, departure, leave-of-absence | people, employment-contract, connection, obligation, money-summary | 7.0 |
+| 7.6.3 | a person decides a relocation or assignment | people | people, request: employment obligation, work-assignment | people, obligation, budget | 7.0 |
 | 7.7.1 | a period ends, or someone asks | hr-report | hr-report | people, team-plan, hr-objective-realization, obligation | compiled |
 | 7.7.2 | a person asks | employee-case | employee-case | people, policy | 7.0 |
 | 7.7.3 | intake, a hire, a change of seat, or a retention date | people | people | people, obligation, connection | 7.0 |
@@ -217,7 +233,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 
 ## Findings for other views (not changed here)
 
-- F1. Today no Human capital workflow writes any of its six own record types (org-unit, skill, training-plan, training-record, shift-schedule, timesheet), and team-plan has no producer while 21 processes read it. In this draft each has a writer (section 4).
+- F1. When this view was re-derived, no Human capital workflow wrote any of the six record types it owned then (org-unit, skill, training-plan, training-record, shift-schedule, timesheet), and team-plan has no producer while 21 processes read it. In this draft each has a writer (section 4).
 - F2. org-unit's posts[].person and posts[].worker repeat people's role and reports_to and worker's role and team. Under R7 the holder is written once (people for persons, worker for agents) and the org chart compiles the seat; the schema change is not built.
 - F3. skill's held_by is a summary of training records and reviews; under R6 it is derived. The schema field is not built as derived.
 - F4. people's schema says names only, yet 7.3.2.3 and 7.5.4 write performance and pay into people today. Performance moves to performance-review (N4) and pay terms to employment-contract. Names move to the table of contact details (EE-612).

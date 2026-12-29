@@ -23,7 +23,7 @@ Human capital is function 7.0 of the 13. It knows who works on the business, per
 This view is the function's contract. The detail sits on two pages:
 
 - [The element tree, definitions and processes](processes.md): 8 process groups, 38 processes and 100 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 21 record types is owned, the inputs, the inbound and outbound requests, the 10 needs, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 37 record types is owned, the inputs, the inbound and outbound requests, the 10 needs, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. Payroll's record is Finance's pay run. A founder is a person entry with the role founder. One-on-one meeting obligations are Human capital's.
 
@@ -77,7 +77,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Function | 38 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each requisition, signs each hire, decides each grievance and each reward, and approves each timesheet. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). A person's pay, reviews, complaints and leave are seen by that person and by the few people the business names for each of the four. A manager sees the reviews of their own team, and never a complaint about themselves. AI agents see none of the four until the business allows it ([EE-612](../../decisions/EE-612.json)). Not built (owner F-master): these reading limits; today a role with no reading limits may read every kind of record. | Decisions and their states: `B6:decision`. Who may act for whom: `B14:role`. |
 | Behavior | Lifecycles of the 26 kinds under Build contracts, in eight shapes. A requisition's states opened, approved, posted, filled, closed. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 21 record types owned at 7.0 or at a process group (the contract page, "Owners placed by T5 and T8"), and 15 more under Build contracts. | One owner per record type: the ownership view. |
+| Structure | 37 record types owned at 7.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the validation team, retention themes, policy and practice gaps. Compiled: the org chart, the HR strategy, the HR report. | The money summary and the activity summary, both computed elsewhere. |
 | Effects | None of its own. A posting or a message leaves as a delivery of External relationships. | None. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -233,7 +233,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The venture view | Rules R1 to R10; owner of the relationship and policy record types. |
 | The relationships view | One relationship kind with a role field; Human capital writes the roles candidate, employee, cofounder, advisor and labor representative. |
 | The outside boundary view | Benefits and time tools are outside systems of record. |
-| The ownership view | Where the records live for the 21 record types. |
+| The ownership view | Where the records live for the 37 record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind models instance. |
 
 ## Models
