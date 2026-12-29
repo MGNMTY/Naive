@@ -42,7 +42,7 @@ export const e7_2_1: Element = {
     { record: PublishPostingRequest, type: "stored", place: "inside" },
     { record: Relationship, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: TeamPlan, place: "inside" },
     { record: Role, place: "inside" },

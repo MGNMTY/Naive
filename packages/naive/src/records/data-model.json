@@ -6452,13 +6452,13 @@
     {
       "id": "interaction",
       "layer": "purpose",
-      "function": null,
+      "function": "marketing-and-sales",
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/interaction.schema.json",
       "generator": "packages/naive/src/engine/generators/interaction.ts",
       "route": "customers/interactions",
-      "catalog": "packages/naive/src/functions/shared/record-types.json",
+      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
       "paths": [
         "instance/**/customers/interactions/*.json",
         "packages/naive/src/records/examples/**/customers/interactions/*.json"
@@ -11662,6 +11662,11 @@
         {
           "field": "found.referred_by",
           "to": "people",
+          "checked_by": "packages/naive/src/checks/check-ventures.ts"
+        },
+        {
+          "field": "candidate.requisition",
+          "to": "job-requisition",
           "checked_by": "packages/naive/src/checks/check-ventures.ts"
         },
         {

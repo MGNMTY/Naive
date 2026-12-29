@@ -54,7 +54,7 @@ export const e8_1_4: Element = {
     { record: Request, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","compiled", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: Requirement, place: "inside" },
     { record: ServiceRequest, place: "inside" },

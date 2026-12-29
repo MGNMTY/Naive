@@ -48,7 +48,7 @@ export const e3_1_1: Element = {
     { record: AddCompetitorRequest, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },
     { record: MarketAnalysis, place: "inside" },

@@ -44,7 +44,7 @@ export const e6_2_2: Element = {
     { record: OpenOpportunityRequest, type: "stored", place: "inside" },
     { record: Consent, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","compiled", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: Request, place: "inside" },
     { record: Activity, place: "inside" },

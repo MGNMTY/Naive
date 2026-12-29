@@ -47,7 +47,7 @@ export const e8_1_1: Element = {
     { record: ItCustomerNeed, type: "stored", place: "inside" },
     { record: EmployeeCommunication, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: People, place: "inside" },
     { record: TeamPlan, place: "inside" },

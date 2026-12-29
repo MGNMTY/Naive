@@ -45,7 +45,7 @@ export const e3_3_3: Element = {
     { record: RegulatoryApprovalRequest, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed","compiled", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed","compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: Product, place: "inside" },
     { record: ServiceOffer, place: "inside" },

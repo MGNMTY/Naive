@@ -52,7 +52,7 @@ export const e3_2_7: Element = {
     { record: Relationship, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: CustomerAccount, place: "inside" },
     { record: Relationship, place: "inside" },

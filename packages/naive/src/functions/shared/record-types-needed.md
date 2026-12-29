@@ -3,13 +3,12 @@
 Up: [functions](../README.md)
 
 Torian agreed this page on 2026-12-26, with the recommended option on each of its open choices.
-Five of the six types are built, in [the venture's catalog](./record-types.json).
-The sixth, `returned-item`, is specified here and built by Customer Service in pull request 1835, because all its writers are that function's. Its tests in this build stay red until 1835 lands.
+Five of the six types are built, in [the venture's catalog](./record-types.json): `consent`, `people-program`, `relationship`, `ranking` and `employee-communication`.
 `prioritization-model` has the three fields asked of it, and Strategy's catalog still owns it.
-`service-run` waits on Service Delivery's pull request 1775.
-`relationship.candidate.requisition` takes an id and names no record type in the data model until Human Capital's `job-requisition` is there (pull request 1840).
+`relationship.candidate.requisition` names Human Capital's `job-requisition`.
 The table of a `consent` record is named `consent_answer`, so that the guest's `consent` table of pull request 1723 keeps its name.
-The specification it was built from is the build record [`shared-record-types`](../../../../../docs/master/builds/shared-record-types.json), the frozen specification [`needed-record-types-shared.ts`](../../checks/needed-record-types-shared.ts) and its acceptance test [`needed-record-types-shared-test.ts`](../../checks/needed-record-types-shared-test.ts).
+This is the first of two parts (EE-781), and its acceptance test is [`needed-record-types-shared-first-part-test.ts`](../../checks/needed-record-types-shared-first-part-test.ts), which reads the specification [`needed-record-types-shared.ts`](../../checks/needed-record-types-shared.ts).
+The second part is what this page specifies and the first leaves: `returned-item`, the fields asked of `service-run`, and in each function's register the activities that write one of these types and the contents its fields hold.
 It follows the form of [Strategy's page](../strategy/record-types-needed.md) and reuses its eight rules, [`needed-record-types.ts`](../../checks/needed-record-types.ts).
 
 ## What was measured
@@ -329,7 +328,7 @@ Where no draft has the field, the plain reading is taken, decided here and open 
 
 Words are never empty.
 A person is a reference to `people` wherever the drafts made it one. `set_by` on the model stays words, as Strategy specifies it.
-`job-requisition` is not in the data model yet: Human Capital specifies it in pull request 1840, and `candidate.requisition` points at it.
+`job-requisition` is Human Capital's, and `candidate.requisition` points at it.
 A schema cannot tell the id of one record type from the id of another, so where a reference points is held by the data model's references, and a wrong record can only show an id that is not in the form of one.
 
 Of `service-run` and `prioritization-model` only fields are asked.

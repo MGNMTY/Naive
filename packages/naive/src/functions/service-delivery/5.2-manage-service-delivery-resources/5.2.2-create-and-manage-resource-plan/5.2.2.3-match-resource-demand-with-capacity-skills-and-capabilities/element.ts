@@ -30,7 +30,7 @@ export const e5_2_2_3: Element = {
     { record: CoverCapacityGapDecision, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
-  output_types: proposed(["computed","stored", "stored"], CONTRACT_CHOICE),
+  output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ResourcePlan, place: "inside" },
     { record: ServiceDemand, place: "inside" },

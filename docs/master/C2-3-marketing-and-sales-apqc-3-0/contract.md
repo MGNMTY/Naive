@@ -17,7 +17,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | customer-merge | 3.5.2.5 | 3.5.2.5 | 3.5 (lifted) | sales-plans.json, one file per entry |
 | loyalty-entry | 3.2.7.3, 3.5.4.1, 3.5.6, 3.5.8 | 3.0 | 3.0 | marketing-and-sales.json, one file per entry |
 | partner-course | 3.5.5.1 | 3.5.5.1 | 3.5 (lifted) | sales-plans.json, one file per entry |
-| interaction | 3.2.2.1, 3.2.7.3, 3.3.6.1, 3.5.1.8, 3.5.4.6, 3.5.5.1, 3.5.6, 3.5.7, and activities of other functions | the business (0) | the business (0) | customers/interactions/, one file per entry |
+| interaction | 3.2.2.1, 3.2.7.3, 3.3.6.1, 3.5.1.8, 3.5.4.6, 3.5.5.1, 3.5.6, 3.5.7 | 3.0 | 3.0 | marketing-and-sales.json, one file per entry |
 | marketing-message | 3.2.1.1, 3.2.1.2, 3.3.4.2, 3.3.9.2 | 3.0 | 3.0 | marketing-and-sales.json, section |
 | market-anatomy | 3.1.1.3, 3.1.1.6 | 3.1.1 | 3.1 (lifted) | market-understanding.json, section |
 | market-study | 3.1.1.1, 3.1.1.4, 3.1.1.5, 3.1.2.4 | 3.1 | 3.1 | market-understanding.json, one file per entry |
@@ -39,7 +39,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 
 Written here but owned elsewhere: `contract` holds every signed agreement with a customer or a sales partner and External relationships owns it (EE-598). 3.4.2.7, 3.4.2.8, 3.4.2.9 and 3.5.5.4 write it for a partner, and 3.5.2.4, 3.5.3.12 and 3.5.3.15 for a customer. relationship (roles customer and partner) is written by 3.4.2.1, 3.4.2.3, 3.5.1.1, 3.5.2.4, 3.5.4.1, 3.5.5.4; by T8 over its writers in six functions its owner is the venture (C6, verified), so it is a record of its own under the venture ([EE-675](../../decisions/EE-675.json)). The rule gives the venture: one relationship kind with a role field is decided, and the placement rule puts it where its writers meet.
 
-Three types sit at 3.0 because their writers span process groups: campaign (3.3.4 and trade programs in 3.4.2.5), marketing-message (3.2.1, 3.3.4.2, 3.3.9.2) and loyalty-entry (3.2.7.3 and 3.5). The business owns interaction (mentions, member engagement, replies, sales calls, outlet and field sales), because other functions write it too. The checker test confirms the lift: if 3.5.1.6 also wrote the price list, its owner would rise from 3.3 to 3.0.
+Four types sit at 3.0 because their writers span process groups: campaign (3.3.4 and trade programs in 3.4.2.5), marketing-message (3.2.1, 3.3.4.2, 3.3.9.2), loyalty-entry (3.2.7.3 and 3.5) and interaction (mentions, member engagement, replies, sales calls, outlet and field sales). The checker test confirms the lift: if 3.5.1.6 also wrote the price list, its owner would rise from 3.3 to 3.0.
 
 Retired and method-level types:
 

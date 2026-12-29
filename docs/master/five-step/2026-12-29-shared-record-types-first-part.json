@@ -1,0 +1,137 @@
+{
+  "id": "2026-12-29-shared-record-types-first-part",
+  "date": "2026-12-29",
+  "about": "Plans one build, shared-record-types-first-part (EE-781): the part of the shared record types that stands without any function's register. Question: must the five types wait for the rows of nine registers? No: each type passes the cases about its data model entry, fields, shapes, references and examples. Delete: nothing of the specification; the cases about registers, returned-item and service-run stay with the second part. Simplify: one test reads the same specification and the same rules and leaves out the register rules. Accelerate: the test reads the data model and the schemas and needs no database. Automate: the test is a step of test.ts.",
+  "lines": [
+    {
+      "paths": "packages/naive/src/checks/needed-record-types-shared*",
+      "verdict": "add",
+      "why": "The specification as data and the acceptance test of the first part."
+    },
+    {
+      "paths": "packages/naive/src/checks/README.md",
+      "verdict": "keep",
+      "why": "Names the specification and the test."
+    },
+    {
+      "paths": "packages/naive/src/checks/test.ts",
+      "verdict": "keep",
+      "why": "Runs the check of references in example businesses for the new types."
+    },
+    {
+      "paths": "packages/naive/src/checks/check-ventures.ts",
+      "verdict": "keep",
+      "why": "Resolves every reference whose catalog entry names it in checked_by, the new types' among them."
+    },
+    {
+      "paths": "packages/naive/src/checks/*.json",
+      "verdict": "keep",
+      "why": "Generated lists and coverage lists that name each record type and its owner."
+    },
+    {
+      "paths": "packages/naive/src/functions/shared/**",
+      "verdict": "add",
+      "why": "The venture's catalog of the types several functions write, and the page that specifies them."
+    },
+    {
+      "paths": "packages/naive/src/functions/*/record-types.json",
+      "verdict": "keep",
+      "why": "metric-reading and forecast leave their function's catalog for the shared one, and prioritization-model takes the three fields a ranking reads."
+    },
+    {
+      "paths": "packages/naive/src/functions/**/element.ts",
+      "verdict": "keep",
+      "why": "The activities that write a shared type name it among their outputs, so no type is without a writer."
+    },
+    {
+      "paths": "packages/naive/src/functions/metamodel/our-definitions.ts",
+      "verdict": "keep",
+      "why": "Generated with the elements."
+    },
+    {
+      "paths": "packages/naive/src/functions/**/*.md",
+      "verdict": "keep",
+      "why": "Each function's page names the owner of the types it writes."
+    },
+    {
+      "paths": "packages/naive/src/records/**",
+      "verdict": "keep",
+      "why": "The schemas, type modules, data model entries and examples the catalog generator writes."
+    },
+    {
+      "paths": "packages/naive/src/engine/generators/*",
+      "verdict": "add",
+      "why": "One thin generator for each type, written by the catalog generator."
+    },
+    {
+      "paths": "packages/naive/src/engine/kinds/blocks.ts",
+      "verdict": "keep",
+      "why": "Generated node kinds of the types that have a lifecycle."
+    },
+    {
+      "paths": "packages/naive/src/engine/need-now.json",
+      "verdict": "keep",
+      "why": "Each type's place in what a business needs now."
+    },
+    {
+      "paths": "packages/naive/src/engine/agents/reach.ts",
+      "verdict": "keep",
+      "why": "The agent of the function that owned a type keeps its right to write it."
+    },
+    {
+      "paths": "packages/naive/src/engine/anatomy/overlap*",
+      "verdict": "keep",
+      "why": "Gives a type filed in the shared catalog to the venture, element 0."
+    },
+    {
+      "paths": "packages/naive/src/engine/**/README.md",
+      "verdict": "keep",
+      "why": "Name the catalog each type sits in."
+    },
+    {
+      "paths": "packages/naive/src/interfaces/tests/agent-reach-test.ts",
+      "verdict": "keep",
+      "why": "Holds that the three moved types stay in their agents' reach and reach no other agent."
+    },
+    {
+      "paths": "packages/naive/src/store/postgres/**",
+      "verdict": "keep",
+      "why": "The table of a consent record is named consent_answer, and the generated list of where a person's data lies."
+    },
+    {
+      "paths": "packages/naive/lean/Naive/Generated/*",
+      "verdict": "keep",
+      "why": "Generated from the kinds and the record placement."
+    },
+    {
+      "paths": "packages/naive/library/packages/business/package.json",
+      "verdict": "keep",
+      "why": "The business package lists the venture's record types."
+    },
+    {
+      "paths": "test.ts",
+      "verdict": "keep",
+      "why": "Runs the acceptance test."
+    },
+    {
+      "paths": "docs/master/builds/shared-record-types-first-part.json",
+      "verdict": "add",
+      "why": "The build record."
+    },
+    {
+      "paths": "docs/decisions/EE-781.json",
+      "verdict": "add",
+      "why": "The decision that the pull request lands in two parts."
+    },
+    {
+      "paths": "docs/master/**",
+      "verdict": "keep",
+      "why": "View pages, contracts and models state the owner, kinds and gap rows of the types."
+    },
+    {
+      "paths": "docs/debt/**",
+      "verdict": "keep",
+      "why": "The ledger follows lines the pages no longer hold."
+    }
+  ]
+}

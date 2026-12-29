@@ -44,7 +44,7 @@ export const e7_2_2: Element = {
     { record: RecruitingEvent, type: "stored", place: "inside" },
     { record: Consent, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: JobRequisition, place: "inside" },
     { record: StakeholderProfile, place: "inside" },

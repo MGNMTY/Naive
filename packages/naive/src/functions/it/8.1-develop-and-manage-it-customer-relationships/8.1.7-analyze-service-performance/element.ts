@@ -48,7 +48,7 @@ export const e8_1_7: Element = {
     { record: Artifact, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["computed","stored","compiled", "stored"], VIEW_DRAFT),
+  output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: ServiceLevel, place: "inside" },
     { record: Incident, place: "inside" },

@@ -51,7 +51,7 @@ export const e7_1_1: Element = {
     { record: EmployerPromise, type: "stored", place: "inside" },
     { record: EmployeeCommunication, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: Goal, place: "inside" },
     { record: Constraints, place: "inside" },

@@ -95,7 +95,6 @@ export const actedTypes = (facts: ProgramFacts, fn: string): ReadonlySet<string>
 const KEPT_WRITES: Readonly<Record<string, readonly string[]>> = {
   capabilities: ["metric-reading"],
   finance: ["forecast"],
-  "marketing-and-sales": ["interaction"],
 };
 
 /**

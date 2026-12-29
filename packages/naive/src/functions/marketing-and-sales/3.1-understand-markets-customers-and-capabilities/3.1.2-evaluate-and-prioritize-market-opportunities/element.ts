@@ -42,7 +42,7 @@ export const e3_1_2: Element = {
     { record: OpportunityValue, type: "computed", place: "inside", by: OpportunityValueComputation },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: Segment, place: "inside" },
     { record: MarketStudy, place: "inside" },

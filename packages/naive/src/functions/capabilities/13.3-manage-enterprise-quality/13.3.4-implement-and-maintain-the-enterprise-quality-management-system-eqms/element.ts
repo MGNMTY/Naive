@@ -42,7 +42,7 @@ export const e13_3_4: Element = {
     { record: QualitySupportRequest, type: "stored", place: "inside" },
     { record: PeopleProgram, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: QualityPlan, place: "inside" },
     { record: Postmortem, place: "inside" },

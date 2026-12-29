@@ -55,7 +55,7 @@ try {
   // Three record types several functions write are the business's (Torian, 2026-12-26). The agent of the function that
   // owned each one before may still write it. Another function's agent writes it once a task of its programs has an act
   // on it, and gains nothing by the change of owner alone.
-  for (const [type, fn, route] of [["metric-reading", "capabilities", "capabilities/metric-readings"], ["interaction", "marketing-and-sales", "customers/interactions"], ["forecast", "finance", "finance/forecasts"]] as const) {
+  for (const [type, fn, route] of [["metric-reading", "capabilities", "capabilities/metric-readings"], ["forecast", "finance", "finance/forecasts"]] as const) {
     expect(`${type} is the business's own record type`, readDataModel().records.find((r) => r.id === type)?.function === null);
     expect(`${fn}-agent still may write ${type}`, reachRefusal({ role: `${fn}-agent`, route: `${route}/one`, table: `${route}/[id]` }) === null, functionWrites(fn).join(", "));
     const others = functionList().map((d) => d.id).filter((id) => id !== fn && !actedTypes(kept.facts!, id).has(type) && functionWrites(id).includes(`${route}/*`));

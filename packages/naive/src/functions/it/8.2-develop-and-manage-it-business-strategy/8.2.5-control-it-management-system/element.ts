@@ -53,7 +53,7 @@ export const e8_2_5: Element = {
     { record: Request, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["computed","stored","compiled", "stored"], VIEW_DRAFT),
+  output_types: proposed(["computed","stored","compiled"], VIEW_DRAFT),
   inputs: proposed([
     { record: SpendRegister, place: "inside" },
     { record: Budget, place: "inside" },

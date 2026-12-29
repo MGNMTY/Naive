@@ -1,4 +1,4 @@
-// The record types several functions share, as a specification a check can read (open build shared-record-types).
+// The record types several functions share, as a specification a check can read (EE-781).
 // Frozen: a builder builds to it and never edits it.
 //
 // Six types were drafted on December 23 as shared: service-order, returned-item, consent, customer-account,
@@ -24,8 +24,8 @@
 // at. The shapes are those of the December 23 drafts where a draft has the field, and the plain reading where it
 // does not. Each type has right records with made-up values that together fill every field, and wrong records,
 // each a copy of a right one with one fault. The rules work out many more wrong records from the right ones
-// (wrongsOf). needed-record-types-shared-spec-test.ts holds this file to itself, and
-// needed-record-types-shared-test.ts holds the repository to it.
+// (wrongsOf). needed-record-types-shared-first-part-test.ts holds the repository to the part of it that
+// EE-781 lands first.
 //
 // packages/naive/src/functions/shared/record-types-needed.md says why each type is specified as it is.
 import {

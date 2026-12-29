@@ -41,7 +41,7 @@ export const e10_2_1: Element = {
     { record: SecureFinancingRequest, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: Goal, place: "inside" },
     { record: TeamPlan, place: "inside" },

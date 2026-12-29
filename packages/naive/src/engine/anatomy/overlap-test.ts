@@ -51,9 +51,9 @@ const requested = classify([
 t("a record type every function agent may write (a request, EE-345) is the venture's, element 0, and no overlap", requested.open.length === 0 && requested.kept[0]?.element === "0" && requested.kept[0]?.function === "venture");
 
 // The shipped programs' tasks write no record type yet, so an activity of three functions is given a step that really
-// writes each of four types the business owns. It is read through the real graph and the real data model.
+// writes each of three types the business owns. It is read through the real graph and the real data model.
 const WRITTEN: Readonly<Record<string, string>> = {
-  "decision-record": "decisions/[id]", "forecast": "finance/forecasts/[id]", "interaction": "customers/interactions/[id]", "metric-reading": "capabilities/metric-readings/[id]",
+  "decision-record": "decisions/[id]", "forecast": "finance/forecasts/[id]", "metric-reading": "capabilities/metric-readings/[id]",
 };
 const shipped = await runPromise(shippedInput());
 const writingIn = (fn: string, activity: string) => ({

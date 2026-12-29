@@ -46,7 +46,7 @@ export const e3_2_6: Element = {
     { record: InternalCommunicationRequest, type: "stored", place: "inside" },
     { record: Consent, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["compiled","stored", "stored"], VIEW_DRAFT),
+  output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Channel, place: "inside" },
     { record: MarketingPlan, place: "inside" },

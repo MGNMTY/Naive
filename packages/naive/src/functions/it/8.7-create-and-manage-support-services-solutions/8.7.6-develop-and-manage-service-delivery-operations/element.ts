@@ -61,7 +61,7 @@ export const e8_7_6: Element = {
     { record: Request, type: "stored", place: "inside" },
     { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
-  output_types: proposed(["stored","computed", "stored"], VIEW_DRAFT),
+  output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },

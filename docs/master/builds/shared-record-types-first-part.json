@@ -1,0 +1,194 @@
+{
+  "id": "shared-record-types-first-part",
+  "realizes": [
+    "B7",
+    "C3"
+  ],
+  "five_step": "2026-12-29-shared-record-types-first-part",
+  "decisions": [
+    "EE-184",
+    "EE-781"
+  ],
+  "no_design": "The first part of an agreed specification, packages/naive/src/functions/shared/record-types-needed.md. It adds the types from their catalogs: node kinds generated from the record schemas, and one lifecycle, relationship, taken from the statechart view C3 already holds. It adds no program and designs nothing new, so it has no design module.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "B7",
+        "case": "consent: the data model has it, owned by the venture, with the class transactional: one answer one person gave on one day to one use of their details, never changed",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "consent: its schema defines party, purpose, answer, means, answered_on, source.way, told.wording, loyalty_program, and does not define withdrawn or in_force: taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "people-program: the data model has it, owned by the venture, with the class master: one program the business runs for its people, a lasting fact kept in dated versions",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "people-program: its schema defines its 17 fields, among them the three the draft lacked: gives[].worth.value with gives[].worth.currency, what each thing given is worth; gives[].when, how often or when it is given; and cost.value, cost.currency and cost.per, what the program costs",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "C3",
+        "case": "relationship: the data model has it, owned by the venture, with the class master: one party in one role to the business, the one kind the relationships view decides, into which partner folds",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "C3",
+        "case": "relationship: its schema defines its 34 fields, among them government_level, the level of government a body works at, and the fields pull request 1770 added to partner (standing_wanted, owner_since, owner_duties, member, review_due, reach and a contact's checked_on), and does not define alignment, which is worked out from the relationship's evidence and stored nowhere",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "ranking: the data model has it, owned by the venture, with the class transactional: one round of scoring, in which named judges gave each thing on one list a score on each criterion of one model on one day, never changed; a new round is a new ranking that names the one it replaces",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "ranking: its schema defines its 28 fields, among them model, items[].scores[].criterion, items[].scores[].score, items[].why, items[].ready_by and items[].moved.place, and does not define criteria, which are the model's, items[].answer, which is a decision, or items[].total and items[].place, which are worked out from the scores and the model's weights on every read",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "employee-communication: the data model has it, owned by the venture, with the class master: the plan of what the business tells its own people over one period or about one change, a lasting fact kept in dated versions, because a plan is revised and an event never is",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "EE-184",
+        "case": "employee-communication: its schema defines its 30 fields, among them aim, serves.services, channels[].read_by, messages[].groups, messages[].speaker, messages[].send_on and messages[].writer, which the draft lacked, and does not define messages[].text or messages[].sent_on: the finished words and the day they went out are an internal message, which is another record",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a type more than one function writes is owned by the venture, which the data model writes as a type with no function; a type one function writes is owned by that function",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "consent: each field has the shape the page's table gives: party and loyalty_program are references to party and loyalty-program, purpose is one of eight uses, answer is yes or no, means is a list of seven ways, answered_on is a day, source.way is one of seven ways and told.wording is words; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "consent: a record must carry party, purpose, answer, answered_on and source with its way, and what was told its wording, and nothing else but the id every record carries",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "consent: in the data model each reference points at the record type the page's table names, and no other field of it is a reference",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "consent: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "people-program: each field has the shape the page's table gives: kind is one of twelve, gives[].kind one of seven, gives[].worth a sum from nothing up with its currency, gives[].when words, cost a sum from nothing up with its currency and per, which is one of once, month, quarter and year, joining.picked_by a list of references to role, run_by[].part one of five and run_by[].person a reference to people; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "people-program: a record must carry name, kind and purpose, and where each is given: whom it reaches, each thing given its kind and what, a worth and a cost their value and currency, a cost its per, a period what was found and each one who runs it their part",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "people-program: in the data model each reference points at the record type the page's table names, and no other field of it is a reference",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "people-program: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "relationship: each field has the shape the page's table gives: party and speaks_for_them[].person are references to party, owner and found.referred_by to people, found.introduced_by to relationship, candidate.requisition to job-requisition and candidate.skills to skill, role is one of fourteen, government_level one of local, regional, national and international, standing_wanted one of weak, sound and strong, candidate.choice one of chosen, in-reserve, refused and withdrew, and reach.size a whole number from nothing up; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "relationship: a record must carry party and role, each one who speaks for them their person, and how it was found its way, and nothing else but the id every record carries",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "relationship: in the data model each reference points at the record type the page's table names, and no other field of it is a reference",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "relationship: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "ranking: each field has the shape the page's table gives: model is a reference to prioritization-model, judges[].person and items[].moved.by to people, judges[].role to role, means.budget to budget, replaces to ranking and decision to decision-record, items[].scores[].criterion is an id of a criterion inside the model and no reference, a score is a number, a cost and the money at hand are sums with a currency, items[].moved.place is a whole number from one up, and items is a list of at least one; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "ranking: a record must carry name, ranks, model, scored_on and items, each item its id and name, each score its criterion and score, and a move by hand its place, why and by",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "ranking: in the data model each reference points at the record type the page's table names, and no other field of it is a reference",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "ranking: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "employee-communication: each field has the shape the page's table gives: serves.project, serves.change_request, serves.services and serves.goals are references to project, change-request, service and goal, groups[].units and groups[].roles to org-unit and role, channels[].keeper and a message's speaker, writer and checker to people, replaces to employee-communication, messages[].groups, messages[].channel and channels[].read_by are ids of the plan's own groups and channels, channels[].way is one of twelve, messages[].moment one of before, during and after, and messages[].repeats one of six; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "employee-communication: a record must carry title, aim and period with its start, each group its id and name, each channel its id, name and way, and each message its id, groups and what it says",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "employee-communication: in the data model each reference points at the record type the page's table names, and no other field of it is a reference",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "employee-communication: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/shared/record-types-needed.md",
+        "case": "prioritization-model: ranks is one of the kinds of thing a ranking orders, set_on is a day and criteria[].goal is a reference to goal, and a model may leave all three out; the fields Strategy specified keep the shapes of Strategy's own specification, which is read and not written a second time",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "metric-reading and forecast: several functions write each, so the data model gives each to the venture and the shared catalog holds it",
+        "test": "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/naive/src/checks/needed-record-types-shared-first-part-test.ts",
+      "packages/naive/src/checks/needed-record-types-shared.ts"
+    ],
+    "agreed_by": "EE-781"
+  }
+}
