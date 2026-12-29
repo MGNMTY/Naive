@@ -215,7 +215,7 @@ A slot has three states:
 - **Unconfirmed.** It holds a reading nobody has confirmed. The judge inferred it, or an agent wrote down the person's own words.
 - **Confirmed.** The person stands behind it.
 
-Code decides who may move a slot. Anyone writes down a reading: the judge through code, an agent, or the person typing it in. An inferred reading must quote the words it was read from. A reading below the judge's no line (0.3) is not kept, so the slot stays empty and the person is asked instead. Only the person whose idea it is sets a value, confirms a reading or clears a slot, and an agent's attempt is refused, not held. A confirmed slot takes no reading, so a reading never overwrites what the person stood behind.
+Code decides who may move a slot. Anyone writes down a reading: the judge through code, an agent, or the person typing it in. An inferred reading must quote the words it was read from. A reading below the judge's no line (0.3) is not kept, so the slot stays empty and the person is asked instead. Only the person whose idea it is sets a value, confirms a reading or clears a slot, and an agent's attempt is refused, not held. A confirmed slot takes no reading, so a reading never overwrites what the person stood behind. The person confirms exactly the words they were shown. The confirm names the reading by its value and the words it was read from, and when the slot no longer holds that reading the confirm is refused, writes nothing and shows the new words to confirm.
 
 ```mermaid
 stateDiagram-v2
@@ -272,7 +272,7 @@ sequenceDiagram
   E->>C: read (source inferred, p 0.5, the words)
   Note over C: Empty to Unconfirmed, asked again in the person's words
   Note over A: no answer, stays Empty
-  P->>I: confirm (naive idea confirm, by p-1)
+  P->>I: confirm the words shown (naive idea confirm --reading, by p-1)
   Note over I: Confirmed
   E->>I: read from a later listen
   Note over I: refused, stays Confirmed
@@ -302,7 +302,7 @@ Failure paths. Each bug config is one `alt` block, and each breaks one rule that
 - The unquoted.cfg path breaks `InferredQuotesWords`. The design refuses it because the `quoted` guard fails a reading with no words.
 - The unsure.cfg path breaks `KeptReadingSureEnough`. The design refuses it because the `sure-enough` guard fails a reading below 0.3.
 
-Built or not: the idea slot node kind and the idea engine that asks it before each write are built, and a slot's state is read back from the profile's bytes. An act holds the profile's record lock from its read to its write, so the profile does not change between them. Not built (owner F-master): the door admitting a profile write, because the router serves no workspace-level record; and the judge as the one sender of a reading, because the code still lets anyone read.
+Built or not: the idea slot node kind and the idea engine that asks it before each write are built, and a slot's state is read back from the profile's bytes. An act holds the profile's record lock from its read to its write, so the profile does not change between them. Not built (owner F-master): the door admitting a profile write, because the router serves no workspace-level record; the judge as the one sender of a reading, because the code still lets anyone read; and the words shown in IdeaSlot.tla, which models a slot's state and not its words.
 
 ## Waits and endings
 
