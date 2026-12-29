@@ -1,0 +1,32 @@
+{
+  "id": "step-times-all-steps",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-17-ci-pin",
+  "no_design": "It records planning weights in a list that exists and designs nothing. The three cases that fail without them are a commit of their own, before the weights. It takes the place of the build step-times-december-29, withdrawn on this branch before it merged: it asks for the same three steps.",
+  "decisions": [
+    "EE-371",
+    "EE-703"
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-371",
+        "case": "a step that joined the suite has no recorded time until somebody records one, and more than one step in ten without a time is refused",
+        "test": "packages/daedalus/scripts/shard-balance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/scripts/shard-balance-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}
