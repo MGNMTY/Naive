@@ -100,7 +100,7 @@
     "corrections": [
       {
         "file": "packages/naive/src/engine/program/beside-test.ts",
-        "at": "99cbe5fc28b89c20446fb58b018f5457d01d86dc",
+        "at": "6e51462f10a2e93ded1d5e6bbe7310273b001aba",
         "what": "A wrong example. The supplier that one case starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the case never saw an ordinary run's own change. What it checks is unchanged.",
         "agreed_by": "EE-689"
       }
