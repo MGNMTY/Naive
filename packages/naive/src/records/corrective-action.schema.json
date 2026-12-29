@@ -128,6 +128,11 @@
           "evidence": {
             "type": "string",
             "description": "What closes it, as a record route"
+          },
+          "hours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "The hours the step needs from the business's own people. Hours bought from outside are part of its cost"
           }
         }
       }
@@ -179,6 +184,60 @@
     "decision": {
       "type": "string",
       "description": "The decision record id the person settled the plan and its displacement with"
+    },
+    "exercise": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The exercise id whose failure it puts right, when an exercise set it off"
+    },
+    "done_when": {
+      "type": "object",
+      "description": "The result that counts as put right. The level itself stays on the metric, in its target",
+      "required": [
+        "statement"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "statement": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What will be true when the harm is put right, in a sentence somebody could find false"
+        },
+        "metrics": {
+          "type": "array",
+          "description": "The metric ids that show it, when it can be measured",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          }
+        }
+      }
+    },
+    "fallback": {
+      "type": "object",
+      "description": "What is done instead if the repair does not work",
+      "required": [
+        "trigger",
+        "then"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "trigger": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The reading, date or event that sets it off"
+        },
+        "metric": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The metric id the trigger is read from, when there is one"
+        },
+        "then": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What is done then"
+        }
+      }
     },
     "updated": {
       "type": "string",

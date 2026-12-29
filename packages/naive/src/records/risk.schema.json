@@ -32,14 +32,19 @@
     "title": { "type": "string", "minLength": 1, "description": "The event, in a short sentence" },
     "cause": { "type": "string", "minLength": 1, "description": "What would make it happen" },
     "consequence": { "type": "string", "minLength": 1, "description": "What it would do to the venture" },
-    "category": { "enum": ["legal", "regulatory", "financial", "operational", "security", "privacy", "strategic", "reputational"] },
+    "category": { "enum": ["legal", "regulatory", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"], "description": "The kind of risk. hazard is harm from an accident or from nature, such as a fire, a storm or an injury" },
     "owner": { "type": "string", "minLength": 1, "description": "The person who owns the risk's treatment, by people record id or role" },
     "likelihood": {
       "type": "object",
       "required": ["low", "high"],
       "additionalProperties": false,
       "description": "The chance it happens in the next 12 months, as a 90% range of probabilities",
-      "properties": { "low": { "type": "number", "minimum": 0, "maximum": 1 }, "high": { "type": "number", "minimum": 0, "maximum": 1 } }
+      "properties": {
+        "low": { "type": "number", "minimum": 0, "maximum": 1 },
+        "high": { "type": "number", "minimum": 0, "maximum": 1 },
+        "basis": { "type": "string", "minLength": 1, "description": "What the range rests on: a record route, a reference id or the reasoning" },
+        "by": { "type": "string", "minLength": 1, "description": "Who judged the range, by people record id or role, as impact.estimate.by does for the cost" }
+      }
     },
     "impact": {
       "type": "object",
@@ -72,6 +77,57 @@
     "status": { "enum": ["open", "treating", "closed"] },
     "review_date": { "type": "string", "format": "date", "description": "When the owner next reviews it" },
     "related": { "type": "array", "items": { "type": "string" }, "description": "Routes of records the risk concerns, such as an obligation or a lease" },
-    "note": { "type": "string" }
+    "note": { "type": "string" },
+    "functions": {
+      "type": "array",
+      "minItems": 1,
+      "uniqueItems": true,
+      "items": { "enum": ["strategy", "products", "marketing-and-sales", "supply-chain", "service-delivery", "customer-service", "human-capital", "it", "finance", "assets", "risk-and-compliance", "external-relationships", "capabilities"] },
+      "description": "The functions whose work the risk could harm, all of them when they share it. Left out for a risk to the business as a whole"
+    },
+    "found": {
+      "type": "object",
+      "required": ["on"],
+      "additionalProperties": false,
+      "description": "When the risk came to light and what showed it",
+      "properties": {
+        "on": { "type": "string", "format": "date", "description": "The day it was first seen, which may be before the day it was written down" },
+        "from": { "type": "string", "description": "What showed it: a record route such as an incident, an audit finding, an exercise or a meeting, or the role that raised it" }
+      }
+    },
+    "emerging": { "type": "boolean", "description": "True while the risk is seen and not yet understood well enough to judge. Its ranges are then a wide estimate, and it is listed apart from the ranked risks" },
+    "after_treatment": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["likelihood", "impact"],
+      "description": "What the two ranges should come down to once the treatment is done",
+      "properties": {
+        "likelihood": {
+          "type": "object",
+          "required": ["low", "high"],
+          "additionalProperties": false,
+          "properties": { "low": { "type": "number", "minimum": 0, "maximum": 1 }, "high": { "type": "number", "minimum": 0, "maximum": 1 } },
+          "description": "The chance in the next 12 months, as a 90% range of probabilities"
+        },
+        "impact": {
+          "type": "object",
+          "required": ["low", "high", "currency"],
+          "additionalProperties": false,
+          "properties": { "low": { "type": "number", "minimum": 0 }, "high": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+          "description": "The cost if it happens, as a 90% range"
+        }
+      }
+    },
+    "treatment_cost": {
+      "type": "object",
+      "required": ["value", "currency"],
+      "additionalProperties": false,
+      "description": "What putting the treatment in place is expected to cost. What was really spent stays in finance",
+      "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
+    },
+    "treatment_due": { "type": "string", "format": "date", "description": "The day the treatment must be in place. review_date is the next look at the risk, which is another day" },
+    "indicators": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "uniqueItems": true, "description": "The metric ids to watch for this risk. The reading that calls for action is the metric's own breach band" },
+    "onset": { "enum": ["hours", "days", "weeks", "months"], "description": "How long the business would have between the first sign and the harm" },
+    "safety": { "type": "string", "minLength": 1, "description": "How this could hurt someone, in a sentence. A risk that has it is a safety matter, whatever its likelihood" }
   }
 }
