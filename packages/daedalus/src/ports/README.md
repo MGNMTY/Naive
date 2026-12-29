@@ -32,5 +32,6 @@ A rule that cannot run, or that has no check of its own yet, is written into the
 Without them such a rule is not started and is written as a rule that could not run; one commit without the other, an empty one, or one that begins with `-` is refused before anything starts.
 `check-range-test.ts` holds this, and `empty-commit-test.ts` holds the refusal of an empty commit at the MCP server and the HTTP port.
 The command exits 1 when a rule a change must pass failed or could not run.
+A finding in a file outside the repository, which a manifest that names such a path can cause, refuses the whole run, and there is no log.
 The MCP tool `daedalus_check_all` and the HTTP route `/v1/check/all` give the same log.
 `check-all-test.ts` holds this, and reads an assurance case from the log (EE-757).

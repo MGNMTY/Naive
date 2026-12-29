@@ -10,41 +10,39 @@ export interface Place {
   readonly context?: { readonly startLine: number; readonly endLine: number; readonly snippet: string };
 }
 
-const child = (node: ts.Expression, key: string): ts.PropertyAssignment | undefined => {
-  if (!ts.isObjectLiteralExpression(node)) return undefined;
-  return node.properties.find((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && (ts.isStringLiteral(p.name) || ts.isIdentifier(p.name)) && p.name.text === key);
-};
+/** The way to one place in a JSON text: a field's name, or an entry's index in a list. */
+export type JsonPath = readonly (string | number)[];
 
-/** The first string value under `node`, in file order, whose text is `value`. A field's name is not a value. */
-const holding = (node: ts.Node, value: string): ts.Node | undefined => {
-  if (ts.isStringLiteral(node)) return node.text === value ? node : undefined;
-  if (ts.isPropertyAssignment(node)) return holding(node.initializer, value);
-  return ts.forEachChild(node, (n) => holding(n, value));
+/** The entry of `node` at `key`, and what it holds. A name written twice means its last one, as JSON.parse reads it. */
+const child = (node: ts.Expression, key: string | number): { readonly at: ts.Node; readonly holds: ts.Expression } | undefined => {
+  if (typeof key === "number") {
+    const item = ts.isArrayLiteralExpression(node) ? node.elements[key] : undefined;
+    return item && { at: item, holds: item };
+  }
+  if (!ts.isObjectLiteralExpression(node)) return undefined;
+  const field = node.properties.findLast((p): p is ts.PropertyAssignment => ts.isPropertyAssignment(p) && (ts.isStringLiteral(p.name) || ts.isIdentifier(p.name)) && p.name.text === key);
+  return field && { at: field, holds: field.initializer };
 };
 
 /**
- * The place of the field at `path` in JSON `text`, or of the string `value` inside that field when one is given.
- * A field that is not there falls back to the nearest field above it that is; a value that is not there, to its field.
+ * The place of the field or entry at `path` in JSON `text`. One that is not there falls back to the nearest above it that is.
  * Undefined when the text is not a JSON object or nothing of the path is there. A line is never made up.
  */
-export function placeInJson(text: string, path: readonly string[], value?: string): Place | undefined {
+export function placeInJson(text: string, path: JsonPath): Place | undefined {
   const file = ts.parseJsonText("file.json", text);
   const root = file.statements[0]?.expression;
   if (root === undefined || !ts.isObjectLiteralExpression(root)) return undefined;
-  let at: ts.PropertyAssignment | undefined;
-  let reached = 0;
+  let at: ts.Node | undefined;
   let here: ts.Expression = root;
   for (const key of path) {
     const next = child(here, key);
     if (next === undefined) break;
-    at = next;
-    here = next.initializer;
-    reached += 1;
+    at = next.at;
+    here = next.holds;
   }
   if (at === undefined) return undefined;
-  const whole: ts.Node = reached === path.length && value !== undefined ? (holding(at.initializer, value) ?? at) : at;
   const lines = text.split("\n");
-  const index = file.getLineAndCharacterOfPosition(whole.getStart(file)).line;
+  const index = file.getLineAndCharacterOfPosition(at.getStart(file)).line;
   const from = Math.max(0, index - 1);
   const to = Math.min(lines.length - 1, index + 1);
   return {

@@ -10,7 +10,7 @@ import { pathToFileURL } from "node:url";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { NodeFs, readJson, Files } from "../../../effect-base/src/fs.ts";
-import { type Place, placeInJson } from "./json-lines.ts";
+import { type JsonPath, type Place, placeInJson } from "./json-lines.ts";
 import { describe, runCliEffect } from "../../../effect-base/src/run.ts";
 
 /** Canonical manifest file at the repository root (EE-471). */
@@ -62,36 +62,27 @@ export interface ManifestFinding {
   readonly rule: string;
   readonly claim: string;
   readonly expected: string;
-  /** The JSON string the finding is about, where that is not the claim itself. */
-  readonly value?: string;
   /** Where the finding is in its file, when it is about a field of it: the line, its text, and the lines around it. */
   readonly line?: number;
   readonly snippet?: string;
   readonly context?: Place["context"];
 }
 
-/**
- * The field of its file each kind of finding is about. `value` true means the finding is about one string inside that
- * field, its `value` or else its claim. A kind that is not here is in NO_LINE_KINDS.
- */
-const FIELD_OF: Readonly<Record<string, { readonly path: (f: ManifestFinding) => readonly string[]; readonly value?: boolean }>> = {
-  "manifest-identity": { path: (f) => [f.claim === "owner" || f.claim === "repo" ? f.claim : "canonicalUrl"] },
-  "top-level-folder-unexpected": { path: () => ["allowedTopLevelFolders"] },
-  "top-level-folder-missing": { path: () => ["allowedTopLevelFolders"], value: true },
-  "manifest-duplicate-package": { path: () => ["packages"], value: true },
-  "package-source-path": { path: () => ["packages"], value: true },
-  "package-name-mismatch": { path: () => ["name"] },
-  "package-repository-url": { path: () => ["repository", "url"] },
-  "package-repository-directory": { path: () => ["repository", "directory"] },
-  "package-bin-target": { path: () => ["bin"], value: true },
-  "package-exports-target": { path: () => ["exports"], value: true },
-  "package-files-entry": { path: () => ["files"], value: true },
-  "plugin-repository-url": { path: () => ["repository"] },
-  "plugin-version-alignment": { path: () => ["version"] },
-  "plugin-skill-path": { path: () => ["skills"], value: true },
-  "plugin-mcp-path-mismatch": { path: () => ["mcpServers"] },
-  "plugin-mcp-missing": { path: () => ["mcpServers"] },
-  "plugin-mcp-arg-target": { path: () => ["mcpServers"], value: true },
+/** A finding before its line is known. `at` is the path of the one entry it is about, so two entries with the same text keep their own lines. */
+interface Unplaced extends ManifestFinding { readonly at?: JsonPath }
+
+/** The field of its file each kind of finding is about, when the finding names no entry `at`. A finding with neither is of a kind in NO_LINE_KINDS. */
+const FIELD_OF: Readonly<Record<string, (f: ManifestFinding) => JsonPath>> = {
+  "manifest-identity": (f) => [f.claim === "owner" || f.claim === "repo" ? f.claim : "canonicalUrl"],
+  "top-level-folder-unexpected": () => ["allowedTopLevelFolders"],
+  "package-name-mismatch": () => ["name"],
+  "package-repository-url": () => ["repository", "url"],
+  "package-repository-directory": () => ["repository", "directory"],
+  "package-bin-target": () => ["bin"],
+  "plugin-repository-url": () => ["repository"],
+  "plugin-version-alignment": () => ["version"],
+  "plugin-mcp-path-mismatch": () => ["mcpServers"],
+  "plugin-mcp-missing": () => ["mcpServers"],
 };
 
 /**
@@ -108,16 +99,16 @@ export const NO_LINE_KINDS: Readonly<Record<string, string>> = {
 };
 
 /** Each finding about a field of a JSON file, with the place of that field read from the file's own text. */
-const placed = Effect.fnUntraced(function* (root: string, findings: readonly ManifestFinding[]): Effect.fn.Return<ManifestFinding[], never, "kernel/Files"> {
+const placed = Effect.fnUntraced(function* (root: string, findings: readonly Unplaced[]): Effect.fn.Return<ManifestFinding[], never, "kernel/Files"> {
   const fs = yield* Files;
   const texts = new Map<string, string | null>();
   const out: ManifestFinding[] = [];
-  for (const f of findings) {
-    const field = FIELD_OF[f.rule];
-    if (field === undefined) { out.push(f); continue; }
+  for (const { at, ...f } of findings) {
+    const path = at ?? FIELD_OF[f.rule]?.(f);
+    if (path === undefined) { out.push(f); continue; }
     if (!texts.has(f.file)) texts.set(f.file, yield* fs.readText(join(root, f.file)).pipe(Effect.catch(() => Effect.succeed(null))));
     const text = texts.get(f.file) ?? null;
-    const place = text === null ? undefined : placeInJson(text, field.path(f), field.value ? (f.value ?? f.claim) : undefined);
+    const place = text === null ? undefined : placeInJson(text, path);
     out.push(place === undefined ? f : { ...f, line: place.line, snippet: place.snippet, ...(place.context ? { context: place.context } : {}) });
   }
   return out;
@@ -157,16 +148,12 @@ const targetExists = Effect.fnUntraced(function* (baseDir: string, relTarget: st
   return false;
 });
 
-/** Collects string target paths from a package.json exports field. */
-function collectExportTargets(value: unknown, out: string[] = []): string[] {
-  if (typeof value === "string") {
-    out.push(value);
-  } else if (Array.isArray(value)) {
-    for (const item of value) collectExportTargets(item, out);
-  } else if (isRecord(value)) {
-    for (const v of Object.values(value)) collectExportTargets(v, out);
-  }
-  return out;
+/** Every string target of a package.json exports field, with the path it stands at. */
+function collectExportTargets(value: unknown, at: JsonPath): { readonly target: string; readonly at: JsonPath }[] {
+  if (typeof value === "string") return [{ target: value, at }];
+  if (Array.isArray(value)) return value.flatMap((item, i) => collectExportTargets(item, [...at, i]));
+  if (isRecord(value)) return Object.entries(value).flatMap(([key, v]) => collectExportTargets(v, [...at, key]));
+  return [];
 }
 
 /** Reads and validates daedalus.manifest.json, top-level folders, package.json files, and plugin.json metadata. */
@@ -174,7 +161,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
   root: string,
 ): Effect.fn.Return<{ readonly manifest: DaedalusManifest | null; readonly findings: readonly ManifestFinding[] }, CannotRun, "kernel/Files"> {
   const fs = yield* Files;
-  const findings: ManifestFinding[] = [];
+  const findings: Unplaced[] = [];
   const manifestFile = join(root, MANIFEST_PATH);
 
   if (!(yield* fs.exists(manifestFile))) {
@@ -245,13 +232,13 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
       });
     }
   }
-  for (const allowed of manifest.allowedTopLevelFolders) {
+  for (const [i, allowed] of manifest.allowedTopLevelFolders.entries()) {
     if (!actualDirs.has(allowed) && !(yield* fs.isDirectory(join(root, allowed)))) {
       findings.push({
         file: MANIFEST_PATH,
         rule: "top-level-folder-missing",
         claim: `${allowed}/`,
-        value: allowed,
+        at: ["allowedTopLevelFolders", i],
         expected: "declared allowedTopLevelFolders entry must exist on disk",
       });
     }
@@ -260,12 +247,13 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
   // 3. Package metadata validation
   let rootVersion: string | null = null;
   const seenPkgNames = new Set<string>();
-  for (const pkgEntry of manifest.packages) {
+  for (const [i, pkgEntry] of manifest.packages.entries()) {
     if (seenPkgNames.has(pkgEntry.name)) {
       findings.push({
         file: MANIFEST_PATH,
         rule: "manifest-duplicate-package",
         claim: pkgEntry.name,
+        at: ["packages", i, "name"],
         expected: "each package name in manifest.packages must be unique",
       });
     }
@@ -280,6 +268,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
         file: MANIFEST_PATH,
         rule: "package-source-path",
         claim: pkgEntry.sourcePath,
+        at: ["packages", i, "sourcePath"],
         expected: "declared sourcePath directory must exist on disk",
       });
     }
@@ -354,7 +343,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
             file: pkgJsonRel,
             rule: "package-bin-target",
             claim: `bin.${binName} -> ${String(target)}`,
-            ...(typeof target === "string" ? { value: target } : {}),
+            at: ["bin", binName],
             expected: "existing file or built source",
           });
         }
@@ -363,7 +352,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
 
     // exports targets
     if (pkgRaw.exports !== undefined) {
-      for (const target of collectExportTargets(pkgRaw.exports)) {
+      for (const { target, at } of collectExportTargets(pkgRaw.exports, ["exports"])) {
         const clean = target.replace(/^\.\//, "");
         if (clean.includes("*")) {
           const prefix = clean.split("*")[0]!.replace(/\/$/, "");
@@ -372,6 +361,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
               file: pkgJsonRel,
               rule: "package-exports-target",
               claim: target,
+              at,
               expected: `export prefix ${prefix} must exist on disk`,
             });
           }
@@ -382,6 +372,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
                 file: pkgJsonRel,
                 rule: "package-exports-target",
                 claim: target,
+                at,
                 expected: `export prefix ${prefix} (or source ${srcPrefix}) must exist on disk`,
               });
             }
@@ -391,6 +382,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
             file: pkgJsonRel,
             rule: "package-exports-target",
             claim: target,
+            at,
             expected: "existing export target file",
           });
         }
@@ -399,7 +391,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
 
     // files list (non-negated, non-wildcard, non-dist entries)
     if (Array.isArray(pkgRaw.files)) {
-      for (const entry of pkgRaw.files) {
+      for (const [i, entry] of pkgRaw.files.entries()) {
         if (typeof entry !== "string") continue;
         if (entry.startsWith("!") || entry.includes("*")) continue;
         const clean = entry.replace(/\/$/, "");
@@ -409,6 +401,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
             file: pkgJsonRel,
             rule: "package-files-entry",
             claim: entry,
+            at: ["files", i],
             expected: "declared package files entry must exist on disk",
           });
         }
@@ -451,7 +444,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
           });
         }
         if (Array.isArray(pluginRaw.skills)) {
-          for (const s of pluginRaw.skills) {
+          for (const [i, s] of pluginRaw.skills.entries()) {
             if (typeof s !== "string") continue;
             const clean = s.replace(/^\.\//, "");
             if (!(yield* fs.exists(join(root, clean)))) {
@@ -459,6 +452,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
                 file: pluginRel,
                 rule: "plugin-skill-path",
                 claim: s,
+                at: ["skills", i],
                 expected: "declared plugin skill directory must exist on disk",
               });
             }
@@ -489,7 +483,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
             if (isRecord(mcpRaw) && isRecord(mcpRaw.mcpServers)) {
               for (const [serverName, cfg] of Object.entries(mcpRaw.mcpServers)) {
                 if (!isRecord(cfg) || !Array.isArray(cfg.args)) continue;
-                for (const arg of cfg.args) {
+                for (const [i, arg] of cfg.args.entries()) {
                   if (typeof arg !== "string") continue;
                   const prefix = "${CLAUDE_PLUGIN_ROOT}/";
                   if (arg.startsWith(prefix)) {
@@ -499,7 +493,7 @@ export const checkConfigManifest = Effect.fnUntraced(function* (
                         file: mcpRel,
                         rule: "plugin-mcp-arg-target",
                         claim: `${serverName}: ${arg}`,
-                        value: arg,
+                        at: ["mcpServers", serverName, "args", i],
                         expected: `${target} must exist on disk`,
                       });
                     }
