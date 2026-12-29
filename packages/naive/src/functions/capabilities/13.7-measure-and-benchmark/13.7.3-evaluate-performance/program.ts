@@ -1,11 +1,16 @@
-// capabilities 13.7.3 "Evaluate performance". Written by packages/naive/importers/generate-programs.ts from the element tree (B15, EE-340).
-// Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
+// capabilities 13.7.3 "Evaluate performance". packages/naive/importers/generate-programs.ts wrote its skeleton from the
+// element tree (B15, EE-340); its activities are written here by pull request.
+//
+// 13.7.3.5 to 13.7.3.8 do what ./writes.ts says of them, each in a file of its own beside this one. The other four are
+// not written yet.
 
+import { identifyTrends } from "./13.7.3.5.ts";
+import { analyzePerformance } from "./13.7.3.6.ts";
+import { prepareReports } from "./13.7.3.7.ts";
+import { planImprovement } from "./13.7.3.8.ts";
 import { e13_7_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Handoff } from "../../../../records/types/handoff.record.ts";
-import { Process } from "../../../../records/types/process.record.ts";
+import { activity, changed, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
 
 export const program = process(e13_7_3, {
   title: "Evaluate performance",
@@ -34,31 +39,13 @@ export const program = process(e13_7_3, {
       exit: unchecked,
       tasks: {},
     }),
-    "13.7.3.5": activity({
-      title: "Identify performance trends",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "13.7.3.6": activity({
-      title: "Analyze performance",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "13.7.3.7": activity({
-      title: "Prepare performance reports",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
-    "13.7.3.8": activity({
-      title: "Develop performance improvement plan",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
-    }),
+    "13.7.3.5": identifyTrends,
+    "13.7.3.6": analyzePerformance,
+    "13.7.3.7": prepareReports,
+    "13.7.3.8": planImprovement,
   },
-  triggers: [{ kind: "request" }],
-  writes: [Process, DecisionRecord, Handoff],
+  triggers: [
+    { kind: "request" },
+    changed(MetricReading, ["value"]),
+  ],
 });

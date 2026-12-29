@@ -4,7 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { AssessmentTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
-import { ArticleGapRequest, CapabilitiesAgent, KmAssessmentComputation, KmStrategyDecision } from "../../../shared/owed.ts";
+import { CapabilitiesAgent, KmAssessmentComputation, KmStrategyDecision } from "../../../shared/owed.ts";
 import { E1_3_1 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Glossary } from "../../../../records/types/glossary.record.ts";
@@ -13,6 +13,7 @@ import { Metric } from "../../../../records/types/metric.record.ts";
 import { PerformanceAssessment } from "../../../../records/types/performance-assessment.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { WhereUsed } from "../../../../records/types/where-used.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const KmReviewDue = owed("km-review-due", "trigger", "a schedule with no module yet", "the KM review falls due");
 const SupportQuestionRepeated = owed("support-question-repeated", "trigger", "an event with no module yet", "support cases repeat a question");
@@ -20,7 +21,7 @@ const SupportQuestionRepeated = owed("support-question-repeated", "trigger", "an
 // APQC PCF 8.0, element 11096, name: "Assess KM capabilities"
 // APQC PCF 8.0, element 11096, definition: "Assessing the maturity of the existing initiatives in knowledge management, and evaluating existing KM approaches. Identify the gaps and needs in order to enhance the existing KM approaches. Develop and implement new KM approaches."
 // Ours, printed from the slots below, name: "Make the assessment of the way the business keeps and reuses what it knows"
-// Ours, printed from the slots below, definition: "Make the assessment of the way the business keeps and reuses what it knows, so that whether the way the business keeps and reuses what it knows is good enough is known from evidence, and something is done about it. What is looked at is stated by the knowledge article record. It is held against the KM strategy decision and the metric record. The evidence is stated by the support case record, the where used record and the glossary record. What was found is stated by km assessment, which activity 13.5.2.1 computes. Who judges is stated by nothing, because code works the figures out and nobody is named to judge them. What is done about it is stated by an article gap request that activity 13.5.2.3 raises. It starts when the KM review falls due or support cases repeat a question. It reads the knowledge article, support case, where used and glossary records. The capabilities agent performs it. It writes the performance assessment record. It raises an article gap request."
+// Ours, printed from the slots below, definition: "Make the assessment of the way the business keeps and reuses what it knows, so that whether the way the business keeps and reuses what it knows is good enough is known from evidence, and something is done about it. What is looked at is stated by the knowledge article record. It is held against the KM strategy decision and the metric record. The evidence is stated by the support case record, the where used record and the glossary record. What was found is stated by km assessment, which activity 13.5.2.1 computes. Who judges is stated by nothing, because code works the figures out and nobody is named to judge them. What is done about it is stated by a request request that activity 13.5.2.3 raises. It starts when the KM review falls due or support cases repeat a question. It reads the knowledge article, support case, where used and glossary records. The capabilities agent performs it. It writes the performance assessment and request records."
 export const e13_5_2: Element = {
   id: "13.5.2", level: 3, parent: E13_5,
   pcf_id: 11096,
@@ -31,11 +32,11 @@ export const e13_5_2: Element = {
     evidence: proposed([{ record: SupportCase }, { record: WhereUsed }, { record: Glossary }], TEMPLATE_DRAFT),
     found: proposed({ computed: KmAssessmentComputation, from: E13_5_2_1 }, TEMPLATE_DRAFT),
     by: proposed({ none: "code works the figures out and nobody is named to judge them" }, TEMPLATE_DRAFT),
-    next: proposed({ request: ArticleGapRequest, raised_by: E13_5_2_3 }, TEMPLATE_DRAFT),
+    next: proposed({ request: Request, raised_by: E13_5_2_3 }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: PerformanceAssessment, type: "stored", place: "inside" },
-    { record: ArticleGapRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

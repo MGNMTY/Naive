@@ -6,11 +6,12 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { CapabilitiesAgent, DispositionDecision, QualityEvaluation, QualityEvaluationComputation, QualityPlan } from "../../../../shared/owed.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { QualityCharacteristic } from "../../../../../records/types/quality-characteristic.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 17483, name: "Test against quality plan"
 // APQC PCF 8.0, element 17483, definition: "Examining the quality of organizational processes. Conduct tests. Collect information and data. Record the results of these tests. Determine the dispositions of the test results."
 // Ours, printed from the slots below, name: "Run the assessment of a sample tested against the quality plan"
-// Ours, printed from the slots below, definition: "Run the assessment of a sample tested against the quality plan, so that whether a sample tested against the quality plan is good enough is known from evidence, and something is done about it. What is looked at is stated by the quality plan record. It is held against the quality plan record. The evidence is stated by the metric reading record. What was found is stated by quality evaluation, which task 13.3.2.1.1 computes and quality evaluation, which task 13.3.2.1.2 computes. Who judges is stated by nothing, because code compares the result with the quality plan, and no person judges it. What is done about it is stated by the disposition of a test result decision. It starts when a sample in the sampling plan falls due or a release is deployed. It reads the quality characteristic, quality plan and metric reading records. It is held to the quality characteristic and quality plan records. The capabilities agent performs it. It computes quality evaluation."
+// Ours, printed from the slots below, definition: "Run the assessment of a sample tested against the quality plan, so that whether a sample tested against the quality plan is good enough is known from evidence, and something is done about it. What is looked at is stated by the quality plan record. It is held against the quality plan record. The evidence is stated by the metric reading record. What was found is stated by quality evaluation, which task 13.3.2.1.1 computes and quality evaluation, which task 13.3.2.1.2 computes. Who judges is stated by nothing, because code compares the result with the quality plan, and no person judges it. What is done about it is stated by the disposition of a test result decision. It starts when a sample in the sampling plan falls due or a release is deployed. It reads the quality characteristic, quality plan and metric reading records. It is held to the quality characteristic and quality plan records. The capabilities agent performs it. It writes the metric reading and request records. It computes quality evaluation."
 export const e13_3_2_1: Element = {
   id: "13.3.2.1", level: 4, parent: E13_3_2,
   pcf_id: 17483,
@@ -23,8 +24,12 @@ export const e13_3_2_1: Element = {
     by: proposed({ none: "code compares the result with the quality plan, and no person judges it" }, TEMPLATE_DRAFT),
     next: proposed({ decision: DispositionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: QualityEvaluation, type: "computed", place: "inside", by: QualityEvaluationComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: [
+    { record: QualityEvaluation, type: "computed", place: "inside", by: QualityEvaluationComputation },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ],
+  output_types: ["computed", "stored"],
   inputs: proposed([
     { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },

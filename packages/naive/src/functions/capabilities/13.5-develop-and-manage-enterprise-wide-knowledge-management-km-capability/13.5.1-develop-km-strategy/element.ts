@@ -4,7 +4,7 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CapabilitiesAgent, IntakeFinished, KmAssessmentComputation, KmFundingRequest, KmItNeedsRequest, KmStrategyDecision, KmTrainingRequest } from "../../../shared/owed.ts";
+import { CapabilitiesAgent, IntakeFinished, KmAssessmentComputation, KmStrategyDecision } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
@@ -14,13 +14,14 @@ import { Metric } from "../../../../records/types/metric.record.ts";
 import { OrganizationalChange } from "../../../../records/types/organizational-change.record.ts";
 import { Project } from "../../../../records/types/project.record.ts";
 import { StrategicInitiative } from "../../../../records/types/strategic-initiative.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 const KmAssessmentGapFound = owed("km-assessment-gap-found", "trigger", "an event with no module yet", "the KM assessment shows a gap");
 
 // APQC PCF 8.0, element 11095, name: "Develop KM strategy"
 // APQC PCF 8.0, element 11095, definition: "Creating a plan for managing the organization's knowledge base. Determine what kind of specialized knowledge the organization possesses, which elements of this collective knowledge can prove beneficial, how to capture and maintain this knowledge, how to grant access to this library of information, and how the organization should proceed."
 // Ours, printed from the slots below, name: "Set the strategy for keeping and reusing what the business knows"
-// Ours, printed from the slots below, definition: "Set the strategy for keeping and reusing what the business knows, so that the separate choices about keeping and reusing what the business knows pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by km assessment, which activity 13.5.2.1 computes. The approach chosen is stated by the KM strategy decision. What it chooses not to do is stated by the KM strategy decision. Why it should work is stated by the KM strategy decision. Whether it works is seen from the metric reading record. It is settled, and changed, only by the decision rights record. It starts when the intake of a new business is finished or the KM assessment shows a gap. It reads the goal, strategic initiative and knowledge article records. It is held to the decision rights record. The capabilities agent performs it. It writes the metric, organizational change and project records. It records the KM strategy decision. It raises a KM funding request, a KM IT needs request and a KM training request."
+// Ours, printed from the slots below, definition: "Set the strategy for keeping and reusing what the business knows, so that the separate choices about keeping and reusing what the business knows pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by km assessment, which activity 13.5.2.1 computes. The approach chosen is stated by the KM strategy decision. What it chooses not to do is stated by the KM strategy decision. Why it should work is stated by the KM strategy decision. Whether it works is seen from the metric reading record. It is settled, and changed, only by the decision rights record. It starts when the intake of a new business is finished or the KM assessment shows a gap. It reads the goal, strategic initiative and knowledge article records. It is held to the decision rights record. The capabilities agent performs it. It writes the request, metric, organizational change and project records. It records the KM strategy decision."
 export const e13_5_1: Element = {
   id: "13.5.1", level: 3, parent: E13_5,
   pcf_id: 11095,
@@ -36,9 +37,7 @@ export const e13_5_1: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: KmStrategyDecision, type: "stored", place: "inside" },
-    { record: KmFundingRequest, type: "stored", place: "inside" },
-    { record: KmItNeedsRequest, type: "stored", place: "inside" },
-    { record: KmTrainingRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: Metric, type: "stored", place: "inside" },
     { record: OrganizationalChange, type: "stored", place: "inside" },
     { record: Project, type: "stored", place: "inside" },
