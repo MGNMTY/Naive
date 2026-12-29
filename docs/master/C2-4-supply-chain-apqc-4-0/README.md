@@ -352,9 +352,8 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
-- Since EE-598 one of the three in the line above, supplier-contract, is no longer owed: it is a `contract`.
-- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and one build contract each for the inspection, the stock count, production-strategy and quality-standard, with lifecycle models.
+- Not built; owner F-master: the product form field, and the switch's proposal and card.
+- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, one build contract each for the inspection and the stock count, and lifecycle models for those two, production-strategy and quality-standard.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SC-2 and SC-5 to SC-9.
