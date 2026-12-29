@@ -119,7 +119,7 @@ export interface PortfolioRow {
 export interface PortfolioReport {
   readonly venture: string | null;
   readonly products: readonly { product: string; name: string | null; features: readonly PortfolioRow[] }[];
-  readonly counts: { readonly features: number; readonly live: number; readonly building: number; readonly retired: number; readonly not_scored: number; readonly unproven: number };
+  readonly counts: { readonly features: number; readonly proposed: number; readonly live: number; readonly building: number; readonly retired: number; readonly not_scored: number; readonly unproven: number };
   readonly holes: readonly Hole[];
 }
 
@@ -290,7 +290,7 @@ export function portfolioReport(f: Facts): PortfolioReport {
   if (!f.telemetry) holes.push(hole("usage", `${TELEMETRY}: telemetry is opt-in (telemetry.enabled in naive.config.json)`));
   return {
     venture: f.venture, products,
-    counts: { features: rows.length, live: rows.filter((r) => r.status === "live").length, building: rows.filter((r) => r.status === "building").length, retired: rows.filter((r) => r.status === "retired").length,
+    counts: { features: rows.length, proposed: rows.filter((r) => r.status === "proposed").length, live: rows.filter((r) => r.status === "live").length, building: rows.filter((r) => r.status === "building").length, retired: rows.filter((r) => r.status === "retired").length,
       not_scored: rows.filter((r) => r.rice === "not-scored").length, unproven: rows.filter((r) => r.proof !== "proven" && r.proof !== "adopted").length },
     holes,
   };
@@ -405,7 +405,7 @@ export function renderFeature(r: FeatureReport, md = false): string {
 /** The portfolio as text, or as Markdown with md. Pure. */
 export function renderPortfolio(p: PortfolioReport, md = false): string {
   const c = p.counts;
-  const out = [`${md ? "# " : ""}The features of ${p.venture ?? "the venture"}: ${c.features} (${c.live} live, ${c.building} building, ${c.retired} retired); ${c.not_scored} not scored by RICE, ${c.unproven} not proven.`];
+  const out = [`${md ? "# " : ""}The features of ${p.venture ?? "the venture"}: ${c.features} (${c.proposed} proposed, ${c.building} building, ${c.live} live, ${c.retired} retired); ${c.not_scored} not scored by RICE, ${c.unproven} not proven.`];
   for (const g of p.products) {
     out.push(md ? `\n## ${g.name ?? g.product} (${g.product})\n\n| Feature | Kind | Status | Owner | Open P0/P1 | RICE | Proof | Sessions |\n|---|---|---|---|---|---|---|---|` : `\n${g.name ?? g.product} (${g.product})`);
     for (const r of g.features) {

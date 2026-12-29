@@ -12,7 +12,7 @@ import { ValidationProblem } from "../../../../../../records/types/validation-pr
 // APQC PCF 8.0, element 19967, name: "Define a vision for the customer experience"
 // APQC PCF 8.0, element 19967, definition: "Establishing a direction and vision on how the organization behaves towards customers in a consistent, effective way. The key attributes for customer experience vision consists of emotional connection, commitments and expectations, compelling value proposition, and ease of understanding the organization's behavior."
 // Ours, printed from the slots below, name: "Write down the vision of the customer experience"
-// Ours, printed from the slots below, definition: "Write down the vision of the customer experience, so that anyone who chooses for the customer experience can tell which choice brings the end it is meant to reach closer. What it means to become is stated by the customer experience strategy record. The date it is meant for is stated by nothing, because no record gives a date for the experience the business means to reach. Why this end was chosen is stated by the stakeholder profile record, the validation problem record and the marketing brand record. How it is seen to come closer is the validation feedback record. It is settled, and changed, only by the decision rights record. It starts when the customer profile is accepted or bugs cross a line. It reads the stakeholder profile, validation problem and marketing brand records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Write down the vision of the customer experience, so that anyone who chooses for the customer experience can tell which choice brings the end it is meant to reach closer. What it means to become is stated by the customer experience strategy record. The date it is meant for is stated by nothing, because no record gives a date for the experience the business means to reach. Why this end was chosen is stated by the stakeholder profile record, the validation problem record and the marketing brand record. How it is seen to come closer is the validation feedback record. It is settled, and changed, only by the decision rights record. It starts when the customer profile is accepted or bugs cross a line. It reads the stakeholder profile, validation problem and marketing brand records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_2_4: Element = {
   id: "1.2.8.2.4", level: 5, parent: E1_2_8_2,
   pcf_id: 19967,
@@ -24,8 +24,8 @@ export const e1_2_8_2_4: Element = {
     progress: proposed({ record: ValidationFeedback }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: StakeholderProfile, place: "inside" },
     { record: ValidationProblem, place: "inside" },

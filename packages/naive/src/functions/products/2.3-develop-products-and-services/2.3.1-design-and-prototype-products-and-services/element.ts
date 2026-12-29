@@ -7,7 +7,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { DesignTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2, E2_1_1, E2_1_2, E2_1_3, E2_1_4, E2_3, E2_3_2 } from "../../handles.ts";
-import { BugReported, DeliveryProcessTrialRequest, ProductsAgent, ProjectAndTeamRequest, StakeholderProfile, SupplierCollaborationRequest, WarrantyPolicy, WorkItem } from "../../../shared/owed.ts";
+import { BugReported, DeliveryProcessTrialRequest, ProductsAgent, ProjectAndTeamRequest, StakeholderProfile, SupplierCollaborationRequest, WarrantyPolicy } from "../../../shared/owed.ts";
 import { E1_4_1, E1_4_2 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
@@ -28,23 +28,23 @@ const CapabilityRequirementsAccepted = owed("capability-requirements-accepted", 
 // APQC PCF 8.0, element 19993, name: "Design and prototype products and services"
 // APQC PCF 8.0, element 19993, definition: "Sketching and standardizing product and service based on the market. Analyze the data market competitiveness and innovation attained for the product and service development."
 // Ours, printed from the slots below, name: "Make and test the design of a product from first sketch to working model"
-// Ours, printed from the slots below, definition: "Make and test the design of a product from first sketch to working model, so that whoever makes a product from first sketch to working model knows what to make, and it does what it is for once made. What it must do is stated by the requirement record. Its parts, and how they fit, are stated by the product capability record and the work item record. How it behaves in use is stated by the work item record. What it must stay within is stated by the requirement record and the budget record. Why this was chosen is stated by the product capability record. That it works is shown by the work item record and the bug record. It is approved only by the decision rights record. It starts when a capability's requirements are accepted or a bug is reported. It reads the product, product capability, requirement, work item, bug, warranty policy, project, team plan, marketing design system, stakeholder profile, validation pricing, budget, supplier and money summary records. It is held to the requirement and decision rights records. The products agent performs it. It writes the product capability, work item, bug and warranty policy records. It raises a project and team request, a delivery process trial request and a supplier collaboration request."
+// Ours, printed from the slots below, definition: "Make and test the design of a product from first sketch to working model, so that whoever makes a product from first sketch to working model knows what to make, and it does what it is for once made. What it must do is stated by the requirement record. Its parts, and how they fit, are stated by the product capability record and the project record. How it behaves in use is stated by the project record. What it must stay within is stated by the requirement record and the budget record. Why this was chosen is stated by the product capability record. That it works is shown by the project record and the bug record. It is approved only by the decision rights record. It starts when a capability's requirements are accepted or a bug is reported. It reads the product, product capability, requirement, project, bug, warranty policy, team plan, marketing design system, stakeholder profile, validation pricing, budget, supplier and money summary records. It is held to the requirement and decision rights records. The products agent performs it. It writes the product capability, project, bug and warranty policy records. It raises a project and team request, a delivery process trial request and a supplier collaboration request."
 export const e2_3_1: Element = {
   id: "2.3.1", level: 3, parent: E2_3,
   pcf_id: 19993,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 1, ["stable"]), content: proposed("make and test", TEMPLATE_DRAFT) },
   object: proposed(objectOf(DesignTemplate, { of: ProductCapability, words: "a product from first sketch to working model" }, {
     does: proposed({ record: Requirement }, TEMPLATE_DRAFT),
-    made_of: proposed([{ record: ProductCapability }, { record: WorkItem }], TEMPLATE_DRAFT),
-    behaves: proposed({ record: WorkItem }, TEMPLATE_DRAFT),
+    made_of: proposed([{ record: ProductCapability }, { record: Project }], TEMPLATE_DRAFT),
+    behaves: proposed({ record: Project }, TEMPLATE_DRAFT),
     limits: proposed([{ record: Requirement }, { record: Budget }], TEMPLATE_DRAFT),
     why: proposed({ record: ProductCapability }, TEMPLATE_DRAFT),
-    shown_by: proposed([{ record: WorkItem }, { record: Bug }], TEMPLATE_DRAFT),
+    shown_by: proposed([{ record: Project }, { record: Bug }], TEMPLATE_DRAFT),
     approved_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: ProductCapability, type: "stored", place: "inside" },
-    { record: WorkItem, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
     { record: Bug, type: "stored", place: "inside" },
     { record: WarrantyPolicy, type: "stored", place: "inside" },
     { record: ProjectAndTeamRequest, type: "stored", place: "inside" },
@@ -56,10 +56,9 @@ export const e2_3_1: Element = {
     { record: Product, place: "inside" },
     { record: ProductCapability, place: "inside" },
     { record: Requirement, place: "inside" },
-    { record: WorkItem, place: "inside" },
+    { record: Project, place: "inside" },
     { record: Bug, place: "inside" },
     { record: WarrantyPolicy, place: "inside" },
-    { record: Project, place: "inside" },
     { record: TeamPlan, place: "inside" },
     { record: MarketingDesignSystem, place: "inside" },
     { record: StakeholderProfile, place: "inside" },

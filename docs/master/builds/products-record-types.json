@@ -1,0 +1,137 @@
+{
+  "id": "products-record-types",
+  "realizes": [
+    "C2.2"
+  ],
+  "five_step": "2026-12-26-record-types-strategy-and-products",
+  "decisions": [
+    "EE-184"
+  ],
+  "no_design": "The specification and its failing tests were written first, the owner agreed them on 2026-12-26, and the one record type it asks for is built from it. What it must do is the register packages/naive/src/functions/products/document-contents.json and the rule for what a record is; packages/naive/src/functions/products/record-types-needed.md holds the vetting of the December 23 drafts and the reasons. It writes no program by hand. warranty-claim-code takes the shared register lifecycle, whose model D2 holds. The one thing written by hand is the hold EE-660 asks for: the transitions blocks of product.schema.json and product-capability.schema.json, which let only a person mark a product or a capability live or retired, with their model in docs/master/C2-2-products-apqc-2-0/models/product-status. The generators write the rest, so it has no design module.",
+  "open_choices": [
+    {
+      "choice": "How the claim codes are kept",
+      "options": [
+        "warranty-claim-code, a reference record, one for each code",
+        "one reference record holding the whole list",
+        "the December 23 draft: a claim_codes list inside a warranty policy"
+      ],
+      "recommended": "the first: a claim names a code a check can resolve, and a code changes without a new version of the promise",
+      "changes": "the frozen test",
+      "agreed": "warranty-claim-code, a reference record, one for each code",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "built here"
+    },
+    {
+      "choice": "Where the warranty's terms live, which 11 contents in 4 activities ask for",
+      "options": [
+        "policy of Risk and Compliance with a warranty topic and three more fields, the register's answer today",
+        "the drafted warranty-policy, owned by Products, without its claim_codes"
+      ],
+      "recommended": "the second, told to the Risk and Compliance thread first",
+      "changes": "a type added to this specification",
+      "agreed": "the drafted warranty-policy, owned by Products, without its claim_codes",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "not built here: the Risk and Compliance thread is told first, and the type needs a specification and failing tests of its own"
+    },
+    {
+      "choice": "own-technology",
+      "options": [
+        "reuse product-capability, bet, strategic-initiative and ip-asset, as the register says",
+        "the drafted master record"
+      ],
+      "recommended": "the first for now: no content of the register asks for a readiness level yet",
+      "changes": "nothing in this build",
+      "agreed": "reuse product-capability, bet, strategic-initiative and ip-asset, as the register says",
+      "agreed_by": "Torian, 2026-12-26, cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+      "here": "nothing to build"
+    },
+    {
+      "choice": "What each of the 31 silent activities writes",
+      "options": [
+        "specified under part A of the phase 4 brief"
+      ],
+      "recommended": "not settled here: 215 of their 216 contents already have a holder that exists",
+      "changes": "nothing in this build",
+      "here": "open: the record states no recommendation, so nothing is agreed"
+    }
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: the data model has it, owned by Products, with the class reference: one code a warranty claim is sorted by, a list claims are read against, one record for each code",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: its schema defines code, kind, means, cover, repair_minutes",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: activity 2.3.4.2 Create and manage warranty rules/claim codes for products writes it, and an owed name of the same spelling does not count as a write",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/document-contents.json",
+        "case": "warranty-claim-code: one content of 2.3.4.2 becomes held by its fields: the coverage list, and the fault, repair and trouble codes with the repair time allowed for each (code, kind, means, cover, repair_minutes)",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/record-types-needed.md",
+        "case": "warranty-claim-code: code, means and cover are words; kind is one of fault, repair and trouble; repair_minutes is a whole number from nothing up; and its record and every group in it are closed, so a field nobody specified is refused",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/record-types-needed.md",
+        "case": "warranty-claim-code: a record must carry code, kind and means; cover may be left out for a code under no cover, and repair_minutes for a code with no repair",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/record-types-needed.md",
+        "case": "warranty-claim-code: its schema takes every right record of the specification and refuses every wrong one, the ones given and the ones worked out from the right ones: each field a record must carry left out, each field given a value its shape refuses, and each group given a field nobody specified",
+        "test": "packages/naive/src/checks/needed-record-types-products-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/needed-record-types.ts",
+        "case": "each of the eight rules fails on a made-up type and a copy of one register row, and all eight hold once the type, its schema, its writer, its references and the register's content are there",
+        "test": "packages/naive/src/checks/needed-record-types-test.ts"
+      },
+      {
+        "source": "packages/naive/src/checks/needed-record-types.ts",
+        "case": "a schema whose fields are all there by name and take anything passes the four rules that ask for names and fails the shape, required and example rules",
+        "test": "packages/naive/src/checks/needed-record-types-test.ts"
+      },
+      {
+        "source": "packages/naive/src/functions/products/record-types-needed.md",
+        "case": "the specification holds together before anything is built: each content rests on a specified field, each right record is right and together they fill every field, each wrong record is refused, each reference names a record type the data model has, and the catalog's own generator builds each type to pass the shape, required, reference and example rules",
+        "test": "packages/naive/src/checks/needed-record-types-spec-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/checks/needed-record-types-products-test.ts"
+    ],
+    "skeleton": "36b0e78987de096cb658fc692165fd981ef4287b",
+    "frozen": [
+      "packages/naive/src/checks/needed-record-types-products-test.ts",
+      "packages/naive/src/checks/needed-record-types-products.ts",
+      "packages/naive/src/checks/needed-record-types.ts",
+      "packages/naive/src/checks/needed-record-types-built.ts",
+      "packages/naive/src/checks/needed-record-types-test.ts",
+      "packages/naive/src/checks/needed-record-types-spec-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/checks/needed-record-types-spec-test.ts",
+        "at": "f96c1fd6cdabb059e264b736e412a029772b4d6f",
+        "what": "A renamed question that asks for more: the one case that said none of the four types is in the data model yet now says each is there with the class its specification gives, because the types are built; no other line changes. Nothing agreed clashes with it.",
+        "agreed_by": "EE-689"
+      }
+    ]
+  }
+}

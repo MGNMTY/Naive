@@ -76,7 +76,7 @@ Definition: Runs each project from scope to close. Inside Capabilities only 13.2
 | End state | the project closed with its benefits read against their measures, or stopped by a person |
 | Primary output | project |
 | Outputs | project (Stored); decision: project activation (Decision); project-status-report (Compiled); project-performance (Computed); request: project resources (Request); request: IT requirements (Request); request: lesson learned (Request); measure (Stored, its own definition) |
-| Inputs | project (venture); requirement (boundary); goal (boundary); strategic-initiative (boundary); budget (boundary); team-plan (boundary); people (boundary); measure-reading (function); work-item (need) |
+| Inputs | project (venture); requirement (boundary); goal (boundary); strategic-initiative (boundary); budget (boundary); team-plan (boundary); people (boundary); measure-reading (function) |
 | Controls | portfolio governance (13.2.1); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | projects on time and on budget; benefits realized at close |

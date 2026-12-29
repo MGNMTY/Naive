@@ -10,7 +10,7 @@ import { ValidationInterview } from "../../../../../../records/types/validation-
 // APQC PCF 8.0, element 19968, name: "Validate with customers"
 // APQC PCF 8.0, element 19968, definition: "Creating a process to validate the sales process and the assumptions that underpin the business model. Understand if the products/services have a repeatable, scalable business model around that product."
 // Ours, printed from the slots below, name: "Carry out the assessment of what customers make of the planned experience"
-// Ours, printed from the slots below, definition: "Carry out the assessment of what customers make of the planned experience, so that whether what customers make of the planned experience is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer experience strategy record. It is held against the validation interview record. The evidence is stated by the validation interview record and the validation feedback record. What was found is stated by the customer experience strategy record. Who judges is stated by the validation interview record and the validation feedback record. What is done about it is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, validation interview and validation feedback records. The founder performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Carry out the assessment of what customers make of the planned experience, so that whether what customers make of the planned experience is good enough is known from evidence, and something is done about it. What is looked at is stated by the customer experience strategy record. It is held against the validation interview record. The evidence is stated by the validation interview record and the validation feedback record. What was found is stated by the customer experience strategy record. Who judges is stated by the validation interview record and the validation feedback record. What is done about it is stated by the customer experience strategy record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy, validation interview and validation feedback records. The founder performs it. It compiles customer experience strategy."
 export const e1_2_8_2_5: Element = {
   id: "1.2.8.2.5", level: 5, parent: E1_2_8_2,
   pcf_id: 19968,
@@ -23,8 +23,8 @@ export const e1_2_8_2_5: Element = {
     by: proposed([{ record: ValidationInterview }, { record: ValidationFeedback }], TEMPLATE_DRAFT),
     next: proposed({ record: CustomerExperienceStrategy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerExperienceStrategy, place: "inside" },
     { record: ValidationInterview, place: "inside" },
