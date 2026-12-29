@@ -43,6 +43,7 @@
     "acceptance": [
       "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
     ],
+    "skeleton": "903ad993a625c8afdd6ee8aafa419fb7a093a585",
     "frozen": [
       "packages/daedalus/scripts/ship/before-push-repairs-and-mark-test.ts"
     ],
