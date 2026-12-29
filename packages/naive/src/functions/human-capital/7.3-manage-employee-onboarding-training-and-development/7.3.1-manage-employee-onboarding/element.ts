@@ -4,7 +4,7 @@ import { readersOfWhatItWrites, readsAndWritesExist } from "../../../metamodel/d
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { EmploymentContract, HireSigned, HumanCapitalAgent, OnboardingProgress, OnboardingProgressComputation, ProvisionAccessRequest } from "../../../shared/owed.ts";
+import { HireSigned, HumanCapitalAgent, OnboardingProgress, OnboardingProgressComputation, ProvisionAccessRequest } from "../../../shared/owed.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../records/types/delegation.record.ts";
@@ -14,6 +14,7 @@ import { Process } from "../../../../records/types/process.record.ts";
 import { Role } from "../../../../records/types/role.record.ts";
 import { TrainingPlan } from "../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../records/types/training-record.record.ts";
+import { EmploymentContract } from "../../../../records/types/employment-contract.record.ts";
 
 // APQC PCF 8.0, element 10469, name: "Manage employee onboarding"
 // APQC PCF 8.0, element 10469, definition: "Creating and maintaining various employee on-boarding programs typically known as induction programs in order to ensure that the new employees are effectively introduced to the organization and its existing employees. Examine and evaluate the performance of these induction programs. Execute these programs on the ground level."

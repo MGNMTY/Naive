@@ -1,0 +1,70 @@
+{
+  "use": "write-says-what-it-needs",
+  "who": "a founder who wants to write down a stock item",
+  "wants": "The command that writes a record says which fields it needs, so nobody has to read a schema",
+  "commit": "0722e57c13f9ca6647a2488df3cc88e2f06e30f7",
+  "changed": false,
+  "at": "2026-12-28T09:11:42.655Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I type the command with no file, and it tells me what the file must hold",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts supply-chain/items/test-part write",
+      "exit": 2,
+      "saw": "supply-chain/items/test-part is written from a file that holds the whole record as JSON:\n  naive supply-chain/items/test-part write --input <file.json> --as person\nThe record must have:\n  id: test-part\n  name: text\n  kind: one of part, material, packaging, work-in-progress, finished-good, consumable\n  unit: text. The unit of measure, such as each, kg or carton\nIt may also have: venture, status, sku, gtin, product, on_hand, committed, locations, reorder_point, hazardous, hazard_class, supplier, counted_on, updated\n--input - reads it from what you type or pipe in. Without --as person it is an agent's write, which may wait for your yes.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I write the file it described, and the item is kept",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity sh -c 'printf %s \"$1\" > item.json; shift; \"$@\"' sh '{\"id\":\"test-part\",\"name\":\"TEST part\",\"kind\":\"part\",\"unit\":\"TEST\"}' node packages/naive/src/interfaces/cli/naive.ts supply-chain/items/test-part write --input item.json --as person",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"supply-chain/items/test-part.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"fbfa771cf1d946aa5081777f409200a70f5a028a825287b24d0fe9531fd66512\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"inventory-item\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": \"supply-chain\"\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"inventory-item\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I read it back",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts supply-chain/items/test-part read",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"test-part\",\n  \"name\": \"TEST part\",\n  \"kind\": \"part\",\n  \"unit\": \"TEST\"\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I ask the same of a bill of materials, and it says what each line must have",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts supply-chain/bills-of-materials/test-bill write",
+      "exit": 2,
+      "saw": "supply-chain/bills-of-materials/test-bill is written from a file that holds the whole record as JSON:\n  naive supply-chain/bills-of-materials/test-bill write --input <file.json> --as person\nThe record must have:\n  id: test-bill\n  product: text. The product id it builds\n  lines: a list of at least 1, each a group with item (text), quantity (a number)\nIt may also have: venture, status, revision, makes, assembly_minutes, unit_cost, effective_from, approved_by, supersedes, note, updated\n--input - reads it from what you type or pipe in. Without --as person it is an agent's write, which may wait for your yes.",
+      "missing": []
+    }
+  ]
+}

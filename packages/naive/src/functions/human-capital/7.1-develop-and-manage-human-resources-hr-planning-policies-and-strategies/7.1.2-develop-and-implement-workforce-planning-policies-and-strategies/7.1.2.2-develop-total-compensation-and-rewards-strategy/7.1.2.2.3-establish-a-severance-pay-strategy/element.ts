@@ -3,12 +3,13 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { StrategyTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CompensationPlan, Founder, WorkforceProgramsDecision } from "../../../../../shared/owed.ts";
+import { Founder, WorkforceProgramsDecision } from "../../../../../shared/owed.ts";
 import { Budget } from "../../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Delegation } from "../../../../../../records/types/delegation.record.ts";
 import { MoneySummary } from "../../../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../../../records/types/obligation.record.ts";
+import { CompensationPlan } from "../../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 21645, name: "Establish a severance pay strategy"
 // APQC PCF 8.0, element 21645, definition: "Defining the approach to severance pay, including principles and guidelines, to support workforce transitions while managing financial, legal, and reputational considerations."
