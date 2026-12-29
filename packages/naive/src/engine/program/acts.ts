@@ -117,6 +117,19 @@ export const allows = (a: Act, was: Readonly<Record<string, unknown>> | null, ne
 };
 
 /**
+ * A changed record as it is written over the record as it stands: a field the act does not name, which the task left as it
+ * read it, is taken from what stands now, so the second of two processes that share a record keeps what the first wrote
+ * (EE-608). A field the task set itself stays as the task set it, for `allows` to judge. Pure.
+ */
+export const keepingOthers = (a: Act, read: Readonly<Record<string, unknown>>, now: Readonly<Record<string, unknown>>, next: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+  const theirs = a.act !== "modify" ? [] : [...new Set([...Object.keys(read), ...Object.keys(now)])].filter((k) => !(a.owns as readonly string[]).includes(k) && same(next[k], read[k]) && !same(now[k], read[k]));
+  if (!theirs.length) return next;
+  const kept = new Set(theirs);
+  return { ...Object.fromEntries(Object.entries(next).filter(([k]) => !kept.has(k))), ...Object.fromEntries(theirs.flatMap((k) => k in now ? [[k, now[k]]] : [])) };
+};
+
+/**
  * Whether a person's yes to a draft the door holds may go live. It is held against the draft they were shown, not against
  * the live record: they may change only the fields their task owns, and a yes that changes nothing still makes the draft
  * live. Whether the live record changed since the draft was written is the door's to say (`acceptBaseEffect` in router/router.ts). Pure.

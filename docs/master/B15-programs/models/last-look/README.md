@@ -6,19 +6,19 @@ The model behind [the last look](../../run-lifecycle.md). A run changes the reco
 
 | Config | Guard left out | Result |
 |---|---|---|
-| ll-design.cfg | none | holds in 92 distinct states |
-| ll-nolook.cfg | the run looks once more before it says done | `NoneMissed` breaks in 3 steps: a record is made after the run read, and the run says done |
-| ll-asksall.cfg | it goes back for the new records alone | `AskedOnce` breaks in 4 steps: the second try asks about the first record again |
+| ll-design.cfg | none | holds |
+| ll-nolook.cfg | the run looks once more before it says done | `NoneMissed` breaks: a record is made after the run read, and the run says done |
+| ll-asksall.cfg | it goes back for the new records alone | `AskedOnce` breaks: the second try asks about the first record again |
 | ll-forever.cfg | out of tries, it asks a person | `Bounded` breaks: a record comes after each try, and the run goes round without end |
 
 Run one config with `node packages/daedalus/scripts/tla.ts docs/master/B15-programs/models/last-look ll-design.cfg`.
 
 ## Where the code holds each action
 
-- `Work`: [each task that changes or judges records keeps the ids it was shown](../../../../../packages/naive/src/engine/program/run.ts#L1302-L1304).
-- `Finish` and `GoesBack`, which `LooksAgain` decides: [`appearedSince` names the live records that came since](../../../../../packages/naive/src/engine/program/run.ts#L405-L415). The run asks it [after each activity](../../../../../packages/naive/src/engine/program/run.ts#L1459-L1462) and [once more when every activity is met](../../../../../packages/naive/src/engine/program/run.ts#L1598-L1611).
-- `OnlyNew`: [a task that goes back only for new records leaves out what it was shown before](../../../../../packages/naive/src/engine/program/run.ts#L1015-L1015).
-- `AsksPerson`, which `StopsToAsk` decides: [out of tries, the run asks a person to go on or to end it](../../../../../packages/naive/src/engine/program/run.ts#L1602-L1606).
+- `Work`: [each task that changes or judges records keeps the ids it was shown](../../../../../packages/naive/src/engine/program/run.ts#L1330-L1332).
+- `Finish` and `GoesBack`, which `LooksAgain` decides: [`appearedSince` names the live records that came since](../../../../../packages/naive/src/engine/program/run.ts#L415-L425). The run asks it [after each activity](../../../../../packages/naive/src/engine/program/run.ts#L1487-L1490) and [once more when every activity is met](../../../../../packages/naive/src/engine/program/run.ts#L1626-L1639).
+- `OnlyNew`: [a task that goes back only for new records leaves out what it was shown before](../../../../../packages/naive/src/engine/program/run.ts#L1038-L1038).
+- `AsksPerson`, which `StopsToAsk` decides: [out of tries, the run asks a person to go on or to end it](../../../../../packages/naive/src/engine/program/run.ts#L1630-L1634).
 
 ## Runtime view: a record comes while the run works
 

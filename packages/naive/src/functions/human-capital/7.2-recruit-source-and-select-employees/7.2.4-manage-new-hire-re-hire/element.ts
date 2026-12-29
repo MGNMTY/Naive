@@ -4,7 +4,7 @@ import { readsAndWritesExist } from "../../../metamodel/derivations.ts";
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { AgreementTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CompensationPlan, EmploymentContract, FounderAgreementRequest, HumanCapitalAgent, JobRequisition, ProvisionAccessRequest } from "../../../shared/owed.ts";
+import { FounderAgreementRequest, HumanCapitalAgent, ProvisionAccessRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
@@ -13,6 +13,9 @@ import { FounderAgreement } from "../../../../records/types/founder-agreement.re
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../records/types/ownership.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../records/types/compensation-plan.record.ts";
+import { EmploymentContract } from "../../../../records/types/employment-contract.record.ts";
+import { JobRequisition } from "../../../../records/types/job-requisition.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const EquityGrantRequest = owed("equity-grant", "request", "a request kind with no module yet", "equity grant");

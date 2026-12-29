@@ -39,7 +39,7 @@
 // entity first (D4).
 
 import { createHash } from "node:crypto";
-import { Context, Data, Effect, type Exit, Layer, Option, Schema } from "effect";
+import { Context, Data, Effect, type Exit, Layer, Option, Result, Schema } from "effect";
 import { ShardGroup } from "effect/cluster/ClusterSchema";
 import { Activity, DurableDeferred, Workflow } from "effect/workflow";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
@@ -59,7 +59,7 @@ import { now } from "../../platform/clock.ts";
 import { judgeEffect } from "../caching.ts";
 import { BLOCKS } from "../kinds/blocks.ts";
 import { statesBetween, statusIn } from "../kinds/record-kind.ts";
-import { allows, allowsHeld, misnamed, placeOf, handedOn, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
+import { allows, allowsHeld, handedOn, keepingOthers, misnamed, placeOf, raisedElsewhere, type Act, type ActAnswer, type CreateAct, type ModifyAct } from "./acts.ts";
 import { completerOf, faultOf, leavesOf, restsOnWhatStands, without, type Proposal } from "./ask-first.ts";
 import { behindOf } from "./behind.ts";
 import { suppliesOf } from "./facts.ts";
@@ -247,6 +247,14 @@ const stepsBetween = (type: string, was: unknown, next: Readonly<Record<string, 
   return (statesBetween(b, from, to) ?? []).map((s) => ({ ...next, [b.at]: s }));
 };
 
+/** Whether a record can still take a value a yes sets: any field but its state, and a state the lifecycle leads to from where it stands. Pure. */
+const canStill = (type: string, live: Readonly<Record<string, unknown>>, field: string, value: unknown): boolean => {
+  const b = BLOCKS.find((x) => x.record === typeAt(type) && x.list === null);
+  if (!b || b.at !== field) return true;
+  const from = statusIn(b, live), to = statusIn(b, { ...live, [field]: value });
+  return from !== null && to !== null && statesBetween(b, from, to) !== null;
+};
+
 /** Whether a record already says all a person said, and only its state is still on the way there. Pure. */
 const isStepOf = (type: string, live: Readonly<Record<string, unknown>>, next: Readonly<Record<string, unknown>>): boolean => {
   const at = BLOCKS.find((x) => x.record === typeAt(type) && x.list === null)?.at;
@@ -394,11 +402,13 @@ const changesAny = (t: Task): ModifyAct | null =>
 /** Whether fixed fields already on a record are a person's yes to it. A rule may date what it writes, so there `only` says what still waits. Pure. */
 const hasYes = (t: PersonTask, r: Rec): boolean => typeof t.confirm !== "function" && Object.entries(t.confirm).every(([k, v]) => JSON.stringify(r.value[k]) === JSON.stringify(v))
   && (t.fill ?? []).every((k) => r.value[k] !== undefined && r.value[k] !== null);
-/** Whether a task has work on a record: a person's question that still waits, or a call to a model that is about it. Pure. */
+/** Whether a task has work on a record: a person's question that still waits, a record a label task picks, or a call to a model that is about it. Pure. */
 const hasWorkOn = (t: Task, r: Rec, f: Facts): boolean =>
-  t.kind === "person" ? (t.only ? t.only(r, f) : true) && !hasYes(t, r) : t.kind === "generate" && t.each ? t.each(f).some((b) => b.about === undefined || b.about === r.id) : true;
+  t.kind === "person" ? (t.only ? t.only(r, f) : true) && !hasYes(t, r) : t.kind === "label" ? t.only(r, f) : t.kind === "generate" && t.each ? t.each(f).some((b) => b.about === undefined || b.about === r.id) : true;
 /** The ids of the records at one place. Pure. */
 const idsAt = (all: ReadonlyMap<string, readonly Rec[]>, place: string): ReadonlySet<string> => new Set((all.get(place) ?? []).map((r) => r.id));
+/** Whether a person step remembers which live records it put to the person: every one that may change such a record, also when it names no act. Pure. */
+const showsLive = (t: PersonTask): boolean => t.act?.act !== "create";
 /** Why an activity goes back to its tasks when records came after they read. Pure. */
 const cameSince = (news: readonly string[]): string => `${news.join(", ")} appeared since this was read`;
 /** The act a task's records are changed by: its own, or for a judge the act of the task beside it that changes what it judges. Pure. */
@@ -690,7 +700,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         const base = yield* keeper.version(type, rec.id);
         const held = act?.act === "create" || person !== undefined ? yield* keeper.held(type) : [];
         const draft = person === undefined ? undefined : held.find((r) => r.id === rec.id);
-        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null;
+        let joined: Rec["value"] | null = null, corrected: Rec["value"] | null = null, kept: Rec["value"] | null = null;
         // Asked about a record that did not exist, a person said nothing about a draft somebody wrote of it since.
         if (draft && read.some((r: Open) => r.id === rec.id && r.kept)) return { ok: true, there: true };
         if (draft) {
@@ -716,8 +726,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
             // A request another element raised is not made twice: this ask joins it, so the owner answers both at once (EE-345).
             joined = person === undefined && was?.held === undefined ? joinedAsk(act, was, rec, run) : null;
             corrected = person === undefined ? correctedAsk(act, was, rec) : null;
-            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, corrected ?? rec.value, asked ?? null);
-            const elsewhere = raisedElsewhere(act, was?.value, task) ?? (midway || joined || answer.go === "there-already" ? null : handedOn(act, (at ?? was)?.value, corrected ?? rec.value));
+            // Another process may have changed a field of its own since the task read the record, and that stays (EE-608).
+            if (person === undefined && !joined && !corrected && was && asked) kept = keepingOthers(act, asked, was.value, rec.value);
+            const answer: ActAnswer = midway || joined ? { go: "write" } : allows(act, was?.value ?? null, corrected ?? kept ?? rec.value, asked ?? null);
+            const elsewhere = raisedElsewhere(act, was?.value, task) ?? (midway || joined || answer.go === "there-already" ? null : handedOn(act, (at ?? was)?.value, corrected ?? kept ?? rec.value));
             if (elsewhere) return { ok: false, error: elsewhere };
             if (answer.go === "refuse") return { ok: false, error: answer.why };
             const own = was?.held !== undefined && ours.includes(was) ? was.held : undefined;
@@ -726,7 +738,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           }
         }
         // A decision a person's answer changes carries who said it, a no too, and the name is checked here, never taken from the record.
-        let last = joined ?? corrected ?? rec.value;
+        let last = joined ?? corrected ?? kept ?? rec.value;
         if (person !== undefined && typeAt(type) === DecisionRecord.id) {
           const sign = yield* keeper.signed(read.find((r) => r.id === rec.id)?.value ?? {}, rec.value as unknown as Decision, person);
           if (sign.ok === false) return { ok: false, error: sign.error };
@@ -746,13 +758,13 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         // A person's write is live, so the draft it answers is settled and nobody is asked for it again.
         if (got.ok && !got.held && person !== undefined) yield* keeper.settle(type, rec.id, person);
-        return got;
+        return kept === null ? got : { ...got, value: { ...last } };
       }).pipe(Effect.scoped, Effect.catch((e) => Effect.succeed({ ok: false, error: e.message }))),
     });
     if (w.ok && !w.there && !read.some((r) => r.id === rec.id)) c.made.add(`${type}/${rec.id}`);
     if (person === undefined && w.draft !== undefined) {
       const old = renamed(type, rec.id, w.draft), itself = (f: string): boolean => f === w.draft || f === old, had = c.drafts.get(w.draft);
-      c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: rec.value, asks: w.waits !== true,
+      c.drafts.set(w.draft, { activity, task, type, id: rec.id, value: w.value ?? rec.value, asks: w.waits !== true,
         from: [...new Set([...basedOn, ...had?.from ?? []])].filter((f) => !itself(f)), on: new Set([...had?.on ?? [], ...on].filter((f) => !itself(f))) });
     }
     return w;
@@ -788,13 +800,15 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     say(`${rec.id} is kept in the run and written nowhere until a person ${leaves.length ? `says its ${leaves.join(" and ")}` : "says yes to it"}`);
   });
 
-  /** Works a task's records out by its rule, and writes each one or keeps it for a person. */
+  /** Works a task's records out by its rule, and writes each one or keeps it for a person. Answers why a rule that failed did, and then nothing is written. */
   const compute = Effect.fnUntraced(function* (aid: string, tid: string, t: ComputeTask, records: ReadonlyMap<string, readonly Rec[]>, from: From) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.join(", ")}`));
     const before = records.get(t.writes) ?? [], leaves = leavesOf(t);
+    const made = t.compute(factsOf(handedTo(tid, t, records), c)), worked = Effect.isEffect(made) ? yield* Effect.result(made) : Result.succeed(made);
+    if (Result.isFailure(worked)) return `${tid}: ${worked.failure.message}`;
     // A record of another subject is left to that subject's run. A new record that names no subject has no run to
     // belong to, so it is refused out loud and never written.
-    const out = t.compute(factsOf(handedTo(tid, t, records), c)).filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
+    const out = worked.success.filter((r) => isAbout(c.about, t.act, r) && (whose(c, t.writes, r) === "ours" || (whose(c, t.writes, r) === "none" && !before.some((b) => b.id === r.id))));
     c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), `worked out ${out.length} ${t.writes} record${out.length === 1 ? "" : "s"}`));
     for (const r of out) {
       const stray = whose(c, t.writes, r) === "none";
@@ -804,6 +818,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         : yield* write(aid, tid, t.writes, r, from(r.id), t.act, before);
       c.lines.push(writeLine(aid, tid, t, before, r.id, w));
     }
+    return null;
   });
 
   /** The records kept for a person that rest on something that changed since, in one activity and place. Pure. */
@@ -822,24 +837,31 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       forget(tid);
       c.lines.push({ activity: aid, task: tid, note: "something it was worked out from changed while a person was asked, so it is worked out again" });
       const records = seenBy(all, placesOf(t));
-      if (t.kind === "compute") yield* compute(aid, tid, t, records, builtFrom(all, t)); else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
+      // A rule that fails here keeps nothing, and the run says why in a line of its own.
+      if (t.kind === "compute") { const why = yield* compute(aid, tid, t, records, builtFrom(all, t)); if (why) c.lines.push(lineOf(aid, tid, stepAt(t, "compute"), why)); }
+      else yield* generate(aid, tid, t, records, builtFrom(all, t), null);
     }
     return all;
   });
   /** Drops what a task kept for a person, before it works it out again. */
   const forget = (tid: string): void => { for (const [k, x] of [...c.proposed]) if (x.task === tid) c.proposed.delete(k); };
 
-  const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, before?: ReadonlySet<string>) {
+  /** The new records of a task that a person was asked about in this run or said no to, by id and by what each is about. */
+  const putBefore = (t: GenerateTask): ReadonlySet<string> => new Set([...[...c.proposed.values()].filter((x) => x.place === t.writes), ...[...c.turnedDown].flatMap(([k, v]) => k.startsWith(`${t.writes}/`) ? [{ id: k.slice(t.writes.length + 1), value: JSON.parse(v) as Rec["value"] }] : [])]
+    .flatMap((r) => [r.id, ...(t.act?.act === "create" ? [aboutOf(t.act, r)] : [])]).filter((x) => x !== ""));
+
+  const generate = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, before?: ReadonlySet<string>, put: ReadonlySet<string> = new Set()) {
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${t.reads.map((r) => `${r} (${records.get(r)?.length ?? 0})`).join(", ")}`));
     const seen = handedTo(tid, t, records), looksFor = t.search?.(factsOf(seen, c)) ?? null, pages = looksFor === null ? null : (yield* look(aid, tid, t, looksFor)).pages;
-    if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (seen.get(r) ?? []).map((x) => x.value)])) });
+    if (!t.each) return yield* draft(aid, tid, t, records, from, reason, pages, put, { about: c.about, inputs: Object.fromEntries(t.reads.map((r) => [r, (seen.get(r) ?? []).map((x) => x.value)])) });
     const current = records.get(t.writes) ?? [], wanted = t.texts?.(factsOf(seen, c)) ?? [];
     if (wanted.length) c.texts = yield* textsOf(wanted);
     const briefs = t.each(factsOf(seen, c)).filter((b) => (c.about === undefined || b.about === undefined || b.about === c.about)
       && !(b.about !== undefined && before?.has(b.about) && current.find((r) => r.id === b.about)?.held === undefined)
+      && !(b.about !== undefined && put.has(b.about))
       && whose(c, t.writes, { id: b.about ?? "", value: { ...current.find((r) => r.id === b.about)?.value, ...b.fixed } }) !== "another");
     if (!briefs.length) c.lines.push(lineOf(aid, tid, stepAt(t, "generate"), `no ${t.writes} to write, so no model is asked`));
-    for (const b of briefs) yield* draft(aid, tid, t, records, from, reason, pages, { ...b, about: b.about ?? c.about });
+    for (const b of briefs) yield* draft(aid, tid, t, records, from, reason, pages, put, { ...b, about: b.about ?? c.about });
   });
 
   /** Naive's own search for a task (EE-547), made once in a run whatever happens after it: what came back is kept with the run. */
@@ -864,7 +886,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
   });
 
   /** Asks the model for one brief, checks what it wrote and writes it through the door. */
-  const draft = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, pages: Found["pages"] | null, brief: Omit<Brief, "about"> & { readonly about: string | undefined }) {
+  const draft = Effect.fnUntraced(function* (aid: string, tid: string, t: GenerateTask, records: ReadonlyMap<string, readonly Rec[]>, from: From, reason: string | null, pages: Found["pages"] | null, put: ReadonlySet<string>, brief: Omit<Brief, "about"> & { readonly about: string | undefined }) {
     let error: string | null = null;
     const seen = handedTo(tid, t, records), leaves = leavesOf(t);
     // Where the model wrote whole records as it saw fit, a try after the first is shown them, so it mends the ones a check refused.
@@ -916,6 +938,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${drafts.length} draft${drafts.length === 1 ? "" : "s"} valid against ${t.schema}${t.owns ? `, taking only ${t.owns.join(", ")}` : ""}`));
       for (const checked of drafts) {
         const d = t.finish?.(checked, factsOf(seen, c), drafts) ?? checked;
+        if (put.has(d.id)) { c.lines.push(lineOf(aid, tid, stepAt(t, "validate"), `${d.id} was put to a person already, so it stands as they were asked about it`)); continue; }
         if (leaves !== null) { yield* propose(aid, tid, t, leaves, d, from(d.id), current); continue; }
         const w = yield* write(aid, tid, t.writes, d, from(d.id), t.act, current);
         c.lines.push(writeLine(aid, tid, t, current, d.id, w));
@@ -1037,7 +1060,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     /** What waits by the records as they are now, with whatever is kept for this person worked out again where it has to be. */
     const fresh = Effect.fnUntraced(function* () { return yield* standing(seenBy(yield* rework(aid, t.writes, yield* readAll()), [])); });
     let at = keeps() ? yield* fresh() : yield* standing(records), left: readonly Open[] = at.open;
-    if (changesAny(t)) c.shown.set(tid, idsAt(at.now, t.writes));
+    if (showsLive(t)) c.shown.set(tid, idsAt(at.now, t.writes));
     for (const [id, first] of at.later) c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `${id} is not asked about yet: it was built on ${first.map(nameOfDraft).join(", ")}, which waits for a person first`));
     if (!left.length) { c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `nothing of ${t.writes} to confirm, so no one is asked`)); return; }
     c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `read ${left.map((r) => r.id).join(", ")}`));
@@ -1079,7 +1102,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         c.lines.push(lineOf(aid, tid, stepAt(t, "read"), `the records changed while this question stood, so it is worked out again${gone.length ? `; ${gone.join(", ")} no longer waits for an answer` : ""}`));
         // News is no failed try, so the tries start again. The records changed first, so this ends when they stop changing.
         c.tries.set(aid, 0);
-        if (changesAny(t)) c.shown.set(tid, idsAt(at.now, t.writes));
+        if (showsLive(t)) c.shown.set(tid, idsAt(at.now, t.writes));
         left = at.open;
         continue;
       }
@@ -1151,7 +1174,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         if (kept && old.has(was.id)) { again("something it was worked out from changed after it was asked about, so it was worked out again. Read it once more"); continue; }
         // What they said of a field somebody else changed meanwhile is never dropped: they see what stands now, and are asked again.
         const stands = r ?? (at.now.get(t.writes) ?? []).find((x) => x.id === was.id);
-        const theirs = r || !stands || one.answer !== "confirm" ? [] : fill.filter(([k, v]) => !same(stands.value[k], was.value[k]) && !same(stands.value[k], v)).map(([k]) => k);
+        // A yes that sets fields itself says those too. Its state counts only while the record can still take that step, so an approval that came too late is told so and not asked again.
+        const sets = stands && typeof yes !== "function" ? Object.entries(yes).filter(([k, v]) => canStill(t.writes, stands.value, k, v)) : [];
+        const theirs = r || !stands || one.answer !== "confirm" ? [] : [...fill, ...sets].filter(([k, v]) => !same(stands.value[k], was.value[k]) && !same(stands.value[k], v)).map(([k]) => k);
         if (theirs.length) { crossed.add(was.id); again(`${theirs.join(" and ")} changed after it was asked about, so see what stands now and answer again`); continue; }
         if (!r) { if (one.answer === "confirm") c.back.set(key(was), "something it rests on changed before the answer came"); done.add(was.id); tell(`${was.id} no longer waits for this answer, because the records changed since it was asked, so nothing is written`); continue; }
         if (one.answer === "confirm" && JSON.stringify(r.value) !== JSON.stringify(was.value)) { again("the record changed after it was asked about"); continue; }
@@ -1179,6 +1204,9 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
           if (barred !== null) { again(barred); continue; }
         }
         const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...r.value, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
+        // A no may write too, and is not written over what somebody else gave that field while the person answered.
+        const over = one.answer === "confirm" ? [] : Object.keys(value).filter((k) => !same(r.value[k], was.value[k]) && !same(r.value[k], value[k]));
+        if (over.length) { crossed.add(was.id); again(`${over.join(" and ")} changed after it was asked about, so see what stands now and answer again`); continue; }
         const lacks = one.answer === "confirm" ? (t.fill ?? []).filter((k) => value[k] === undefined || value[k] === null) : [];
         if (lacks.length) { again(`it still has no ${lacks.join(" and no ")}`); continue; }
         if (one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held)) {
@@ -1303,10 +1331,10 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     if (any && t.kind !== "person") c.shown.set(tid, idsAt(records, any.place));
     if (t.kind === "judge") c.shown.set(tid, idsAt(records, t.judges));
     switch (t.kind) {
-      case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before); break;
+      case "generate": yield* generate(aid, tid, t, records, builtFrom(all, t), reason, before, c.again.has(aid) ? putBefore(t) : undefined); break;
       case "judge": yield* judge(aid, tid, t, records, c.again.has(aid)); break;
       case "label": yield* label(aid, tid, t, records, builtFrom(all, t), before); break;
-      case "compute": yield* compute(aid, tid, t, records, builtFrom(all, t)); break;
+      case "compute": return yield* compute(aid, tid, t, records, builtFrom(all, t));
       case "rule": {
         const r = yield* Activity.make({
           name: `rule/${tid}/${rules++}`, success: Schema.Struct({ ok: Schema.Boolean, why: Schema.String }), error: Schema.String,

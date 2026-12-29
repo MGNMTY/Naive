@@ -64,6 +64,10 @@
           "text": {
             "type": "string",
             "minLength": 1
+          },
+          "role": {
+            "type": "string",
+            "description": "The position that makes them worth quoting, as printed"
           }
         }
       }
@@ -102,6 +106,17 @@
     "approval": {
       "type": "string",
       "description": "The decision id in which a person approved this exact text"
+    },
+    "contact": {
+      "type": "string",
+      "description": "The person or role id who answers questions about it. No phone number or email is kept here"
+    },
+    "attachments": {
+      "type": "array",
+      "description": "The artifact ids of the pictures and files sent with it",
+      "items": {
+        "type": "string"
+      }
     },
     "updated": {
       "type": "string",
