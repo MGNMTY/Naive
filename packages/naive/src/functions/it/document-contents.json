@@ -4986,14 +4986,14 @@
    "document": "IT dependency log",
    "alternative": "Map of what waits on what across projects and services",
    "basis": "sourced",
-   "source": "https://democracy.cityoflondon.gov.uk/documents/s222692/10%20App%204d%20Dependencies.pdf",
+   "source": "https://pmresourcehub.com/library/inter-project-dependency-register-template-free-word-download/",
    "writes": [],
    "contents": [
     {
      "item": "Which project waits for which other project, service or supplier, and for what",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted project-dependency would, in its needer, giver and needed, one record for each link; project.milestones[] name only the project's own steps.",
+     "note": "no record type in the model holds it; drafted project-dependency would, in its needer, giver and needed, one record for each link; project.milestones[] name only the project's own steps. Part of this is not in the source of this row (a service or a supplier as the one waited for; the source has projects on both sides): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -5001,7 +5001,7 @@
      "item": "The day each awaited thing is needed",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted project-dependency would, in its needed_by, the last day the other side can deliver without moving the step that waits. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds it; drafted project-dependency would, in its needed_by, the last day the other side can deliver without moving the step that waits.",
      "fields": [],
      "holder": null
     },
@@ -5017,7 +5017,7 @@
      "item": "The day the other side says it will come, set against the day it is needed",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted project-dependency would, in its promised_for beside needed_by; project.status speaks of one project and never of what it waits on. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds it; drafted project-dependency would, in its promised_for beside needed_by; project.status speaks of one project and never of what it waits on.",
      "fields": [],
      "holder": null
     },
@@ -5041,7 +5041,7 @@
      "item": "Which scarce person, agent or skill several pieces of work need at once",
      "state": "absent",
      "fix": "add-field",
-     "note": "no record type in the model holds it; drafted project-dependency would, in its kind shares, for two pieces of work that draw on the same people, with clash for who gets them first; skill.needed_by lists roles and no dates. Not in the source of this row: our own addition.",
+     "note": "no record type in the model holds it; drafted project-dependency would, in its kind shares, for two pieces of work that draw on the same people, with clash for who gets them first; skill.needed_by lists roles and no dates. Part of this is not in the source of this row (an agent or a skill, and what several pieces of work need at once; the source has a person moving from one project to another): our own addition.",
      "fields": [],
      "holder": null
     },
@@ -10957,7 +10957,7 @@
    "document": "Build or buy analysis",
    "alternative": "Business case with the build and buy options",
    "basis": "sourced",
-   "source": "https://science.osti.gov/-/media/SCMS/Management-Systems/ITM/OIM-Template-Alternative-Analysis.docx",
+   "source": "https://documents.cabq.gov/pcr/3%20-%20paa.pdf",
    "writes": [
     "decision-record"
    ],
@@ -10966,7 +10966,7 @@
      "item": "The need the solution must answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "requirement.statement holds one thing that must hold for the business, so the need is the set of requirements the analysis reads and it is not copied.",
+     "note": "requirement.statement holds one thing that must hold for the business, so the need is the set of requirements the analysis reads and it is not copied. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "requirement"
     },
@@ -10974,7 +10974,7 @@
      "item": "The options compared, build, buy, reuse and do nothing",
      "state": "held",
      "fix": null,
-     "note": "decision-record.candidates[].label names each idea on the table while the choice is open, so build, buy, reuse and do nothing are four candidates of one decision.",
+     "note": "decision-record.candidates[].label names each idea on the table while the choice is open, so build, buy, reuse and do nothing are four candidates of one decision. Part of this is not in the source of this row (build and buy as options of their own; the source asks for solutions already in use and for doing nothing): our own addition.",
      "fields": [
       "decision-record.candidates[].label"
      ]
@@ -10991,7 +10991,7 @@
      "item": "What speaks for and against each option",
      "state": "held",
      "fix": null,
-     "note": "decision-record.reasons[].kind marks each claim as for, against or context and carries its citations, which holds the comparison in words.",
+     "note": "decision-record.reasons[].kind marks each claim as for, against or context and carries its citations, which holds the comparison in words. Part of this is not in the source of this row (the claims in words; the source has one evaluation sheet for each option): our own addition.",
      "fields": [
       "decision-record.reasons[].kind"
      ]
@@ -11000,7 +11000,7 @@
      "item": "What each option would cost to start and to run",
      "state": "absent",
      "fix": "add-field",
-     "note": "decision-record gains candidates[].cost, the money the option takes to start and to run over the years compared, because spend-register holds only what the business already pays and not an option it may refuse. Part of this is not in the source of this row (the running cost of every option; operating cost is asked for the preferred one only): our own addition.",
+     "note": "decision-record gains candidates[].cost, the money the option takes to start and to run over the years compared, because spend-register holds only what the business already pays and not an option it may refuse. Part of this is not in the source of this row (the cost to start apart from the cost to run): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -11008,7 +11008,7 @@
      "item": "Limits every option must respect",
      "state": "absent",
      "fix": "other-record",
-     "note": "constraints.must_not[].statement holds what the business must not do whichever way it gets the solution, with the reason beside it.",
+     "note": "constraints.must_not[].statement holds what the business must not do whichever way it gets the solution, with the reason beside it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "constraints"
     },
@@ -11016,7 +11016,7 @@
      "item": "The option chosen, by whom and when",
      "state": "held",
      "fix": null,
-     "note": "decision-record.answer holds the chosen option, and decided_by and decided_at beside it hold who settled it and when. Part of this is not in the source of this row (by whom and when it was chosen): our own addition.",
+     "note": "decision-record.answer holds the chosen option, and decided_by and decided_at beside it hold who settled it and when.",
      "fields": [
       "decision-record.answer"
      ]

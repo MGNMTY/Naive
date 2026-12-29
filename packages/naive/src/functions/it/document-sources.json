@@ -903,15 +903,16 @@
   },
   {
    "activity": "8.2.5.7",
-   "url": "https://democracy.cityoflondon.gov.uk/documents/s222692/10%20App%204d%20Dependencies.pdf",
-   "opened": "2026-12-28",
+   "url": "https://pmresourcehub.com/library/inter-project-dependency-register-template-free-word-download/",
+   "opened": "2026-12-29",
    "headings": [
-    "Description of the Dependency",
-    "Dependency Impact Description",
-    "Control actions",
-    "Dependency owner",
-    "Action dependencies",
-    "Confidence in the estimation"
+    "Core Data Columns",
+    "The Provider (The “Give”)",
+    "The Receiver (The “Get”)",
+    "Required Date (The Need)",
+    "Agreed/Committed Date (The Promise)",
+    "The Mitigation Plan",
+    "The Master Table Columns"
    ]
   },
   {
@@ -2020,16 +2021,15 @@
   },
   {
    "activity": "8.5.1.1",
-   "url": "https://science.osti.gov/-/media/SCMS/Management-Systems/ITM/OIM-Template-Alternative-Analysis.docx",
-   "opened": "2026-12-28",
+   "url": "https://documents.cabq.gov/pcr/3%20-%20paa.pdf",
+   "opened": "2026-12-29",
    "headings": [
-    "Business Need",
-    "Assumptions and Constraints",
-    "Alternatives Analysis",
-    "Criteria Matrix",
-    "Preferred Solution",
-    "Financial Considerations",
-    "Decision Matrix"
+    "DESCRIBE THE RESEARCH PERFORMED FOR THIS ANALYSIS",
+    "SUMMARIZE EXISTING SOLUTIONS ALREADY USED BY THE CITY",
+    "DESCRIBE THE CRITERIA BY WHICH YOU WILL DETERMINE THE BEST ALTERNATIVE",
+    "COMPLETE THE ALTERNATIVES ANALYSIS SPREADSHEET",
+    "ESTABLISH THE PROPOSED ALTERNATIVE",
+    "DECISION CONDITIONS"
    ]
   },
   {
