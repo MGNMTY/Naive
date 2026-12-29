@@ -2,7 +2,7 @@
 // (docs/master/C5-channels-activities-conversations-identity-and-con/reaching-an-outside-tool.md, EE-553).
 //
 //   const port = yield* Connections;
-//   const { connection, link } = yield* port.askToSignIn(who, service);   // a link for this person, good for half an hour
+//   const { connection, link } = yield* port.askToSignIn(who, service);   // a link for this person, good until Nango says it ends
 //   yield* port.signedIn(who, service, connection);                       // "connected", or "waiting", or "expired"
 //   yield* port.read(who, connection, job, input);
 //   yield* port.change(who, connection, job, { key, input, covers });   // at most once in the tool for one key
@@ -137,7 +137,7 @@ export const ConnectionsLive = Layer.effect(Connections, Effect.gen(function* ()
     const found = yield* outside.find({ service: service.id, ref: mine.ref });
     const notYet = { is: mine.over ? "expired" : "waiting" } as const;
     if (!found?.works) return notYet;
-    // Nango may still hold a sign-in that the service refuses, until the person signs in again.
+    // A sign-in that the vendor still holds may be refused by the service, until the person signs in again.
     const account = yield* service.whose.pipe(Effect.provideService(ReaderOf, readOver(found.outside)), noticing(who, connection), Effect.catchTag("SignInRefused", () => Effect.succeed(null)));
     if (account === null) return notYet;
     // A sign-in that now belongs to another account is not used any more, also when the connection was connected.

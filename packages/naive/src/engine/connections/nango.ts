@@ -8,10 +8,10 @@
 // Each request is one span with Nango's status and its id for the call. It holds no address of a request, because one
 // names a sign-in, and none of what was sent. Our trace id is not sent.
 //
-// When Gmail itself says no, Nango answers 424 `script_http_error` with Gmail's own status under `upstream`. Once a
-// person took the access away at Google, the same 424 holds Nango's own error inside, `invalid_credentials`, and its status is
-// not Gmail's. No receipt of a real run shows either yet (./README.md). When Nango itself turns a call down (a 4xx of its
-// own), the call never reached Gmail, so it failed. Every other failure of a change does not say whether Gmail acted,
+// What this code expects, which no receipt of a real run shows yet (./README.md): when Gmail itself says no, a 424
+// `script_http_error` with Gmail's own status under `upstream`; and once a person took the access away at Google, the
+// same 424 with Nango's own `invalid_credentials` inside; and a 4xx of Nango's own only for a call that never
+// reached Gmail, so that one failed. Every other failure of a change does not say whether Gmail acted,
 // so it counts as no answer, and the change is looked up.
 
 import { Config, DateTime, Effect, Layer, Redacted, Schedule, Schema } from "effect";
@@ -29,7 +29,7 @@ const GONE: ReadonlySet<string> = new Set(["invalid_credentials", "connection_no
 const Inside = Schema.Struct({ error: Schema.Struct({ code: Schema.String }) });
 /** Nango's own error inside a tool's. Its code is a word, and Gmail's is a number. Pure. */
 const insideOf = (payload: unknown): string | null => Schema.is(Inside)(payload) ? payload.error.code : null;
-/** Google says "too many" with a 403 as well as a 429, and names it in the reason. Pure. */
+/** "Too many" is expected as a 429, or as a 403 that names it in the reason. Pure. */
 const tooMany = (up: { readonly status: number; readonly body?: unknown }): boolean => up.status === 429 || up.status === 403 && /"reason":"(?:userRateLimitExceeded|rateLimitExceeded|dailyLimitExceeded|quotaExceeded)"/.test(JSON.stringify(up.body) ?? "");
 /** How long to wait, in milliseconds, as the answer says it. Pure. */
 const waitOf = (headers: Readonly<Record<string, string | undefined>>, now: number): number | null => {

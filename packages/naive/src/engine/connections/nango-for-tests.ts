@@ -1,6 +1,6 @@
 // A stand-in for Nango and the Gmail behind it, for tests: it speaks Nango's HTTP, keeps drafts and sent mail, and can lose an
 // answer. It proves what our side does, and never what Gmail does. It
-// answers as ./README.md says the code expects of them, down to a draft's Message-ID, which Gmail replaces with its own.
+// answers as ./README.md says the code expects of them, down to a search for a draft by our Message-ID, which finds nothing.
 import { Effect } from "effect";
 import * as Base64Url from "effect/encoding/Base64Url";
 import { HttpClient, HttpClientResponse } from "effect/http";

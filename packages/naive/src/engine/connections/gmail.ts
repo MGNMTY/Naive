@@ -50,10 +50,10 @@ const leftIn = (read: ReadOver, thread: string) => Effect.map(ifThere(read(conve
 
 const DraftKept = Schema.Struct({ draft: Schema.String, thread: Schema.String });
 /**
- * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. Gmail keeps it and cannot search
- * for it, and it replaces a Message-ID with its own. So the drafts since then whose subject holds the same words are listed, and
- * that header of each is read. A longer subject with those words in it is found too, and no other draft is opened. Gmail drops the header once a person
- * changes the draft, so one that is found and has no mark may be ours, and a person has to look. One whose subject the person changed, or that
+ * `mark` is a header of our own, by which a draft is found again when Gmail's answer was lost. The code expects Gmail to keep
+ * it, to have no search for it, and to replace a Message-ID with its own (./README.md). So the drafts since then whose subject holds the same words are listed, and
+ * that header of each is read. A longer subject with those words in it is found too, and no other draft is opened. The code expects Gmail to drop the
+ * header once a person changes the draft, so one that is found and has no mark may be ours, and a person has to look. One whose subject the person changed, or that
  * they sent themselves, is not found, and a second draft is made. It leaves only with a yes of its own.
  */
 const makeDraft: ChangeJob<{ readonly raw: string; readonly mark: string; readonly subject: Effect.Effect<string, ConnectionError> }, typeof Ids.Type, typeof DraftKept.Type> = {
@@ -72,8 +72,8 @@ const SentKept = Schema.Struct({ mail: Schema.String, thread: Schema.String });
 const sendDraft: ChangeJob<typeof DraftKept.Type, typeof Ids.Type, typeof SentKept.Type> = {
   ...job("mail-send", "send-draft", ({ draft }) => ({ id: draft }), Ids),
   kept: SentKept, keep: (o) => ({ mail: o.id, thread: o.threadId }),
-  // The mail is in the draft's own conversation once it left, and the draft waits until then. With neither, the person deleted
-  // one of them, and Gmail cannot say which.
+  // Expected (./README.md): the mail is in the draft's own conversation once it left, and the draft waits until then. With
+  // neither, one of them was deleted, and this look cannot tell which.
   look: Effect.fnUntraced(function* ({ draft, thread }, _at, read) {
     const mail = yield* leftIn(read, thread);
     return mail !== null ? { there: { mail, thread } } : (yield* waiting(read, draft)) ? "not-there" : "cannot-tell";

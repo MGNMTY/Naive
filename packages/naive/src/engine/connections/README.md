@@ -21,7 +21,7 @@ Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of
 
 ## Signing in
 
-1. `askToSignIn(who, GMAIL)` gives a connection and a link that is good for half an hour. The link holds a secret: give it to that person, and never store or log it.
+1. `askToSignIn(who, GMAIL)` gives a connection and a link, with the time until which Nango keeps the link open. The link holds a secret: give it to that person, and never store or log it.
 2. Ask `signedIn(who, GMAIL, connection)` every few seconds. It says `connected` with the address of the account, `waiting` or `expired`. While the sign-in is of another account than the connection was made with, it fails with `another-account`.
 3. Show the address. If it is the wrong account, call `end` and ask again. A connection that is connected gets no new link (`connected-already`), because the link could bring in another account behind it. A sign-in that turns out to be of another account makes the connection `failing`.
 
@@ -47,16 +47,19 @@ stateDiagram-v2
 
 An unclear mail is looked for only once it can no longer land, three minutes after it left. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, or the connection is not connected any more, a person looks, and `looked` keeps what they saw.
 
-A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. Gmail drops that header once a person changes the draft. Gmail finds every draft whose subject holds the same words. So one of those with no mark means a person has to look, and no second draft is made. A lost draft whose subject the person changed, or that they sent themselves, is not found, and a second one is made. It waits for a yes like any other.
+A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. The code expects Gmail to drop that header once a person changes the draft, and to find every draft whose subject holds the same words. So one of those with no mark means a person has to look, and no second draft is made. A lost draft whose subject the person changed, or that they sent themselves, is not found, and a second one is made. It waits for a yes like any other.
 
 ## What it expects of Gmail and Nango
 
-The code rests on these, and the stand-in answers this way. No run on a real account has left a receipt, so none of them is proved.
+These are expectations and not findings. The code rests on them, and the stand-in answers this way. No run on a real account has left a receipt, so this folder does not show that any of them is so.
 
 - Gmail replaces a draft's Message-ID with its own, so a draft cannot be found by ours.
-- Gmail keeps a header of our own on a draft until a person changes the draft. Then it rewrites the mail without it.
-- A sent mail is in its draft's own conversation.
-- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. When the person took the access away at Google, the same 424 holds Nango's own `invalid_credentials`.
+- Gmail keeps a header of our own on a draft until a person changes the draft. Then it rewrites the mail without it. It has no search for such a header.
+- A search for words in the subject finds every draft whose subject holds them.
+- A sent mail is in its draft's own conversation, and the draft waits until the mail has left.
+- Too many calls are a 429, or a 403 whose reason says so.
+- Nango gives Gmail's own no as a 424 with Gmail's status under `upstream`. When the person took the access away at Google, the same 424 holds Nango's own `invalid_credentials`. A 4xx of Nango's own is for a call that never reached Gmail.
+- Nango may still hold a sign-in that Gmail refuses, until the person signs in again.
 
 ## Run and test
 
