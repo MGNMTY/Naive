@@ -4,8 +4,8 @@
  "function": "marketing-and-sales",
  "baseline": {
   "items": 1132,
-  "held": 352,
-  "partly": 84,
+  "held": 353,
+  "partly": 83,
   "absent": 696,
   "noHolder": 39,
   "uncovered": 0
@@ -10559,14 +10559,13 @@
     },
     {
      "item": "Delivery dates and the points where the customer has to approve",
-     "state": "partly",
-     "fix": "other-record",
-     "note": "service-solution.hands_over[].approves says what the customer has to approve and service-solution.steps[].due the day of a step. The day each thing is delivered is service-engagement.deliverables[].due, on a record this activity does not write.",
+     "state": "held",
+     "fix": null,
+     "note": "service-solution.steps[].due is the day of each step, a delivery included, and service-solution.hands_over[].approves says what the customer has to approve.",
      "fields": [
-      "service-solution.hands_over[].approves",
-      "service-solution.steps[].due"
-     ],
-     "holder": "service-engagement"
+      "service-solution.steps[].due",
+      "service-solution.hands_over[].approves"
+     ]
     }
    ]
   },
