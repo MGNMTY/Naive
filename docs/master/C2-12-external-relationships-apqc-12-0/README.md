@@ -355,9 +355,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Part of the re-derived contract named at the top of this page, with the owner named there: record schemas for `meeting-obligation` and 12's part of the out log, the relationship's investor and board member roles, and retiring the stored `stakeholder-update` and `press-release` with a migration.
 - `engagement-program` has its schema and its contract now; no program writes it yet.
-- One build contract each for those types, with lifecycle models, and the `partner` contract folded into the relationship.
+- One build contract each for `meeting-obligation` and 12's part of the out log, with lifecycle models, and the `partner` contract folded into the relationship.
 - The writers of all 6 record types declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The checks of conditions ER-4 to ER-9.
