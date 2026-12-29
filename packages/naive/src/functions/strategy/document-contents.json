@@ -1,6 +1,6 @@
 {
  "version": "0.1.0",
- "note": "What each of Strategy's activities must produce, and whether a record it writes can hold it. The contents come from published templates and named methods, named per row in source; the state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
+ "note": "What each of Strategy's activities must produce, and whether a record it writes can hold it. Each row names in source what it cites, and document-sources.json holds the headings found there for each row whose basis is sourced. A note may say that a content, or a part of it, is not in what its row cites, and whether it comes from APQC's definition, from another document or from us. That is our own reading, and no check decides it. The state of each item is checked against the record schemas by packages/naive/src/checks/check-document-contents.ts. held means a field holds it, partly means a field holds part of it, absent means nothing the activity writes can hold it. fix is what would close it: other-record (a record type that already exists), add-field (a field the record definition lacks) or drop (not ours to hold).",
  "function": "strategy",
  "baseline": {
   "items": 466,
@@ -46,7 +46,7 @@
      "item": "The strategy each rival is running",
      "state": "absent",
      "fix": "add-field",
-     "note": "competitor gains strategy, a sentence on the play it is running; next_move.prediction is the next move, not the current strategy",
+     "note": "competitor gains strategy, a sentence on the play it is running; next_move.prediction is the next move, not the current strategy. Part of this is not in the source of this row (the overall strategy each rival is running): from APQC's definition of the activity.",
      "fields": [],
      "holder": "competitor"
     },
@@ -79,7 +79,7 @@
      "item": "Each of the five forces with the evidence for it",
      "state": "held",
      "fix": null,
-     "note": "supplier_power, buyer_power, threat_of_entrants, threat_of_substitutes and rivalry are enum cells, each with status, value and evidence",
+     "note": "supplier_power, buyer_power, threat_of_entrants, threat_of_substitutes and rivalry are enum cells, each with status, value and evidence. Part of this is not in the source of this row (the evidence for each force): our own addition.",
      "fields": [
       "industry-anatomy.cells.rivalry"
      ]
@@ -88,7 +88,7 @@
      "item": "Benchmarks of price, process and performance against named rivals",
      "state": "partly",
      "fix": "add-field",
-     "note": "price per rival is held; no process or performance measure can be set against a named rival; competitor gains benchmarks (metric, ours, theirs, as of)",
+     "note": "price per rival is held; no process or performance measure can be set against a named rival; competitor gains benchmarks (metric, ours, theirs, as of). Not in the source of this row: our own addition.",
      "fields": [
       "competitor.price.text"
      ],
@@ -98,7 +98,7 @@
      "item": "What each force means for the business",
      "state": "partly",
      "fix": "add-field",
-     "note": "note is a reader's aside on the cell, not the implication; anatomy-cell gains implication so each force says what it means for this business",
+     "note": "note is a reader's aside on the cell, not the implication; anatomy-cell gains implication so each force says what it means for this business. Not in the source of this row: our own addition.",
      "fields": [
       "industry-anatomy.cells.rivalry.note"
      ],
@@ -122,7 +122,7 @@
      "item": "Every existing product or service that answers the same need, including doing nothing",
      "state": "held",
      "fix": null,
-     "note": "kind alternative is defined as what the customer does instead, doing nothing included",
+     "note": "kind alternative is defined as what the customer does instead, doing nothing included. Part of this is not in the source of this row (every existing product or service on the market that answers the need): from APQC's definition of the activity.",
      "fields": [
       "competitor.kind"
      ]
@@ -131,7 +131,7 @@
      "item": "What switching would cost the customer",
      "state": "absent",
      "fix": "add-field",
-     "note": "competitor gains switching_cost, what the customer gives up or pays to move off the alternative",
+     "note": "competitor gains switching_cost, what the customer gives up or pays to move off the alternative. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "competitor"
     },
@@ -152,7 +152,7 @@
    "document": "Market analysis",
    "alternative": "Economic outlook memo",
    "basis": "sourced",
-   "source": "https://science.osti.gov/-/media/sbir/pdf/Application_Resources/2024/DOE-Market-Research-Report-Battery-Storage-121823.pdf",
+   "source": "https://marketintelligencetools.com/templates/downloads/trend-report-template-blank.docx",
    "writes": [
     "market-analysis",
     "industry-anatomy"
@@ -162,7 +162,7 @@
      "item": "Macroeconomic movements with medium to long-term bearing",
      "state": "held",
      "fix": null,
-     "note": "trend plus why_now carries the movement and its bearing",
+     "note": "trend plus why_now carries the movement and its bearing. Part of this is not in the source of this row (the medium to long-term bearing): from APQC's definition of the activity.",
      "fields": [
       "market-analysis.trends[].trend"
      ]
@@ -181,7 +181,7 @@
      "item": "The immediate value chain",
      "state": "absent",
      "fix": "add-field",
-     "note": "nothing names the steps from supplier to buyer or who occupies each; industry-anatomy's supplier_power and buyer_power grade the chain's strength without describing it; market-analysis gains value_chain",
+     "note": "nothing names the steps from supplier to buyer or who occupies each; industry-anatomy's supplier_power and buyer_power grade the chain's strength without describing it; market-analysis gains value_chain. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "market-analysis"
     },
@@ -189,7 +189,7 @@
      "item": "By geography the rates, taxes, energy prices and employment that move the numbers",
      "state": "absent",
      "fix": "add-field",
-     "note": "neither record carries a geography or any indicator series; market-analysis gains indicators (geography, indicator, value, source, as of)",
+     "note": "neither record carries a geography or any indicator series; market-analysis gains indicators (geography, indicator, value, source, as of). Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "market-analysis"
     }
@@ -534,7 +534,7 @@
      "item": "Who is asked and how many",
      "state": "held",
      "fix": null,
-     "note": "method.how_many and method.recruitment",
+     "note": "method.how_many and method.recruitment. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "pre-registration.method.who"
      ]
@@ -561,7 +561,7 @@
      "item": "All set down before the test runs",
      "state": "held",
      "fix": null,
-     "note": "status registered freezes the registered fields, registered_by names the person, and deviations[] is appended beside them rather than edited in",
+     "note": "status registered freezes the registered fields, registered_by names the person, and deviations[] is appended beside them rather than edited in. Not in the source of this row: our own addition.",
      "fields": [
       "pre-registration.registered_at"
      ]
@@ -605,7 +605,7 @@
      "item": "What they said in their own words, with counts",
      "state": "partly",
      "fix": "other-record",
-     "note": "the words are held per interview in problems[].note, bottlenecks and validation-problem.statement; no count across interviews exists; research-synthesis.findings[].supported_by holds counts and this activity does not write it",
+     "note": "the words are held per interview in problems[].note, bottlenecks and validation-problem.statement; no count across interviews exists; research-synthesis.findings[].supported_by holds counts and this activity does not write it. Part of this is not in the source of this row (the counts): our own addition.",
      "fields": [
       "validation-interview.problems[].note"
      ],
@@ -657,7 +657,7 @@
      "item": "Its needs in order of weight",
      "state": "absent",
      "fix": "other-record",
-     "note": "findings[] has confidence, how strongly a finding is held, which is not the weight of a need, and no ordering; icp must carry ranked needs",
+     "note": "findings[] has confidence, how strongly a finding is held, which is not the weight of a need, and no ordering; icp must carry ranked needs. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "icp"
     },
@@ -665,7 +665,7 @@
      "item": "What triggers a purchase",
      "state": "absent",
      "fix": "other-record",
-     "note": "icp",
+     "note": "icp. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "icp"
     },
@@ -673,7 +673,7 @@
      "item": "Who else decides",
      "state": "absent",
      "fix": "other-record",
-     "note": "validation-pricing.buyer names who pays and the buying unit is held nowhere; this activity writes neither",
+     "note": "validation-pricing.buyer names who pays and the buying unit is held nowhere; this activity writes neither. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "icp"
     },
@@ -681,7 +681,7 @@
      "item": "Who is not a fit",
      "state": "absent",
      "fix": "other-record",
-     "note": "no anti-profile field exists; icp",
+     "note": "no anti-profile field exists; icp. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "icp"
     }
@@ -925,7 +925,7 @@
      "item": "Balance sheet, income, cash flow and equity as they stand",
      "state": "absent",
      "fix": "other-record",
-     "note": "the element's outputs slot is a hole: it writes no record. financial-statement.kind is exactly balance-sheet, profit-or-loss, cash-flow and changes-in-equity, and the activity does not write it",
+     "note": "the element's outputs slot is a hole: it writes no record. financial-statement.kind is exactly balance-sheet, profit-or-loss, cash-flow and changes-in-equity, and the activity does not write it. Part of this is not in the source of this row (balance sheet and equity as they stand): from APQC's definition of the activity.",
      "fields": [],
      "holder": "financial-statement"
     },
@@ -941,7 +941,7 @@
      "item": "The date each was read",
      "state": "absent",
      "fix": "other-record",
-     "note": "financial-statement.period_end and money-summary.as_of and synced_at",
+     "note": "financial-statement.period_end and money-summary.as_of and synced_at. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "financial-statement"
     },
@@ -1126,7 +1126,7 @@
      "item": "The vision in one page a stranger can read alone",
      "state": "absent",
      "fix": "other-record",
-     "note": "request holds wants, about, from and status; no record holds the text of a one-pager, and vision.statement, written by 1.1.4.1, is one sentence",
+     "note": "request holds wants, about, from and status; no record holds the text of a one-pager, and vision.statement, written by 1.1.4.1, is one sentence. Part of this is not in the source of this row (the vision itself): from APQC's definition of the activity.",
      "fields": [],
      "holder": "document-passages"
     },
@@ -1134,7 +1134,7 @@
      "item": "The version made for each audience and channel",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update carries an audience from the one audience vocabulary and is the nearest holder, though it is a periodic investor update; the activity writes neither it nor anything per audience",
+     "note": "stakeholder-update carries an audience from the one audience vocabulary and is the nearest holder, though it is a periodic investor update; the activity writes neither it nor anything per audience. Part of this is not in the source of this row (a version made for each audience): from APQC's definition of the activity.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -1142,7 +1142,7 @@
      "item": "When it went out",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update.sent_on; request.raised is when the ask was raised, not when the pack went out",
+     "note": "stakeholder-update.sent_on; request.raised is when the ask was raised, not when the pack went out. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -1150,7 +1150,7 @@
      "item": "What came back",
      "state": "absent",
      "fix": "other-record",
-     "note": "validation-feedback holds a reader's answers; nothing the activity writes can hold a response",
+     "note": "validation-feedback holds a reader's answers; nothing the activity writes can hold a response. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "validation-feedback"
     }
@@ -1213,7 +1213,7 @@
    "document": "Due diligence report",
    "alternative": "A due diligence checklist",
    "basis": "sourced",
-   "source": "https://www.bdc.ca/en/articles-tools/entrepreneur-toolkit/templates-business-guides/due-diligence-when-buying-business-checklist",
+   "source": "https://pathwaylending.org/wp-content/uploads/2023/04/Guide_to_Due_Diligence.pdf",
    "writes": [
     "corporate-transaction"
    ],
@@ -1232,7 +1232,7 @@
      "item": "What was verified",
      "state": "held",
      "fix": null,
-     "note": "with diligence[].cleared",
+     "note": "with diligence[].cleared. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "corporate-transaction.diligence[].finding"
      ]
@@ -1241,7 +1241,7 @@
      "item": "What could not be",
      "state": "partly",
      "fix": "add-field",
-     "note": "cleared false says a question is unsettled, not that it could not be answered because records were refused or do not exist; diligence[] gains not_verified with a reason",
+     "note": "cleared false says a question is unsettled, not that it could not be answered because records were refused or do not exist; diligence[] gains not_verified with a reason. Not in the source of this row: our own addition.",
      "fields": [
       "corporate-transaction.diligence[].cleared"
      ],
@@ -1251,7 +1251,7 @@
      "item": "The risk each gap leaves",
      "state": "absent",
      "fix": "other-record",
-     "note": "no field on a diligence line holds a risk, and conditions holds what must be true before close, not exposure; the risk record is the holder and this activity does not write it",
+     "note": "no field on a diligence line holds a risk, and conditions holds what must be true before close, not exposure; the risk record is the holder and this activity does not write it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "risk"
     }
@@ -1370,7 +1370,7 @@
      "item": "The capabilities under the offer rather than the offer itself",
      "state": "absent",
      "fix": "other-record",
-     "note": "capability-cluster already exists; this activity should write it, since the whole point of the memo is capability not offer",
+     "note": "capability-cluster already exists; this activity should write it, since the whole point of the memo is capability not offer. Part of this is not in the source of this row (the capabilities themselves, set apart from the offer): from APQC's definition of the activity.",
      "fields": [],
      "holder": "capability-cluster"
     }
@@ -1439,7 +1439,7 @@
    "document": "Mission communication pack",
    "alternative": "Communication strategy, one page per audience",
    "basis": "sourced",
-   "source": "https://dhr.delaware.gov/policies/documents/workforce-comm-strategy-template.pdf",
+   "source": "https://www.smartsheet.com/sites/default/files/2021-05/IC-Project-Communication-Strategy-11079_PDF.pdf",
    "writes": [
     "communicate-mission-request"
    ],
@@ -1456,7 +1456,7 @@
      "item": "The message and any branding",
      "state": "absent",
      "fix": "other-record",
-     "note": "marketing-message and marketing-brand already exist",
+     "note": "marketing-message and marketing-brand already exist. Part of this is not in the source of this row (the branding): our own addition.",
      "fields": [],
      "holder": "marketing-message"
     },
@@ -1634,7 +1634,7 @@
    "activity": "1.2.2.3",
    "pcf": 21606,
    "name": "Evaluate B2B options",
-   "document": "Option paper, business to business",
+   "document": "Ideal client profile",
    "alternative": "Ideal client profile for the option",
    "basis": "sourced",
    "source": "https://www.smartsheet.com/sites/default/files/2023-09/IC-B2B-Ideal-Client-Profile-11795_WORD.docx",
@@ -1656,7 +1656,7 @@
      "item": "The roles in the buying group and what each one cares about",
      "state": "absent",
      "fix": "other-record",
-     "note": "nothing models a buying group; project-stakeholder-register is the nearest, or a new buying-group record",
+     "note": "nothing models a buying group; project-stakeholder-register is the nearest, or a new buying-group record. Part of this is not in the source of this row (the roles in the buying group, and what each role by itself cares about): our own addition.",
      "fields": [],
      "holder": "project-stakeholder-register"
     },
@@ -1664,7 +1664,7 @@
      "item": "The trigger that starts a purchase",
      "state": "absent",
      "fix": "add-field",
-     "note": "no buying-trigger field on any record this activity writes",
+     "note": "no buying-trigger field on any record this activity writes. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "customer-journey"
     },
@@ -1672,7 +1672,7 @@
      "item": "Who is not a fit",
      "state": "absent",
      "fix": "add-field",
-     "note": "value-proposition has no exclusion; bet.rule.do_not_back is the pattern to copy",
+     "note": "value-proposition has no exclusion; bet.rule.do_not_back is the pattern to copy. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "value-proposition"
     },
@@ -1680,7 +1680,7 @@
      "item": "What serving them would cost",
      "state": "absent",
      "fix": "other-record",
-     "note": "no cost to serve anywhere; belongs on business-model or strategic-option",
+     "note": "no cost to serve anywhere; belongs on business-model or strategic-option. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "business-model"
     }
@@ -1690,7 +1690,7 @@
    "activity": "1.2.2.4",
    "pcf": 21607,
    "name": "Evaluate B2C options",
-   "document": "Option paper, business to consumer",
+   "document": "Customer segment profile",
    "alternative": "Segmented customer profile for the option",
    "basis": "sourced",
    "source": "https://www.smartsheet.com/sites/default/files/2023-09/IC-Segmented-Customer-Profile-11795_WORD.docx",
@@ -1712,7 +1712,7 @@
      "item": "The need the segment buys on",
      "state": "partly",
      "fix": "other-record",
-     "note": "the promise, not the need; the customer problem record holds the need",
+     "note": "the promise, not the need; the customer problem record holds the need. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "value-proposition.statement"
      ],
@@ -1730,7 +1730,7 @@
      "item": "The price the segment will bear",
      "state": "absent",
      "fix": "other-record",
-     "note": "price-list and validation-pricing exist; not written here",
+     "note": "price-list and validation-pricing exist; not written here. Part of this is not in the source of this row (the price itself that the segment will pay): our own addition.",
      "fields": [],
      "holder": "validation-pricing"
     },
@@ -1738,7 +1738,7 @@
      "item": "What one more customer would cost to win",
      "state": "absent",
      "fix": "add-field",
-     "note": "no acquisition cost field on anything this writes",
+     "note": "no acquisition cost field on anything this writes. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "business-model"
     }
@@ -1984,7 +1984,7 @@
    "document": "Global support option paper",
    "alternative": "Market entry strategy note per market",
    "basis": "sourced",
-   "source": "https://www.trade.gov/knowledge-product/european-union-market-entry-strategy",
+   "source": "https://www.trade.gov/sample-export-plan",
    "writes": [
     "value-proposition"
    ],
@@ -2001,7 +2001,7 @@
      "item": "The local presence or partner each market needs",
      "state": "absent",
      "fix": "other-record",
-     "note": "partner and org-unit exist; not written here",
+     "note": "partner and org-unit exist; not written here. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "partner"
     },
@@ -2009,7 +2009,7 @@
      "item": "The rules and standards that apply",
      "state": "absent",
      "fix": "other-record",
-     "note": "obligation and standard already exist",
+     "note": "obligation and standard already exist. Part of this is not in the source of this row (the product or technical standards that apply in the market): our own addition.",
      "fields": [],
      "holder": "obligation"
     },
@@ -2017,7 +2017,7 @@
      "item": "How customers there are reached and paid",
      "state": "absent",
      "fix": "other-record",
-     "note": "channel and price-list",
+     "note": "channel and price-list. Part of this is not in the source of this row (how customers there pay): our own addition.",
      "fields": [],
      "holder": "channel"
     },
@@ -2025,7 +2025,7 @@
      "item": "What support must sit in country",
      "state": "absent",
      "fix": "other-record",
-     "note": "org-unit or service-level",
+     "note": "org-unit or service-level. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "org-unit"
     }
@@ -2227,7 +2227,7 @@
      "item": "The priority commitments drawn from the material topics",
      "state": "absent",
      "fix": "other-record",
-     "note": "long-term-strategy has no schema, and no material-topic record exists to draw from",
+     "note": "long-term-strategy has no schema, and no material-topic record exists to draw from. Part of this is not in the source of this row (that the commitments are drawn from material topics): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -2251,7 +2251,7 @@
      "item": "The owner who reports each",
      "state": "absent",
      "fix": "other-record",
-     "note": "goal.owner",
+     "note": "goal.owner. Part of this is not in the source of this row (A named owner who reports for each action): our own addition.",
      "fields": [],
      "holder": "goal"
     },
@@ -2291,7 +2291,7 @@
      "item": "What each route needs to be true",
      "state": "partly",
      "fix": "add-field",
-     "note": "one free-text note; no precondition list. bet.premises is the shape to copy",
+     "note": "one free-text note; no precondition list. bet.premises is the shape to copy. Part of this is not in the source of this row (what a sale to employees or an outright sale needs): our own addition.",
      "fields": [
       "exit.paths[].note"
      ],
@@ -2319,7 +2319,7 @@
      "item": "The time each route takes",
      "state": "absent",
      "fix": "add-field",
-     "note": "no duration or timetable field on exit",
+     "note": "no duration or timetable field on exit. Part of this is not in the source of this row (how long each route takes): our own addition.",
      "fields": [],
      "holder": "exit"
     },
@@ -2327,7 +2327,7 @@
      "item": "What would start a transaction",
      "state": "absent",
      "fix": "add-field",
-     "note": "no trigger field; the register calls for it and exit has nothing like it",
+     "note": "no trigger field; the register calls for it and exit has nothing like it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "exit"
     }
@@ -2411,7 +2411,7 @@
      "item": "Which support work is done where, and in which time zones",
      "state": "absent",
      "fix": "other-record",
-     "note": "long-term-strategy has no schema; org-unit holds places but no time zone",
+     "note": "long-term-strategy has no schema; org-unit holds places but no time zone. Part of this is not in the source of this row (the time zone each place covers): our own addition.",
      "fields": [],
      "holder": "org-unit"
     },
@@ -2419,7 +2419,7 @@
      "item": "The markets served from each place",
      "state": "absent",
      "fix": "add-field",
-     "note": "nothing links a unit to the markets it serves",
+     "note": "nothing links a unit to the markets it serves. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "org-unit"
     },
@@ -2794,7 +2794,7 @@
    "document": "Organization redesign workshop pack",
    "alternative": "Facilitator guide and workshop record",
    "basis": "sourced",
-   "source": "https://human-resources.ed.ac.uk/sites/default/files/2025-02/Facilitation%20Skills%20Toolkit.pdf",
+   "source": "https://www.k-state.edu/nabc/docs/lerp/CLERPFacGuide.pdf",
    "writes": [
     "organizational-design-decision"
    ],
@@ -2821,7 +2821,7 @@
      "item": "The agenda with the time each part gets",
      "state": "absent",
      "fix": "other-record",
-     "note": "meeting",
+     "note": "meeting. Part of this is not in the source of this row (the time each part of the agenda gets): our own addition.",
      "fields": [],
      "holder": "meeting"
     },
@@ -2896,7 +2896,7 @@
      "item": "The shared resources",
      "state": "absent",
      "fix": "add-field",
-     "note": "",
+     "note": "Not in the source of this row: from APQC's definition of the activity.",
      "fields": [],
      "holder": "service-level"
     },
@@ -3045,7 +3045,7 @@
      "item": "Who leads each milestone",
      "state": "absent",
      "fix": "other-record",
-     "note": "team-plan.roles or goal.owner",
+     "note": "team-plan.roles or goal.owner. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "team-plan"
     },
@@ -3053,7 +3053,7 @@
      "item": "The roles and reporting lines before and after",
      "state": "partly",
      "fix": "add-field",
-     "note": "team-plan holds the after state only; nothing holds a before and after pair",
+     "note": "team-plan holds the after state only; nothing holds a before and after pair. Part of this is not in the source of this row (reporting lines, and the roles as they were before): our own addition.",
      "fields": [
       "team-plan.roles[].id",
       "org-unit.reports_to"
@@ -3064,7 +3064,7 @@
      "item": "What is communicated to whom and when",
      "state": "absent",
      "fix": "other-record",
-     "note": "stakeholder-update exists",
+     "note": "stakeholder-update exists. Part of this is not in the source of this row (the date each message goes out): our own addition.",
      "fields": [],
      "holder": "stakeholder-update"
     },
@@ -3560,7 +3560,7 @@
      "item": "The moments that matter most",
      "state": "absent",
      "fix": "add-field",
-     "note": "no priority or moment-of-truth flag on customer-journey.stages",
+     "note": "no priority or moment-of-truth flag on customer-journey.stages. Part of this is not in the source of this row (how much each moment matters to the customer, beyond pain points, highs and lows): our own addition.",
      "fields": [],
      "holder": "customer-journey"
     }
@@ -3573,7 +3573,7 @@
    "document": "Customer experience support structure",
    "alternative": "A section of the organization design",
    "basis": "sourced",
-   "source": "https://www.dhs.gov/cx-sd-guides-kits",
+   "source": "https://www.ny.gov/new-york-experience-nyx/build-your-customer-experience-cx-team",
    "writes": [
     "customer-experience-strategy"
    ],
@@ -3582,7 +3582,7 @@
      "item": "Who owns the experience and who answers customers",
      "state": "absent",
      "fix": "other-record",
-     "note": "no schema; org-unit.head and role hold ownership",
+     "note": "no schema; org-unit.head and role hold ownership. Part of this is not in the source of this row (who answers customers): our own addition.",
      "fields": [],
      "holder": "role"
     },
@@ -3590,7 +3590,7 @@
      "item": "The skills each of those roles needs",
      "state": "absent",
      "fix": "other-record",
-     "note": "capability-cluster or role",
+     "note": "capability-cluster or role. Part of this is not in the source of this row (the skills set out role by role): our own addition.",
      "fields": [],
      "holder": "skill"
     },
@@ -3598,7 +3598,7 @@
      "item": "The channels the work arrives through",
      "state": "absent",
      "fix": "other-record",
-     "note": "channel already exists",
+     "note": "channel already exists. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "channel"
     },
@@ -3636,7 +3636,7 @@
      "item": "The one or two areas to be fixed first",
      "state": "absent",
      "fix": "other-record",
-     "note": "no schema; customer-journey.proposed_fix is the nearest existing field",
+     "note": "no schema; customer-journey.proposed_fix is the nearest existing field. Part of this is not in the source of this row (narrowing to one or two areas): our own addition.",
      "fields": [],
      "holder": "customer-journey"
     },
@@ -3690,7 +3690,7 @@
      "item": "The questions a reader needs answered, in order, each pointing to the record that answers it",
      "state": "held",
      "fix": null,
-     "note": "strategy-brief.questions[].ask holds each question and statements[].record with statements[].attribute name the record field that answers it",
+     "note": "strategy-brief.questions[].ask holds each question and statements[].record with statements[].attribute name the record field that answers it. Not in the source of this row: our own addition.",
      "fields": [
       "strategy-brief.questions[].ask",
       "strategy-brief.questions[].statements[].record",
@@ -3749,7 +3749,7 @@
      "item": "Which readers inside and outside get it, through which channel, and who approves it going out",
      "state": "absent",
      "fix": "other-record",
-     "note": "publication-policy.channels[].audience, channels[].rules[].content and channels[].rules[].approvers hold this, and the request to communicate is not written yet",
+     "note": "publication-policy.channels[].audience, channels[].rules[].content and channels[].rules[].approvers hold this, and the request to communicate is not written yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "publication-policy"
     }
@@ -3852,7 +3852,7 @@
      "item": "The business value and the customer value claimed for it",
      "state": "absent",
      "fix": "other-record",
-     "note": "project.purpose and project.benefits[].what/metric/target already hold the business value of a piece of work. The customer half has no per-initiative home; value-proposition and icp-profile are one per business.",
+     "note": "project.purpose and project.benefits[].what/metric/target already hold the business value of a piece of work. The customer half has no per-initiative home; value-proposition and icp-profile are one per business. Part of this is not in the source of this row (the value to the customer): from APQC's definition of the activity.",
      "fields": [],
      "holder": "project"
     },
@@ -3870,7 +3870,7 @@
      "item": "What is in scope and out of scope",
      "state": "absent",
      "fix": "add-field",
-     "note": "add strategic-initiative.scope with in and out. No record type in the repository holds an out-of-scope list; project.deliverables is in-scope only, and icp-profile.not is about customers.",
+     "note": "add strategic-initiative.scope with in and out. No record type in the repository holds an out-of-scope list; project.deliverables is in-scope only, and icp-profile.not is about customers. Part of this is not in the source of this row (what is out of scope): our own addition.",
      "fields": [],
      "holder": "strategic-initiative"
     },
@@ -3878,7 +3878,7 @@
      "item": "Its cost and its benefit value",
      "state": "partly",
      "fix": "other-record",
-     "note": "cost is held, benefit value is not. project.benefits[].target against project.benefits[].metric holds the claimed benefit, and project.cost_to_date holds the spend against it.",
+     "note": "cost is held, benefit value is not. project.benefits[].target against project.benefits[].metric holds the claimed benefit, and project.cost_to_date holds the spend against it. Part of this is not in the source of this row (the value of the benefits): our own addition.",
      "fields": [
       "strategic-initiative.budget.amount"
      ],
@@ -4052,7 +4052,7 @@
      "item": "What the customer gives up to get it",
      "state": "absent",
      "fix": "other-record",
-     "note": "price-list.lines[].price and terms hold the money. Nothing holds the switching cost or the effort, which is most of what this item means.",
+     "note": "price-list.lines[].price and terms hold the money. Nothing holds the switching cost or the effort, which is most of what this item means. Part of this is not in the source of this row (the price, time and effort this offer itself costs the customer): from APQC's definition of the activity.",
      "fields": [],
      "holder": "price-list"
     },
@@ -4060,7 +4060,7 @@
      "item": "The evidence for each claim",
      "state": "absent",
      "fix": "other-record",
-     "note": "value-proposition.proof_points[].claim/source is exactly this and the activity does not write it.",
+     "note": "value-proposition.proof_points[].claim/source is exactly this and the activity does not write it. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "value-proposition"
     }
@@ -4152,7 +4152,7 @@
      "item": "Each audience inside and outside the business",
      "state": "absent",
      "fix": "other-record",
-     "note": "audience-catalog.audiences[] covers the reader classes and project-stakeholder-register covers the named outside parties.",
+     "note": "audience-catalog.audiences[] covers the reader classes and project-stakeholder-register covers the named outside parties. Part of this is not in the source of this row (a split of the audiences into inside and outside the business): from APQC's definition of the activity.",
      "fields": [],
      "holder": "audience-catalog"
     },
@@ -4396,7 +4396,7 @@
      "item": "The scope, schedule and cost baselines the work is held to",
      "state": "absent",
      "fix": "other-record",
-     "note": "project.deliverables, project.milestones[].due and project.budget.value hold the three baselines",
+     "note": "project.deliverables, project.milestones[].due and project.budget.value hold the three baselines. Part of this is not in the source of this row (the baselines themselves; the plan says only how they are set and controlled): our own addition.",
      "fields": [],
      "holder": "project"
     },
@@ -4420,7 +4420,7 @@
      "item": "The risks and open issues, and how one is escalated",
      "state": "absent",
      "fix": "other-record",
-     "note": "risk.cause, risk.owner and risk.treatment_plan hold a risk and the handoff or decision that carries it",
+     "note": "risk.cause, risk.owner and risk.treatment_plan hold a risk and the handoff or decision that carries it. Part of this is not in the source of this row (the risks and open issues themselves): our own addition.",
      "fields": [],
      "holder": "risk"
     },
@@ -4428,7 +4428,7 @@
      "item": "The authorization that tells each function to start its part, and its answer",
      "state": "absent",
      "fix": "other-record",
-     "note": "request.about, request.from and request.status hold an ask and its answer, and the request to start an initiative is not written yet",
+     "note": "request.about, request.from and request.status hold an ask and its answer, and the request to start an initiative is not written yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "request"
     },
@@ -4488,7 +4488,7 @@
      "item": "What changed in the market, and whether the case for the initiative still stands",
      "state": "absent",
      "fix": "other-record",
-     "note": "bet.evidence[].supports and bet.resolution.outcome hold what was observed against the claim the initiative rests on",
+     "note": "bet.evidence[].supports and bet.resolution.outcome hold what was observed against the claim the initiative rests on. Part of this is not in the source of this row (what changed in the market): our own addition.",
      "fields": [],
      "holder": "bet"
     },
@@ -4504,7 +4504,7 @@
      "item": "The owner's comments and the decision to keep, change or stop",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options, decision-record.answer and decision-record.decided_by hold the choice and who made it; the decision the element names is not written yet",
+     "note": "decision-record.options, decision-record.answer and decision-record.decided_by hold the choice and who made it; the decision the element names is not written yet. Part of this is not in the source of this row (the decision to keep, change or stop): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -4542,7 +4542,7 @@
      "item": "Why: the review, the market shift or the performance that forces it, and what follows if nothing changes",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.reasons[].claim and reasons[].citations[].ref hold the reasons and what they rest on; strategic-initiative.why is why the initiative exists, not why it changes",
+     "note": "decision-record.reasons[].claim and reasons[].citations[].ref hold the reasons and what they rest on; strategic-initiative.why is why the initiative exists, not why it changes. Part of this is not in the source of this row (a review or a market shift named as the cause): from APQC's definition of the activity.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -4550,7 +4550,7 @@
      "item": "The plan as revised: dates, budget and milestones",
      "state": "held",
      "fix": null,
-     "note": "strategic-initiative.starts, ends, budget.amount and milestones[].due hold the plan once the change is made",
+     "note": "strategic-initiative.starts, ends, budget.amount and milestones[].due hold the plan once the change is made. Part of this is not in the source of this row (the plan written out again with its new dates, budget and milestones): our own addition.",
      "fields": [
       "strategic-initiative.starts",
       "strategic-initiative.ends",
@@ -4571,7 +4571,7 @@
      "item": "Whom and what else the change touches: goals, functions and other work",
      "state": "partly",
      "fix": "add-field",
-     "note": "strategic-initiative.serves names the goals touched, and no field names the functions or the other initiatives that depend on it",
+     "note": "strategic-initiative.serves names the goals touched, and no field names the functions or the other initiatives that depend on it. Part of this is not in the source of this row (the business goals and the other work outside the project that the change touches): our own addition.",
      "fields": [
       "strategic-initiative.serves"
      ],
@@ -4612,7 +4612,7 @@
    "document": "Business model canvas",
    "alternative": "A lean canvas",
    "basis": "sourced",
-   "source": "https://www.publications.qld.gov.au/dataset/adapt-and-change-your-business/resource/8966b1ad-361c-4f39-bb26-463140063748",
+   "source": "https://www.publications.qld.gov.au/dataset/7e0cffde-21e7-47d2-9922-6269f2b02857/resource/8966b1ad-361c-4f39-bb26-463140063748/download/business-model-canvas-example.pdf",
    "writes": [
     "business-model"
    ],
@@ -4621,7 +4621,7 @@
      "item": "Customer segments block, filled from gathered evidence",
      "state": "absent",
      "fix": "other-record",
-     "note": "business-model's own description excludes segments on purpose; icp-profile holds them. The activity reads StakeholderProfile but writes no segment record, so the canvas document cannot be assembled from its outputs alone. It should also write or cite icp-profile.",
+     "note": "business-model's own description excludes segments on purpose; icp-profile holds them. The activity reads StakeholderProfile but writes no segment record, so the canvas document cannot be assembled from its outputs alone. It should also write or cite icp-profile. Part of this is not in the source of this row (that it is filled from gathered evidence): from APQC's definition of the activity.",
      "fields": [],
      "holder": "icp"
     },
@@ -4629,7 +4629,7 @@
      "item": "Value propositions block, filled from gathered evidence",
      "state": "absent",
      "fix": "other-record",
-     "note": "Excluded from business-model by design; value-proposition holds it. ValueProposition is an input, never an output, so the document draws on a record this activity does not write.",
+     "note": "Excluded from business-model by design; value-proposition holds it. ValueProposition is an input, never an output, so the document draws on a record this activity does not write. Part of this is not in the source of this row (that it is filled from gathered evidence): from APQC's definition of the activity.",
      "fields": [],
      "holder": "value-proposition"
     },
@@ -4701,7 +4701,7 @@
      "item": "Each block citing the record it came from",
      "state": "absent",
      "fix": "add-field",
-     "note": "Nothing carries a per-block citation. revenue_streams[].product and cost_structure.budget are the only pointers; channels, customer_relationships, key_activities, key_resources and key_partners are bare strings with no source. Add business-model.sources: per block, the record id and field path the entry was taken from.",
+     "note": "Nothing carries a per-block citation. revenue_streams[].product and cost_structure.budget are the only pointers; channels, customer_relationships, key_activities, key_resources and key_partners are bare strings with no source. Add business-model.sources: per block, the record id and field path the entry was taken from. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "business-model"
     }
@@ -4822,7 +4822,7 @@
    "document": "Adoption record",
    "alternative": "A written resolution attached to the business model",
    "basis": "sourced",
-   "source": "https://tdcdemocracy.tendringdc.gov.uk/ieDecisionDetails.aspx?ID=14280",
+   "source": "https://raw.githubusercontent.com/adr/madr/4.0.0/template/adr-template.md",
    "writes": [
     "business-model"
    ],
@@ -4831,7 +4831,7 @@
      "item": "The version adopted and what it replaces",
      "state": "absent",
      "fix": "add-field",
-     "note": "business-model has no version and no supersedes field. Its only temporal field is updated. Add business-model.version and business-model.supersedes.",
+     "note": "business-model has no version and no supersedes field. Its only temporal field is updated. Add business-model.version and business-model.supersedes. Part of this is not in the source of this row (the version adopted, and what it replaces): our own addition.",
      "fields": [],
      "holder": "business-model"
     },
@@ -4847,7 +4847,7 @@
      "item": "The date decided and the date it takes effect",
      "state": "partly",
      "fix": "add-field",
-     "note": "updated is the date of the last edit, not the date of the decision, and there is no effective date anywhere. decision-record.decided_at covers the first half only. Add decision-record.effective_from.",
+     "note": "updated is the date of the last edit, not the date of the decision, and there is no effective date anywhere. decision-record.decided_at covers the first half only. Add decision-record.effective_from. Part of this is not in the source of this row (the date it takes effect): our own addition.",
      "fields": [
       "business-model.updated"
      ],
@@ -4865,7 +4865,7 @@
      "item": "The alternative of not adopting",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-record.options and .candidates can hold the do-nothing option. Nothing in business-model can.",
+     "note": "decision-record.options and .candidates can hold the do-nothing option. Nothing in business-model can. Part of this is not in the source of this row (that not adopting it is one of the options): our own addition.",
      "fields": [],
      "holder": "decision-record"
     },
@@ -5101,7 +5101,7 @@
      "item": "Each kind of decision about the business model, with who holds it and whether they decide, recommend or escalate",
      "state": "absent",
      "fix": "other-record",
-     "note": "decision-rights.classes[].description, classes[].owner and classes[].level hold exactly this, and the governance decision the element names is not written yet",
+     "note": "decision-rights.classes[].description, classes[].owner and classes[].level hold exactly this, and the governance decision the element names is not written yet. Part of this is not in the source of this row (that the decisions are about the business model): from APQC's definition of the activity.",
      "fields": [],
      "holder": "decision-rights"
     },
@@ -5117,7 +5117,7 @@
      "item": "What has been handed down, to whom and until when",
      "state": "absent",
      "fix": "other-record",
-     "note": "delegation.grants[].to, grants[].classes and grants[].expires hold each grant",
+     "note": "delegation.grants[].to, grants[].classes and grants[].expires hold each grant. Part of this is not in the source of this row (until when it is handed down): our own addition.",
      "fields": [],
      "holder": "delegation"
     },
@@ -5133,7 +5133,7 @@
      "item": "How a matter is raised for decision, what must be prepared, and how the decision is recorded and told",
      "state": "absent",
      "fix": "other-record",
-     "note": "policy.rules[].text holds each rule of the procedure and policy.scope whom it binds; business-model has no field for how it is governed",
+     "note": "policy.rules[].text holds each rule of the procedure and policy.scope whom it binds; business-model has no field for how it is governed. Part of this is not in the source of this row (what form a decision is recorded in and where the record is kept): our own addition.",
      "fields": [],
      "holder": "policy"
     },
@@ -5141,7 +5141,7 @@
      "item": "How a change made outside the rules is noticed",
      "state": "absent",
      "fix": "other-record",
-     "note": "control.objective, control.kind and control.frequency hold a detective control, and the element says nothing looks for such a change yet",
+     "note": "control.objective, control.kind and control.frequency hold a detective control, and the element says nothing looks for such a change yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "control"
     },
@@ -5149,7 +5149,7 @@
      "item": "What follows a change made outside the rules",
      "state": "absent",
      "fix": "other-record",
-     "note": "corrective-action.trigger, containment[].step and steps[].step hold what stops the harm and puts it right, and the element says no record holds this yet",
+     "note": "corrective-action.trigger, containment[].step and steps[].step hold what stops the harm and puts it right, and the element says no record holds this yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": "corrective-action"
     }
