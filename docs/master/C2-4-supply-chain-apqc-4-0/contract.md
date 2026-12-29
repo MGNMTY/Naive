@@ -78,10 +78,10 @@ Inbound: a process imports a record that does not exist yet.
 | Id | Record type | Importer | Owner asked | Note |
 |---|---|---|---|---|
 | RQ1 | forecast | 4.1.3 | 4.1.2, our own | settled by EE-658: 4.1.2 writes the demand forecast that 4.1.3 reads |
-| RQ2 | forecast | 4.1.4 | Finance (9.0) | joins RQ1 |
-| RQ3 | forecast | 4.1.5 | Finance (9.0) | joins RQ1 |
-| RQ4 | forecast | 4.1.2 | Finance (9.0) | joins RQ1: 4.1.2 reads the last forecast to compute accuracy |
-| RQ5 | forecast | 4.2.2 | Finance (9.0) | joins RQ1 |
+| RQ2 | forecast | 4.1.4 | 4.1.2, our own | joins RQ1 |
+| RQ3 | forecast | 4.1.5 | 4.1.2, our own | joins RQ1 |
+| RQ4 | forecast | 4.1.2 | 4.1.2, its own last one | joins RQ1: 4.1.2 reads the last forecast to compute accuracy |
+| RQ5 | forecast | 4.2.2 | 4.1.2, our own | joins RQ1 |
 | RQ6 | sales-order | 4.1.2 | Marketing and Sales (3.0) | 0 producers today; sales-order replaces the retired deal (C1 R7) |
 | RQ7 | sales-order | 4.1.5 | Marketing and Sales (3.0) | joins RQ6 |
 | RQ8 | sales-order | 4.4.3 | Marketing and Sales (3.0) | joins RQ6 |
@@ -211,7 +211,7 @@ Computed outputs and the element that computes each: supply-chain-switch (4.0, a
 
 ## Findings for other views (not changed here)
 
-- Finance's forecast schema says a master production schedule is a forecast of kind production; the C2.4 light fold says planned production orders. Two records for one concept (C1 R7). The rule that no fact is stored twice gives planned production orders, so Finance's forecast should drop its kind production.
+- The forecast schema says a master production schedule is a forecast of kind production; the C2.4 light fold says planned production orders. Two records for one concept (C1 R7). The rule that no fact is stored twice gives planned production orders, so the forecast should drop its kind production.
 - inventory-item stores on_hand and committed, and lot stores a disposition that shipments already say. Under C1 R6 these are derived; record-types.json should drop or compute them (not built).
 - product.offering cannot tell a physical product from software (both are product). The switch for functions 4 and 5 needs a product form (RQ18); C2.2 should answer it, and C2.5 should use the same field for its own switch.
 - APQC 4.2 Procure materials and services covers services, so the department note 'only for physical goods' (departments.json) is too narrow for 4.2: the rule result is that 4.2 runs for a services business.

@@ -40,7 +40,7 @@ APQC note (verbatim): "Creating strategies for production processes, as well as 
 
 ### 4.1.2 Manage demand for products (APQC 10222)
 
-Definition: Says how much of each physical product customers will want and when, and how much can be promised. The demand forecast is Finance's one forecast (C1 R7): this process writes its demand forecast as a draft for Finance to read (EE-658), puts it to a person, and computes what can be promised and how accurate the last forecast was. (drafted, person confirms)
+Definition: Says how much of each physical product customers will want and when, and how much can be promised. This process writes the demand forecast as a draft that Finance reads too (EE-658), puts it to a person, and computes what can be promised and how accurate the last forecast was. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|

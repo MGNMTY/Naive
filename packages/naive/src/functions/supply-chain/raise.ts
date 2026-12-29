@@ -1,5 +1,5 @@
-// How Supply Chain's activities ask for something: a request to whoever owns the record wanted, or a decision only a
-// person makes. Each activity has one rule beside its element that says what it wants from the records there are, and
+// How Supply Chain's activities ask for something: a request to whoever owns the record wanted, a draft
+// forecast, or a decision only a person makes. Each activity has one rule beside its element that says what it wants from the records there are, and
 // `raises` makes that rule its task. What each writes is agreed in `silent-activities.ts`.
 import { type CreateAct, type OwnRecords, placeOf, type TypedHandle } from "../../engine/program/acts.ts";
 import { type Check, type Facts, ofOwn, type Rec, task } from "../../engine/program/program.ts";

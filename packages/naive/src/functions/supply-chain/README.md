@@ -24,13 +24,13 @@ A program imports the ones its elements run ([the shape of a rule](../../engine/
 | [record-types.json](./record-types.json) | The record types this function defines as data (F-record-types): `inventory-item` (`supply-chain/items/[id]`), `stock-count` (`supply-chain/stock-counts/[id]`), `shipment` (`supply-chain/shipments/[id]`), `bill-of-materials` (`supply-chain/bills-of-materials/[id]`), `requisition` (`supply-chain/requisitions/[id]`), `procurement-plan` (`supply-chain/procurement-plans/[id]`), `production-order` (`supply-chain/production-orders/[id]`), `lot` (`supply-chain/lots/[id]`), `inspection` (`supply-chain/inspections/[id]`), `production-strategy` (`supply-chain/strategies/[id]`), `quality-standard` (`supply-chain/quality-standards/[id]`), `distribution-limit` (`supply-chain/distribution-limits/[id]`), `plant-event` (`supply-chain/plant-events/[id]`), `plant-alarm` (`supply-chain/plant-alarms/[id]`), `request-for-quotation` (`supply-chain/requests-for-quotation/[id]`), `supplier-capacity` (`supply-chain/supplier-capacities/[id]`). `node packages/naive/importers/record-catalog.ts` generates each one's schema, transitions block, data-model entry, route and need-now priors; edit this file, never the generated ones. |
 | [decisions.json](./decisions.json) | The decision matrix |
 | [document-contents.json](./document-contents.json) | The document each of the 121 activities produces, what it must contain with the source for it, and which record field holds each item or which record would. `node packages/naive/src/checks/check-document-contents.ts` checks it against the record definitions |
-| [silent-activities.ts](./silent-activities.ts) | What each of the 40 activities that wrote no record should write, as agreed. [silent-activities-cases.ts](./silent-activities-cases.ts) tries every record they read missing, not good enough, changed and taken back. [silent-activities-spec-test.ts](./silent-activities-spec-test.ts) holds the specification to itself, and [silent-activities-test.ts](./silent-activities-test.ts) runs the activities on a real Postgres and passes |
+| [silent-activities.ts](./silent-activities.ts) | What each of the 40 activities that wrote no record should write, or why it writes nothing, as agreed. [silent-activities-cases.ts](./silent-activities-cases.ts) tries every record that the 18 with something to write read: missing, not good enough, changed and taken back. [silent-activities-spec-test.ts](./silent-activities-spec-test.ts) holds the specification to itself, and [silent-activities-test.ts](./silent-activities-test.ts) runs the activities on a real Postgres and passes |
 | [new-record-type-shapes.ts](./new-record-type-shapes.ts) | Seven record types this function's documents rest on, as agreed, in the shape of `record-types.json`. [new-record-types.ts](./new-record-types.ts) says why each stays a type, who writes it, the six fields that go on types that exist and the 106 contents they close. [new-record-types-cases.ts](./new-record-types-cases.ts) holds the records each must take and refuse, [new-record-types-spec-test.ts](./new-record-types-spec-test.ts) holds the specification to itself, and [new-record-types-test.ts](./new-record-types-test.ts) holds what is built to the specification |
 
 ### The activities that ask
 
 40 activities had nothing that wrote a record.
-18 of them now do: 14 ask for something and 4 put a decision to a person.
+18 of them now do: 12 ask for something, 2 draft a demand forecast and 4 put a decision to a person.
 Four wait for a type or a field another function owns, and 18 are worked out on each read, so they store nothing.
 Each of the 18 has one rule in its own folder that says what it wants, and [`raise.ts`](./raise.ts) makes that rule its guard, task and check.
 A request is named after the record wanted and what it is about, never after who asks.
@@ -45,8 +45,8 @@ flowchart LR
   enough -- no --> nothing[Write nothing]
   enough -- yes --> there{Already asked?}
   there -- same words --> nothing
-  there -- no --> ask[Request or decision, waiting]
-  there -- figure moved --> second[Second request that names the first]
+  there -- no --> ask[Request, draft forecast or decision, waiting]
+  there -- figure moved --> second[Second request or draft that names the first]
   ask --> person{A person answers}
   second --> person
 ```
