@@ -304,7 +304,8 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 ## Open work
 
-- Not built; owner F-master: record schemas for customer-account and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
+- Not built; owner F-master: record schemas for customer-account, customer-contract, partner-agreement and marketing-content, the side field on opportunity, and campaign results and site presence made computed.
+- customer-contract and partner-agreement get no schema: each is a `contract` (EE-598).
 - Not built; owner F-master: an expired step on the quote, which code sets after `valid_until` (EE-593).
 - One build contract each for the opportunity, the customer account and the other bound types, with lifecycle models, and the four changed owners brought into the price-list, marketing-plan, campaign and customer-journey contracts.
 - The writers of all 23 record types declared as element outputs in code, so the record placement check proves each owner.
