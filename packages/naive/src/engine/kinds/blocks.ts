@@ -827,27 +827,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "file": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone files {id}"
+        "why": "only a person files {id}"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone starts working {id}"
+        "why": "only a person starts working {id}"
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone resolves {id}"
+        "why": "only a person resolves {id}"
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone reopens {id} when it comes back"
+        "why": "only a person reopens {id} when it comes back"
       },
       "drop": {
         "class": "act",
@@ -856,8 +856,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "why": "only a person decides {id} will not be worked"
       },
       "mark-duplicate": {
-        "by": "anyone",
-        "why": "anyone marks {id} a duplicate of another bug"
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person marks {id} a duplicate of another bug"
       }
     },
     "moves": [
@@ -3083,9 +3084,9 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "propose": {
         "class": "act",
-        "by": "anyone",
+        "by": "code-or-person",
         "agent": "hold",
-        "why": "anyone writes {id}"
+        "why": "Naive's own code or a person proposes {id}"
       },
       "activate": {
         "class": "act",
@@ -5821,6 +5822,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     ]
   },
   {
+    "kind": "postmortem",
+    "record": "postmortem",
+    "schema": "postmortem.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one postmortem stands. A person reviews it before it closes.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "reviewed": {
+        "stage": "open"
+      },
+      "closed": {
+        "stage": "done",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "review": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person reviews {id}."
+      },
+      "send-back": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person sends {id} back to be written again."
+      },
+      "close": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person closes {id}."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "review",
+        "to": "reviewed"
+      },
+      {
+        "from": "reviewed",
+        "on": "send-back",
+        "to": "draft"
+      },
+      {
+        "from": "reviewed",
+        "on": "close",
+        "to": "closed"
+      }
+    ]
+  },
+  {
     "kind": "press-release",
     "record": "press-release",
     "schema": "press-release.schema.json",
@@ -6034,6 +6106,77 @@ export const BLOCKS: readonly ResolvedBlock[] = [
       {
         "from": "draft",
         "on": "retire",
+        "to": "retired"
+      }
+    ]
+  },
+  {
+    "kind": "process",
+    "record": "process",
+    "schema": "process.schema.json",
+    "field": "status",
+    "list": null,
+    "at": "status",
+    "part_id": null,
+    "says": "Where one business process stands. A person adopts it and retires it.",
+    "fallback": "draft",
+    "states": {
+      "draft": {
+        "stage": "proposed"
+      },
+      "active": {
+        "stage": "done"
+      },
+      "retired": {
+        "stage": "gone",
+        "absorbing": true
+      }
+    },
+    "events": {
+      "draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person writes {id} first as a draft."
+      },
+      "adopt": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person adopts {id}, because people will work by it."
+      },
+      "retire": {
+        "class": "act",
+        "by": "person",
+        "agent": "hold",
+        "why": "Only a person retires {id} once people work by it."
+      },
+      "drop-draft": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's code or a person drops {id} while it is a draft."
+      }
+    },
+    "moves": [
+      {
+        "from": "absent",
+        "on": "draft",
+        "to": "draft"
+      },
+      {
+        "from": "draft",
+        "on": "adopt",
+        "to": "active"
+      },
+      {
+        "from": "active",
+        "on": "retire",
+        "to": "retired"
+      },
+      {
+        "from": "draft",
+        "on": "drop-draft",
         "to": "retired"
       }
     ]
@@ -7304,27 +7447,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "file": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone files {id}"
+        "why": "only a person files {id}"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone starts working {id}"
+        "why": "only a person starts working {id}"
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone resolves {id}"
+        "why": "only a person resolves {id}"
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone reopens {id} when it comes back"
+        "why": "only a person reopens {id} when it comes back"
       }
     },
     "moves": [
@@ -8371,7 +8514,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "states": {
       "new": {
         "stage": "open",
-        "says": "Filed, and nobody has started it"
+        "says": "Filed, and nobody has taken it on, so Naive's own triage still fills in what it is about",
+        "still_open": [
+          "reason",
+          "severity",
+          "bug",
+          "capability",
+          "repeat_of"
+        ]
       },
       "open": {
         "stage": "open",
@@ -8394,27 +8544,27 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "events": {
       "file": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone files {id}"
+        "why": "only a person files {id}"
       },
       "start": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone starts working {id}"
+        "why": "only a person starts working {id}"
       },
       "resolve": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone resolves {id}"
+        "why": "only a person resolves {id}"
       },
       "reopen": {
         "class": "act",
-        "by": "anyone",
+        "by": "person",
         "agent": "hold",
-        "why": "anyone reopens {id} when it comes back"
+        "why": "only a person reopens {id} when it comes back"
       },
       "close": {
         "by": "person",
@@ -8422,12 +8572,14 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "why": "only a person finally closes {id}, because a closed case is never worked again"
       },
       "wait": {
-        "by": "anyone",
-        "why": "anyone puts {id} on the customer"
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person puts {id} on the customer"
       },
       "hear": {
-        "by": "anyone",
-        "why": "anyone records that the customer answered {id}"
+        "by": "person",
+        "agent": "hold",
+        "why": "only a person records that the customer answered {id}"
       }
     },
     "moves": [

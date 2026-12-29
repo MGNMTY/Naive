@@ -9,7 +9,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import type { IdeaProfile, Naics } from "../records/types/records.d.ts";
 import { slots as schemaSlots } from "./generators/idea-profile.ts";
-import { ASK_ORDER, NONE, applied, industryOptions, nextQuestion, parseValue, readiness, readingsOf } from "./idea.ts";
+import { ASK_ORDER, NONE, applied, industryOptions, nextQuestion, parseValue, readiness, readingId, readingsOf } from "./idea.ts";
 
 const naics = JSON.parse(readFileSync(new URL("../functions/naics.json", import.meta.url), "utf8")) as Naics;
 const at = "2026-12-08T12:00:00.000Z";
@@ -125,7 +125,13 @@ test("only the idea's own person confirms, and an acting agent is refused by the
   assert.equal(agent.status, 1);
   assert.match(agent.out, /person-originates/);
   assert.equal(profile().slots.industry?.confirmed, undefined);
-  const ok = idea(["confirm", "avocados", "industry", "--by", "p-1"]);
+  const shown = profile().slots.industry;
+  assert.ok(shown);
+  const unnamed = idea(["confirm", "avocados", "industry", "--by", "p-1"]);
+  assert.equal(unnamed.status, 1, "a confirm that names no reading is refused away from a terminal too");
+  assert.ok(unnamed.out.includes(`--reading ${readingId(shown)} --by p-1`), unnamed.out);
+  assert.equal(profile().slots.industry?.confirmed, undefined);
+  const ok = idea(["confirm", "avocados", "industry", "--reading", readingId(shown), "--by", "p-1"]);
   assert.equal(ok.status, 0, ok.out);
   assert.equal(profile().slots.industry?.confirmed_by, "p-1");
   assert.match(idea(["confirm", "avocados", "industry", "--by", "p-1"]).out, /already, nothing written/);

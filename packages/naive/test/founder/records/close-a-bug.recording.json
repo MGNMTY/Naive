@@ -1,0 +1,105 @@
+{
+  "use": "close-a-bug",
+  "who": "a founder with an agent at work beside them",
+  "wants": "Only the founder moves a bug, and an agent's move waits for them",
+  "commit": "05b82de9658aa7dc3fffbb23a50e3602e4abb104",
+  "changed": false,
+  "at": "2026-12-26T16:19:45.266Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "An agent files a bug, and it waits for me as a draft",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"b1\",\"title\":\"TEST bug: the page does not load\",\"severity\":\"P1\",\"found_in\":\"0.1.0\",\"status\":\"open\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts product/bugs/b1 write --input - --as products-agent",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"_drafts/product__bugs__b1.json.draft\",\n  \"draft\": true,\n  \"gate\": null,\n  \"provenance\": \"b6646186dc94d9d5c5c6bc79d19ff7c9df9343e1602779ce133ecfcd2004dafe\",\n  \"note\": \"only a person moves a bug that way: written as a draft for a person to accept\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"bug\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [\n      {\n        \"package\": \"strategy\",\n        \"title\": \"Strategy\",\n        \"progress\": {\n          \"from\": 0.04,\n          \"to\": 0.12\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"product\",\n        \"title\": \"Product\",\n        \"progress\": {\n          \"from\": 0,\n          \"to\": 0.2\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"marketing\",\n        \"title\": \"Marketing and sales\",\n        \"progress\": {\n          \"from\": 0,\n          \"to\": 0.08\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"finance\",\n        \"title\": \"Finance\",\n        \"progress\": {\n          \"from\": 0,\n          \"to\": 0.17\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"engineering\",\n        \"title\": \"Engineering\",\n        \"progress\": {\n          \"from\": 0,\n          \"to\": 0.14\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"cofounder\",\n        \"title\": \"Cofounder and hire\",\n        \"progress\": {\n          \"from\": 0.02,\n          \"to\": 0.06\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"investor\",\n        \"title\": \"Investor\",\n        \"progress\": {\n          \"from\": 0.01,\n          \"to\": 0.07\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      },\n      {\n        \"package\": \"partner\",\n        \"title\": \"Partner\",\n        \"progress\": {\n          \"from\": 0.01,\n          \"to\": 0.13\n        },\n        \"state\": {\n          \"from\": \"building\",\n          \"to\": \"building\"\n        }\n      }\n    ],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"product/bugs/b1\",\n    \"action\": \"accept\",\n    \"who\": \"a person\",\n    \"command\": \"mentura accept product/bugs/b1 --venture magnanimity\",\n    \"why\": \"the write is held as a draft until a person accepts it\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look, and there is no bug",
+      "at": [
+        "records"
+      ],
+      "did": "sh -c 'find magnanimity -path '\\''*product/bugs/b1.json'\\'' | wc -l'",
+      "exit": 0,
+      "saw": "0",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I file it myself",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"b1\",\"title\":\"TEST bug: the page does not load\",\"severity\":\"P1\",\"found_in\":\"0.1.0\",\"status\":\"open\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts product/bugs/b1 write --input - --as person --by Founder",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"product/bugs/b1.json\",\n  \"draft\": false,\n  \"gate\": null,\n  \"provenance\": \"3c1a1949076a1948c76060e9f838d5593bceefdf758c38fe4d2b4f1e2c0d7b13\",\n  \"note\": \"written\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"bug\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": [\n      {\n        \"record\": \"bug\",\n        \"from\": \"layer off\",\n        \"to\": \"held\"\n      }\n    ]\n  },\n  \"next\": {\n    \"route\": \"governance/decisions\",\n    \"action\": \"decide\",\n    \"who\": \"a person\",\n    \"command\": \"mentura decide product-exists --venture magnanimity --by <your name>\",\n    \"why\": \"Does a product already exist (in use, for sale, a prototype or a pilot), or is the venture still an idea?\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "The agent says it is fixed, and that waits for me too",
+      "at": [
+        "harness",
+        "rules"
+      ],
+      "did": "sh -c 'record=$1; shift; printf \"%s\" \"$record\" | \"$@\"' sh '{\"id\":\"b1\",\"title\":\"TEST bug: the page does not load\",\"severity\":\"P1\",\"found_in\":\"0.1.0\",\"status\":\"fixed\"}' env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts product/bugs/b1 write --input - --as products-agent",
+      "exit": 0,
+      "saw": "{\n  \"written\": \"_drafts/product__bugs__b1.json.draft\",\n  \"draft\": true,\n  \"gate\": null,\n  \"provenance\": \"1b735b7f8348a5d56ec2e3bf8051f0662041748569b65309862da5bf5ded3499\",\n  \"note\": \"only a person moves a bug that way: written as a draft for a person to accept\",\n  \"changed\": {\n    \"record\": {\n      \"type\": \"bug\",\n      \"from\": null,\n      \"to\": null,\n      \"package\": null\n    },\n    \"packages\": [],\n    \"moves_now\": [],\n    \"unlocked\": [],\n    \"need_now\": []\n  },\n  \"next\": {\n    \"route\": \"product/bugs/b1\",\n    \"action\": \"accept\",\n    \"who\": \"a person\",\n    \"command\": \"mentura accept product/bugs/b1 --venture magnanimity\",\n    \"why\": \"the write is held as a draft until a person accepts it\"\n  }\n}",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I look again, and the bug is still open",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts bugs",
+      "exit": 0,
+      "saw": "not stable: 1 open P0/P1\n  P1  b1  TEST bug: the page does not load  (found in 0.1.0, open)\nopen: P0 0, P1 1, P2 0, P3 0; 1 bug records",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I say yes to the agent's draft",
+      "at": [
+        "harness",
+        "decisions"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts accept product/bugs/b1 --by Founder",
+      "exit": 0,
+      "saw": "accepted: product/bugs/b1.json",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "Now it is fixed",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts product/bugs/b1 read",
+      "exit": 0,
+      "saw": "{\n  \"id\": \"b1\",\n  \"title\": \"TEST bug: the page does not load\",\n  \"severity\": \"P1\",\n  \"found_in\": \"0.1.0\",\n  \"status\": \"fixed\"\n}",
+      "missing": []
+    }
+  ]
+}

@@ -1,0 +1,59 @@
+{
+  "id": "idea-confirms-words-shown",
+  "realizes": [
+    "B5"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-279",
+    "EE-698"
+  ],
+  "no_design": "a fix: a model reads the slots and the person confirms them (EE-279), and Torian agreed on 2026-12-26 that they confirm in exactly the words shown, while a confirm named only the slot, so a reading that landed between the showing and the yes was confirmed unseen. Where the spec says that a confirm naming no reading is refused, it means a slot whose reading waits: a slot already confirmed has nothing to confirm, so that confirm writes nothing and says so, as before. The code already existed when the first commit of this build was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [
+      "packages/naive/src/engine/idea.ts"
+    ],
+    "edge_cases": [
+      {
+        "source": "EE-279",
+        "case": "a confirm whose reading was replaced by another value or other words is refused, writes nothing, and shows the new words with the command that confirms them",
+        "test": "packages/naive/src/engine/idea-words-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "the person never types a hash: show and next print the words and the exact confirm command",
+        "test": "packages/naive/src/engine/idea-words-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "a confirm at a terminal that names no reading is refused with the words and the command, and so is an empty --reading anywhere",
+        "test": "packages/naive/src/engine/idea-words-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "the same words read again with another confidence are still the words shown, so the confirm stands",
+        "test": "packages/naive/src/engine/idea-words-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "a confirm of old words over a slot the person set or cleared since is refused",
+        "test": "packages/naive/src/engine/idea-words-test.ts"
+      },
+      {
+        "source": "EE-279",
+        "case": "a reading that lands while the confirm waits for the profile is not confirmed",
+        "test": "packages/naive/src/engine/idea-words-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/idea-words-test.ts"
+    ],
+    "skeleton": "49741cbc3fc09a3fa0a8a92057b2ed610d06dcee",
+    "frozen": [
+      "packages/naive/src/engine/idea-words-test.ts"
+    ],
+    "agreed_by": "EE-749"
+  }
+}

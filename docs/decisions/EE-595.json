@@ -1,0 +1,24 @@
+{
+  "id": "EE-595",
+  "date": "2026-12-26",
+  "decision": "A proof of an element's slot names the element's level, a whole number. One that leaves the level out, or gives something else, is refused, so no proof verifies a level 1 slot by keeping quiet about its level.\n\nWhat Torian agreed: a level 1 proof that leaves out the level is refused.\n\nWhat the agents added, and Torian has not answered by itself: (1) A level that is not a whole number is refused in the same way. (2) The rule holds for a proof of a slot at any level, because a proof that leaves its level out can't show that it isn't for level 1.",
+  "why": "Only a person confirms the level 1 contract (EE-336), but the check refused a proof only when it said level 1, so a proof with no level verified a level 1 slot. A post of 2026-12-26 at 15:51Z listed under its point A: \"A level 1 proof that leaves out the level is refused.\", and said \"I recommend yes to A, B and C.\" (cmsg_01TRojivaFzywKqAKrsycdv8VHeoR1t175nTegnJaXaPti). At 16:20Z the agent asked: \"Do you agree to points A to C in\" that post (cmsg_01TRojivaFzywKqAKrsycdv8C1APcAqkHAMhEviwGyRrF2). At 16:24Z Torian answered: \"Let's go with your recommendations on these and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv826McMkjV5nhWv1VsYicSS3). EE-769 holds the same words.",
+  "status": "in-force",
+  "related": [
+    "EE-302",
+    "EE-336",
+    "EE-769"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "packages/naive/src/engine/kinds/element-slot.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/naive/src/engine/kinds/element-slot-test.ts"
+  }
+}
