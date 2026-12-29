@@ -31,7 +31,7 @@ Today's routes move with their owners: `it/changes` and `it/releases` go under `
 
 ### The nine record types of EE-690
 
-[EE-690](../../decisions/EE-690.json) gives IT nine more record types. The owner follows the same rule (T8). The seven with a lifecycle are node kinds, each generated from its record schema, with a contract in [`kinds/`](kinds/). The writers are the activities that are to write the type, as each process states in its `what-it-writes.ts`.
+[EE-690](../../decisions/EE-690.json) gives IT nine more record types. The owner follows the same rule (T8). The seven with a lifecycle are node kinds, each generated from its record schema, with a contract in [`kinds/`](kinds/). The writers are the activities that are to write the type, as [its specification](../../../packages/naive/src/functions/it/record-types-asked-for/index.ts) names them.
 
 | Record type | Writers | Owner | Lifecycle model | Where it lives | Contract |
 |---|---|---|---|---|---|

@@ -112,13 +112,6 @@
         "exists"
       ],
       "test_layer": "MemoryFs"
-    },
-    {
-      "service": "Model",
-      "methods": [
-        "ask"
-      ],
-      "test_layer": "ModelFake"
     }
   ],
   "records": [
@@ -139,15 +132,7 @@
       "end_state": "open"
     }
   ],
-  "model_steps": [
-    {
-      "step": "draft it-customer-need",
-      "prompt": "the prompt of the activity's own generate task in packages/naive/src/functions/it, answered from the records it reads",
-      "output": "it-customer-need",
-      "check": "the program's create act validates the answer against packages/naive/src/records/it-customer-need.schema.json; code writes it only when valid",
-      "fixture": "packages/naive/src/functions/it/run-writing-test.ts: the activity that writes it runs on a ModelFake answer"
-    }
-  ],
+  "model_steps": [],
   "time": {
     "clock_reads": [
       "updated: stamped from packages/naive/src/platform/clock.ts on every write"
@@ -177,6 +162,10 @@
     {
       "item": 7,
       "reason": "no field of it-customer-need is computed from its other fields; every field is written"
+    },
+    {
+      "item": 9,
+      "reason": "no model step: no program here drafts this record. The programs that write it are the build it-activities-write on the roadmap, which brings the step and its test"
     }
   ]
 }

@@ -30,6 +30,8 @@ No element is added to APQC's tree. A connection is written at four points of it
 
 Not built; owner F-master: the re-derived contract of IT. The code today holds the nine kinds listed under Build contracts, and no workflow writes or reads a change request or a software release.
 
+Seven more kinds are [on the contract page](contract.md#the-nine-record-types-of-ee-690).
+
 ## Stakeholders and concerns
 
 | Stakeholder | Concern |
@@ -84,7 +86,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business's systems serve its goals, stay secure and recover. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 44 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each change and release, signs each connection and revocation, moves each system of record (a line of the map of sources, [EE-614](../../decisions/EE-614.json)) and widens each permission. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | Lifecycles of the 16 kinds under Build contracts, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | Lifecycles of the 16 kinds, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 20 record types owned at a process group or at 8.0, and four at the venture (the contract page, "Owners placed by T5 and T8"). A promised service level is a `service-level` record that names the IT service, and which system holds a kind of record is a line of `knowledge-sources` (EE-614). | One owner per record type: the ownership view. The connection port: `C5:connection`. |
 | Derivation | Computed: IT compliance status, service performance, the deployment schedule's state. Compiled: the IT service catalog, the IT performance report, the transformation roadmap. | Budget and spend, both Finance's. |
 | Effects | A deploy and a connection leave the box; only a person starts either. | The outside boundary view's rule for effects. |
@@ -107,7 +109,7 @@ How the function meets each aspect, with its binding.
 
 ### Build contracts
 
-Each kind's machine is its record schema's transitions table. Its contract, in [`kinds/`](kinds/), declares the rest (D11, EE-348). Seven are [on the contract page](contract.md#the-nine-record-types-of-ee-690). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
+Each kind's machine is its record schema's transitions table. Its contract, in [`kinds/`](kinds/), declares the rest (D11, EE-348). The writer is the lowest common ancestor of the processes in section 5 that write the record, and the owner is that element, never below level 2 (T8).
 
 | Kind | Lifecycle model | Writer and owner | Contract |
 |---|---|---|---|
