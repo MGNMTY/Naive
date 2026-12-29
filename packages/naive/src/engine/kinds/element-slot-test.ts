@@ -6,7 +6,9 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { kindProblems } from "../../platform/graph/naive-words.ts";
 import { REGISTERED } from "./index.ts";
-import { EVENTS, STATUSES, transition, type By, type SlotState } from "./element-slot.ts";
+import type { Actor, Effective, Instant } from "../../../../statechart/src/machine.ts";
+import { element } from "./element.ts";
+import { EVENTS, STATUSES, slotNode, transition, transitionActor, type By, type SlotData, type SlotState } from "./element-slot.ts";
 
 const at = (s: SlotState, method: "producer" | "person" | null = null) => ({ s, data: { source: null, method } });
 const proposal = { source: "model: verb from APQC's name", p: 0.8 };
@@ -73,4 +75,69 @@ test("the machine is total over every state, event and actor", () => {
     assert.ok(STATUSES.includes(r.to.s));
     if (r.refused || r.held) assert.equal(r.to.s, s);
   }
+});
+
+type Slot = { readonly s: SlotState; readonly data: SlotData };
+const ACTORS: readonly Actor[] = [
+  { kind: "person", id: "torian", verified: true },
+  { kind: "agent", id: "strategy-agent", session: null },
+  { kind: "worker", id: "w1", role: "strategy-agent", token: null },
+  { kind: "system", id: "naive:judge" },
+  { kind: "system", id: "naive:evidence" },
+  { kind: "system", id: "clock" },
+];
+const EMPTY: Slot = { s: "absent", data: { source: null, method: null } };
+
+/** Every slot any order of events by any actor reaches from a hole, each with the kind of actor whose value it holds. */
+const reached = (): readonly { readonly slot: Slot; readonly valueBy: Actor["kind"] | null }[] => {
+  const seen = new Map([[JSON.stringify([EMPTY, null]), { slot: EMPTY, valueBy: null as Actor["kind"] | null }]]);
+  for (const { slot, valueBy } of seen.values()) for (const event of EVENTS) for (const actor of ACTORS) {
+    const out = transitionActor(slot, event, actor, { ...proposal, method: "producer", level: 3 });
+    if (out.refused || out.held) continue;
+    const next = { slot: out.to, valueBy: event === "propose" || event === "declare" ? actor.kind : event === "clear" ? null : valueBy };
+    seen.set(JSON.stringify([next.slot, next.valueBy]), next);
+  }
+  return [...seen.values()];
+};
+
+test("DeclaredByPerson: whatever the order of events, a declared or verified slot holds a value a person declared", () => {
+  const all = reached();
+  assert.deepEqual([...new Set(all.map((x) => x.slot.s))].sort(), ["absent", "declared", "proposed", "verified"]);
+  assert.deepEqual(all.filter((x) => ["declared", "verified"].includes(x.slot.s) && x.valueBy !== "person"), []);
+  assert.deepEqual([...new Set(all.filter((x) => x.slot.s === "proposed").map((x) => x.valueBy))], ["system"]);
+});
+
+test("DeclaredByPerson: an agent's and a worker's declaration waits for a person, and the same one by a person lands", () => {
+  for (const from of STATUSES) for (const actor of ACTORS) {
+    const out = transitionActor(at(from), "declare", actor);
+    assert.equal(out.to.s, actor.kind === "person" ? "declared" : from, `${actor.kind} from ${from}`);
+    assert.equal(out.held, actor.kind !== "person");
+  }
+});
+
+/** An element's state over these slots, as the element kind derives it from its slot nodes. */
+const elementOver = (...slots: readonly Slot[]): string => {
+  const nodes = slots.map((x, i): Effective => ({ id: slotNode("9.1.1", `slot-${i}`), own: { ...x, causes: [] }, stage: "open", causes: [], standing: "sound", level: null, capped_by: [] }));
+  return element.derive((edge) => (edge === "contains" ? nodes : []), "" as Instant).s;
+};
+
+test("ElementVerifiedOnlyWhenAll: over every two slots events can reach, the element is verified when both are and never else", () => {
+  const slots = reached().map((x) => x.slot);
+  for (const a of slots) for (const b of slots) {
+    assert.equal(elementOver(a, b) === "verified", a.s === "verified" && b.s === "verified", `${a.s} and ${b.s}`);
+  }
+});
+
+test("ElementHoleWhenAnyAbsent: over every two slots events can reach, the element is a hole when one is absent and never else", () => {
+  const slots = reached().map((x) => x.slot);
+  for (const a of slots) for (const b of slots) {
+    assert.equal(elementOver(a, b) === "hole", a.s === "absent" || b.s === "absent", `${a.s} and ${b.s}`);
+  }
+});
+
+test("ElementVerifiedOnlyWhenAll and ElementHoleWhenAnyAbsent: one slot's proof failing or its value cleared takes the element back", () => {
+  const verified = transition(transition(EMPTY, "declare", "person").to, "prove", "evidence", { method: "producer", level: 3 }).to;
+  assert.equal(elementOver(verified, verified), "verified");
+  assert.equal(elementOver(verified, transition(verified, "proof-fails", "evidence").to), "declared");
+  assert.equal(elementOver(verified, transition(verified, "clear", "person").to), "hole");
 });

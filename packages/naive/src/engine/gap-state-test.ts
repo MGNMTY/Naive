@@ -2,15 +2,22 @@
 // gap.ts) over every state and event: the table holds, only a person's decision leaves open, changing the target
 // needs a reason, target_changed is absorbing, met reopens only on differing evidence; the state a decision and the
 // evidence now give, with the readings that did not match counted; what counts as a match; and the baseline of a
-// value part and a linked part, with no venture on disk.
+// value part and a linked part, with no venture on disk. Two rules of the kind's contract (GapOnAcceptedPart and
+// DecidedByPerson) are read last, on a business in a temporary folder, through the gap report and the decision doors.
 //
 //   node packages/naive/src/engine/gap-state-test.ts
 
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
+import { dirname, join } from "node:path";
+import { Effect } from "effect";
+import { NodeFs } from "../core/effect/fs.ts";
+import { approve, reopen } from "./decisions.ts";
 import { kindProblems } from "../platform/graph/naive-words.ts";
 import { type Actor, type Instant, type NodeState, type StepCtx } from "../../../statechart/src/machine.ts";
 import { step } from "../../../statechart/src/machine.ts";
 import { CHANGE_THE_TARGET, CHANGE_THE_THING, compare, normalize, readValues, type GapDecision } from "./gap-state.ts";
-import { changeTargetCandidate, decisionOf, gapId, linkedBaseline, personBacked, supporting, valueBaseline, type PartGap } from "./gap.ts";
+import { changeTargetCandidate, decisionOf, gapId, gapReport, gateGaps, linkedBaseline, personBacked, proposeGaps, supporting, valueBaseline, type PartGap } from "./gap.ts";
 import { GAP, gap, gapStateOf, holds, type GapData, type GapEvents, type GapState } from "./kinds/gap.ts";
 import type { Entry } from "../core/provenance.ts";
 
@@ -114,6 +121,59 @@ const patched = changeTargetCandidate(part, gapOf("differs", "consumer"), {});
 const patchedPart = (patched as { patch?: { field: string; value: { value?: string; accepted_by?: string }[] }[] }).patch?.[0]?.value?.[0];
 expect("change-the-target patches the part to the evidenced baseline, unaccepted, when it differs", patchedPart?.value === "consumer" && patchedPart.accepted_by === undefined, patched);
 expect("change-the-target is a label when the baseline is unknown", !("patch" in changeTargetCandidate(part, gapOf("unknown", null), {})));
+
+// The rule DecidedByPerson over the kind: from open, every event by every actor.
+const WORKER: Actor = { kind: "worker", id: "w1", role: "strategy-agent", token: null };
+const leaves = (["person", "agent", "worker", "evidence"] as const).map((who) => [who, KINDS.filter((k) =>
+  fire("open", k, payloadOf(k, "we sell to consumers now"), { person: PERSON, agent: AGENT, worker: WORKER, evidence: EVIDENCE }[who]).to.s !== "open")]);
+expect("DecidedByPerson: a person's two choices take a gap off open, and nothing an agent, a worker or the evidence does",
+  JSON.stringify(leaves) === JSON.stringify([["person", ["change-the-thing", "change-the-target"]], ["agent", []], ["worker", []], ["evidence", []]]), leaves);
+
+// A business in Discovery whose target holds one part a person accepted and one nobody did.
+const dir = mkdtempSync(join(tmpdir(), "gap-state-"));
+const OWN = ["MENTURA_ACTOR", "MENTURA_ACTOR_ID", "MENTURA_MODEL", "MENTURA_PERSON"];
+const wereSet = OWN.map((k) => [k, process.env[k]] as const);
+for (const k of OWN) Reflect.deleteProperty(process.env, k);
+try {
+  const put = (rel: string, value: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(value)); };
+  const target = (...parts: readonly unknown[]): void => put("strategy/target/business.json", { level: "business", parts });
+  const report = () => Effect.runSync(gapReport(dir).pipe(Effect.provide(NodeFs))).targets[0]!;
+  const file = () => Effect.runSync(proposeGaps(dir).pipe(Effect.provide(NodeFs))).proposed.map((x) => `${x.part} ${x.filed}`);
+  const holding = () => Effect.runSync(gateGaps(dir, "discovery").pipe(Effect.provide(NodeFs))).blocking.map((b) => b.part);
+  const { accepted_by: _by, accepted_at: _at, ...unanswered } = part;
+  const problem = { id: "problem", slot: { anatomy: "identity", cell: "problem" }, value: "Founders lose track of their decisions", origin: { kind: "original" } };
+  put("venture.json", { id: "v", phase: "discovery" });
+  put("people/people.json", { venture: "v", mode: "solo", people: [{ id: "founder", name: "Torian", role: "founder" }] });
+
+  target(unanswered, problem);
+  expect("GapOnAcceptedPart: a target nobody accepted a part of has no gap, files no decision and holds no phase back",
+    report().parts.length === 0 && report().unaccepted.join() === "buyer,problem" && file().length === 0 && holding().length === 0, report());
+  target(part, problem);
+  expect("GapOnAcceptedPart: once a person accepts a part its gap is read, and the part beside it is only listed",
+    report().parts.map((p) => `${p.part} ${p.state}`).join() === "buyer open" && report().unaccepted.join() === "problem" && holding().join() === "buyer", report());
+  expect("GapOnAcceptedPart: a decision is filed for the accepted part alone, and once", file().join() === "buyer true" && file().join() === "buyer false");
+
+  const choose = (by: string, answer: string) => approve(dir, "gap-business-buyer", { by, answer });
+  process.env["MENTURA_ACTOR_ID"] = "strategy-agent";
+  const agentInTheirName = choose("Torian", CHANGE_THE_THING);
+  Reflect.deleteProperty(process.env, "MENTURA_ACTOR_ID");
+  const role = choose("strategy-agent", CHANGE_THE_THING);
+  expect("DecidedByPerson: an agent deciding in the person's name, or a role in its own, is refused, and the gap stays open",
+    !agentInTheirName.ok && !role.ok && report().parts[0]?.state === "open" && report().parts[0].decision?.status === "open", { agentInTheirName, role, gap: report().parts[0] });
+  const person = choose("Torian", CHANGE_THE_THING);
+  expect("DecidedByPerson: the same choice by the person takes the gap off open", person.ok && report().parts[0]?.state === "changing_thing", { person, gap: report().parts[0] });
+  const again = reopen(dir, "gap-business-buyer", { by: "Torian", why: "think again" });
+  expect("DecidedByPerson: a person who reopens the decision puts the gap back to open", again.ok && report().parts[0]?.state === "open", { again, gap: report().parts[0] });
+
+  choose("Torian", CHANGE_THE_THING);
+  target(unanswered, problem);
+  expect("GapOnAcceptedPart: a part no longer accepted has no gap, even with a decided gap decision on file", report().parts.length === 0 && holding().length === 0, report());
+  target();
+  expect("GapOnAcceptedPart: a removed part has no gap", report().parts.length === 0 && report().unaccepted.length === 0, report());
+} finally {
+  rmSync(dir, { recursive: true, force: true });
+  for (const [k, v] of wereSet) if (v !== undefined) process.env[k] = v;
+}
 
 if (failed) { console.error(`\n${failed} failing`); process.exit(1); }
 console.log("\nall passing");

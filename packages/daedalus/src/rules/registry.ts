@@ -213,7 +213,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:document-contents",
-    about: "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, and no register's unheld count rises above its own baseline.",
+    about: "Every content item a function's register says its activity's document holds names a field that a record the activity writes defines, every function has a register or is on the list of those without one, and no register's unheld count rises above its baseline.",
     subject: "product",
     move: "stays",
     file: "packages/naive/src/checks/check-document-contents.ts",
@@ -527,12 +527,13 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:record-obligations",
-    about: "What each record type's class obliges is kept: no transactional record type has a dated table, and no count of unkept obligations rises above a baseline that only shrinks.",
+    about: "What each record type's class obliges is kept: no transactional record type has a dated table, and each count its shrink-only baseline names equals it.",
     subject: "product",
     move: "stays",
     file: "packages/naive/src/checks/check-record-obligations.ts",
     run: cmd("node", "packages/naive/src/checks/check-record-obligations.ts"),
     says: "a record type breaks what its class obliges",
+    list: "packages/naive/src/checks/record-obligations.json",
     lands: "required",
     severity: "error",
     before_required: [],
