@@ -868,20 +868,7 @@ export const SHARD_SECONDS = {
     "record writer: a valid record is written and logged with its bytes, an invalid one is refused, a version reads back as of its time, and another process never reads one half written": 3,
     "the rules across records: rudof finds what Apache Jena and the same rules in plain code find in 300 businesses drawn by chance, and a file of rules that could never find anything is refused (EE-550)": 1.8,
     "the rules across records in interview.ttl are ones Naive runs, read by the command a rule writer uses": 0.7,
-    "speed tests: a step whose test holds real time to a limit runs alone": 0.5,
-    "service delivery records: each thing a document of the function needs is held by a field of an offer, an engagement or a service level, and a malformed one is refused": 0.4,
-    "what service delivery's silent activities should write: a row for each one, every field and input real, and every request named after the record it wants": 0.8,
-    "the runner service delivery's activity tests stand on: it passes an activity built as agreed and names what is wrong with thirteen built wrongly": 27.1,
-    "Service Delivery 5.1.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 11.2,
-    "Service Delivery 5.2.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 12.2,
-    "Service Delivery 5.2.2 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 13.9,
-    "Service Delivery 5.2.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 16.1,
-    "Service Delivery 5.3.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 19.4,
-    "Service Delivery 5.3.2 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 6.8,
-    "Service Delivery 5.3.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 11.1,
-    "Service Delivery 5.3.4 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 8.0,
-    "Service Delivery 5.4.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 4.2,
-    "the record types service delivery asks for: each shape takes a full practice record and refuses a wrong one, points only at types that exist, and closes contents that are open today": 20.9
+    "speed tests: a step whose test holds real time to a limit runs alone": 0.5
   }
 } as {
   readonly defaultSeconds: number;
