@@ -39,6 +39,11 @@
       "why": "Every move a phase may make, every pair it may not, and that it holds nothing else."
     },
     {
+      "paths": "packages/naive/src/engine/record-draft.ts",
+      "verdict": "keep",
+      "why": "The draft states of a record are its first lifecycle's, so a phase does not end them."
+    },
+    {
       "paths": "packages/naive/src/engine/agents/workers.ts",
       "verdict": "keep",
       "why": "Whether a record is only proposed is read from its first lifecycle, so a phase does not end that."
