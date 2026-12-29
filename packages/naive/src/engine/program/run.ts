@@ -1026,7 +1026,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       // What the person is shown beside the record they answer for, as it stands while they are asked.
       const shown = basedOnOf(at.now, t.reads), nameOf = (f: string) => f.slice(0, f.lastIndexOf("@"));
       // The record they answer for counts as it stands when it is written, and everything else as they were shown it.
-      const besides = (r: Rec, from = basedOnOf(at.now, [t.writes]).filter((f) => nameOf(f) === routeOf(t.writes, r.id))) => { const named = new Set([routeOf(t.writes, r.id), ...from.map(nameOf)]); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
+      const besides = (r: Rec, from: readonly string[] = basedOnOf(at.now, [t.writes]).filter((f) => nameOf(f) === routeOf(t.writes, r.id))) => { const named = new Set([routeOf(t.writes, r.id), ...from.map(nameOf)]); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
       const said = yield* DurableDeferred.await(confirmPoint(wait));
       // The answer is judged and dated on the day it is given, by the records as they are then, not as they were when it was asked.
       yield* readDay();
