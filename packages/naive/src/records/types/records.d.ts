@@ -21717,8 +21717,8 @@ export type Request = {
    * @format date
    */
   raised?: string;
-  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows */
-  status: "requested" | "approved" | "rejected" | "withdrawn";
+  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows. Answered is only for a request to look at a record again because something it rests on changed after it was handed on (its id ends in --for-changed-since, and a number from the second on) */
+  status: "requested" | "approved" | "rejected" | "withdrawn" | "answered";
 };
 
 /** A canonical requirement, at <venture>/strategy/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */

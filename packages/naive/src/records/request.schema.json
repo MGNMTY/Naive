@@ -14,13 +14,22 @@
     "from": { "type": "string", "pattern": "^[0-9]+(\\.[0-9]+)*$", "description": "The element that raised it, by its APQC id" },
     "basis": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The records it was raised from, as type/id" },
     "raised": { "type": "string", "format": "date", "description": "The date it was raised" },
-    "status": { "enum": ["requested", "approved", "rejected", "withdrawn"], "description": "Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows" }
+    "status": { "enum": ["requested", "approved", "rejected", "withdrawn", "answered"], "description": "Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows. Answered is only for a request to look at a record again because something it rests on changed after it was handed on (its id ends in --for-changed-since, and a number from the second on)" }
   },
   "transitions": [
     {
       "field": "status",
-      "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
-      "extends": "request"
+      "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it. A request to look at a record again after a change is answered by the process that does",
+      "extends": "request",
+      "states": {
+        "answered": { "stage": "done", "absorbing": true, "says": "The record was looked at again, and changed where it had to be" }
+      },
+      "events": {
+        "answer": { "class": "act", "by": "code-or-person", "agent": "hold", "why": "Naive's own code or a person answers {id} once the record was looked at again" }
+      },
+      "moves": [{ "from": "requested", "on": "answer", "to": "answered" }]
     }
-  ]
+  ],
+  "if": { "properties": { "status": { "const": "answered" } }, "required": ["status"] },
+  "then": { "properties": { "id": { "pattern": "--for-changed-since(--[0-9]+)?$" } } }
 }

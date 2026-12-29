@@ -11681,7 +11681,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
     "list": null,
     "at": "status",
     "part_id": null,
-    "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it",
+    "says": "A request is asked for by anyone, and only a person grants, refuses or withdraws it. A request to look at a record again after a change is answered by the process that does",
     "fallback": null,
     "states": {
       "requested": {
@@ -11701,6 +11701,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "stage": "gone",
         "absorbing": true,
         "says": "Taken back by whoever asked"
+      },
+      "answered": {
+        "stage": "done",
+        "absorbing": true,
+        "says": "The record was looked at again, and changed where it had to be"
       }
     },
     "events": {
@@ -11727,6 +11732,12 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "by": "person",
         "agent": "hold",
         "why": "only a person takes {id} back"
+      },
+      "answer": {
+        "class": "act",
+        "by": "code-or-person",
+        "agent": "hold",
+        "why": "Naive's own code or a person answers {id} once the record was looked at again"
       }
     },
     "moves": [
@@ -11749,6 +11760,11 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "from": "requested",
         "on": "withdraw",
         "to": "withdrawn"
+      },
+      {
+        "from": "requested",
+        "on": "answer",
+        "to": "answered"
       }
     ]
   },
