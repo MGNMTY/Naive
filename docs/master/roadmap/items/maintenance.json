@@ -162,6 +162,7 @@
     "target-part-by-merge",
     "held-request-joins",
     "own-request-corrected",
+    "other-source-hold",
     "on-postgres-plan",
     "records-on-older-inputs",
     "refill-on-postgres",
