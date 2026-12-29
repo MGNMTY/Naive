@@ -1,4 +1,4 @@
-// The acceptance test of each activity that writes no record today: its element, its program and its check do what its
+// The acceptance test of each activity that wrote no record before EE-679: its element, its program and its check do what its
 // specification says (./specified.ts). It fails until the activity is written, and names what is left.
 //   node packages/naive/src/functions/capabilities/writes-acceptance-test.ts [<element id>...]
 //

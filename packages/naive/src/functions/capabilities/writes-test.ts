@@ -1,4 +1,4 @@
-// Every activity of this function that writes no record has a specification a person can agree, and each one is sound.
+// Every activity of this function that wrote no record before EE-679 has a specification, and each one is sound.
 //   node packages/naive/src/functions/capabilities/writes-test.ts [<element id>...]
 //
 // A specification is sound when its records are ones this function may write, its fields exist, its example fits the

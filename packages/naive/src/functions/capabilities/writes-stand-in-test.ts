@@ -3,7 +3,7 @@
 // one with a fault put in is found.
 //   node packages/naive/src/functions/capabilities/writes-stand-in-test.ts [--all | <element id>...]
 //
-// All 116 take about ten minutes of one processor, so with nothing named it takes the first activity of each process, and
+// All of them take about ten minutes of one processor, so with nothing named it takes the first activity of each process, and
 // says so. Name an activity when its specification changes.
 //
 // Two things the runner cannot do yet are counted here and never passed over: ask a person for a field that a new record

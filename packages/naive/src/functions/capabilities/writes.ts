@@ -1,5 +1,5 @@
-// What each activity of this function that writes no record today is to write: one module per process, beside its
-// program. A specification for a person to agree (./specified.ts). No element or program reads it yet.
+// What each activity of this function that wrote no record before EE-679 writes: one module per process, beside its
+// program, in the shape of ./specified.ts. The elements and programs are written to it, and ./writes-acceptance-test.ts holds them to it.
 
 import type { Specifications, Unspecified } from "./specified.ts";
 import * as p13_1_1 from "./13.1-manage-business-processes/13.1.1-establish-and-maintain-process-management-governance/writes.ts";

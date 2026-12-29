@@ -29,7 +29,7 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. Three things mark this function. First, a measure's figure is never stored: code computes it on read from the records the measure's definition names. Only the definition is stored, and each function declares its own. Second, a project is written here and in IT, so the venture owns it. Third, three process groups (13.2, 13.5 and 13.10) own no stored record: their results are decisions, computed and compiled outputs, and requests.
 
-The code holds the 15 kinds on [the kinds page](kinds.md). No program writes or reads a project yet.
+The code holds the 15 kinds on [the kinds page](kinds.md).
 
 ## Stakeholders and concerns
 

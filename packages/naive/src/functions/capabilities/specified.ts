@@ -1,5 +1,5 @@
-// How the specification of an activity that writes no record today is stated. It says what the activity is to write,
-// from what, and what it does about each thing it reads. A person agrees it before the element or its program changes.
+// How the specification of an activity that wrote no record before EE-679 is stated. It says what the activity writes,
+// from what, and what it does about each thing it reads. A person agrees a specification.
 //
 //   export const writes: Specifications = { "13.1.1.1": { leaves: "...", writes: [...], reads: [...], left: [...] } }
 //
