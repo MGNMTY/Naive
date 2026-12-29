@@ -161,7 +161,7 @@
                   }
                 },
                 "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?)*$", "description": "A field path (EE-300) naming an array inside each record whose items become the rows of a table or the bullets of a list, such as lines in a budget. Without it each record is one row." },
-                "holding": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?)*$" }, "description": "The fields that make a row of a table worth showing (EE-773): a row that holds none of them is left out, so an optional table with no such row leaves its section out. Each is a field path (EE-300) read from the row." },
+                "holding": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?(\\.[A-Za-z_][A-Za-z0-9_]*(\\[[A-Za-z0-9_-]*\\])?)*$" }, "description": "The fields that make a row of a table worth showing (EE-773): a row that holds none of them is left out, so an optional table with no such row leaves its section out. Each is a field path (EE-300) read from the row, and one of the table's columns shows it." },
                 "requires": {
                   "type": "object",
                   "additionalProperties": false,

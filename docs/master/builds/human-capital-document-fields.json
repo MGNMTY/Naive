@@ -44,7 +44,7 @@
     "acceptance": [
       "packages/naive/src/functions/human-capital/documents-test.ts"
     ],
-    "skeleton": "75438f68323936b19ee2fd2427a37bf56a62f8e5",
+    "skeleton": "d25fb3c78cd0009d9da2f926221e70dca5def83e",
     "frozen": [
       "packages/naive/src/functions/human-capital/documents-test.ts"
     ],

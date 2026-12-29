@@ -6628,7 +6628,7 @@
           "as": "table",
           "items": "posts",
           "optional": true,
-          "holding": ["reports_to", "hours_per_week", "backup"],
+          "holding": ["reports_to", "hours_per_week", "backup.person", "backup.role"],
           "columns": [
             {
               "title": "Unit",
@@ -6719,7 +6719,7 @@
           "from": "people/org-units/*.json",
           "as": "table",
           "optional": true,
-          "holding": ["remit", "meets"],
+          "holding": ["remit.settles", "remit.recommends", "remit.leaves_out", "meets.how_often", "meets.enough", "meets.chair"],
           "columns": [
             {
               "title": "Group",
@@ -6740,6 +6740,10 @@
             {
               "title": "Meets",
               "field": "meets.how_often"
+            },
+            {
+              "title": "Enough to decide",
+              "field": "meets.enough"
             },
             {
               "title": "Chair",
@@ -7177,7 +7181,7 @@
           "as": "table",
           "items": "roles",
           "optional": true,
-          "holding": ["gap"],
+          "holding": ["gap.found_by", "gap.risk", "gap.close_by", "gap.good_when", "gap.owner", "gap.by"],
           "columns": [
             {
               "title": "Role",
@@ -7194,6 +7198,10 @@
             {
               "title": "How it is closed",
               "field": "gap.close_by"
+            },
+            {
+              "title": "Closed when",
+              "field": "gap.good_when"
             },
             {
               "title": "Who closes it",

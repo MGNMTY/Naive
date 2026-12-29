@@ -16,7 +16,7 @@
 //   - a kind's section reads a path no venture record type in the data model matches (a hole section reads nothing);
 //   - a bound section names a field, an items path or a column field that is not a field path (EE-300) or that the
 //     schema of no record type it reads defines, a table names no columns or asks for
-//     a field its rows cannot hold (`holding`, EE-773), any other bound section names no field, a ^
+//     a field its rows cannot hold or no column shows (`holding`, EE-773), any other bound section names no field, a ^
 //     column (the parent record) sits in a table with no items, or a written section or a hole says how to show
 //     records it does not read (EE-282);
 //   - a section's `requires` names a record it does not bind, a status no record type it binds lists, or a decision
@@ -216,7 +216,10 @@ export function sectionErrors(s: Section, known: Known): string[] {
     say((p) => `reads the field ${p}`, s.field, steps);
   }
   for (const c of s.columns ?? []) say((p) => `has the column ${c.title} reading ${p}`, c.field, within(c.field));
-  for (const f of s.holding ?? []) say((p) => `shows the rows that hold ${p}`, f, within(f));
+  for (const f of s.holding ?? []) {
+    say((p) => `shows the rows that hold ${p}`, f, within(f));
+    if (!s.columns?.some((c) => c.field === f)) out.push(`shows the rows that hold ${f}, but no column shows ${f}, so a row could stand there with nothing to say`);
+  }
   return out;
 }
 
