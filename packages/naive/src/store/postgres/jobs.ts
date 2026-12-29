@@ -47,6 +47,9 @@ export const engine = (o: { readonly address?: string; readonly lockExpires?: Du
     entityMessagePollInterval: "1 second",
     // Neon stops a copy five seconds after it asks it to end.
     entityTerminationTimeout: "3 seconds",
+    // Also the longest a request about the engine's places in the jobs may wait. When a cut takes their connection and the
+    // one opened in its place, the engine opens no other before that limit, and it can wait it twice while it ends.
+    shardLockRefreshInterval: "3 seconds",
     ...(o.lockExpires === undefined ? {} : { shardLockExpiration: o.lockExpires }),
   })),
   Layer.provide(Digest.layerWebCrypto),

@@ -39,7 +39,7 @@
       "why": "Names the new folder."
     },
     {
-      "paths": "packages/naive/src/engine/connections*",
+      "paths": "packages/naive/src/engine/connections/**",
       "verdict": "add",
       "why": "The connection port and its Nango adapter, for Gmail only."
     },
@@ -112,6 +112,11 @@
       "paths": "packages/naive/src/engine/reasons.ts",
       "verdict": "keep",
       "why": "Reads the records a decision rests on. It now also reads them where they are kept on Postgres."
+    },
+    {
+      "paths": "packages/naive/src/engine/document-records-test.ts",
+      "verdict": "keep",
+      "why": "Tests a document made from the records on Postgres. A rule the tables gain, such as what waits to go live, changes how it writes its records, and none of its cases."
     }
   ]
 }

@@ -249,6 +249,7 @@ The andon and the station fields are `not built`. Designed in [Quality managemen
 3. `verifier.yml` turns the comment into the `quotes` status of that head, and only then reads the `verifier` status. If that one waits for the quotes, it becomes a success or a failure.
 4. Failure, in the order `quotes/readfirst.cfg` finds: the agent looks for the quotes and sees none, the comment lands and sees no verdict that waits, and then the agent says it waits. Nobody looks again, so the pull request never merges. Writing first and reading second refuses that order.
 5. Failure, in the order `quotes/norecheck.cfg` finds: one side reads the first comparison, a second comparison lands and is settled, and then the first side writes what it read. Reading again after the write refuses it.
+   A status shows late (`quotes/lateread.cfg`), so both sides look for 25 seconds.
 6. End state: the verdict says what the last comparison said. A pull request without that comparison stays pending and cannot merge.
 
 ## Models
