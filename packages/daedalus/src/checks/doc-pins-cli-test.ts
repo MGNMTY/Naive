@@ -51,7 +51,7 @@ r = run("--renumber-pins", "--by", "T");
 check("--renumber-pins records no new pin", r.status === 1 && /unlocked src\/a\.ts#L11/.test(r.stdout) && lock().length === 1, r.stdout);
 writeFileSync(doc, moved.doc);
 writeFileSync(lockFile, moved.lock);
-r = run("--renumber-pins", "--by", "T");
+r = run("--renumber-pins", "--by", "somebody else");
 check("--renumber-pins repins the link and the lock", r.status === 0 && readFileSync(doc, "utf8").includes("(src/a.ts#L5-L7)") && lock()[0].lines.join() === "5,7", r.stdout);
 check("a renumbered pin is fresh, and who confirmed it stays", run().status === 0 && !/moved/.test(run().stdout) && lock()[0].confirmed.by === "T");
 
