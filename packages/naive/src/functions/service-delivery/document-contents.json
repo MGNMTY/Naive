@@ -7,7 +7,7 @@
   "held": 135,
   "partly": 263,
   "absent": 10,
-  "noHolder": 43,
+  "noHolder": 42,
   "uncovered": 0
  },
  "rows": [
@@ -3027,7 +3027,7 @@
      "item": "What it costs to set up and to run",
      "state": "partly",
      "fix": "add-field",
-     "note": "budget.lines[] holds planned spend by category and month and no line says which service it is for; budget.lines[] gains offer, a service offer id. The drafted cost-estimate prices a building, a fit-out or another large piece of work and names no service. Part of this is not in the source of this row (the running cost, apart from the cost to set up): our own addition.",
+     "note": "budget.lines[] holds planned spend by category and month and no line says which service it is for; budget.lines[] gains offer, a service offer id. The cost-estimate record prices a building, a fit-out or another large piece of work and names no service. Part of this is not in the source of this row (the running cost, apart from the cost to set up): our own addition.",
      "fields": [
       "budget.lines[].amount",
       "budget.lines[].category"
@@ -4583,7 +4583,7 @@
      "item": "How it was checked once in place, and what the check said",
      "state": "absent",
      "fix": "add-field",
-     "note": "evidence.results[] holds a check and its result, but evidence.subject.kind has no engagement and gains that kind; deliverables[].evidence stays the client's acceptance, and the drafted system-test is about a system, a device or a release and names no engagement. Part of this is not in the source of this row (what the check said): our own addition.",
+     "note": "evidence.results[] holds a check and its result, but evidence.subject.kind has no engagement and gains that kind; deliverables[].evidence stays the client's acceptance, and the system-test record is about a system, a device or a release and names no engagement. Part of this is not in the source of this row (what the check said): our own addition.",
      "fields": [],
      "holder": "evidence"
     },
@@ -4953,14 +4953,14 @@
      "item": "That access to the client's systems and places has ended",
      "state": "partly",
      "fix": "other-record",
-     "note": "access-grant.returned says how a key, badge or code came back; the drafted user-account holds a sign-in and the day it ended in closed_on, but it lacks the engagement and a client's system, since opens[] takes only our own configuration items. Not in the source of this row: see https://www.faa.gov/documentLibrary/media/Form/4400-47_Contractor_Off_Boarding_Checklist.pdf.",
+     "note": "access-grant.returned says how a key, badge or code came back; the user-account record holds a sign-in and the day it ended in closed_on, but it lacks the engagement and a client's system, since opens[] takes only our own configuration items. Not in the source of this row: see https://www.faa.gov/documentLibrary/media/Form/4400-47_Contractor_Off_Boarding_Checklist.pdf.",
      "fields": [
       "access-grant.holder",
       "access-grant.contractor",
       "access-grant.returned.date",
       "access-grant.returned.method"
      ],
-     "holder": null
+     "holder": "user-account"
     },
     {
      "item": "That the client's equipment has gone back",
