@@ -28,8 +28,8 @@ Definition: Finds potential customers, turns their interest into qualified oppor
 | Trigger | a lead arrives (inbound, campaign or referral), or the daily or weekly pipeline review |
 | End state | every lead answered or a reply drafted within the line, every open opportunity has a dated next step, every closed one its reason |
 | Primary output | opportunity |
-| Outputs | opportunity (Stored); relationship (Stored); interaction (Stored); pipeline (Computed); decision: sales resource allocation (Decision) |
-| Inputs | stakeholder-profile (boundary); segment (function); campaign (function); channel (function); relationship (venture); product (boundary); competitor (boundary); goal (boundary) |
+| Outputs | opportunity (Stored); relationship (Stored); interaction (Stored); pipeline (Computed); decision: sales resource allocation (Decision); decision-record (Stored) |
+| Inputs | stakeholder-profile (boundary); segment (function); campaign (function); channel (function); relationship (venture); product (boundary); competitor (boundary); goal (boundary); people (boundary) |
 | Controls | publication policy (venture, person-only); contacting a party is a person's act (C3); no contact details in any record (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | inbound leads answered within an hour; open opportunities with no next step (should be 0) |
@@ -54,7 +54,7 @@ Definition: Keeps each customer's relationship and account: which customers are 
 | Trigger | an opportunity is won, an order is accepted, or a key account plan's review falls due |
 | End state | each customer has one relationship (role customer) and one customer account, and every key account a current plan |
 | Primary output | customer-account |
-| Outputs | customer-account (Stored); relationship (Stored); customer-merge (Stored); contract (Stored) |
+| Outputs | customer-account (Stored); relationship (Stored); decision-record (Stored); interaction (Stored); customer-merge (Stored); contract (Stored) |
 | Inputs | opportunity (own); sales-order (own); relationship (venture); support-case (boundary); service-engagement (boundary); customer-measures (computed) |
 | Controls | decision class irreversible-data-change (a merge); commit and end are a person's acts (C3) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -90,8 +90,8 @@ Definition: Answers a buyer's request for a price: understands what they need, s
 | Trigger | a request for a proposal or quote arrives, or a qualified opportunity asks for a price |
 | End state | a quote issued and answered (accepted, declined or expired), with the outcome on the opportunity |
 | Primary output | quote |
-| Outputs | quote (Stored); opportunity (Stored); contract (Stored); customer-account (Stored); proposal (Compiled); decision: issue quote (Decision); request: offer, requirement or staffing (Request) |
-| Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); money-summary (computed); profitability (computed) |
+| Outputs | quote (Stored); opportunity (Stored); contract (Stored); decision-record (Stored); meeting (Stored); proposal (Compiled); request: offer, requirement or staffing (Request); customer-account (Stored) |
+| Inputs | opportunity (own); price-list (function); product (boundary); product-capability (boundary); service-offer (boundary); competitor (boundary); team-plan (boundary); risk (boundary); obligation (boundary); goal (boundary); decision-rights (boundary); money-summary (computed); profitability (computed) |
 | Controls | decision classes legal-or-terms and public-commitment; the quote's validity timer moves it to expired |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | days from request to quote; share of quotes won |
@@ -143,8 +143,8 @@ Definition: Keeps sales partners able to sell: trains and supports them, shares 
 | Trigger | a partner agreement is signed, or a partner's review falls due |
 | End state | every active partner has current master data and computed results |
 | Primary output | relationship |
-| Outputs | relationship (Stored); interaction (Stored); partner-course (Stored); contract (Stored); partner-results (Computed) |
-| Inputs | contract (boundary); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own) |
+| Outputs | relationship (Stored); interaction (Stored); partner-results (Computed); decision-record (Stored); partner-course (Stored); contract (Stored) |
+| Inputs | contract (boundary); relationship (venture); marketing-content (function); publish-terms (function); opportunity (own); sales-order (own); partner (boundary); public-assets (function) |
 | Controls | publication policy (venture, person-only): the agreement's publicity terms |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
 | Measures | partners reviewed on time |

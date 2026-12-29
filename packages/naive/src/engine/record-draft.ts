@@ -23,6 +23,8 @@ export function draftStates(): ReadonlyMap<string, readonly string[]> {
   const out = new Map<string, readonly string[]>();
   for (const kind of KINDS) {
     if (kind.source !== "events" || !kind.stored || kind.stored.parts !== undefined) continue;
+    // A second lifecycle of the same record is named after the first and comes after it: `status` is the first's.
+    if (out.has(kind.stored.record)) continue;
     out.set(kind.stored.record, proposedStates(kind.states));
   }
   return out;

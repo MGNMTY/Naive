@@ -6,9 +6,12 @@ import { StrategyTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { MarketingAndSalesAgent, PackagingOnProductRequest, PackagingStrategyDecision, ProductAdded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { MarketingBrand } from "../../../../records/types/marketing-brand.record.ts";
+import { PreRegistration } from "../../../../records/types/pre-registration.record.ts";
+import { PriceList } from "../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Segment } from "../../../../records/types/segment.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
@@ -21,7 +24,7 @@ const FeedbackReportedPackagingFailure = owed("feedback-reported-packaging-failu
 // APQC PCF 8.0, element 10154, name: "Develop and manage packaging strategy"
 // APQC PCF 8.0, element 10154, definition: "Creating, executing, and administering a strategic road map for packaging products/services. Determine how to package products/services into finished offerings that can be directly marketed to prospective customers. Consider physicality, perishability, and shelf-life. Develop a strategy for packaging products/services. Test alternatives. Collect feedback. Refine the option chosen for execution. Have marketing, product development, and supply chain functions work together to develop sound packaging."
 // Ours, printed from the slots below, name: "Develop and manage the strategy for packaging and bundling products"
-// Ours, printed from the slots below, definition: "Develop and manage the strategy for packaging and bundling products, so that the separate choices about packaging and bundling products pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the support case record. The approach chosen is stated by the packaging strategy decision. What it chooses not to do is stated by the packaging strategy decision. Why it should work is stated by the validation pricing record and the segment record. Whether it works is seen from the support case record. It is settled, and changed, only by the decision rights record. It starts when a product is added, a test says the packaging fails or feedback says the packaging fails. It reads the product, service offer, validation pricing, support case, segment and marketing brand records. It is held to the decision rights record. The marketing and sales agent performs it. It records the packaging strategy decision. It raises a packaging on product request."
+// Ours, printed from the slots below, definition: "Develop and manage the strategy for packaging and bundling products, so that the separate choices about packaging and bundling products pull the same way. The goal it serves is stated by the goal record. What stands in the way is stated by the support case record. The approach chosen is stated by the packaging strategy decision. What it chooses not to do is stated by the packaging strategy decision. Why it should work is stated by the validation pricing record and the segment record. Whether it works is seen from the support case record. It is settled, and changed, only by the decision rights record. It starts when a product is added, a test says the packaging fails or feedback says the packaging fails. It reads the product, service offer, validation pricing, support case, segment, marketing brand, price list and pre registration records. It is held to the decision rights record. The marketing and sales agent performs it. It writes the decision record record. It records the packaging strategy decision. It raises a packaging on product request."
 export const e3_3_7: Element = {
   id: "3.3.7", level: 3, parent: E3_3,
   pcf_id: 10154,
@@ -38,6 +41,7 @@ export const e3_3_7: Element = {
   outputs: proposed([
     { record: PackagingStrategyDecision, type: "stored", place: "inside" },
     { record: PackagingOnProductRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
@@ -47,6 +51,8 @@ export const e3_3_7: Element = {
     { record: SupportCase, place: "inside" },
     { record: Segment, place: "inside" },
     { record: MarketingBrand, place: "inside" },
+    { record: PriceList, place: "inside" },
+    { record: PreRegistration, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: DecisionRights, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),

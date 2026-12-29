@@ -5,15 +5,18 @@ import { DecisionTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AllianceProgramDecision, Founder } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
+import { Channel } from "../../../../../records/types/channel.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+export const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10140, name: "Select alliances"
 // APQC PCF 8.0, element 10140, definition: "Choosing alliance partners using the selected programs and methodology. Select the most feasible and profitable alliance partners, based on Design alliance programs and methods for selecting and managing relationships [10139] and through a careful scrutiny of the potential alliance."
 // Ours, printed from the slots below, name: "Make the decision about which companies become sales partners"
-// Ours, printed from the slots below, definition: "Make the decision about which companies become sales partners, so that the choice about which companies become sales partners is made once, by the one who may make it, for reasons that can be read later. The question is stated by the alliance program decision. What could be chosen is stated by the relationship record. The options are judged by the alliance program decision. What is known about each option is stated by the relationship record and the risk record. Who may decide is stated by the decision rights record. What follows from it is stated by the relationship record. It starts when the alliance program decision is taken. It reads the relationship, alliance program and risk records. It is held to the publication policy and decision rights records. The founder performs it. It writes the relationship record."
+// Ours, printed from the slots below, definition: "Make the decision about which companies become sales partners, so that the choice about which companies become sales partners is made once, by the one who may make it, for reasons that can be read later. The question is stated by the alliance program decision. What could be chosen is stated by the relationship record. The options are judged by the alliance program decision. What is known about each option is stated by the relationship record and the risk record. Who may decide is stated by the decision rights record. What follows from it is stated by the relationship record. It starts when the alliance program decision is taken. It reads the relationship, alliance program, risk, channel, partner and decision record records. It is held to the publication policy and decision rights records. The founder performs it. It writes the relationship and decision record records."
 export const e3_4_2_3: Element = {
   id: "3.4.2.3", level: 4, parent: E3_4_2,
   pcf_id: 10140,
@@ -26,12 +29,18 @@ export const e3_4_2_3: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ record: Relationship }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Relationship, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Relationship, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Relationship, place: "inside" },
     { record: AllianceProgramDecision, place: "inside" },
     { record: Risk, place: "inside" },
+    { record: Channel, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: DecisionRecord, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: Founder, place: "inside" }, CONTRACT_CHOICE),

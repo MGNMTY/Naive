@@ -121,6 +121,7 @@
     "schema:process.schema.json#status": "process",
     "schema:procurement-plan.schema.json#status": "procurement-plan",
     "schema:product-capability.schema.json#status": "product-capability",
+    "schema:product.schema.json#phase": "product-phase",
     "schema:product.schema.json#status": "product",
     "schema:production-order.schema.json#status": "production-order",
     "schema:production-strategy.schema.json#status": "production-strategy",
