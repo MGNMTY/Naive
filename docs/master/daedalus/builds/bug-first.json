@@ -57,7 +57,7 @@
     "acceptance": [
       "packages/daedalus/scripts/preflight-bug-first-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "12e9580f0a138eddcb06af5792bf5a05319f6f9e",
     "frozen": [
       "packages/daedalus/scripts/preflight-bug-first-test.ts"
     ],
