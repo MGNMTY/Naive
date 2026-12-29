@@ -172,8 +172,10 @@ export const applyEdit = Effect.fn("daedalus.applyEdit")(function* (dir: string,
   if (!text.includes(edit.from)) return yield* new CannotRun({ message: `${at} does not hold ${JSON.stringify(edit.from)}` });
   yield* fs.writeText(path, text.replace(edit.from, edit.to)).pipe(Effect.mapError(cannot(`cannot write ${at}`)));
 });
+/** Runs git without its automatic housekeeping: since git 2.54 a commit starts it in the background, and it removes a
+ * worktree another case is halfway through adding. */
 const git = Effect.fnUntraced(function* (cwd: string, args: readonly string[]): Effect.fn.Return<string, CannotRun, "kernel/Process"> {
-  const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", ...args], cwd })
+  const r = yield* runProcess({ feature: "daedalus-canary", command: "git", args: ["-c", "user.name=daedalus", "-c", "user.email=daedalus@invalid", "-c", "maintenance.auto=false", ...args], cwd })
     .pipe(Effect.mapError((e) => new CannotRun({ message: e.message })));
   if (r.status !== 0) return yield* new CannotRun({ message: `git ${args.join(" ")}: ${r.stderr.trim()}${r.stopped === undefined ? "" : ` (${r.stopped} ended it)`}` });
   return r.stdout.trim();
