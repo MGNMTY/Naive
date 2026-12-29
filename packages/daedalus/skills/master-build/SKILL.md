@@ -28,7 +28,7 @@ Start every build by loading pstack's poteto-mode and reading its harness adapte
 
 ## Gate 1: the design is written down and verified
 
-- Every view the build realizes is installed in `docs/master/` and verified by Torian. It may arrive in the pull request that carries the code (EE-777). A design that lives only in project files or a thread does not count (master-design, rule 4).
+- Every view the build realizes is installed in `docs/master/` and verified by Torian. It may arrive with the code (EE-777), never only in project files or a thread (master-design, rule 4).
 - Name the views and the drivers (A0) the build serves. No view, no build.
 
 ## Gate 2: the five-step pass on current main
