@@ -145,13 +145,13 @@
       "prompt": "the questions of packages/naive/src/engine/generators/emergency-plan.ts (describe), answered from the records the writing activity reads and from what the person said",
       "output": "emergency-plan",
       "check": "catalogGenerator(\"emergency-plan\").draft validates the answer against packages/naive/src/records/emergency-plan.schema.json; code writes it only when valid",
-      "fixture": "packages/naive/src/functions/capabilities/writes-run-for-tests.ts: a stand-in for the model answers each activity that writes a record"
+      "fixture": "none yet: no program writes this record, and the stand-in for the model comes with the programs"
     }
   ],
   "time": {
     "clock_reads": [],
     "ordering_key": "the timeline seq of each act on the record",
-    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write is not compared with the version that person read (the kind's gap table, row 10)"
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write that names the version it was made from is refused the same way"
   },
   "terms": [
     "emergency plan",
@@ -165,7 +165,7 @@
       "packages/naive/src/engine/generators/emergency-plan.ts"
     ],
     "non_goals": [
-      "the drills held: exercise is Risk and compliance's record, and it cannot name an emergency plan yet",
+      "the drills held: exercise is Risk and compliance's record, and it names the emergency plan it tests",
       "the timers its dates would start"
     ],
     "prerequisites": []

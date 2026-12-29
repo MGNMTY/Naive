@@ -163,7 +163,7 @@
       "prompt": "the questions of packages/naive/src/engine/generators/process-improvement.ts (describe), answered from the records the writing activity reads and from what the person said",
       "output": "process-improvement",
       "check": "catalogGenerator(\"process-improvement\").draft validates the answer against packages/naive/src/records/process-improvement.schema.json; code writes it only when valid",
-      "fixture": "packages/naive/src/functions/capabilities/writes-run-for-tests.ts: a stand-in for the model answers each activity that writes a record"
+      "fixture": "none yet: no program writes this record, and the stand-in for the model comes with the programs"
     }
   ],
   "time": {
@@ -171,7 +171,7 @@
       "nowIso() in packages/naive/src/platform/clock.ts, for ready to be measured; no timer starts from it"
     ],
     "ordering_key": "the timeline seq of each act on the record",
-    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write is not compared with the version that person read (the kind's gap table, row 10)"
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write that names the version it was made from is refused the same way"
   },
   "terms": [
     "process improvement",
@@ -189,7 +189,7 @@
       "the work and the money when it is run as a project: the project holds them",
       "the figures before and after: they are read from the metric's readings",
       "putting a change back by itself after two readings with no move: the guard is condition CP-8 of the view",
-      "ending an improvement a person turned down before it was applied: the agreed lifecycle has no row for it (gap table, row 5)",
+      "ending an improvement a person turned down before it was applied: the agreed lifecycle has no row for it",
       "the timers its dates would start"
     ],
     "prerequisites": []

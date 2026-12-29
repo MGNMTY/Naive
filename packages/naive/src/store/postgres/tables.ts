@@ -31,8 +31,7 @@ export const makeTables = Effect.gen(function* () {
  * Beside the history, every record type's own table and the copy that fills it, worked out from the data model
  * (./shape/all-tables.ts). A reader reads these; `version` stays the one place a record is written.
  *
- * It is a step of its own, not part of makeTables, because erasing a person's details has to clear these tables' files
- * as well, and that list of tables is settled where a database is set up, not here. See ./shape/README.md.
+ * It is a step of its own, not part of makeTables. Erasing clears these tables' files as well (./erased-files.ts).
  */
 export const makeRecordTables = Effect.gen(function* () {
   const sql = yield* SqlClient.SqlClient;

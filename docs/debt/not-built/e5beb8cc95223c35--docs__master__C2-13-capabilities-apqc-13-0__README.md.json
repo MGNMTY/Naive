@@ -1,0 +1,6 @@
+{
+  "file": "docs/master/C2-13-capabilities-apqc-13-0/README.md",
+  "anchor": "e5beb8cc95223c35",
+  "owner": "F-master",
+  "text": "How the business improves its own processes (13.4.4 Sustain improvement) is a `project` of subtype `improvement` with a statechart: proposed, applied, measured, kept or reverted. It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once. The self-improve and ship-loop ledgers become these records. Not built (owner F-master): the subtype, its kind and the migration of the two ledgers."
+}

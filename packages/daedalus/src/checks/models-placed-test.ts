@@ -67,6 +67,8 @@ export const PLACED: readonly (readonly [string, string])[] = [
   ["import-request", "B8-inputs-import-fail-request"],
   ["inherit", "daedalus"],
   ["keys", "B12-authority-and-threat-model"],
+  ["last-look", "B15-programs"],
+  ["two-askers", "B15-programs"],
   ["loop", "B15-programs"],
   ["master-record", "B7-ownership-and-master-records"],
   ["mechanism-binding", "B2-the-element-contract-icom"],

@@ -49,7 +49,7 @@ describe("the proposal", () => {
       if (definesPath(a.type, a.path)) assert.deepEqual(differences((readSchema(`${a.type}.schema.json`) as { readonly properties: Node }).properties[a.path], a.schema), [], `${a.type}.${a.path} is there already, and is not this one`);
     }
     for (const r of proposal.reuse) assert.ok(definesPath(r.type, r.field), `${r.type}.${r.field}`);
-    for (const a of proposal.asks) if (a.values) assert.ok(definesPath(a.type, a.field), `${a.type}.${a.field}`);
+    for (const a of proposal.asks) assert.ok(definesPath(a.type, a.field), `${a.type}.${a.field}`);
   });
   test("the type nearest to each one is on main, and still lacks what it is said to lack", () => {
     for (const [id, { near }] of Object.entries(FACTS)) {

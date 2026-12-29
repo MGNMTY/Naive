@@ -24,10 +24,12 @@
     "verifier-quotes-card",
     "verifier-quotes-late-read",
     "before-push",
+    "before-push-repeat",
     "before-push-blank-lines",
     "before-push-made-by",
     "before-push-repairs",
     "three-checks",
+    "bug-first",
     "baselines-joined-with-main",
     "preflight-queue-beside"
   ],

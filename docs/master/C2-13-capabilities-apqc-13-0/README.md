@@ -113,6 +113,11 @@ How the function meets each aspect, with its binding.
 The function has 15 node kinds, and each has a build contract in [`kinds/`](kinds/).
 [The kinds page](kinds.md) lists them with their lifecycle, writer and owner, draws the lifecycle of an improvement, and says what each new kind does when something goes wrong.
 
+### Improvement (EE-346)
+
+How the business improves its own processes (13.4.4 Sustain improvement) is a `project` of subtype `improvement` with a statechart: proposed, applied, measured, kept or reverted. It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once. The self-improve and ship-loop ledgers become these records. Not built (owner F-master): the subtype, its kind and the migration of the two ledgers.
+EE-621 has since replaced its first part: the improvement is a record type and kind of its own, `process-improvement`, and no subtype of `project`. The guard is condition CP-8 below, and the two ledgers still stand where they were.
+
 A business process and a postmortem have lifecycles of their own, not one of the shared four: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guard that a postmortem closes only when each of its actions is done or dropped. An action has a status and no id, so it cannot be a node of its own until its schema gives it one.

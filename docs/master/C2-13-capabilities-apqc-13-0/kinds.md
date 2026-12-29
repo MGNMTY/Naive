@@ -32,7 +32,7 @@ Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`cancel-draft`, `create`, `draft`, `retire-proposed`, `revise`, `submit`) after a model step whose output passed the schema check, and drops one (`drop-draft`). The sender is code.
 - Every other act (`complete`, `fulfil`, `pause`) is a person's.
-- An improvement is measured and put back (`measure`, `revert`) by code, from a figure it read. A person may do either too.
+- Measuring an improvement and putting it back (`measure`, `revert`) are open to code, from a figure it read, and to a person.
 - An event the schema gives to a person stays a person's.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
@@ -73,9 +73,7 @@ stateDiagram-v2
 
 It names one metric that code reads (for Naive's own engineering, the cycle times the ship steward measures). It also names the day the result is judged.
 The figures stay on the metric's readings.
-A change measured twice with no move in its metric is reverted by a guard, and a change that made any metric worse is reverted at once.
-The self-improve and ship-loop ledgers become these records.
-The guard is condition [CP-8](README.md#conditions).
+The guard that puts back a change which did not help is condition [CP-8](README.md#conditions), and [the view](README.md#improvement-ee-346) says how far it and the two ledgers are.
 
 ## What each new kind holds
 
@@ -101,7 +99,7 @@ The nine kinds of 2026-12-26 are record types with a lifecycle, so [the shared t
 | 4 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 4. What an activity does when something it needs is missing, poor, changed or taken back is in [the input rules](../../../packages/naive/src/functions/capabilities/new-types.ts) |
 | 5 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 5 |
 | 6 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 6 |
-| 7 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 7. An improvement that made a figure worse is put back, and nothing is kept that was not measured first ([Improvement.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Improvement.tla), `KeptWasMeasured`) |
+| 7 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 7. In the model, nothing is kept that was not measured first, and a measured improvement can be put back ([Improvement.tla](../D2-element-and-record-type-modules-in-effect/models/record-types/Improvement.tla), `KeptWasMeasured`) |
 | 8 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 8 |
 | 9 | answered | [the shared table](../README.md#shared-gap-table-for-record-types), row 9 |
 | 10 | answered | [The rule each kind names](README.md#gap-table) |

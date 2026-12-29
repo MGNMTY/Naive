@@ -63,6 +63,14 @@
       },
       "description": "Which areas it reaches, such as the main door, the studio or the server cupboard"
     },
+    "reason": {
+      "type": "string",
+      "description": "What the holder needs it for"
+    },
+    "hours": {
+      "type": "string",
+      "description": "The days and hours it works, or that it works at all times"
+    },
     "identifier": {
       "type": "string",
       "description": "The number stamped on the key, fob or badge. Never the code itself: a door or alarm code is a secret and is never written in a record"
@@ -75,6 +83,16 @@
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
       "description": "Who issued it, by people record id"
+    },
+    "approved_by": {
+      "type": "string",
+      "pattern": "^[a-z][a-z0-9-]*$",
+      "description": "Who approved it before it was issued, by people record id"
+    },
+    "acknowledged": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the holder signed for it and accepted the rules"
     },
     "expires": {
       "type": "string",

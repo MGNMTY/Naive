@@ -38,6 +38,21 @@
       "minLength": 1,
       "description": "Which assets or which site it covers, in a sentence"
     },
+    "goals": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$"
+      },
+      "description": "The goals the whole plan serves, by id (strategy/goals/<id>)"
+    },
+    "assumptions": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      },
+      "description": "What the predicted work takes for granted, such as hours of use or price rises, one sentence each"
+    },
     "period": {
       "type": "object",
       "required": [
@@ -98,6 +113,19 @@
             "type": "string",
             "minLength": 1,
             "description": "What the loss of the function costs, which is what chose the policy"
+          },
+          "basis": {
+            "type": "string",
+            "description": "The maker's manual, law or lease clause that sets how this class is kept"
+          },
+          "done_by": {
+            "enum": [
+              "own-people",
+              "supplier",
+              "maker",
+              "landlord"
+            ],
+            "description": "Who does the work on this class as a rule"
           }
         }
       }
@@ -121,6 +149,11 @@
             "type": "string",
             "minLength": 1,
             "description": "Such as days out of use, repeat failures on one item, or cost per item per year"
+          },
+          "metric": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The metric that defines the measure and how it is computed, by id"
           },
           "target": {
             "type": "number"
@@ -207,6 +240,47 @@
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
       "description": "The budget the lines are held against, by id (finance/budget/<id>)"
+    },
+    "priority_rules": {
+      "type": "array",
+      "description": "What each priority of a work order means, one line per level",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "priority",
+          "test"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "priority": {
+            "enum": [
+              "immediate",
+              "high",
+              "normal",
+              "low"
+            ]
+          },
+          "test": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What puts a job here, with an example"
+          },
+          "respond_within_hours": {
+            "type": "number",
+            "minimum": 0,
+            "description": "How fast it is answered"
+          },
+          "raise_when": {
+            "type": "string",
+            "description": "What moves it up a level"
+          }
+        }
+      }
     },
     "owner": {
       "type": "string",
