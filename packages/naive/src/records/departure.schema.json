@@ -1,0 +1,991 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "departure.schema.json",
+  "title": "Departure",
+  "description": "One person leaving the business for good: whether they retire, resign or are let go, when that was said, their last day, what they were offered and signed, what was explained to them about money and cover, who takes over their work and what only they knew, what they gave back and what each department still has to close. It is resolved when nothing is left open, and withdrawn if the person stays. At <business>/people/departures/<id>.json (APQC PCF 8.0, 10513 Manage separation (retirement, offboarding, continuation of benefits)).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "kind",
+    "said_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person who leaves"
+    },
+    "kind": {
+      "enum": [
+        "retires",
+        "resigns",
+        "let-go",
+        "set-time-ended",
+        "died"
+      ],
+      "description": "How it comes about"
+    },
+    "said_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they said they would leave, or the day they were told"
+    },
+    "own_choice": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "own"
+      ],
+      "description": "For someone who retires or resigns, that the choice was theirs",
+      "properties": {
+        "own": {
+          "type": "boolean",
+          "description": "Whether they chose it themselves"
+        },
+        "said": {
+          "type": "string",
+          "description": "What they said, in their own words"
+        },
+        "way": {
+          "enum": [
+            "in-writing",
+            "in-person",
+            "call"
+          ],
+          "description": "How they said it"
+        },
+        "rule": {
+          "type": "string",
+          "description": "When it was not their choice, the obligation id of the rule that allows the business to make them stop"
+        }
+      }
+    },
+    "why": {
+      "type": "string",
+      "description": "The reason: for a person let go the business's reason, for one who chose it only what they wished to have written; never a health or family reason"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The separation decision a person took, when the business let them go"
+    },
+    "last_day": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day they are employed"
+    },
+    "way_out": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "how"
+      ],
+      "description": "For someone who retires, how they stop work",
+      "properties": {
+        "how": {
+          "enum": [
+            "at-once",
+            "in-stages",
+            "leave-first"
+          ],
+          "description": "Completely, in stages, or with a leave first"
+        },
+        "stages": {
+          "type": "array",
+          "description": "Each step down, with the contract that holds its hours and pay",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "from",
+              "note"
+            ],
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "The first day of the step"
+              },
+              "note": {
+                "type": "string",
+                "description": "What changes"
+              },
+              "contract": {
+                "type": "string",
+                "description": "The employment contract with the terms of the step"
+              }
+            }
+          }
+        },
+        "leave": {
+          "type": "string",
+          "description": "The leave of absence they take first"
+        }
+      }
+    },
+    "offer": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "offered_on"
+      ],
+      "description": "What the business offered them in return for a signature, when it did",
+      "properties": {
+        "gives": {
+          "type": "array",
+          "description": "What the business gives",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "what"
+            ],
+            "properties": {
+              "what": {
+                "type": "string",
+                "description": "What it is",
+                "minLength": 1
+              },
+              "amount": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "description": "How much, when it is money",
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                }
+              },
+              "plan": {
+                "type": "string",
+                "description": "The compensation plan it follows"
+              }
+            }
+          }
+        },
+        "asks": {
+          "type": "array",
+          "description": "What the person agrees to in return",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "group": {
+          "type": "boolean",
+          "description": "Whether the same offer was made to a group of people leaving together"
+        },
+        "lawyer_told_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were told in writing to talk to a lawyer first"
+        },
+        "offered_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were given it"
+        },
+        "think_until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day they had to think it over"
+        },
+        "answer": {
+          "enum": [
+            "signed",
+            "declined",
+            "no-answer"
+          ],
+          "description": "What they answered"
+        },
+        "answered_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they signed or declined"
+        },
+        "take_back_until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day they could take their signature back"
+        },
+        "taken_back_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they took it back, when they did"
+        },
+        "document": {
+          "type": "string",
+          "description": "The artifact that points to the signed paper"
+        }
+      }
+    },
+    "explained": {
+      "type": "array",
+      "description": "What was explained to them about their money and cover once they stop",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what",
+          "text"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "enum": [
+              "final-pay",
+              "unused-vacation",
+              "retirement-plan",
+              "health-cover",
+              "other-benefit",
+              "equity",
+              "tax"
+            ],
+            "description": "What it is about"
+          },
+          "text": {
+            "type": "string",
+            "description": "What they get or may keep",
+            "minLength": 1
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it starts"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day it holds"
+          },
+          "choose_by": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day they can choose it, such as keeping their health cover"
+          },
+          "enrollment": {
+            "type": "string",
+            "description": "The benefit enrollment it concerns"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who explained it"
+          },
+          "told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were told"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation that says they must be told"
+          }
+        }
+      }
+    },
+    "handover": {
+      "type": "array",
+      "description": "Each piece of their work and who takes it over",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "work"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "work": {
+            "type": "string",
+            "description": "The piece of work",
+            "minLength": 1
+          },
+          "record": {
+            "type": "string",
+            "description": "The route of the record it is, such as a goal or a project"
+          },
+          "to_person": {
+            "type": "string",
+            "description": "The person who takes it over"
+          },
+          "to_worker": {
+            "type": "string",
+            "description": "The agent that takes it over"
+          },
+          "by": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it has to be handed over"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the new holder had it"
+          }
+        }
+      }
+    },
+    "knowledge": {
+      "type": "array",
+      "description": "What only they knew, and how it is passed on",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "type": "string",
+            "description": "What it is",
+            "minLength": 1
+          },
+          "way": {
+            "enum": [
+              "written-down",
+              "shown",
+              "worked-side-by-side",
+              "training",
+              "recorded"
+            ],
+            "description": "How it is passed on"
+          },
+          "to": {
+            "type": "string",
+            "description": "The person who learns it"
+          },
+          "article": {
+            "type": "string",
+            "description": "The knowledge article id it was written into"
+          },
+          "training_plan": {
+            "type": "string",
+            "description": "The training plan it is taught through"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was passed on"
+          }
+        }
+      }
+    },
+    "handed_back": {
+      "type": "array",
+      "description": "Each thing they had from the business",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "what": {
+            "type": "string",
+            "description": "What it is",
+            "minLength": 1
+          },
+          "asset": {
+            "type": "string",
+            "description": "The fixed asset it is"
+          },
+          "access_grant": {
+            "type": "string",
+            "description": "The access grant id it is, for a key or a badge"
+          },
+          "back_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it came back"
+          },
+          "not_back": {
+            "type": "string",
+            "description": "What was agreed when it does not come back"
+          }
+        }
+      }
+    },
+    "to_close": {
+      "type": "array",
+      "description": "What each department has to close",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "department",
+          "what"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "department": {
+            "enum": [
+              "pay",
+              "benefits",
+              "tax",
+              "records",
+              "access",
+              "agents-they-sponsor",
+              "legal",
+              "other"
+            ],
+            "description": "Whose it is"
+          },
+          "what": {
+            "type": "string",
+            "description": "What has to be closed",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who answers for it"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it has to be closed by"
+          },
+          "request": {
+            "type": "string",
+            "description": "The request it was asked for with, such as final pay, revoke access or end sponsored workers"
+          },
+          "done_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was closed"
+          },
+          "shown_by": {
+            "type": "string",
+            "description": "The route of the record that shows it, such as the pay run or the access review"
+          }
+        }
+      }
+    },
+    "said_about_us": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What they said about working here",
+      "properties": {
+        "asked_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day they were asked"
+        },
+        "by": {
+          "type": "string",
+          "description": "The person who asked"
+        },
+        "meeting": {
+          "type": "string",
+          "description": "The meeting it was said in"
+        },
+        "said": {
+          "type": "array",
+          "description": "What they said, in their own words; no health or family matter is written down",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "declined": {
+          "type": "boolean",
+          "description": "Whether they chose not to say"
+        },
+        "seen_by": {
+          "enum": [
+            "manager",
+            "people-function",
+            "founders"
+          ],
+          "description": "Who may read it, told to them beforehand"
+        }
+      }
+    },
+    "others_told": {
+      "type": "array",
+      "description": "What others are told about it",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "who",
+          "text"
+        ],
+        "properties": {
+          "who": {
+            "enum": [
+              "colleagues",
+              "customers",
+              "suppliers",
+              "public"
+            ],
+            "description": "Who is told"
+          },
+          "text": {
+            "type": "string",
+            "description": "What they are told",
+            "minLength": 1
+          },
+          "by": {
+            "type": "string",
+            "description": "The person who tells them"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were told"
+          }
+        }
+      }
+    },
+    "help_after": {
+      "type": "array",
+      "description": "Help with what comes after, such as a talk with a money adviser. Help to find new work is in new_work",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "what"
+        ],
+        "properties": {
+          "what": {
+            "type": "string",
+            "description": "What the help is",
+            "minLength": 1
+          },
+          "plan": {
+            "type": "string",
+            "description": "The compensation plan that offers it"
+          },
+          "given_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was given"
+          }
+        }
+      }
+    },
+    "keep_until": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the record may be destroyed, by the retention rule that applies"
+    },
+    "keep_rule": {
+      "type": "string",
+      "description": "The obligation the retention rule comes from"
+    },
+    "signed_off": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "by_person",
+        "by_business"
+      ],
+      "description": "The person and the business went through what is left together",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day"
+        },
+        "by_person": {
+          "type": "string",
+          "description": "The one who leaves",
+          "minLength": 1
+        },
+        "by_business": {
+          "type": "string",
+          "description": "Who signed for the business",
+          "minLength": 1
+        }
+      }
+    },
+    "new_work": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "needs"
+      ],
+      "description": "The help the person gets with finding their next work, when they are given any",
+      "properties": {
+        "needs": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "kind"
+          ],
+          "description": "What the person needs, as they see it",
+          "properties": {
+            "kind": {
+              "enum": [
+                "new-job",
+                "new-direction"
+              ],
+              "description": "New work of the same kind, or another direction"
+            },
+            "text": {
+              "type": "string",
+              "description": "What they say they need"
+            }
+          }
+        },
+        "guidance": {
+          "type": "array",
+          "description": "Each kind of guidance the person gets",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "id",
+              "kind",
+              "way"
+            ],
+            "properties": {
+              "id": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$"
+              },
+              "kind": {
+                "enum": [
+                  "career-evaluation",
+                  "resume-writing",
+                  "interview-preparation",
+                  "developing-networks",
+                  "job-searching"
+                ],
+                "description": "What it helps with"
+              },
+              "way": {
+                "enum": [
+                  "one-to-one",
+                  "group"
+                ],
+                "description": "How it is given"
+              },
+              "by": {
+                "type": "string",
+                "description": "The person of the business who gives it; left out when the firm does"
+              },
+              "held_on": {
+                "type": "array",
+                "description": "The days it was given",
+                "items": {
+                  "type": "string",
+                  "format": "date"
+                }
+              },
+              "done_on": {
+                "type": "string",
+                "format": "date",
+                "description": "The day the person had what they needed from it"
+              }
+            }
+          }
+        },
+        "firm": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The outside firm, when one gives the help",
+          "properties": {
+            "supplier": {
+              "type": "string",
+              "description": "The supplier it is"
+            },
+            "request": {
+              "type": "string",
+              "description": "The request to buy the help from a firm"
+            },
+            "order": {
+              "type": "string",
+              "description": "The purchase order, which holds what it costs"
+            }
+          }
+        },
+        "from": {
+          "type": "string",
+          "format": "date",
+          "description": "The first day of the help"
+        },
+        "until": {
+          "type": "string",
+          "format": "date",
+          "description": "The last day of the help, set before it starts; it ends sooner when the person has new work"
+        },
+        "tax": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "counts_as_pay"
+          ],
+          "description": "Whether the help counts as pay, and what shows it",
+          "properties": {
+            "counts_as_pay": {
+              "type": "boolean",
+              "description": "Whether it is taxed as pay"
+            },
+            "by_need": {
+              "type": "string",
+              "description": "How the person's need decided what they get"
+            },
+            "business_gain": {
+              "type": "string",
+              "description": "What the business gets from giving it"
+            },
+            "cash_instead": {
+              "type": "boolean",
+              "description": "Whether the person could take money in its place"
+            },
+            "rule": {
+              "type": "string",
+              "description": "The obligation that holds the tax rule"
+            },
+            "decided_by": {
+              "type": "string",
+              "description": "The person who decided it"
+            },
+            "decided_on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day they decided"
+            }
+          }
+        },
+        "found": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "what",
+            "on"
+          ],
+          "description": "Whether they found work",
+          "properties": {
+            "what": {
+              "enum": [
+                "new-job",
+                "own-business",
+                "study",
+                "stopped-looking",
+                "still-looking",
+                "not-known"
+              ],
+              "description": "What came of it"
+            },
+            "on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day it was so"
+            }
+          }
+        },
+        "strengths": {
+          "type": "array",
+          "description": "What a career review found they are good at that carries over to other work",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "obstacles": {
+          "type": "array",
+          "description": "What stands in the way of new work",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "what"
+            ],
+            "properties": {
+              "what": {
+                "type": "string",
+                "description": "What it is",
+                "minLength": 1
+              },
+              "done": {
+                "type": "string",
+                "description": "What is done about it",
+                "minLength": 1
+              }
+            }
+          }
+        },
+        "search": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "how"
+          ],
+          "description": "How they will look for work",
+          "properties": {
+            "how": {
+              "type": "string",
+              "description": "The ways they will look",
+              "minLength": 1
+            },
+            "employers": {
+              "type": "array",
+              "description": "The employers they mean to try",
+              "items": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Departure follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

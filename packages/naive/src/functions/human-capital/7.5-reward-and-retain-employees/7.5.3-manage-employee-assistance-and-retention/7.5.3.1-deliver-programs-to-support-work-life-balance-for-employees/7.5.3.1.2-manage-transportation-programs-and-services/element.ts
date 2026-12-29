@@ -3,10 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CompensationPlan, HumanCapitalAgent } from "../../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../../shared/owed.ts";
 import { Budget } from "../../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 21709, name: "Manage transportation programs and services"
 // APQC PCF 8.0, element 21709, definition: "Managing transportation-related programs and services provided to employees to support commuting, mobility, and work/life balance objectives."
