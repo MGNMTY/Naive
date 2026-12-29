@@ -136,6 +136,8 @@ export const steps: Step[] = [
   ["two processes ask a person about one field: the second question is put again by what stands now, and no answer is dropped (EE-618)", "node", ["packages/naive/src/engine/program/two-askers-test.ts"]],
   ["two processes ask a person for a plain yes that sets one field: the second is asked again when the first set something else (EE-618)", "node", ["packages/naive/src/engine/program/two-askers-yes-test.ts"]],
   ["the second of two processes that change different fields of one record keeps what the first wrote (EE-608)", "node", ["packages/naive/src/engine/program/shared-record-second-writer-test.ts"]],
+  ["a no that writes a field another process changed after it was asked is put again, and is not written over it unseen (EE-618)", "node", ["packages/naive/src/engine/program/two-askers-no-test.ts"]],
+  ["a person step without an act is not asked again about a record they said no to when a run goes back (EE-606)", "node", ["packages/naive/src/engine/program/look-again-no-act-test.ts"]],
   ["program compute effects: a task whose rule is an Effect runs inside the run, and one that fails writes nothing and gives its reason (EE-542)", "node", ["packages/naive/src/engine/program/compute-effect-test.ts"]],
   ["program compute effects, worked out again: a rule that is an Effect runs again when what it rests on changed, and one that fails then leaves nothing to say yes to (EE-542, EE-582)", "node", ["packages/naive/src/engine/program/compute-effect-again-test.ts"]],
   ["program ask first: a new record that lacks what only a person can say is asked about before it is written, and a no leaves none", "node", ["packages/naive/src/engine/program/ask-first-test.ts"]],
