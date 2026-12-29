@@ -696,7 +696,7 @@
    "document": "Agency coordination plan",
    "alternative": "Request for a first meeting with the agency",
    "basis": "sourced",
-   "source": "https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/ser/coordination-plan-template-a11y.docx",
+   "source": "https://wisconsindot.gov/Documents/projects/by-region/sw/madisonbeltline/coordinationplanupdated.pdf",
    "writes": [],
    "contents": [
     {
@@ -751,7 +751,7 @@
      "item": "Each change to the plan, when, by whom and what changed",
      "state": "absent",
      "fix": "other-record",
-     "note": "provenance.at, agent and entity log every write to the record in order, with a note",
+     "note": "provenance.at, agent and entity log every write to the record in order, with a note. Part of this is not in the source of this row (by whom): see https://dot.ca.gov/-/media/dot-media/programs/environmental-analysis/documents/ser/coordination-plan-template-a11y.docx",
      "fields": [],
      "holder": "provenance"
     }
