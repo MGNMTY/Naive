@@ -132,6 +132,18 @@
                 "pattern": "^[A-Z]{3}$"
               }
             }
+          },
+          "component": {
+            "type": "string",
+            "description": "The part of equity the figure belongs to, such as share capital, retained earnings, translation reserve or outside owners"
+          },
+          "exchange_rate": {
+            "type": "string",
+            "description": "The exchange rate id this line was translated at, when it differs from the statement's own"
+          },
+          "explanation": {
+            "type": "string",
+            "description": "Why the figure moved from the earlier period or differs from the plan, in plain words, when it moved enough to matter"
           }
         }
       }
@@ -147,6 +159,50 @@
     "note": {
       "type": "string",
       "description": "What a reader must know to read it, such as an estimate or a change of basis"
+    },
+    "disclosures": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "topic",
+          "text"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "topic": {
+            "enum": [
+              "basis-of-preparation",
+              "accounting-policy",
+              "change-of-policy",
+              "estimate-or-judgement",
+              "going-concern",
+              "later-event",
+              "contingency",
+              "related-party",
+              "other"
+            ],
+            "description": "What kind of matter it is"
+          },
+          "text": {
+            "type": "string",
+            "description": "The disclosure in plain words"
+          },
+          "source": {
+            "type": "string",
+            "description": "The record route it rests on, such as a policy or a legal matter"
+          }
+        },
+        "description": "One disclosure"
+      },
+      "description": "What the statement tells its reader beside the figures, one entry per matter"
+    },
+    "view": {
+      "enum": [
+        "statutory",
+        "management"
+      ],
+      "description": "Whether the statement follows the legal entities for outside readers or the way the business is run"
     },
     "updated": {
       "type": "string",
