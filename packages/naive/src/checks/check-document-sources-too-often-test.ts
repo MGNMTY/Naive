@@ -1,6 +1,7 @@
 // A site that says it is asked too often (status 429) is waited for, one site is asked for one address at a time, and a site
 // that gives no answer is asked again over several minutes. A source that no run opened never counts as checked.
 //   node packages/naive/src/checks/check-document-sources-too-often-test.ts
+import { spawn } from "node:child_process";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
 import { Duration, Effect, Layer } from "effect";
 import { runPromise } from "../core/effect/run.ts";
@@ -141,6 +142,23 @@ const [afterHang, afterBusy] = [await askedFor("hangs"), await askedFor("busy")]
 ok("a source left to a person is asked for although its site was silent or asked too often a moment before, and once it opens its headings have to be there", ["/after-hangs", "/after-busy"].every((path) => lefts.asked.some((x) => x.path === path)) && [afterHang, afterBusy].every((r) => r.problem?.includes("Strengths") === true), [afterHang, afterBusy]);
 lefts.close();
 ok("what is said of a source that was not opened holds for one the change does not touch too", dead.came !== undefined && !sayRead(dead.came).includes("same head"), dead.came && sayRead(dead.came));
+
+// What the check prints is read through a pipe, by a runner that may be busy. The lines that name a failure come last, and none of them is lost.
+const check = new URL("./check-document-sources.ts", import.meta.url).href;
+const slowly = (script: string) => new Promise<{ readonly out: string; readonly code: number | null }>((done) => {
+  const child = spawn(process.execPath, ["--input-type=module", "-e", script], { stdio: ["ignore", "pipe", "ignore"] });
+  let out = "";
+  child.stdout.setEncoding("utf8").on("data", (d: string) => { out += d; });
+  child.stdout.pause();
+  setTimeout(() => { child.stdout.resume(); }, 1_500);
+  child.on("close", (code) => { done({ out, code }); });
+});
+const saidAll = await slowly(`const { endWith } = await import(${JSON.stringify(check)}); endWith([...Array.from({ length: 4000 }, (_, i) => "pass  " + i + " " + "x".repeat(200)), "FAIL  the last one"], 1);`);
+ok("every line reaches a reader that is slow, the last one too, and the exit code stays", saidAll.out.split("\n").length === 4002 && saidAll.out.endsWith("FAIL  the last one\n") && saidAll.code === 1, [saidAll.out.length, saidAll.out.slice(-60), saidAll.code]);
+const { sayRun } = await import("./check-document-sources.ts") as { readonly sayRun?: (r: unknown) => { readonly lines: readonly string[]; readonly code: number } };
+const closed = { ...entry("1.1", "http://127.0.0.1/a"), found: 0, of: 3, problem: "does not answer", silent: true };
+const ran = [sayRun?.({ reads: [closed], findings: ["1.2 cites another address"], entries: 2, registers: 1, byHand: 0 }), sayRun?.({ reads: [{ ...closed, silent: false, found: 3, problem: null }], findings: [], entries: 1, registers: 1, byHand: 0 })];
+ok("a run says each source and each finding, and fails while there is one", ran[0]?.code === 1 && /^NOT OPENED HERE /.test(ran[0].lines[0] ?? "") && ran[0].lines[1] === "FAIL  1.2 cites another address" && ran[1]?.code === 0 && ran[1].lines[0]?.startsWith("pass  1.1") === true, ran);
 
 console.log(`\n${pass} pass, ${fail} fail`);
 process.exit(fail ? 1 : 0);
