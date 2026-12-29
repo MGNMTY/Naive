@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { HumanCapitalAgent, JobRequisition, StaffingAlignment, StaffingAlignmentComputation } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent, StaffingAlignment, StaffingAlignmentComputation } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 // APQC PCF 8.0, element 10445, name: "Align staffing plan to work force plan and business unit strategies/resource needs"
 // APQC PCF 8.0, element 10445, definition: "Creating a correspondence between the plan for hiring new employees and the desired employee requirements. Staff an adequate amount of people with the appropriate skills to effectively accomplish its legislative, regulatory, service, and production requirements."

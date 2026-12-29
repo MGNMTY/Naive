@@ -3,15 +3,17 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { RequestTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
+import { LeaveOfAbsence } from "../../../../../records/types/leave-of-absence.record.ts";
 
 // APQC PCF 8.0, element 10515, name: "Manage leave of absence"
 // APQC PCF 8.0, element 10515, definition: "Managing the period of time that an employee must be away from their primary job, while maintaining the status of employee (i.e., paid and unpaid leave of absence but not vacations, holidays, hiatuses, sabbaticals, and work-from-home programs)."
 // Ours, printed from the slots below, name: "Handle each request for a long leave from work"
-// Ours, printed from the slots below, definition: "Handle each request for a long leave from work, so that whoever asks for a long leave from work gets a fair answer in time. Who asks is stated by the people record. What is asked is stated by the people record. What entitles them to it is stated by the obligation record and the compensation plan record. Who may answer it is stated by the decision rights record. By when it is answered is stated by nothing, because no record says by when a request for leave is answered. The answer, and why, is stated by the people record. It starts when a person asks to leave, a leave starts or a separation is decided. It reads the people and obligation records. It is held to the decision rights record. The human capital agent performs it. It writes the people record."
+// Ours, printed from the slots below, definition: "Handle each request for a long leave from work, so that whoever asks for a long leave from work gets a fair answer in time. Who asks is stated by the people record. What is asked is stated by the people record. What entitles them to it is stated by the obligation record and the compensation plan record. Who may answer it is stated by the decision rights record. By when it is answered is stated by nothing, because no record says by when a request for leave is answered. The answer, and why, is stated by the people record. It starts when the people record is written. It reads the people and obligation records. It is held to the decision rights record. The human capital agent performs it. It writes the leave of absence record."
 export const e7_6_2_2: Element = {
   id: "7.6.2.2", level: 4, parent: E7_6_2,
   pcf_id: 10515,
@@ -24,7 +26,7 @@ export const e7_6_2_2: Element = {
     due: proposed({ none: "no record says by when a request for leave is answered" }, TEMPLATE_DRAFT),
     answer: proposed({ record: People }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: People, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: LeaveOfAbsence, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: People, place: "inside" },
