@@ -22,7 +22,7 @@ Outside the model: a sandbox the host is first asked for more than three seconds
 ## In the runtime view
 
 - **A sync that is killed, or two at once:** the bridge chooses a sandbox's name and logs it before it asks OpenShell to make it, so when that sync is killed, even while OpenShell is still making it, the next one finds the name in the log and deletes the sandbox (`SyncLateLog` is the path without this). OpenShell's own command is a separate process and goes on when the sync is killed, so the next sync first gives it three seconds to arrive (`SyncNoWait`). One sync runs at a time under `.naive/sandboxes.lock`, because two that read one log each make a sandbox (`SyncNoLock`). [`openshell-sync-test.ts`](../../../../../packages/naive/src/interfaces/tests/openshell-sync-test.ts) kills and races real processes over a stand-in for OpenShell, which refuses every command NVIDIA's documentation does not have.
-- **Against a real OpenShell:** [`openshell-real.ts`](../../../../../packages/naive/src/interfaces/tests/openshell-real.ts) walks this scenario, the kill and the two syncs over a real gateway, and a person runs it by hand. It passed on 2026-12-29 with gateway 0.1.11 and the 0.1.9 command line, on the Docker driver, with stand-in credentials and no `openshell-prover` ([what it printed](../../../../../packages/naive/src/interfaces/tests/openshell-real.recording.md)).
+- **Against a real OpenShell:** [`openshell-real.ts`](../../../../../packages/naive/src/interfaces/tests/openshell-real.ts) walks this scenario, the kill and the two syncs over a real gateway, and a person runs it by hand. No check here runs it.
 
 ## The code it is held to
 
