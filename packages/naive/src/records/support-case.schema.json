@@ -22,6 +22,11 @@
         }
       },
       "states": {
+        "new": {
+          "stage": "open",
+          "says": "Filed, and nobody has taken it on, so Naive's own triage still fills in what it is about",
+          "still_open": ["reason", "severity", "bug", "capability", "repeat_of"]
+        },
         "waiting-on-customer": {
           "stage": "open",
           "says": "Answered, and waiting on the customer"
@@ -34,12 +39,12 @@
       },
       "events": {
         "wait": {
-          "by": "anyone",
-          "why": "anyone puts {id} on the customer"
+          "by": "person", "agent": "hold",
+          "why": "only a person puts {id} on the customer"
         },
         "hear": {
-          "by": "anyone",
-          "why": "anyone records that the customer answered {id}"
+          "by": "person", "agent": "hold",
+          "why": "only a person records that the customer answered {id}"
         },
         "close": {
           "by": "person",

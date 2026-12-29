@@ -119,6 +119,111 @@
           "statement_line": {
             "type": "string",
             "description": "The card statement line it reconciles to, as the statement names it"
+          },
+          "disputed": {
+            "type": "object",
+            "required": [
+              "on",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "on": {
+                "type": "string",
+                "format": "date",
+                "description": "When it was questioned"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Why"
+              },
+              "settled_on": {
+                "type": "string",
+                "format": "date",
+                "description": "When the bank settled it"
+              }
+            },
+            "description": "The holder has questioned this charge with the bank"
+          },
+          "merchant": {
+            "type": "string",
+            "description": "Who was paid, as the receipt or the card statement names them"
+          },
+          "mileage": {
+            "type": "object",
+            "required": [
+              "distance",
+              "unit",
+              "rate"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "distance": {
+                "type": "number"
+              },
+              "unit": {
+                "enum": [
+                  "mile",
+                  "kilometre"
+                ]
+              },
+              "rate": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                },
+                "description": "What is paid for each unit of distance"
+              }
+            },
+            "description": "Distance driven in the person's own vehicle, when that is what is claimed"
+          },
+          "purpose": {
+            "type": "string",
+            "description": "Why the business needed it, where it was spent and who else it was for"
+          },
+          "taxable_pay": {
+            "type": "object",
+            "required": [
+              "amount",
+              "reason"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "amount": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number"
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                },
+                "description": "How much counts as pay"
+              },
+              "reason": {
+                "type": "string",
+                "description": "Which rule makes it pay, such as claimed too late or above the allowed rate"
+              }
+            },
+            "description": "The part of this line that counts as the person's pay and not as a cost repaid"
           }
         }
       }
@@ -148,6 +253,22 @@
     "spend": {
       "type": "string",
       "description": "The spend register id the cost was recorded under"
+    },
+    "advance": {
+      "type": "string",
+      "description": "The expense claim id of the advance these costs are set against"
+    },
+    "kind": {
+      "enum": [
+        "reimbursement",
+        "advance"
+      ],
+      "description": "Money back for a cost already paid, or money given before the cost; card lines are already told apart by paid_with"
+    },
+    "settle_by": {
+      "type": "string",
+      "format": "date",
+      "description": "The day an advance must be accounted for and the unspent part returned"
     },
     "updated": {
       "type": "string",
