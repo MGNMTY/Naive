@@ -5,7 +5,7 @@
   ],
   "five_step": "2026-12-23-first-functions",
   "decisions": [],
-  "no_design": "It adds no new part: twelve activities of the External relationships view leave the requests and questions that packages/naive/src/functions/external-relationships/silent-activities.ts says, on the runner that exists, as Torian agreed. Its test was committed on 2026-12-26 before its code.",
+  "no_design": "It adds no new part: twelve activities of the External relationships view leave the requests and questions that packages/naive/src/functions/external-relationships/silent-activities.ts says, on the runner that exists, as Torian agreed. One thing is the agents' own addition, which nobody has agreed: 12.4.6.1 also asks once the renewal day has passed. Its test was committed on 2026-12-26 before its code.",
   "spec": {
     "version": 1,
     "kinds": [],

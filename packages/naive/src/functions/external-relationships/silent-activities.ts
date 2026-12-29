@@ -9,6 +9,8 @@
 //
 // silent-activities-test.ts holds both to the register and the schemas, and passes. silent-activities-acceptance-test.ts
 // runs each specified activity's own program. What an activity writes is agreed by a person.
+// One thing here is the agents' own addition of 2026-12-29, and no person has agreed it: 12.4.6.1 also asks once the renewal
+// day has passed. What was agreed asks within the days before it.
 //
 // A field is written here word for word. What stands between braces is read from the record named there.
 //
