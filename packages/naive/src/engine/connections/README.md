@@ -27,7 +27,7 @@ Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of
 
 The port asks Nango whether there is a sign-in, and is not told of a person's no. After `expired`, ask again: the connection stays the same and the link is new.
 
-When the service later refuses the sign-in, the connection becomes `failing` and `failed_why` on its row in `account` says why. No draft is made and no mail is sent over it until it is connected again, which clears the reason.
+When the service later refuses the sign-in, the connection becomes `failing` and `failed_why` on its row in `outside_account` says why. No draft is made and no mail is sent over it until it is connected again, which clears the reason.
 
 ## Sending one mail
 

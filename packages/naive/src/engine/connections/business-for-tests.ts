@@ -43,9 +43,9 @@ const business = async () => {
   const sql = <A = Record<string, unknown>>(q: string) => pg.sql(database, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe<A & object>(q)));
   const connect = async (w: Session = who, address = OWNER) => { const { connection } = await ok(port.askToSignIn(w, GMAIL)); nango.signsIn(address); assert.equal((await ok(port.signedIn(w, GMAIL, connection))).is, "connected"); return connection; };
   /** Time passes, so a call that left can no longer land. */
-  const later = (by: string) => sql(`update call set at = at - interval '${by}', lands_by = lands_by - interval '${by}'`);
+  const later = (by: string) => sql(`update outside_call set at = at - interval '${by}', lands_by = lands_by - interval '${by}'`);
   const status = async (c: string) => (await ok(Effect.flatMap(Records, (r) => r.list(who, "connection")))).find((x) => x.id === c)?.value["status"];
-  const state = async (key: string) => (await sql<{ state: string }>(`select state from call where key = '${key}' order by n`)).map((r) => r.state).join(" ");
+  const state = async (key: string) => (await sql<{ state: string }>(`select state from outside_call where key = '${key}' order by n`)).map((r) => r.state).join(" ");
   const ready = async (name = "invite/one") => { const c = await connect(), seen = await ok(draftMail(who, c, name, HELLO)); await ok(permitMail(who, c, name, seen.covers)); return c; };
   return { b, database, nango, spans, app, run, ok, no, as, who, port, sql, connect, later, status, state, ready };
 };

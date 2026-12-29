@@ -29,7 +29,7 @@ on("a person asks for a link, signs in, and is connected, and the address is kep
   assert.equal(await m.status(asked.connection), "connected");
   const told = JSON.stringify(m.nango.asked.map((a) => a.body));
   assert.doesNotMatch(told, new RegExp(`${m.b}|test-founder`), "the vendor is told neither the business nor the person");
-  for (const t of ["account", "version", "call", "permit"]) assert.doesNotMatch(JSON.stringify(await m.sql(`select * from ${t}`)), /example\.com|secret-link/, t);
+  for (const t of ["outside_account", "version", "outside_call", "outside_permit"]) assert.doesNotMatch(JSON.stringify(await m.sql(`select * from ${t}`)), /example\.com|secret-link/, t);
 });
 
 on("the words of a Gmail connection are a valid connection record", async () => {
@@ -67,9 +67,9 @@ on("plain SQL as the app moves no status, writes no call and no yes", async (m) 
   const c = await m.connect(), hit = (q: string) => m.run(Effect.flatMap(Records, (r) => r.as(m.who, Effect.flatMap(SqlClient.SqlClient, (s) => s.unsafe(q)))));
   const { connection } = await m.ok(m.port.askToSignIn(await m.as("test-cofounder"), GMAIL));
   for (const q of [
-    `insert into call (business, key, n, connection, job, input, person, lands_by) values ('${m.b}', 'k', 1, '${c}', 'mail-send', 'x', 'test-founder', now())`,
-    `update account set person = 'test-cofounder'`, `insert into permit (business, key, connection, job, covers, person) values ('${m.b}', 'k', '${c}', 'mail-send', 'x', 'test-founder')`,
-    `select account_hash from account`, `select outside from account`, `select keyed('${OWNER}')`, `select move_connection('${connection}', 'connected')`,
+    `insert into outside_call (business, key, n, connection, job, input, person, lands_by) values ('${m.b}', 'k', 1, '${c}', 'mail-send', 'x', 'test-founder', now())`,
+    `update outside_account set person = 'test-cofounder'`, `insert into outside_permit (business, key, connection, job, covers, person) values ('${m.b}', 'k', '${c}', 'mail-send', 'x', 'test-founder')`,
+    `select account_hash from outside_account`, `select outside from outside_account`, `select keyed('${OWNER}')`, `select move_connection('${connection}', 'connected')`,
   ]) { const r = await hit(q); assert.ok(Result.isFailure(r) && /permission denied/.test(inspect(r.failure, { depth: 9 })), q); }
   const now = (await m.ok(Effect.flatMap(Records, (r) => r.list(m.who, "connection")))).find((x) => x.id === connection)!;
   const write = (status: string) => m.no(Effect.flatMap(Records, (r) => r.change(m.who, { type: "connection", id: connection, base: now.n, value: { ...now.value, status }, reads: [] })));
@@ -210,7 +210,7 @@ on("a draft whose answer was lost is found by its own mark, and is one draft", a
   assert.equal((await m.ok(draftMail(m.who, c, "invite/one", HELLO))).to, GUEST);
   assert.equal(m.nango.drafts.length, 3);
   assert.equal(m.nango.calls("get-message").length, 2, "a draft with another subject is not opened");
-  assert.equal((await m.sql<{ d: string }>(`select outcome->>'draft' as d from call where key = 'invite/one/draft'`))[0]!.d, m.nango.drafts[2]!.id);
+  assert.equal((await m.sql<{ d: string }>(`select outcome->>'draft' as d from outside_call where key = 'invite/one/draft'`))[0]!.d, m.nango.drafts[2]!.id);
 });
 
 on("a lost draft that is not among the newest hundred is for a person to look for, and no second one is made", async (m) => {
@@ -260,7 +260,7 @@ on("when Gmail cannot say whether a mail left, a person looks, and what they saw
   const c = await m.ready();
   m.nango.next = "lost-after";
   await m.no(sendMail(m.who, c, "invite/one"));
-  const [{ call }] = await m.sql<{ call: string }>(`select call from call where key = 'invite/one/send'`) as [{ call: string }];
+  const [{ call }] = await m.sql<{ call: string }>(`select call from outside_call where key = 'invite/one/send'`) as [{ call: string }];
   assert.equal(await m.no(m.port.looked(m.who, call, true)), "too-early");
   await m.later("4 minutes");
   m.nango.sent = [];
@@ -276,7 +276,7 @@ for (const how of ["Nango cannot renew it", "Gmail itself refuses it"]) on(`a si
   if (how.startsWith("Nango")) m.nango.signIns[0]!.works = false; else m.nango.signedOut = true;
   assert.equal(await m.no(sendMail(m.who, c, "invite/one")), "SignInRefused");
   assert.equal(await m.status(c), "failing");
-  const why = async () => (await m.sql<{ failed_why: string | null }>("select failed_why from account"))[0]!.failed_why;
+  const why = async () => (await m.sql<{ failed_why: string | null }>("select failed_why from outside_account"))[0]!.failed_why;
   assert.match((await why())!, /does not take this sign-in any more/);
   assert.doesNotMatch((await why())!, /@/);
   const before = m.nango.asked.length;
@@ -413,7 +413,7 @@ on("one span says how each call ended, and none holds a word, an address or a ke
   await m.no(sendMail(m.who, c, "invite/one"));
   const last = m.spans.findLast((x) => x.attributes.get("connection.job") === "mail-send")!;
   assert.equal(last.attributes.get("connection.ended"), "TurnedDown");
-  for (const t of ["account", "version", "call", "permit"]) assert.doesNotMatch(JSON.stringify(await m.sql(`select * from ${t}`)), new RegExp(`example\\.com|${KEY}|secret-link|three questions`), t);
+  for (const t of ["outside_account", "version", "outside_call", "outside_permit"]) assert.doesNotMatch(JSON.stringify(await m.sql(`select * from ${t}`)), new RegExp(`example\\.com|${KEY}|secret-link|three questions`), t);
   assert.ok(m.spans.some((x) => x.name === "naive.nango" && x.attributes.get("nango.call") === "inv-1"));
   // What a tracer sends out of a span: its name, its attributes, its events, and why it failed.
   const why = (x: Tracer.Span) => x.status._tag === "Ended" && Exit.isFailure(x.status.exit) ? Cause.pretty(x.status.exit.cause) : "";
