@@ -1,0 +1,6 @@
+{
+  "file": "packages/statechart/README.md",
+  "anchor": "70de5ef13e1d68c3",
+  "owner": "F-standards",
+  "text": "| [`src/alpha.ts`](./src/alpha.ts), [`src/alpha-test.ts`](./src/alpha-test.ts) | A thing with named states, each a checklist, in the words and shapes of OMG Essence 1.2 ([EE-727](../../docs/decisions/EE-727.json)): `Alpha`, `AlphaState` and `Checkpoint`; `stateOf`, the state worked out from the checklists on every read and never stored; `reached`, which says what stands in the way of a state; `alphaProblems`, every fault of a definition; and `alphaChart`, the chart generated from the definition, which the test holds equal to `stateOf` by running it on the machine with `settle`. Pure. Nothing here says what the facts are, and no kind uses it yet (not built) |"
+}

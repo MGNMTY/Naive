@@ -9,7 +9,7 @@ import { SqlError } from "effect/sql/SqlError";
 import { Refused, SchemaInvalid } from "../../core/effect/errors.ts";
 import { readDataModel } from "../../records/index.ts";
 import * as Statement from "effect/sql/Statement";
-import { shapeOfRecords } from "./shape/all-tables.ts";
+import { isDated, shapeOfRecords } from "./shape/all-tables.ts";
 import type { Table } from "./shape/table-from-schema.ts";
 import { asksForVenture, type Json, registryOf, Validator } from "../../records/validate.ts";
 
@@ -20,7 +20,7 @@ export type Session = { readonly business: string; readonly person: string; read
 export type Read = { readonly type: string; readonly id: string; readonly n: number };
 /** Why a record may no longer hold: something beneath it changed after it was read. Only what this person may see is named. */
 export type Shaken = { readonly type: string; readonly id: string; readonly was: number; readonly now: number; readonly steps: number };
-export type Kept = Read & { readonly value: Value; readonly person: string; readonly via: string | null; readonly approved: boolean; readonly alone: boolean; readonly at: string; readonly shaken: readonly Shaken[] };
+export type Kept = Read & { readonly value: Value; readonly person: string; readonly via: string | null; readonly approved: boolean; readonly alone: boolean; /** Why a person made it live before what it waits for was there, and what was missing. */ readonly despite: { readonly why: string; readonly missing: readonly string[] } | null; readonly at: string; readonly shaken: readonly Shaken[] };
 export type Draft = { readonly draft: string; readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[]; readonly person: string; readonly via: string | null; /** The step of a process it was written for, if one. */ readonly task: string | null;
   /** Goes up when a run writes in it while it waits. Whoever decides says which one they saw. */ readonly rev: number; /** The paths that runs filled in, or null when it was written whole. */ readonly paths: readonly string[] | null };
 /** What became of a change: saved as a version, the same as what a person already approved, or waiting for a person as a draft. */
@@ -43,10 +43,10 @@ export type RecordsShape = {
   /** How many records of a type stand under each value of one of its columns, counted in the database. */
   readonly tally: (who: Session, type: string, by: string, match?: Readonly<Record<string, Is>>) => Effect.Effect<readonly { readonly is: Is; readonly n: number }[], Failure>;
   /** Saves a change, or keeps it as a draft when a person has to approve it. `reads: "as before"` is for code that tidies a record without reading anything new. */
-  readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string; /** Drafts it was written from, so it waits for them. */ readonly builtOn?: readonly Omit<Read, "n">[] }) => Effect.Effect<Change, Failure>;
+  readonly change: (who: Session, to: { readonly type: string; readonly id: string; readonly base: number; readonly value: Value; readonly reads: readonly Read[] | "as before"; readonly task?: string; /** Drafts it was written from, so it waits for them. */ readonly builtOn?: readonly Omit<Read, "n">[]; /** Why a person makes it live before what it waits for is there. It is kept with the version. */ readonly despite?: string }) => Effect.Effect<Change, Failure>;
   readonly waiting: (who: Session) => Effect.Effect<readonly (Draft & { readonly yours: boolean })[], Failure>;
   /** A person's answer to a draft. `words` is the record as they approve it, when they filled something in. `saw` is the draft's `rev` they looked at: the answer is refused when a run wrote in it since, and when several wrote in it and `saw` is not said. */
-  readonly decide: (who: Session, draft: string, yes: boolean, why?: string, words?: Value, saw?: number, task?: string) => Effect.Effect<Change | null, Failure>;
+  readonly decide: (who: Session, draft: string, yes: boolean, why?: string, words?: Value, saw?: number, task?: string, despite?: string) => Effect.Effect<Change | null, Failure>;
   /** Takes back a draft an AI wrote. */
   readonly withdraw: (who: Session, draft: string, why: string) => Effect.Effect<void, Failure>;
   readonly file: (who: Session, doc: { readonly title: string; readonly reader: string; readonly body: string; readonly reads: readonly Read[] }) => Effect.Effect<{ readonly document: string; readonly sha256: string }, Failure>;
@@ -98,7 +98,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   });
   const shakenOf = (type: string, id: string) => sql<{ type: string; id: string; was: number; is_now: number; steps: number }>`select * from shaken(${type}, ${id})`.pipe(
     Effect.map((rows) => rows.map((r): Shaken => ({ type: r.type, id: r.id, was: r.was, now: r.is_now, steps: r.steps }))));
-  const columns = sql`type, id, n, value, person, via, approved, alone, at::text as at`;
+  const columns = sql`type, id, n, value, person, via, approved, alone, despite, at::text as at`;
 
   const list: RecordsShape["list"] = (who, type) => as(who, Effect.gen(function* () {
     if (!(yield* sql<{ ok: boolean }>`select i_can('read', ${type}) as ok`)[0]?.ok) return yield* refuse("no-right", `${who.person} may not read ${type} records`);
@@ -122,6 +122,9 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   const mayRead = Effect.fnUntraced(function* (who: Session, type: string) {
     if (!(yield* sql<{ ok: boolean }>`select i_can('read', ${type}) as ok`)[0]?.ok) return yield* refuse("no-right", `${who.person} may not read ${type} records`);
   });
+  // A master record's table keeps a row per version, each holding its own period, so a question about the record now
+  // asks for the period that covers today. Reading a record as it stood on an earlier date is not built.
+  const nowOnly = (t: Table, of = "") => isDated(t.type) ? sql`${sql.literal(of + "during")} @> current_date` : sql`true`;
   const matching = Effect.fnUntraced(function* (t: Table, match: Readonly<Record<string, Is>>, of = "") {
     const parts: Statement.Fragment[] = [];
     for (const [field, is] of Object.entries(match)) {
@@ -136,7 +139,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     const t = yield* ownTable(type);
     // One statement, not two. Finding the ids first and reading them after would let a change in between
     // return a record that no longer matches the question.
-    const where = yield* matching(t, match, "t.");
+    const where = sql.and([yield* matching(t, match, "t."), nowOnly(t, "t.")]);
     const rows = yield* sql<Omit<Kept, "shaken">>`select * from (
       select distinct on (v.id) v.type, v.id, v.n, v.value, v.person, v.via, v.approved, v.alone, v.at::text as at
       from version v join ${sql.literal(t.name)} t on t.business = v.business and t.id = v.id
@@ -148,7 +151,7 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
     yield* mayRead(who, type);
     const t = yield* ownTable(type);
     const c = yield* columnOf(t, by);
-    const where = yield* matching(t, match);
+    const where = sql.and([yield* matching(t, match), nowOnly(t)]);
     const rows = yield* sql<{ is: Is; n: number }>`
       select ${sql.literal(c.name)} as is, count(*)::int as n from ${sql.literal(t.name)}
       where ${where} and not gone(${type}, id, n::int) group by 1 order by 2 desc, 1`;
@@ -156,20 +159,20 @@ export const RecordsLive = Layer.effect(Records, Effect.gen(function* () {
   }));
 
   const change: RecordsShape["change"] = (who, to) => as(who, valid(who.business, to.type, to.value).pipe(
-    Effect.flatMap((value) => sql<{ did: Change }>`select change(${to.type}, ${to.id}, ${to.base}, ${written(value)}, ${to.reads === "as before" ? null : json(to.reads)}, ${to.task ?? null}, ${to.builtOn?.length ? json(to.builtOn) : null}) as did`),
+    Effect.flatMap((value) => sql<{ did: Change }>`select change(${to.type}, ${to.id}, ${to.base}, ${written(value)}, ${to.reads === "as before" ? null : json(to.reads)}, ${to.task ?? null}, ${to.builtOn?.length ? json(to.builtOn) : null}, ${to.despite ?? null}) as did`),
     Effect.map((rows) => rows[0]!.did)));
 
   const waiting: RecordsShape["waiting"] = (who) => as(who, sql<Draft & { yours: boolean }>`
     select draft::text as draft, type, id, base, value, draft_reads(draft) as reads, person, via, task, rev, paths, mine_to_decide(type, person, via) as yours
     from draft where verdict is null order by at`);
 
-  const decide: RecordsShape["decide"] = (who, draft, yes, why, words, saw, task) => as(who, Effect.gen(function* () {
+  const decide: RecordsShape["decide"] = (who, draft, yes, why, words, saw, task, despite) => as(who, Effect.gen(function* () {
     let kept = words;
     if (words) {
       const at = yield* sql<{ type: string }>`select type from draft where draft = ${draft}::uuid`;
       if (at[0]) kept = yield* valid(who.business, at[0].type, words);
     }
-    return (yield* sql<{ did: Change | null }>`select decide(${draft}::uuid, ${yes}, ${why ?? null}, ${kept ? written(kept) : null}, ${saw ?? null}, ${task ?? null}) as did`)[0]!.did;
+    return (yield* sql<{ did: Change | null }>`select decide(${draft}::uuid, ${yes}, ${why ?? null}, ${kept ? written(kept) : null}, ${saw ?? null}, ${task ?? null}, ${despite ?? null}) as did`)[0]!.did;
   }));
   const withdraw: RecordsShape["withdraw"] = (who, draft, why) => Effect.asVoid(as(who, sql`select withdraw(${draft}::uuid, ${why})`));
 

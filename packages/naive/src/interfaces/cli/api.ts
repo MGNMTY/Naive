@@ -8,7 +8,8 @@
 //
 //   naive api [--port 4330] [--require-token]
 
-import { lockRoutes } from "../../router/router.ts";
+import { computedStore } from "../../router/computed.ts";
+import { lockRoutes, registerComputed } from "../../router/router.ts";
 import { listen, registerMcp, registerStream } from "../api/server.ts";
 import { mcpHttp } from "../mcp/http.ts";
 import { runEventsSse } from "../run-events-sse.ts";
@@ -16,6 +17,7 @@ import { runPromise } from "../../core/effect/run.ts";
 import { refusal as capabilityRefusal } from "../../engine/capabilities.ts";
 
 lockRoutes(capabilityRefusal);
+registerComputed(computedStore);
 registerMcp(mcpHttp);
 registerStream((input) => runPromise(runEventsSse(input)));
 const i = process.argv.indexOf("--port");
