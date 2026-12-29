@@ -1,25 +1,25 @@
 // A founder ends a process at its question and runs it again from one of its steps, with the business on a real Postgres.
 // The program is killed on the way, and the founder goes on.
-//   node packages/daedalus/src/groundwork/run-use.ts .claude/skills/verify-naive/features/run-again.use.ts
+//   node packages/daedalus/src/groundwork/run-use.ts packages/naive/src/engine/program/rerun.use.ts --write
 import { PgClient } from "@effect/sql-pg";
 import { Effect, Redacted } from "effect";
 import * as SqlClient from "effect/sql/SqlClient";
-import type { Use } from "../../../../packages/daedalus/src/groundwork/use.ts";
-import { NodeFs } from "../../../../packages/naive/src/core/effect/fs.ts";
-import { makeJobTables } from "../../../../packages/naive/src/store/postgres/jobs.ts";
-import { found, makeTables } from "../../../../packages/naive/src/store/postgres/tables.ts";
+import { NodeFs } from "../../core/effect/fs.ts";
+import { makeJobTables } from "../../store/postgres/jobs.ts";
+import { found, makeTables } from "../../store/postgres/tables.ts";
 
-const PROCESS = new URL("../../../../packages/naive/src/interfaces/cli/process.ts", import.meta.url).pathname;
+const PROCESS = new URL("../../interfaces/cli/process.ts", import.meta.url).pathname;
 const typed = (...words: readonly string[]): readonly string[] => ["node", PROCESS, ".", ...words];
 const PROBLEM = "The problem is not written down yet", STEP = "1.1.1.2", FOUNDER = "test-key-founder", AI = "test-key-founders-ai";
 const again = typed("rerun", "{run}", "--from", STEP, "--by", "test-founder");
 const as = (role: string, database: string): string => { const u = new URL(database); u.username = role; return u.href; };
 
-export const use: Use = {
+// The product imports nothing of the build kit (EE-420), so the runner checks this shape when it loads the file.
+export const use = {
   id: "run-again",
   who: "a founder on the first day",
   wants: "A founder runs a finished process again from one of its steps",
-  world: (given) => Effect.gen(function* () {
+  world: Effect.fnUntraced(function* (given: { readonly folder: string; readonly database?: string }) {
     const at = given.database!, owner = Redacted.make(at);
     yield* Effect.gen(function* () {
       const sql = yield* SqlClient.SqlClient;

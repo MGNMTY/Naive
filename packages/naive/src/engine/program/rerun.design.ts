@@ -11,7 +11,7 @@ const ALL = [W, E, G, T, D] as const;
 /** One case of a test, by the beginning of its name. */
 const one = (file: string) => (name: string) => ({ run: ["node", `--test-name-pattern=${name}`, file] });
 const folder = one(IN_FOLDER), postgres = one(ON_POSTGRES), typed = one(TYPED);
-const played = { run: ["node", "packages/daedalus/src/groundwork/run-use.ts", ".claude/skills/verify-naive/features/run-again.use.ts"] };
+const played = { run: ["node", "packages/daedalus/src/groundwork/run-use.ts", `${HERE}/rerun.use.ts`] };
 const missing = (why: string) => ({ missing: why });
 type Kind = "function" | "type" | "column" | "guard";
 const part = (layer: string, kind: Kind, file: string, ...names: readonly string[]) => Object.fromEntries(names.map((name) => [name, { layer, kind, file, name }]));
@@ -207,9 +207,17 @@ export const design = {
       { decision: "EE-339", holds: true, because: "The check on pull requests stands, and this passes through it." },
       { decision: "EE-274", holds: true, because: "A process that is held back by its prerequisites is not started again either." },
       { decision: "EE-193", holds: true, because: "The person who asked is kept by name with the run, and the function's agent stays the one who writes." },
+      { decision: "EE-723", holds: true, because: "The mark of a rerun is on the row of the open run, and what it took over is on the run's line. Neither is only in what the engine keeps." },
+      { decision: "EE-582", holds: true, because: "That is about a new record that lacks a person's words. A rerun asks for them as any run does." },
+      { decision: "EE-707", holds: true, because: "That is about work one activity hands to another. A rerun writes no brief of its own." },
+      { decision: "EE-583", holds: true, because: "That is about a run that waits for a yes. It is not built here, and the page says so. A rerun judges the records once, when it begins." },
+      { decision: "EE-644", holds: true, because: "That a no is remembered is not built here. A rerun that reaches the question asks it as any run does." },
+      { decision: "EE-235", holds: true, because: "A rerun writes as the same agent of the function that any run writes as." },
+      { decision: "EE-236", holds: true, because: "That is about gate questions. A rerun asks the exit checks of the steps, and those read the business's own records." },
+      { decision: "EE-730", holds: true, because: "That is about what Daedalus reports. A rerun reports nothing for it." },
       { decision: "EE-557", holds: true, because: "The code ran before this was written down." },
     ],
-    usedAs: [{ who: "a founder on the first day", command: ["node", "packages/daedalus/src/groundwork/run-use.ts", ".claude/skills/verify-naive/features/run-again.use.ts"], recording: ".claude/skills/verify-naive/features/run-again.recording.json" }],
+    usedAs: [{ who: "a founder on the first day", command: ["node", "packages/daedalus/src/groundwork/run-use.ts", `${HERE}/rerun.use.ts`], recording: `${HERE}/rerun.recording.json` }],
   },
   aspectTests: {
     purpose: postgres(NEW_RUN), function: postgres("a step before it whose records"), authority: postgres(PERSON), behavior: postgres(KILLED), structure: folder("the workflow-run kind"),

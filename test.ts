@@ -254,6 +254,7 @@ export const steps: Step[] = [
   ["before a push: a commit goes up to a ready pull request only with the gates and a reader passed on that commit and that text, and the gates are the ones GitHub runs (EE-763, BeforePush.tla)", "node", ["packages/daedalus/scripts/ship/before-push-test.ts"]],
   ["before a push: a pull request text that comes back with more blank lines in one place is the text that passed (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-text-test.ts"]],
   ["before a push: the closing lines that say Claude Code made a text make no other text (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-made-by-test.ts"]],
+  ["before a push: after one full pass a repeat runs only the quick checks and the reader, unless the repair is large, touches a check, or a join clashed (EE-779)", "node", ["packages/daedalus/scripts/ship/before-push-repeat-test.ts"]],
   ["before a push: a later reading is told that words which explain a fault are no repair of it (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-repairs-test.ts"]],
   ["before a push: the short steps that read what changed run here and the longer ones are counted, and lost sentences are asked for from a text GitHub does not hold yet (EE-763)", "node", ["packages/daedalus/scripts/ship/before-push-steps-test.ts"]],
   ["what is shown of a failed check: what it says is wrong, in its own words, and not what passed", "node", ["packages/daedalus/scripts/failed-lines-test.ts"]],
