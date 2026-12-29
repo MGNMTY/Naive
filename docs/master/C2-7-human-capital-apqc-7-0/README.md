@@ -77,7 +77,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Function | 38 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each requisition, signs each hire, decides each grievance and each reward, and approves each timesheet. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). A person's pay, reviews, complaints and leave are seen by that person and by the few people the business names for each of the four. A manager sees the reviews of their own team, and never a complaint about themselves. AI agents see none of the four until the business allows it ([EE-612](../../decisions/EE-612.json)). Not built (owner F-master): these reading limits; today a role with no reading limits may read every kind of record. | Decisions and their states: `B6:decision`. Who may act for whom: `B14:role`. |
 | Behavior | Lifecycles of the 26 kinds under Build contracts, in eight shapes. A requisition's states opened, approved, posted, filled, closed. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 21 record types owned at 7.0 or at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Structure | 21 record types owned at 7.0 or at a process group (the contract page, "Owners placed by T5 and T8"), and 15 more under Build contracts. | One owner per record type: the ownership view. |
 | Derivation | Computed: the validation team, retention themes, policy and practice gaps. Compiled: the org chart, the HR strategy, the HR report. | The money summary and the activity summary, both computed elsewhere. |
 | Effects | None of its own. A posting or a message leaves as a delivery of External relationships. | None. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
@@ -146,8 +146,7 @@ Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg`
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-Record types the re-derivation binds and no contract holds yet: `people`, `team-plan`, `team`, `role`, `training-record`, `employee-case`, `employee-survey-response` and `employee-communication` (Open work).
-Staff questions go to the `survey` type every function shares (Torian, 2026-12-26). 7.8.2 still declares an `employee-survey` ([contract page](contract.md)).
+Record types the re-derivation binds and no contract holds yet: `people`, `team-plan`, `team`, `role`, `training-record`, `employee-case`, `employee-survey`, `employee-survey-response` and `employee-communication` (Open work).
 
 ## Runtime view
 

@@ -46,7 +46,7 @@ Definition: Enrolls people in the benefits the business chose, through the provi
 |---|---|
 | 7.5.2.1 Deliver employee benefits program | the benefits program delivered through the provider's connection |
 | 7.5.2.2 Administer benefit enrollment | enrollments synced from the provider (system of record external, R8) |
-| 7.5.2.3 Process benefits claims | a record of each claim, which the provider decides (EE-615; not built) |
+| 7.5.2.3 Process benefits claims | a record of each claim, which the provider decides (EE-615) |
 | 7.5.2.4 Perform benefit reconciliation | a computed reconciliation of enrollments against what Finance paid |
 
 | Contract (drafted, person confirms) | Value |

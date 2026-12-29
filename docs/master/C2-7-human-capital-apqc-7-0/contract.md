@@ -18,25 +18,25 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | team | 7.1.2.14 | 7.1.2.14 | 7.1 (lifted) | hr-planning.json, section |
 | role | 7.1.2.15, 7.1.2.16 | 7.1.2 | 7.1 (lifted) | hr-planning.json, section |
 | skill | 7.1.4 | 7.1.4 | 7.1 (lifted) | hr-planning.json, section |
-| job-requisition (schema not built) | 7.2.1.2, 7.2.1.3, 7.2.1.4, 7.2.1.5, 7.2.1.7, 7.2.2.1, 7.2.3.1 | 7.2 | 7.2 | recruiting.json, one file per entry |
+| job-requisition | 7.2.1.2, 7.2.1.3, 7.2.1.4, 7.2.1.5, 7.2.1.7, 7.2.2.1, 7.2.3.1 | 7.2 | 7.2 | recruiting.json, one file per entry |
 | training-plan | 7.3.1.1, 7.3.3.1, 7.3.3.2, 7.3.3.3, 7.3.3.4, 7.3.4.3, 7.3.4.4 | 7.3 | 7.3 | employee-development.json, one file per entry |
 | training-record | 7.3.1.2, 7.3.4.5, 7.3.4.6 | 7.3 | 7.3 | employee-development.json, one file per entry |
-| performance-review (schema not built) | 7.3.2.1, 7.3.2.2, 7.3.2.3 | 7.3.2 | 7.3 (lifted) | employee-development.json, one file per entry |
+| performance-review | 7.3.2.1, 7.3.2.2, 7.3.2.3 | 7.3.2 | 7.3 (lifted) | employee-development.json, one file per entry |
 | meeting-obligation (one-on-one) (schema not built) | 7.3.2.4 | 7.3.2.4 | 7.3 (lifted) | employee-development.json, section |
 | employee-case (schema not built) | 7.4.4, 7.7.2 | 7.0 | 7.0 | people.json, one file per entry |
-| employment-contract (schema not built) | 7.2.4.1, 7.2.4.2, 7.4.2, 7.5.1.5 | 7.0 | 7.0 | people.json, one file per entry |
-| compensation-plan (schema not built) | 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3.1, 7.5.3.2 | 7.5 | 7.5 | rewards.json, section |
-| benefit-enrollment (schema not built) | 7.5.2.2 | 7.5.2.2 | 7.5 (lifted) | rewards.json, one file per entry |
+| employment-contract | 7.2.4.1, 7.2.4.2, 7.4.2, 7.5.1.5 | 7.0 | 7.0 | people.json, one file per entry |
+| compensation-plan | 7.5.1.1, 7.5.1.2, 7.5.1.4, 7.5.1.8, 7.5.1.9, 7.5.3.1, 7.5.3.2 | 7.5 | 7.5 | rewards.json, section |
+| benefit-enrollment | 7.5.2.2 | 7.5.2.2 | 7.5 (lifted) | rewards.json, one file per entry |
 | shift-schedule | 7.7.6 | 7.7.6 | 7.7 (lifted) | employee-information.json, one file per entry |
 | timesheet | 7.7.6 | 7.7.6 | 7.7 (lifted) | employee-information.json, one file per entry |
-| employee-suggestion (schema not built) | 7.7.9 | 7.7.9 | 7.7 (lifted) | employee-information.json, one file per entry |
+| employee-suggestion | 7.7.9 | 7.7.9 | 7.7 (lifted) | employee-information.json, one file per entry |
 | employee-survey (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-survey-response (schema not built) | 7.8.2 | 7.8.2 | 7.8 (lifted) | employee-communication.json, one file per entry |
 | employee-communication (schema not built) | 7.8.1 | 7.8.1 | 7.8 (lifted) | employee-communication.json, one file per entry |
 
 7.4 and 7.6 own no record: 7.4's cases share employee-case with 7.7.2 (owner 7.0), and 7.6 writes people. The checker's rule test confirms the requisition's place: if 7.2.1 wrote open seats into the team plan, T8 would lift the team plan's owner to 7.0.
 
-Three more records are not in the table: a benefit claim (7.5.2.3), the help given to a leaver (7.6.2.4) and each support program (7.5.3), which has a record of its own apart from the compensation plan (EE-615). They are not built, so the writers above still show 7.5.3 on the compensation plan.
+A benefit claim (7.5.2.3) is a record of its own, `benefit-claim`, with its owner under [Build contracts](README.md#build-contracts), as are the other types listed there and not here. [Open work](README.md#open-work) lists the records still to come; until each support program has its own (EE-615), the writers above show 7.5.3 on the compensation plan.
 
 Record types of other owners that Human capital writes:
 
@@ -129,14 +129,14 @@ Outbound: what a process asks of another function's owner when its result needs 
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | relationship | 7.2.2 to 7.2.5, 7.4.1 to 7.4.3; there is no employee or candidate relationship record yet | venture (0) by the placement rule | the relationship kind of C3 with Human capital's roles (candidate, employee, cofounder, advisor, labor-representative); adding the role labor-representative passes the membership test (C3 4.2) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N2 | job-requisition | 7.2.1 output; read by 7.1.2, 7.2.2, 7.2.3, 7.2.4 | 7.2 (writers 7.2.1.x, 7.2.2.1, 7.2.3.1) | new transactional type, one file per requisition, with a lifecycle (opened, approved, posted, filled, closed); the placement rule keeps the team plan at 7.1 this way | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | job-requisition | 7.2.1 output; read by 7.1.2, 7.2.2, 7.2.3, 7.2.4 | 7.2 (writers 7.2.1.x, 7.2.2.1, 7.2.3.1) | new transactional type, one file per requisition, with a lifecycle (opened, approved, posted, filled, closed); the placement rule keeps the team plan at 7.1 this way | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`job-requisition`](kinds/job-requisition.json) |
 | N3 | people sections: account pointer, employment status, assignment | 7.2.4.3, 7.3.1.2, 7.6.2, 7.6.3.1, 7.7.3 | 7.0 (unchanged) | fields on each person entry: pointer to a platform account with lifecycle invited, joined, suspended, removed (A3-C5 draft); status (active, on leave, ended); assignment place and dates. No personal details beyond these: the name, email and phone number are in the table of contact details (EE-612) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | performance-review | 7.3.2 output; read by 7.3.3, 7.6.1 | 7.3 (writers 7.3.2.1 to 7.3.2.3) | new transactional type, one per person per period; today 7.3.2.3 writes it into people, which has no field for a review | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N4 | performance-review | 7.3.2 output; read by 7.3.3, 7.6.1 | 7.3 (writers 7.3.2.1 to 7.3.2.3) | new transactional type, one per person per period | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`performance-review`](kinds/performance-review.json) |
 | N5 | meeting-obligation (one-on-one) | 7.3.2.4; C4 assigns one-on-ones to Human capital | 7.3 (writer 7.3.2.4) | C4's meeting-obligation, split by counterparty, as contracts no longer are (finding F9); cadence an RRULE plus a window; occurrences are venture meetings | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N6 | employee-case | 7.4.4 and 7.7.2 | 7.0 (writers 7.4.4, 7.7.2) | one transactional type with kind grievance or inquiry (R7: one concept); an inquiry may become a grievance | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N7 | compensation-plan | 7.5.1 and 7.5.3; read by 7.2.4, 7.4.2, 7.5.2, 7.6.1 | 7.5 | new master type: bands, rewards, benefits chosen; each assistance program has a record of its own (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N8 | benefit-enrollment | 7.5.2 | 7.5 (writer 7.5.2.2, a synced connection) | new synced transactional type; system of record the provider (R8) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N9 | employee-suggestion | 7.7.9 (and 7.5.5, the same APQC element) | 7.7 | new transactional type, appended once, with an answer | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N7 | compensation-plan | 7.5.1 and 7.5.3; read by 7.2.4, 7.4.2, 7.5.2, 7.6.1 | 7.5 | new master type: bands, rewards, benefits chosen; each assistance program has a record of its own (EE-615) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`compensation-plan`](kinds/compensation-plan.json) |
+| N8 | benefit-enrollment | 7.5.2 | 7.5 (writer 7.5.2.2, a synced connection) | new synced transactional type; system of record the provider (R8) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`benefit-enrollment`](kinds/benefit-enrollment.json) |
+| N9 | employee-suggestion | 7.7.9 (and 7.5.5, the same APQC element) | 7.7 | new transactional type, appended once, with an answer | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built as [`employee-suggestion`](kinds/employee-suggestion.json) |
 | N10 | employee-communication | 7.8.1 output; read by 7.8.2, 7.8.3 | 7.8 | new transactional type per period: messages planned, audience, channel; what was sent stays in the port's log (12.0) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 
 ## 8. Reads deleted (rule of 15:12Z: delete first, own what survives)
