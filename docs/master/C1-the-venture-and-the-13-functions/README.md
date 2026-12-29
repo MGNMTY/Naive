@@ -273,7 +273,7 @@ R3 (first producer unblocked) is checked by the separate prerequisite-lock model
 | C1-E1 | The `handoff` record type is deleted and its writing steps are `B8:request` nodes. | code predicate | `none: not built` |
 | C1-E2 | `service-level` splits by service and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
 | C1-E3 | `survey` splits by audience and each part is owned at the T8 lowest common ancestor of its writers. | code predicate | `none: not built` |
-| C1-E4 | One contract type, in function 12 (EE-598); `legal-matter` belongs to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture. | code predicate | `none: not built` |
+| C1-E4 | One contract type (EE-598); `legal-matter` belongs to Risk and compliance, `ip-asset` to Products, `board-meeting` to the venture. | code predicate | `none: not built` |
 | C1-E5 | Missing product registration schema (6.3.1) enters through B5 as a need when a business raises it. | person's act | `none: not built` |
 | C1-P1 | At most one lifecycle phase transition may land per read, gated by compare-and-write under a lock. | model invariant | [PhaseLock.cfg](models/phase/PhaseLock.cfg) (`OneStepMoves`) |
 | C1-S1 | At most one active `naive new` run writes a local folder, partial stale folders are never overwritten, and empty dead locks never wedge a folder. | model invariant | [StartFixed.cfg](models/start/StartFixed.cfg), [StartStale.cfg](models/start/StartStale.cfg) (`OneRunPerFolder`, `NoHalfBusiness`, `OnlyOneWriterEver`, `NeverStuck`, `NeverTouchesStale`) |
