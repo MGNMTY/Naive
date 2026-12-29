@@ -21,7 +21,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | maintenance-plan | 10.3.1.1, 10.3.1.3, 10.3.1.4, 10.3.1.5, 10.3.1.6, 10.3.1.7, 10.3.2.6 | 10.3 | 10.3 | assets/asset-maintenance/maintenance-plans/, one file per entry |
 | hazardous-substance | 10.4.8, 10.4.11.1, 10.4.11.3 | 10.4 | 10.4 | assets/asset-end-of-life.json, section |
 | waste-manifest | 10.4.11.7, 10.4.11.8 | 10.4.11 | 10.4 (lifted) | assets/asset-end-of-life/waste-manifests/, one file per entry |
-| property-strategy (schema not built) | 10.1.1.1, 10.1.1.2, 10.1.2.1 | 10.1 | 10.1 | assets/asset-acquisition.json, section |
+| property-strategy (no type of its own: [where its contents go](../../../packages/naive/src/functions/assets/needed-types.md#the-6-that-get-no-type)) | 10.1.1.1, 10.1.1.2, 10.1.2.1 | 10.1 | 10.1 | assets/asset-acquisition.json, section |
 | capital-plan (no type of its own: the maintenance plan holds it, Torian 2026-12-26) | 10.2.1.1, 10.2.1.3 | 10.2.1 | none of its own | the capital lines of the maintenance plan |
 | construction-plan | 10.2.2.1, 10.2.2.2, 10.2.2.4, 10.2.2.5, 10.2.3.1 | 10.2 | 10.2 | assets/construction-plans/, one file per entry |
 | take-back-route | 10.4.4 | 10.4.4 | 10.4 (lifted) | assets/take-back-routes/, one file per entry |
