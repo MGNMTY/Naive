@@ -46,7 +46,7 @@ const asFile = (value: unknown): string => `${JSON.stringify(value, null, 2)}\n`
 const isFile = (ref: string): boolean => /\.[a-z0-9]+$/i.test(ref) && !ref.includes("..") && !ref.startsWith("/") && !ref.includes("://");
 
 /** The record a run names, `strategy/swot` or `strategy/icp/acme`, by its type and id. Pure. */
-const namedBy = (route: string): Omit<Read, "n"> => {
+export const namedBy = (route: string): Omit<Read, "n"> => {
   const only = onlyIdOf(route), cut = route.lastIndexOf("/");
   return only === null ? { type: typeAt(route.slice(0, cut)), id: route.slice(cut + 1) } : { type: typeAt(route), id: only };
 };
@@ -250,8 +250,8 @@ export const postgresKeeper = (records: RecordsShape, sql: SqlClient.SqlClient, 
   };
 };
 
-/** The engine that remembers what a run has finished, in the same database under a role of its own. */
-const onJobs = jobsEngine().pipe(Layer.provide(JobsDatabase), Layer.orDie);
+/** The engine that remembers what one run has finished, in the same database under a role of its own. */
+const onJobs = (run: string) => jobsEngine(run).pipe(Layer.provide(JobsDatabase), Layer.orDie);
 
 /** Runs work with one signed-in person's records on Postgres as its keeper, for the business their key opens. */
 export const onPostgres = Effect.fnUntraced(function* <A, E, R>(token: string, work: (_who: Session) => Effect.Effect<A, E, R>) {
