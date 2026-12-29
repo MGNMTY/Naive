@@ -405,3 +405,16 @@ test("a no that is kept on the new version is written into that version, and wha
   const done = await b.says(await b.rerun(b.old), "reject");
   assert.deepEqual([b.get(PLAN), b.draft()], [b.was, { ...b.was, purpose: "TEST ONLY for TEST Other boxes", status: "cancelled" }], notes(done));
 });
+
+for (const theirs of [false, true]) test(`a no is not written over what somebody else gave that field while the question stood, and the next no is taken${theirs ? ", also where another run left the version waiting" : ""}`, async () => {
+  const b = await setUpAlone(cancelling());
+  if (theirs) await b.again();
+  const asked = theirs ? await b.run() : await b.rerun(b.old);
+  assert.equal(asked.outcome, "waiting", notes(asked));
+  for (const status of ["active", "on-hold"]) await b.writes(PLAN, { ...b.get(PLAN), status });
+  const back = await b.says(asked, "reject");
+  assert.deepEqual([back.outcome, b.get(PLAN)["status"], b.drafts().length], ["waiting", "on-hold", 1], notes(back));
+  assert.match(notes(back), /status changed after it was asked about/);
+  const done = await b.says(back, "reject");
+  assert.deepEqual([b.get(PLAN), b.drafts()], [{ ...b.was, status: "cancelled" }, []], notes(done));
+});

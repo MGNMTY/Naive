@@ -1149,6 +1149,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
       const shown = basedOnOf(at.now, t.reads), nameOf = (f: string) => f.slice(0, f.lastIndexOf("@"));
       // The record they answer for counts as it stands when it is written, and everything else as they were shown it.
       const besides = (r: Rec, from: readonly string[] = basedOnOf(at.now, [t.writes]).filter((f) => nameOf(f) === routeOf(t.writes, r.id))) => { const named = new Set([routeOf(t.writes, r.id), ...from.map(nameOf)]); return [...from, ...shown.filter((f) => !named.has(nameOf(f)))]; };
+      const liveThen = new Map((at.now.get(t.writes) ?? []).flatMap((x) => (x.held === undefined ? [[x.id, x.value] as const] : [])));
       const said = yield* DurableDeferred.await(confirmPoint(wait));
       // The answer is judged and dated on the day it is given, by the records as they are then, not as they were when it was asked.
       yield* readDay();
@@ -1271,7 +1272,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
         }
         // The draft is the run's own, so it is the run that writes the no into it. Nothing live is changed.
         const rewrites = one.answer === "reject" && t.turnedDown === "keep" && r.held !== undefined && c.drafts.has(r.held);
-        const from = (rewrites ? undefined : inForce) ?? r.value, before = from === inForce ? beside ?? inForce : was.value;
+        const from = (rewrites ? undefined : inForce) ?? r.value, before = from === inForce ? liveThen.get(was.id) ?? beside ?? inForce : was.value;
         const value: Record<string, unknown> = one.answer === "confirm" ? { ...filled(r).value, ...(typeof yes === "function" ? yes(filled(r), at.facts, said.by) : yes) } : { ...from, ...t.reject!(one.why ?? "", r, at.facts, said.by) };
         // A no may write too, and is not written over what somebody else gave that field while the person answered.
         const over = one.answer === "confirm" ? [] : Object.keys(value).filter((k) => !same(from[k], before[k]) && !same(from[k], value[k]));
