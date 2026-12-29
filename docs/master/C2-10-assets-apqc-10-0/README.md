@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.
 
-The re-derived contract of Assets is open work ([Open work](#open-work)). The code today holds the nineteen kinds listed under Build contracts, and three of the 22 processes (10.2.1, 10.4.1 and 10.4.9) name no output that a record type of Assets holds.
+The re-derived contract of Assets is [open work](#open-work). The code today holds the nineteen kinds listed under Build contracts, and 10.2.1, 10.4.1 and 10.4.9 name no output that a record type of Assets holds.
 
 ## Stakeholders and concerns
 
@@ -52,10 +52,11 @@ The entity of interest is function 10.0 and every element below it. It sits insi
 | Strategy (1.0) | Inside the box | In: goals and strategic initiatives. |
 | Human capital (7.0) | Inside the box | In: the team plan and the people record. |
 | Finance (9.0) | Inside the box | In: budget and the spend register. Out: requests to secure financing, stop spend and record proceeds. Finance reads the register, the leases and the capital plan. |
-| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders, supplier contracts. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
+| Supply chain (4.0) | Inside the box | In: suppliers, purchase orders. Out: requests to obtain resources, ship equipment, ship hazardous material and take a product back. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests to report a hazard, file a return and register an obligation. |
 | IT (8.0) | Inside the box | In: connections. Out: a request to end connections when an item is decommissioned. |
 | Products (2.0) | Inside the box | In: the product record, for what is built and what is taken back. |
+| External relationships (12.0) | Inside the box | In: supplier contracts. |
 | The venture (0) | Inside the box | Decision rights, delegation, the publication policy and the phase. |
 
 ```mermaid
@@ -68,6 +69,7 @@ flowchart LR
   A -- requests: resources, shipments, take-back --> SC[4.0 Supply chain]
   A -- requests: hazard, return, obligation --> RC[11.0 Risk and compliance]
   A -- request: end connections --> IT[8.0 IT]
+  X[12.0 External relationships] -- supplier contracts --> A
   A -- register, leases, capital plan --> ALL[Finance, IT, Products, Service delivery, Supply chain, Capabilities]
 ```
 
@@ -127,6 +129,8 @@ Each kind below is generated from its record schema's transitions block, so its 
 | `waste-stream` | Register | 10.4.11 | 10.4 | [waste-stream.json](kinds/waste-stream.json) |
 | `workplace-layout` | Document | 0 (10.1.2.1, and Supply chain's 4.1.1.9) | 0 | [workplace-layout.json](kinds/workplace-layout.json) |
 
+A lease record abstracts the signed lease and never replaces it. The signed agreement is a `contract` of type lease, kept by External relationships (EE-598).
+
 A lease and an item on the asset register have lifecycles of their own, not one of the shared six: [how each moves](scenarios.md#the-moves).
 
 Not built (owner F-master): the guards between records, that a lease turns active only with its signed document on file, and that an item held under a lease ends when the lease does.
@@ -136,7 +140,7 @@ Every contract gives each event one sender by the same rule:
 - A program writes a draft (`cancel-draft`, `create`, `drop-proposed`, `propose`, `register`, `register-stored`, `retire-proposed`, `revise`, `submit`, `void-draft`) after a model step whose output passed the schema check. The sender is code.
 - Every other act (`dispute`, `fulfil`) is a person's.
 - `settle` is code's, as the schemas already say.
-- An event the schema gives to a person stays a person's, such as `submit` and `revise` of a `workplace-layout`.
+- An event the schema gives to a person stays a person's.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
@@ -153,7 +157,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0; its contract file still says 10.1. The re-derivation also binds `property-strategy`, which no contract holds yet (Open work). There is no `capital-plan`: the maintenance plan keeps the large things the business plans to buy.
+The re-derivation changes one row above: every stage of a site's life writes an access grant (10.1.4.3, 10.2.4.4, 10.4.10.4), so its owner is 10.0. The re-derivation also binds `property-strategy`, which no contract holds yet (Open work). The maintenance plan keeps the large planned purchases, so there is no `capital-plan`.
 
 ## Runtime view
 
@@ -376,12 +380,12 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 2](../README.md#rules-for-two-records-about-the-same-thing), for the same place. Designs drawn up to be compared stand side by side, and the one approved names the layout it follows in `replaces` |
+| 10 | answered | [rule 2](../README.md#rules-for-two-records-about-the-same-thing), for the same place. Compared designs stand side by side, and the approved one names in `replaces` the layout it follows |
 
 ## Open work
 
 - The re-derived contract of Assets.
-- Not built; owner F-master: a record of the business's position on property. Its needs are requirements and its choice a decision today, and no field holds the day the position is looked at again.
+- Not built; owner F-master: a record of the business's position on property. No field holds the day the position is looked at again.
 - The access grant's contract brought to owner 10.0.
 - The writers of `permit` and `waste-manifest` settled as element outputs in code, so the record placement check proves their owners.
 - The checker script and its rule tests brought into the repository.
