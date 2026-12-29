@@ -139,7 +139,7 @@
   "derived": [],
   "fixtures": [
     {
-      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "path": "packages/naive/src/engine/kinds/bug-test.ts",
       "scenario": "Bug-anyone.cfg: an agent fires file on a bug itself, with no program check and no person",
       "end_state": "absent"
     }
