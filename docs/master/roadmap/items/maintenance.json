@@ -162,6 +162,7 @@
     "records-on-older-inputs",
     "refill-on-postgres",
     "no-held-call",
+    "tools-on-postgres",
     "runs-on-postgres",
     "runs-side-by-side",
     "empty-fields-on-postgres",
