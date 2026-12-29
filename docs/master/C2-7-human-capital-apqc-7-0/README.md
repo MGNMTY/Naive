@@ -28,6 +28,8 @@ This view is the function's contract. The detail sits on two pages:
 No element is added to APQC's tree. Payroll's record is Finance's pay run. A founder is a person entry with the role founder. One-on-one meeting obligations are Human capital's.
 
 Not built; owner F-master: the re-derived contract of Human capital. The code today holds the 26 kinds listed under Build contracts, and no Human capital workflow writes any of them.
+Built since: process 7.4.3 writes an `org-unit`, the committee it proposes, and activity 7.3.4.1 writes a `training-plan`.
+A person approves each.
 
 ## Stakeholders and concerns
 
@@ -103,7 +105,7 @@ Each kind below is generated from its record schema's transitions block, so its 
 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
-| `org-unit` | Register | 7.1 | 7.1 | [contract](kinds/org-unit.json) |
+| `org-unit` | Register | 7.0 | 7.0 | [contract](kinds/org-unit.json) |
 | `skill` | Register | 7.1.4 | 7.1 | [contract](kinds/skill.json) |
 | `training-plan` | Document | 7.3 | 7.3 | [contract](kinds/training-plan.json) |
 | `timesheet` | Request | 7.7.6 | 7.7 | [contract](kinds/timesheet.json) |

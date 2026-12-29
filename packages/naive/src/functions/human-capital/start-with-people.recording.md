@@ -1,6 +1,6 @@
 # A founder starts with any part of the work on people
 
-Who: a founder who wants to tell the team what a study of the people here found, and has worked out no strategy for people. Code at `ca300aec22`, on 2026-12-26. Every step went as it should.
+Who: a founder who wants to tell the team what a study of the people here found, and has worked out no strategy for people. Code at `1616024d0e`, with changes not committed, on 2026-12-29. Every step went as it should.
 
 ## 1. I start my business
 
@@ -40,9 +40,9 @@ Layers: harness, work-catalogue, order. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 7.7.8
-Question rwmmn. Implement workforce analytics (7.7.8). Asked on 26 December 2026.
+Question pg6dk. Implement workforce analytics (7.7.8). Asked on 29 December 2026.
 
-  The research synthesis is not written down yet, and only a person can give the first one.
+  The research synthesis is not written down yet, and only a person can give the first one. The work that waits goes on once validation/research-syntheses holds a study that a person approved. Its status has to be approved.
 
   Waiting for it: Communicate workforce analysis outcomes.
 
@@ -50,9 +50,10 @@ Question rwmmn. Implement workforce analytics (7.7.8). Asked on 26 December 2026
     question (needed): What the research set out to answer
     findings (needed)
     conclusion (needed): What the business takes from all of it, in plain words
+    status (the waiting work checks it): Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows
 
-  naive process yes rwmmn --by <you> --set question="..." --set findings="..." --set conclusion="..."
-  naive process no rwmmn --by <you>   if you do not have it yet
+  naive process yes pg6dk --by <you> --set question="..." --set findings="..." --set conclusion="..." --set status="..."
+  naive process no pg6dk --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -62,7 +63,7 @@ Layers: harness, work-catalogue, order. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 7.3.1
-Question 7sdcm. Manage employee onboarding (7.3.1). Asked on 26 December 2026.
+Question ebk8x. Manage employee onboarding (7.3.1). Asked on 29 December 2026.
 
   The training record is not written down yet, and only a person can give the first one.
 
@@ -74,10 +75,10 @@ Question 7sdcm. Manage employee onboarding (7.3.1). Asked on 26 December 2026.
     verb (needed): What happened, its xAPI verb
     completed_on (needed): The day it happened, its xAPI timestamp
 
-  naive process yes 7sdcm --by <you> --set person="..." --set title="..." --set verb="..." --set completed_on="..."
-  naive process no 7sdcm --by <you>   if you do not have it yet
+  naive process yes ebk8x --by <you> --set person="..." --set title="..." --set verb="..." --set completed_on="..."
+  naive process no ebk8x --by <you>   if you do not have it yet
 
-Question zg7vu. Manage employee onboarding (7.3.1). Asked on 26 December 2026.
+Question frm95. Manage employee onboarding (7.3.1). Asked on 29 December 2026.
 
   The training plan is not written down yet, and only a person can give the first one.
 
@@ -87,8 +88,8 @@ Question zg7vu. Manage employee onboarding (7.3.1). Asked on 26 December 2026.
     name (needed)
     needs (needed): ISO 10015 defining needs: each competency gap, who has it and what it blocks
 
-  naive process yes zg7vu --by <you> --set name="..." --set needs="..."
-  naive process no zg7vu --by <you>   if you do not have it yet
+  naive process yes frm95 --by <you> --set name="..." --set needs="..."
+  naive process no frm95 --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -102,7 +103,7 @@ $ env -C magnanimity sh -c 'printf %s "$1" > record.json; shift; "$@" --input re
   "written": "validation/research-syntheses/test-study.json",
   "draft": false,
   "gate": null,
-  "provenance": "c69662d2560182ce7e3a7666abccf2f98a2f6688ddcda8fba94548343e1edeff",
+  "provenance": "b49d3b0d873022a33a7b50d3d4d126fb94fd1e00d540edc721c8e8c954ff1e14",
   "note": "written",
   "changed": {
     "record": {
@@ -157,7 +158,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts interface/a
   "audience": [
     "team"
   ],
-  "built_at": "2026-12-26T18:51:58Z",
+  "built_at": "2026-12-29T06:07:42Z",
   "built_from": [
     {
       "record": "validation/research-syntheses/test-study"
