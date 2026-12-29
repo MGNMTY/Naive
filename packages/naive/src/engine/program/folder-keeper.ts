@@ -3,12 +3,13 @@
 
 import { basename, dirname } from "node:path";
 import { Effect } from "effect";
+import { blobFile, readBlobEffect } from "../../core/blobs.ts";
 import { claimFile, claimRun, noteRunAgain, noteRunAnswer, noteRunWait, openRunEffect, openRunVersion, openRuns, runStanding } from "../../core/effect/durable.ts";
 import { CannotRun, IoError, type NaiveError, ParseError } from "../../core/effect/errors.ts";
 import { readJson, VentureFs } from "../../core/effect/fs.ts";
 import { asProgramRun, runSession } from "../../core/effect/program-run.ts";
 import { NO_ROUTER, theRouter } from "../../core/effect/router-port.ts";
-import { contentHashEffect, entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
+import { entriesEffect, lockFile, recordEffect } from "../../core/provenance.ts";
 import { journalFile } from "../../core/timeline-port.ts";
 import { ventureFile } from "../../core/venture-paths.ts";
 import { nowIso } from "../../platform/clock.ts";
@@ -137,11 +138,11 @@ const placedAt = (places: readonly string[], name: string): { readonly place: st
 /**
  * What the live records at these places rest on, from the log (`KeeperShape.rests`). A draft's lines count once its record is
  * live. A line that names a draft, and no version, means the record that draft became: its version is worked out from the
- * file when nobody changed it since, and is the start of the file's own hash when somebody did. The Markdown page that
- * goes with a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
+ * bytes the log kept of it (../../core/blobs.ts), and it is left out when those are gone. The Markdown page that goes with
+ * a record, such as a handoff's brief, is logged under the record's route and says nothing of what it rests on.
  */
 const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly string[], tasks: readonly string[]) {
-  const log = yield* entriesEffect(dir), fs = yield* VentureFs, names = new Set(tasks);
+  const log = yield* entriesEffect(dir), names = new Set(tasks);
   type Line = (typeof log)[number];
   const by = (e: Line) => { const [, run, task] = /^run:([^/]+)\/(.+)$/.exec(e.agent?.session ?? "") ?? []; return run === undefined || task === undefined ? null : { run, task }; };
   const isDraft = (e: Line): boolean => e.entity.startsWith("_drafts/");
@@ -150,8 +151,10 @@ const restsAt = Effect.fnUntraced(function* (dir: string, places: readonly strin
     const from = log.findLastIndex((e, n) => n < until && e.entity === draft);
     const e = log.find((x, n) => n > from && n < until && !isDraft(x) && draftFile(x.entity) === draft), at = e?.route === undefined ? null : placedAt(places, e.route);
     if (!e?.sha256 || at === null) return [];
-    const file = ventureFile(dir, e.entity), same = (yield* fs.exists(file)) && (yield* contentHashEffect(file)) === e.sha256;
-    return [{ ...at, read: same ? versionOf(yield* readJson(file)) : e.sha256.slice(0, 12) }];
+    const kept = blobFile(dir, e.sha256), read = yield* readBlobEffect(dir, e.sha256).pipe(
+      Effect.flatMap((bytes) => Effect.try({ try: () => versionOf(JSON.parse(String(bytes))), catch: (cause) => new ParseError({ path: kept, cause }) })),
+      Effect.catchTags({ NotFound: () => Effect.succeed(null), ParseError: () => Effect.succeed(null) }));
+    return read === null ? [] : [{ ...at, read }];
   });
   const readFor = Effect.fnUntraced(function* (e: Line, until: number) {
     const on = new Map<string, Rested["on"][number]>();
