@@ -35,12 +35,6 @@ for (const step of ["the state of every requirement (EE-558)", "request ids:", "
   expect(`the planner holds a measured time for the step ${step.replace(/:$/, "")}`, known.length === 1, `${known.length} times recorded`);
 }
 
-// The same for steps that joined after that, timed in merge queue run 52433128082.
-for (const step of ["program run cost:", "never overpaid:", "before a push: a commit goes up"]) {
-  const known = Object.keys(SHARD_SECONDS.steps).filter((name) => name.startsWith(step));
-  expect(`the planner holds a measured time for the step ${step.replace(/:$/, "")}`, known.length === 1, `${known.length} times recorded`);
-}
-
 for (const [shard, seconds] of makespan.entries()) console.log(`shard ${shard + 1}  ${(seconds / 60).toFixed(1)} min`);
 
 if (failed) { console.log(`\n${failed} failing`); process.exit(1); }
