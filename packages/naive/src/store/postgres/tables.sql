@@ -37,7 +37,8 @@ insert into seal default values;
 create table version (
   business text not null references business, type text not null, id text not null, n int not null check (n > 0),
   value json not null, person text not null references person, via text, approved boolean not null, alone boolean not null default false,
-  draft uuid, task text, at timestamptz not null default clock_timestamp(),
+  -- Why a person made it live before what it waits for was there, and what was missing then (./live-after.sql).
+  draft uuid, task text, despite jsonb, at timestamptz not null default clock_timestamp(),
   primary key (business, type, id, n)
 );
 -- What a version was written from: the exact versions its writer read.
@@ -69,6 +70,16 @@ create table run (
   ended json -- the line a finished run leaves, as the run log shows it
 );
 create unique index one_open_run on run (business, name) where closed is null;
+-- What one answer of a model used, once for each answer of a step in a run, written before the answer is used and never changed.
+create table cost_entry (
+  business text not null references business, run uuid not null references run, step text not null, attempt int not null check (attempt > 0),
+  process text not null, engine text not null check (engine = 'model'), model text not null,
+  tokens_in bigint check (tokens_in >= 0), tokens_out bigint check (tokens_out >= 0), -- both null when no answer came back, so what it used is unknown
+  estimate boolean not null default false, -- the provider counted no tokens, so Naive did
+  request text, -- the provider's own name for the answer
+  check (num_nulls(tokens_in, tokens_out) = 0 or num_nulls(tokens_in, tokens_out) = 2 and not estimate and request is null),
+  at timestamptz not null default clock_timestamp(), primary key (run, step, attempt)
+);
 -- An answer to a question about one version. A newer version has no answer until it is asked again.
 create table answer (
   business text not null, task text not null, type text not null, id text not null, n int not null, answer text not null,
@@ -157,6 +168,20 @@ create function still_approved() returns trigger language plpgsql security defin
 $$;
 create constraint trigger stays after update or delete on member deferrable initially deferred for each row execute function still_approved();
 create constraint trigger stays after update or delete on role_right deferrable initially deferred for each row execute function still_approved();
+-- A business that has a founder keeps one on its list of people (a `people` record), a draft's too. The roles are the founding
+-- ones of the role library, and people-founder-rows-test.ts holds the two together.
+create function founding(role text) returns boolean language sql immutable as $$ select role in ('founder', 'co-founder', 'general-partner') $$;
+create function names_a_founder() returns trigger language plpgsql security definer set search_path = public, pg_temp as $$
+  begin
+    if exists (select 1 from member m where m.business = new.business and m.until is null and founding(m.role))
+      and not exists (select 1 from jsonb_path_query(new.value::jsonb, '$.people[*].role') r where founding(r #>> '{}')) then
+      perform refuse('last-approver', 'nobody on this list could approve everything, because it names no founder, so nothing was written: name at least one founder on it, with the role founder');
+    end if;
+    return new;
+  end
+$$;
+create trigger keeps_a_founder before insert on version for each row when (new.type = 'people') execute function names_a_founder();
+create trigger keeps_a_founder before insert on draft for each row when (new.type = 'people') execute function names_a_founder();
 
 -- Refuses a claim to have read a version this person may not see, in the same words whether or not it exists.
 create function must_have_read(reads jsonb) returns void language plpgsql stable security definer set search_path = public, pg_temp as $$
@@ -171,9 +196,10 @@ create function must_have_read(reads jsonb) returns void language plpgsql stable
 $$;
 -- Writes a version and what it rests on. Called by `change`, `decide` and `save_shown` only. `agreed_by` is the person whose yes
 -- to a run's question it is saved on: it is theirs, as if they had said yes to the draft.
-create function keep(kind text, rid text, at_n int, v json, reads jsonb, yes boolean, lone boolean, from_draft uuid, for_task text, agreed_by text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+create function keep(kind text, rid text, at_n int, v json, reads jsonb, yes boolean, lone boolean, from_draft uuid, for_task text, agreed_by text default null, over jsonb default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
   begin
-    insert into version (business, type, id, n, value, person, via, approved, alone, draft, task) values (here(), kind, rid, at_n, v, coalesce(agreed_by, me()), case when agreed_by is null then through() end, yes, lone, from_draft, for_task);
+  perform set_config('naive.engine', 'yes', true);
+    insert into version (business, type, id, n, value, person, via, approved, alone, draft, task, despite) values (here(), kind, rid, at_n, v, coalesce(agreed_by, me()), case when agreed_by is null then through() end, yes, lone, from_draft, for_task, over);
     if reads is null then
       insert into rests_on select o.business, o.type, o.id, at_n, o.on_type, o.on_id, o.on_n from rests_on o where o.business = here() and o.type = kind and o.id = rid and o.n = at_n - 1;
     else
@@ -186,10 +212,12 @@ $$;
 -- Saves a change, or keeps it as a draft when a person has to approve it. `reads` is null when nothing new was read: the
 -- links stay as they were, also the ones this person may not see.
 -- `built_on` names drafts it was written from, so it waits for them even when nobody has to approve it. A run that writes a
--- record again before a person answered takes its own earlier draft back.
-create function change(kind text, rid text, from_n int, v json, reads jsonb, for_task text, built_on jsonb default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+-- record again before a person answered takes its own earlier draft back. `despite` is why a person makes it live before
+-- what it waits for is there (./live-after.sql).
+create function change(kind text, rid text, from_n int, v json, reads jsonb, for_task text, built_on jsonb default null, despite text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
   declare kept version; waiting draft; made uuid; broke text; asks boolean; still jsonb;
   begin
+  perform set_config('naive.engine', 'yes', true);
     perform hold_still();
     if not i_can('write', kind) then perform refuse('no-right', format('%s may not write %s records', me(), kind)); end if;
     select * into kept from version x where x.business = here() and x.type = kind and x.id = rid order by x.n desc limit 1;
@@ -200,13 +228,14 @@ create function change(kind text, rid text, from_n int, v json, reads jsonb, for
     perform must_have_read(reads);
     if through() is not null and not exists (select 1 from record_type r where r.type = kind) then
       perform refuse('no-type', format('these tables know no record type %s, so nothing says which of its moves are a person''s', kind)); end if;
-    broke := no_step(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb);
+    broke := coalesce(no_step(kind, case when not is_back(kept) then kept.value::jsonb end, v::jsonb), not_as_registered(kind, rid, kept.value::jsonb, v::jsonb, through() is null), not_as_given(kind, rid, kept.value::jsonb, v::jsonb), held_already(kind, rid, v::jsonb),
+      not_theirs(kind, rid, case when not is_back(kept) then kept.value::jsonb end, v::jsonb, through(), for_task));
     if broke is not null then perform refuse('no-step', broke); end if;
-    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and persons_own(kind, kept.value::jsonb, v::jsonb, assistant());
+    asks := must_ask(kind, kept) or yes_first(kind, rid, kept, v::jsonb) or through() is not null and (persons_own(kind, kept.value::jsonb, v::jsonb, assistant()) or live_wait(kind, v::jsonb) is not null);
     select jsonb_agg(b) into still from jsonb_to_recordset(built_on) b(type text, id text)
       where exists (select 1 from draft d where d.business = here() and d.type = b.type and d.id = b.id and d.verdict is null and i_can('read', d.type)) and (b.type, b.id) <> (kind, rid);
-    if not asks and still is null then return keep(kind, rid, from_n + 1, v, reads, false, false, null, for_task); end if;
-    if still is null and mine_to_decide(kind, me(), through()) then return keep(kind, rid, from_n + 1, v, reads, true, true, null, for_task); end if;
+    if not asks and still is null then return keep(kind, rid, from_n + 1, v, reads, false, false, null, for_task, null, live_despite(kind, v::jsonb, despite)); end if;
+    if still is null and mine_to_decide(kind, me(), through()) then return keep(kind, rid, from_n + 1, v, reads, true, true, null, for_task, null, live_despite(kind, v::jsonb, despite)); end if;
     -- Nobody is asked to approve again what they already approved, word for word. It stays marked if what it rests on moved.
     if through() is not null and kept.approved and not is_back(kept) and kept.value::jsonb = v::jsonb and i_can('read', kind) then return jsonb_build_object('unchanged', jsonb_build_object('type', kind, 'id', rid, 'n', kept.n)); end if;
     select * into waiting from draft d where d.business = here() and d.type = kind and d.id = rid and d.verdict is null;
@@ -228,9 +257,10 @@ $$;
 -- A person's yes or no. A yes and its version are one act. `words` is the record as they approve it, when they filled
 -- something in: the draft keeps what was asked, so what they changed stays plain to see. `saw` is the draft's `rev` they
 -- looked at: an answer to a draft that somebody wrote in since is refused.
-create function decide(which uuid, yes boolean, reason text, words json default null, saw int default null, for_task text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
+create function decide(which uuid, yes boolean, reason text, words json default null, saw int default null, for_task text default null, despite text default null) returns jsonb language plpgsql security definer set search_path = public, pg_temp as $$
   declare d draft; now_n int; b record; read_too jsonb := '[]'; kept version; broke text;
   begin
+  perform set_config('naive.engine', 'yes', true);
     if through() is not null then perform refuse('person-only', format('only a person decides, and this connection is %s''s', through())); end if;
     perform hold_still();
     select * into d from draft x where x.draft = which and x.business = here() and i_can('read', x.type) for update;
@@ -243,7 +273,8 @@ create function decide(which uuid, yes boolean, reason text, words json default 
     if yes and now_n <> d.base then perform refuse('moved', format('%s %s changed after this draft was written', d.type, d.id)); end if;
     if yes then
       select * into kept from version x where x.business = here() and x.type = d.type and x.id = d.id and x.n = now_n;
-      broke := no_step(d.type, case when not is_back(kept) then kept.value::jsonb end, coalesce(words, d.value)::jsonb);
+      broke := coalesce(no_step(d.type, case when not is_back(kept) then kept.value::jsonb end, coalesce(words, d.value)::jsonb), not_as_registered(d.type, d.id, kept.value::jsonb, coalesce(words, d.value)::jsonb, true),
+        not_as_given(d.type, d.id, kept.value::jsonb, coalesce(words, d.value)::jsonb), held_already(d.type, d.id, coalesce(words, d.value)::jsonb));
       if broke is not null then perform refuse('no-step', broke); end if;
       for b in select r.type, r.id from jsonb_to_recordset(d.built_on) r(type text, id text) loop
         if exists (select 1 from draft x where x.business = here() and x.type = b.type and x.id = b.id and x.verdict is null) or not exists (select 1 from version x where x.business = here() and x.type = b.type and x.id = b.id) then
@@ -254,7 +285,7 @@ create function decide(which uuid, yes boolean, reason text, words json default 
     end if;
     update draft x set verdict = case when yes then 'yes' else 'no' end, decided_by = me(), decided_at = clock_timestamp(), why = reason where x.draft = which;
     if not yes then return null; end if;
-    return keep(d.type, d.id, d.base + 1, coalesce(words, d.value), case when read_too = '[]' then d.reads else coalesce(d.reads, '[]') || read_too end, true, d.via is null and d.person = me(), which, coalesce(for_task, d.task));
+    return keep(d.type, d.id, d.base + 1, coalesce(words, d.value), case when read_too = '[]' then d.reads else coalesce(d.reads, '[]') || read_too end, true, d.via is null and d.person = me(), which, coalesce(for_task, d.task), null, live_despite(d.type, coalesce(words, d.value)::jsonb, despite));
   exception when unique_violation then perform refuse('moved', format('%s %s changed after this draft was written', d.type, d.id));
   end
 $$;
@@ -262,6 +293,7 @@ $$;
 create function withdraw(which uuid, reason text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   declare d draft;
   begin
+  perform set_config('naive.engine', 'yes', true);
     perform hold_still();
     select * into d from draft x where x.draft = which and x.business = here() and i_can('read', x.type) and x.verdict is null for update;
     if d.draft is null then return; end if;
@@ -334,6 +366,9 @@ create policy save on task_done for insert with check (business = here() and per
 create function run_ended(which uuid, line json) returns void language sql security definer set search_path = public, pg_temp as $$
   update run set ended = line where run = which and business = here() and closed is not null and ended is null and types('write') <> '{}' and (i_can('read', '*') or reads <@ types('read'))
 $$;
+-- What a run spent is seen by those who see the run, and added while it is open by those who may carry it on.
+alter table cost_entry enable row level security; create policy see on cost_entry for select using (business = (select here()) and run in (select r.run from run r));
+create policy add on cost_entry for insert with check (business = here() and exists (select 1 from run r where r.run = cost_entry.run and r.business = cost_entry.business and r.closed is null));
 -- A document is seen by those who may see everything it was written from. One that names nothing is seen by its writer and by those who may see everything.
 alter table document enable row level security;   create policy see on document for select using (business = (select here()) and (select present()) and case
   when reads = '[]' then person = (select me()) or (select i_can('read', '*'))
@@ -351,7 +386,7 @@ create table taken_back (
 -- The record types these tables know, and which moves of a record, or of a part of a list inside it, are a person's:
 -- `person-moves.json`, which packages/naive/importers/person-moves.ts writes from the same tables the door of a business's
 -- files reads, and which says what each column means. No policy and no grant, as with taken_back.
-create table record_type (type text primary key, class text, level text, proposed jsonb not null);
+create table record_type (type text primary key, class text, level text, proposed jsonb not null, live_after jsonb);
 alter table record_type enable row level security;
 create table lifecycle (
   type text not null references record_type, list text not null, part text not null, at text not null, first text not null,
@@ -441,6 +476,7 @@ $$;
 create function take_back(kind text, rid text, at_n int, reason text) returns void language plpgsql security definer set search_path = public, pg_temp as $$
   declare kept version;
   begin
+  perform set_config('naive.engine', 'yes', true);
     perform hold_still();
     if not i_can('write', kind) then perform refuse('no-right', format('%s may not write %s records', me(), kind)); end if;
     perform must_have_read(jsonb_build_array(jsonb_build_object('type', kind, 'id', rid, 'n', at_n)));
@@ -458,17 +494,29 @@ alter table taken_back enable row level security;
 
 -- Columns are named one by one, which also keeps back Postgres's own (where a row lies tells how many lie before it).
 revoke execute on all functions in schema public from public;
-grant execute on function sign_in(text, text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, json, jsonb, text, jsonb), decide(uuid, boolean, text, json, int, text), withdraw(uuid, text), draft_reads(uuid), newest(text, text), shaken(text, text) to naive_app;
+grant execute on function sign_in(text, text), who(), me(), here(), through(), present(), types(text), i_can(text, text), mine_to_decide(text, text, text), change(text, text, int, json, jsonb, text, jsonb, text), decide(uuid, boolean, text, json, int, text, text), withdraw(uuid, text), draft_reads(uuid), newest(text, text), shaken(text, text) to naive_app;
 grant execute on function run_ended(uuid, json) to naive_app;
 grant execute on function take_back(text, text, int, text), gone(text, text, int) to naive_app;
 grant select (id, name) on business, person to naive_app;
 grant select (business, person, role, since, until) on member to naive_app;
 grant select (business, role, type, can) on role_right to naive_app;
 grant select (business, type) on gated to naive_app;
-grant select (business, type, id, n, value, person, via, approved, alone, draft, task, at) on version to naive_app;
+grant select (business, type, id, n, value, person, via, approved, alone, draft, task, despite, at) on version to naive_app;
 grant select (business, type, id, n, on_type, on_id, on_n) on rests_on to naive_app;
 grant select (run, business, name, version, reads, person, opened, closed, waits, answer, again, ended), insert (business, name, version, reads, person), update (closed, waits, answer, again) on run to naive_app;
+grant select (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request, at), insert (business, run, step, attempt, process, engine, model, tokens_in, tokens_out, estimate, request) on cost_entry to naive_app;
 grant select (draft, business, type, id, task, base, value, asks, rev, paths, person, via, at, verdict, decided_by, decided_at, why) on draft to naive_app;
 grant select (business, task, type, id, n, answer, person, via, at), insert (business, task, type, id, n, answer, person, via) on answer to naive_app;
 grant select (business, task, inputs, person, via, at), insert (business, task, inputs, person, via) on task_done to naive_app;
 grant select (document, business, title, reader, body, sha256, reads, person, via, at), insert (business, title, reader, body, sha256, reads, person, via) on document to naive_app;
+
+-- The owner's own connection obeys the policies on `version` too, so a stolen owner password reads no business
+-- record and counts no hidden row. A policy grants no privilege, so naive_app, which holds no insert on this table,
+-- still cannot write a row by hand; the functions below, which run as the owner, still can.
+alter table version force row level security;
+create policy written_by_the_functions on version for insert with check (true);
+-- The engine's own write path marks itself for the length of its transaction, so it can read across a business while
+-- an ordinary read stays held to what the person signed in may see. Anyone can set the mark, and naive_app may select
+-- from this table, so the policy is only for the role that owns the tables, which the functions run as.
+create policy the_engine_reading on version for select to current_user using (current_setting('naive.engine', true) = 'yes');
+create policy changed_by_the_functions on version for update using (true) with check (true);

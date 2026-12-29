@@ -6,9 +6,10 @@
   "five_step": "2026-12-15b",
   "decisions": [
     "EE-599",
-    "EE-490"
+    "EE-490",
+    "EE-698"
   ],
-  "no_design": "EE-599 is the decision, and what-an-action-sets-off.md, part 4 rule 1, says it in the view. This record came after the code: the code was written on 2026-12-26 before Torian's answers of 17:40Z and 18:08Z, was taken out in the skeleton commit, and was put back after this record, as he allowed at 17:59Z (cmsg_01TRojivaFzywKqAKrsycdv81hcc8SZ8yQQTGtVdTSXvYE).",
+  "no_design": "EE-599 is the decision, and what-an-action-sets-off.md, part 4 rule 1, says it in the view. This record came after the code. Most of it was written on 2026-12-26 from 17:00Z to 17:20Z. The check on names (18:05Z) and the part for tasks a model writes with (18:26Z) came after Torian's yes of 17:59Z to late records. EE-599 quotes every yes this record rests on, with its message: 17:40Z and 18:08Z on the rule, and 17:59Z on late records. All of it was taken out in the skeleton commit and put back after this record. Torian allowed the waiting work to merge this way on 2026-12-28 (EE-698, which quotes that yes).",
   "spec": {
     "version": 1,
     "kinds": [],
@@ -54,6 +55,6 @@
       "packages/naive/src/engine/program/call-test.ts",
       "packages/naive/src/checks/check-programs-fan-out-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8KNKDhauMMj29N1agywFW8G"
+    "agreed_by": "EE-599"
   }
 }

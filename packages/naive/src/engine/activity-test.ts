@@ -6,7 +6,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { activeMinutes, activity, summarize, writeActivity } from "./activity.ts";
+import { activeMinutes, activity, summarize, summaryOf, writeActivity } from "./activity.ts";
 import { localDate, zoneOf } from "../platform/clock.ts";
 
 const repo = new URL("../../../..", import.meta.url).pathname;
@@ -61,22 +61,29 @@ assert.ok(!res.find((v) => v.venture === "quiet"), "no sessions, no rows");
 assert.deepEqual(activity({ root: ws, dir: tdir, from: "2026-10-29" }).find((v) => v.venture === "studio")?.days ?? [], [], "--from filters by the venture's day");
 assert.equal(activity({ root: studio, dir: tdir }).length, 1, "inside a venture, only that venture");
 
-// --write: one record per day and a summary, valid against their schemas, internal by default
+// --write: one record per day, valid against its schema, internal by default. The summary is worked out from the days
+// when it is read and is kept nowhere (EE-639).
 const written = writeActivity(res, new Date("2026-10-30T18:00:00Z"));
 const rec = join(studio, "operations/activity/2026-10-28.json");
-const sum = join(studio, "operations/activity/_summary.json");
-assert.ok(written.includes(rec) && written.includes(sum));
+assert.deepEqual(written.filter((f) => f.startsWith(studio)), [rec], "one file for the day and none for the summary");
+assert.ok(!existsSync(join(studio, "operations/activity/_summary.json")), "no summary is stored");
 assert.equal(JSON.parse(readFileSync(rec, "utf8")).visibility, "internal");
 const validate = (schema: string, file: string) => spawnSync(process.execPath, [join(repo, "packages/naive/src/records/validate.ts"), "--schema", schema, "--file", file], { encoding: "utf8" });
+const summary = summaryOf("studio", "America/Chicago", s.days, localDate("2026-10-30T18:00:00Z", "America/Chicago"));
+assert.ok(summary, "a venture with a day has a summary");
+const sum = join(tdir, "summary.json");
+writeFileSync(sum, JSON.stringify(summary));
 for (const [schema, file] of [["activity.schema.json", rec], ["activity-summary.schema.json", sum]]) {
   const v = validate(schema, file);
   if (/needs jsonschema/.test(v.stderr)) { console.log("activity: python jsonschema missing, schema checks skipped"); break; }
   assert.equal(v.status, 0, `${file}: ${v.stdout}${v.stderr}`);
 }
-const summary = JSON.parse(readFileSync(sum, "utf8"));
 assert.deepEqual([summary.as_of, summary.last_touch, summary.days_since_last_touch, summary.streak], ["2026-10-30", "2026-10-28", 2, 0]);
 assert.ok(!summary.nudge, "two days is not a silence");
 assert.ok(!existsSync(join(quiet, "operations")), "a venture with no sessions gets nothing written");
+
+assert.equal(summaryOf("quiet", "Asia/Tokyo", [], "2026-10-30"), null, "a venture with no day has no summary");
+assert.equal(summaryOf("v", "UTC", [{ date: "2026-10-29", messages: 0 }], "2026-10-30")?.last_touch, null, "a day with no message is no activity");
 
 // streak and nudge
 assert.equal(summarize("v", "UTC", ["2026-10-27", "2026-10-28", "2026-10-29"], "2026-10-30").streak, 3, "a streak ending yesterday still counts");

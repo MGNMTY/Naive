@@ -30,8 +30,7 @@
 // written as a record, because no verdict record type exists.
 
 import type { CodeBody, CodeStep, Test } from "./code.ts";
-import type { Effect } from "effect";
-import { Refused, type NaiveError } from "../../core/effect/errors.ts";
+import { Refused } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
 import type { QuestionFile } from "../../core/judge-questions.ts";
@@ -302,7 +301,7 @@ export type LabelTask = Acting & {
   readonly decide: (_r: Rec, _answers: Readonly<Record<string, JudgeAnswer>>, _f: Facts) => Labelled;
   readonly owns: readonly [string, ...string[]];
 };
-/** A task code settles by a rule over the facts, writing what the rule worked out. The rule is an Effect; one that fails writes nothing, and its reason is the try's (EE-542). A plain function is still taken from the tasks written before. */
+/** A task code settles by a pure rule over the facts, writing what the rule worked out. */
 export type ComputeTask = Acting & {
   readonly kind: "compute";
   readonly title: string;
@@ -310,7 +309,7 @@ export type ComputeTask = Acting & {
   readonly writes: string;
   /** The places it reads only its own process's records of (`own` and `ownRaised` in ./acts.ts). */
   readonly ownOf?: ReadonlyMap<string, OwnRecords>;
-  readonly compute: (_f: Facts) => readonly Rec[] | Effect.Effect<readonly Rec[], NaiveError>;
+  readonly compute: (_f: Facts) => readonly Rec[];
 };
 /** The records a task is handed: of a place it reads only its own of, those its process wrote. Pure. */
 export const handedTo = (task: string, t: ComputeTask | GenerateTask, records: ReadonlyMap<string, readonly Rec[]>): ReadonlyMap<string, readonly Rec[]> => !t.ownOf ? records : narrowed(t.ownOf, records, task);
