@@ -341,7 +341,7 @@ The 12 questions are in [the master design's gap table](../README.md#gap-table).
 | 4 | answered | A source the compute names that is not there fails `SourceMissing` and writes nothing; the state reads stale, never a wrong band ([section 8](#8-runtime-view-a-metric-breaches-and-the-owner-is-asked)). |
 | 5 | answered | The state itself waits on nobody; a person's acknowledge clears the request the breach opened, and while the breach lasts no new one is raised ([section 7](#7-what-tlc-checked), `MetricBreach.cfg`). |
 | 6 | answered | The state is derived, never stored, so a repeated read changes nothing it rests on, and a reading is appended once to the timeline ([section 6](#6-business-performance-measurement)). |
-| 7 | answered | The figure is a pure function the caller passes, and the reading names every input's version, so a wrong answer names its inputs; a wrong definition is superseded, never edited (B17 [gap row 7](#9-gap-table)). |
+| 7 | answered | The metric names how code works its figure out, and the reading names every input's version, so a wrong answer names its inputs; a wrong definition is superseded, never edited (B17 [gap row 7](#9-gap-table)). |
 | 8 | answered | A derive reads three edges; the recompute is one pass over the source records, bounded by the run budget (B11) (B17 [gap row 8](#9-gap-table)). |
 | 9 | not applicable | The reading and its state stay in the box; what leaves is a snapshot another view owns (B17 [gap row 9](#9-gap-table)). |
 | 10 | answered | Two recomputes of one metric go through the door one at a time and readings append in order; a derive is a read ([section 6](#6-business-performance-measurement)). |
