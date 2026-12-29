@@ -5979,7 +5979,7 @@ export const BLOCKS: readonly ResolvedBlock[] = [
         "class": "act",
         "by": "person",
         "agent": "hold",
-        "why": "Only a person closes {id}, once every action is done or dropped."
+        "why": "Only a person closes {id}."
       }
     },
     "moves": [

@@ -9,7 +9,7 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape, and on the four kinds with a lifecycle of their own |
 | Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
@@ -88,7 +88,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | A sold service is delivered as promised, at a margin the business chose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 12 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | The lifecycle of the kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | The lifecycle of each kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 5 record types, each owned at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
 | Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
 | Effects | A delivery and a message to a customer leave the box; a person or a signed agreement stands behind each. | The outside boundary view's rule for effects. |
@@ -129,10 +129,11 @@ Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
 - An event the schema gives to a person stays a person's.
+- Naive's own code may also make the moves marked `!` in [the moves](scenarios.md#the-moves). Every other move is a person's.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The table's writer and owner columns are older than this re-derivation. The contract page lists the writers of the service level as 5.1.1.2 and 5.1.2.1, so the placement rule gives owner 5.1, and the contract changes with the build that declares the writers (Open work).
+The writer and owner of `service-level` in the table are older than this re-derivation. The contract page lists the writers of the service level as 5.1.1.2 and 5.1.2.1, so the placement rule gives owner 5.1, and the contract changes with the build that declares the writers (Open work).
 
 ## Runtime view
 
@@ -199,7 +200,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [ServiceEngagementChanges](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagementChanges.tla) | ServiceEngagementChanges-design.cfg holds | ServiceEngagementChanges-anyone.cfg, ServiceEngagementChanges-norecheck.cfg and ServiceEngagementChanges-logfirst.cfg break the same three |
 | [ServiceEngagementDeliverables](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagementDeliverables.tla) | ServiceEngagementDeliverables-design.cfg holds | ServiceEngagementDeliverables-anyone.cfg, ServiceEngagementDeliverables-norecheck.cfg and ServiceEngagementDeliverables-logfirst.cfg break the same three |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly.
 
 The service system, the service run and the function switch have no model in this view (Open work).
 
@@ -279,7 +280,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
 | 5 | not applicable | a draft has no date to be offered by |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
-| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
 | 9 | not applicable | an offer reaches a client in a quote, a record of its own |
 | 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
@@ -296,7 +297,7 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
 | 5 | open | not built (owner F-master): nobody is reminded of an engagement the client has not signed |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
-| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
 | 9 | not applicable | what leaves is a deliverable, a record of its own |
 | 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
@@ -313,9 +314,9 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
 | 5 | open | not built (owner F-master): nobody is reminded of a change of scope that waits for an answer |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
-| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
-| 9 | not applicable | nothing leaves; an approved change is what the client already asked for |
+| 9 | not applicable | nothing leaves: a change of scope is a record inside the engagement |
 | 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
 | 11 | answered | only a person approves or rejects, and both are final ([the moves](scenarios.md#the-moves)) |
 | 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
@@ -330,9 +331,9 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
 | 5 | open | not built (owner F-master): nobody is reminded of a deliverable the client has not accepted |
 | 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
-| 7 | answered | code checks the draft against the schema, then a person makes the next move ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
 | 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
-| 9 | answered | a person delivers it and records it ([the moves](scenarios.md#the-moves)) |
+| 9 | answered | a deliverable that left can't be taken back, so only a person delivers it; one the client turns down is worked on again ([the moves](scenarios.md#the-moves)) |
 | 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
 | 11 | open | not built (owner F-master): a deliverable of a cancelled engagement stays where it stood |
 | 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
@@ -346,7 +347,6 @@ The 12 questions of the [gap table](../README.md#gap-table).
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SD-3 to SD-9.
 - Gap rows 2, 9, 10 and 11.
-- The code still names the record type `engagement`; the rename to service-engagement is a build.
 
 ## Folded out of this view
 

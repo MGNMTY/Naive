@@ -96,9 +96,9 @@ sequenceDiagram
 
 1. A request reaches an owner inside 5.0 while the switch is off. The door refuses it at once with the reason switched off. The request, a node of the inputs and requests view: absent to refused. It is not a need.
 2. Code computes that the function is needed: a sales order names a service offer. No model answers this. Code raises a decision card. The card: absent to open. The switch: off.
-3. A person signs the switch. The switch: off to on (person). This is Torian's decision of 2026-12-21 under Decisions: code proposes, a person switches on.
+3. A person signs the switch. The switch: off to on (person). This is Torian's decision of 2026-12-21 ([Decisions](README.md#decisions)): code proposes, a person switches on.
 4. The intake run starts and opens the first runs of 5.1.2 for offers and 5.4.1 for engagements. (drafted, person confirms)
-5. Failure, an agent switches the function on: the door refuses it and the switch stays off. This is the same shape as the bug path of Scenario 1, a state only a person may reach, reached by an agent.
+5. Failure, an agent switches the function on: the door refuses it and the switch stays off. This is the same shape as the bug path of [Scenario 1](README.md#scenario-1-a-model-drafts-a-service-level-a-person-moves-it), a state only a person may reach, reached by an agent.
 6. Failure, no person answers: the card stays open, the switch stays off, and every request to the function keeps failing with its reason. Nothing runs. (drafted, person confirms)
 7. Switched off later by a person: every element of 5.0 is off with a reason, its records stay readable, and open engagements keep their state. (drafted, person confirms)
 8. End: the function is on, a person switched it, and the act is on the timeline.
@@ -136,15 +136,15 @@ For the moves on this page.
 
 | # | State | Answer |
 |---|---|---|
-| 1 | answered | a table of moves changes only by a Naive pull request ([the view's](README.md#gap-table) row 1) |
-| 2 | answered | each kind's own row 2: [service-offer](README.md#gap-table-for-the-service-offer-kind), [service-engagement](README.md#gap-table-for-the-service-engagement-kind), [service-engagement-changes](README.md#gap-table-for-the-service-engagement-changes-kind), [service-engagement-deliverables](README.md#gap-table-for-the-service-engagement-deliverables-kind) |
+| 1 | answered | a table of moves changes only by a Naive pull request ([the moves](#the-moves)) |
+| 2 | answered | each kind says so in its own row 2, where it may be open: [service-offer](README.md#gap-table-for-the-service-offer-kind), [service-engagement](README.md#gap-table-for-the-service-engagement-kind), [service-engagement-changes](README.md#gap-table-for-the-service-engagement-changes-kind), [service-engagement-deliverables](README.md#gap-table-for-the-service-engagement-deliverables-kind) |
 | 3 | answered | code only proposes the switch and a person decides it ([Scenario 2](#scenario-2-the-function-is-switched-on)); no record moves itself |
 | 4 | answered | a missing input raises a request to its owner ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
 | 5 | answered | an unanswered card leaves the function off ([Scenario 2](#scenario-2-the-function-is-switched-on), step 6) |
 | 6 | answered | a move made twice has no row the second time ([the moves](#the-moves)) |
 | 7 | answered | a move judged from an old copy is refused ([scenario](#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54), step 3) |
 | 8 | not applicable | a move runs no model step |
-| 9 | answered | each kind's own row 9 ([the view](README.md#gap-table)) |
+| 9 | answered | each kind says so in its own row 9: [service-offer](README.md#gap-table-for-the-service-offer-kind), [service-engagement](README.md#gap-table-for-the-service-engagement-kind), [service-engagement-changes](README.md#gap-table-for-the-service-engagement-changes-kind), [service-engagement-deliverables](README.md#gap-table-for-the-service-engagement-deliverables-kind) |
 | 10 | answered | the first write lands and the second is refused ([scenario](#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
 | 11 | open | a process that dies halfway leaves a state the table has ([scenario](#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54), step 6); not built (owner F-master): finding the missing timeline line and writing it |
 | 12 | answered | a person makes every move not marked `!` ([the moves](#the-moves)) |
