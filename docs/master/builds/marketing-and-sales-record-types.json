@@ -32,6 +32,14 @@
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come/on-the-contract.ts",
       "packages/naive/src/functions/marketing-and-sales/record-types-to-come/faults-for-tests.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
+        "at": "c7d7b177650181a9cf51727be2f725e86e45f9ef",
+        "what": "Housekeeping. service-solution.meets leaves the list of fields that wait for their owner, because the field is there now, and the test itself asks for that. It asks for more than before: that the field exists.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
