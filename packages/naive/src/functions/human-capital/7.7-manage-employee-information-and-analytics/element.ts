@@ -3,11 +3,12 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { InformationTemplate } from "../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { EmployeeSuggestion, HrReportDocument, WorkforceInsightsComputation } from "../../shared/owed.ts";
+import { HrReportDocument, WorkforceInsightsComputation } from "../../shared/owed.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
 import { People } from "../../../records/types/people.record.ts";
 import { Permission } from "../../../records/types/permission.record.ts";
 import { Timesheet } from "../../../records/types/timesheet.record.ts";
+import { EmployeeSuggestion } from "../../../records/types/employee-suggestion.record.ts";
 
 // APQC PCF 8.0, element 17056, name: "Manage employee information and analytics"
 // APQC PCF 8.0, element 17056, definition: "Managing the employee reporting processes, employee inquiry process, employee information and data, and the HR information systems. Create and administer the employee metrics. Develop and handle the time and attendance systems. Refurbish the indicators for employee retention and motivation. Suggested KPIs"

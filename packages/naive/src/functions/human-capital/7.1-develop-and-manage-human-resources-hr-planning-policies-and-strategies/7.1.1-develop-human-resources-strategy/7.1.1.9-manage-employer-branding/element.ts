@@ -7,11 +7,12 @@ import { EmployerBrandRequest, EngagementAndRetentionIndicatorsComputation, Huma
 import { MarketingBrand } from "../../../../../records/types/marketing-brand.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 import { Values } from "../../../../../records/types/values.record.ts";
+import { EmployerPromise } from "../../../../../records/types/employer-promise.record.ts";
 
 // APQC PCF 8.0, element 20606, name: "Manage employer branding"
 // APQC PCF 8.0, element 20606, definition: "Creating, maintaining and communicating company's reputation and values to keep current employees and attract potential hires."
 // Ours, printed from the slots below, name: "Manage the positioning of the business as a place to work"
-// Ours, printed from the slots below, definition: "Manage the positioning of the business as a place to work, so that the customers the business as a place to work is for know why to choose it over the alternatives. Which customers it speaks to is stated by the stakeholder profile record. The need it speaks to is stated by the stakeholder profile record. What it promises them is stated by the values record and an employer brand request that activity 7.1.1.9 raises. What they would choose otherwise is stated by nothing, because no record says where else the people it wants could work. Why they should believe it is stated by engagement and retention indicators, which activity 7.5.1.7 computes. How it is recognized is stated by the marketing brand record. It starts when the team plan record is written. It reads the marketing brand, values and team plan records. It is held to the decision rights, delegation and venture phase records. The human capital agent performs it. It raises an employer brand request."
+// Ours, printed from the slots below, definition: "Manage the positioning of the business as a place to work, so that the customers the business as a place to work is for know why to choose it over the alternatives. Which customers it speaks to is stated by the stakeholder profile record. The need it speaks to is stated by the stakeholder profile record. What it promises them is stated by the values record and an employer brand request that activity 7.1.1.9 raises. What they would choose otherwise is stated by nothing, because no record says where else the people it wants could work. Why they should believe it is stated by engagement and retention indicators, which activity 7.5.1.7 computes. How it is recognized is stated by the marketing brand record. It starts when the team plan record is written. It reads the marketing brand, values and team plan records. It is held to the decision rights, delegation and venture phase records. The human capital agent performs it. It writes the employer promise record. It raises an employer brand request."
 export const e7_1_1_9: Element = {
   id: "7.1.1.9", level: 4, parent: E7_1_1,
   pcf_id: 20606,
@@ -24,7 +25,10 @@ export const e7_1_1_9: Element = {
     proof: proposed({ computed: EngagementAndRetentionIndicatorsComputation, from: E7_5_1_7 }, TEMPLATE_DRAFT),
     look: proposed({ record: MarketingBrand }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: EmployerBrandRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [
+    { record: EmployerBrandRequest, type: "stored", place: "inside" },
+    { record: EmployerPromise, type: "stored", place: "inside" },
+  ],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: MarketingBrand, place: "inside" },

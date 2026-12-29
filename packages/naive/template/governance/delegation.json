@@ -418,6 +418,226 @@
       "expires": null
     },
     {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-assessment-tools",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/assessment-tools/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-background-checks",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/background-checks/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-bargaining-rounds",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/bargaining-rounds/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-benefit-claims",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/benefit-claims/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-benefit-enrollments",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/benefit-enrollments/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-candidate-assessments",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/candidate-assessments/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-career-plans",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/career-plans/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-certificates",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/certificates/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-compensation-plans",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/compensation-plans/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-departures",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/departures/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-employee-journeys",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/employee-journeys/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-employer-promises",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/employer-promises/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-employment-contracts",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/employment-contracts/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-inclusion-plans",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/inclusion-plans/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-job-families",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/job-families/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-leaves-of-absence",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/leaves-of-absence/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-performance-reviews",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/performance-reviews/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-recruiting-events",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/recruiting-events/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-requisitions",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/requisitions/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-succession-plans",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/succession-plans/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-suggestions",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/suggestions/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
+      "id": "chief-of-staff-to-strategy-lead-priorities-people-work-assignments",
+      "from": "chief-of-staff",
+      "to": "strategy-lead",
+      "classes": ["set-priorities"],
+      "scope": "people/work-assignments/",
+      "may_redelegate": false,
+      "may_merge": false,
+      "expires": null
+    },
+    {
       "id": "chief-of-staff-to-strategy-lead-priorities-relationships",
       "from": "chief-of-staff",
       "to": "strategy-lead",
