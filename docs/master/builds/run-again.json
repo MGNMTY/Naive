@@ -78,6 +78,20 @@
       "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts"
     ],
     "skeleton": "d67ddb859eaeed774edb47db4d21fedef961edb7",
+    "corrections": [
+      {
+        "file": "packages/naive/src/interfaces/tests/rerun-on-postgres-test.ts",
+        "at": "faf7ecf17807d1a97ad1f27b3c22f8cb9603fb3b",
+        "what": "A wrong example. The process that is ended at its question has a step where a program approves a supplier, and since #1767 that change waits for a person's yes, so the test answers that question first and every later check stays as it was. Extra cases: a process that runs once for each record is run again for the record its run was for and not once that record has ended, and the database refuses to change the mark of a rerun.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/rerun-test.ts",
+        "at": "faf7ecf17807d1a97ad1f27b3c22f8cb9603fb3b",
+        "what": "Extra cases. Two were added: a step worked out from one that runs again runs again too, and a rerun that finished counts as the last run of its process, so the schedule does not ask for one more. No case that was there has changed.",
+        "agreed_by": "EE-689"
+      }
+    ],
     "frozen": [],
     "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA"
   }

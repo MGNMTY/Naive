@@ -254,6 +254,28 @@ These record types are defined as data in each function's `record-types.json` an
 | `training-record` | `people/training-records/<id>.json`, route `people/training-records/[id]` | defined | human-capital; dated fact; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
 | `shift-schedule` | `people/schedules/<id>.json`, route `people/schedules/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
 | `timesheet` | `people/timesheets/<id>.json`, route `people/timesheets/[id]` | defined | human-capital; request; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `assessment-tool` | `people/assessment-tools/<id>.json`, route `people/assessment-tools/[id]` | defined | human-capital; register; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `background-check` | `people/background-checks/<id>.json`, route `people/background-checks/[id]` | defined | human-capital; request; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `bargaining-round` | `people/bargaining-rounds/<id>.json`, route `people/bargaining-rounds/[id]` | defined | human-capital; case; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `benefit-claim` | `people/benefit-claims/<id>.json`, route `people/benefit-claims/[id]` | defined | human-capital; mirror; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `benefit-enrollment` | `people/benefit-enrollments/<id>.json`, route `people/benefit-enrollments/[id]` | defined | human-capital; mirror; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `candidate-assessment` | `people/candidate-assessments/<id>.json`, route `people/candidate-assessments/[id]` | defined | human-capital; dated fact; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `career-plan` | `people/career-plans/<id>.json`, route `people/career-plans/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `compensation-plan` | `people/compensation-plans/<id>.json`, route `people/compensation-plans/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `departure` | `people/departures/<id>.json`, route `people/departures/[id]` | defined | human-capital; case; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `employee-certificate` | `people/certificates/<id>.json`, route `people/certificates/[id]` | defined | human-capital; register; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `employee-journey` | `people/employee-journeys/<id>.json`, route `people/employee-journeys/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `employee-suggestion` | `people/suggestions/<id>.json`, route `people/suggestions/[id]` | defined | human-capital; case; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `employer-promise` | `people/employer-promises/<id>.json`, route `people/employer-promises/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `employment-contract` | `people/employment-contracts/<id>.json`, route `people/employment-contracts/[id]` | defined | human-capital; commitment; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `inclusion-plan` | `people/inclusion-plans/<id>.json`, route `people/inclusion-plans/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `job-family` | `people/job-families/<id>.json`, route `people/job-families/[id]` | defined | human-capital; register; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `job-requisition` | `people/requisitions/<id>.json`, route `people/requisitions/[id]` | defined | human-capital; opening; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `leave-of-absence` | `people/leaves-of-absence/<id>.json`, route `people/leaves-of-absence/[id]` | defined | human-capital; request; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `performance-review` | `people/performance-reviews/<id>.json`, route `people/performance-reviews/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `recruiting-event` | `people/recruiting-events/<id>.json`, route `people/recruiting-events/[id]` | defined | human-capital; program; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `succession-plan` | `people/succession-plans/<id>.json`, route `people/succession-plans/[id]` | defined | human-capital; document; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
+| `work-assignment` | `people/work-assignments/<id>.json`, route `people/work-assignments/[id]` | defined | human-capital; request; generated from [`human-capital/record-types.json`](../functions/human-capital/record-types.json) |
 | `service` | `it/services/<id>.json`, route `it/services/[id]` | defined | it; register; generated from [`it/record-types.json`](../functions/it/record-types.json) |
 | `configuration-item` | `it/configuration-items/<id>.json`, route `it/configuration-items/[id]` | defined | it; register; generated from [`it/record-types.json`](../functions/it/record-types.json) |
 | `incident` | `it/incidents/<id>.json`, route `it/incidents/[id]` | defined | it; case; generated from [`it/record-types.json`](../functions/it/record-types.json) |
@@ -392,7 +414,7 @@ When the record a decision decides is a target, `stampMerged` in [`target-parts.
 - `reopen(dir, id, { by, why, override })` is a person's. In Discovery and Validation a decision is fluid: a person reopens it as a matter of course. Past Validation work has been built on it, so a reopen needs the person's explicit `override`; a one-way door needs the override in every phase and a founder. The decided version is kept in `versions`, `reopened` records the version, the answer, who, when, in which phase and why, and `mentura decide <id> --rollback <version>` restores the answer. An agent never reopens anything.
 - `undecidedFor(dir, file, venture)` is what a read answers with: the decisions still open over a record, each with every live idea whole, so an agent reads all the live options instead of guessing one. The router adds it to a single record's read as `undecided`, next to `pending_draft`, and it reads the decision files rather than the matrix, so a record read costs no more than it did. An absent record shows its ideas too, which is the common case for a goal nobody has written yet. The matrix carries the same ideas as briefs, without their bodies.
 
-[`own-reasons.ts`](./own-reasons.ts) answers whose a reason on a decision is (EE-031): `ownReasons` keeps only the reasons the person who decided gave, from the provenance log and the pure `reasonGivers` in [`reasons.ts`](./reasons.ts). The reason itself names who gave it too, in `given_by`, which Naive writes and nobody can send: `propose`, `approve`, the router's write and the Postgres keeper's put it there with the pure `givenBy` and `namedGivers` in [`../records/reason-givers.ts`](../records/reason-givers.ts), and a claim already on the record keeps whoever gave it. A reason written before that field names nobody. Code that shows, sends or judges a reason as the person's reads the decision through it: the target gap and the report on a site's words do.
+[`own-reasons.ts`](./own-reasons.ts) answers whose a reason on a decision is (EE-031): `ownReasons` keeps only the reasons the person who decided gave, from the provenance log and the pure `reasonGivers` in [`reasons.ts`](./reasons.ts). The reason itself names who gave it too, in `given_by`, which Naive writes and nobody can send: `propose`, `approve`, the router's write and the Postgres keeper's put it there with the pure `givenBy` and `namedGivers` in [`../records/reason-givers.ts`](../records/reason-givers.ts), and a claim already on the record keeps whoever gave it. A reason written before that field names nobody. Code that shows, sends or judges a reason as the person's reads the decision through it: the target gap, the report on a site's words and the OpenShell bridge do.
 
 This is not the same mechanism as `mentura accept <route> --pick <letter>`, and it does not replace it. Those are rival **drafts of one record** that the gate held side by side in `_drafts/` ([`gate-drafts.ts`](./gate-drafts.ts)): letter-named, transient, with no `why` and no evidence, and accepting one removes the others. Candidates are rival **ideas inside the decision**: named, reasoned, added when no write was ever held, kept after the choice, and available for a record type that has no options of its own. The two meet at `optionsOf`: a variants decision's `options` strings and a decision's live candidate ids come back in one list, so one call answers what can be chosen on any decision, whichever mechanism put the choices there.
 
@@ -949,6 +971,23 @@ flowchart LR
   render -->|"visibleTo(level, clearance)"| shown["value and footnote"]
   render -->|"above the clearance"| held["Withheld for title, and footnote"]
 ```
+
+## A metric's figure
+
+**How a figure is worked out** is the metric's own pick, in its `computation` (EE-626): `count` (how many records), `sum` (one field added up), `average` (that sum over how many records) or `share` (how many of every 100 records match).
+`which` keeps only the records whose field holds a named value.
+The arithmetic is [`metric-figure.ts`](./metric-figure.ts), and `naive metrics compute <metric>` runs it and keeps the reading.
+A record without the number, two currencies, or no record to average gives no figure, and the refusal names why.
+A reading says how it was worked out, and a metric that changes its pick without a new `defined_on` gets no figure.
+
+**The period a figure covers** (EE-627).
+A metric that covers one names the date that puts a record in it, `dated_by`, because many records hold more than one.
+The period is the calendar day, week (from Monday), month, quarter or year of the metric's `frequency`, in the business's own time zone.
+A record without that date is left out, and the reading says how many were (`undated`).
+There is no figure when no record holds the date, or when the period was over before the definition took force.
+`naive metrics compute <metric> --on <day>` asks for the period that holds a day, and its reading is dated the period's last day so far.
+A metric that names no date covers every record.
+The arithmetic is [`metric-period.ts`](./metric-period.ts).
 
 ## Fail closed on what is not there
 

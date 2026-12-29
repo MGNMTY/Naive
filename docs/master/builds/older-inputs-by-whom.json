@@ -65,8 +65,14 @@
     "corrections": [
       {
         "file": "packages/naive/src/interfaces/tests/behind-who-on-postgres-test.ts",
-        "at": "c825f11b864929e5f0012a8f34b9796a47788cc7",
-        "what": "A wrong example. The supplier it starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the test never saw the activity's own change. What it checks is unchanged.",
+        "at": "9b2fdf7ea8a53906d35149ffa00497c150bdc14f",
+        "what": "A wrong example. The supplier it starts with is a candidate and no longer approved. Since suppliers move on the graph, what a program changes on an approved one waits for a person, so the test never saw the activity's own change. What it checks is unchanged. Extra cases. One was added: what a person was shown is not taken for a reading of the task that drafted the record.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/program/behind-who-test.ts",
+        "at": "9b2fdf7ea8a53906d35149ffa00497c150bdc14f",
+        "what": "Extra cases. One was added: a neighbour of the record a person answers for counts as it stood when they were asked. No case that was there has changed.",
         "agreed_by": "EE-689"
       }
     ],

@@ -3,11 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ChannelYieldComputation, HumanCapitalAgent, JobRequisition, NoContactDetailsInAnyRecordControl } from "../../../../shared/owed.ts";
+import { ChannelYieldComputation, HumanCapitalAgent, NoContactDetailsInAnyRecordControl } from "../../../../shared/owed.ts";
 import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Party } from "../../../../../records/types/party.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { JobRequisition } from "../../../../../records/types/job-requisition.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 

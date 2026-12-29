@@ -1,0 +1,42 @@
+{
+  "id": "human-capital-record-types",
+  "realizes": [
+    "C2.7"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-483",
+    "EE-633",
+    "EE-648",
+    "EE-663",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "The record types are data that already existing generators turn into schemas, modules, node kinds and routes. They add two lifecycles, opening and mirror, whose charts and models stand in the Human Capital view. The first failing tests were committed before the types, but they were changed several times since, the last time after the types were built, and the commit named here as the skeleton is that last one. So the order of the commits does not show that the failing tests came first; EE-698 allows this.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [],
+    "acceptance": [
+      "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts"
+    ],
+    "skeleton": "300e7f210e3a2f160da0cd81607332301175749b",
+    "frozen": [
+      "packages/naive/src/functions/human-capital/new-types-acceptance-test.ts",
+      "packages/naive/src/functions/human-capital/new-types-test.ts",
+      "packages/naive/src/functions/human-capital/new-types-for-tests.ts",
+      "packages/naive/src/functions/human-capital/new-types.ts",
+      "packages/naive/src/functions/human-capital/new-record-types.json"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/human-capital/new-record-types.json",
+        "at": "926c00a9d69daf1cfb215875a58de264d16c8184",
+        "what": "One field more. Rule 6 says that waiting on somebody outside always has a last day, and the choice of a benefit waits on its provider. So benefit-enrollment has confirm_by, the last day the provider has to confirm it. No test asks for less.",
+        "agreed_by": "EE-633"
+      }
+    ]
+  }
+}
