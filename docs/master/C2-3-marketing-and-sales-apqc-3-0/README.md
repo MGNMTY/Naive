@@ -10,7 +10,7 @@ Up: [the master design](../README.md)
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
 | Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Commitment, Program, Document and Register lifecycle shapes |
-| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind that exists |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 3.0 Market and Sell Products and Services, Definitions and Key Measures; the record schemas on main; the light-folded view of 2026-12-15 |
@@ -20,10 +20,11 @@ Up: [the master design](../README.md)
 
 Marketing and sales is function 3.0 of the 13. It finds who will buy, decides how to reach them and what to charge, and turns their interest into accepted orders. It owns the markets and segments, the brand and the public words, the channels, price lists, plans and campaigns, and the pipeline from lead to accepted order. It does not own the value proposition, which is Strategy's, or the customer's relationship record, which the venture owns. (drafted, person confirms)
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 5 process groups, 31 processes and 149 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 23 record types is owned, the level 1 boundary, 5 inbound and 13 outbound requests, the 3 needs, the reads deleted, today's workflows mapped to elements, and one contract row per process.
+- [The moves and scenarios of an opportunity](scenarios.md): the moves it may make and who makes each, and two people acting on one at once.
 
 No element is added to APQC's tree. Site copy failed the membership test and sits in an existing element (Decisions). A deal is an opportunity with a side field, and no deal type is kept. Money is never written here: a sales order crosses the boundary and Finance imports it to invoice.
 
