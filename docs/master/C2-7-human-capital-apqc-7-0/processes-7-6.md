@@ -53,18 +53,8 @@ APQC note (verbatim): "Managing the process of employee separation, including le
 
 #### When somebody who is leaving stays
 
-Until the last day, either side may call the departure off if the other agrees.
-Steps already taken, such as closed accounts, become a list to undo.
-When the last day passes, nobody called it off and the person is still here, Naive asks the founder whether they still work here, and treats them as gone only once the founder says so (EE-663).
-Today a person marks a departure withdrawn alone; what is missing stands under [Open work](README.md#open-work).
-
-```mermaid
-flowchart LR
-  leaving[Leaving] -->|one side calls it off, the other agrees| undo[List of steps to undo] --> stays[Stays]
-  leaving -->|the last day passes| ask{{The founder is asked: do they still work here?}}
-  ask -->|no| gone[Gone]
-  ask -->|yes| stays
-```
+Today a person marks a departure withdrawn alone, on any day.
+[EE-663](../../decisions/EE-663.json) decides what replaces that, and [Open work](README.md#open-work) lists it.
 
 ### 7.6.3 Relocate employees and manage assignments (APQC 17055)
 

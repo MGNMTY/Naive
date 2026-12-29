@@ -136,18 +136,18 @@ Every contract gives each event one sender by the same rule:
 - Every other act (`fulfil`) is a person's.
 - An event the schema gives to a person stays a person's.
 
-The 21 newest kinds, from `assessment-tool` to `work-assignment`, already name code or a person for each event, so an agent's attempt is held.
+The 21 newest kinds, from `assessment-tool` to `work-assignment`, already name code or a person for each event.
 On a benefit enrollment and a benefit claim every event is the connection's own, because the benefits provider decides them.
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
 The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Acts.tla), or write them out where a kind's table is its own. The design config narrows `anyone` as above. The `anyone` config is the code before that was narrowed.
 
-Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg` breaks AgentNeverMoves. The models are [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla), [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), [Request](../D2-element-and-record-type-modules-in-effect/models/record-types/Request.tla), [Case](../D2-element-and-record-type-modules-in-effect/models/record-types/Case.tla), [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), [Program](../D2-element-and-record-type-modules-in-effect/models/record-types/Program.tla), [Opening](../D2-element-and-record-type-modules-in-effect/models/record-types/Opening.tla) and [Mirror](../D2-element-and-record-type-modules-in-effect/models/record-types/Mirror.tla).
+Each model has two configs. `<Model>-design.cfg` holds, and `<Model>-anyone.cfg` breaks AgentNeverMoves. The models are Document, Register, Request, Case, Commitment, Program, Opening and Mirror, all in [`record-types/`](../D2-element-and-record-type-modules-in-effect/models/record-types/).
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
 Record types the re-derivation binds and no contract holds yet: `people`, `team-plan`, `team`, `role`, `training-record`, `employee-case`, `employee-survey-response` and `employee-communication` (Open work).
-Staff questions use the `survey` type every function shares, so there is no `employee-survey` (Torian, 2026-12-26).
+Staff questions go to the `survey` type every function shares (Torian, 2026-12-26). 7.8.2 still declares an `employee-survey` ([contract page](contract.md)).
 
 ## Runtime view
 
@@ -316,139 +316,139 @@ The 12 questions of the [gap table](../README.md#gap-table).
 
 The record types below answer only the questions whose answer is their own.
 The [shared gap table](../README.md#shared-gap-table-for-record-types) answers the rest.
-The rules they name are [the seven rules for two records about the same thing](../README.md#rules-for-two-records-about-the-same-thing).
+A new version follows rule 2.
 
 ### Gap table for the `assessment-tool` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same skill judged for the same job; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same skill judged for the same job |
 
 ### Gap table for the `background-check` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same candidate and the same opening |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same candidate and the same opening |
 
 ### Gap table for the `bargaining-round` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same body and the same topics while the first round runs |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same body and the same topics while the first round runs |
 
 ### Gap table for the `benefit-claim` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | [rule 6](#gap-table): `answer_due.on` is the last day |
-| 7 | answered | [rule 7](#gap-table): the provider is the named source, and it corrects a mistake |
-| 10 | answered | [rule 5](#gap-table), for the same claim by the provider's own number |
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing): `answer_due.on` is the last day |
+| 7 | answered | [rule 7](../README.md#rules-for-two-records-about-the-same-thing): the provider is the named source, and it corrects a mistake |
+| 10 | answered | [rule 5](../README.md#rules-for-two-records-about-the-same-thing), for the same claim by the provider's own number |
 
 ### Gap table for the `benefit-enrollment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | [rule 6](#gap-table): `confirm_by` is the last day |
-| 7 | answered | [rule 7](#gap-table): the provider is the named source, and it corrects a mistake |
-| 10 | answered | [rule 5](#gap-table), for the same choice by the provider's own number |
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing): `confirm_by` is the last day |
+| 7 | answered | [rule 7](../README.md#rules-for-two-records-about-the-same-thing): the provider is the named source, and it corrects a mistake |
+| 10 | answered | [rule 5](../README.md#rules-for-two-records-about-the-same-thing), for the same choice by the provider's own number |
 
 ### Gap table for the `career-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same person; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same person |
 
 ### Gap table for the `compensation-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same people on the same days; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same people on the same days |
 
 ### Gap table for the `departure` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for one person who is already leaving |
-| 11 | answered | until the last day it can be called off with the other side's yes, and afterwards the founder is asked ([when somebody who is leaving stays](processes-7-6.md#when-somebody-who-is-leaving-stays)) |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for one person who is already leaving |
+| 11 | answered | [EE-663](../../decisions/EE-663.json) decides who may call it off and when the founder is asked ([when somebody who is leaving stays](processes-7-6.md#when-somebody-who-is-leaving-stays)) |
 
 ### Gap table for the `employee-certificate` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same person, title and issuer; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same person, title and issuer |
 
 ### Gap table for the `employee-journey` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same way through the business for the same people; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same way through the business for the same people |
 
 ### Gap table for the `employee-suggestion` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 3](#gap-table), for the same idea sent in again; `earlier` names the first, and each person gets an answer |
+| 10 | answered | [rule 3](../README.md#rules-for-two-records-about-the-same-thing), for the same idea sent in again; `earlier` names the first, and each person gets an answer |
 
 ### Gap table for the `employer-promise` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same people; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same people |
 
 ### Gap table for the `employment-contract` kind
 
 | # | State | Answer |
 |---|---|---|
-| 5 | answered | [rule 6](#gap-table): `offer_until` is the last day |
-| 10 | answered | [rule 1](#gap-table), for the same person or group and the same job on the same days; a new version follows rule 2 |
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing): `offer_until` is the last day |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same person or group and the same job on the same days |
 
 ### Gap table for the `inclusion-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same aim for the same people over the same days; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same aim for the same people over the same days |
 
 ### Gap table for the `job-family` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same jobs |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same jobs |
 
 ### Gap table for the `job-requisition` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same seat |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same seat |
 
 ### Gap table for the `leave-of-absence` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 4](#gap-table), for one person with days that overlap |
+| 10 | answered | [rule 4](../README.md#rules-for-two-records-about-the-same-thing), for one person with days that overlap |
 
 ### Gap table for the `performance-review` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same person and the same period |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same person and the same period |
 
 ### Gap table for the `recruiting-event` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same event |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same event |
 
 ### Gap table for the `succession-plan` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 1](#gap-table), for the same role; a new version follows rule 2 |
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same role |
 
 ### Gap table for the `work-assignment` kind
 
 | # | State | Answer |
 |---|---|---|
-| 10 | answered | [rule 4](#gap-table), for one person with days that overlap |
+| 10 | answered | [rule 4](../README.md#rules-for-two-records-about-the-same-thing), for one person with days that overlap |
 
 ## Open work
 
