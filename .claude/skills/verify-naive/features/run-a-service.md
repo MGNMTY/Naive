@@ -27,4 +27,4 @@ Preconditions: none. Every record is practice text.
 - After it raises the question about the start, `naive process 5.3.3` prints that there is nothing to do. The question is in `naive decisions`.
 - Planning the system itself (process 5.3.1) needs an AI model, so this play writes the plan down as a person. [Plan what a service is delivered on](./plan-a-service.md) plays it with a real one.
 - An answer that was not taken comes back under a new code.
-- When two processes lack the same record, `naive process` lists one question, and the code the other process shows is refused.
+- When two processes lack the same record, `naive process` lists one question, and it takes the code either of them shows.

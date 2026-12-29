@@ -20,10 +20,9 @@ Preconditions: the key of the model's account in `NAIVE_MODEL_KEY`. Its value is
 
 - **Play it.** Run `run-use.ts` on `plan-a-service.use.ts` in `packages/naive/src/functions/service-delivery/5.3-manage-and-operate-service-delivery-system/`.
 - **End state.** The plan is agreed, and one request for a video call account is open.
-- **What it costs.** Two calls to `claude-sonnet-5-6`. What they cost is not kept.
+- **What it costs.** Two calls to `claude-sonnet-5-6`. The committed recording does not say how many tokens they took.
 
 ## Gotchas
 
 - The model words its parts anew on every play, so the use looks for what has to hold and never for the model's own words. Whether the second plan has the person who reads the report is read in the recording.
-- In the plays so far code refused no draft. That a wrong draft is refused is shown by `program-test.ts` of 5.3.1, with a scripted model.
-- `naive` does not show or keep how many tokens a call took.
+- In the committed recording code refused no draft. That a wrong draft is refused is shown by `program-test.ts` of 5.3.1, with a scripted model.
