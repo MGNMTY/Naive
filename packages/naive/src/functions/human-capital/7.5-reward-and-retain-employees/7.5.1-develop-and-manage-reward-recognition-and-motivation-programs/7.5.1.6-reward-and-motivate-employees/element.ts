@@ -3,9 +3,11 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, hole, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CompensationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, Founder, PerformanceReview } from "../../../../shared/owed.ts";
+import { Founder } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
+import { PerformanceReview } from "../../../../../records/types/performance-review.record.ts";
 
 // APQC PCF 8.0, element 10503, name: "Reward and motivate employees"
 // APQC PCF 8.0, element 10503, definition: "Rewarding and stimulating the performance efforts of employees. Create methods for motivating employees. Spur extrinsic and intrinsic motivation."

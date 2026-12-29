@@ -35,7 +35,8 @@ import { ASPECTS } from "../standard/shape.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { runtimeViewFindings } from "./check-design-docs-models.ts";
 import { bindingFindings, effectModules, isBOrC, platformFindings } from "./check-design-docs-text.ts";
-import { pageErrors, tableErrors } from "./check-gap-table.ts";
+import { pageErrors, sharedNow, tableErrors } from "./check-gap-table.ts";
+import type { OwnRow } from "./shared-gap-rows.ts";
 import { anchorOf, entryId } from "./check-not-built.ts";
 import { driversIn, headerOf, linkTargets, resolveFrom, viewFindings } from "./check-view-header.ts";
 import { bindingPath, bindingRefs, readAllPartitionViews, sectionMisses } from "./check-view-sections.ts";
@@ -53,6 +54,8 @@ export interface Ground {
   readonly modules: ReadonlySet<string>;
   readonly folders: ReadonlyMap<string, string>;
   readonly viewsWithTable: ReadonlySet<string>;
+  /** For each record type the shared gap table answers for, the rows its own table still answers (EE-603). Any other kind answers all 12. */
+  readonly own?: ReadonlyMap<string, readonly OwnRow[]>;
   readonly present: ReadonlySet<string>;
   /** What each design module the draft links lacks, by its path. */
   readonly designs: ReadonlyMap<string, { readonly lacks: readonly string[]; readonly untested: readonly string[] }>;
@@ -115,7 +118,7 @@ export function draftReport(draft: Draft, ground: Ground): DraftReport {
       found.push(["header", viewFindings(landed, ground.drivers, exists).map((f) => f.message)]);
     }
   }
-  found.push(["gap table", draft.page ? pageMessages(draft, landed.id, tables, ground, owned) : tables.flatMap((t) => tableErrors(t, owned))]);
+  found.push(["gap table", draft.page ? pageMessages(draft, landed.id, tables, ground, owned) : tables.flatMap((t) => tableErrors(t, owned, t.subject.startsWith("kind:") ? ground.own?.get(t.subject.slice(5)) ?? null : null))]);
   found.push(["runtime view", runtimeViewFindings([landed]).map((f) => f.message)]);
   found.push(["platform word", platformFindings(draft.file, draft.text).map((f) => f.message)]);
   if (isBOrC(landed.id)) found.push(["binding terms", bindingFindings(landed, ground.modules).map((f) => f.message)]);
@@ -195,6 +198,7 @@ export const checkDraft = Effect.fn("checkDraft")(function* (file: string, optio
     modules: yield* effectModules(),
     folders,
     viewsWithTable: new Set(all.filter((v) => tablesIn(v.file, v.id, v.text).some((t) => t.subject.startsWith("view:"))).map((v) => v.id)),
+    own: (yield* sharedNow).own,
     present, designs,
     older: onMain.status === 0 && onMain.stdout === text,
   };

@@ -1,0 +1,486 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employee-certificate.schema.json",
+  "title": "Employee certificate",
+  "description": "One certificate one person holds, given by the business or by an outside body: what it says they can do, what it rests on, who decided and signed it, the day it was issued and when it runs out, and how others can check it is real. Each renewal, suspension and appeal is a dated entry, so what it allows today can be read from it. A person puts it in force and retires it. At <business>/people/certificates/<id>.json (1EdTech Open Badges 3.0 AchievementCredential (name, issuer, validFrom, validUntil, evidence, credentialStatus); ISO/IEC 17024:2026 certification of persons (renewal by stated rules, 9.6; appeals, 9.8)).",
+  "type": "object",
+  "required": [
+    "id",
+    "person",
+    "title",
+    "says",
+    "issued_on"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "person": {
+      "type": "string",
+      "description": "The person who holds it"
+    },
+    "title": {
+      "type": "string",
+      "description": "What the certificate is called, as printed on it",
+      "minLength": 1
+    },
+    "says": {
+      "type": "string",
+      "description": "What it says the person can do, and within what limits",
+      "minLength": 1
+    },
+    "skill": {
+      "type": "string",
+      "description": "The skill it vouches for"
+    },
+    "level": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "The level of the skill it vouches for"
+    },
+    "issued_by": {
+      "type": "string",
+      "description": "The outside body that gave it; left out when the business gave it in its own name"
+    },
+    "decided_by": {
+      "type": "string",
+      "description": "The person who decided to give it, when the business gave it; an outside body answers for its own"
+    },
+    "signed_by": {
+      "type": "string",
+      "description": "The person who signed it in the business's name"
+    },
+    "decision": {
+      "type": "string",
+      "description": "The decision record it was given by, when a person's decision was needed"
+    },
+    "issued_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was issued"
+    },
+    "first_expires": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it ran out as first issued; left out when it does not run out. Each renewal carries its own later day"
+    },
+    "rests_on": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What showed that the person can do it",
+      "properties": {
+        "training": {
+          "type": "array",
+          "description": "The training records that show the training and the experience it takes",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "note": {
+          "type": "string",
+          "description": "What an outside body went by, when the business holds no record of it"
+        }
+      }
+    },
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How others can check that it is real",
+      "properties": {
+        "number": {
+          "type": "string",
+          "description": "The number it carries"
+        },
+        "where": {
+          "type": "string",
+          "description": "The register, page or office where the number is looked up"
+        },
+        "copy": {
+          "type": "string",
+          "description": "Where the copy or the signed file is kept"
+        }
+      }
+    },
+    "needed_for": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What rests on it",
+      "properties": {
+        "obligations": {
+          "type": "array",
+          "description": "The obligations that call for it",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "roles": {
+          "type": "array",
+          "description": "The roles that may not be filled without it",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "not_allowed_without": {
+          "type": "array",
+          "description": "What the person may not do while it has lapsed or is suspended, one task per line",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "kept_active": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What keeps it in force",
+      "properties": {
+        "must": {
+          "type": "array",
+          "description": "What the person must do before it runs out, such as a course, a new test or hours of work",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "rule": {
+          "type": "string",
+          "description": "The policy or the outside body's scheme that says so"
+        },
+        "start_by": {
+          "type": "string",
+          "format": "date",
+          "description": "The day to begin the renewal, so that it is done in time"
+        }
+      }
+    },
+    "renewals": {
+      "type": "array",
+      "description": "Each renewal, oldest first; the last one says when it runs out now",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was renewed"
+          },
+          "expires": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it runs out after this renewal; left out when it no longer does"
+          },
+          "rests_on": {
+            "type": "array",
+            "description": "The routes of the training records it was renewed on",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "number": {
+            "type": "string",
+            "description": "The new number, when the renewal brought one"
+          },
+          "decided_by": {
+            "type": "string",
+            "description": "The person who decided it, when the business did"
+          }
+        }
+      }
+    },
+    "suspensions": {
+      "type": "array",
+      "description": "Each time it was set aside for a while",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "from",
+          "why"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day it did not hold"
+          },
+          "why": {
+            "type": "string",
+            "description": "Why it was set aside",
+            "minLength": 1
+          },
+          "decided_by": {
+            "type": "string",
+            "description": "The person who decided it, when the business did"
+          },
+          "decision": {
+            "type": "string",
+            "description": "The decision record a person took on it"
+          },
+          "to_lift": {
+            "type": "string",
+            "description": "What must happen before it holds again"
+          },
+          "told_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the person was told"
+          },
+          "lifted_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it held again; left out while it is still set aside"
+          },
+          "lifted_why": {
+            "type": "string",
+            "description": "Why it holds again"
+          }
+        }
+      }
+    },
+    "taken_back": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "on",
+        "why"
+      ],
+      "description": "That it was taken back for good",
+      "properties": {
+        "on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it stopped holding"
+        },
+        "why": {
+          "type": "string",
+          "description": "Why it was taken back"
+        },
+        "decided_by": {
+          "type": "string",
+          "description": "The person who decided it, when the business did"
+        },
+        "decision": {
+          "type": "string",
+          "description": "The decision record a person took on it"
+        },
+        "told_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the person was told"
+        }
+      }
+    },
+    "appeals": {
+      "type": "array",
+      "description": "Each time the person objected, and how it ended",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "against",
+          "made_on"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "against": {
+            "enum": [
+              "its-terms",
+              "renewal-refused",
+              "suspension",
+              "taken-back"
+            ],
+            "description": "What they objected to"
+          },
+          "suspension": {
+            "type": "string",
+            "description": "The id of the suspension, when it is about one"
+          },
+          "made_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they objected"
+          },
+          "grounds": {
+            "type": "string",
+            "description": "What they said, in their own words"
+          },
+          "heard_by": {
+            "type": "string",
+            "description": "The person who heard it, and who did not take the first decision"
+          },
+          "ended_on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was answered; left out while it is open"
+          },
+          "outcome": {
+            "enum": [
+              "upheld",
+              "upheld-in-part",
+              "refused",
+              "withdrawn"
+            ],
+            "description": "How it ended"
+          },
+          "why": {
+            "type": "string",
+            "description": "The reason given to the person"
+          }
+        }
+      }
+    },
+    "checks": {
+      "type": "array",
+      "description": "Each time the record was held against its source, so that it says what is true today",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "on",
+          "source",
+          "found"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it was looked up"
+          },
+          "by": {
+            "type": "string",
+            "description": "The person or role who looked"
+          },
+          "source": {
+            "type": "string",
+            "description": "Where it was looked up"
+          },
+          "found": {
+            "enum": [
+              "same",
+              "changed",
+              "not-found"
+            ],
+            "description": "Whether the source says the same"
+          },
+          "note": {
+            "type": "string",
+            "description": "What was different, and what was done"
+          }
+        }
+      }
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The certificate this one takes the place of"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Employee certificate follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}
