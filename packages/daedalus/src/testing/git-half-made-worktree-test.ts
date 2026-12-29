@@ -31,6 +31,10 @@ test(`${said.trim()} ${removes ? "removes" : "keeps"} a half-made worktree when 
   assert.equal(keptAfterCommit(), !removes);
 });
 
+test("on GitHub's machines git is 2.54 or later, so there the test above has seen the worktree removed", () => {
+  assert.ok(removes || process.env["GITHUB_ACTIONS"] !== "true", said);
+});
+
 test("a commit with maintenance.auto=false keeps it on every git", () => {
   assert.equal(keptAfterCommit("-c", "maintenance.auto=false"), true);
 });
