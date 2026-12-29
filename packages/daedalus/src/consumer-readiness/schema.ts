@@ -74,7 +74,7 @@ export interface CapabilityFacts {
   readonly name: string;
   /** Derived by inverting consumer interface.json uses edges. Never written by the producer. */
   readonly consumers: readonly string[];
-  /** A build record on main with a frozen spec and acceptance tests that failed at the skeleton commit. */
+  /** A build record on main with a frozen spec and acceptance tests. */
   readonly specified: boolean;
   /** Its acceptance tests pass on main. */
   readonly tests: boolean;

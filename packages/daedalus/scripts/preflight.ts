@@ -11,7 +11,7 @@
 //
 // Gates 4 to 6 read a build's spec (D11, "Build specs: gates 4 to 6"): for each build record with a `spec`, TLC on every
 // model config (packages/daedalus/scripts/tla.ts), the skeleton's ancestry and the spec's hash at it, each acceptance test in a temporary
-// worktree at the skeleton and at the head, and the frozen paths the builder edited. A build with no spec
+// worktree at the head and, for a build that repairs a bug (EE-778) or corrects a locked file, at the skeleton, and the frozen paths the builder edited. A build with no spec
 // passes them only when main's no-spec-builds.json lists it, and that list may only shrink.
 //
 // A build main does not hold yet also names the design it is built from, or says why it has none (EE-564). Whether that
@@ -96,6 +96,8 @@ export const BuildSpec = Schema.Struct({
   frozen: Schema.Array(Schema.String),
   agreed_by: Schema.String,
   corrections: Schema.optional(Schema.Array(Correction)),
+  /** What was wrong, when the build repairs a bug that a cheap test shows. Then each acceptance test has to fail at the skeleton (EE-778). A build without it is asked for that only when it corrects a locked file, of the tests that failed there as agreed. */
+  bug: Schema.optional(Schema.String.check(Schema.isPattern(/\S/))),
 });
 export type BuildSpec = typeof BuildSpec.Type;
 
@@ -175,8 +177,8 @@ export interface SpecEvidence {
   readonly skeletonAncestor: boolean;
   /** `specHash` of the record's spec as it was at the skeleton commit, or null when the record was not there. */
   readonly specHashAtSkeleton: string | null;
-  /** By acceptance test file: it failed at the skeleton, and it passes at the head. */
-  readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton: boolean; readonly passesAtHead: boolean }>;
+  /** By acceptance test file: it passes at the head, and where that was asked, whether it failed at the skeleton. */
+  readonly tests: ReadonlyMap<string, { readonly failedAtSkeleton?: boolean; readonly passesAtHead: boolean }>;
   /** The spec changed after it named a skeleton, and still cites the agreement given to the old text. */
   readonly amendedUnagreed?: boolean;
   /** Frozen paths and acceptance tests that the builder edited: changed since the skeleton and by this change. */
@@ -248,7 +250,7 @@ export function specNodes(builds: readonly BuildRecord[], evidence: ReadonlyMap<
     out.push(node(`spec-hash/${b.id}`, ev !== undefined && ev.specHashAtSkeleton === specHash(spec)));
     for (const t of spec.acceptance) {
       const run = ev?.tests.get(t);
-      out.push(node(`test/${t}`, run?.failedAtSkeleton === true && run.passesAtHead));
+      out.push(node(`test/${t}`, run?.passesAtHead === true && (run.failedAtSkeleton ?? spec.bug === undefined)));
     }
     out.push(node(`frozen/${b.id}`, ev !== undefined && ev.frozenChanged.length === 0));
     for (const c of ev?.corrections ?? []) if (!c.holds) out.push(node(`agreed/${b.id}/${c.file}`, false));
@@ -513,7 +515,7 @@ const readCorrections = Effect.fn("preflight.readCorrections")(function* (root: 
 
 /**
  * Gathers one build's spec evidence: TLC on each config, the skeleton's ancestry and the spec's hash at it, each
- * acceptance test at both ends, and the frozen paths the builder edited. A config or test that cannot run is left out,
+ * acceptance test at the head and where asked at the skeleton, and the frozen paths the builder edited. A config or test that cannot run is left out,
  * so its node fails (gate 4 never passes by default). With the skeleton not an ancestor of the head, nothing after it
  * is read, and every frozen path counts as edited.
  */
@@ -538,12 +540,16 @@ export const gatherEvidence = Effect.fn("preflight.gatherEvidence")(function* (r
   // A corrected file is locked again from the commit its correction names; every other one is, from the skeleton.
   const edited = new Set(yield* frozenChanged(root, resolvedSkeleton, base, head, [...spec.frozen, ...spec.acceptance]));
   for (const c of corrected) if ((yield* frozenChanged(root, c.at, base, head, [c.file])).length === 0) edited.delete(c.file);
-  const tests = new Map<string, { failedAtSkeleton: boolean; passesAtHead: boolean }>();
-  // A corrected test still has to fail without the build, so the skeleton is run with the corrected files in it.
+  const tests = new Map<string, { failedAtSkeleton?: boolean; passesAtHead: boolean }>();
+  const atSkeleton = (file: string, from: readonly string[]) => testAt(root, resolvedSkeleton, file, { commit: head, files: from }).pipe(Effect.catch(unread(`${file} at the skeleton`)));
   for (const file of spec.acceptance) {
-    const before = yield* testAt(root, resolvedSkeleton, file, { commit: head, files: corrected.map((c) => c.file) }).pipe(Effect.catch(unread(`${file} at the skeleton`)));
     const after = yield* testAt(root, head, file).pipe(Effect.catch(unread(`${file} at the head`)));
-    if (before !== undefined && after !== undefined) tests.set(file, { failedAtSkeleton: !before, passesAtHead: after });
+    if (after === undefined) continue;
+    // A bug's test has to have failed before the repair (EE-778). So does one that failed there as it was agreed, once
+    // a locked file is corrected, or the correction could empty it: the skeleton is run with the corrected files in it.
+    const asked = spec.bug !== undefined || (corrected.length > 0 && (yield* atSkeleton(file, [])) !== true);
+    const before = asked ? yield* atSkeleton(file, corrected.map((c) => c.file)) : null;
+    if (before !== undefined) tests.set(file, { passesAtHead: after, ...(before === null ? {} : { failedAtSkeleton: !before }) });
   }
   const files = lines(yield* git(root, ["ls-tree", "-r", "--name-only", base, "docs/master/"]));
   return {
