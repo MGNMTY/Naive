@@ -174,7 +174,7 @@ The function switch has no model in this view (Open work).
 |---|---|---|
 | One owner per record type | every record type of Service delivery has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository; the record placement check, for each type whose writers code declares |
 | No orphan read | every input has a writer, a computing element, a request or a need | the same script |
-| A person commits | no agent switches the function on, approves a service level or decides a go-live | Document-design.cfg for the service level; not measured yet for the rest |
+| A person commits | no agent switches the function on, approves a service level or decides a go-live | Document- and System-design.cfg; not measured yet for the switch |
 | Nothing computed is stored | the resource plan, service demand and service performance are never records | not measured yet |
 
 ### Conditions

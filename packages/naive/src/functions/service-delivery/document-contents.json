@@ -7,7 +7,7 @@
   "held": 135,
   "partly": 263,
   "absent": 10,
-  "noHolder": 42,
+  "noHolder": 41,
   "uncovered": 0
  },
  "rows": [
@@ -670,7 +670,7 @@
      "item": "How each gap is closed and by what date",
      "state": "partly",
      "fix": "other-record",
-     "note": "job-requisition holds it for a hire or a contractor in needs[].skill, employment_type and dates[], whose fill-by date says by when. skill.gap.action says learn, hire, contract or drop without a date, training-plan.actions[] dates the start of the learning, and team-plan dates a role only by phase",
+     "note": "job-requisition holds it for a hire or a contractor in needs[].skill, employment_type and dates[], whose fill-by date says by when. skill.gap.action says learn, hire, contract or drop without a date, training-plan.actions[] dates the start of the learning, and team-plan.roles[].gap says how a role nobody fills will be closed and by which day",
      "fields": [
       "skill.gap.action",
       "training-plan.actions[].method",
@@ -679,7 +679,9 @@
       "team-plan.roles[].needed_by",
       "job-requisition.needs[].skill",
       "job-requisition.employment_type",
-      "job-requisition.dates[].date"
+      "job-requisition.dates[].date",
+      "team-plan.roles[].gap.close_by",
+      "team-plan.roles[].gap.by"
      ],
      "holder": "job-requisition"
     }
@@ -865,13 +867,14 @@
     {
      "item": "The templates, checklists and tools each step uses",
      "state": "partly",
-     "fix": "add-field",
-     "note": "the drafted tool-or-template holds each one in name, for and where, and the processes it is used in in processes[]; it lacks the step it is used in. service-offer.equipment[] holds the tools the whole service needs and process.inputs[] what the whole process takes in",
+     "fix": "other-record",
+     "note": "process.steps[].uses holds the forms, tools, materials and systems each step needs. service-offer.equipment[] holds the tools the whole service needs and process.inputs[] what the whole process takes in",
      "fields": [
+      "process.steps[].uses",
       "service-offer.equipment[].what",
       "process.inputs[]"
      ],
-     "holder": null
+     "holder": "process"
     },
     {
      "item": "Who answers for the procedure",
@@ -1096,11 +1099,12 @@
     {
      "item": "Each open deal, who it is with and which service it would buy",
      "state": "partly",
-     "fix": "add-field",
-     "note": "opportunity.title and account name the deal and the buyer; which service it is for is only words in the title. opportunity gains service (a service-offer id), left out for custom work. Part of this is not in the source of this row (which service the deal would buy): our own addition.",
+     "fix": "other-record",
+     "note": "opportunity.title and account name the deal and the buyer; service names the service offer it is for, and is left out for custom work. Part of this is not in the source of this row (which service the deal would buy): our own addition.",
      "fields": [
       "opportunity.title",
-      "opportunity.account"
+      "opportunity.account",
+      "opportunity.service"
      ],
      "holder": "opportunity"
     },
@@ -1150,12 +1154,13 @@
     {
      "item": "The hours of delivery work each deal would bring",
      "state": "partly",
-     "fix": "add-field",
-     "note": "service-offer.skills[].hours is what one sale takes, but nothing on the opportunity says which service it is; opportunity gains service (a service-offer id). For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed. Not in the source of this row: our own element, which plans delivery hours from the deals.",
+     "fix": "other-record",
+     "note": "service-offer.skills[].hours is what one sale takes, and opportunity.service says which service the deal is for. For custom work service-solution names the opportunity and holds the hours of each role in takes.people[]. The total weighted by chance is computed. Not in the source of this row: our own element, which plans delivery hours from the deals.",
      "fields": [
       "service-offer.skills[].hours",
       "service-solution.opportunity",
-      "service-solution.takes.people[].hours"
+      "service-solution.takes.people[].hours",
+      "opportunity.service"
      ],
      "holder": "opportunity"
     },
@@ -1223,12 +1228,13 @@
     {
      "item": "The new work expected from open deals",
      "state": "partly",
-     "fix": "add-field",
-     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. win_probability holds the chance. The sum also needs which service the deal is for, which nothing holds, so opportunity gains service (a service-offer id). Not in the source of this row: our own element, which splits demand into open jobs and open deals.",
+     "fix": "other-record",
+     "note": "opportunity.pipeline_stage and expected_close hold where a deal stands. win_probability holds the chance. The sum also needs which service the deal is for, which opportunity.service holds. Not in the source of this row: our own element, which splits demand into open jobs and open deals.",
      "fields": [
       "opportunity.pipeline_stage",
       "opportunity.expected_close",
-      "opportunity.win_probability.percent"
+      "opportunity.win_probability.percent",
+      "opportunity.service"
      ],
      "holder": "opportunity"
     },
@@ -2283,12 +2289,13 @@
      "item": "Seats standing empty and when each will be filled",
      "state": "partly",
      "fix": "other-record",
-     "note": "team-plan.roles[].status marks a role open and needed_by is a phase of the business, not a date. job-requisition names the seat and holds the day it is to be filled by and the day the person starts in dates[]. Part of this is not in the source of this row (when each empty seat will be filled): our own addition.",
+     "note": "team-plan.roles[].status marks a role open and needed_by is a phase of the business, not a date; gap.by is the day the gap should be closed. job-requisition names the seat and holds the day it is to be filled by and the day the person starts in dates[]. Part of this is not in the source of this row (when each empty seat will be filled): our own addition.",
      "fields": [
       "team-plan.roles[].status",
       "team-plan.roles[].needed_by",
       "job-requisition.seat",
-      "job-requisition.dates[].date"
+      "job-requisition.dates[].date",
+      "team-plan.roles[].gap.by"
      ],
      "holder": "job-requisition"
     },
@@ -2708,10 +2715,11 @@
      "item": "The limits on using AI and other advanced tools that were taught",
      "state": "partly",
      "fix": "other-record",
-     "note": "policy.rules[].text holds each limit and scope says who it binds, but nothing there says that this person was taught it. The drafted internal-message names the policy it explains in about.policy, and the drafted message-receipt holds the person it reached and in known[] what shows that they know it. Not in the source of this row: from APQC's definition of the activity.",
+     "note": "policy.rules[].text holds each limit and scope says who it binds, but not that this person was taught it. training-record.policy names the policy when the training was reading one, and nothing does for another kind of training. The drafted internal-message names the policy it explains in about.policy, and the drafted message-receipt holds the person it reached and in known[] what shows that they know it. Not in the source of this row: from APQC's definition of the activity.",
      "fields": [
       "policy.rules[].text",
-      "policy.scope"
+      "policy.scope",
+      "training-record.policy"
      ],
      "holder": null
     },
@@ -4760,11 +4768,14 @@
     {
      "item": "Anything credited, refunded or disputed, and why",
      "state": "partly",
-     "fix": "add-field",
-     "note": "payment.kind marks a refund and invoice.status a dispute, but neither says why and no record is a credit note; invoice gains kind (invoice or credit-note), corrects (the invoice id it corrects) and reason (text). Part of this is not in the source of this row (any credit or refund, and the reason for any dispute): our own addition.",
+     "fix": "other-record",
+     "note": "payment.kind marks a refund and invoice.status a dispute. invoice.kind marks a credit note, original_invoice names the bill it corrects and correction_reason says why. A dispute has no reason of its own. Part of this is not in the source of this row (any credit or refund, and the reason for any dispute): our own addition.",
      "fields": [
       "invoice.status",
-      "payment.kind"
+      "payment.kind",
+      "invoice.kind",
+      "invoice.original_invoice",
+      "invoice.correction_reason"
      ],
      "holder": "invoice"
     },
@@ -4965,13 +4976,14 @@
     {
      "item": "That the client's equipment has gone back",
      "state": "partly",
-     "fix": "add-field",
-     "note": "ownership borrowed and disposal.method returned record a loaned device going back, but not whose it is; fixed-asset gains owner, the party id it belongs to when it is not ours. Not in the source of this row: see https://www.faa.gov/documentLibrary/media/Form/4400-47_Contractor_Off_Boarding_Checklist.pdf.",
+     "fix": "other-record",
+     "note": "ownership borrowed and disposal.method returned record a loaned device going back, and owner whose it is, by party id. Not in the source of this row: see https://www.faa.gov/documentLibrary/media/Form/4400-47_Contractor_Off_Boarding_Checklist.pdf.",
      "fields": [
       "fixed-asset.ownership",
       "fixed-asset.custodian",
       "fixed-asset.disposal.method",
-      "fixed-asset.disposal.date"
+      "fixed-asset.disposal.date",
+      "fixed-asset.owner"
      ],
      "holder": "fixed-asset"
     }

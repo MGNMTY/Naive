@@ -9646,7 +9646,7 @@
      "item": "The level of service the account will get",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-level.customer names the one customer a promise is made to, with service-level.targets[].target and service-level.review_cycle. Service Delivery owns this record.",
+     "note": "service-level.customer names the one customer a promise is made to, with service-level.targets[].target and service-level.review_cycle. The business owns this record, and Service Delivery and IT write it.",
      "fields": [],
      "holder": "service-level"
     },

@@ -271,6 +271,6 @@ Items 1 to 4 are the light fold's list; items 5 to 10 apply the brief's decided 
 - C2.9's line for 9.8.1 to 9.8.3 ("each writes the permission and rule configuration it governs, owned by the function it governs") contradicts T5 and R4. Under R4, 9.8 raises requests to 8.3.8 and permission stays one type with one owner.
 - `functions/it/README.md` lists eight record types; `record-types.json` holds nine (it leaves out `instruction-file`), and `connection` and `permission` live in `records/` rather than the catalog. The README and the code disagree.
 - `data-model.json` gives `bug` to Products; the re-derived C2.1 table gives it to Customer service. One of them should change.
-- With 8.1 writing service-level beside Service delivery's 5.1, the placement rule puts it at the venture; C2.5 must agree.
+- With 8.1 writing service-level beside Service delivery's 5.1, the placement rule puts it at the venture, and C2.5 says so.
 - Making project a venture-owned type (T8 over 13.2.3 and 8.2.2) moves its route from `capabilities/projects` to a record of its own under the venture (EE-675); C2.13 must agree.
 

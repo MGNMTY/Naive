@@ -18,6 +18,8 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | service-system | 5.3.1, 5.3.2 | 5.3 | 5.3 | service-delivery/service-systems/<id>.json, one file per instance |
 | service-run | 5.3.3, 5.3.4 | 5.3 | 5.3 | service-delivery/service-runs/<id>.json, one file per instance |
 
+Written here and owned by the business, because Marketing and sales writes them too: `customer-requirement` (5.4.1.2 and 5.4.2.1 here) and `service-solution` (5.4.2.1, 5.4.2.2, 5.4.2.3, 5.4.2.6 and 5.4.2.7 here).
+
 Folder and file names are head-noun titles of the process groups (B7), drafted (person confirms). The function's own file holds no section: no record type here is written across process groups. T8 would move the owner of service-engagement to 5.0 if 5.3.3 wrote it. It does not: one delivery of an operated service is a service-run. A customer's own level is a term 5.4.1.1 records on the engagement, not a service-level.
 
 ## 5. The level 1 boundary
@@ -52,7 +54,7 @@ Folder and file names are head-noun titles of the process groups (B7), drafted (
 | Input | activity | venture (0), decided E1 | 1 | 5.2.2 |
 | Input | relationship | 0 | 30 | 5.2.1, 5.3.3, 5.4.1 |
 | Control | function switch, decision rights, the decision classes legal-or-terms, public-commitment, spend-money, set-priorities and strategy-or-constitution, values, mission, venture phase | venture (0); values and mission from Strategy 1.2 | 0 for the switch and decision rights | see the process contracts |
-| Output | service-offer, service-level, service-engagement, service-system, service-run | Service delivery | | read by Marketing and sales (offers, engagements), Customer service (service levels), Finance (engagements for billing), Strategy (1.2.8 reads delivery experience) |
+| Output | service-offer, service-level, service-engagement, service-system, service-run, customer-requirement, service-solution | Service delivery | | read by Marketing and sales (offers, engagements), Customer service (service levels), Finance (engagements for billing), Strategy (1.2.8 reads delivery experience) |
 | Output (Compiled) | service-catalogue (5.1.2), engagement close report (5.4.3) | Service delivery | | B9 |
 | Output (Request) | RO1 to RO17 (section 6) | | | the owning functions |
 | Mechanism | service delivery agent, code, a person in the delivery role (person-only acts) | | | |
@@ -166,13 +168,12 @@ Outbound: what a process asks of another function's owner when its result needs 
 | 5.3.2 | a planned service system is complete, or before an engagement's first deliverable on a new offer | service-system | service-system, decision: go live | service-system, service-offer, connection | 5.3 |
 | 5.3.3 | a scheduled run falls due under a live system and a sold service | service-run | service-run | service-system, service-offer, sales-order, relationship | 5.3 |
 | 5.3.4 | a review window of a service level closes, a run is missed, or a support case names a delivered service | service-performance | service-performance, service-run, request: remedy, request: tell the customer | service-run, service-engagement, service-level, support-case, obligation | computed |
-| 5.4.1 | a customer agreement is signed or a sales order for a service offer is recorded | service-engagement | service-engagement | contract, sales-order, service-offer, service-level, service-system, people, obligation, relationship | 5.4 |
-| 5.4.2 | an engagement is active and a deliverable is due to start, or a change is raised | service-engagement | service-engagement, decision: proceed with change, request: buy solution part | service-engagement, service-offer | 5.4 |
+| 5.4.1 | a customer agreement is signed or a sales order for a service offer is recorded | service-engagement | service-engagement, customer-requirement | contract, sales-order, service-offer, service-level, service-system, people, obligation, relationship, customer-requirement | 5.4 |
+| 5.4.2 | an engagement is active and a deliverable is due to start, or a change is raised | service-engagement | service-engagement, customer-requirement, service-solution, decision: proceed with change, request: buy solution part | service-engagement, service-offer, customer-requirement, service-solution | 5.4 |
 | 5.4.3 | every deliverable is accepted, or a person cancels the engagement | service-engagement | service-engagement, engagement close report, request: bill final amount, request: harvest knowledge, request: close subcontract orders, request: update customer | service-engagement, engagement-margin, invoice, purchase-order, contract | 5.4 |
 
 ## Findings for other views (not changed here)
 
-- The engagement schema cites PCF ids from before 8.0: "APQC PCF 5.3 (deliver service to customer)" is 5.4 now, and change requests "5.3.2.4 to 5.3.2.5" are 5.4.2.4 to 5.4.2.5 (N4).
 - service-offer holds a price and currency, and Marketing and sales owns price-list (3.3.3). R7 keeps one price, in price-list; the offer cites it (N5, RO2).
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
@@ -198,7 +199,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
 | The Customer service view | Owner of the support policy, with its own response targets, and of surveys. |
-| The IT view | Owner of connections and of IT's own service levels. |
+| The IT view | Owner of connections. It writes IT's own service levels. |
 | The venture view | Rules R1 to R10; rule R7 keeps one price and one forecast; owner of the function switch, of activity and of policy. |
 | The ownership view | Where the records live for the record types. |
 | [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The shared lifecycle rules the kind model instances. |

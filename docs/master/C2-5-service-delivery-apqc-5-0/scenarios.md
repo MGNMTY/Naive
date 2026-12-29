@@ -6,7 +6,7 @@ How the kinds with a lifecycle of their own move, and what happens when two peop
 
 ## The moves
 
-An offer and an engagement have lifecycles of their own. So does each change of scope and each deliverable inside an engagement: they sit in its record, and each is a node by its own id. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft.
+An offer and an engagement have lifecycles of their own. So does each change of scope and each deliverable inside an engagement: they sit in its record, and each is a node by its own id. `!` marks what Naive's own code may do; everything else is a person's, and an agent's attempt waits as a draft. A service system and a service run have lifecycles of their own too ([runtime scenarios](runtime-scenarios.md)). Code may also create, revise, start, hold and restart a system, and create, finish, miss and interrupt a run.
 
 ```mermaid
 stateDiagram-v2
