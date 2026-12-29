@@ -1,0 +1,26 @@
+{
+  "name": "business",
+  "title": "Business",
+  "kind": "data",
+  "purpose": "Records of the whole business that more than one function writes: the advice somebody gave it, one business/advice-given/<id>.json each. No one function owns it.",
+  "required": [],
+  "optional": [],
+  "refs": [
+    "party"
+  ],
+  "gates": [
+    "freshness"
+  ],
+  "layer": "operations",
+  "records": [
+    "advice-given"
+  ],
+  "schemas": [
+    "packages/naive/src/records/advice-given.schema.json"
+  ],
+  "templates": [],
+  "checks": [],
+  "skill": null,
+  "use_model": [],
+  "complete": false
+}
