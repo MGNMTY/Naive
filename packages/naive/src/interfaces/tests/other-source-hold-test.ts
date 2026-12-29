@@ -80,7 +80,7 @@ test("nobody brings a withdrawn decision back there, a person included", async (
   assert.equal((await b.write(OPEN, maya)).ok, false);
   assert.equal(b.now()?.status, "withdrawn");
 });
-test("two answers at once: the second is judged from the first, so neither is written over unseen", async () => {
+test("two answers sent together: one of them stands, and when one is refused it is because the record changed", async () => {
   const b = business(), said = await Promise.all(["$20", "$25"].map((a) => b.write(decided("maya", a), maya)));
   const kept = b.now()?.answer;
   assert.ok(kept === "$20" || kept === "$25");
