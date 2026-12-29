@@ -242,7 +242,7 @@ test("refusal: the database selects, and every record of a type is never read to
   const asked: string[] = [];
   let listed = 0;
   const kept = (type: string, r: { readonly id: string; readonly value: Readonly<Record<string, Is>> }): Kept =>
-    ({ type, id: r.id, n: 1, value: r.value, person: "test-person-owner", via: null, approved: true, alone: true, at: "2026-12-26T00:00:00Z", shaken: [] });
+    ({ type, id: r.id, n: 1, value: r.value, person: "test-person-owner", via: null, approved: true, alone: true, despite: null, at: "2026-12-26T00:00:00Z", shaken: [] });
   const standIn = {
     as: <A, E, R>(_who: Session, work: Effect.Effect<A, E, R>) => work,
     list: () => Effect.sync(() => { listed++; return [] as readonly Kept[]; }),
