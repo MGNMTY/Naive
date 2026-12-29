@@ -29,6 +29,7 @@ This view is the function's contract. The detail sits on three pages:
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
 Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the nine kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
+Six more kinds joined them on 2026-12-29.
 
 ## Stakeholders and concerns
 
@@ -130,7 +131,7 @@ Not built (owner F-master): the guards between records, that an order names an a
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `submit`, `revise`, `retire-proposed`, `cancel-draft`) after a model step whose output passed the schema check. The sender is code.
-- Every other act (`approve`, `start`, `resolve`, `close`, `withdraw`, `fulfil`, `cancel`, `activate`, `retire`) is a person's.
+- Every other act (`approve`, `reject`, `start`, `resolve`, `reopen`, `close`, `withdraw`, `fulfil`, `cancel`, `activate`, `supersede`, `retire`) is a person's.
 - `finish` and `fail` of a run are code's (the runner), as the schemas already say.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
@@ -148,7 +149,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `supplier`, `purchase-order`, `inspection`, `stock-count`, and the new types of the needs, `production-strategy` and `quality-standard` (Open work). A supplier's contract is a `contract` (EE-598).
+The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `inspection` and `stock-count` (Open work). A supplier's contract is a `contract` (EE-598).
 
 ## Runtime view
 
@@ -354,7 +355,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 
 - Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
 - Of those three, a supplier's contract is a `contract` (EE-598), and the other two have schemas since 2026-12-29.
-- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, build contracts for the inspection and the stock count, and lifecycle models for both, production-strategy and quality-standard.
+- The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, build contracts for the inspection and the stock count, and models for those two, production-strategy and quality-standard.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SC-2 and SC-5 to SC-9.

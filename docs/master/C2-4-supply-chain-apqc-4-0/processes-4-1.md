@@ -22,7 +22,7 @@ Definition: Decides how the business gets its physical products made, bought, he
 | 4.1.1.6 Define production network and supply constraints | the production network and supply constraints in production-strategy |
 | 4.1.1.7 Define production process | the production process in production-strategy |
 | 4.1.1.8 Define standard operating procedures | a request to Capabilities for each standard operating procedure (its process record) |
-| 4.1.1.9 Define production workplace layout and infrastructure | the workplace layout in production-strategy, and a request to Assets for the infrastructure it needs |
+| 4.1.1.9 Define production workplace layout and infrastructure | what the production-strategy says of the workplace, and a request to Assets for its layout and infrastructure |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
@@ -74,7 +74,7 @@ Definition: Plans the materials and spares the demand needs: an unconstrained pl
 |---|---|
 | 4.1.3.1 Create unconstrained plan | the unconstrained materials plan (procurement-plan, kind materials) from the forecast and the bills of materials |
 | 4.1.3.2 Collaborate with supplier and contract manufacturers | commitments gathered from suppliers and contract manufacturers (no record: evidence for 4.1.3.3) |
-| 4.1.3.3 Identify critical materials and supplier capacity | critical materials and supplier capacity on the plan |
+| 4.1.3.3 Identify critical materials and supplier capacity | critical materials on the plan, and a supplier-capacity for what each supplier can make |
 | 4.1.3.4 Monitor material specifications | item specifications, and a request to Products for a bill of materials revision (Products writes the bill, decision PD-3) |
 | 4.1.3.5 Generate constrained plan | the constrained plan, whose demand lines 4.2.4 turns into requisitions |
 | 4.1.3.6 Define production balance and control | the production balance and control rule in production-strategy (parts and builds kept in step) |
@@ -156,10 +156,10 @@ Definition: Sets the limits the distribution plan must respect: what the facilit
 
 | Activity | What it adds |
 |---|---|
-| 4.1.6.1 Establish distribution center layout constraints | distribution center layout constraints on the distribution plan, read from Assets' facilities |
-| 4.1.6.2 Establish inventory management constraints | inventory constraints (minimum, maximum, shelf life) on the plan |
-| 4.1.6.3 Establish transportation management constraints | transportation constraints (lanes, modes, carriage rules) on the plan |
-| 4.1.6.4 Establish storage management constraints | storage constraints (space, height, handling equipment) on the plan |
+| 4.1.6.1 Establish distribution center layout constraints | distribution center layout constraints on the distribution plan and as a distribution-limit, read from Assets' facilities |
+| 4.1.6.2 Establish inventory management constraints | inventory constraints (minimum, maximum, shelf life) on the plan and as a distribution-limit |
+| 4.1.6.3 Establish transportation management constraints | transportation constraints (lanes, modes, carriage rules) on the plan and as a distribution-limit |
+| 4.1.6.4 Establish storage management constraints | storage constraints (space, height, handling equipment) on the plan and as a distribution-limit |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|

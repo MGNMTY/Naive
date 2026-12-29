@@ -93,7 +93,7 @@ Definition: Turns needs into orders: reviews and approves requisitions, gets quo
 |---|---|
 | 4.2.4.1 Process/Review requisitions | requisitions from the materials plan's demand and from people's asks |
 | 4.2.4.2 Approve requisitions | approval of each requisition by a person (decision class spend-money) |
-| 4.2.4.3 Solicit supplier quotes | supplier quotes kept as evidence on the requisition |
+| 4.2.4.3 Solicit supplier quotes | a request-for-quotation to the suppliers asked, and their quotes kept as evidence on the requisition |
 | 4.2.4.4 Create/Distribute purchase orders | the purchase order, approved by a person, and a request to External relationships to send it |
 | 4.2.4.5 Expedite orders and satisfy inquiries | expedited orders: status and dates on the purchase order |
 | 4.2.4.6 Reconcile purchase orders | reconciliation: the order matched to its receipt (shipment) and the supplier's invoice, closed, and a request to Finance to pay |
