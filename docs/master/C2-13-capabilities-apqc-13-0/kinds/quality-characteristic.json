@@ -141,7 +141,7 @@
   "time": {
     "clock_reads": [],
     "ordering_key": "the timeline seq of each act on the record",
-    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write is not compared with the version that person read (the kind's gap table, row 10)"
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write that names the version it was made from is refused the same way"
   },
   "terms": [
     "quality characteristic",
