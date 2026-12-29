@@ -142,7 +142,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 
 Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
 
-The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `supplier`, `purchase-order`, `inspection`, `stock-count`, and the new types of the needs, `production-strategy`, `quality-standard` and `supplier-contract` (Open work).
+The re-derivation moves four rows above, and the contracts follow in Open work. Products writes and owns `bill-of-materials`, so its contract leaves this view. 4.1.3 no longer writes the requisition: 4.2.4 and 4.2.5.3 do, so its owner is 4.2. Planned shipments are no longer written in 4.1.5, so the shipment's writers are all in 4.4 and its owner is 4.4. Stock is computed, and the inventory item keeps identity and parameters written by 4.1.3.4 and 4.1.5.1, so its owner is 4.1. Record types the re-derivation binds and no contract holds yet: `supplier`, `purchase-order`, `inspection`, `stock-count`, and the new types of the needs, `production-strategy` and `quality-standard` (Open work). A supplier's contract is a `contract` (EE-598).
 
 ## Runtime view
 
@@ -319,7 +319,7 @@ The 12 questions of the [gap table](../README.md#gap-table), for this view. The 
 
 ## Open work
 
-- Not built; owner F-master: record schemas for the three new types of the needs, the product form field, and the switch's proposal and card.
+- Not built; owner F-master: record schemas for the two new types of the needs, the product form field, and the switch's proposal and card.
 - The four moved owners brought into the kind contracts, the bill-of-materials contract moved to Products, and one build contract each for the inspection, the stock count and the three new types, with lifecycle models.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.

@@ -17,7 +17,7 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | meeting-obligation (schema not built) | 12.1.1, 12.1.3 | 12.1 | 12.1 | investor-relationships.json, section per obligation |
 | disclosure | 12.1.1, 12.1.2, 12.1.3, 12.2.2.2, 12.3.1, 12.3.2, 12.5.2, 12.5.5 | 12.0 | 12.0 | one file per sent copy |
 | advocacy-position | 12.2.4, 12.5.3 | 12.0 | 12.0 | one file per position |
-| stakeholder-agreement | 12.4.9 | 12.4.9 | 12.4 (lifted) | one file per agreement |
+| stakeholder-agreement (read `contract`, EE-598) | 12.4.9 | 12.4.9 | 12.4 (lifted) | one file per agreement |
 | relationship (written here, not owned here) | 12.1.1, 12.1.2, 12.1.3, 12.2.1, 12.2.2, 12.2.3, 12.3.1, 12.3.2, 12.5.1, 12.5.2, and other functions for their roles | the venture | the venture (decided: one kind with a role field) | the venture's relationships |
 
 Notes on each owned type:

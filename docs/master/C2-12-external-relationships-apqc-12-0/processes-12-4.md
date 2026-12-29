@@ -201,7 +201,7 @@ Definition: Negotiates and documents the agreements with every party outside the
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a relationship of 12's reaches the point of an agreement, or another function asks for terms to be negotiated |
-| End state | each agreement signed by a person and recorded with its terms, or a request accepted by the owning function |
+| End state | each agreement signed by a person and recorded with its terms |
 | Primary output | stakeholder-agreement |
 | Outputs | stakeholder-agreement (Stored); request: contract for another role (Request) |
 | Inputs | relationship (function); raise (boundary); obligation (boundary); risk (boundary); constraints (boundary) |
