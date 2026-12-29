@@ -1,7 +1,7 @@
 # Notice for `sarif-schema-2.1.0.json`
 
 The file beside this one is the JSON schema of the Static Analysis Results Format (SARIF) Version 2.1.0, an OASIS Standard.
-It was fetched on 2026-12-28 from https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json and is kept unmodified.
+It was fetched on 2026-12-28 from https://docs.oasis-open.org/sarif/sarif/v2.1.0/os/schemas/sarif-schema-2.1.0.json and is kept as it was fetched.
 `sarif-schema-test.ts` holds it to the sha256 of that fetch.
 
 Copyright © OASIS Open 2020. All Rights Reserved.
