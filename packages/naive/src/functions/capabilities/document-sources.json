@@ -235,7 +235,8 @@
     "What Works",
     "Partners",
     "Action Plan"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.1.5.1",
@@ -992,7 +993,8 @@
     "Status",
     "Date Closed",
     "Comment(s)"
-   ]
+   ],
+   "by_hand": "refuses programs"
   },
   {
    "activity": "13.4.2.2",
