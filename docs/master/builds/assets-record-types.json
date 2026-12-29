@@ -28,13 +28,13 @@
     "corrections": [
       {
         "file": "packages/naive/src/functions/assets/needed-types-test.ts",
-        "at": "71cd62dd787103ef1ea00398ad2bdf3b7bebecc1",
+        "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
         "what": "The cases that ask who writes a type read an activity's outputs when they are declared, and not only while they are a proposal. Each still asks for the same writer and the same type.",
         "agreed_by": "EE-679"
       },
       {
         "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
-        "at": "8c3953f86b2ae02462042693ff173e5b9bf0fd44",
+        "at": "9be9d039e08e242da944bf93e1a26933ac690ece",
         "what": "One field more. Rule 2 says a new version names the one it replaces, so a cost estimate has replaces, the estimate it takes the place of.",
         "agreed_by": "EE-633"
       }
