@@ -23,7 +23,7 @@ const budget = {
   lines: [{ category: "test-software", period: "2027-02", kind: "spend", amount: 131, source: "estimate", owner: "test-owner", account: "test-ledger-account", project: "test-project" }],
 };
 const spend = {
-  id: "test-spend", vendor: "TEST ONLY vendor", purpose: "TEST ONLY purpose", amount: 191, currency: "USD", cadence: "monthly", account: "test-account", function: "finance", status: "active",
+  id: "test-spend", vendor: "TEST ONLY vendor", purpose: "TEST ONLY purpose", amount: 191, currency: "USD", cadence: "monthly", account: "test-account", function: "finance", status: "active", last_charged: "2027-01-09",
   quantity: { value: 17, unit: "TEST ONLY seats" },
 };
 
@@ -78,8 +78,16 @@ test("spend against budget shows how much each charge buys, and who answers for 
   holds("spend-vs-budget", "What the business spends", ["TEST ONLY vendor", "17", "TEST ONLY seats"]);
   holds("spend-vs-budget", "What the budget planned", ["test-software", "test-ledger-account", "test-owner"]);
 });
-test("what the two documents showed before is still there", () => {
-  holds("budget", "Budget lines", ["2027-02", "spend", "131", "estimate"]);
-  holds("spend-vs-budget", "What the business spends", ["TEST ONLY purpose", "191", "USD", "monthly", "finance", "active"]);
-  holds("spend-vs-budget", "What the budget planned", ["2027-02", "spend", "131", "estimate"]);
+/** The cells of a section's table: its header, then its rows. */
+const cells = (kind: keyof Copies, title: string): readonly (readonly string[])[] =>
+  section(full[kind], title).split("\n").filter((l) => l.startsWith("|") && !/^\|[\s|:-]+$/.test(l)).map((l) => l.split("|").slice(1, -1).map((c) => c.replace(/\s*\[\^\d+\]/g, "").trim()));
+const stillShows = (kind: keyof Copies, title: string, before: Readonly<Record<string, string>>): void => {
+  const [head = [], row = []] = cells(kind, title);
+  assert.deepEqual(Object.fromEntries(Object.keys(before).map((c) => [c, head.includes(c) ? row[head.indexOf(c)] : "no such column"])), before);
+};
+test("every column that was there before is still there, with its value", () => {
+  const line = { Period: "2027-02", Category: "test-software", Kind: "spend", Amount: "131", Basis: "estimate" };
+  stillShows("budget", "Budget lines", line);
+  stillShows("spend-vs-budget", "What the budget planned", line);
+  stillShows("spend-vs-budget", "What the business spends", { Vendor: "TEST ONLY vendor", "What for": "TEST ONLY purpose", Amount: "191", Currency: "USD", Cadence: "monthly", Function: "finance", "Last charged": "2027-01-09", Status: "active" });
 });
