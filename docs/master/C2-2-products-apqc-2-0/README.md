@@ -124,7 +124,7 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | [Bug](models/bug/Bug.tla) | Bug-design.cfg holds | Bug-anyone.cfg breaks AgentNeverMoves |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla) | Register-design.cfg holds | Register-anyone.cfg breaks AgentNeverMoves |
 | [Product status](models/product-status/ProductStatus.tla) | ProductStatus-product.cfg and ProductStatus-capability.cfg hold | ProductStatus-unheld.cfg breaks LiveOrRetiredByPerson, ProductStatus-all-held.cfg breaks DraftsNeverWait |
-| [Phase of an offering](../D2-element-and-record-type-modules-in-effect/models/record-types/ProductPhase.tla) | ProductPhase-design.cfg holds | ProductPhase-anyone.cfg breaks PersonMovesPhase, ProductPhase-norecheck.cfg EveryMoveHasARow, ProductPhase-logfirst.cfg LineIsNeverAhead |
+| [Phase of an offering](../D2-element-and-record-type-modules-in-effect/models/record-types/Product.tla) | Product-design.cfg holds | Product-anyone.cfg breaks PersonMovesPhase, Product-norecheck.cfg EveryMoveHasARow, Product-logfirst.cfg LineIsNeverAhead |
 
 A product goes from idea to building, live and retired, and a capability from proposed to building, live and retired, one step at a time and never back. An agent, Naive's own code or a person writes either first, moves it to building and edits it until it is live. Only a person marks one live or retired (EE-610). An agent's change waits for a person in three cases only: it marks the record live, it marks it retired, or it edits a record that is live or retired (EE-660). A record written for the first time may already be live, when a person writes it. A migration writes as an agent, so one it brings in as live waits too.
 
@@ -216,7 +216,7 @@ sequenceDiagram
 4. A write that skips a step or goes back is refused, for a person too, and nothing is written.
 5. End: the capability is live because a person said so.
 
-The bug paths of ProductPhase-anyone.cfg and ProductPhase-norecheck.cfg are walked in [the page of the phase](offering-phase.md).
+The bug paths of Product-anyone.cfg and Product-norecheck.cfg are walked in [the page of the phase](offering-phase.md).
 
 ## Relationships
 

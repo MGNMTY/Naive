@@ -1,4 +1,4 @@
----- MODULE ProductPhase ----
+---- MODULE Product ----
 \* The phase of one offering, the `product-phase` kind: the second transitions block of
 \* packages/naive/src/records/product.schema.json, one row per move, and three for `create`, one for each who may fire
 \* it. who: person, agent or system (Naive's own code), and act for a person's own move, which Narrowed FALSE opens to

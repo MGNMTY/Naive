@@ -95,17 +95,17 @@
   "fixtures": [
     {
       "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
-      "scenario": "ProductPhase-anyone.cfg: an agent fires advance on an offering in Discovery",
+      "scenario": "Product-anyone.cfg: an agent fires advance on an offering in Discovery",
       "end_state": "discovery"
     },
     {
       "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
-      "scenario": "ProductPhase-norecheck.cfg: a move judged before another person's move is written after it",
+      "scenario": "Product-norecheck.cfg: a move judged before another person's move is written after it",
       "end_state": "discovery"
     },
     {
       "path": "packages/naive/src/interfaces/tests/offering-phase-door-test.ts",
-      "scenario": "ProductPhase-logfirst.cfg: the process dies between the record and its provenance line",
+      "scenario": "Product-logfirst.cfg: the process dies between the record and its provenance line",
       "end_state": "beachhead"
     }
   ],

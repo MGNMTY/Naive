@@ -24,7 +24,7 @@ stateDiagram-v2
   }
 ```
 
-[`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds the rules for two writers at once and for a writer that dies halfway, [`ProductPhase.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/ProductPhase.tla) who may move a phase, and [`offering-phase-door-test.ts`](../../../packages/naive/src/interfaces/tests/offering-phase-door-test.ts) runs them.
+[`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds the rules for two writers at once and for a writer that dies halfway, [`Product.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Product.tla) who may move a phase, and [`offering-phase-door-test.ts`](../../../packages/naive/src/interfaces/tests/offering-phase-door-test.ts) runs them.
 
 Not built (owner F-master): anything that reads an offering's phase. The rules, the due list and the documents still read the phase of the business alone.
 
@@ -50,9 +50,9 @@ sequenceDiagram
 1. The founder moves P on. Node `product-phase:P`: validation. The door judges the move from the bytes it read.
 2. Before that write lands, the co-founder sends P back, because the interviews did not hold up. Node `product-phase:P`: validation to discovery (`recycle`, person), with its line on the timeline.
 3. The founder's write takes the record's lock and compares. The record moved, so nothing is written and the founder is told to read it again. Node `product-phase:P`: stays discovery.
-4. Failure: without that compare, P would stand in Beachhead, straight from Discovery, and Validation would have been skipped (ProductPhase-norecheck.cfg). The router did this until the build `record-move-compared`.
-5. Failure: an agent makes a person's move itself (ProductPhase-anyone.cfg). The door holds its write as a draft, and the node does not move.
-6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (ProductPhase-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
+4. Failure: without that compare, P would stand in Beachhead, straight from Discovery, and Validation would have been skipped (Product-norecheck.cfg). The router did this until the build `record-move-compared`.
+5. Failure: an agent makes a person's move itself (Product-anyone.cfg). The door holds its write as a draft, and the node does not move.
+6. Failure: the process dies between the record and its timeline line. The record stands at the new state with no line for it, and the next move goes on from there. Were the line written first (Product-logfirst.cfg), the timeline would say a move happened that the record does not hold. Not built (owner F-master): finding the missing line and writing it.
 7. End: P is in Discovery once, and the founder knows.
 
 ## Gap table
@@ -65,9 +65,9 @@ sequenceDiagram
 | 4 | answered | an offering written with no phase is in Discovery ([the contract](kinds/product-phase.json)) |
 | 5 | not applicable | a phase has no deadline, so an offering may stay in one as long as a person wants |
 | 6 | answered | the door admits an act id once ([the contract](kinds/product-phase.json)) |
-| 7 | answered | a phase moved by mistake is moved back, one phase at a time ([ProductPhase](../D2-element-and-record-type-modules-in-effect/models/record-types/ProductPhase.tla)) |
+| 7 | answered | a phase moved by mistake is moved back, one phase at a time ([Product](../D2-element-and-record-type-modules-in-effect/models/record-types/Product.tla)) |
 | 8 | not applicable | moving a phase calls no model and costs nothing |
 | 9 | not applicable | the record stays in the box, and nothing sends it out |
 | 10 | answered | of two moves of one offering, the later one is refused ([two people](#runtime-view-two-people-move-one-offering-and-a-process-dies)) |
 | 11 | answered | a phase has no end; the `status` says that an offering is retired ([the `product` contract](kinds/product.json)) |
-| 12 | answered | anyone starts an offering in Discovery, only a person moves it, and an agent's move is held ([ProductPhase](../D2-element-and-record-type-modules-in-effect/models/record-types/ProductPhase.tla), PersonMovesPhase) |
+| 12 | answered | anyone starts an offering in Discovery, only a person moves it, and an agent's move is held ([Product](../D2-element-and-record-type-modules-in-effect/models/record-types/Product.tla), PersonMovesPhase) |
