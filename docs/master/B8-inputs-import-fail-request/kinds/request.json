@@ -39,7 +39,8 @@
     {
       "name": "a finding the judge named is never silent",
       "tla": "NamedNeverSilent",
-      "predicate": "the requested exit check in packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts (1.1.1.5.N3, 1.1.1.10.N3)"
+      "predicate": "the requested exit check in packages/naive/src/functions/strategy/1.1-define-the-business-concept-and-long-term-vision/1.1.1-assess-the-external-environment/program.ts (1.1.1.5.N3, 1.1.1.10.N3)",
+      "stands_in_for": "the model"
     }
   ],
   "operations": [
