@@ -58,6 +58,15 @@ test("a proof verifies a declared value below level 1 and never a proposal", () 
   assert.equal(transition(at("declared"), "prove", "evidence", { method: "person", level: 3 }).refused?.rule, "guard");
 });
 
+test("a proof that does not say its level is refused, because it may be the level 1 contract's", () => {
+  for (const level of [undefined, null, "1", "3", 1.5, Number.NaN]) for (const from of ["declared", "verified"] as const) {
+    const out = transition(at(from), "prove", "evidence", { method: "producer", ...(level === undefined ? {} : { level }) });
+    assert.equal(out.refused?.rule, "guard", `level ${String(level)}`);
+    assert.match(out.refused?.why ?? "", /names the element's level/);
+    assert.deepEqual(out.to, at(from));
+  }
+});
+
 test("only a person confirms, and only the evidence reader proves", () => {
   assert.equal(transition(at("declared"), "confirm", "agent").refused?.rule, "authority");
   assert.equal(transition(at("declared"), "confirm", "person").to.data.method, "person");
