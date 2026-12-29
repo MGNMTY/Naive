@@ -107,6 +107,11 @@
       "paths": "packages/daedalus/src/rules/registry.ts",
       "verdict": "keep",
       "why": "Registers the counting check beside the others the canary runs."
+    },
+    {
+      "paths": "packages/daedalus/src/checks/models-placed-test.ts",
+      "verdict": "keep",
+      "why": "Names the view the record-changed model sits in, the Element contract view."
     }
   ]
 }
