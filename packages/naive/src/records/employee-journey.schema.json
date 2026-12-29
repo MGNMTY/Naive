@@ -1,0 +1,346 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "employee-journey.schema.json",
+  "title": "Employee journey",
+  "description": "How one kind of employee goes through the business from the job notice to the last day: each moment that counts, how it goes today and what people say of it, how it is meant to go and what it should bring, and what managers and tools do to make it so. It describes a kind of employee and never one person. At <business>/people/employee-journeys/<id>.json (ISO 10018:2020 people engagement; APQC PCF 8.0, 21639 Design the employee experience).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "who_for",
+    "moments"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the journey is called",
+      "minLength": 1
+    },
+    "who_for": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "text"
+      ],
+      "description": "Which people it is for",
+      "properties": {
+        "text": {
+          "type": "string",
+          "description": "The kind of employee, in a sentence",
+          "minLength": 1
+        },
+        "roles": {
+          "type": "array",
+          "description": "The role ids it covers, when it is for some roles only",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        },
+        "units": {
+          "type": "array",
+          "description": "The org units it covers, when it is for some units only",
+          "items": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    "moments": {
+      "type": "array",
+      "description": "The moments that count, in the order people meet them",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "id",
+          "name",
+          "part_of_work"
+        ],
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "name": {
+            "type": "string",
+            "description": "The moment, such as the first day or the first review",
+            "minLength": 1
+          },
+          "part_of_work": {
+            "enum": [
+              "seeing-the-notice",
+              "applying",
+              "joining",
+              "learning",
+              "daily-work",
+              "being-reviewed",
+              "moving",
+              "time-away",
+              "leaving"
+            ],
+            "description": "The part of a working life it falls in"
+          },
+          "today": {
+            "type": "string",
+            "description": "How it goes today"
+          },
+          "said": {
+            "type": "array",
+            "description": "What people say about it today, with nobody named",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "text"
+              ],
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "description": "What they say",
+                  "minLength": 1
+                },
+                "source": {
+                  "type": "string",
+                  "description": "The route of the survey, departure or suggestion it was read from"
+                },
+                "heard_on": {
+                  "type": "string",
+                  "format": "date",
+                  "description": "The day it was heard"
+                }
+              }
+            }
+          },
+          "meant": {
+            "type": "string",
+            "description": "How it is meant to go"
+          },
+          "brings": {
+            "type": "string",
+            "description": "What it should bring, such as people who care, do well or stay"
+          },
+          "goal": {
+            "type": "string",
+            "description": "The goal of the business it serves"
+          },
+          "owner": {
+            "type": "string",
+            "description": "The role that makes it go as meant"
+          },
+          "made_by": {
+            "type": "array",
+            "description": "What managers and tools do to make it so",
+            "items": {
+              "type": "object",
+              "additionalProperties": false,
+              "required": [
+                "kind",
+                "does"
+              ],
+              "properties": {
+                "kind": {
+                  "enum": [
+                    "manager",
+                    "colleague",
+                    "agent",
+                    "tool"
+                  ],
+                  "description": "Whether a manager, a colleague, an agent or a tool does it"
+                },
+                "which": {
+                  "type": "string",
+                  "description": "Which tool or service, when it is one"
+                },
+                "does": {
+                  "type": "string",
+                  "description": "What is done",
+                  "minLength": 1
+                }
+              }
+            }
+          },
+          "can_change": {
+            "type": "array",
+            "description": "What can be changed at this moment for a person with a disability",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            }
+          },
+          "wants": {
+            "type": "string",
+            "description": "What the person is trying to do at this moment; the moment's goal is the goal of the business",
+            "minLength": 1
+          }
+        }
+      },
+      "minItems": 1
+    },
+    "ask_for_change": {
+      "type": "string",
+      "description": "How a person asks for a change because of a disability, and who answers"
+    },
+    "asked": {
+      "type": "array",
+      "description": "How people were asked before it was settled",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "how"
+        ],
+        "properties": {
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were asked"
+          },
+          "how": {
+            "type": "string",
+            "description": "How they were asked",
+            "minLength": 1
+          },
+          "what_changed": {
+            "type": "string",
+            "description": "What was changed because of what they said"
+          },
+          "source": {
+            "type": "string",
+            "description": "The route of the survey or meeting"
+          }
+        }
+      }
+    },
+    "replaces": {
+      "type": "string",
+      "description": "The version this one replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Employee journey follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

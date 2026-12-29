@@ -3,11 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProgramTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
+import { EngagementAndRetentionIndicatorsComputation, HumanCapitalAgent } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { People } from "../../../../../records/types/people.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10509, name: "Develop employee and family support systems"
 // APQC PCF 8.0, element 10509, definition: "Creating a support structure that aligns with local and federal laws that allow for support for families. This could include things like maternity leave, care for a family member, or in some cases, extended sick leave."
@@ -26,7 +27,7 @@ export const e7_5_3_2: Element = {
     progress: proposed({ computed: EngagementAndRetentionIndicatorsComputation, from: E7_5_1_7 }, TEMPLATE_DRAFT),
     ends: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CompensationPlan, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: [{ record: CompensationPlan, type: "stored", place: "inside" }],
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CompensationPlan, place: "inside" },
