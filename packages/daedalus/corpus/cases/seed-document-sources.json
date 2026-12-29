@@ -9,20 +9,20 @@
     "expect": "pass"
   },
   {
-    "id": "document-sources-unlisted",
+    "id": "document-sources-other-address",
     "check": "daedalus:document-sources",
     "source": {
       "_tag": "seed"
     },
-    "about": "Strategy's register is taken off the list of registers without headings although it has none, so it cites documents that nobody can see were read.",
+    "about": "Strategy's register cites one document for a row, and the headings noted for that row are from another one, so nobody can see that the cited document was read.",
     "edits": [
       {
-        "replace": "packages/naive/src/checks/registers-without-sources.json",
-        "from": "[\"products\", \"strategy\"]",
-        "to": "[\"products\"]"
+        "replace": "packages/naive/src/functions/strategy/document-sources.json",
+        "from": "\"url\": \"https://marketintelligencetools.com/templates/downloads/competitor-analysis-report-template-blank.docx\"",
+        "to": "\"url\": \"https://example.org/another-document\""
       }
     ],
     "expect": "fail",
-    "says": "strategy has a register and no document-sources.json"
+    "says": "has headings from https://example.org/another-document"
   }
 ]
