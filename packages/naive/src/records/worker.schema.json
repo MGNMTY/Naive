@@ -55,7 +55,7 @@
   },
   "status": { "enum": ["proposed", "active", "suspended", "ended"], "description": "Its place in the statechart. Only active has reach" },
     "deployed_by": { "type": "string", "minLength": 1, "description": "Who deployed it: a person, a lead (its reach bounded by the lead's portfolio) or a function agent (bounded by its own reach). A worker never deploys another" },
-    "activated_by": { "type": "string", "minLength": 1, "description": "The person who activated it. Only a person activates a worker" },
+    "activated_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who activated it. Only a person activates a worker" },
     "activated_at": { "type": "string", "format": "date-time" },
     "decision": { "type": "string", "pattern": "^[a-z0-9.-]+$", "description": "The decision a person decided that its activation follows, when there is one. The staffing gate (EE-236) activates workers this way" },
     "ended_at": { "type": "string", "format": "date-time" },

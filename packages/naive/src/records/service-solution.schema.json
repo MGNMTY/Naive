@@ -514,7 +514,8 @@
               "by": {
                 "type": "string",
                 "pattern": "^[a-z0-9][a-z0-9-]*$",
-                "description": "The people record id of who agreed"
+                "description": "The people record id of who agreed",
+                "x-person-act": true
               },
               "on": {
                 "type": "string",

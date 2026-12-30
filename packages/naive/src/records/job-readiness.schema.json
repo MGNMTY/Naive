@@ -58,7 +58,8 @@
     "looked_by": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "Who looked, by people record id"
+      "description": "Who looked, by people record id",
+      "x-person-act": true
     },
     "needs": {
       "type": "array",
@@ -255,7 +256,8 @@
           "checked_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who checked it, by people record id, or by party id for someone outside"
+            "description": "Who checked it, by people record id, or by party id for someone outside",
+            "x-person-act": true
           },
           "fault": {
             "type": "string",
@@ -294,7 +296,8 @@
         "by": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "Who said so, by people record id"
+          "description": "Who said so, by people record id",
+          "x-person-act": true
         },
         "at": {
           "type": "string",

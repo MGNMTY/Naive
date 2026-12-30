@@ -17,7 +17,7 @@
         "confidence": { "type": "number", "minimum": 0, "maximum": 1, "description": "How sure the reading is, from 0 to 1. It is the model's own number, so a value the person stated themselves (source person) is 1." },
         "source": { "enum": ["inferred", "person"], "description": "inferred: a model read it out of what the person said. person: the person stated or picked it." },
         "confirmed": { "type": "boolean", "description": "The person has looked at this value and stands behind it. Only a person sets it." },
-        "confirmed_by": { "type": "string", "minLength": 1, "description": "The person who confirmed it, by their person id or name. Only a person sets it." },
+        "confirmed_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who confirmed it, by their person id or name. Only a person sets it." },
         "confirmed_at": { "type": "string", "format": "date-time", "description": "When the person confirmed it." },
         "words": { "type": "string", "minLength": 1, "description": "The person's own words this value was read from, quoted verbatim. An inferred value always carries them, so no reading in the profile rests on the model alone." }
       },

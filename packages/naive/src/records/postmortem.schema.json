@@ -44,7 +44,7 @@
     },
     "lessons": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What another process or function can reuse" },
     "status": { "enum": ["draft", "reviewed", "closed"], "description": "draft: written by the agent. reviewed: a person reviewed it. closed: every action is done or dropped" },
-    "reviewed_by": { "type": "string" },
+    "reviewed_by": { "x-person-act": true, "type": "string" },
     "note": { "type": "string" },
     "project": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The project or change it looks back on, when it is about one"},
     "extent": {"type": "string", "minLength": 1, "description": "Which other items, orders or customers may carry the same fault, and how many"},
@@ -52,7 +52,7 @@
     "analysis": {"type": "object", "required": ["method"], "additionalProperties": false, "properties": {"method": {"type": "string", "minLength": 1, "description": "How the causes were found, such as five whys or a fault tree"}, "evidence": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "The records, documents and interviews the causes rest on"}}, "description": "How the causes were reached"},
     "went_well": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "What worked and should be done again"},
     "reviewed_on": {"type": "string", "format": "date", "description": "The day a person reviewed it"},
-    "closed": {"type": "object", "required": ["on", "by"], "additionalProperties": false, "properties": {"on": {"type": "string", "format": "date", "description": "The day it was closed"}, "by": {"type": "string", "minLength": 1, "description": "Who closed it"}}, "description": "Its closing, once every action is done or dropped"}
+    "closed": {"type": "object", "required": ["on", "by"], "additionalProperties": false, "properties": {"on": {"type": "string", "format": "date", "description": "The day it was closed"}, "by": {"type": "string", "minLength": 1, "description": "Who closed it", "x-person-act": true}}, "description": "Its closing, once every action is done or dropped"}
   },
   "transitions": [
     {

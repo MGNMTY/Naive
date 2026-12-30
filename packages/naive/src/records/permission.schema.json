@@ -66,7 +66,7 @@
       },
       "description": "Which of this business's connections the role may use (EE-311). The role's own tools (packages/naive/src/roles/<role>/role.json tools, else its function module's clusters) are the ceiling: every connection named here fills a capability cluster that declaration names, and one outside it is refused, so a business may narrow what a role reaches and never hand it a tool the role never said it needed (capErrors in packages/naive/src/engine/role-tools.ts). A record that leaves the field out narrows nothing, so the role reaches every connected connection its function owns, as it did before this field; an empty list is a role configured to reach no tool. While the record is active the list never widens in place, as the write reach and the decision rights do not: adding a connection goes through the widening status and a person. Read through toolingOf in packages/naive/src/engine/permissions.ts, which is what a worker's sandbox policy names (policyFor in packages/naive/src/engine/runtime-policy.ts) and what the agent brief reports as satisfied or not"
     },
-    "activated_by": { "type": "string", "minLength": 1, "description": "The person who activated this record. Only a person activates one" },
+    "activated_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who activated this record. Only a person activates one" },
     "activated_at": { "type": "string", "format": "date-time" },
     "widening": {
       "type": "object",

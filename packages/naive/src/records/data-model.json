@@ -13910,6 +13910,10 @@
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/records/person-acts.json",
+      "reason": "The fields that say who did something and are no person's act, each with the reason, read by packages/naive/src/records/person-acts-test.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/records/schema-catalog-baseline.json",
       "reason": "The findings of checkSchemaCatalog over the real record schemas against main's copies, a list that may only shrink (B1 R5); repository tooling, not a record"
     },
@@ -13988,6 +13992,10 @@
     {
       "path": "packages/naive/src/checks/element-imports.json",
       "reason": "EE-483: per function, the names of another function's elements that element modules below level 1 import, read by check-element-imports.ts; a ratchet count, not a record"
+    },
+    {
+      "path": "packages/naive/src/checks/inputs-on-change.json",
+      "reason": "EE-543: how many inputs of the elements state nothing about a changed record, a count that may only shrink, read by packages/naive/src/checks/check-inputs-on-change.ts; repository tooling, not a record"
     },
     {
       "path": "packages/naive/src/checks/graph-coverage.json",

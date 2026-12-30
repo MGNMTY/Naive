@@ -489,7 +489,7 @@
         "decision": { "type": "string", "description": "The decision id a person took to report it, write off the loss or change a control" },
         "risk": { "type": "string", "description": "The risk id it realises, where one was already on the register" },
         "disputed": { "type": "array", "items": { "type": "object", "required": ["record", "amount"], "additionalProperties": false, "properties": { "record": { "type": "string", "description": "The route of the payment or invoice" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "The part in dispute" }, "disputed_on": { "type": "string", "format": "date", "description": "When it was raised with the bank or the other side" }, "outcome": { "enum": ["refunded", "refused", "withdrawn"], "description": "How the dispute ended; absent while it is still open" } }, "description": "One disputed item" }, "description": "Each payment or invoice in dispute" },
-        "evidence": { "type": "array", "items": { "type": "object", "required": ["what", "gathered_on", "kept_at"], "additionalProperties": false, "properties": { "what": { "type": "string", "description": "What it is and what it shows" }, "gathered_on": { "type": "string", "format": "date", "description": "When it was gathered" }, "gathered_by": { "type": "string", "description": "People record id of who gathered it" }, "kept_at": { "type": "string", "description": "A record route or a place, never the content" } }, "description": "One piece" }, "description": "What was gathered and where it is kept" },
+        "evidence": { "type": "array", "items": { "type": "object", "required": ["what", "gathered_on", "kept_at"], "additionalProperties": false, "properties": { "what": { "type": "string", "description": "What it is and what it shows" }, "gathered_on": { "type": "string", "format": "date", "description": "When it was gathered" }, "gathered_by": { "type": "string", "description": "People record id of who gathered it", "x-person-act": true }, "kept_at": { "type": "string", "description": "A record route or a place, never the content" } }, "description": "One piece" }, "description": "What was gathered and where it is kept" },
         "finding": { "type": "object", "required": ["result", "concluded_on"], "additionalProperties": false, "properties": { "result": { "enum": ["proven", "not-proven", "no-fraud"], "description": "What the evidence supports" }, "reason": { "type": "string", "description": "Why, in plain words" }, "concluded_on": { "type": "string", "format": "date", "description": "When it was concluded" } }, "description": "What the investigation concluded" },
         "involves_people": { "type": "array", "items": { "type": "string", "description": "People record id" }, "description": "The people record ids of our own people the case concerns" }
       },
@@ -587,7 +587,7 @@
         "licence_exception": { "type": "string", "description": "The exception relied on, where one is" },
         "destination_country": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "The ISO 3166-1 country the goods or technology go to" },
         "end_use": { "type": "string", "description": "What the goods or technology are for, which is what the end-use controls turn on" },
-        "screened_by": { "type": "string", "description": "The people id of whoever ran the check" },
+        "screened_by": { "type": "string", "description": "The people id of whoever ran the check", "x-person-act": true },
         "end_users": { "type": "array", "items": { "type": "string", "description": "A party id, or the full name where no party record exists" }, "description": "Everyone who will finally use the goods, where they are not the party screened" },
         "goods": { "type": "array", "items": { "type": "object", "required": ["description"], "additionalProperties": false, "properties": { "description": { "type": "string", "description": "What it is and what it does, in plain words" }, "product": { "type": "string", "description": "The product id, where it is one of ours" }, "quantity": { "type": "number" } } }, "description": "What the determination covers, one entry per kind of goods, software or technology" },
         "screened_for": { "type": "string", "description": "The record the check was run for, as type/id, such as a purchase order, a payment, a shipment or the party itself when first added" }
@@ -640,7 +640,7 @@
         "screening": { "type": "string", "description": "The trade screening id taken before the goods moved" },
         "payment": { "type": "string", "description": "The payment id that settled the duty and tax" },
         "customs_decision": { "type": "object", "additionalProperties": false, "properties": { "outcome": { "enum": ["released", "held-for-inspection", "refused", "seized"] }, "decided_on": { "type": "string", "format": "date", "description": "The date of the decision" }, "reason": { "type": "string", "description": "The reason given, where not released" } }, "description": "What customs decided on the declaration" },
-        "declared_by": { "type": "string", "description": "The people id of the person who certified the declaration, or of the person who authorised the broker to" },
+        "declared_by": { "type": "string", "description": "The people id of the person who certified the declaration, or of the person who authorised the broker to", "x-person-act": true },
         "duty_due_on": { "type": "string", "format": "date", "description": "The last day the duty and tax on this declaration can be paid without interest or penalty" },
         "other_charges": { "type": "array", "items": { "type": "object", "required": ["kind", "amount"], "additionalProperties": false, "properties": { "kind": { "enum": ["anti-dumping", "countervailing", "safeguard", "processing-fee", "harbour-fee", "other"] }, "case_number": { "type": "string", "description": "The authority's case number, for a trade remedy" }, "amount": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }, "description": "What is charged" } } }, "description": "Charges beside the ordinary duty and import tax" },
         "procedure": { "enum": ["free-circulation", "warehousing", "temporary-admission", "inward-processing", "outward-processing", "transit", "export", "re-export"], "description": "The customs procedure the goods are declared for, which decides whether duty is due now" },
@@ -673,7 +673,7 @@
         "period_start": { "type": "string", "format": "date", "description": "The first day of the time looked at" },
         "period_end": { "type": "string", "format": "date", "description": "The last day of the time looked at" },
         "reviewed_on": { "type": "string", "format": "date", "description": "The day it was done" },
-        "reviewed_by": { "type": "string", "description": "The people id of whoever did it" },
+        "reviewed_by": { "type": "string", "description": "The people id of whoever did it", "x-person-act": true },
         "reports": {
           "type": "array",
           "items": {
@@ -801,7 +801,7 @@
           }
         },
         "applied_on": { "type": "string", "format": "date", "description": "The day it was laid out" },
-        "applied_by": { "type": "string", "description": "The people id of whoever did it" },
+        "applied_by": { "type": "string", "description": "The people id of whoever did it", "x-person-act": true },
         "replaces": { "type": "string", "description": "The payment application id this one replaces, when the money was laid out again" }
       },
       "source_role": "of-record",
@@ -871,8 +871,8 @@
           },
           "description": "Each item that makes the two differ; none when they agree"
         },
-        "prepared_by": { "type": "string", "description": "The people id of whoever did it" },
-        "reviewed_by": { "type": "string", "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money" },
+        "prepared_by": { "type": "string", "description": "The people id of whoever did it", "x-person-act": true },
+        "reviewed_by": { "type": "string", "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money", "x-person-act": true },
         "reviewed_on": { "type": "string", "format": "date", "description": "The day it was looked over" },
         "next_due": { "type": "string", "format": "date", "description": "When the account is compared again" },
         "supersedes": { "type": "string", "description": "The account reconciliation id this one replaces" }
@@ -912,7 +912,7 @@
         "answered": { "type": "string", "description": "What they answered" },
         "ending": { "type": "string", "pattern": "^[0-9A-Z]{4}$", "description": "The last four characters of the account, to tell it apart" },
         "account_kept_in": { "type": "string", "description": "The system that holds the full account, such as the bank or the payroll tool" },
-        "checked_by": { "type": "string", "description": "The people id of whoever checked" },
+        "checked_by": { "type": "string", "description": "The people id of whoever checked", "x-person-act": true },
         "checked_on": { "type": "string", "format": "date", "description": "The day it was checked" },
         "result": { "enum": ["may-pay", "do-not-pay", "fraud-suspected"], "description": "Whether money may be sent there" },
         "fraud_case": { "type": "string", "description": "The fraud case id opened, when fraud is suspected" }
@@ -939,7 +939,7 @@
         "period": { "type": "string", "pattern": "^[0-9]{4}(-[0-9]{2})?$", "description": "The period, as a year or a year and month" },
         "cause_kind": { "enum": ["price", "amount-used", "volume", "timing", "mistake", "one-off", "plan-was-wrong"], "description": "What kind of cause it is" },
         "cause": { "type": "string", "minLength": 1, "description": "What caused it, in the words of whoever answers for it" },
-        "explained_by": { "type": "string", "description": "The people id of whoever answers for it" },
+        "explained_by": { "type": "string", "description": "The people id of whoever answers for it", "x-person-act": true },
         "explained_on": { "type": "string", "format": "date", "description": "The day it was explained" },
         "answer": { "enum": ["nothing", "the-work", "the-plan"], "description": "What changes because of it" },
         "action": { "type": "string", "description": "What is done" },
@@ -1027,7 +1027,7 @@
       "standard": "26 U.S.C. 3402(f) withholding certificates; IRS Form W-4; IRS Publication 15",
       "required": ["person", "tax", "form", "source", "fetched_at", "origin_grade"],
       "properties": {
-        "person": { "type": "string", "description": "The people id of whoever filled it in" },
+        "person": { "type": "string", "description": "The people id of whoever filled it in", "x-person-act": true },
         "tax": { "enum": ["federal-income", "state-income", "local-income", "foreign"], "description": "Which tax it is for" },
         "form": { "type": "string", "minLength": 1, "description": "Which form, such as W-4" },
         "form_year": { "type": "string", "pattern": "^[0-9]{4}$", "description": "The year printed on the form" },
@@ -1277,7 +1277,7 @@
         "certifier": { "type": "string", "description": "The party id of whoever certifies" },
         "certifier_role": { "enum": ["producer", "exporter", "importer"], "description": "What the certifier is" },
         "producer": { "type": "string", "description": "The party id of whoever made the goods" },
-        "signed_by": { "type": "string", "description": "The name and title of whoever signed it" },
+        "signed_by": { "type": "string", "description": "The name and title of whoever signed it", "x-person-act": true },
         "signed_on": { "type": "string", "format": "date", "description": "The day it was signed" },
         "covers": {
           "type": "object",

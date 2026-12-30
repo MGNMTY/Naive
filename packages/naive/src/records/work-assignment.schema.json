@@ -255,7 +255,8 @@
         },
         "by": {
           "type": "string",
-          "description": "The person who asked"
+          "description": "The person who asked",
+          "x-person-act": true
         },
         "answer_by": {
           "type": "string",

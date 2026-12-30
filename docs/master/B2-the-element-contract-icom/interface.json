@@ -28,6 +28,10 @@
     {
       "member": "C5:connection",
       "why": "A mechanism at place outside is an outside system its role reaches only through a connection."
+    },
+    {
+      "member": "C1:phase",
+      "why": "An input whose record changed is raised at the next phase gate, which the phase holds."
     }
   ],
   "off_graph": [],
