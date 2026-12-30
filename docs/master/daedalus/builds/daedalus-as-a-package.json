@@ -1,0 +1,86 @@
+{
+  "id": "daedalus-as-a-package",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-daedalus-package",
+  "decisions": [
+    "EE-790",
+    "EE-359",
+    "EE-449",
+    "EE-478"
+  ],
+  "no_design": "It changes where the kit runs and where it reads its settings. It adds no node kind, statechart or record type. The flow is drawn in packages/daedalus/src/ports/README.md, under Installed in another repository.",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "A bundler (tsup, tsdown or esbuild)",
+        "where": "their npm packages",
+        "outcome": "Not used. The kit starts its own files by their place, and a bundle has no such places."
+      },
+      {
+        "name": "packages/daedalus/scripts/build.ts",
+        "where": "this repository",
+        "outcome": "Used. It already compiles Naive's own package file by file, and the pack asks it for the same."
+      },
+      {
+        "name": "npm pack",
+        "where": "npm",
+        "outcome": "Used to write the tarball."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-790"
+  },
+  "outside": [],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-790",
+        "case": "a kit under node_modules judges the folder it is started in, and reads that repository's own lists",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "every rule about a repository says what it reads, and one whose parts are missing says it does not apply",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "the package holds the files of Naive it names and no other",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "setting a repository up twice changes nothing the second time and keeps what a person changed",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      },
+      {
+        "source": "D11",
+        "case": "in another repository, code with no plan is refused, planned code is accepted and a changed locked test is refused",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "a repository with no branch called main is compared with its own main branch",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      },
+      {
+        "source": "EE-790",
+        "case": "every command starts from the installed package",
+        "test": "packages/daedalus/src/ports/package-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/ports/package-test.ts"
+    ],
+    "skeleton": "e09dd36732327429db31b693261ad6cddb577443",
+    "frozen": [
+      "packages/daedalus/src/ports/package-test.ts"
+    ],
+    "agreed_by": "EE-790"
+  }
+}

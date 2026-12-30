@@ -22,6 +22,7 @@ import { changesOf, fileAt, readPull, readPulls, type Pull } from "./open-pulls.
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { Process } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { repository } from "../src/where.ts";
 
 /** Open work, named by its pull request number or, for a branch with no pull request, its branch name. */
 export type WorkRef = { readonly pr: number } | { readonly branch: string };
@@ -170,7 +171,7 @@ export const overlapsOf = Effect.fn("catchUp.overlapsOf")(function* (root: strin
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   const args = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const usage = (message: string) => new Refused({ rule: "usage", message, hint: "node packages/daedalus/scripts/catch-up.ts --views <id>,<id> | --pr <number> [--repo <owner/name>]" });

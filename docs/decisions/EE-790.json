@@ -1,0 +1,37 @@
+{
+  "id": "EE-790",
+  "date": "2026-12-30",
+  "decision": "Daedalus is a package a repository installs, and it is proved by installing it in a repository other than Naive's.\n\nWhat Torian agreed: Daedalus is made a real package, and proved by installing it in one of the other repositories, before more of Essence is built.\n\nWhat this changes: EE-452 let a package wait until an outside repository was named as a consumer, and point 3 of EE-368 planned one for later. The package no longer waits for that. Publishing it still follows EE-449, and Torian is asked before the first version is published, because a published version cannot be taken back.\n\nWhat the agents add: (i) The source stays in packages/, with what we ship, and not in tools/, which holds outside code we only read. (ii) It is one package with everything it runs on inside, not three. (iii) A repository that installs it keeps its settings and lists in a folder of its own, .daedalus/, and never Naive's. (iv) A rule about Naive's product or about Daedalus's own code does not apply in another repository, and any other rule applies there once the repository holds what the rule reads. The report says which rules do not apply, and why. (v) The kit asks a repository for its node kinds through its manifest and does not import Naive's.",
+  "why": "Torian asked: \"Also, isn't Daedalus a package that someone adds to their repo? Shouldn't it be in our tools folder also? Shouldn't someone install Daedalus as a package in their repository?\" (cmsg_01TRojivaFzywKqAKrsycdv8ErNcv8oVES8PtY1HD9yMxy). Tried in an empty repository that day, none of six commands started from an install: Node does not run TypeScript under node_modules, and the kit read its lists from Naive's folders. The agent recommended to make it a real package and to prove it by installing it in one of the other repositories, and said that this would change what was agreed in December. Torian answered: \"Yes, I agree.\" (cmsg_01TRojivaFzywKqAKrsycdv8K7AgyjsUnnKq8PA7MfAQLf).",
+  "status": "in-force",
+  "related": [
+    "EE-359",
+    "EE-368",
+    "EE-449",
+    "EE-452",
+    "EE-478"
+  ],
+  "affects": [
+    {
+      "kind": "decision",
+      "target": "EE-452",
+      "expect": "narrowed"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/scripts/pack.ts",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "packages/daedalus/src/where.ts",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "test",
+    "target": "packages/daedalus/src/ports/package-test.ts"
+  }
+}

@@ -18,8 +18,9 @@ import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
+import { listAt, mainRef, repository } from "../src/where.ts";
 
-export const MANIFEST = "packages/daedalus/scripts/registries.json";
+export const MANIFEST = listAt("packages/daedalus/scripts/registries.json");
 
 export const Registry = Schema.Struct({
   id: Schema.String,
@@ -132,12 +133,12 @@ export function report(r: Result, all: boolean): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "");
+  const root = repository().replace(/\/$/, "");
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
   const all = args.includes("--all");
   const program = Effect.gen(function* () {
-    const r = yield* checkRegistries(root, i >= 0 ? args[i + 1] : "origin/main", all);
+    const r = yield* checkRegistries(root, i >= 0 ? args[i + 1] : yield* mainRef(root), all);
     if (args.includes("--owed")) { for (const c of new Set(r.owed.map((o) => o.check))) console.log(c); return; }
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r, all)) console.log(line);

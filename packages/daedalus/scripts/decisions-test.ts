@@ -9,7 +9,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { formatDecisionLog } from "../../../packages/naive/src/engine/decision-log.ts";
+import { formatDecisionLog } from "../../effect-base/src/decision-log.ts";
 
 const repo = new URL("../../..", import.meta.url).pathname;
 const GEN = join(repo, "packages/daedalus/scripts/decisions.ts");

@@ -4,7 +4,7 @@ Up: [the repository](../../README.md)
 
 ## What this is
 
-The Effect primitives every package shares: the tagged errors, and the services that reach files, processes and traces ([EE-539](../../docs/decisions/EE-539.json)). Naive and Daedalus both use them, and neither may import the other, so they sit in the lowest folder that holds both. The package imports Effect alone.
+What every package shares: the tagged errors, the services that reach files, processes and traces, and two readers both Naive and Daedalus use ([EE-539](../../docs/decisions/EE-539.json)). Naive and Daedalus both use them, and neither may import the other, so they sit in the lowest folder that holds both. The package imports Effect alone.
 
 ## Where things are
 
@@ -13,6 +13,8 @@ The Effect primitives every package shares: the tagged errors, and the services 
 | [`src/errors.ts`](./src/errors.ts) | The tagged errors: `IoError`, `ParseError`, `NotFound`, `SchemaInvalid`, `Refused`, `CannotRun`, `VersionConflict` |
 | [`src/fs.ts`](./src/fs.ts) | The `Files` service, `NodeFs` over `node:fs/promises`, `MemoryFs` for tests, `readJson` and `writeJson` |
 | [`src/process.ts`](./src/process.ts) | The `Process` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
+| [`src/decision-log.ts`](./src/decision-log.ts) | Reads the decision log from one file per decision, and composes its bytes |
+| [`src/standard-names.ts`](./src/standard-names.ts) | The shapes a standard's name takes in a sentence |
 | [`src/tracer.ts`](./src/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/run.ts`](./src/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |
 | [`src/effect-base-test.ts`](./src/effect-base-test.ts) | The tests of the files above, and the check that none of them imports Naive or Daedalus |
