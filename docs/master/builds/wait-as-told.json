@@ -1,0 +1,62 @@
+{
+  "id": "wait-as-told",
+  "realizes": [
+    "C5"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-553",
+    "EE-778"
+  ],
+  "no_design": "What it must do is one row of the page on reaching an outside tool: at too many calls the port waits as long as the tool says (EE-553). The 20 seconds, the three tries and the list of cases below are the agents' own. No record type, state or event changes. The tests run on a real Postgres against a stand-in for Nango and Gmail, and none of them reaches the real Gmail.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-553",
+        "case": "the tool names a short wait: it is waited out, one mail leaves, and each try is a call of its own in the records",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "the tool keeps saying so: three tries in all, then the step is told, and nothing left",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "the tool names a long wait: the step is told at once, and the same mail goes when it is asked for again",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "the connection is ended during the wait: the tool is not reached again",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "somebody asks for the same mail at once, or while a try of it is under way: one mail leaves, they do not reach the tool themselves, and nobody is told that it was turned down",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "somebody asks for the same change while the tool turns it down for good: they are given the tool's reason",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "the tool has too many calls at what is read before the change leaves: the change waits for that too",
+        "test": "packages/naive/src/engine/connections/too-many-calls-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/connections/too-many-calls-test.ts"
+    ],
+    "skeleton": "0000000000000000000000000000000000000000",
+    "frozen": [
+      "packages/naive/src/engine/connections/too-many-calls-test.ts"
+    ],
+    "agreed_by": "EE-553"
+  }
+}
