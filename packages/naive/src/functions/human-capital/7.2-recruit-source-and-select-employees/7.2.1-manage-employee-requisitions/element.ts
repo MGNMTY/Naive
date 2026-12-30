@@ -13,6 +13,7 @@ import { Delegation } from "../../../../records/types/delegation.record.ts";
 import { InternalTerms } from "../../../../records/types/internal-terms.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Role } from "../../../../records/types/role.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
 import { JobRequisition } from "../../../../records/types/job-requisition.record.ts";
@@ -22,7 +23,7 @@ const PersonSeatOpened = owed("person-seat-opened", "trigger", "an event with no
 // APQC PCF 8.0, element 10439, name: "Manage employee requisitions"
 // APQC PCF 8.0, element 10439, definition: "Handling the requirements for new employees. Create and open job requisitions by clearly defining the job descriptions. Post these requirements internally and externally, and modify them as appropriate. Manage the dates of the whole requisition process."
 // Ours, printed from the slots below, name: "Manage each request for a new employee"
-// Ours, printed from the slots below, definition: "Manage each request for a new employee, so that whoever asks for a new employee gets a fair answer in time. Who asks is stated by the job requisition record. What is asked is stated by the job requisition record. What entitles them to it is stated by the team plan record. Who may answer it is stated by the decision rights record. By when it is answered is stated by the job requisition record. The answer, and why, is stated by the job requisition record. It starts when the team plan opens a person seat. It reads the team plan, role, budget and money summary records. It is held to the decision rights, delegation, publication policy and internal terms records. The human capital agent performs it. It writes the job requisition record. It raises a request to publish posting. It computes staffing alignment."
+// Ours, printed from the slots below, definition: "Manage each request for a new employee, so that whoever asks for a new employee gets a fair answer in time. Who asks is stated by the job requisition record. What is asked is stated by the job requisition record. What entitles them to it is stated by the team plan record. Who may answer it is stated by the decision rights record. By when it is answered is stated by the job requisition record. The answer, and why, is stated by the job requisition record. It starts when the team plan opens a person seat. It reads the team plan, role, budget and money summary records. It is held to the decision rights, delegation, publication policy and internal terms records. The human capital agent performs it. It writes the job requisition and relationship records. It raises a request to publish posting. It computes staffing alignment."
 export const e7_2_1: Element = {
   id: "7.2.1", level: 3, parent: E7_2,
   pcf_id: 10439,
@@ -39,6 +40,7 @@ export const e7_2_1: Element = {
     { record: JobRequisition, type: "stored", place: "inside" },
     { record: StaffingAlignment, type: "computed", place: "inside", by: StaffingAlignmentComputation },
     { record: PublishPostingRequest, type: "stored", place: "inside" },
+    { record: Relationship, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

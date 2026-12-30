@@ -15,8 +15,8 @@ import { PressRelease } from "../../../../records/types/press-release.record.ts"
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const ConsentOfAnyCustomerNamedControl = owed("consent-of-any-customer-named", "control", "a rule the function views name, with no module yet", "consent of any customer named");
 const AnnounceableProductRecorded = owed("announceable-product-recorded", "trigger", "an event with no module yet", "a product that may be announced is recorded");
 const AnnounceableRaiseRecorded = owed("announceable-raise-recorded", "trigger", "an event with no module yet", "a raise that may be announced is recorded");

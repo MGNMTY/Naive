@@ -4,12 +4,10 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { MetricTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerManagementMeasuresDecision, CustomerMeasures, CustomerMeasuresComputation, MarketingAndSalesAgent } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10173, name: "Determine customer lifetime value"
 // APQC PCF 8.0, element 10173, definition: "Estimating customer loyalty and the average contribution made by them to revenues, over their lifespan. Use metrics to quantify the commitment of customers to the offerings of the organization, such as measures of tendency to switch brands/providers, number/proportion of return customers, and the number of customers using multiple substitutable offerings."

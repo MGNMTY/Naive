@@ -4,19 +4,18 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { SalesOpportunity } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { CustomerServiceAgent, OpenOpportunityRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { PriceList } from "../../../../../records/types/price-list.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 16937, name: "Deliver opportunity to sales team"
 // APQC PCF 8.0, element 16937, definition: "Providing possible sales leads to the sales team in an effort to garner more business opportunities."
 // Ours, printed from the slots below, name: "Hand over each sales opportunity with a customer who asked for help and wants to buy more"
-// Ours, printed from the slots below, definition: "Hand over each sales opportunity with a customer who asked for help and wants to buy more, so that the business spends its selling time on the sales to a customer who asked for help and wants to buy more it can win and wants to win. Who may buy is stated by the support case record and the relationship record. What they want to solve is stated by the support case record. What is offered, and at what price, is stated by the product record and the price list record. Who decides on their side, and by when, is stated by the opportunity record. Its likelihood is stated by the opportunity record. What it is worth to the business is stated by the opportunity record. What happens next is stated by a request to open opportunity that activity 6.2.2.6 raises and the opportunity record. It starts when the support case record is written. It reads the support case and relationship records. It is held to the support policy, consent and publication policy records. The customer service agent performs it. It writes the request record. It raises a request to open opportunity."
+// Ours, printed from the slots below, definition: "Hand over each sales opportunity with a customer who asked for help and wants to buy more, so that the business spends its selling time on the sales to a customer who asked for help and wants to buy more it can win and wants to win. Who may buy is stated by the support case record and the relationship record. What they want to solve is stated by the support case record. What is offered, and at what price, is stated by the product record and the price list record. Who decides on their side, and by when, is stated by the opportunity record. Its likelihood is stated by the opportunity record. What it is worth to the business is stated by the opportunity record. What happens next is stated by a request to open opportunity that activity 6.2.2.6 raises and the opportunity record. It starts when the support case record is written. It reads the support case and relationship records. It is held to the support policy, consent and publication policy records. The customer service agent performs it. It writes the consent and request records. It raises a request to open opportunity."
 export const e6_2_2_6: Element = {
   id: "6.2.2.6", level: 4, parent: E6_2_2,
   pcf_id: 16937,
@@ -32,6 +31,7 @@ export const e6_2_2_6: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: OpenOpportunityRequest, type: "stored", place: "inside" },
+    { record: Consent, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

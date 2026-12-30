@@ -9,10 +9,11 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { E2_2_3, E2_3_1 } from "../../../products/handles.ts";
 import { E11_3_1, E11_3_3 } from "../../../risk-and-compliance/handles.ts";
 import { E5_3_3, E5_4_2 } from "../../../service-delivery/handles.ts";
-import { ConsentControl, CustomerInsight, CustomerInsightComputation, FeedbackArrived, FixOrFeatureRequest, MarketingAndSalesAgent } from "../../../shared/owed.ts";
+import { CustomerInsight, CustomerInsightComputation, FeedbackArrived, FixOrFeatureRequest, MarketingAndSalesAgent } from "../../../shared/owed.ts";
 import { E1_2_8 } from "../../../strategy/handles.ts";
 import { E4_1_2 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
 import { CustomerJourney } from "../../../../records/types/customer-journey.record.ts";
 import { Interaction } from "../../../../records/types/interaction.record.ts";
 import { MarketingSitemap } from "../../../../records/types/marketing-sitemap.record.ts";
@@ -60,7 +61,7 @@ export const e3_3_6: Element = {
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: PublicationPolicy, source: BUSINESS },
-    { ref: ConsentControl, source: BUSINESS },
+    { ref: Consent, source: BUSINESS },
   ], VIEW_DRAFT),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([

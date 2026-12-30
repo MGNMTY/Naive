@@ -9,12 +9,13 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 
 // APQC PCF 8.0, element 19210, name: "Define capital investment plan"
 // APQC PCF 8.0, element 19210, definition: "Establishing what funds will be invested in the construction of assets for the advancement of established business objectives."
 // Ours, printed from the slots below, name: "Write the plan for the large purchases and builds of the coming year"
-// Ours, printed from the slots below, definition: "Write the plan for the large purchases and builds of the coming year, so that those who work on the large purchases and builds of the coming year reach one result by a date, and each knows their part. The result it is meant to reach is stated by the goal record. The work that gets there is stated by the capital plan record. Who does each part is stated by nothing, because the capital plan says what is needed and by which month, and not who gets it. By when each part is done is stated by the capital plan record. The money and hours it may use are stated by the capital plan record and the budget record. What it takes for granted is stated by the budget record. Whether it is on course is seen from capital program variance, which activity 10.2.1.2 computes. It is approved only by the decision rights record. It starts when a goal changes, the team plan changes, a replacement request arrives from Maintain assets or Manage asset end-of-life or a period ends. It reads the goal, team plan, budget, fixed asset and maintenance plan records. It is held to the decision rights and capital project records. The assets agent performs it. It writes the capital plan and maintenance plan records."
+// Ours, printed from the slots below, definition: "Write the plan for the large purchases and builds of the coming year, so that those who work on the large purchases and builds of the coming year reach one result by a date, and each knows their part. The result it is meant to reach is stated by the goal record. The work that gets there is stated by the capital plan record. Who does each part is stated by nothing, because the capital plan says what is needed and by which month, and not who gets it. By when each part is done is stated by the capital plan record. The money and hours it may use are stated by the capital plan record and the budget record. What it takes for granted is stated by the budget record. Whether it is on course is seen from capital program variance, which activity 10.2.1.2 computes. It is approved only by the decision rights record. It starts when a goal changes, the team plan changes, a replacement request arrives from Maintain assets or Manage asset end-of-life or a period ends. It reads the goal, team plan, budget, fixed asset and maintenance plan records. It is held to the decision rights and capital project records. The assets agent performs it. It writes the capital plan, ranking and maintenance plan records."
 export const e10_2_1_1: Element = {
   id: "10.2.1.1", level: 4, parent: E10_2_1,
   pcf_id: 19210,
@@ -31,6 +32,7 @@ export const e10_2_1_1: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: CapitalPlan, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
     { record: MaintenancePlan, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),

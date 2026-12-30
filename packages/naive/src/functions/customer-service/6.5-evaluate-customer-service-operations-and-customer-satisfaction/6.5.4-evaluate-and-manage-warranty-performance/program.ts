@@ -65,8 +65,8 @@ export const program = process(e6_5_4, {
     changed(DecisionRecord, ["answer", "decided_at", "status"]),
     changed(SupportCase, ["opened", "product", "reason"]),
     changed(SalesOrder, ["issue_date", "lines", "status"]),
-    changed(Metric, ["bands", "status", "target"]),
+    changed(Metric, ["bands", "status", "target"], { ids: [APPROVED, CLAIMS] }),
     changed(Product, ["name", "status"]),
-    reaches(MetricReading, "created", { metric: [APPROVED, CLAIMS] }),
+    reaches(MetricReading, "created", { metric: [APPROVED, CLAIMS] }, [`${APPROVED}-`, `${CLAIMS}-`]),
   ],
 });

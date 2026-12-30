@@ -1,0 +1,342 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "people-program.schema.json",
+  "title": "People program",
+  "description": "One program the business runs for its people, or for people it hopes to hire: what it is for, whom it reaches, how somebody comes to be in it, what it gives and what that is worth, what it costs, who runs it and what each period showed. A right to leave is no program and stays in the pay plan. At <business>/business/people-programs/<id>.json (IRS Publication 15-B; APQC PCF 8.0 7.1.2.4, 7.1.2.9, 13.3.4.6 and 13.4.2.6).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "kind",
+    "purpose"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "on-hold",
+        "completed",
+        "cancelled"
+      ],
+      "description": "Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What people call it"
+    },
+    "kind": {
+      "enum": [
+        "recruiting",
+        "onboarding",
+        "development",
+        "high-performer",
+        "leadership",
+        "succession",
+        "inclusion",
+        "engagement",
+        "services",
+        "change",
+        "knowledge",
+        "other"
+      ],
+      "description": "What sort of program it is"
+    },
+    "purpose": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it is for: the need it answers and what would be better because of it"
+    },
+    "reaches": {
+      "type": "object",
+      "required": [
+        "whom"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "whom": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Which people it wants to reach, inside or outside the business"
+        }
+      },
+      "description": "Whom it is meant to reach"
+    },
+    "joining": {
+      "type": "object",
+      "required": [],
+      "additionalProperties": false,
+      "properties": {
+        "grounds": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What earns a place or an award, or on what evidence people are picked, the same for everyone looked at"
+        },
+        "picked_by": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$"
+          },
+          "description": "Who picks, by role id"
+        }
+      },
+      "description": "How people come to be in it"
+    },
+    "gives": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "recognition",
+              "task",
+              "guidance",
+              "service",
+              "event",
+              "introduction",
+              "information"
+            ],
+            "description": "What sort of thing it is"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is given or done, such as a walk round the site, a mentor, a counseling line or a way to find a knowledge base"
+          },
+          "worth": {
+            "type": "object",
+            "required": [
+              "value",
+              "currency"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "value": {
+                "type": "number",
+                "minimum": 0,
+                "description": "The amount"
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[A-Z]{3}$",
+                "description": "The currency, by its three letter code"
+              }
+            },
+            "description": "What one of it is worth"
+          },
+          "when": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How often or when it is given, such as each quarter or after a year"
+          }
+        }
+      },
+      "description": "What people get in it, one line for each thing"
+    },
+    "cost": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency",
+        "per"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0,
+          "description": "The amount"
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$",
+          "description": "The currency, by its three letter code"
+        },
+        "per": {
+          "enum": [
+            "once",
+            "month",
+            "quarter",
+            "year"
+          ],
+          "description": "The stretch of time the amount is for, or once"
+        }
+      },
+      "description": "What the program costs the business"
+    },
+    "periods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "found"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "found": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Whether it did good, and what shows that"
+          }
+        }
+      },
+      "description": "What came of it, one line for each period looked at"
+    },
+    "run_by": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "part": {
+            "enum": [
+              "owns",
+              "runs",
+              "guides",
+              "backs",
+              "hears"
+            ],
+            "description": "What they do: answer for it and keep it up to date, run it, guide the people in it, back it as a leader, or hear how it went"
+          },
+          "person": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The person, by people record id"
+          }
+        }
+      },
+      "description": "Who has a part in running it"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "People program follows the program lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "on-hold": {
+          "stage": "open"
+        },
+        "completed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "pause": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person pauses {id}."
+        },
+        "resume": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person resumes {id}."
+        },
+        "complete": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} completed."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "on-hold"
+        },
+        {
+          "from": "on-hold",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "completed"
+        },
+        {
+          "from": "proposed",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "active",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "on-hold",
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

@@ -6,11 +6,12 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { ItAgent, ItValueCriteriaDecision } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
+import { Ranking } from "../../../../../records/types/ranking.record.ts";
 
 // APQC PCF 8.0, element 20664, name: "Prioritize IT projects"
 // APQC PCF 8.0, element 20664, definition: "Listing the IT projects in the order of most important to the least. Determining which of many IT projects are most important or critical to business operations."
 // Ours, printed from the slots below, name: "Make the decision about which IT projects come first"
-// Ours, printed from the slots below, definition: "Make the decision about which IT projects come first, so that the choice about which IT projects come first is made once, by the one who may make it, for reasons that can be read later. The question is stated by nothing, because the order is written on the projects and no record puts it as a question. What could be chosen is stated by the project record. The options are judged by the IT value criteria decision. What is known about each option is stated by the project record. Who may decide is stated by the decision rights record. What follows from it is stated by the project record. It starts when the IT value criteria decision is taken. It reads the project and IT value criteria records. It is held to the decision rights record. The IT agent performs it. It writes the project record."
+// Ours, printed from the slots below, definition: "Make the decision about which IT projects come first, so that the choice about which IT projects come first is made once, by the one who may make it, for reasons that can be read later. The question is stated by nothing, because the order is written on the projects and no record puts it as a question. What could be chosen is stated by the project record. The options are judged by the IT value criteria decision. What is known about each option is stated by the project record. Who may decide is stated by the decision rights record. What follows from it is stated by the project record. It starts when the IT value criteria decision is taken. It reads the project and IT value criteria records. It is held to the decision rights record. The IT agent performs it. It writes the project and ranking records."
 export const e8_2_2_4: Element = {
   id: "8.2.2.4", level: 4, parent: E8_2_2,
   pcf_id: 20664,
@@ -23,7 +24,10 @@ export const e8_2_2_4: Element = {
     decider: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     consequences: proposed({ record: Project }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: Project, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Project, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Project, place: "inside" },

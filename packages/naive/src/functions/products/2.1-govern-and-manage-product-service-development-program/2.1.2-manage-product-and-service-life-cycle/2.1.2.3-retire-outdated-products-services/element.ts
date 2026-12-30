@@ -4,14 +4,12 @@ import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E2_1_2, E2_1_2_3 } from "../../../handles.ts";
 import { ContinueChangeOrStopDecision, ProductsAgent, RetireRequest } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Process } from "../../../../../records/types/process.record.ts";
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10078, name: "Retire outdated products/services"
 // APQC PCF 8.0, element 10078, definition: "Removing nonconforming products and services. Withdraw those products/services that do not conform to market realities and are not positioned to take advantage of prevailing opportunities. Coordinate with processing/delivery teams within the organization and key stakeholders in the supply chain. Create mechanisms for continued after-sales servicing, as well as deploy effective public relations efforts in order to preserve the image and goodwill of the organization through the process."

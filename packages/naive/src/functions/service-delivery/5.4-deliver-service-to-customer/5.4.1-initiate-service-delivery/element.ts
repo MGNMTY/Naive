@@ -12,13 +12,13 @@ import { CustomerRequirement } from "../../../../records/types/customer-requirem
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceLevel } from "../../../../records/types/service-level.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
 import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const CustomerAgreementSigned = owed("customer-agreement-signed", "trigger", "an event with no module yet", "a customer agreement is signed");
 const ServiceSalesOrderRecorded = owed("service-sales-order-recorded", "trigger", "an event with no module yet", "a sales order for a service offer is recorded");
 

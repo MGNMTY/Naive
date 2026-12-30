@@ -4,17 +4,15 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { OrderTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { Founder, OnlyAPersonAcceptsAnOrderOrCommitsARelationshipControl } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { LoyaltyEntry } from "../../../../../records/types/loyalty-entry.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { Quote } from "../../../../../records/types/quote.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { ReturnAuthorisation } from "../../../../../records/types/return-authorisation.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10194, name: "Accept and validate sales orders"
 // APQC PCF 8.0, element 10194, definition: "Receiving and confirming orders from customers. Verify that no extra expenses have to be disbursed on part of the organization for labor or inventory when processing the order."

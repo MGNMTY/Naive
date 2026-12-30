@@ -53,7 +53,7 @@ export const program = process(e6_5_1, {
     { kind: "schedule", every: "weekly" }, { kind: "request" },
     changed(SupportCase, ["kind", "product", "reason"]),
     changed(SurveyResponse, ["answered_at", "answers", "case"]),
-    changed(Metric, ["bands", "status", "target"]),
+    changed(Metric, ["bands", "status", "target"], { ids: [HANDLING] }),
     changed(DecisionRecord, ["answer", "status"]),
   ],
 });

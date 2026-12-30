@@ -1,12 +1,12 @@
-// What 3.4.2.3 "Select alliances" writes. A person is asked which partner to take on. The relationship itself waits for
-// its own type.
+// What 3.4.2.3 "Select alliances" writes. A person is asked which partner to take on. What it is to write on the
+// relationship is not built.
 import { create } from "../../../../../engine/program/acts.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 import { E3_4_2_3 } from "../../../handles.ts";
-import { Relationship } from "./element.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { input, rec, writes, type Specification } from "../../../what-an-activity-writes.ts";
 
 const shops: Channel = { id: "test-shops", status: "active", name: "Test village shops", kind: "partner" };
@@ -75,7 +75,7 @@ export const specification: Specification = {
     reasons: { by: "worker", from: ["decision-record.candidates[].label", "risk.title", "risk.treatment_plan", "risk.related[]"], says: "How the agreed program says to choose, in the words of the way a person picked: code finds it by the id in the answer, and shows the model an answer in plain words as it stands. Then each open risk that names a candidate with how it would be handled." },
     provenance: { by: "code", from: [], says: "Says that an agent drafted the wording." },
   }, { fields: ["candidates", "reasons"], until: "a person has chosen", after: { nothing: "The choice stands. A question of its own, with the next number in its id, is opened only for a candidate nobody has been asked about yet." } })],
-  stillNeeds: [{ type: "relationship", says: "What was looked at for each candidate, what it showed, where that came from and on what day; and once a person chooses, that the company is now a partner." }],
+  toBeBuilt: [{ record: Relationship, says: "What was looked at for each candidate, what it showed, where that came from and on what day; and once a person chooses, that the company is now a partner." }],
   closes: ["Which candidates were chosen and which turned down, by whom and why"],
   example: {
     business: [rec(Channel, shops), rec(Partner, cornerShop), rec(Partner, farmShop), rec(Partner, bareName), rec(DecisionRecord, program), rec(Risk, slowPay)],

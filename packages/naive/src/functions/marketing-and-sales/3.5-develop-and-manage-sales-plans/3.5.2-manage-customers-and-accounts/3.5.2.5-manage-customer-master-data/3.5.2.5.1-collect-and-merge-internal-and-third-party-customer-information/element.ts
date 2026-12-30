@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { InformationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { AccessAndRetentionDecision, MarketingAndSalesAgent } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { CustomerAccount } from "../../../../../../records/types/customer-account.record.ts";
 import { CustomerMerge } from "../../../../../../records/types/customer-merge.record.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { Party } from "../../../../../../records/types/party.record.ts";
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../../records/types/sales-order.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 16598, name: "Collect and merge internal and third-party customer information"
 // APQC PCF 8.0, element 16598, definition: "Gathering the data about customers. Combine the information available locally with the data obtained from external sources."

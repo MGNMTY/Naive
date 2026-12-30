@@ -51,5 +51,5 @@ export const program = process(e6_2_3, {
     }),
   },
   // A month ends whether or not a record changed, and its reading is due then.
-  triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }, changed(SupportCase, ["kind", "opened", "reason", "complaint"]), changed(Metric, ["status"])],
+  triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }, changed(SupportCase, ["kind", "opened", "reason", "complaint"]), changed(Metric, ["status"], { ids: ["complaints-upheld"] })],
 });

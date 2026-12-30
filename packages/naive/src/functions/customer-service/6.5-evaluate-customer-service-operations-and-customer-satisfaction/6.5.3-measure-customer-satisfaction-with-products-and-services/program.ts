@@ -59,7 +59,7 @@ export const program = process(e6_5_3, {
     { kind: "request" },
     { kind: "schedule", every: "monthly" },
     changed(SurveyResponse, ["answered_at", "answers", "product"]),
-    changed(Metric, ["bands", "status", "target"]),
-    reaches(MetricReading, "created", { metric: [PRODUCT_SATISFACTION] }),
+    changed(Metric, ["bands", "status", "target"], { ids: [PRODUCT_SATISFACTION] }),
+    reaches(MetricReading, "created", { metric: [PRODUCT_SATISFACTION] }, [`${PRODUCT_SATISFACTION}-`]),
   ],
 });

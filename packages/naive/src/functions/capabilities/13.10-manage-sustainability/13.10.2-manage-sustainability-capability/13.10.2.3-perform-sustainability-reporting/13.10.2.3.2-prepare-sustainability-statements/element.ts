@@ -4,14 +4,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../../metamo
 import { CommunicationTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
 import { CapabilitiesAgent, SustainabilityStatementDocument } from "../../../../../shared/owed.ts";
-import { owed } from "../../../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../../../records/types/decision-rights.record.ts";
 import { MetricReading } from "../../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../../records/types/metric.record.ts";
 import { MoneySummary } from "../../../../../../records/types/money-summary.record.ts";
 import { PublicationPolicy } from "../../../../../../records/types/publication-policy.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 21603, name: "Prepare sustainability statements"
 // APQC PCF 8.0, element 21603, definition: "Preparing sustainability statements. Given the multitude of potential audiences for reporting, alignment and consistency of sustainability statements provides clarity and reusability for those audiences."

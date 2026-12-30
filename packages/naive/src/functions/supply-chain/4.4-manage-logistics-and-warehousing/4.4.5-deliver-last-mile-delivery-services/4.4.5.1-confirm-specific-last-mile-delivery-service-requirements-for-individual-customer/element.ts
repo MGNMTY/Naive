@@ -4,11 +4,9 @@ import { RequirementTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_4_5 } from "../../../handles.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../../records/types/sales-order.record.ts";
 import { Shipment } from "../../../../../records/types/shipment.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 21618, name: "Confirm specific last mile delivery service requirements for individual customer"
 // APQC PCF 8.0, element 21618, definition: "Acquiring or soliciting information about specific service requirements for individual customers through the customer service function. Obtain information about customer specific requests, process these requests, and create customer profiles to generate a service order."
