@@ -531,6 +531,120 @@
       },
       "description": "What the instrument was worth on a date"
     },
+    "card": {
+      "type": "object",
+      "required": [
+        "holder"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "holder": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The people id of whoever carries it"
+        },
+        "limits": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "required": [
+              "from"
+            ],
+            "additionalProperties": false,
+            "properties": {
+              "from": {
+                "type": "string",
+                "format": "date",
+                "description": "The first day it holds"
+              },
+              "to": {
+                "type": "string",
+                "format": "date",
+                "description": "The last day it holds, for a limit that is temporary"
+              },
+              "per_purchase": {
+                "type": "object",
+                "required": [
+                  "value",
+                  "currency"
+                ],
+                "additionalProperties": false,
+                "properties": {
+                  "value": {
+                    "type": "number",
+                    "minimum": 0
+                  },
+                  "currency": {
+                    "type": "string",
+                    "pattern": "^[A-Z]{3}$"
+                  }
+                },
+                "description": "The most for one purchase"
+              }
+            },
+            "description": "One limit"
+          },
+          "description": "Each limit it has had, oldest first"
+        },
+        "ordered_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was ordered"
+        },
+        "arrived_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day the holder received it"
+        },
+        "switched_on": {
+          "type": "string",
+          "format": "date",
+          "description": "The day it was switched on"
+        },
+        "ended": {
+          "type": "object",
+          "required": [
+            "asked_on",
+            "reason"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "asked_on": {
+              "type": "string",
+              "format": "date",
+              "description": "The day somebody asked for it to be stopped"
+            },
+            "blocked_at": {
+              "type": "string",
+              "format": "date-time",
+              "description": "The minute the bank stopped it"
+            },
+            "reason": {
+              "enum": [
+                "holder-left",
+                "lost",
+                "stolen",
+                "misused",
+                "not-needed",
+                "replaced"
+              ],
+              "description": "Why it was taken back"
+            },
+            "became_of_it": {
+              "enum": [
+                "handed-in",
+                "destroyed",
+                "not-recovered"
+              ],
+              "description": "What became of the card itself"
+            }
+          },
+          "description": "How it was taken back"
+        }
+      },
+      "description": "Who carries the card and how it is used, for a company card"
+    },
     "updated": {
       "type": "string",
       "format": "date",

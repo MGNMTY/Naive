@@ -10,6 +10,7 @@ import { E11_4_4 } from "../../../risk-and-compliance/handles.ts";
 import { AccountingPoliciesControl, FinanceAgent, PayRunPaid, PeriodEnded, TrialBalance, TrialBalanceComputation } from "../../../shared/owed.ts";
 import { E1_2_7 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { AccountReconciliation } from "../../../../records/types/account-reconciliation.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
 import { ElementOwners } from "../../../../records/types/element-owners.record.ts";
 import { ExchangeRate } from "../../../../records/types/exchange-rate.record.ts";
@@ -30,7 +31,7 @@ const PaymentSettled = owed("payment-settled", "trigger", "an event with no modu
 // APQC PCF 8.0, element 10748, name: "Perform general accounting"
 // APQC PCF 8.0, element 10748, definition: "Applying basic principles, concepts, and accounting practices in recording and preparing final accounts, and using accounting information in management."
 // Ours, printed from the slots below, name: "Run the process for recording every transaction and closing each period"
-// Ours, printed from the slots below, definition: "Run the process for recording every transaction and closing each period, so that recording every transaction and closing each period comes out the same way each time, whoever does the work. What starts it is stated by the invoice record, the payment record and the pay run record. What it takes in is stated by the invoice record, the payment record, the expense claim record, the pay run record and the ledger account record. The steps are stated by the process record. The rules it is held to are stated by the policy record. What comes out is stated by the journal entry record and trial balance, which activity 9.3.2.8 computes. Whether it goes right is seen from trial balance, which activity 9.3.2.8 computes. Who answers for it is stated by the process record and the element owners record. It starts when an invoice is sent, a payment settles, a pay run is paid or a period ends. It reads the invoice, payment, expense claim, pay run, money account, exchange rate, ledger account, fixed asset and connection records. It is held to the accounting policies record. The finance agent performs it. It writes the journal entry and ledger account records. It computes trial balance."
+// Ours, printed from the slots below, definition: "Run the process for recording every transaction and closing each period, so that recording every transaction and closing each period comes out the same way each time, whoever does the work. What starts it is stated by the invoice record, the payment record and the pay run record. What it takes in is stated by the invoice record, the payment record, the expense claim record, the pay run record and the ledger account record. The steps are stated by the process record. The rules it is held to are stated by the policy record. What comes out is stated by the journal entry record and trial balance, which activity 9.3.2.8 computes. Whether it goes right is seen from trial balance, which activity 9.3.2.8 computes. Who answers for it is stated by the process record and the element owners record. It starts when an invoice is sent, a payment settles, a pay run is paid or a period ends. It reads the invoice, payment, expense claim, pay run, money account, exchange rate, ledger account, fixed asset and connection records. It is held to the accounting policies record. The finance agent performs it. It writes the journal entry, ledger account and account reconciliation records. It computes trial balance."
 export const e9_3_2: Element = {
   id: "9.3.2", level: 3, parent: E9_3,
   pcf_id: 10748,
@@ -48,6 +49,7 @@ export const e9_3_2: Element = {
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: LedgerAccount, type: "stored", place: "inside" },
     { record: TrialBalance, type: "computed", place: "inside", by: TrialBalanceComputation },
+    { record: AccountReconciliation, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
