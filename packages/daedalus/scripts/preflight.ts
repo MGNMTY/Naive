@@ -31,6 +31,7 @@ import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { buildState, type BuildState } from "../../../packages/naive/src/engine/kinds/build.ts";
 import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.ts";
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
@@ -742,7 +743,7 @@ export function report(r: Readiness): string[] {
   return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, ...unasked, fix, ...corrected];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const root = arg("--root") ?? repository();

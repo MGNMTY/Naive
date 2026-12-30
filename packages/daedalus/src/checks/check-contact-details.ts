@@ -23,6 +23,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt } from "../where.ts";
 
 export const LIST = listAt("packages/daedalus/src/checks/contact-details.json");
@@ -149,7 +150,7 @@ export const checkContactDetails = Effect.fn("checkContactDetails")(function* (r
   return { found, listed, errors: compare(found, listed) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

@@ -12,6 +12,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { readViews, root } from "../checks/check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "../checks/check-view-sections.ts";
 import { againstBaseline, findingsOf, rowOf, tableOf, type Finding, type Research } from "./practice.ts";
@@ -68,7 +69,7 @@ export const checkPractices = Effect.fn("checkPractices")(function* () {
   return { views: views.length, listed: listed.views.length, found, findings };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkPractices();
     const only = process.argv.indexOf("--table");

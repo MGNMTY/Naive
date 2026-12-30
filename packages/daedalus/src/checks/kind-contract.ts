@@ -29,6 +29,7 @@ import { Effect, Schema } from "effect";
 import type { KindId, MachineTable, RegisteredKind } from "../../../statechart/src/machine.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
 import { Files, writeJson } from "../../../effect-base/src/fs.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { nodeKinds } from "../node-kinds.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
 import { MASTER, root, viewId } from "./check-design-docs-baseline.ts";
@@ -292,7 +293,7 @@ export function skeletonOf(kind: Pick<RegisteredKind, "id" | "table">, fromSchem
   };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const [flag, id, folder] = process.argv.slice(2);
     if (flag !== "--new" || !id || !folder || !viewId(folder)) {

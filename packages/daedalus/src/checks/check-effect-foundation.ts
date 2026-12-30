@@ -38,6 +38,7 @@ import ts from "typescript";
 import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt, repository } from "../where.ts";
 
 /** The baseline: how much of each pattern each file still holds. It may only shrink. */
@@ -278,7 +279,7 @@ export const checkEffectFoundation = Effect.fnUntraced(function* (root: string):
   return { found, baseline, errors: briefErrors(found, baseline) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = repository();
   const args = process.argv.slice(2);
   const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {

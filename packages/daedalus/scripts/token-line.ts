@@ -12,6 +12,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Process } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { nowIso } from "../../naive/src/platform/clock.ts";
 
 /** The day a builder pull request with no token line starts to fail: one week after the rule (EE-417). */
@@ -47,7 +48,7 @@ export function tokenVerdict(pr: { readonly body: string; readonly builder: bool
     : { level: "fail", message: `no token line; ${ask}`, tokens };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const flag = (name: string) => { const i = process.argv.indexOf(name); return i > 0 ? process.argv[i + 1] : undefined; };
   await runMain(Effect.gen(function* () {
     const base = flag("--base") ?? "origin/main";

@@ -4,7 +4,7 @@
 //
 // Node refuses TypeScript under node_modules, so the package holds compiled files (./build.ts does the compiling). It
 // holds what its commands and rules reach through their imports, and no more: the two small packages it shares with
-// Naive, and the files of Naive in FROM_NAIVE. A command or rule that reaches further into Naive stops the pack. It
+// Naive, and the code of Naive in FROM_NAIVE, with the shape of a decision log. A command or rule that reaches further into Naive stops the pack. It
 // writes a file and publishes nothing.
 import { join, normalize, posix, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -21,7 +21,7 @@ import { specifiers } from "./dependency-rules.ts";
 const ROOT = fileURLToPath(new URL("../../..", import.meta.url));
 const KIT = "packages/daedalus";
 
-/** The files of Naive the kit still runs on. The list may only shrink: each belongs in the kit or in a shared package. */
+/** The code of Naive the kit still runs on. The list may only shrink: each belongs in the kit or in a shared package. The shape of a decision log (DECISION_SCHEMA) goes along beside it, as data. */
 export const FROM_NAIVE: readonly string[] = [
   "packages/naive/src/core/clock-port.ts", "packages/naive/src/core/runtime.ts", "packages/naive/src/platform/clock.ts",
   "packages/naive/src/engine/kinds/build.ts", "packages/naive/src/engine/kinds/claim.ts",

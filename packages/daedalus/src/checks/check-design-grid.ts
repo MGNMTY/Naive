@@ -31,6 +31,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { definitionsOf, testsIn } from "../standard/plumbing.ts";
 import { importsOf, standInsReached } from "../standard/stand-ins.ts";
 import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";
@@ -305,7 +306,7 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
 
 const USAGE = "usage: node packages/daedalus/src/checks/check-design-grid.ts [<file> ...] [--root <dir>] [--json] [--landing]";
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2);
     const json = args.includes("--json"), landing = args.includes("--landing");

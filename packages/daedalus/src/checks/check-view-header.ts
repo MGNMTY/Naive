@@ -29,6 +29,7 @@ import { posix } from "node:path";
 import { Effect } from "effect";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { MASTER, readViews, report, root, type Finding, type View } from "./check-design-docs-baseline.ts";
 
 export const GATE = "view-header";
@@ -176,7 +177,7 @@ export const checkViewHeader = Effect.fn("checkViewHeader")(function* () {
   return { views: views.length, drivers: [...drivers], findings };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewHeader();
     const out = yield* report("view header", [GATE], r.findings, process.argv);
