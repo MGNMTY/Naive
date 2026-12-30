@@ -57,6 +57,18 @@
         "at": "da46e458f70f8dbc32eb627b0d651f9e9cbdeb7d",
         "what": "Housekeeping. This commit is where the two corrections above meet: the three fields whose record types exist now are off the list, so the test asks that each refers to its type. The names that still wait stay.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-test.ts",
+        "at": "7dec23c68d4313535a99d4528ed210f1de2cdaa3",
+        "what": "The clash is with theorem T8 of the master design, which puts a record type that several functions write at the business: Customer Service's 6.3.2.7 writes interactions too. So the test asks that interaction stands in the business's own catalog, where it asked that Marketing and Sales owns it. The other two types are asked as before, and no case is taken out.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come/index.ts",
+        "at": "7dec23c68d4313535a99d4528ed210f1de2cdaa3",
+        "what": "One sentence. The clash is with theorem T8 of the master design, which puts a record type that several functions write at the business: Customer Service's 6.2.1.1 writes forecasts too. So the note says that the whole business owns the forecast, where it said Finance. No field, activity or type changes.",
+        "agreed_by": "EE-678"
       }
     ]
   }

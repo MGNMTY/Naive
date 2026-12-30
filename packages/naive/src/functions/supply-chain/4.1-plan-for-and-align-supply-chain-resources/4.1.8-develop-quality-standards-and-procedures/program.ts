@@ -2,9 +2,7 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_1_8 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { Supplier } from "../../../../records/types/supplier.record.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 
 export const program = process(e4_1_8, {
   title: "Develop quality standards and procedures",
@@ -29,5 +27,4 @@ export const program = process(e4_1_8, {
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Supplier],
 });

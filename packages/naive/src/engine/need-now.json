@@ -2989,6 +2989,66 @@
       },
       "why": "Work in another place brings another country's permits, taxes and work law with it, and a person who moves without knowing what they come back to may not come back"
     },
+    "product-registration": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "A business that does not know who has its product cannot warn them when it is unsafe"
+    },
+    "contact-review": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.7
+      },
+      "why": "Without reading some exchanges again, the business learns how it treats customers only from those who complain"
+    },
+    "warranty-claim": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "A customer whose product failed must get the answer the warranty promised, for the reason it gives"
+    },
+    "supplier-recovery-claim": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.2,
+        "scale": 0.6,
+        "platform": 0.6
+      },
+      "why": "A fault a supplier caused should not be paid for by the business"
+    },
+    "recall-holder": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.1,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "A recall is finished only when every holder has been reached and their units are accounted for"
+    },
+    "returned-item": {
+      "base": {
+        "discovery": 0,
+        "validation": 0,
+        "beachhead": 0.3,
+        "scale": 0.5,
+        "platform": 0.6
+      },
+      "why": "Goods that come back must be kept from good stock, judged and sent somewhere before one is lost, sold as new by mistake or hurts someone"
+    },
     "analysis-result": {
       "base": {
         "discovery": 0,

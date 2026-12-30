@@ -17,15 +17,15 @@ Definition: Plans the support team (people and digital workers) against the fore
 | 6.2.1.1 Forecast volume of customer service contacts (APQC 10390) | the computed contact forecast per channel and period |
 | 6.2.1.2 Schedule customer service workforce (APQC 10391) | a request to Human capital for the shift schedule |
 | 6.2.1.3 Track work force utilization (APQC 10392) | computed utilization of the team |
-| 6.2.1.4 Monitor and evaluate quality of customer interactions with customer service representatives (APQC 10393) | a quality score for each sampled case, with its rubric (judge), in a record of its own (EE-615; not built) |
+| 6.2.1.4 Monitor and evaluate quality of customer interactions with customer service representatives (APQC 10393) | a quality score for each sampled case, with its rubric (judge), in a record of its own (EE-615) |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a period starts, or the forecast moves past capacity |
 | End state | the forecast computed, a schedule request raised when needed, sampled cases scored |
 | Primary output | contact-forecast |
-| Outputs | contact-forecast (Computed); workforce-utilization (Computed); support-case (Stored); request: staff schedule (Request) |
-| Inputs | support-case (function); support-policy (function); team-plan (boundary); product (boundary) |
+| Outputs | contact-forecast (Computed); workforce-utilization (Computed); request: staff schedule (Request); contact-review (Stored); forecast (Stored); request (Stored); metric-reading (Stored) |
+| Inputs | support-case (function); support-policy (function); team-plan (boundary); product (boundary); timesheet (boundary); metric (boundary); interaction (boundary); contact-review (function) |
 | Controls | support-policy targets |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |
 | Measures | forecast error; schedule adherence |
@@ -51,8 +51,8 @@ Definition: Handles each question, problem and request that arrives on a support
 | Trigger | a customer request node opens on a Customer service channel (C5), or a cluster's article is approved and its open requests wait |
 | End state | the case resolved, the request node answered by a reply in its own conversation, and a help article cited or captured |
 | Primary output | support-case |
-| Outputs | support-case (Stored); help-article (Stored); consent (Stored); reply (Compiled); request: route to owner (Request); request: file bug (Request); request: open opportunity (Request) |
-| Inputs | request (venture); activity (venture); support-policy (function); product (boundary); bug (boundary); help-article (own); knowledge-article (boundary); question-cluster (computed); relationship (boundary) |
+| Outputs | support-case (Stored); consent (Stored); knowledge-article (Stored); reply (Compiled); request: route to owner (Request); request: file bug (Request); request: open opportunity (Request); request (Stored) |
+| Inputs | request (venture); activity (venture); support-policy (function); product (boundary); bug (boundary); knowledge-article (boundary); question-cluster (computed); relationship (boundary) |
 | Controls | support-policy (targets, escalation, reasons); consent, checked at intent and at delivery (C5); publication policy for public answers |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
 | Measures | first response time against target; share of replies citing an article (reuse); repeat contacts |
@@ -77,8 +77,8 @@ Definition: Handles each complaint under the international complaints handling s
 | Trigger | a request node the judge classes as a complaint, or a case reclassed as one |
 | End state | the complaint closed by a person, with a root cause and a reply sent |
 | Primary output | support-case |
-| Outputs | support-case (Stored); decision: redress (Decision); reply (Compiled); help-article (Stored); complaint-analysis (Computed); request: pay redress (Request); request: file bug (Request) |
-| Inputs | request (venture); activity (venture); support-policy (function); product (boundary); bug (boundary); obligation (boundary); risk (boundary); help-article (own); relationship (boundary) |
+| Outputs | support-case (Stored); decision: redress (Decision); reply (Compiled); knowledge-article (Stored); complaint-analysis (Computed); request: pay redress (Request); request: file bug (Request); metric-reading (Stored) |
+| Inputs | request (venture); activity (venture); support-policy (function); product (boundary); bug (boundary); obligation (boundary); risk (boundary); knowledge-article (boundary); relationship (boundary); metric (boundary) |
 | Controls | support-policy (complaint procedure); decision rights (spend-money, legal-or-terms); the international complaints handling standard |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
 | Measures | days to redress; complaints reopened |
@@ -93,14 +93,14 @@ Definition: Takes goods back: authorizes or refuses each return, records it on r
 | Activity | What it adds |
 |---|---|
 | 6.2.4.1 Authorize return (APQC 10364) | the return authorisation, authorised or refused, and the refund decision |
-| 6.2.4.2 Process return and record reason (APQC 20095) | receipt and reason on the authorisation, the condition and disposition of each returned item in a record of its own (EE-615; not built), and the requests to Finance and Supply chain |
+| 6.2.4.2 Process return and record reason (APQC 20095) | receipt and reason on the authorisation, the condition and disposition of each returned item in a record of its own (EE-615), and the requests to Finance and Supply chain |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a customer asks to return goods (a case of kind request) |
 | End state | the return received and refunded, replaced or refused, with its reason |
 | Primary output | return-authorisation |
-| Outputs | return-authorisation (Stored); decision: refund (Decision); request: refund payment (Request); request: receive stock (Request) |
+| Outputs | return-authorisation (Stored); decision: refund (Decision); request: refund payment (Request); request: receive stock (Request); returned-item (Stored) |
 | Inputs | support-case (function); support-policy (function); sales-order (boundary); product (boundary); relationship (boundary) |
 | Controls | support-policy (returns window, refund rule); decision rights (spend-money) |
 | Mechanisms | customer service agent (generate, judge); code (store, compute, compile); a person: founder or support lead (decide, person store) |
@@ -118,7 +118,7 @@ Definition: When a case, a return or a recall shows an incident or risk a regula
 | Trigger | a case or recall meets an obligation to report |
 | End state | a report compiled and a filing request raised before the obligation's deadline |
 | Primary output | incident report |
-| Outputs | incident report (Compiled); request: file report (Request); request: notify stakeholders (Request) |
+| Outputs | incident report (Compiled); request: file report (Request); request: notify stakeholders (Request); request (Stored) |
 | Inputs | support-case (function); recall (function); obligation (boundary); risk (boundary); product (boundary) |
 | Controls | the obligation to report and its deadline; decision rights (legal-or-terms) |
 | Mechanisms | code (store, compute, compile); customer service agent (generate, judge); a person: founder or support lead (decide, person store) |

@@ -178,7 +178,7 @@ Outbound: what a process asks of another function's owner when its result needs 
 - The engagement's `changes` (scope changes) and IT's change-request (8.6.3) share the word change; they are different records. The glossary should say so.
 - C3's engagement program and this function's engagement shared a word; the rename to service-engagement settles it in the design, and the code still uses `engagement` (route service-delivery/engagements).
 - 5.2 stores nothing: all of its results are Computed, decisions or requests. No process group has a master record of its own (EE-641), so nothing is missing.
-- C1 R7 (one forecast, owned by the business) is applied: 5.2.1 computes service-demand and requests the forecast lines (RO4), as Supply chain's 4.1.2 does.
+- C1 R7 (one forecast, owned by the business) is applied: 5.2.1 computes service-demand and requests the forecast lines from Finance (RO4). Supply chain's 4.1.2 writes its own forecast (EE-658).
 - labor policy: under the decision of 2026-12-21 each function writes its own policies, so 5.1.2.2 writes it, RO3 is retired, and the placement rule puts policy at the venture.
 - activity is written by the command `naive activity --write`, not by any workflow, so contracts count 0 producers; this view counts the command as one.
 

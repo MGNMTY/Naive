@@ -28,8 +28,9 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
+The counts in the next line are from before 2026-12-29.
 Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the nine kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
-Six more joined them on 2026-12-29.
+Now: 15 kinds, and 10 of the 22 write requests, forecasts or decisions.
 
 ## Stakeholders and concerns
 
@@ -53,7 +54,7 @@ The entity of interest is function 4.0 and every element below it. It sits insid
 | Products (2.0) | Inside the box | In: the product record and the bill of materials, read only. Out: a request for a bill of materials revision. |
 | Marketing and sales (3.0) | Inside the box | In: opportunities and sales orders. |
 | Customer service (6.0) | Inside the box | In: the support policy, support cases, return authorisations and recalls. Out: a request to close a return. |
-| Finance (9.0) | Inside the box | In: the one forecast, the budget, the spend register and supplier invoices. Out: requests for the demand forecast, to pay a matched invoice and for customs declarations. |
+| Finance (9.0) | Inside the box | In: forecasts, the budget, the spend register and supplier invoices. Out: the demand forecast (EE-658), requests to pay a matched invoice and for customs declarations. |
 | Assets (10.0) | Inside the box | In: fixed assets and leases. Out: requests for maintenance, storage, fleet and infrastructure. |
 | Risk and compliance (11.0) | Inside the box | In: risks and obligations. Out: requests for corrective actions, the materials contingency plan and the obligations in supplier contracts. |
 | External relationships (12.0) | Inside the box | Out: requests to send a purchase order or a specification; it keeps supplier contracts with all others. |
@@ -65,7 +66,7 @@ flowchart LR
   P[2.0 Products] -- product, bill of materials --> S
   MS[3.0 Marketing and sales] -- sales orders --> S
   FI[9.0 Finance] -- forecast, budget, invoices --> S
-  S -- requests: forecast, pay, customs --> FI
+  S -- demand forecast; requests: pay, customs --> FI
   S -- requests: maintenance, storage, fleet --> A[10.0 Assets]
   S -- requests: corrective action, obligations --> RC[11.0 Risk and compliance]
   S -- request: bill of materials revision --> P
@@ -83,7 +84,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Authority | A person switches the function on, approves every requisition, order and plan, signs every supplier contract and decides every lot disposition. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
 | Behavior | Lifecycles of the kinds under Build contracts, in shared shapes. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | Record types owned at 4.0 or at a process group, and Supply chain's policies and controls, owned at the venture (the contract page, "Owners placed by T5 and T8"). | The bill of materials from Products; sales orders, recalls and return authorisations; policy and control kinds: `C2.11:policy`, `C2.11:control`. |
-| Derivation | Computed: the switch's proposal, stock position, available to promise, supplier performance, landed cost and the others on the contract page. Compiled: the master production schedule and the quality specification. | The one forecast, the business's. |
+| Derivation | Computed: the switch's proposal, stock position, available to promise, supplier performance, landed cost and the others on the contract page. Compiled: the master production schedule and the quality specification. | Finance's figures. |
 | Effects | None of its own. A purchase order leaves through External relationships, a payment through Finance. | Customs declarations: `C2.9:customs-declaration`. |
 | Observation | Every write and decision lands on the timeline through the door. | None. |
 
@@ -199,7 +200,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Products view | Owner of the product and of the bill of materials (decision PD-3); Supply chain reads both and writes neither. |
 | The Marketing and sales view | Owner of the sales order, which demand, warehousing and shipping read (`C2.3:sales-order`). |
 | The Customer service view | Owner of return authorisations and recalls (`C2.6:return-authorisation`, `C2.6:recall`). |
-| The Finance view | Owner of the budget, invoices and customs declarations (`C2.9:customs-declaration`). The forecast should drop the kind production (contract page, Findings). |
+| The Finance view | Reads our demand forecast; owns the budget, invoices and customs declarations (`C2.9:customs-declaration`). |
 | The Risk and compliance view | Owner of risks, obligations, corrective actions and the continuity plan (`C2.11:corrective-action`, `C2.11:continuity-plan`); the policy and control kinds sit there, and their owner is the venture (`C2.11:policy`, `C2.11:control`). |
 | The External relationships view | Sends purchase orders and specifications, and keeps supplier contracts with the other contracts (`C2.12:contract`). |
 | The venture view | Rules R1 to R10; R7 keeps one forecast. |

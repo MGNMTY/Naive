@@ -27,13 +27,14 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | lot | 4.3.1.4, 4.3.1.7, 4.3.2.1, 4.3.2.2, 4.3.3.4, 4.3.4.2 | 4.3 | 4.3 | production.json, one file per entry |
 | shipment | 4.4.2.1, 4.4.2.2, 4.4.2.4, 4.4.2.5, 4.4.3.2, 4.4.3.4, 4.4.3.8, 4.4.4.1, 4.4.5.1, 4.4.5.2, 4.4.5.3 | 4.4 | 4.4 | logistics-and-warehousing.json, one file per entry |
 | stock-count | 4.4.3.5, 4.4.3.6, 4.4.3.7 | 4.4.3 | 4.4 (lifted) | logistics-and-warehousing.json, one file per entry |
+| forecast | 4.1.2.1, 4.1.2.5; Finance's 9.1.2; Customer Service's 6.2.1.1 for customer contacts; Service Delivery may write its own (EE-658) | the business | venture (0) | finance/forecasts, one file per forecast |
 | supplier-capacity | 4.1.3.3 | 4.1.3.3 | 4.1 (lifted) | supply-chain/supplier-capacities, one file per entry |
 | distribution-limit | 4.1.6.1, 4.1.6.2, 4.1.6.3, 4.1.6.4 | 4.1.6 | 4.1 (lifted) | supply-chain/distribution-limits, one file per limit |
 | request-for-quotation | 4.2.4.3 | 4.2.4.3 | 4.2 (lifted) | supply-chain/requests-for-quotation, one file per request |
 | plant-event | 4.3.2.3 | 4.3.2.3 | 4.3 (lifted) | supply-chain/plant-events, one file per event |
 | plant-alarm | 4.3.2.5 | 4.3.2.5 | 4.3 (lifted) | supply-chain/plant-alarms, one file per alarm |
 
-The last five rows were added on 2026-12-29 by the same two rules, from the activities that write each type.
+The last five rows were added on 2026-12-29 by the same two rules, from the activities that write each type. The owner of the forecast is EE-658's.
 
 The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) also wrote the inspection, T8 would put its owner at 4.0. In this draft receiving starts a run of 4.3.3 instead.
 
@@ -47,7 +48,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Input | product | Products (2.0) | 11 | 4.1.1, 4.1.2, 4.1.3, 4.1.8 |
 | Input | budget | Finance (9.0) | 3 | 4.1.1, 4.1.6, 4.2.1, 4.2.2, 4.2.3, 4.2.4 |
 | Input | spend-register | Finance (9.0) | 3 | 4.2.1 |
-| Input | forecast | the business (0), the one forecast (C1 R7) | 3 | 4.1.2, 4.1.3, 4.1.4, 4.1.5, 4.2.2 |
+| Input | forecast | the business: our own demand forecast from 4.1.2, and Finance's of money (EE-658) | 3 | 4.1.2, 4.1.3, 4.1.4, 4.1.5, 4.2.2 |
 | Input | invoice | Finance (9.0) | 6 | 4.2.4, 4.4.4 |
 | Input | fixed-asset | Assets (10.0) | 11 | 4.1.1, 4.1.6, 4.3.1, 4.3.2, 4.3.3, 4.4.4 |
 | Input | lease | Assets (10.0) | 4 | 4.1.5, 4.1.6 |
@@ -65,7 +66,7 @@ The checker test confirms the point that shaped 4.3.3: if receiving (4.4.3.2) al
 | Control | the switch-on decision (a person's, on code's proposal) | venture (0), a B6 decision | 0 | every process of 4.0 |
 | Control | decision rights, the spend-money decision class; regulatory obligations | venture (0); Risk and compliance (11.0) | 0 for decision rights | see the process contracts |
 | Control | Supply chain's own policies (sourcing, outsourcing, labor and materials, capital expense, deployment, delivery service) and the sourcing controls | venture (0) owns the record types; Supply chain writes these | written here (section 4) | see the process contracts |
-| Output | supplier, purchase-order, requisition, shipment, inventory-item, lot, inspection, production-order, procurement-plan, production-strategy, quality-standard, distribution-limit, supplier-capacity, request-for-quotation, plant-event, plant-alarm, stock-count; Supply chain's policies and controls | Supply chain | | read by Finance (purchase orders, receipts, landed cost), Products (quality standards and item specifications), Customer service (shipments, lots for recalls), Risk and compliance (inspections) |
+| Output | supplier, purchase-order, requisition, shipment, inventory-item, lot, inspection, production-order, procurement-plan, production-strategy, quality-standard, distribution-limit, supplier-capacity, request-for-quotation, plant-event, plant-alarm, stock-count, forecast (of demand; the business owns the type); Supply chain's policies and controls | Supply chain | | read by Finance (purchase orders, receipts, landed cost, demand forecasts), Products (quality standards and item specifications), Customer service (shipments, lots for recalls), Risk and compliance (inspections) |
 | Output (Computed) | supply-chain-switch, stock-position, product-availability, available-to-promise, supplier-performance, landed-cost and the others in section 13 | Supply chain | | computed on read, never stored (C1 R6) |
 | Output (Compiled) | master-production-schedule, quality-specification | Supply chain | | B9 |
 | Mechanism | supply chain agent, code, the founder or a delegated person, people on the floor, partner feeds imported through the door | | | |
@@ -76,11 +77,11 @@ Inbound: a process imports a record that does not exist yet.
 
 | Id | Record type | Importer | Owner asked | Note |
 |---|---|---|---|---|
-| RQ1 | forecast | 4.1.3 | Finance (9.0), the one forecast | 0 producers today; Finance records the demand forecast from 4.1.2's request (RO4), so this joins RO4 |
-| RQ2 | forecast | 4.1.4 | Finance (9.0) | joins RQ1 |
-| RQ3 | forecast | 4.1.5 | Finance (9.0) | joins RQ1 |
-| RQ4 | forecast | 4.1.2 | Finance (9.0) | joins RQ1: 4.1.2 reads the last forecast to compute accuracy |
-| RQ5 | forecast | 4.2.2 | Finance (9.0) | joins RQ1 |
+| RQ1 | forecast | 4.1.3 | 4.1.2, our own | settled by EE-658: 4.1.2 writes the demand forecast that 4.1.3 reads |
+| RQ2 | forecast | 4.1.4 | 4.1.2, our own | joins RQ1 |
+| RQ3 | forecast | 4.1.5 | 4.1.2, our own | joins RQ1 |
+| RQ4 | forecast | 4.1.2 | 4.1.2, its own last one | joins RQ1: 4.1.2 reads the last forecast to compute accuracy |
+| RQ5 | forecast | 4.2.2 | 4.1.2, our own | joins RQ1 |
 | RQ6 | sales-order | 4.1.2 | Marketing and Sales (3.0) | 0 producers today; sales-order replaces the retired deal (C1 R7) |
 | RQ7 | sales-order | 4.1.5 | Marketing and Sales (3.0) | joins RQ6 |
 | RQ8 | sales-order | 4.4.3 | Marketing and Sales (3.0) | joins RQ6 |
@@ -102,7 +103,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO1 | 4.1.1 | withdrawn: 4.1.1 writes the labor and materials, outsourcing and capital expense policies itself | none: Supply chain writes it itself (every function writes its own policies and controls, Torian, 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst) |
 | RO2 | 4.1.1 | procedure (standard operating procedures) | Capabilities (13.0), owner of process |
 | RO3 | 4.1.1 | infrastructure for the workplace | Assets (10.0), owner of fixed-asset and lease |
-| RO4 | 4.1.2 | demand forecast (and its revisions) | Finance (9.0), which writes the one forecast (C1 R7); its owner is the business (0) |
+| RO4 | 4.1.2 | demand forecast (and its revisions) | nobody any more: 4.1.2 writes it and Finance reads it (EE-658) |
 | RO5 | 4.1.5 | storage facility | Assets (10.0) |
 | RO6 | 4.1.7 | sourcing relationship | 4.2, owner of supplier (inside the function; rises to 4.0) |
 | RO7 | 4.1.7 | withdrawn: 4.1.7.3 writes the dynamic deployment policy itself | none, as RO1 |
@@ -184,7 +185,7 @@ The light fold listed none. These are the items the brief, the switch and the cr
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
 | 4.1.1 | a person switches 4.1 on (proposed at the first physical product), or a goal or product line changes; today's supply-chain intake opens the first run | production-strategy | production-strategy, policy, request: procedure, request: infrastructure | goal, constraints, product, budget, fixed-asset, supplier | 4.1 |
-| 4.1.2 | a planning period ends, a sales order lands outside the forecast band, or 4.1 switches on | request: demand forecast | request: demand forecast, decision: consensus forecast and method, available-to-promise, forecast-accuracy | product, opportunity, sales-order, forecast, stock-position, production-order, relationship | B6 or B8 node |
+| 4.1.2 | a planning period ends, a sales order lands outside the forecast band, or 4.1 switches on | forecast | forecast, request: demand forecast, decision: consensus forecast and method, available-to-promise, forecast-accuracy | product, opportunity, sales-order, forecast, stock-position, production-order, relationship | 0 |
 | 4.1.3 | a demand forecast is recorded, a bill of materials changes, or a supplier's capacity changes | procurement-plan | procurement-plan, supplier-capacity, inventory-item, production-strategy, request: bill of materials revision | forecast, product, production-strategy, supplier, supplier-contract, purchase-order, stock-position, bill-of-materials | 4.0 |
 | 4.1.4 | a demand forecast or the constrained materials plan is accepted, or a week of the short horizon closes | production-order | production-order, production-network-model, master-production-schedule | forecast, procurement-plan, production-strategy, bill-of-materials, stock-position, available-to-promise | 4.0 |
 | 4.1.5 | a demand forecast is recorded, a destination or partner is added, or attainment falls below its line | procurement-plan | procurement-plan, inventory-item, dispatch-attainment, landed-cost, capacity-utilization, request: storage facility | forecast, sales-order, lease, stock-position, supplier, shipment, purchase-order, relationship | 4.0 |
@@ -210,7 +211,7 @@ Computed outputs and the element that computes each: supply-chain-switch (4.0, a
 
 ## Findings for other views (not changed here)
 
-- The forecast's schema says a master production schedule is a forecast of kind production; the C2.4 light fold says planned production orders. Two records for one concept (C1 R7). The rule that no fact is stored twice gives planned production orders, so the forecast should drop its kind production.
+- The forecast schema says a master production schedule is a forecast of kind production; the C2.4 light fold says planned production orders. Two records for one concept (C1 R7). The rule that no fact is stored twice gives planned production orders, so the forecast should drop its kind production.
 - inventory-item stores on_hand and committed, and lot stores a disposition that shipments already say. Under C1 R6 these are derived; record-types.json should drop or compute them (not built).
 - product.offering cannot tell a physical product from software (both are product). The switch for functions 4 and 5 needs a product form (RQ18); C2.2 should answer it, and C2.5 should use the same field for its own switch.
 - APQC 4.2 Procure materials and services covers services, so the department note 'only for physical goods' (departments.json) is too narrow for 4.2: the rule result is that 4.2 runs for a services business.

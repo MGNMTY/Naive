@@ -17,12 +17,14 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 | [Put a service live and run it](./run-a-service.md) | `run-a-service.use.ts`, in the folder of process group 5.3 | works |
 | [Invite a person to an interview](./invite-a-person.md) | `invite-a-person.use.ts`, in the folder of process 1.1.2 | not built: 6 of 7 steps fail |
 | Start anywhere on the first day | `start-anywhere.use.ts`, in the folder of the functions | All 8 steps as they should be |
+| Be told what Supply Chain lacks | `ask-for-what-is-missing.use.ts`, in the folder of the Supply Chain function | All 3 steps as they should be |
 | Ask the write command what a record needs | `write-says-what-it-needs.use.ts`, in the folder of the interfaces | All 5 steps as they should be |
 | Draft the strategy before there is a test plan | `draft-before-the-test-plan.use.ts`, in the folder of Strategy | All 10 steps as they should be |
 | Start anywhere, with the records on Postgres | `start-on-postgres.use.ts`, beside the tables | All 10 steps as they should be. Local Postgres, with the business put there first |
 | Start with any part of the work on people | `start-with-people.use.ts`, in the folder of Human Capital | All 6 steps as they should be |
 | Pay a bill once, issue an entry that balances, hold a changed budget | `keep-the-books-right.use.ts`, in the folder of Finance | All 12 steps as they should be |
 | [Chase an unpaid bill](./chase-an-unpaid-bill.md) | `chase-an-unpaid-bill.use.ts`, in the folder of process 9.2.4 | 10 of 11 steps as they should be. A receipt that comes in while the process waits does not reach the open question |
+| Settle a warranty claim, from the customer's message to the last check | `settle-a-warranty-claim.use.ts`, in the folder of Customer Service | All 20 steps as they should be |
 | [Get a pricing strategy to choose](./choose-a-pricing-strategy.md) | `choose-a-pricing-strategy.use.ts`, in the folder of process 3.2.3 | 14 of 15 steps as they should be. The answer about the product does not take its status. Local Postgres, with the business put there first |
 
 A feature that is not in this table was never played. Say so, and do not report it as verified because another one was.

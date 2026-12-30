@@ -8,11 +8,12 @@ import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E2_1_2, E2_1_3, E2_1_4 } from "../../../products/handles.ts";
 import { E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { AccessAndRetentionDecision, CustomerServiceAgent, ProductRegistration } from "../../../shared/owed.ts";
+import { AccessAndRetentionDecision, CustomerServiceAgent } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { CustomerAccount } from "../../../../records/types/customer-account.record.ts";
 import { Consent } from "../../../../records/types/consent.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
+import { ProductRegistration } from "../../../../records/types/product-registration.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
@@ -24,7 +25,7 @@ const CustomerRegisteredUnit = owed("customer-registered-unit", "trigger", "an e
 // APQC PCF 8.0, element 20605, name: "Register products"
 // APQC PCF 8.0, element 20605, definition: "Filing product registrations."
 // Ours, printed from the slots below, name: "Record the information about which customer holds which unit of a product"
-// Ours, printed from the slots below, definition: "Record the information about which customer holds which unit of a product, so that anyone who may see it can rely on what is on record about which customer holds which unit of a product. What it says is stated by the product registration record. Where it comes from is stated by the sales order record and the relationship record. What it is used for is stated by the support case record and the recall record. That it is right is shown by the sales order record. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when a registrable unit is sold or a customer registers a unit. It reads the product, sales order and relationship records. It is held to the consent record. The customer service agent performs it. It writes the product registration and customer account records."
+// Ours, printed from the slots below, definition: "Record the information about which customer holds which unit of a product, so that anyone who may see it can rely on what is on record about which customer holds which unit of a product. What it says is stated by the product registration record. Where it comes from is stated by the sales order record and the relationship record. What it is used for is stated by the support case record and the recall record. That it is right is shown by the sales order record. Who may see and change it is stated by the access and retention decision. How long it is kept is stated by the access and retention decision. It starts when a registrable unit is sold or a customer registers a unit. It reads the product, sales order, relationship and support case records. It is held to the consent record. The customer service agent performs it. It writes the product registration and customer account records."
 export const e6_3_1: Element = {
   id: "6.3.1", level: 3, parent: E6_3,
   pcf_id: 20605,
@@ -46,6 +47,7 @@ export const e6_3_1: Element = {
     { record: Product, place: "inside" },
     { record: SalesOrder, place: "inside" },
     { record: Relationship, place: "inside" },
+    { record: SupportCase, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: Consent, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),

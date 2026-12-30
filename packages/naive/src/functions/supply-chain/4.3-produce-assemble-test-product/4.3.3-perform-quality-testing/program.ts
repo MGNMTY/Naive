@@ -2,9 +2,12 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_3_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
+import { performRootCauseAnalysisRule } from "./4.3.3.6-perform-root-cause-analysis/perform-root-cause-analysis.ts";
+import { create } from "../../../../engine/program/acts.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { raises } from "../../raise.ts";
+import { Inspection } from "../../../../records/types/inspection.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 
 export const program = process(e4_3_3, {
   title: "Perform quality testing",
@@ -41,11 +44,8 @@ export const program = process(e4_3_3, {
     }),
     "4.3.3.6": activity({
       title: "Perform root cause analysis",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {},
+      ...raises("4.3.3.6", "Ask for corrective action on each failed inspection", create(Request, "id", { ids: ["wants-corrective-action--inspection--"] }), [Inspection], performRootCauseAnalysisRule),
     }),
   },
   triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, PurchaseOrder],
 });

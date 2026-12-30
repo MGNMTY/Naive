@@ -2,9 +2,16 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e6_3_4 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { activity, changed, process, reaches, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
+import { TeamPlan } from "../../../../records/types/team-plan.record.ts";
+import { raises } from "../../activity-tasks.ts";
+import { doneWhen, opensOn, requestLost } from "../open-work.ts";
+import { workToSchedule } from "./6.3.4.2-identify-and-schedule-resources-to-meet-service-requirements/schedule-the-work.ts";
+
+const toSchedule = { says: "a case asks for service that is still to do", needs: [SupportCase], due: workToSchedule, lost: { type: Request, gone: requestLost("6.3.4.2", workToSchedule) } };
 
 export const program = process(e6_3_4, {
   title: "Service products",
@@ -21,12 +28,9 @@ export const program = process(e6_3_4, {
     }),
     "6.3.4.2": activity({
       title: "Identify and schedule resources to meet service requirements",
-      entry: unwritten,
-      exit: unchecked,
-      tasks: {
-        "6.3.4.2.1": task.hole("Create resourcing plan and schedule", "not written yet"),
-        "6.3.4.2.2": task.hole("Create service order fulfillment schedule", "not written yet"),
-      },
+      entry: opensOn(toSchedule),
+      exit: doneWhen("each piece of open service work has its schedule asked for", Request, [SupportCase], workToSchedule),
+      tasks: raises("6.3.4.2", { title: "Ask for the schedule of the work", reads: [SupportCase], mayRead: [TeamPlan], due: workToSchedule, gone: toSchedule.lost.gone }),
     }),
     "6.3.4.3": activity({
       title: "Provide service to specific customers",
@@ -50,6 +54,10 @@ export const program = process(e6_3_4, {
       },
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, SupportCase],
+  triggers: [
+    { kind: "request" },
+    reaches(SupportCase, "created", { reason: ["service"] }),
+    changed(SupportCase, ["reason", "summary", "due", "order", "status"]),
+    changed(TeamPlan, ["roles"]),
+  ],
 });

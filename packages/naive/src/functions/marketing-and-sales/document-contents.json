@@ -9561,7 +9561,7 @@
      "item": "The weighted sales forecast for each quarter",
      "state": "absent",
      "fix": "other-record",
-     "note": "The figure is worked out from every deal's value, chance and date, and goes in forecast.lines[].amount for each forecast.lines[].period on a forecast whose forecast.kind is sales. The business owns that record.",
+     "note": "The figure is worked out from every deal's value, chance and date, and goes in forecast.lines[].amount for each forecast.lines[].period on a forecast whose forecast.kind is sales. The whole business owns that record.",
      "fields": [],
      "holder": "forecast"
     },
@@ -10550,7 +10550,7 @@
      "item": "What the work is expected to cost and earn, and what that assumes",
      "state": "absent",
      "fix": "add-field",
-     "note": "This activity wrote no record when this was compared. forecast.lines[].amount.value holds cost and revenue by period and forecast.assumptions what they rest on, but no field says which opportunity a forecast is for. The business owns the forecast, and a field that names the sale is asked for.",
+     "note": "This activity wrote no record when this was compared. forecast.lines[].amount.value holds cost and revenue by period and forecast.assumptions what they rest on, but no field says which opportunity a forecast is for. The whole business owns the forecast, and it is asked for a field that names the sale.",
      "fields": [],
      "holder": "forecast"
     },

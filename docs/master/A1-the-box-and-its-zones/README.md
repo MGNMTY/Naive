@@ -241,7 +241,7 @@ sequenceDiagram
   Fo->>R: signed act: accept takeaway
   X->>R: output at 12's boundary: inbound question
   Note over X,R: boundary arrow (not built)
-  R->>Fi: request routed to the owner of the forecast record type (T5, T8)
+  R->>Fi: request routed to Finance, which forecasts cash
   Note over R,Fi: request: open, rises to the lowest common ancestor (B8; the code's handoff kind is built; routing by owner not built)
   Fi->>Fi: code step computes burn from the ledger (not built)
   Fi->>R: writes forecast; output crosses Finance's boundary

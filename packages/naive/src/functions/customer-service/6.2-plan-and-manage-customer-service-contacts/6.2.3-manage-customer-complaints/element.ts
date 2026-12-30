@@ -6,11 +6,14 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { IssueTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ComplaintAnalysis, ComplaintAnalysisComputation, CustomerServiceAgent, FileBugRequest, HelpArticle, InternationalComplaintsHandlingStandardControl, PayRedressRequest, RedressDecision, ReplyDocument } from "../../../shared/owed.ts";
+import { ComplaintAnalysis, ComplaintAnalysisComputation, CustomerServiceAgent, FileBugRequest, InternationalComplaintsHandlingStandardControl, PayRedressRequest, RedressDecision, ReplyDocument } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Activity } from "../../../../records/types/activity.record.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
+import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
@@ -25,7 +28,7 @@ const CaseReclassedAsComplaint = owed("case-reclassed-as-complaint", "trigger", 
 // APQC PCF 8.0, element 10389, name: "Manage customer complaints"
 // APQC PCF 8.0, element 10389, definition: "Obtaining customer complaints online or by phone. Direct these complaints to higher- level representatives as appropriate. Resolve them. Respond to customers."
 // Ours, printed from the slots below, name: "Manage each issue with anything a customer complains about"
-// Ours, printed from the slots below, definition: "Manage each issue with anything a customer complains about, so that what has gone wrong with anything a customer complains about is put right, and does not come back. What went wrong is stated by the support case record. Whom it harms, and how badly, is stated by the support case record. Why it happened is stated by the support case record and the bug record. What puts it right is stated by the redress decision. Who answers for it is stated by the support case record. That it is over is shown by the support case record. It starts when a customer request is classed as a complaint or a support case is reclassed as a complaint. It reads the request, activity, support policy, product, bug, obligation, risk, help article and relationship records. It is held to the support policy, decision rights and international complaints handling standard records. The customer service agent performs it. It writes the support case and help article records. It records the redress decision. It raises a request to pay redress and a request to file bug. It computes complaint analysis. It compiles reply."
+// Ours, printed from the slots below, definition: "Manage each issue with anything a customer complains about, so that what has gone wrong with anything a customer complains about is put right, and does not come back. What went wrong is stated by the support case record. Whom it harms, and how badly, is stated by the support case record. Why it happened is stated by the support case record and the bug record. What puts it right is stated by the redress decision. Who answers for it is stated by the support case record. That it is over is shown by the support case record. It starts when a customer request is classed as a complaint or a support case is reclassed as a complaint. It reads the request, activity, support policy, product, bug, obligation, risk, knowledge article, relationship and metric records. It is held to the support policy, decision rights and international complaints handling standard records. The customer service agent performs it. It writes the support case, knowledge article and metric reading records. It records the redress decision. It raises a request to pay redress and a request to file bug. It computes complaint analysis. It compiles reply."
 export const e6_2_3: Element = {
   id: "6.2.3", level: 3, parent: E6_2,
   pcf_id: 10389,
@@ -42,10 +45,11 @@ export const e6_2_3: Element = {
     { record: SupportCase, type: "stored", place: "inside" },
     { record: RedressDecision, type: "stored", place: "inside" },
     { record: ReplyDocument, type: "compiled", place: "inside" },
-    { record: HelpArticle, type: "stored", place: "inside" },
+    { record: KnowledgeArticle, type: "stored", place: "inside" },
     { record: ComplaintAnalysis, type: "computed", place: "inside", by: ComplaintAnalysisComputation },
     { record: PayRedressRequest, type: "stored", place: "inside" },
     { record: FileBugRequest, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","compiled","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -56,8 +60,9 @@ export const e6_2_3: Element = {
     { record: Bug, place: "inside" },
     { record: Obligation, place: "inside" },
     { record: Risk, place: "inside" },
-    { record: HelpArticle, place: "inside" },
+    { record: KnowledgeArticle, place: "inside" },
     { record: Relationship, place: "inside" },
+    { record: Metric, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: SupportPolicy, source: E6 },

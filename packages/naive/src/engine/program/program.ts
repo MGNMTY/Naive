@@ -98,8 +98,8 @@ export type Behind = {
 /** One search a run made, as a record that names its searches holds it. */
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
 
-/** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. */
-export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean; readonly ownOf?: OwnReads };
+/** An entry guard: pure, over facts, with the sentence it stands for, the record types it reads and the activities it needs met. `lacks` says only the part that does not hold yet, for a guard with more than one part. `rests` says when a closed guard waits for something to happen, and no record lacks a part: then nobody is asked to change a record that is right as it stands. `awake` is a joined guard without its parts that rest, so what the others lack is still asked for, and null while no part rests. */
+export type Guard = { readonly says: string; readonly lacks?: (_f: Facts) => string; readonly reads: readonly string[]; readonly needs?: readonly string[]; readonly holds: (_f: Facts) => boolean; readonly rests?: (_f: Facts) => boolean; readonly awake?: (_f: Facts) => Guard | null; readonly ownOf?: OwnReads };
 /**
  * What an exit check answers. `lowers`, on a passing verdict, says the activity is met on a weaker footing (none found,
  * an optional input missing), which grades the run lower (B16 section 5).
@@ -141,6 +141,11 @@ export const both = (...guards: readonly Guard[]): Guard => ({
   reads: [...new Set(guards.flatMap((g) => g.reads))],
   needs: [...new Set(guards.flatMap((g) => g.needs ?? []))],
   lacks: (f) => guards.filter((g) => !g.holds(f)).map((g) => lackOf(g, f)).join(", and "),
+  rests: (f) => { const left = guards.filter((g) => !g.holds(f)); return left.length > 0 && left.every((g) => g.rests?.(f) === true); },
+  awake: (f) => {
+    const now = guards.flatMap((g) => (!g.holds(f) && g.rests?.(f) === true ? [] : [g.awake?.(f) ?? g]));
+    return now.length === guards.length && now.every((g, i) => g === guards[i]) ? null : both(...now);
+  },
   holds: (f) => guards.every((g) => g.holds(f)),
 });
 
@@ -201,8 +206,8 @@ export const anyOf = (...checks: readonly Check[]): Check => ({
 export const ofOwn = <T extends Guard | Check>(process: string, g: T, first: OwnRecords, ...more: readonly OwnRecords[]): T => {
   const own: T = { ...g, ownOf: { process, places: new Map([first, ...more].map((o) => [placeOf(o.own), o])) } };
   if ("check" in g) return { ...own, check: (f: Facts) => g.check(shownTo(own, f)) };
-  const { lacks } = g;
-  return { ...own, ...(lacks ? { lacks: (f: Facts) => lacks(shownTo(own, f)) } : {}), holds: (f: Facts) => g.holds(shownTo(own, f)) };
+  const { lacks, rests, awake } = g;
+  return { ...own, ...(lacks ? { lacks: (f: Facts) => lacks(shownTo(own, f)) } : {}), ...(rests ? { rests: (f: Facts) => rests(shownTo(own, f)) } : {}), ...(awake ? { awake: (f: Facts) => { const now = awake(shownTo(own, f)); return now && ofOwn(process, now, first, ...more); } } : {}), holds: (f: Facts) => g.holds(shownTo(own, f)) };
 };
 /** The facts a guard or a check is shown: of a type it looks at only its own process's records of, those. Pure. */
 const shownTo = ({ ownOf }: Guard | Check, f: Facts): Facts => ownOf ? { ...f, records: narrowed(ownOf.places, f.records, ownOf.process) } : f;

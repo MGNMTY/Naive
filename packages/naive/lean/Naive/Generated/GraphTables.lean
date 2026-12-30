@@ -361,6 +361,8 @@ def connection : Table := {
 }
 /-- The construction-plan kind's table, as describe in machine.ts gives it. -/
 def construction_plan : Table := audit
+/-- The contact-review kind's table, as describe in machine.ts gives it. -/
+def contact_review : Table := account_reconciliation
 /-- The content-group kind's table, as describe in machine.ts gives it. -/
 def content_group : Table := access_grant
 /-- The continuity-plan kind's table, as describe in machine.ts gives it. -/
@@ -1337,6 +1339,8 @@ def product_phase : Table := {
     { src := "platform", event := "recycle", to := some "scale", guards := [] }
   ]
 }
+/-- The product-registration kind's table, as describe in machine.ts gives it. -/
+def product_registration : Table := access_grant
 /-- The production-order kind's table, as describe in machine.ts gives it. -/
 def production_order : Table := exercise
 /-- The production-strategy kind's table, as describe in machine.ts gives it. -/
@@ -1459,6 +1463,34 @@ def reasoning_loop : Table := {
 }
 /-- The recall kind's table, as describe in machine.ts gives it. -/
 def «recall» : Table := advice_given
+/-- The recall-holder kind's table, as describe in machine.ts gives it. -/
+def recall_holder : Table := {
+  states := [
+    { name := "absent", stage := .absent, absorbing := false },
+    { name := "open", stage := .«open», absorbing := false },
+    { name := "in-progress", stage := .«open», absorbing := false },
+    { name := "resolved", stage := .done, absorbing := false },
+    { name := "closed", stage := .done, absorbing := true },
+    { name := "withdrawn", stage := .gone, absorbing := true }
+  ],
+  events := [
+    { kind := "create", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "start", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "resolve", cls := .act, fire := .codeOrPerson, agent := .hold, overridable := false },
+    { kind := "reopen", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "close", cls := .act, fire := .person, agent := .hold, overridable := false },
+    { kind := "withdraw", cls := .act, fire := .person, agent := .hold, overridable := false }
+  ],
+  moves := [
+    { src := "absent", event := "create", to := some "open", guards := [] },
+    { src := "open", event := "start", to := some "in-progress", guards := [] },
+    { src := "in-progress", event := "resolve", to := some "resolved", guards := [] },
+    { src := "resolved", event := "reopen", to := some "in-progress", guards := [] },
+    { src := "resolved", event := "close", to := some "closed", guards := [] },
+    { src := "open", event := "withdraw", to := some "withdrawn", guards := [] },
+    { src := "in-progress", event := "withdraw", to := some "withdrawn", guards := [] }
+  ]
+}
 /-- The recipe kind's table, as describe in machine.ts gives it. -/
 def recipe : Table := {
   states := [
@@ -1570,6 +1602,8 @@ def requisition : Table := asset_booking
 def research_synthesis : Table := account_reconciliation
 /-- The return-authorisation kind's table, as describe in machine.ts gives it. -/
 def return_authorisation : Table := asset_booking
+/-- The returned-item kind's table, as describe in machine.ts gives it. -/
+def returned_item : Table := recall_holder
 /-- The risk kind's table, as describe in machine.ts gives it. -/
 def risk : Table := {
   states := [
@@ -1920,6 +1954,8 @@ def supplier : Table := {
     { src := "suspended", event := "retire", to := some "retired", guards := [] }
   ]
 }
+/-- The supplier-recovery-claim kind's table, as describe in machine.ts gives it. -/
+def supplier_recovery_claim : Table := contract
 /-- The support-case kind's table, as describe in machine.ts gives it. -/
 def support_case : Table := {
   states := [
@@ -1994,6 +2030,8 @@ def user_account : Table := access_grant
 def variance_explanation : Table := account_reconciliation
 /-- The venture-data-model kind's table, as describe in machine.ts gives it. -/
 def venture_data_model : Table := account_reconciliation
+/-- The warranty-claim kind's table, as describe in machine.ts gives it. -/
+def warranty_claim : Table := advice_given
 /-- The warranty-claim-code kind's table, as describe in machine.ts gives it. -/
 def warranty_claim_code : Table := access_grant
 /-- The waste-manifest kind's table, as describe in machine.ts gives it. -/
