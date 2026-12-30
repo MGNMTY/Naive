@@ -78,7 +78,7 @@ export interface BuildFacts {
   readonly about: string | null;
   /** Its record holds a specification. */
   readonly specified: boolean;
-  /** The plan line its record names is on main. */
+  /** The plan line its record names is on main, or the change brings it (EE-777). */
   readonly planLine: boolean;
   /** The views its record realizes. */
   readonly realizes: readonly string[];
@@ -176,7 +176,7 @@ const REQUIREMENT_ANSWERS: Answers<"Requirement Item", BuildFacts> = {
   "Requirement Item is briefly described.": by((f) => f.about !== null && f.about.trim() !== "", "its plan line does not say what it is about", (f) => f.about!),
   "The Requirement Item is logged.": by((f) => f.record, "it has no build record", "it has a build record"),
   "The origin of the Requirement Item is clear.": by((f) => f.decisions.length > 0, "its record cites no decision", (f) => `its record cites ${f.decisions.join(", ")}`),
-  "The value of implementing the Requirement Item is clear.": by((f) => f.planLine, "the plan line its record names is not on main", "its plan line is on main"),
+  "The value of implementing the Requirement Item is clear.": by((f) => f.planLine, "the plan line its record names is neither on main nor in the change", "its plan line is on main, or comes with the change"),
   "The Requirement Item is justified as necessary and achievable.": both(gated(2, "a file it changes is covered by no plan line", "a plan line covers every file it changes"), judged("The Requirement Item is justified as necessary and achievable.")),
   "The Requirement Item specification technique is selected.": by((f) => f.specified, "its record holds no specification", "its record holds a specification, the one form a build uses"),
   "The Requirement Item is described clearly, concisely, and consistently.": both(gated(1, "a view it realizes is missing or not verified", "a person verified each view it realizes"), judged("The Requirement Item is described clearly, concisely, and consistently.")),
@@ -197,7 +197,7 @@ export const REQUIREMENT_ITEM = alphaOf("Requirement Item", REQUIREMENT_ANSWERS)
 
 const ELEMENT_ANSWERS: Answers<"Software System Element", BuildFacts> = {
   "The need for the Software System Element is recognized.": by((f) => f.shown.unnamed.length === 0, (f) => `neither a view it realizes nor its design names ${some(f.shown.unnamed)}, which it adds`, "a view it realizes or its design names each part it adds"),
-  "The Software System Element’s expected behavior and responsibilities in the Software System are clear.": both(by((f) => f.planLine, "no plan line on main names its files", "a plan line on main names its files"),
+  "The Software System Element’s expected behavior and responsibilities in the Software System are clear.": both(by((f) => f.planLine, "the plan line its record names is neither on main nor in the change", "its plan line is on main, or comes with the change"),
     by((f) => f.shown.undescribed.length === 0, (f) => `no README of its package and no design describes ${some(f.shown.undescribed)}`, "a README of its package or its design describes each part it changes")),
   "Any additional Software Systems that need this Software System Element are identified.": by(() => true, "", (f) => none(f.shown.neededBy, (x) => `it is used by ${x}`, "no other code uses what it changes")),
   "The options about whether to buy or build the Software System Element have been explored.": by((f) => f.buildOrBuy !== null, "it does not say what was looked at before building", (f) => `looked at: ${f.buildOrBuy!.explored}`, early),

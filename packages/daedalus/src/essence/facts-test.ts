@@ -81,10 +81,11 @@ test("only the first gate that fails is named as failing, and a later gate is sa
   assert.ok(!way.some((w) => w.includes("no person agreed its specification")));
 });
 
-test("a plan line that came with the change is on main once the change landed, and not before", () => {
+test("a plan line that comes with the change counts from the start (EE-777), and one that is nowhere never does", () => {
   const brought = { ...seen, planLine: false };
-  assert.equal(factsOf(brought).planLine, false);
+  assert.equal(factsOf(brought).planLine, true);
   assert.equal(factsOf({ ...brought, github: { ...seen.github!, merged: true } }).planLine, true);
+  assert.equal(factsOf({ ...brought, planned: null }).planLine, false);
   assert.equal(factsOf({ ...brought, planned: null, github: { ...seen.github!, merged: true } }).planLine, false);
 });
 

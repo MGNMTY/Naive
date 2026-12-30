@@ -941,6 +941,7 @@ export const steps: Step[] = [
   ["a thing with named states and checklists, as Essence 1.2 writes one: its state is worked out on every read, and its generated chart lands on the same state run on the machine (EE-727)", "node", ["packages/statechart/src/alpha-test.ts"]],
   ["a build as the four things Essence 1.2 gives for it: each state from a fact Daedalus has, the three facts a new build must answer, and no item left out (EE-731, EE-736, EE-789)", "node", ["packages/daedalus/src/essence/build-things-test.ts"]],
   ["Essence's checklists stay in the standard's own words (EE-788), and every item is decided by a fact or a named judge", "node", ["packages/daedalus/src/essence/the-standard-test.ts"]],
+  ["how a build is read for its states and its judgements (EE-789): a change with one build is all that build's, and with a second build only its own commits are", "node", ["packages/daedalus/scripts/essence-read-test.ts"]],
   ["what is seen of a real build becomes the facts its four things are judged on, with nothing guessed, and the lines a person reads (EE-731, EE-736)", "node", ["packages/daedalus/src/essence/facts-test.ts"]],
   ["a build that is only a plan (EE-742): its Task needs no acceptance test, and is done when it is merged", "node", ["packages/daedalus/src/essence/plan-build-test.ts"]],
   ["what the state command asks GitHub of a build: the last run of each check on the pushed head, the verdict, the merge and the claim, and a failed read gives no fact (EE-731)", "node", ["packages/daedalus/src/essence/state-test.ts"]],

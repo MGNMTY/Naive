@@ -19,12 +19,12 @@ Ready means ready to start. What is checked after it has a state too, in the wor
 
 | Thing | States | What moves it on |
 |---|---|---|
-| Requirement Item | Identified, Described, Implemented, Verified | its plan line is on main; gates 1 to 4 pass and it has a rank; gate 6 passes and the tests pass on the pushed head; the verifier passes and it is merged |
-| Software System Element | Identified, Interfaces Agreed, Developed, Ready | its plan line is on main and buy or build was explored; gate 5 passes and buy or build is decided; gate 6 passes and the tests pass; the verifier passes, each outside system is proved, and it is merged |
+| Requirement Item | Identified, Described, Implemented, Verified | its plan line is on main or comes with the change (EE-777); gates 1 to 4 pass and it has a rank; gate 6 passes and the tests pass on the pushed head; the verifier passes and it is merged |
+| Software System Element | Identified, Interfaces Agreed, Developed, Ready | its plan line is there and buy or build was explored; gate 5 passes and buy or build is decided; gate 6 passes and the tests pass; the verifier passes, each outside system is proved, and it is merged |
 | Task | Identified, In Progress, Done | it realizes a view and names an acceptance test; it is taken; gate 6 passes and it is merged |
 | Bug | Detected, Located, Fixed, Closed | it is reported with a level; its file and line are known; a commit fixes it; a rerun no longer finds it |
 
-The table names the main facts. Every item of the standard's checklists has its own answer in [`build-things.ts`](../../../packages/daedalus/src/essence/build-things.ts), and `essence-state.ts --items` prints each one with how it stands and what says so. Three kinds of answer decide an item:
+The table names the main facts. Every item of the standard's checklists has its own answer in [`build-things.ts`](../../../packages/daedalus/src/essence/build-things.ts), and `essence-state.ts --items` prints each one of a build's three things with how it stands and what says so. No command prints a Bug's items yet. Three kinds of answer decide an item:
 
 | Answer | From |
 |---|---|
