@@ -58,7 +58,7 @@ const tracked = spawnSync("git", ["ls-files", "--cached", "--others", "--exclude
 const trackedFiles = tracked.status === 0 && tracked.stdout.trim() && !process.env.EE_ROOT ? tracked.stdout.trim().split("\n").filter((f) => existsSync(join(root, f))) : files(".").map((f) => relative(".", f));
 // tools/repos/ is vendored reference source (AGENTS.md, Vendored repositories), not Naive's files.
 const all = trackedFiles.filter((f) => !f.startsWith("tools/repos/"));
-const matches = (g: string) => all.filter((f) => globRegExp(g).test(f));
+const matches = (g: string) => { const re = globRegExp(g); return all.filter((f) => re.test(f)); };
 
 // Record types.
 const types = new Map<string, RecordType>();

@@ -26,6 +26,7 @@ import { join } from "node:path";
 import { actionScope } from "../core/action-scope.ts";
 import { functionList } from "./function-list.ts";
 import { isVentureDir, logicalFiles, ventureFile } from "../core/venture-paths.ts";
+import { oncePerPattern } from "../core/patterns.ts";
 import { scale } from "./canonical.ts";
 import { isComputedOnRead } from "../records/computed-on-read.ts";
 import { readDataModel, venturePaths } from "../records/index.ts";
@@ -67,7 +68,7 @@ const root = new URL("../../../..", import.meta.url).pathname;
 const load = (p: string) => JSON.parse(readFileSync(p, "utf8"));
 const PHASES: string[] = runSync(loadPhases()).map((p: { id: string }) => p.id);
 
-const glob = (g: string) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
+const glob = oncePerPattern((g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$"));
 
 /** Facts about a venture that the need-now conditions test. */
 export function factsOf(dir: string) {

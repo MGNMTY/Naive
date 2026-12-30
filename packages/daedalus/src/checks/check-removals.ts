@@ -162,7 +162,8 @@ const readAs = Effect.fnUntraced(function* <A>(schema: Schema.Codec<A, unknown>,
 });
 
 const git = Effect.fnUntraced(function* (root: string, args: readonly string[], ok: readonly number[]) {
-  const r = yield* runProcess({ feature: "daedalus removals", command: "git", args, cwd: root }).pipe(Effect.mapError(cannot("git")));
+  // Git matches the search over many names a hundred times slower where the locale is UTF-8, as on GitHub's machines.
+  const r = yield* runProcess({ feature: "daedalus removals", command: "git", args, cwd: root, env: { LC_ALL: "C" } }).pipe(Effect.mapError(cannot("git")));
   if (r.status === null || !ok.includes(r.status)) return yield* new CannotRun({ message: `git ${args[0]} at ${root}: ${r.stderr.trim()}` });
   return r.stdout;
 });
