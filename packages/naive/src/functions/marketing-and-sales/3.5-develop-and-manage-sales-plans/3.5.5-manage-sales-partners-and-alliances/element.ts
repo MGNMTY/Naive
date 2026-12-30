@@ -18,9 +18,9 @@ import { Party } from "../../../../records/types/party.record.ts";
 import { PublicAssets } from "../../../../records/types/public-assets.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
 import { PublishTerms } from "../../../../records/types/publish-terms.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { SalesOrder } from "../../../../records/types/sales-order.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const PartnerContractSigned = owed("partner-contract-signed", "trigger", "an event with no module yet", "a contract with a partner is signed");
 const PartnerReviewDue = owed("partner-review-due", "trigger", "a schedule with no module yet", "a partner's review falls due");
 

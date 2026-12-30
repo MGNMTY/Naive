@@ -4213,6 +4213,43 @@ export type ConnectionGrant = {
   scope: string;
 };
 
+/** One answer one person gave, on one day, to one use of their details, such as selling emails or being kept in mind for a job: yes or no, for which use, by which means and how they said it. It is never changed. Taking a yes back is a later answer of no, and whether a yes still stands is read from the newest answer. At <business>/business/consents/<id>.json (47 CFR 64.1200; 15 U.S.C. 7704; Cal. Civ. Code 1798.140(h); W3C Data Privacy Vocabulary 2.0). */
+export type Consent = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Whose answer it is, by party record id */
+  party: string;
+  /** The one use it is about, because a yes to one use is no yes to another */
+  purpose: "selling-messages" | "loyalty-program" | "feedback" | "future-jobs" | "service-contact" | "data-use" | "paperless-documents" | "other";
+  /** What they said: yes or no. A record is never changed, so taking a yes back is a later record whose answer is no, and the newest answer counts */
+  answer: "yes" | "no";
+  /** The means the answer covers, such as email or text message */
+  means?: ("email" | "phone-call" | "automatic-or-recorded-call" | "text-message" | "messaging-app" | "post" | "in-person")[];
+  /**
+   * The day they said so
+   * @format date
+   */
+  answered_on: string;
+  /** How the answer reached the business */
+  source: {
+    /** How they said it */
+    way: "web-form" | "email" | "phone" | "text-message" | "messaging-app" | "paper" | "in-person";
+  };
+  /** What they were told before they answered */
+  told?: {
+    /** The words they were shown or read, terms included */
+    wording: string;
+  };
+  /** The loyalty program id, when the yes is to joining one */
+  loyalty_program?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The venture's canonical constraints, at <venture>/strategy/constraints.json: what it must not do, whatever framework states its goals. */
 export type Constraints = {
   venture?: string;
@@ -4548,6 +4585,79 @@ export type ConstructionPlan = {
   }[];
   /** The scope changes this plan now takes in, by decision record id. Each holds what was altered and who agreed */
   changes?: string[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One exchange with a customer that was listened to or read again: how it was picked, the mark for each question asked of it and why, what the worker was told and answered, and what it teaches. At <business>/support/contact-reviews/<id>.json (ISO 18295-1:2017 customer contact centres (quality monitoring), coverage unproven). */
+export type ContactReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The exchange that was reviewed */
+  interaction: string;
+  /** How it was chosen, so the reviews are not only the bad ones */
+  picked: {
+    /** By chance, for a reason, or because someone asked */
+    how: "sample" | "reason" | "request";
+    /** The reason, or who asked */
+    why?: string;
+  };
+  /** What it was reviewed from, and that both sides knew and agreed */
+  recording?: {
+    /** A recording, the written exchange, or a person listening in */
+    source: "recording" | "text" | "live";
+    /** The customer was told and agreed */
+    customer_agreed?: boolean;
+    /** The worker was told */
+    employee_knew?: boolean;
+  };
+  /** One mark per question asked of the exchange */
+  marks: {
+    /** The question, as support-policy.quality_checks words it */
+    question: string;
+    /** Whether the exchange met it */
+    mark: "met" | "partly" | "not-met" | "does-not-apply";
+    /** What in the exchange shows it */
+    why: string;
+  }[];
+  /** Who or what gave the marks */
+  marked_by: {
+    /** A person or the judge */
+    kind: "person" | "judge";
+    /** The person's id or the judge's site */
+    id: string;
+  }[];
+  /**
+   * The day it was reviewed
+   * @format date
+   */
+  reviewed_on: string;
+  /** The worker whose exchange it was */
+  worker?: string;
+  /** What the worker was told */
+  told?: {
+    /** What they were told */
+    what: string;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** The person who told them */
+    by?: string;
+    /** What they answered */
+    answer?: string;
+  };
+  /** What it teaches: a gap in training, a knowledge article or a policy to mend */
+  teaches?: string[];
+  /** The review of the same exchange that this one corrects and replaces */
+  supersedes?: string;
   /**
    * When it last changed
    * @format date
@@ -6350,6 +6460,17 @@ export type CustomsDeclaration = {
   screening?: string;
   /** The payment id that settled the duty and tax */
   payment?: string;
+  /** What customs decided on the declaration */
+  customs_decision?: {
+    outcome?: "released" | "held-for-inspection" | "refused" | "seized";
+    /**
+     * The date of the decision
+     * @format date
+     */
+    decided_on?: string;
+    /** The reason given, where not released */
+    reason?: string;
+  };
   /** The people id of the person who certified the declaration, or of the person who authorised the broker to */
   declared_by?: string;
   /**
@@ -8642,6 +8763,104 @@ export type EmployeeCertificate = {
   updated?: string;
 };
 
+/** The plan of what the business tells its own people over one period, or about one project or change: what it should bring about, which groups are spoken to, by which channels, and each message planned, with who says it and on which day. The finished words of a message and the day it went out are another record. At <business>/business/employee-communications/<id>.json (ISO 9001:2015 clause 7.4; APQC PCF 8.0 7.1.1.7, 7.8.1, 8.1.3.5 and 13.4.2.4). */
+export type EmployeeCommunication = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** What the plan is called */
+  title: string;
+  /** The time it covers */
+  period: {
+    /**
+     * The first day it covers
+     * @format date
+     */
+    starts: string;
+    /**
+     * The last day it covers
+     * @format date
+     */
+    ends?: string;
+  };
+  /** What people should know, feel sure of or do afterwards */
+  aim: string;
+  /** What the plan is for, when it is for one piece of work and not for the business as a whole */
+  serves?: {
+    /** The project id it tells people about */
+    project?: string;
+    /** The change request id it tells people about */
+    change_request?: string;
+    /** The service ids it tells people about */
+    services?: string[];
+    /** The goal ids it tells people about */
+    goals?: string[];
+  };
+  /** The groups spoken to */
+  groups?: {
+    /** The group's short id inside this plan */
+    id: string;
+    /** What the group is called, such as the night shift or new managers */
+    name: string;
+    /** The org unit ids it is made of */
+    units?: string[];
+    /** The role ids it is made of */
+    roles?: string[];
+  }[];
+  /** The channels used, and who reads and runs each */
+  channels?: {
+    /** The channel's short id inside this plan */
+    id: string;
+    /** What it is called, such as the Monday stand-up or the staff newsletter */
+    name: string;
+    /** How it reaches people */
+    way: "in-person" | "meeting" | "course" | "visit" | "email" | "chat" | "app" | "website" | "paper" | "post" | "notice-board" | "other";
+    /** The ids of this plan's groups that read or hear it */
+    read_by?: string[];
+    /** Who runs it, by people record id */
+    keeper?: string;
+  }[];
+  /** Each message planned; a point told to two groups in two ways is two rows */
+  messages?: {
+    /** The planned message's short id inside this plan */
+    id: string;
+    /** The ids of this plan's groups it is for */
+    groups: string[];
+    /** What the group is to be told, in short: what changes for it and what stays */
+    says: string;
+    /** Why it is being done, as this group is to be told it */
+    reason?: string;
+    /** The id of this plan's channel it goes through */
+    channel?: string;
+    /** Who says it, or in whose name it goes, by people record id */
+    speaker?: string;
+    /** Who writes the words, by people record id */
+    writer?: string;
+    /** Who reads the words before they go, by people record id; words about a union are checked for any threat or promise */
+    checker?: string;
+    /** Where it falls beside the change, launch or course it is about */
+    moment?: "before" | "during" | "after";
+    /**
+     * The day the group is to hear it; the days put the groups in order
+     * @format date
+     */
+    send_on?: string;
+    /** How often it is said again */
+    repeats?: "once" | "daily" | "weekly" | "monthly" | "quarterly" | "yearly";
+    /** Where the group gets help or asks a question */
+    help?: string;
+  }[];
+  /** The employee communication plan id this one takes the place of; that one is then superseded */
+  replaces?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** How one kind of employee goes through the business from the job notice to the last day: each moment that counts, how it goes today and what people say of it, how it is meant to go and what it should bring, and what managers and tools do to make it so. It describes a kind of employee and never one person. At <business>/people/employee-journeys/<id>.json (ISO 10018:2020 people engagement; APQC PCF 8.0, 21639 Design the employee experience). */
 export type EmployeeJourney = {
   /** The business this record belongs to */
@@ -10441,6 +10660,8 @@ export type Forecast = {
     account?: string;
     /** The product id the line is for, on a sales or demand forecast */
     product?: string;
+    /** The stage of the product's life the amount falls in */
+    life_stage?: "development" | "launch" | "operation" | "retirement";
     /** What the figure on this line rests on: a record route, or the word estimate with its method */
     source?: string;
   }[];
@@ -10807,6 +11028,8 @@ export type FraudCase = {
      * @format date
      */
     disputed_on?: string;
+    /** How the dispute ended; absent while it is still open */
+    outcome?: "refunded" | "refused" | "withdrawn";
   }[];
   /** What was gathered and where it is kept */
   evidence?: {
@@ -12772,6 +12995,17 @@ export type Invoice = {
   contract?: string;
   /** Why this invoice credits or corrects an earlier one, from a fixed list so reasons can be counted (UBL DiscrepancyResponse) */
   correction_reason?: "billing-error" | "price" | "quantity" | "return" | "damaged" | "goodwill" | "dispute-settled" | "other";
+  /** What the customer answered about the bill, oldest first (Peppol Invoice Response) */
+  customer_response?: {
+    status: "received" | "in-process" | "under-query" | "accepted-with-conditions" | "accepted" | "rejected" | "paid";
+    /**
+     * The day the answer took effect
+     * @format date
+     */
+    on: string;
+    /** Why, in the customer's words, where they gave one */
+    reason?: string;
+  }[];
   /** The bill itself as it was received or sent, kept as proof */
   document?: {
     /** The artifact id or path where the file sits; the file is kept outside this record */
@@ -16343,7 +16577,7 @@ export type MarketingSitemap = {
   [key: string]: unknown;
 };
 
-/** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/strategy/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality). */
+/** One environmental, social or governance topic the business judged material: which of the three it is, where in the value chain it sits and how large the business's impact on it is. The money the topic stands to gain or lose is a risk record, not a field here. At <business>/business/material-topics/<id>.json (EFRAG IG 1 Materiality assessment implementation guidance, impact materiality). */
 export type MaterialTopic = {
   /** The business this record belongs to */
   venture?: string;
@@ -16361,6 +16595,18 @@ export type MaterialTopic = {
     /** How large the impact is, the higher the larger */
     score: number;
   };
+  /** What the business does to people or the environment on this topic, good and bad */
+  effect?: string;
+  /** Why the topic is material, or why it was retired */
+  reason?: string;
+  /** The obligation records that fall under it */
+  obligations?: string[];
+  /** The policy records that fall under it */
+  policies?: string[];
+  /** The process records that fall under it */
+  processes?: string[];
+  /** The project records that fall under it */
+  projects?: string[];
   /**
    * When it last changed
    * @format date
@@ -19425,6 +19671,75 @@ export type PenetrationTest = {
   updated?: string;
 };
 
+/** One program the business runs for its people, or for people it hopes to hire: what it is for, whom it reaches, how somebody comes to be in it, what it gives and what that is worth, what it costs, who runs it and what each period showed. A right to leave is no program and stays in the pay plan. At <business>/business/people-programs/<id>.json (IRS Publication 15-B; APQC PCF 8.0 7.1.2.4, 7.1.2.9, 13.3.4.6 and 13.4.2.6). */
+export type PeopleProgram = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "on-hold" | "completed" | "cancelled";
+  /** What people call it */
+  name: string;
+  /** What sort of program it is */
+  kind: "recruiting" | "onboarding" | "development" | "high-performer" | "leadership" | "succession" | "inclusion" | "engagement" | "services" | "change" | "knowledge" | "other";
+  /** What it is for: the need it answers and what would be better because of it */
+  purpose: string;
+  /** Whom it is meant to reach */
+  reaches?: {
+    /** Which people it wants to reach, inside or outside the business */
+    whom: string;
+  };
+  /** How people come to be in it */
+  joining?: {
+    /** What earns a place or an award, or on what evidence people are picked, the same for everyone looked at */
+    grounds?: string;
+    /** Who picks, by role id */
+    picked_by?: string[];
+  };
+  /** What people get in it, one line for each thing */
+  gives?: {
+    /** What sort of thing it is */
+    kind: "recognition" | "task" | "guidance" | "service" | "event" | "introduction" | "information";
+    /** What is given or done, such as a walk round the site, a mentor, a counseling line or a way to find a knowledge base */
+    what: string;
+    /** What one of it is worth */
+    worth?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** How often or when it is given, such as each quarter or after a year */
+    when?: string;
+  }[];
+  /** What the program costs the business */
+  cost?: {
+    /** The amount */
+    value: number;
+    /** The currency, by its three letter code */
+    currency: string;
+    /** The stretch of time the amount is for, or once */
+    per: "once" | "month" | "quarter" | "year";
+  };
+  /** What came of it, one line for each period looked at */
+  periods?: {
+    /** Whether it did good, and what shows that */
+    found: string;
+  }[];
+  /** Who has a part in running it */
+  run_by?: {
+    /** What they do: answer for it and keep it up to date, run it, guide the people in it, back it as a leader, or hear how it went */
+    part: "owns" | "runs" | "guides" | "backs" | "hears";
+    /** The person, by people record id */
+    person?: string;
+  }[];
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The venture's people (people/people.json): who is in it, in which role, and which functions (hats) each owns. It is to human capital what venture.json is to the venture. A founder also has a file in people/founders/. Names only: no personal details. */
 export type People = {
   venture: string;
@@ -20652,10 +20967,19 @@ export type PrioritizationModel = {
   id: string;
   /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
   status?: "proposed" | "active" | "retired";
+  /** The kind of thing the model is for */
+  ranks?: "market-opportunity" | "it-opportunity" | "outcome" | "project" | "risk" | "opportunity" | "maintenance-task" | "other";
+  /**
+   * The day the criteria were settled, which comes before any score
+   * @format date
+   */
+  set_on?: string;
   /** What an initiative is scored on, one line a criterion */
   criteria: {
     /** The criterion's id, which a score names */
     id: string;
+    /** The goal the criterion comes from, by id */
+    goal?: string;
     /** What the criterion means, in words */
     definition: string;
     /** How much it counts, read against the sum of the weights */
@@ -21314,6 +21638,55 @@ export type ProductCapability = {
     at: string;
     note?: string;
   };
+};
+
+/** One unit a customer told the business they have: which product, its serial or batch number, when and where they got it, and how to reach them if it must be recalled. At <business>/support/product-registrations/<id>.json (ISO 10393:2013 consumer product recall (tracing owners), coverage unproven). */
+export type ProductRegistration = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The product */
+  product: string;
+  /** The customer who has it */
+  customer: string;
+  /** The unit's serial number */
+  serial?: string;
+  /** The batch or lot it came from */
+  batch?: string;
+  /**
+   * The day they got it
+   * @format date
+   */
+  bought_on?: string;
+  /** The shop or person it came from, when that was not the business */
+  bought_from?: string;
+  /** The sales order, when the business sold it to them */
+  order?: string;
+  /** The proof of purchase given, as file names or record ids */
+  proof?: string[];
+  /**
+   * The day it was registered
+   * @format date
+   */
+  registered_on: string;
+  /** How it was registered */
+  registered_by?: "card" | "web" | "email" | "phone" | "in-person";
+  /** What this customer said yes to when registering. A safety notice needs no yes */
+  reach?: {
+    /** How to reach them about safety */
+    safety: "email" | "phone" | "post";
+    /** They also agreed to hear about offers */
+    marketing?: boolean;
+  };
+  /** The customer who has it now, when it changed hands */
+  passed_to?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One product of a venture, stored as a card at products/<id>.json (EE-011). It holds the product's own market, job, technology, offering and business model; Product Anatomy judges it against the venture's core and assigns its portfolio role per phase. */
@@ -23010,6 +23383,104 @@ export type Raise = {
   note?: string;
 };
 
+/** One round of scoring: things of one kind, each given a score on each criterion of one model, on one day, by named judges, with the money and the days of work at hand. It is never changed, and a new round is a new ranking that names the one it replaces. A place is stored only where a person moved an item by hand and said why. At <business>/business/rankings/<id>.json (ISO 21504:2022; NIST CSWP 29 ID.RA-06; Multi-criteria analysis: a manual (UK government, 2009)). */
+export type Ranking = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** What this list settles, in a few words, such as IT projects for next year */
+  name: string;
+  /** What kind of thing is on the list; one list holds one kind, so that like is weighed against like */
+  ranks: "market-opportunity" | "it-opportunity" | "outcome" | "project" | "risk" | "opportunity" | "maintenance-task" | "other";
+  /** The prioritization model the scores were given against, by id. It holds the criteria and what each weighs, and this record does not repeat them */
+  model: string;
+  /**
+   * The day the scores were given
+   * @format date
+   */
+  scored_on: string;
+  /** Who gave the scores */
+  judges?: {
+    /** The person, by people record id */
+    person?: string;
+    /** The role, by id, when an agent or whoever holds the role judged */
+    role?: string;
+  }[];
+  /** How the scores were reached */
+  method?: {
+    /** The technique used to judge the items */
+    technique: "figures" | "scenarios" | "site-visit" | "expert-panel" | "judgement";
+  };
+  /** Everything that is ranked, in no order of its own. The weighted total and the order are worked out from the scores and the model on every read */
+  items: {
+    /** The item's id within this ranking */
+    id: string;
+    /** What it is, in a few words */
+    name: string;
+    /** The route of the record that holds it, such as a project, a risk, a segment or a goal */
+    record?: string;
+    /** Why it is on the list */
+    why?: string;
+    /** The score a person or role gave the item on each criterion */
+    scores?: {
+      /** The id of a criterion of the model */
+      criterion: string;
+      /** The score given, on the criterion's own scale */
+      score: number;
+      /** The reason for the score */
+      why?: string;
+      /** What the score rests on */
+      evidence?: string[];
+    }[];
+    /** How much money it takes */
+    cost?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** How many days of people's work it takes */
+    work_days?: number;
+    /**
+     * The day it would start to help
+     * @format date
+     */
+    ready_by?: string;
+    /** Where a person put the item in spite of the computed order */
+    moved?: {
+      /** The place the person gave it, with 1 at the top */
+      place: number;
+      /** The reason it stands there and not where the scores put it */
+      why: string;
+      /** Who moved it, by people record id */
+      by: string;
+    };
+  }[];
+  /** The money and people at hand, from which code works out how far down the list they reach */
+  means?: {
+    /** The budget the money comes from, by id */
+    budget?: string;
+    /** The money at hand, when no budget holds it yet */
+    money?: {
+      /** The amount */
+      value: number;
+      /** The currency, by its three letter code */
+      currency: string;
+    };
+    /** The days of people's work at hand */
+    work_days?: number;
+  };
+  /** The earlier ranking this one takes the place of, by id */
+  replaces?: string;
+  /** The decision record id of the choice a person made from this ranking */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One capture in the founder's own words, at <business>/raw/dump/<id>.md (EE-070). It is never rewritten: a new capture is a new record. In the file, every field but the text is front matter. A file a person dropped in by hand has the text alone. */
 export type RawDump = {
   /** The time of the capture and a short suffix, as packages/naive/src/engine/generators/raw-dump.ts makes it */
@@ -23058,6 +23529,97 @@ export type RawSource = {
 export type RawText = {
   /** The source's text, as it was fetched or supplied */
   text: string;
+};
+
+/** One holder of units under a recall, such as a buyer, a shop or a wholesaler: how many they have, each time they were told, what they answered, what was done with their units and how that was checked. At <business>/support/recall-holders/<id>.json (21 CFR part 7 (recall effectiveness checks); ISO 10393:2013 consumer product recall, coverage unproven). */
+export type RecallHolder = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The recall */
+  recall: string;
+  /** Who has the units */
+  holder: {
+    /** What they are */
+    kind: "buyer" | "shop" | "wholesaler" | "carrier" | "other";
+    /** Their customer record, when they are one */
+    customer?: string;
+    /** Their name, when they are an organization and no customer. A person is never named here */
+    organization?: string;
+  };
+  /** Which units and how many */
+  units: {
+    /** How many they have */
+    count: number;
+    /** Serial or batch numbers */
+    ids?: string[];
+  };
+  /** Each time they were told */
+  told?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** The way */
+    by: "email" | "phone" | "post" | "visit" | "notice";
+    /** It was seen to arrive */
+    reached?: boolean;
+  }[];
+  /** What they answered */
+  answer?: {
+    /** Their answer */
+    what: "will-return" | "will-destroy" | "has-sold-on" | "has-none" | "refuses" | "other";
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** In their words */
+    words?: string;
+  };
+  /** What was done with their units */
+  done?: {
+    /** What was done */
+    what: "returned" | "destroyed" | "repaired" | "replaced" | "refunded";
+    /** How many units */
+    count: number;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What proves it */
+    shown_by?: string;
+  }[];
+  /** Each check that the notice worked */
+  checked?: {
+    /** How it was checked, such as a call, a visit or a photo */
+    how: string;
+    /** Who checked */
+    by: string;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** How many units they still had */
+    units_left?: number;
+    /** What the check found */
+    verdict: "effective" | "ineffective" | "out-of-business";
+  }[];
+  /**
+   * The day they are to be told again
+   * @format date
+   */
+  tell_again_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
 };
 
 /** One recall or corrective action on a product already in customers' hands: the hazard, the affected units, the remedy, who is notified and how many were reached. Starting and closing one is a person's decision. At <business>/support/recalls/<id>.json (ISO 10393:2013 consumer product recall). */
@@ -23516,6 +24078,124 @@ export type RelationshipAssessment = {
       value: number;
       currency: string;
     };
+  };
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One party in one role to the business: a customer, a lender, a candidate, a regulator, a journalist or a partner. The party record names them once; this says what they are to the business, why them, who looks after them, who speaks for them, how they were found and what each side gains. How well it is aligned is worked out from its evidence and stored nowhere. At <business>/business/relationships/<id>.json (The relationships view (one relationship for each party in each role); ISO 44001:2017; ISO 9001:2015 clause 4.2; 29 CFR 1602.14; ISO 30405:2023). */
+export type Relationship = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the relationship lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "prospect" | "dropped" | "contacted" | "engaged" | "declined" | "lapsed" | "committed" | "ended";
+  /** The person or organization it is with, by party record id. Contact details are kept elsewhere */
+  party: string;
+  /** What they are, or could become, to the business; one party in two roles has two relationships */
+  role: "cofounder" | "employee" | "advisor" | "customer" | "investor" | "lender" | "board-member" | "partner" | "supplier" | "government-body" | "association" | "union" | "journalist" | "community";
+  /** Why this party and not another */
+  why_them?: string;
+  /** Who in the business looks after it, by people record id */
+  owner?: string;
+  /**
+   * The day the person who looks after it took it on
+   * @format date
+   */
+  owner_since?: string;
+  /** What that person has to do for it, one line for each duty */
+  owner_duties?: string[];
+  /** How strong the relationship needs to be. How it stands now is a dated judgement in a record of its own */
+  standing_wanted?: "weak" | "sound" | "strong";
+  /** Who holds the membership, the business itself or one named person, when the relationship is with an association */
+  member?: string;
+  /**
+   * The day it is next looked at again
+   * @format date
+   */
+  review_due?: string;
+  /** The level of government the body works at, when it is a government body */
+  government_level?: "local" | "regional" | "national" | "international";
+  /** Who speaks for the other side */
+  speaks_for_them?: {
+    /** The person, by party record id */
+    person: string;
+    /** What they answer for or decide there */
+    part?: string;
+    /**
+     * The day it was last checked that they still speak for the other side
+     * @format date
+     */
+    checked_on?: string;
+  }[];
+  /** Whom a journalist or outlet reaches */
+  reach?: {
+    /** The kind of outlet */
+    medium?: "print" | "broadcast" | "online" | "podcast" | "newsletter" | "social" | "other";
+    /** The place or subject it covers */
+    area?: string;
+    /** Who reads, hears or watches it */
+    audience?: string;
+    /** How many people that is */
+    size?: number;
+    /**
+     * The day the size was read
+     * @format date
+     */
+    read_on?: string;
+  };
+  /** Where the business came across them */
+  found?: {
+    /** How they were found */
+    way: "they-came" | "referral" | "introduction" | "event" | "search" | "public-list" | "agency" | "other";
+    /** The place, list, event or agency */
+    where?: string;
+    /** The employee who put them forward, by people record id */
+    referred_by?: string;
+    /** The relationship id that made the introduction */
+    introduced_by?: string;
+  };
+  /** What each side would get from it */
+  gains?: {
+    /** What the business needs or hopes to get */
+    us?: string;
+    /** What they need or would gain */
+    them?: string;
+  };
+  /**
+   * The day the record is deleted, set by the law or rule that says how long it is kept
+   * @format date
+   */
+  keep_until?: string;
+  /** For someone who could work for the business: where they stand for a job */
+  candidate?: {
+    /** The job requisition id they are considered for */
+    requisition?: string;
+    /**
+     * The day they applied
+     * @format date
+     */
+    applied_on?: string;
+    /** What they can do, by skill id, so they can be found again */
+    skills?: string[];
+    /** What they would want from a job */
+    wants?: string;
+    /** True when they worked for the business before */
+    worked_here_before?: boolean;
+    /** What was decided on them for this job */
+    choice?: "chosen" | "in-reserve" | "refused" | "withdrew";
+    /** Why, in terms of the job */
+    reason?: string;
+    /**
+     * The day they were told
+     * @format date
+     */
+    told_on?: string;
+    /** For which later work they could be asked */
+    ask_again_for?: string;
   };
   /**
    * When it last changed
@@ -24105,6 +24785,57 @@ export type ReturnAuthorisation = {
   reason_code?: string;
   /** The recall id the goods came back under, so units recovered can be counted from the returns */
   recall?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records. At <business>/support/returned-items/<id>.json (ISO 9001:2015 clause 8.7 (goods that fall short are marked, kept apart and decided on); schema.org OfferItemCondition; coverage unproven). */
+export type ReturnedItem = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The product */
+  item: string;
+  /** The return it came back under */
+  return?: string;
+  /** The unit's serial number */
+  serial?: string;
+  /** The lot it came from */
+  lot?: string;
+  /**
+   * The day it arrived
+   * @format date
+   */
+  received_on?: string;
+  /** Each look at the unit */
+  checks?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** Who looked */
+    by?: string;
+    /** How it was looked at */
+    how?: string;
+    /** The condition it was in */
+    condition: "as-new" | "used" | "repairable" | "beyond-repair";
+  }[];
+  /** Where the unit ended up */
+  ended?: {
+    /** The place it went */
+    where: "stock" | "customer" | "supplier" | "used-for-parts" | "recycled" | "scrapped";
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -28238,6 +28969,132 @@ export type SupplierCapacity = {
   updated?: string;
 };
 
+/** One claim the business makes on a supplier for goods at fault: what was wrong and what proves it, the contract term it rests on, each cost claimed, what the supplier answered, what both agreed in writing and what came back. At <business>/support/supplier-recovery-claims/<id>.json (established commercial usage: supplier warranty recovery). */
+export type SupplierRecoveryClaim = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the commitment lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "issued" | "settled" | "disputed" | "void";
+  /** The supplier */
+  supplier: string;
+  /** The supplier's own number for the claim */
+  supplier_reference?: string;
+  /** The order the goods came on */
+  purchase_order?: string;
+  /** The recall it belongs to, when it is one */
+  recall?: string;
+  /** The goods at fault */
+  goods?: {
+    /** The part or product */
+    what: string;
+    /** Its part number */
+    part_number?: string;
+    /** How many */
+    count: number;
+    /** Serial or batch numbers */
+    ids?: string[];
+  }[];
+  /** What was wrong */
+  fault: string;
+  /** What proves it: warranty claims, test results, photos, as record ids or file names */
+  proof?: string[];
+  /** What the claim rests on */
+  term?: {
+    /** The contract */
+    contract?: string;
+    /** The term, in its own words */
+    says: string;
+  };
+  /** Each cost claimed. Their sum is the sum claimed */
+  costs?: {
+    /** What the money went on */
+    what: "labour" | "parts" | "freight" | "notice" | "other";
+    /** How many hours or parts */
+    quantity?: number;
+    /** The price of one, in the same currency */
+    rate?: number;
+    /** What it came to */
+    sum: {
+      /** The sum */
+      amount: number;
+      /** ISO 4217 code */
+      currency: string;
+    };
+    /** The one warranty claim, customer or bill it traces to */
+    shown_by?: string;
+  }[];
+  /** What the business wants */
+  asks_for: "money" | "credit" | "new-parts" | "repair";
+  /**
+   * The day it was sent
+   * @format date
+   */
+  sent_on?: string;
+  /**
+   * The day an answer is due
+   * @format date
+   */
+  answer_due?: string;
+  /** The person or role who follows it up */
+  owner?: string;
+  /** What the supplier said and offered */
+  answers?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** Their answer */
+    said: string;
+    /** What they offered */
+    offers?: string;
+  }[];
+  /** Which goods go back and who pays */
+  returns?: {
+    /** The goods */
+    what: string;
+    /** Who pays for it */
+    paid_by: "business" | "supplier";
+    /** How they go back */
+    how?: string;
+  };
+  /** What both agreed in writing */
+  agreed?: {
+    /** The agreement */
+    what: string;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** The document that holds it */
+    document?: string;
+  };
+  /** What came back, each time */
+  recovered?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** How much, in money or credit */
+    sum: {
+      /** The sum */
+      amount: number;
+      /** ISO 4217 code */
+      currency: string;
+    };
+  }[];
+  /** The decision to claim */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One entry of the approved supplier list, at supply-chain/suppliers/<id>.json (route supply-chain/suppliers/[id]): who supplies the venture with materials, parts, manufacturing or logistics, what they may supply, whether a person approved them and how risky the supply is. It follows ISO 9001:2015 clause 8.4 (control of externally provided processes, products and services: criteria for selecting, evaluating and re-evaluating suppliers) and APQC PCF 4.2.2 (select suppliers and develop and maintain contracts), with the Kraljic matrix (Kraljic, HBR 1983) for the risk class. The supply-chain function owns it, and only the supply-chain agent (role supply-chain-agent) or a person writes it. Approval is a person's: an agent may draft a candidate, and approved_by names the person who approved it. Contacts and bank details are not kept here. */
 export type Supplier = {
   /** The supplier's id, the file name without .json */
@@ -31308,6 +32165,124 @@ export type WarrantyClaimCode = {
   cover?: string;
   /** The repair time allowed, in whole minutes; left out for a code with no repair */
   repair_minutes?: number;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One claim a customer makes under a warranty, beside the support case it came in as: which part failed and when, the proof, whether a warranty covers it and under which term, who is responsible, what was approved, and what was done. At <business>/support/warranty-claims/<id>.json (15 U.S.C. 2301 and following (Magnuson-Moss Warranty Act), coverage unproven). */
+export type WarrantyClaim = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The support case it came in as, which holds the customer, the product, the order, what they said, the cause and the close */
+  case: string;
+  /** The unit, when it was registered */
+  registration?: string;
+  /**
+   * The day the fault was found
+   * @format date
+   */
+  failed_on?: string;
+  /** The part that failed */
+  failed_part?: {
+    /** What it is */
+    name: string;
+    /** Its part number */
+    number?: string;
+  };
+  /** The proof asked for and sent */
+  proof?: {
+    /** What was asked for */
+    asked?: string[];
+    /** What came, as file names or record ids */
+    sent?: string[];
+  };
+  /** What the customer asks for */
+  asks_for?: "repair" | "replacement" | "refund" | "credit";
+  /** Whether a warranty covers it. This is a finding, and the decision is a person's */
+  cover?: {
+    /** The finding */
+    covered: "yes" | "no" | "unsure";
+    /** The term it rests on, in its own words */
+    term?: string;
+    /** The reason */
+    why: string;
+  };
+  /** Who looks into it and what they found */
+  investigation?: {
+    /** Who looks into it */
+    by?: string;
+    /**
+     * By when
+     * @format date
+     */
+    due?: string;
+    /** What the examination found */
+    found?: string;
+    /** What shows it, as record ids or file names */
+    shown_by?: string[];
+  };
+  /** Who answers for the fault */
+  responsible?: {
+    /** The one who does */
+    who: "business" | "supplier" | "carrier" | "customer";
+    /** Which supplier, when it is one */
+    supplier?: string;
+    /** The reason */
+    why: string;
+  };
+  /** The most the work may cost, approved before it starts */
+  approved_up_to?: {
+    /** The sum */
+    amount: number;
+    /** ISO 4217 code */
+    currency: string;
+  };
+  /** The decision that approved or rejected it */
+  decision?: string;
+  /** What the customer is given */
+  remedy?: {
+    /** The remedy */
+    what: "repair" | "replacement" | "refund" | "credit";
+    /** What they are owed until it is done, such as a loan unit */
+    meanwhile?: string;
+  };
+  /** What was done in the end */
+  done?: {
+    /** What was done */
+    what: "repaired" | "replaced" | "refunded" | "credited" | "refused";
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+  };
+  /** What the parts and labour cost. Money paid to the customer is on the payment */
+  cost?: {
+    /** The sum */
+    amount: number;
+    /** ISO 4217 code */
+    currency: string;
+  };
+  /** The payment that settled it, when money was paid */
+  payment?: string;
+  /** The check of the claim against its records before it closes */
+  checked?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** Who checked, and follows up what does not match */
+    by: string;
+    /** What does not match, and why */
+    differs?: string;
+  };
   /**
    * When it last changed
    * @format date

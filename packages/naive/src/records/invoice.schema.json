@@ -243,6 +243,41 @@
       ],
       "description": "Why this invoice credits or corrects an earlier one, from a fixed list so reasons can be counted (UBL DiscrepancyResponse)"
     },
+    "customer_response": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "status",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "status": {
+            "enum": [
+              "received",
+              "in-process",
+              "under-query",
+              "accepted-with-conditions",
+              "accepted",
+              "rejected",
+              "paid"
+            ]
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day the answer took effect"
+          },
+          "reason": {
+            "type": "string",
+            "description": "Why, in the customer's words, where they gave one"
+          }
+        },
+        "description": "One answer"
+      },
+      "description": "What the customer answered about the bill, oldest first (Peppol Invoice Response)"
+    },
     "document": {
       "type": "object",
       "required": [

@@ -26,11 +26,11 @@ export const e13_3_2_2: Element = {
     by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     next: proposed({ decision: DispositionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
     { record: PerformanceAssessment, type: "stored", place: "inside" },
     { record: DispositionDecision, type: "stored", place: "inside" },
-  ], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },

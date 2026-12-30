@@ -1656,7 +1656,7 @@ const bodyOf = (p: Program) => Effect.fn(`program ${p.id}`)(function* (payload: 
     };
     // All the guards of one look share what a look may cost, so a process of many steps is as quick as one of few.
     const most = Math.ceil(ASKINGS / Math.max(1, closed.length));
-    const all = closed.filter(([, g]) => g !== unwritten).flatMap(([id, g]) => wantsOf(g, facts, blankOf(g), most).map((want) => ({ id, want })));
+    const rests = (g: Guard): boolean => g.rests?.(facts) === true, all = closed.map(([id, g]) => [id, rests(g) ? g : g.awake?.(facts) ?? g] as const).filter(([, g]) => g !== unwritten && (!rests(g) || g.reads.some((at) => first.has(at)))).flatMap(([id, g]) => wantsOf(g, facts, blankOf(g), most).filter((want) => !rests(g) || first.has(want.place)).map((want) => ({ id, want })));
     const beside = all.filter(({ want }) => !first.has(want.place));
     if (!all.length) return missing;
     const now = !beside.length ? { made: [], drafts: [] } : yield* Activity.make({

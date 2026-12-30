@@ -5,9 +5,11 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { FeedbackTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { ConsentControl, EmployeeCommunication, EmployeeSurvey, EmployeeSurveyResponse, HumanCapitalAgent, RetentionIndicatorCrossedLine, SurveyScoreComputation } from "../../../shared/owed.ts";
+import { EmployeeSurvey, EmployeeSurveyResponse, HumanCapitalAgent, RetentionIndicatorCrossedLine, SurveyScoreComputation } from "../../../shared/owed.ts";
 import { E1_3_1 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { Consent } from "../../../../records/types/consent.record.ts";
+import { EmployeeCommunication } from "../../../../records/types/employee-communication.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
 
 const SurveyScore = owed("survey-score", "record-type", "a derived record type with no module yet");
@@ -38,7 +40,7 @@ export const e7_8_2: Element = {
     { record: People, place: "inside" },
     { record: EmployeeCommunication, place: "inside" },
   ], VIEW_DRAFT),
-  controls: proposed([{ ref: ConsentControl, source: BUSINESS }], VIEW_DRAFT),
+  controls: proposed([{ ref: Consent, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: HumanCapitalAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([
     { kind: "schedule", ref: EmployeeSurveyDue },

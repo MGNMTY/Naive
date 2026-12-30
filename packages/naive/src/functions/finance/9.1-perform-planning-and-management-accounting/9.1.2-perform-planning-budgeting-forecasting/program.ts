@@ -2,10 +2,9 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_1_2 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { budgetVariance } from "./9.1.2.5-perform-variance-analysis-against-forecasts-and-budgets/budget-variance.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 
 export const program = process(e9_1_2, {
   title: "Perform planning/budgeting/forecasting",
@@ -36,11 +35,12 @@ export const program = process(e9_1_2, {
     }),
     "9.1.2.5": activity({
       title: "Perform variance analysis against forecasts and budgets",
-      entry: unwritten,
-      exit: unchecked,
+      ...budgetVariance,
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [DecisionRecord, Budget, MoneySummary],
+  // A schedule and no record trigger: this process and 9.4.1 both write the budget, and nothing says which comes first, so one record
+  // may not start both (check-programs, B15 AE-3). Within a week a correction is in the figures.
+  triggers: [{ kind: "schedule", every: "weekly" }],
+  writes: [Budget],
 });

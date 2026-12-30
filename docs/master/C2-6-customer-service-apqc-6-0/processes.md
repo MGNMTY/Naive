@@ -78,34 +78,34 @@ APQC note (verbatim): "Defining a plan that removes customer obstacles by gather
 
 ### 6.2 Plan and manage customer service contacts (APQC 10379)
 
-Definition: Handles every contact: plans the team for the volume, opens a case for each customer request that arrives on a support channel, analyzes and routes it, answers it with a cited or newly captured help article, handles complaints and returns, and compiles what a regulator must hear. Owns the return authorisations, and the quality score of each sampled contact (EE-615; not built). The help articles it writes are knowledge articles, which Capabilities owns (EE-611). (drafted, person confirms)
+Definition: Handles every contact: plans the team for the volume, opens a case for each customer request that arrives on a support channel, analyzes and routes it, answers it with a cited or newly captured help article, handles complaints and returns, and compiles what a regulator must hear. Owns the return authorisations, and the quality score of each sampled contact (EE-615). The help articles it writes are knowledge articles, which Capabilities owns (EE-611). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
 | 6.2.1 Plan and manage customer service work force | a computed contact forecast and utilization, a request to Human capital for the schedule, and quality scores on sampled cases |
 | 6.2.2 Manage customer service problems, requests, and inquiries | the support case for each question, problem or request, the reply, and the help article (KCS solve loop) |
 | 6.2.3 Manage customer complaints | the complaint case, the redress decision and the computed complaint analysis |
-| 6.2.4 Process returns | the return authorisation, a record of each returned item (EE-615; not built) and the refund decision, with requests to Finance and Supply chain |
+| 6.2.4 Process returns | the return authorisation, a record of each returned item (EE-615) and the refund decision, with requests to Finance and Supply chain |
 | 6.2.5 Report incidents and risks to regulatory bodies | a compiled incident report, and a request to Risk and compliance to file it |
 
 APQC note (verbatim): "Planning and administering workforce operations for customer service provision by taking care of customer services requests/inquiries, as well as the complaints."
 
 ### 6.3 Service products after sales (APQC 12658)
 
-Definition: Services products after the sale: registers units to customers, settles warranty claims, recovers costs from suppliers and services products for individual customers. Owns the after-sales service records (product registrations, when a business sells registrable units), the warranty claims and the supplier recovery claims, each a record of its own (EE-615; not built). (drafted, person confirms)
+Definition: Services products after the sale: registers units to customers, settles warranty claims, recovers costs from suppliers and services products for individual customers. Owns the after-sales service records (product registrations, when a business sells registrable units), the warranty claims and the supplier recovery claims, each a record of its own (EE-615). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
-| 6.3.1 Register products | the product registration: which customer holds which unit, a record of its own (EE-615; not built), used once a business sells registrable units (E5) |
-| 6.3.2 Process warranty claims | the warranty claim, a record of its own beside its support case (EE-615; not built), from receipt to reconciled close, with the approve or reject decision and the payment decision |
-| 6.3.3 Manage supplier recovery | a decision to recover a claim's cost from a supplier, the recovery claim, a record of its own (EE-615; not built), and the request to Supply chain and Finance that carries it out |
+| 6.3.1 Register products | the product registration: which customer holds which unit, a record of its own (EE-615), used once a business sells registrable units (E5) |
+| 6.3.2 Process warranty claims | the warranty claim, a record of its own beside its support case (EE-615), from receipt to reconciled close, with the approve or reject decision and the payment decision |
+| 6.3.3 Manage supplier recovery | a decision to recover a claim's cost from a supplier, the recovery claim, a record of its own (EE-615), and the request to Supply chain and Finance that carries it out |
 | 6.3.4 Service products | the service case for an individual customer, its compiled schedule, and the feedback on it |
 
 APQC note (verbatim): "Assigning post-sales policies and paying claims on purchased products. This is a process that is an administrative function focused on creating rules (claim codes). This group ensures that claims are valid and are processed quickly. As well as to quickly determine responsibility for claim settlement."
 
 ### 6.4 Manage product recalls and regulatory audits (APQC 20110)
 
-Definition: Runs each product recall from the decision to start it to the decision to end it: the hazard, the notices to holders and the public, the reports owed to regulators and the effectiveness. Owns the recall records, and a record of each holder of recalled units (EE-615; not built). (drafted, person confirms)
+Definition: Runs each product recall from the decision to start it to the decision to end it: the hazard, the notices to holders and the public, the reports owed to regulators and the effectiveness. Owns the recall records, and a record of each holder of recalled units (EE-615). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -143,3 +143,11 @@ Each process group has its own page:
 - [6.3 Service products after sales](processes-6-3.md): 6.3.1 to 6.3.4
 - [6.4 Manage product recalls and regulatory audits](processes-6-4.md): 6.4.1 to 6.4.6
 - [6.5 Evaluate customer service operations and customer satisfaction](processes-6-5.md): 6.5.1 to 6.5.5
+
+## Folded out of the view
+
+- The light fold's target-output table and the frequent-questions loop table are replaced by the processes page and the contract page. The loop's model check, its state diagram and the KCS rules moved from the channels view carry over to the contract page, section 10.
+- The "To re-derive" list is closed. Its one item, routing the choice, is resolved on the contract page, section 10: the decision's outcome raises a request at the owning function, and APQC's wording of 6.5.1.3 stays.
+- Edge cases E2, E3 and E5 are settled on the contract page, section 10, and under Decisions.
+- The draft's list of four person choices is replaced by the table of rule results under Decisions.
+- The draft's checker output and the JSON it was generated from are not brought into the repository. They stay in the project's files until the checker is built here.

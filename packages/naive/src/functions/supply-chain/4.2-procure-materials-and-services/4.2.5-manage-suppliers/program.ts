@@ -2,9 +2,7 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e4_2_5 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
-import { PurchaseOrder } from "../../../../records/types/purchase-order.record.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 export const program = process(e4_2_5, {
@@ -36,5 +34,5 @@ export const program = process(e4_2_5, {
     }),
   },
   triggers: [{ kind: "schedule", every: "monthly" }, { kind: "request" }],
-  writes: [DecisionRecord, PurchaseOrder, Supplier],
+  writes: [Supplier],
 });

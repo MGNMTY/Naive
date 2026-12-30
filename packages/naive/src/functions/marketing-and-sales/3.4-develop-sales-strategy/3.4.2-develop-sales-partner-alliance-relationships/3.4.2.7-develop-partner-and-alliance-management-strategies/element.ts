@@ -4,15 +4,13 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { StrategyTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { AllianceProgramDecision, Founder, PartnerResultsComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Contract } from "../../../../../records/types/contract.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Partner } from "../../../../../records/types/partner.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
-
-export const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 10141, name: "Develop partner and alliance management strategies"
 // APQC PCF 8.0, element 10141, definition: "Designing strategies for effectively managing, identifying, and countering any possible issues from the alliance partnerships formed. Create a strategic road map for managing the partnerships forged through Design alliance programs and methods for selecting and managing relationships [10139]. Determine where the alliance partnerships are headed, possible problems or pushback from the partners, how these issues might be countered, how these alliance partnerships would evolve in the future, any other business cases where these partnerships might be deployed, etc."

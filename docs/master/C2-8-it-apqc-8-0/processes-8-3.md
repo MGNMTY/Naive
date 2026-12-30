@@ -55,7 +55,7 @@ Definition: Decides how resilient each IT service must be and how its critical r
 | Trigger | risk tolerance decided, or a critical service is added |
 | End state | a resilience strategy decided |
 | Primary output | decision: IT resilience strategy |
-| Outputs | decision: IT resilience strategy (Decision); request: risk entry (Request); request (Request); project (Stored) |
+| Outputs | ranking (Stored); decision: IT resilience strategy (Decision); request: risk entry (Request); request (Request); project (Stored) |
 | Inputs | risk (boundary); service (function); service-level (venture); configuration-item (function); spend-register (boundary); control (venture); budget (boundary) |
 | Controls | decision rights |
 | Mechanisms | IT agent (generate, judge); person with the decision right (decide, person store) |

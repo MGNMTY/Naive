@@ -3,13 +3,12 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { FeedbackTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ConsentControl, CustomerServiceAgent, ProductFeedbackRequest, ProductSatisfactionComputation } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
+import { CustomerServiceAgent, ProductFeedbackRequest, ProductSatisfactionComputation } from "../../../../shared/owed.ts";
+import { Consent } from "../../../../../records/types/consent.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 import { SurveyResponse } from "../../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../../records/types/survey.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 
 // APQC PCF 8.0, element 11238, name: "Gather and solicit post-sale customer feedback on products and services"
 // APQC PCF 8.0, element 11238, definition: "Obtaining customer feedback/review on the quality and utility derived from the products/services after the sale is complete. Use techniques such as surveys, feedback boxes, and user activity and usability tests."
@@ -35,7 +34,7 @@ export const e6_5_3_1: Element = {
     { record: Product, place: "inside" },
     { record: Relationship, place: "inside" },
   ], CONTRACT_CHOICE),
-  controls: proposed([{ ref: ConsentControl, source: E6_5_3 }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: Consent, source: E6_5_3 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
   conditions: derived(readsAndWritesExist),

@@ -26,7 +26,7 @@ Definition: Finds out who buys in each market the business sells into, how they 
 | Trigger | the customer stakeholder profile is approved, or a study's review date falls due |
 | End state | every market the business sells into has a market anatomy with sourced cells, and every segment a definition a buyer can be placed by |
 | Primary output | market-anatomy |
-| Outputs | market-anatomy (Stored); market-study (Stored); segment (Stored); market-share (Computed); request: add competitor (Request) |
+| Outputs | market-anatomy (Stored); market-study (Stored); segment (Stored); ranking (Stored); market-share (Computed); request: add competitor (Request) |
 | Inputs | stakeholder-profile (boundary); market-analysis (boundary); industry-anatomy (boundary); competitor (boundary); product (boundary); validation-interview (boundary); sales-order (function) |
 | Controls | publication policy (venture, person-only): sources must be public; consent: no personal data beyond what consent allows |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |
@@ -51,7 +51,7 @@ Definition: Sizes each segment, decides which to pursue in light of the business
 | Trigger | a segment is added or its size changes, or Strategy's goals change |
 | End state | every segment has a priority the founder accepted, and every primary segment cites a validating study |
 | Primary output | segment |
-| Outputs | segment (Stored); market-study (Stored); opportunity-value (Computed) |
+| Outputs | segment (Stored); market-study (Stored); ranking (Stored); opportunity-value (Computed) |
 | Inputs | segment (own); market-study (own); market-anatomy (own); goal (boundary); long-term-strategy (boundary); constraints (boundary); product-capability (boundary); product-market-fit (computed) |
 | Controls | decision rights (venture) |
 | Mechanisms | marketing and sales agent (generate, judge); code (store, compute, compile); founder (decide, person store, contact) |

@@ -4,11 +4,9 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { ExternalRelationshipsAgent, JoinKeepOrLeaveDecision, RelationshipReview, RelationshipReviewComputation, StakeholderProfile } from "../../../../shared/owed.ts";
-import { owed } from "../../../../../records/record-type.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { MoneySummary } from "../../../../../records/types/money-summary.record.ts";
-
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
+import { Relationship } from "../../../../../records/types/relationship.record.ts";
 
 // APQC PCF 8.0, element 12880, name: "Monitor the success of the partnerships"
 // APQC PCF 8.0, element 12880, definition: "Analyzing current relationships with trade and industry groups. Ensure that the partnership in successful and make modifications where needed."

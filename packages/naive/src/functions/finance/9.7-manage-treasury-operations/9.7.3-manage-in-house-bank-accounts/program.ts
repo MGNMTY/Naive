@@ -2,8 +2,14 @@
 // Once written this file is source: fill its holes by pull request, as Strategy 1.1.1 does.
 
 import { e9_7_3 } from "./element.ts";
-import { activity, process, task, unchecked, unwritten } from "../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
+import { placeOf } from "../../../../engine/program/acts.ts";
+import { activity, process, unchecked, unwritten } from "../../../../engine/program/program.ts";
+import { statementEntry, statementExit } from "./9.7.3.7-provide-account-statements-for-in-house-bank-accounts/in-house-statement.ts";
+import { Contract } from "../../../../records/types/contract.record.ts";
+import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
+import { LedgerAccount } from "../../../../records/types/ledger-account.record.ts";
+import { MoneyAccount } from "../../../../records/types/money-account.record.ts";
+import { Payment } from "../../../../records/types/payment.record.ts";
 
 export const program = process(e9_7_3, {
   title: "Manage in-house bank accounts",
@@ -46,11 +52,13 @@ export const program = process(e9_7_3, {
     }),
     "9.7.3.7": activity({
       title: "Provide account statements for in-house bank accounts",
-      entry: unwritten,
-      exit: unchecked,
+      entry: statementEntry,
+      exit: { says: "the statement of each subsidiary's account for last month is said", reads: [MoneyAccount, LedgerAccount, Payment, JournalEntry, Contract].map(placeOf), check: statementExit },
+      // Nothing is stored, because the payments and the books already hold what the statement follows from.
       tasks: {},
     }),
   },
-  triggers: [{ kind: "request" }],
-  writes: [DecisionRecord],
+  // The statement is for the month that ended, so the clock starts it.
+  triggers: [{ kind: "schedule", every: "monthly" }],
+  writes: [],
 });

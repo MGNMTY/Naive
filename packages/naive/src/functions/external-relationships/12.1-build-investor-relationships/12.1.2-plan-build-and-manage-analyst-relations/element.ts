@@ -16,10 +16,10 @@ import { Meeting } from "../../../../records/types/meeting.record.ts";
 import { Party } from "../../../../records/types/party.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { StrategyBrief } from "../../../../records/types/strategy-brief.record.ts";
 import { ValueProposition } from "../../../../records/types/value-proposition.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const MarketIntelligenceRequest = owed("market-intelligence", "request", "a request kind with no module yet", "market intelligence");
 const AnalystBriefingDocument = owed("analyst-briefing", "document-kind", "a document kind with no module yet", "analyst briefing");
 const AnalystFound = owed("analyst-found", "trigger", "an event with no module yet", "an analyst covering the market is found");

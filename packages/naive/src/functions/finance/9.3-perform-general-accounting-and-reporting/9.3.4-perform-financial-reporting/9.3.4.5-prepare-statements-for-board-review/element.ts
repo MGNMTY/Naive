@@ -8,12 +8,14 @@ import { BoardMeeting } from "../../../../../records/types/board-meeting.record.
 import { Board } from "../../../../../records/types/board.record.ts";
 import { FinancialStatement } from "../../../../../records/types/financial-statement.record.ts";
 import { Goal } from "../../../../../records/types/goal.record.ts";
+import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";
 import { PublicationPolicy } from "../../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 10841, name: "Prepare statements for board review"
 // APQC PCF 8.0, element 10841, definition: "Preparing a draft of financial statements for the board to review before they are sent to the auditor."
 // Ours, printed from the slots below, name: "Prepare the report on the financial picture the board will review"
-// Ours, printed from the slots below, definition: "Prepare the report on the financial picture the board will review, so that its readers know how the financial picture the board will review stands, and can trust the figures without asking again. Who reads it is stated by the board record. What they decide with it is stated by the board record. The period it covers is stated by the board financial pack record. What it says is stated by the board financial pack record. Its figures come from the financial statement record and the goal record. When it is due is stated by the board meeting record. Who stands behind it is stated by the publication policy record. It starts when the financial statement record is written. It reads the financial statement, board and goal records. It is held to the publication policy record. The finance agent performs it. It compiles board financial pack."
+// Ours, printed from the slots below, definition: "Prepare the report on the financial picture the board will review, so that its readers know how the financial picture the board will review stands, and can trust the figures without asking again. Who reads it is stated by the board record. What they decide with it is stated by the board record. The period it covers is stated by the board financial pack record. What it says is stated by the board financial pack record. Its figures come from the financial statement record and the goal record. When it is due is stated by the board meeting record. Who stands behind it is stated by the publication policy record. It starts when the financial statement record is written. It reads the financial statement, board, board meeting, journal entry and goal records. It is held to the publication policy record. The finance agent performs it. It writes the request record. It compiles board financial pack."
 export const e9_3_4_5: Element = {
   id: "9.3.4.5", level: 4, parent: E9_3_4,
   pcf_id: 10841,
@@ -27,11 +29,16 @@ export const e9_3_4_5: Element = {
     due: proposed({ record: BoardMeeting }, TEMPLATE_DRAFT),
     signed_by: proposed({ record: PublicationPolicy }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BoardFinancialPackDocument, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["compiled"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: BoardFinancialPackDocument, type: "compiled", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["compiled","stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: FinancialStatement, place: "inside" },
     { record: Board, place: "inside" },
+    { record: BoardMeeting, place: "inside" },
+    { record: JournalEntry, place: "inside" },
     { record: Goal, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([{ ref: PublicationPolicy, source: E9_3_4 }], CONTRACT_CHOICE),

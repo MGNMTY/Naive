@@ -92,8 +92,8 @@
     "corrections": [
       {
         "file": "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
-        "at": "a3dcc1ebc24d9189e8b7166ee7e807c8186773f9",
-        "what": "Housekeeping. A build planned from 2026-12-29 has to say what was looked at before building and which outside systems it talks to (EE-742), so the test's example record now says both. No case and no assertion changes.",
+        "at": "be681ec9b30d02a11f502ae3fd9fcc53c2880b6b",
+        "what": "A wrong example. The example build in it is planned on 2026-12-29, and a build planned from that day on owes two more answers (EE-742): what was looked at before writing our own, and the outside systems it talks to. The example gives both now. No assertion changes, so nothing is asked less.",
         "agreed_by": "EE-689"
       }
     ]

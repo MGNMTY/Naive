@@ -11,6 +11,7 @@ import { ContinuityPlan } from "../../../../records/types/continuity-plan.record
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
+import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { Service } from "../../../../records/types/service.record.ts";
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
@@ -32,7 +33,7 @@ const JobMissed = owed("job-missed", "trigger", "an event with no module yet", "
 // APQC PCF 8.0, element 20905, name: "Develop and manage service delivery operations"
 // APQC PCF 8.0, element 20905, definition: "Developing and managing different delivery services using service delivery systems for operational activities within the IT function in order to achieve organizations goal."
 // Ours, printed from the slots below, name: "Develop and run the process for keeping IT services running day to day"
-// Ours, printed from the slots below, definition: "Develop and run the process for keeping IT services running day to day, so that keeping IT services running day to day comes out the same way each time, whoever does the work. What starts it is stated by the service record and the operations plan decision. What it takes in is stated by the configuration item record, the connection record and the fixed asset record. The steps are stated by the operations plan decision. The rules it is held to are stated by the service level record and the continuity plan record. What comes out is stated by the incident record and operations health, which activity 8.7.6.1 computes. Whether it goes right is seen from operations health, which activity 8.7.6.4 computes. Who answers for it is stated by the service record. It starts when a probe fails, a check fails or a job misses. It reads the connection, configuration item, service, continuity plan, fixed asset, postmortem, people, service request and policy records. The IT agent performs it. It writes the incident, service, metric, metric reading, job run, decision record, it calendar entry, artifact, security alert and request records. It computes operations health."
+// Ours, printed from the slots below, definition: "Develop and run the process for keeping IT services running day to day, so that keeping IT services running day to day comes out the same way each time, whoever does the work. What starts it is stated by the service record and the operations plan decision. What it takes in is stated by the configuration item record, the connection record and the fixed asset record. The steps are stated by the operations plan decision. The rules it is held to are stated by the service level record and the continuity plan record. What comes out is stated by the incident record and operations health, which activity 8.7.6.1 computes. Whether it goes right is seen from operations health, which activity 8.7.6.4 computes. Who answers for it is stated by the service record. It starts when a probe fails, a check fails or a job misses. It reads the connection, configuration item, service, continuity plan, fixed asset, postmortem, people, service request and policy records. The IT agent performs it. It writes the incident, service, metric, metric reading, job run, decision record, it calendar entry, artifact, security alert, request and ranking records. It computes operations health."
 export const e8_7_6: Element = {
   id: "8.7.6", level: 3, parent: E8_7,
   pcf_id: 20905,
@@ -58,6 +59,7 @@ export const e8_7_6: Element = {
     { record: Artifact, type: "stored", place: "inside" },
     { record: SecurityAlert, type: "stored", place: "inside" },
     { record: Request, type: "stored", place: "inside" },
+    { record: Ranking, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([

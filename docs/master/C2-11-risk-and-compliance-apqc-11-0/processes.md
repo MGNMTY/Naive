@@ -97,7 +97,7 @@ Definition: Keeps the business able to carry on its priority activities through 
 | 11.4.2 Perform continuous business operations planning | the runbook and the dependencies of each priority activity |
 | 11.4.3 Test continuous business operations | exercises of the plans |
 | 11.4.4 Maintain continuous business operations | plans kept current, and the computed continuity coverage |
-| 11.4.5 Share knowledge of specific risks across other parts of the organization | the compiled control set handed to each function |
+| 11.4.5 Share knowledge of specific risks across other parts of the organization | the compiled control set handed to each function, and a request to pass on what a finished repair taught |
 
 APQC note (verbatim): "Including the processes required to rapidly adapt and respond to any internal or external opportunity, demand, disruption, or threat. Develop a more dynamic, strategic, and integrated approach to managing compliance obligations."
 

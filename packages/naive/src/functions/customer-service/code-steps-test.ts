@@ -128,6 +128,9 @@ expect("process-return holds once a case records a refund a person approved", re
 const noAuthority = on(cases(supportCase("r1")), refundAuthorized.run(ctx("6-2-4-process-returns", "process-return")));
 expect("process-return does not hold with no refund on a case and no decided decision",
   !noAuthority.holds && /nobody has authorized a return or a refund/.test(noAuthority.why), noAuthority);
+const returned = (status: string) => on({ ...cases(supportCase("r1")), "/v/support/returns/b1.json": { id: "b1", status, customer: "ana", reason: "Too small", lines: [{ item: "shirt", quantity: 1 }] } }, refundAuthorized.run(ctx("6-2-4-process-returns", "process-return")));
+expect("process-return holds once a person approved a return, and not while the return waits for one",
+  returned("approved").holds && /approved 1 return: b1/.test(returned("approved").why) && !returned("submitted").holds, returned("approved"));
 
 // ---- 6-3-2 reconcile-disposition.
 const spends = on({ "/v/finance/spend/nov.json": { id: "nov", amount: 12, currency: "USD" } }, recordsItsSpending.run(ctx("6-3-2-process-warranty-claims", "reconcile-disposition")));

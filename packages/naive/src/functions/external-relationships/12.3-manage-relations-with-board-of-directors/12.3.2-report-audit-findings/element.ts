@@ -15,12 +15,11 @@ import { Audit } from "../../../../records/types/audit.record.ts";
 import { Board } from "../../../../records/types/board.record.ts";
 import { Disclosure } from "../../../../records/types/disclosure.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
 const RemediationRequest = owed("remediation", "request", "a request kind with no module yet", "remediation");
 const AuditFindingsReportDocument = owed("audit-findings-report", "document-kind", "a document kind with no module yet", "audit findings report");
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
-
 // APQC PCF 8.0, element 11043, name: "Report audit findings"
 // APQC PCF 8.0, element 11043, definition: "Reporting audit findings to management. Practice an internal audit with criteria for confirming a problem, a description of the situation, and the root cause of the problem. Make recommendations that resolve the issue."
 // Ours, printed from the slots below, name: "Send the report on each fault an audit found"

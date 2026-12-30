@@ -1,6 +1,6 @@
 // The record types and fields Finance's documents need, on the repository as it is: one test for each type and one for each
-// content a new field settles. Assets owns the fields on fixed-asset, and Marketing and Sales owns interaction.invoices. Nobody
-// weakens one to make it pass. new-types-test.ts shows that a wrong build does not pass them.
+// content a new field settles. Finance owns neither fixed-asset nor interaction. Nobody weakens
+// one to make it pass. new-types-test.ts shows that a wrong build does not pass them.
 //   node packages/naive/src/functions/finance/new-types-acceptance-test.ts
 import { test } from "node:test";
 import assert from "node:assert/strict";

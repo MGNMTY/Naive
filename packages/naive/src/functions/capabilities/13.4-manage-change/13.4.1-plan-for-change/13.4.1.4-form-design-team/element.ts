@@ -9,11 +9,12 @@ import { OrganizationalChange } from "../../../../../records/types/organizationa
 import { People } from "../../../../../records/types/people.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 
 // APQC PCF 8.0, element 11142, name: "Form design team"
 // APQC PCF 8.0, element 11142, definition: "Preparing a design team for implementing change throughout the organization."
 // Ours, printed from the slots below, name: "Form the organization structure for the team that designs a change"
-// Ours, printed from the slots below, definition: "Form the organization structure for the team that designs a change, so that everyone in the team that designs a change knows whom they work with, who decides and where to turn. The groups are stated by the change plan record. Who answers to whom is stated by the change plan record and the people record. The roles in each group are stated by the change plan record. How the groups work together is stated by the change plan record. It is settled, and changed, only by the decision rights record. It starts when a request for change arrives, a process is redesigned or a project of kind process change is opened. It reads the project, people and team plan records. It is held to the decision rights record. The capabilities agent performs it. It writes the organizational change and project records."
+// Ours, printed from the slots below, definition: "Form the organization structure for the team that designs a change, so that everyone in the team that designs a change knows whom they work with, who decides and where to turn. The groups are stated by the change plan record. Who answers to whom is stated by the change plan record and the people record. The roles in each group are stated by the change plan record. How the groups work together is stated by the change plan record. It is settled, and changed, only by the decision rights record. It starts when a request for change arrives, a process is redesigned or a project of kind process change is opened. It reads the project, people and team plan records. It is held to the decision rights record. The capabilities agent performs it. It writes the organizational change, project and decision record records."
 export const e13_4_1_4: Element = {
   id: "13.4.1.4", level: 4, parent: E13_4_1,
   pcf_id: 11142,
@@ -25,8 +26,12 @@ export const e13_4_1_4: Element = {
     together: proposed({ record: ChangePlan }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: OrganizationalChange, type: "stored", place: "inside" }, { record: Project, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [
+    { record: OrganizationalChange, type: "stored", place: "inside" },
+    { record: Project, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Project, place: "inside" },
     { record: People, place: "inside" },
