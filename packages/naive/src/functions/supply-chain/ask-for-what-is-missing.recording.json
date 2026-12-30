@@ -1,0 +1,48 @@
+{
+  "use": "ask-for-what-is-missing",
+  "who": "a founder who makes a product and starts on how it is made and how its lots are numbered",
+  "wants": "A founder is told what Supply Chain lacks",
+  "commit": "df061872ef4873d88f101e576342c4691d936ad6",
+  "changed": false,
+  "at": "2026-12-29T21:22:15.840Z",
+  "steps": [
+    {
+      "step": "Type",
+      "says": "I start my business",
+      "at": [
+        "harness",
+        "records"
+      ],
+      "did": "node packages/naive/src/interfaces/cli/naive.ts new magnanimity --yes --skip-install",
+      "exit": 0,
+      "saw": "Creating a new software startup in <folder>/magnanimity, with Founder as its founder, wearing every hat.\n\n\nSuccess! Created magnanimity at <folder>/magnanimity\nWorkspace: Naive workspace at <folder> (naive-workspace.json), clock in UTC\nGit: initialized, with a first commit\nLegal documents: none connected yet. Point Naive at them later with --source legal=google-drive:<folder> (or docusign, local-folder), and draft the founder agreement with the founding-agreement kit.\n\nInside that directory, you can run:\n\n  npm run dev\n    Opens the board at http://127.0.0.1:4331 and checks each record as you save it.\n\n  npm run check\n    Runs every check that applies to the venture.\n\n  npm run build\n    Checks every package and writes a release.\n\nWe suggest that you begin by typing:\n\n  cd magnanimity\n  npm run dev",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I start on how my products are made, and it looks for a product with a bill of materials",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "rules"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 4.1.1",
+      "exit": 4,
+      "saw": "Develop production and materials strategies (4.1.1) did what it can do for now.\n  Done: \"Define standard operating procedures\": it raised nothing, because the business has no bill of materials yet that it can use.\n  8 later parts of this process are not in Naive yet, so nothing is asked of you there.",
+      "missing": []
+    },
+    {
+      "step": "Type",
+      "says": "I go on to how lots are numbered",
+      "at": [
+        "harness",
+        "work-catalogue",
+        "order"
+      ],
+      "did": "env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 4.3.4",
+      "exit": 4,
+      "saw": "Maintain production records and manage lot traceability (4.3.4) did what it can do for now.\n  Done: \"Determine lot numbering system\": it raised nothing, because the business has no inventory item yet that it can use.\n  One later part of this process is not in Naive yet, so nothing is asked of you there.",
+      "missing": []
+    }
+  ]
+}

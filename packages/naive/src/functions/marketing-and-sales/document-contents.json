@@ -9561,7 +9561,7 @@
      "item": "The weighted sales forecast for each quarter",
      "state": "absent",
      "fix": "other-record",
-     "note": "The figure is worked out from every deal's value, chance and date, and goes in forecast.lines[].amount for each forecast.lines[].period on a forecast whose forecast.kind is sales. Finance owns that record.",
+     "note": "The figure is worked out from every deal's value, chance and date, and goes in forecast.lines[].amount for each forecast.lines[].period on a forecast whose forecast.kind is sales. The whole business owns that record.",
      "fields": [],
      "holder": "forecast"
     },

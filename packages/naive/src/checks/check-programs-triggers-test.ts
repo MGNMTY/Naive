@@ -11,6 +11,7 @@ import { routes } from "../records/routes/routes.ts";
 import { Bet } from "../records/types/bet.record.ts";
 import { Campaign } from "../records/types/campaign.record.ts";
 import { Budget } from "../records/types/budget.record.ts";
+import { DecisionRecord } from "../records/types/decision-record.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
@@ -90,6 +91,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["10.4.9", "fixed-asset", undefined], ["10.4.9", "lease", undefined], ["10.4.9", "obligation", undefined], ["10.4.9", "waste-manifest", undefined],
     ["13.3.3", "handoff", "failed"],
     ["3.2.6", "campaign", undefined], ["3.2.6", "campaign", "proposed"], ["3.2.7", "channel", undefined], ["3.4.2", "campaign", undefined], ["3.4.2", "campaign", "active"],
+    ["4.1.7", "decision-record", undefined],
     ["5.3.1", "connection", "connected"], ["5.3.1", "fixed-asset", "created"], ["5.3.1", "lease", "active"], ["5.3.1", "request", "rejected"], ["5.3.1", "service-offer", undefined], ["5.3.1", "service-offer", "offered"], ["5.3.1", "supplier", "approved"],
     ["5.3.2", "connection", "connected"], ["5.3.2", "connection", "failing"], ["5.3.2", "service-system", "planned"],
     ["5.3.3", "decision-record", undefined],

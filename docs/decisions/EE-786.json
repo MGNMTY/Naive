@@ -1,0 +1,25 @@
+{
+  "id": "EE-786",
+  "date": "2026-12-30",
+  "decision": "Two groups of builds of different functions may each go up in one pull request, until every open pull request is merged. The first group is Customer Service's activities and record types with Supply Chain's activities (#1825). The second is Finance's activities with the builds of #1857, #1826 and #1844. A group holds four builds at most, and each build has its own build record and its own commits.\n\nThis is an exception to two conditions of EE-760, that builds which go up together are small, and that they have one owner and one subject. It holds for these two groups and for no others. EE-760's other conditions stay, every test and the review run in full on the joined work, and a build that stays red is left out of its group.\n\nTorian has not answered this. The project's coordinator, an agent, chose it on 2026-12-30, and Torian can change it.",
+  "why": "These builds change the same generated lists and the same counts. When one of them reaches main, each of the others has to be joined with it and tested in full again. Together they are joined and tested once.\n\nThe cost: a fault in one build holds up the others in the same pull request, and undoing one takes more care.\n\nThe coordinator rests the choice on two messages by Torian of 2026-12-30 that do not name this question: \"Just keep going with you recommend on anything that needs me.\" (cmsg_01TRojivaFzywKqAKrsycdv83Ank6QfhRQKTm9htXwWVkK) and \"I actually want them all merged before we start working again.\" (cmsg_01TRojivaFzywKqAKrsycdv883CwTm3QgLAEeqGXYer6Lg).",
+  "status": "in-force",
+  "related": [
+    "EE-333",
+    "EE-760",
+    "EE-782"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/master/builds/supply-chain-silent-activities.json",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request joins builds of different functions that are in neither group, joins more than four, joins them once every open pull request is merged, or this decision is cited as Torian's own answer.",
+    "owner": "F-master"
+  }
+}

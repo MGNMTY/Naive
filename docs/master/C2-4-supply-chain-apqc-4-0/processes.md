@@ -53,7 +53,7 @@ Records the function owns, each a record of its own ([EE-675](../../decisions/EE
 
 | Child | What it adds |
 |---|---|
-| 4.1 Plan for and align supply chain resources | the production strategy, the demand the business asks Finance to forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards |
+| 4.1 Plan for and align supply chain resources | the production strategy, the demand forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards |
 | 4.2 Procure materials and services | approved suppliers, supplier contracts, the sourcing and category plans, requisitions and purchase orders, and supplier performance |
 | 4.3 Produce/Assemble/Test product | production orders run, lots made and traced, and inspections recorded against the quality standards |
 | 4.4 Manage logistics and warehousing | the logistics network, and goods received, held, counted and shipped to the customer's door, returns included |
@@ -62,14 +62,14 @@ APQC note (verbatim): "Performing supply chain activities include planning suppl
 
 ### 4.1 Plan for and align supply chain resources (APQC 10215)
 
-Definition: Decides how supply will meet demand: the production and materials strategy, the demand lines Finance records as the one forecast, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards. Owns the supply chain plan records: production strategy, quality standards and items. It reads the bills of materials, which Products writes and owns (decision PD-3 in the Products view). (drafted, person confirms)
+Definition: Decides how supply will meet demand: the production and materials strategy, the demand forecast that Finance reads, the materials plan, the master production schedule, the distribution plan with its constraints and policies, and the quality standards. Owns the supply chain plan records: production strategy, quality standards and items. It reads the bills of materials, which Products writes and owns (decision PD-3 in the Products view). (drafted, person confirms)
 
 Records the group owns, each a record of its own ([EE-641](../../decisions/EE-641.json)): the production strategy, the quality standards and the items.
 
 | Child | What it adds |
 |---|---|
 | 4.1.1 Develop production and materials strategies | the production strategy, including the fulfilment model the switch reads (make, contract manufacture, buy finished, drop ship; where stock is held; who delivers) |
-| 4.1.2 Manage demand for products | a request to Finance for the demand forecast, the consensus decision, and the computed available to promise and forecast accuracy |
+| 4.1.2 Manage demand for products | the demand forecast, the consensus decision, and the computed available to promise and forecast accuracy |
 | 4.1.3 Create materials plan | the materials plan and item specifications, read against Products' bills of materials |
 | 4.1.4 Create and manage master production schedule | planned production orders, which together are the master production schedule |
 | 4.1.5 Plan distribution requirements | item and location master data and the distribution plan (requirements, dispatch and load plans), with computed attainment, landed cost and utilization |

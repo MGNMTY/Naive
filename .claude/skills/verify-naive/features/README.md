@@ -17,6 +17,7 @@ Every play starts from an empty folder and needs only `npm install`. It runs fro
 | [Put a service live and run it](./run-a-service.md) | `run-a-service.use.ts`, in the folder of process group 5.3 | works |
 | [Invite a person to an interview](./invite-a-person.md) | `invite-a-person.use.ts`, in the folder of process 1.1.2 | not built: 6 of 7 steps fail |
 | Start anywhere on the first day | `start-anywhere.use.ts`, in the folder of the functions | All 8 steps as they should be |
+| Be told what Supply Chain lacks | `ask-for-what-is-missing.use.ts`, in the folder of the Supply Chain function | All 3 steps as they should be |
 | Ask the write command what a record needs | `write-says-what-it-needs.use.ts`, in the folder of the interfaces | All 5 steps as they should be |
 | Draft the strategy before there is a test plan | `draft-before-the-test-plan.use.ts`, in the folder of Strategy | All 10 steps as they should be |
 | Start anywhere, with the records on Postgres | `start-on-postgres.use.ts`, beside the tables | All 10 steps as they should be. Local Postgres, with the business put there first |

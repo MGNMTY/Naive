@@ -145,7 +145,7 @@
     {
       "type": "forecast",
       "route": "finance/forecasts/<id>.json",
-      "writer": "9.1.2 and 6.2.1.1",
+      "writer": "9.1.2, 4.1.2 and 6.2.1.1",
       "owner": "the venture (level 0)",
       "version": 1,
       "migration_from": null
