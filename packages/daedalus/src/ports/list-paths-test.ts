@@ -1,4 +1,4 @@
-// Every list of the kit that may only shrink is read from the place where.ts names, so a kit installed in another
+// Every list of the kit registered in ../../scripts/preflight-baselines.ts is read from the place where.ts names, so a kit installed in another
 // repository reads that repository's own list under .daedalus/ and never a folder of Naive's (EE-790).
 //
 //   node packages/daedalus/src/ports/list-paths-test.ts
