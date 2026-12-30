@@ -56,6 +56,11 @@ test("the pin is 0.3.9 or later, the first kit whose canary says what ended a ca
   assert.ok(version !== null && notNewer("0.3.9", version), `the pin is ${version ?? "none"}`);
 });
 
+test("the pin is 0.3.10 or later, the first kit whose requirement cycle case holds when an element's list changes (EE-371)", () => {
+  const { version } = resolvePinFromObjects(read(MANIFEST_PIN), read(PIN));
+  assert.ok(version !== null && notNewer("0.3.10", version), `the pin is ${version ?? "none"}`);
+});
+
 test("resolvePinFromObjects prefers daedalusVersion in daedalus.manifest.json over company/daedalus.json (EE-478)", () => {
   const resolved = resolvePinFromObjects({ daedalusVersion: "0.3.0" }, { version: "0.2.0" });
   assert.deepEqual(resolved, { source: MANIFEST_PIN, version: "0.3.0", tag: "daedalus-v0.3.0" });
