@@ -48,7 +48,6 @@
     "expense-claim",
     "experiment",
     "filing",
-    "forecast",
     "founder",
     "founder-agreement",
     "fraud-case",
@@ -84,7 +83,6 @@
     "marketing-design-system",
     "marketing-message",
     "marketing-sitemap",
-    "metric-reading",
     "mission",
     "money-account",
     "naive-config",
@@ -115,12 +113,10 @@
     "raw-dump",
     "raw-source",
     "raw-text",
-    "recall",
     "recipe",
     "release",
     "requirement",
     "research-program",
-    "return-authorisation",
     "saved-view",
     "segment",
     "service-level",
@@ -171,7 +167,9 @@
   ],
   "unproved": [
     "artifact",
+    "forecast",
     "glossary",
-    "knowledge-sources"
+    "knowledge-sources",
+    "metric-reading"
   ]
 }

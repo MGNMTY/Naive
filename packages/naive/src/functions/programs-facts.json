@@ -5799,7 +5799,68 @@
       "title": "Plan and manage customer service work force",
       "triggers": [
         {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "opened",
+            "handling_minutes"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/timesheets",
+          "fields": [
+            "entries",
+            "status",
+            "person"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "finance/forecasts",
+          "fields": [
+            "kind",
+            "period_end",
+            "lines",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "customers/interactions",
+          "fields": [
+            "happened_at",
+            "customer",
+            "by"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/policy",
+          "fields": [
+            "quality_checks"
+          ]
         }
       ],
       "requires": {},
@@ -5807,30 +5868,64 @@
         {
           "id": "6.2.1.1",
           "title": "Forecast volume of customer service contacts",
-          "tasks": []
+          "tasks": [
+            "6.2.1.1.N1",
+            "6.2.1.1.N2"
+          ],
+          "written": true
         },
         {
           "id": "6.2.1.2",
           "title": "Schedule customer service workforce",
-          "tasks": []
+          "tasks": [
+            "6.2.1.2.N1",
+            "6.2.1.2.N2",
+            "6.2.1.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.2.1.3",
           "title": "Track work force utilization",
-          "tasks": []
+          "tasks": [
+            "6.2.1.3.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.2.1.4",
           "title": "Monitor and evaluate quality of customer interactions with customer service representatives",
-          "tasks": []
+          "tasks": [
+            "6.2.1.4.N1",
+            "6.2.1.4.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]"
+        "capabilities/metric-readings",
+        "finance/forecasts",
+        "operations/requests",
+        "support/contact-reviews"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "capabilities/metrics",
+        "people/team-plan",
+        "people/timesheets",
+        "support/cases",
+        "support/policy"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "finance/forecasts",
+        "operations/requests",
+        "support/contact-reviews"
+      ],
+      "acts": [
+        "contact-review",
+        "forecast",
+        "metric-reading",
+        "request"
       ]
     },
     {
@@ -5846,6 +5941,14 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "sales_opening",
+            "customer"
+          ]
         }
       ],
       "requires": {},
@@ -5882,15 +5985,27 @@
         {
           "id": "6.2.2.6",
           "title": "Deliver opportunity to sales team",
-          "tasks": []
+          "tasks": [
+            "6.2.2.6.N1",
+            "6.2.2.6.N2",
+            "6.2.2.6.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
+        "operations/requests",
         "support/cases",
         "support/cases/[id]"
       ],
       "needs": [
         "support/cases"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -5904,7 +6019,28 @@
       "title": "Manage customer complaints",
       "triggers": [
         {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "opened",
+            "reason",
+            "complaint"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -5933,14 +6069,24 @@
           "id": "6.2.3.5",
           "title": "Analyze customer complaints and response/redressal",
           "tasks": [
-            "6.2.3.5.N1"
-          ]
+            "6.2.3.5.N1",
+            "6.2.3.5.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/cases"
+      ],
+      "makes": [
+        "capabilities/metric-readings"
+      ],
+      "acts": [
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -5955,6 +6101,65 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returns",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returns",
+          "fields": [
+            "status",
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "status",
+            "reason",
+            "customer",
+            "product",
+            "order",
+            "summary",
+            "recall"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "status",
+            "customer",
+            "lines"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returned-items",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returned-items",
+          "fields": [
+            "status",
+            "received_on",
+            "ended"
+          ]
         }
       ],
       "requires": {},
@@ -5962,21 +6167,39 @@
         {
           "id": "6.2.4.1",
           "title": "Authorize return",
-          "tasks": []
+          "tasks": [
+            "6.2.4.1.N1",
+            "6.2.4.1.N2",
+            "6.2.4.1.N3",
+            "6.2.4.1.N4"
+          ],
+          "written": true
         },
         {
           "id": "6.2.4.2",
           "title": "Process return and record reason",
-          "tasks": []
+          "tasks": [
+            "6.2.4.2.N1",
+            "6.2.4.2.N2"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "support/returned-items",
+        "support/returns"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "sales/orders",
+        "support/cases"
+      ],
+      "makes": [
+        "support/returned-items",
+        "support/returns"
+      ],
+      "acts": [
+        "return-authorisation",
+        "returned-item"
       ]
     },
     {
@@ -5987,16 +6210,79 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "state": "created",
+          "where": {
+            "kind": [
+              "notice"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "kind",
+            "authority",
+            "due_date",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "harm",
+            "product"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "hazard",
+            "product",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]"
+      "activities": [
+        {
+          "id": "6.2.5.N1",
+          "title": "Report incidents and risks to regulatory bodies",
+          "tasks": [
+            "6.2.5.N1.N1",
+            "6.2.5.N1.N2",
+            "6.2.5.N1.N3"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -6007,17 +6293,67 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "reason",
+            "customer",
+            "product",
+            "order",
+            "channel"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "status",
+            "customer",
+            "lines",
+            "issue_date"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+      "activities": [
+        {
+          "id": "6.3.1.N1",
+          "title": "Register products",
+          "tasks": [
+            "6.3.1.N1.N1",
+            "6.3.1.N1.N2"
+          ],
+          "written": true,
+          "intake": "part"
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "subject": {
+        "place": "support/product-registrations",
+        "intake": [
+          "sales/orders",
+          "support/cases"
+        ]
+      },
+      "writes": [
+        "support/product-registrations"
+      ],
+      "makes": [
+        "support/product-registrations"
+      ],
+      "acts": [
+        "product-registration"
       ]
     },
     {
@@ -6028,6 +6364,109 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {
+            "reason": [
+              "warranty"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "reason",
+            "summary",
+            "root_cause",
+            "product",
+            "order",
+            "customer",
+            "channel",
+            "reply_channel",
+            "refund"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "issue_date",
+            "customer",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "status",
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "interface/artifact",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "interface/artifact",
+          "fields": [
+            "published"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/warranty-claims",
+          "fields": [
+            "status",
+            "failed_on",
+            "asks_for",
+            "failed_part",
+            "cover",
+            "investigation",
+            "responsible",
+            "approved_up_to",
+            "done",
+            "cost"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "fields": [
+            "status",
+            "customer",
+            "product",
+            "order"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returns",
+          "fields": [
+            "case"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/returned-items",
+          "fields": [
+            "received_on"
+          ]
+        },
+        {
+          "kind": "schedule",
+          "every": "weekly"
         }
       ],
       "requires": {},
@@ -6035,12 +6474,20 @@
         {
           "id": "6.3.2.1",
           "title": "Receive warranty claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.1.N1",
+            "6.3.2.1.N2",
+            "6.3.2.1.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.2",
           "title": "Validate warranty claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.3",
@@ -6051,47 +6498,94 @@
             "6.3.2.3.3",
             "6.3.2.3.4",
             "6.3.2.3.5"
-          ]
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.4",
           "title": "Determine responsible party",
-          "tasks": []
+          "tasks": [
+            "6.3.2.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.5",
           "title": "Manage pre-authorizations",
-          "tasks": []
+          "tasks": [
+            "6.3.2.5.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.6",
           "title": "Approve or reject warranty claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.6.N1",
+            "6.3.2.6.N2",
+            "6.3.2.6.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.7",
           "title": "Notify originator of approve/reject decision",
-          "tasks": []
+          "tasks": [
+            "6.3.2.7.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.8",
           "title": "Authorize payment",
-          "tasks": []
+          "tasks": [
+            "6.3.2.8.N1",
+            "6.3.2.8.N2",
+            "6.3.2.8.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.9",
           "title": "Close claim",
-          "tasks": []
+          "tasks": [
+            "6.3.2.9.N1",
+            "6.3.2.9.N2"
+          ],
+          "written": true
         },
         {
           "id": "6.3.2.10",
           "title": "Reconcile warranty transaction disposition",
-          "tasks": []
+          "tasks": [
+            "6.3.2.10.N1"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "customers/interactions",
+        "decisions",
+        "operations/requests",
+        "support/returned-items",
+        "support/warranty-claims"
+      ],
+      "needs": [
+        "decisions",
+        "support/cases",
+        "support/warranty-claims"
+      ],
+      "makes": [
+        "customers/interactions",
+        "decisions",
+        "operations/requests",
+        "support/warranty-claims"
+      ],
+      "acts": [
+        "decision-record",
+        "interaction",
+        "request",
+        "warranty-claim"
       ],
       "asks_model": [
         "intake",
@@ -6106,6 +6600,83 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "status",
+            "answer"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "root_cause",
+            "product",
+            "refund",
+            "recall"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "supply-chain/suppliers",
+          "fields": [
+            "name",
+            "supplies",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "units",
+            "product",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/warranty-claims",
+          "fields": [
+            "status",
+            "failed_part",
+            "registration",
+            "cost"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/product-registrations",
+          "fields": [
+            "serial",
+            "batch"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/supplier-recovery-claims",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/supplier-recovery-claims",
+          "fields": [
+            "status",
+            "agreed"
+          ]
         }
       ],
       "requires": {},
@@ -6113,21 +6684,47 @@
         {
           "id": "6.3.3.1",
           "title": "Create supplier recovery claims",
-          "tasks": []
+          "tasks": [
+            "6.3.3.1.N1",
+            "6.3.3.1.N2",
+            "6.3.3.1.N3",
+            "6.3.3.1.N4",
+            "6.3.3.1.N5"
+          ],
+          "written": true
         },
         {
           "id": "6.3.3.2",
           "title": "Negotiate recoveries with suppliers",
-          "tasks": []
+          "tasks": [
+            "6.3.3.2.N1",
+            "6.3.3.2.N2",
+            "6.3.3.2.N3",
+            "6.3.3.2.N4",
+            "6.3.3.2.N5"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+        "decisions",
+        "operations/requests",
+        "support/supplier-recovery-claims"
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "needs": [
+        "decisions",
+        "supply-chain/suppliers",
+        "support/cases"
+      ],
+      "makes": [
+        "decisions",
+        "operations/requests",
+        "support/supplier-recovery-claims"
+      ],
+      "acts": [
+        "decision-record",
+        "request",
+        "supplier-recovery-claim"
       ]
     },
     {
@@ -6138,6 +6735,34 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "state": "created",
+          "where": {
+            "reason": [
+              "service"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "reason",
+            "summary",
+            "due",
+            "order",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "people/team-plan",
+          "fields": [
+            "roles"
+          ]
         }
       ],
       "requires": {},
@@ -6155,9 +6780,11 @@
           "id": "6.3.4.2",
           "title": "Identify and schedule resources to meet service requirements",
           "tasks": [
-            "6.3.4.2.1",
-            "6.3.4.2.2"
-          ]
+            "6.3.4.2.N1",
+            "6.3.4.2.N2",
+            "6.3.4.2.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.3.4.3",
@@ -6180,8 +6807,16 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "operations/requests"
+      ],
+      "needs": [
+        "support/cases"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6259,16 +6894,74 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "fields": [
+            "title",
+            "kind",
+            "authority",
+            "due_date",
+            "status"
+          ],
+          "where": {
+            "kind": [
+              "report"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "legal/obligations",
+          "state": "created",
+          "where": {
+            "kind": [
+              "report"
+            ]
+          }
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "units",
+            "notified",
+            "remedied",
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]"
+      "activities": [
+        {
+          "id": "6.4.4.N1",
+          "title": "Submit regulatory reports",
+          "tasks": [
+            "6.4.4.N1.N1",
+            "6.4.4.N1.N2",
+            "6.4.4.N1.N3"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "operations/requests"
+      ],
+      "needs": [
+        "legal/obligations",
+        "support/recalls"
+      ],
+      "makes": [
+        "operations/requests"
+      ],
+      "acts": [
+        "request"
       ]
     },
     {
@@ -6279,17 +6972,64 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recall-holders",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "status",
+            "product"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "state": "created"
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "status",
+            "customer",
+            "lines"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]"
+      "activities": [
+        {
+          "id": "6.4.5.N1",
+          "title": "Monitor and audit recall effectiveness",
+          "tasks": [
+            "6.4.5.N1.N1",
+            "6.4.5.N1.N2",
+            "6.4.5.N1.N3"
+          ],
+          "written": true,
+          "intake": "part"
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "subject": {
+        "place": "support/recall-holders",
+        "intake": [
+          "sales/orders",
+          "support/recalls"
+        ]
+      },
+      "writes": [
+        "support/recall-holders"
+      ],
+      "makes": [
+        "support/recall-holders"
+      ],
+      "acts": [
+        "recall-holder"
       ]
     },
     {
@@ -6326,6 +7066,41 @@
         },
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "product",
+            "reason"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/survey-responses",
+          "fields": [
+            "answered_at",
+            "answers",
+            "case"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "bands",
+            "status",
+            "target"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -6339,19 +7114,43 @@
           "id": "6.5.1.2",
           "title": "Analyze customer service data and identify improvement opportunities",
           "tasks": [
-            "6.5.1.2.N1"
-          ]
+            "6.5.1.2.N1",
+            "6.5.1.2.N2",
+            "6.5.1.2.N3",
+            "6.5.1.2.N4"
+          ],
+          "written": true
         },
         {
           "id": "6.5.1.3",
           "title": "Provide customer feedback to product management on customer service experience",
-          "tasks": []
+          "tasks": [
+            "6.5.1.3.N1",
+            "6.5.1.3.N2",
+            "6.5.1.3.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "decisions",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/cases",
+        "support/survey-responses"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "decisions",
+        "operations/requests"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6366,6 +7165,36 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "kind",
+            "opened",
+            "reason"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/survey-responses",
+          "fields": [
+            "answered_at",
+            "answers",
+            "case"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "min_count",
+            "status"
+          ]
         }
       ],
       "requires": {},
@@ -6378,17 +7207,38 @@
         {
           "id": "6.5.2.2",
           "title": "Analyze customer complaint data and identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.2.2.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.5.2.3",
           "title": "Identify common customer complaints",
-          "tasks": []
+          "tasks": [
+            "6.5.2.3.N1",
+            "6.5.2.3.N2",
+            "6.5.2.3.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/cases",
+        "support/survey-responses"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -6403,6 +7253,38 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/survey-responses",
+          "fields": [
+            "answered_at",
+            "answers",
+            "product"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "bands",
+            "status",
+            "target"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {
+            "metric": [
+              "product-satisfaction"
+            ]
+          }
         }
       ],
       "requires": {},
@@ -6425,18 +7307,37 @@
         {
           "id": "6.5.3.4",
           "title": "Analyze product and service satisfaction data and identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.3.4.N1"
+          ],
+          "written": true
         },
         {
           "id": "6.5.3.5",
           "title": "Provide feedback and insights to appropriate teams (product design/development, marketing, manufacturing)",
-          "tasks": []
+          "tasks": [
+            "6.5.3.5.N1",
+            "6.5.3.5.N2",
+            "6.5.3.5.N3"
+          ],
+          "written": true
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "operations/handoff/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "support/survey-responses"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "acts": [
+        "metric-reading",
+        "request"
       ],
       "asks_model": [
         "intake",
@@ -6451,6 +7352,65 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "schedule",
+          "every": "monthly"
+        },
+        {
+          "kind": "record-state",
+          "type": "decisions",
+          "fields": [
+            "answer",
+            "decided_at",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "support/cases",
+          "fields": [
+            "opened",
+            "product",
+            "reason"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "sales/orders",
+          "fields": [
+            "issue_date",
+            "lines",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "bands",
+            "status",
+            "target"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "product",
+          "fields": [
+            "name",
+            "status"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metric-readings",
+          "state": "created",
+          "where": {
+            "metric": [
+              "warranty-claims-approved",
+              "warranty-claims"
+            ]
+          }
         }
       ],
       "requires": {},
@@ -6463,17 +7423,31 @@
         {
           "id": "6.5.4.2",
           "title": "Monitor and report on warranty management metrics",
-          "tasks": []
+          "tasks": [
+            "6.5.4.2.N1",
+            "6.5.4.2.N2"
+          ],
+          "written": true
         },
         {
           "id": "6.5.4.3",
           "title": "Identify improvement opportunities",
-          "tasks": []
+          "tasks": [
+            "6.5.4.3.N1",
+            "6.5.4.3.N2",
+            "6.5.4.3.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.5.4.4",
           "title": "Identify opportunities to eliminate warranty waste",
-          "tasks": []
+          "tasks": [
+            "6.5.4.4.N1",
+            "6.5.4.4.N2",
+            "6.5.4.4.N3"
+          ],
+          "written": true
         },
         {
           "id": "6.5.4.5",
@@ -6482,8 +7456,20 @@
         }
       ],
       "writes": [
-        "decisions/[id]",
-        "support/cases/[id]"
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "needs": [
+        "capabilities/metrics",
+        "product"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "decisions"
+      ],
+      "acts": [
+        "decision-record",
+        "metric-reading"
       ],
       "asks_model": [
         "intake",
@@ -6498,16 +7484,54 @@
       "triggers": [
         {
           "kind": "request"
+        },
+        {
+          "kind": "record-state",
+          "type": "support/recalls",
+          "fields": [
+            "hazard",
+            "remedied",
+            "review",
+            "status",
+            "units"
+          ]
+        },
+        {
+          "kind": "record-state",
+          "type": "capabilities/metrics",
+          "fields": [
+            "status"
+          ]
         }
       ],
       "requires": {},
-      "activities": [],
-      "writes": [
-        "decisions/[id]"
+      "activities": [
+        {
+          "id": "6.5.5.N1",
+          "title": "Evaluate recall performance",
+          "tasks": [
+            "6.5.5.N1.N1",
+            "6.5.5.N1.N2",
+            "6.5.5.N1.N3",
+            "6.5.5.N1.N4"
+          ],
+          "written": true
+        }
       ],
-      "asks_model": [
-        "intake",
-        "subject"
+      "writes": [
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "needs": [
+        "support/recalls"
+      ],
+      "makes": [
+        "capabilities/metric-readings",
+        "operations/requests"
+      ],
+      "acts": [
+        "metric-reading",
+        "request"
       ]
     },
     {

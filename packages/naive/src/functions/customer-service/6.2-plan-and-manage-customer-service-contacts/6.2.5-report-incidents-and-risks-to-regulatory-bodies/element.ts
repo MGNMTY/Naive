@@ -11,6 +11,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
@@ -21,7 +22,7 @@ const RecallMetReportingObligation = owed("recall-met-reporting-obligation", "tr
 // APQC PCF 8.0, element 12840, name: "Report incidents and risks to regulatory bodies"
 // APQC PCF 8.0, element 12840, definition: "Notifying all stakeholders, legal, and industry regulatory bodies of the incidents and risks related to a return or recall, if needed."
 // Ours, printed from the slots below, name: "Prepare the report on a harm or danger a regulator must hear of"
-// Ours, printed from the slots below, definition: "Prepare the report on a harm or danger a regulator must hear of, so that its readers know how a harm or danger a regulator must hear of stands, and can trust the figures without asking again. Who reads it is stated by the obligation record and a request to notify stakeholders that process 6.2.5 raises. What they decide with it is stated by nothing, because no record says what a regulator will decide with it. The period it covers is stated by nothing, because the report covers one incident and not a stretch of time. What it says is stated by the incident report record. Its figures come from the support case record, the recall record and the risk record. When it is due is stated by the obligation record. Who stands behind it is stated by the decision rights record. It starts when a support case meets an obligation to report or a recall meets an obligation to report. It reads the support case, recall, obligation, risk and product records. It is held to the obligation and decision rights records. The customer service agent performs it. It raises a request to file report and a request to notify stakeholders. It compiles incident report."
+// Ours, printed from the slots below, definition: "Prepare the report on a harm or danger a regulator must hear of, so that its readers know how a harm or danger a regulator must hear of stands, and can trust the figures without asking again. Who reads it is stated by the obligation record and a request to notify stakeholders that process 6.2.5 raises. What they decide with it is stated by nothing, because no record says what a regulator will decide with it. The period it covers is stated by nothing, because the report covers one incident and not a stretch of time. What it says is stated by the incident report record. Its figures come from the support case record, the recall record and the risk record. When it is due is stated by the obligation record. Who stands behind it is stated by the decision rights record. It starts when a support case meets an obligation to report or a recall meets an obligation to report. It reads the support case, recall, obligation, risk and product records. It is held to the obligation and decision rights records. The customer service agent performs it. It writes the request record. It raises a request to file report and a request to notify stakeholders. It compiles incident report."
 export const e6_2_5: Element = {
   id: "6.2.5", level: 3, parent: E6_2,
   pcf_id: 12840,
@@ -39,6 +40,7 @@ export const e6_2_5: Element = {
     { record: IncidentReportDocument, type: "compiled", place: "inside" },
     { record: FileReportRequest, type: "stored", place: "inside" },
     { record: NotifyStakeholdersRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([

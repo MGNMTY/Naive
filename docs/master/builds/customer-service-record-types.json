@@ -36,7 +36,7 @@
     "acceptance": [
       "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
     ],
-    "skeleton": "be8f8aae495035c07052971005020bd84efb974f",
+    "skeleton": "217a9f71824d26a676f1359a8ebe5aab5c332123",
     "frozen": [
       "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
     ],

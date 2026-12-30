@@ -17,6 +17,7 @@ import { MetricReading } from "../../../../records/types/metric-reading.record.t
 import { Metric } from "../../../../records/types/metric.record.ts";
 import { Product } from "../../../../records/types/product.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 import { SurveyResponse } from "../../../../records/types/survey-response.record.ts";
 import { Survey } from "../../../../records/types/survey.record.ts";
@@ -27,7 +28,7 @@ const SalePassedSurveyDelay = owed("sale-passed-survey-delay", "trigger", "a sch
 // APQC PCF 8.0, element 10403, name: "Measure customer satisfaction with products and services"
 // APQC PCF 8.0, element 10403, definition: "Calculating satisfaction levels of customers with products/services. Obtain customer feedback on products/services, as well as the effectiveness of the advertising campaigns. Examine this information to reach meaningful conclusions, which could then be used to enhance the customer service operations."
 // Ours, printed from the slots below, name: "Track each metric of satisfaction with the products and services customers bought"
-// Ours, printed from the slots below, definition: "Track each metric of satisfaction with the products and services customers bought, so that how satisfaction with the products and services customers bought is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the survey response record and the support case record. It is worked out by the metric record. The latest reading is product satisfaction, which activity 6.5.3.4 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when a sale passes the survey delay or the review window rolls over. It reads the survey response, support case, product, bug and relationship records. It is held to the consent and publication policy records. The customer service agent performs it. It writes the survey and survey response records. It raises a product feedback request. It computes product satisfaction."
+// Ours, printed from the slots below, definition: "Track each metric of satisfaction with the products and services customers bought, so that how satisfaction with the products and services customers bought is doing is seen in a figure that means the same thing each time and asks someone to act. The question it answers is stated by the metric record. What is measured is stated by the survey response record and the support case record. It is worked out by the metric record. The latest reading is product satisfaction, which activity 6.5.3.4 computes. Later readings are compared with the metric reading record. The target, and the bands around it, are stated by the metric record. Who answers for it is stated by the metric record. It starts when a sale passes the survey delay or the review window rolls over. It reads the survey response, support case, product, bug, relationship and metric records. It is held to the consent and publication policy records. The customer service agent performs it. It writes the survey, survey response, metric reading and request records. It raises a product feedback request. It computes product satisfaction."
 export const e6_5_3: Element = {
   id: "6.5.3", level: 3, parent: E6_5,
   pcf_id: 10403,
@@ -46,6 +47,8 @@ export const e6_5_3: Element = {
     { record: SurveyResponse, type: "stored", place: "inside" },
     { record: ProductSatisfaction, type: "computed", place: "inside", by: ProductSatisfactionComputation },
     { record: ProductFeedbackRequest, type: "stored", place: "inside" },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored","computed"], VIEW_DRAFT),
   inputs: proposed([
@@ -54,6 +57,7 @@ export const e6_5_3: Element = {
     { record: Product, place: "inside" },
     { record: Bug, place: "inside" },
     { record: Relationship, place: "inside" },
+    { record: Metric, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([
     { ref: ConsentControl, source: BUSINESS },

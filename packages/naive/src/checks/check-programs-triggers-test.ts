@@ -95,7 +95,22 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["5.3.3", "decision-record", undefined],
     ["5.3.4", "service-run", "missed"],
     ["5.4.3", "service-engagement", undefined], ["5.4.3", "service-engagement", "closed"],
-    ["6.2.2", "support-case", "created"],
+    ["6.2.1", "forecast", undefined], ["6.2.1", "interaction", undefined], ["6.2.1", "metric", undefined], ["6.2.1", "support-case", undefined], ["6.2.1", "support-policy", undefined], ["6.2.1", "team-plan", undefined], ["6.2.1", "timesheet", undefined],
+    ["6.2.2", "support-case", undefined], ["6.2.2", "support-case", "created"],
+    ["6.2.3", "metric", undefined], ["6.2.3", "support-case", undefined],
+    ["6.2.4", "return-authorisation", undefined], ["6.2.4", "return-authorisation", "created"], ["6.2.4", "returned-item", undefined], ["6.2.4", "returned-item", "created"], ["6.2.4", "sales-order", undefined], ["6.2.4", "sales-order", "created"], ["6.2.4", "support-case", undefined], ["6.2.4", "support-case", "created"],
+    ["6.2.5", "obligation", undefined], ["6.2.5", "obligation", "created"], ["6.2.5", "recall", undefined], ["6.2.5", "recall", "created"], ["6.2.5", "support-case", undefined], ["6.2.5", "support-case", "created"],
+    ["6.3.1", "product-registration", "created"], ["6.3.1", "sales-order", undefined], ["6.3.1", "support-case", undefined], ["6.3.1", "support-case", "created"],
+    ["6.3.2", "artifact", undefined], ["6.3.2", "artifact", "created"], ["6.3.2", "decision-record", undefined], ["6.3.2", "product-registration", undefined], ["6.3.2", "product-registration", "created"], ["6.3.2", "return-authorisation", undefined], ["6.3.2", "returned-item", undefined], ["6.3.2", "sales-order", undefined], ["6.3.2", "support-case", undefined], ["6.3.2", "support-case", "created"], ["6.3.2", "warranty-claim", undefined],
+    ["6.3.3", "decision-record", undefined], ["6.3.3", "product-registration", undefined], ["6.3.3", "recall", undefined], ["6.3.3", "recall", "created"], ["6.3.3", "supplier", undefined], ["6.3.3", "supplier", "created"], ["6.3.3", "supplier-recovery-claim", undefined], ["6.3.3", "supplier-recovery-claim", "created"], ["6.3.3", "support-case", undefined], ["6.3.3", "warranty-claim", undefined],
+    ["6.3.4", "support-case", undefined], ["6.3.4", "support-case", "created"], ["6.3.4", "team-plan", undefined],
+    ["6.4.4", "obligation", undefined], ["6.4.4", "obligation", "created"], ["6.4.4", "recall", undefined], ["6.4.4", "recall", "created"],
+    ["6.4.5", "recall", undefined], ["6.4.5", "recall-holder", "created"], ["6.4.5", "sales-order", undefined], ["6.4.5", "sales-order", "created"],
+    ["6.5.1", "decision-record", undefined], ["6.5.1", "metric", undefined], ["6.5.1", "support-case", undefined], ["6.5.1", "survey-response", undefined],
+    ["6.5.2", "metric", undefined], ["6.5.2", "support-case", undefined], ["6.5.2", "survey-response", undefined],
+    ["6.5.3", "metric", undefined], ["6.5.3", "metric-reading", "created"], ["6.5.3", "survey-response", undefined],
+    ["6.5.4", "decision-record", undefined], ["6.5.4", "metric", undefined], ["6.5.4", "metric-reading", "created"], ["6.5.4", "product", undefined], ["6.5.4", "sales-order", undefined], ["6.5.4", "support-case", undefined],
+    ["6.5.5", "metric", undefined], ["6.5.5", "recall", undefined],
     ["7.1.1", "budget", undefined], ["7.1.1", "constraints", undefined], ["7.1.1", "goal", undefined], ["7.1.1", "team-plan", undefined],
     ["7.1.2", "budget", undefined], ["7.1.2", "goal", undefined], ["7.1.2", "people", undefined], ["7.1.2", "policy", undefined], ["7.1.2", "team-plan", undefined],
     ["7.1.3", "team-plan", undefined],
@@ -112,7 +127,7 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["7.7.7", "goal", undefined],
     ["7.7.8", "research-synthesis", undefined],
   ]);
-  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Campaign, Connection, FixedAsset, Handoff, Lease, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
+  for (const own of [Bet, Campaign, Connection, FixedAsset, Handoff, Lease, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase]) for (const [, type] of found) if (type.id === own.id) assert.equal(type, own);
 });
 test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));

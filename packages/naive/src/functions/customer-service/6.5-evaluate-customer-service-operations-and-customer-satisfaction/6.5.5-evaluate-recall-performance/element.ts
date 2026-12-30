@@ -12,7 +12,10 @@ import { CustomerServiceAgent, RecallEffectiveness, RecallEffectivenessComputati
 import { E1_2_8 } from "../../../strategy/handles.ts";
 import { E4_1_8 } from "../../../supply-chain/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { MetricReading } from "../../../../records/types/metric-reading.record.ts";
+import { Metric } from "../../../../records/types/metric.record.ts";
 import { Recall } from "../../../../records/types/recall.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
 const RecallPerformance = owed("recall-performance", "record-type", "a derived record type with no module yet");
@@ -21,7 +24,7 @@ const RecallClosed = owed("recall-closed", "trigger", "an event with no module y
 // APQC PCF 8.0, element 20121, name: "Evaluate recall performance"
 // APQC PCF 8.0, element 20121, definition: "Reviewing customer service feedback to identify areas in which improvements can be made. Engage with management to discuss issues."
 // Ours, printed from the slots below, name: "Evaluate the performance of a recall that has ended"
-// Ours, printed from the slots below, definition: "Evaluate the performance of a recall that has ended, so that where a recall that has ended falls short is seen while there is still time to act. What was expected is stated by the recall record. What happened is stated by the recall record and recall effectiveness, which process 6.4.5 computes. How far apart the two are is recall performance, which process 6.5.5 computes. Why they differ is stated by nothing, because no record gives the reason some units never came back. What is done about it is stated by nothing, because no record says how the lessons of one recall reach the next. It starts when a recall closes. It reads the recall, recall effectiveness and support case records. The customer service agent performs it. It computes recall performance."
+// Ours, printed from the slots below, definition: "Evaluate the performance of a recall that has ended, so that where a recall that has ended falls short is seen while there is still time to act. What was expected is stated by the recall record. What happened is stated by the recall record and recall effectiveness, which process 6.4.5 computes. How far apart the two are is recall performance, which process 6.5.5 computes. Why they differ is stated by nothing, because no record gives the reason some units never came back. What is done about it is stated by nothing, because no record says how the lessons of one recall reach the next. It starts when a recall closes. It reads the recall, recall effectiveness, support case and metric records. The customer service agent performs it. It writes the metric reading and request records. It computes recall performance."
 export const e6_5_5: Element = {
   id: "6.5.5", level: 3, parent: E6_5,
   pcf_id: 20121,
@@ -33,12 +36,17 @@ export const e6_5_5: Element = {
     causes: proposed({ none: "no record gives the reason some units never came back" }, TEMPLATE_DRAFT),
     answer: proposed({ none: "no record says how the lessons of one recall reach the next" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: RecallPerformance, type: "computed", place: "inside", by: RecallPerformanceComputation }], VIEW_DRAFT),
-  output_types: proposed(["computed"], VIEW_DRAFT),
+  outputs: proposed([
+    { record: RecallPerformance, type: "computed", place: "inside", by: RecallPerformanceComputation },
+    { record: MetricReading, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], VIEW_DRAFT),
+  output_types: proposed(["computed","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Recall, place: "inside" },
     { record: RecallEffectiveness, place: "inside" },
     { record: SupportCase, place: "inside" },
+    { record: Metric, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: CustomerServiceAgent, place: "inside" }, VIEW_DRAFT),

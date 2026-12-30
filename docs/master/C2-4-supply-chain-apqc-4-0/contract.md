@@ -102,7 +102,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO1 | 4.1.1 | withdrawn: 4.1.1 writes the labor and materials, outsourcing and capital expense policies itself | none: Supply chain writes it itself (every function writes its own policies and controls, Torian, 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst) |
 | RO2 | 4.1.1 | procedure (standard operating procedures) | Capabilities (13.0), owner of process |
 | RO3 | 4.1.1 | infrastructure for the workplace | Assets (10.0), owner of fixed-asset and lease |
-| RO4 | 4.1.2 | demand forecast (and its revisions) | Finance (9.0), owner of forecast (C1 R7, one forecast) |
+| RO4 | 4.1.2 | demand forecast (and its revisions) | Finance (9.0), which records the demand forecast (C1 R7, one forecast) |
 | RO5 | 4.1.5 | storage facility | Assets (10.0) |
 | RO6 | 4.1.7 | sourcing relationship | 4.2, owner of supplier (inside the function; rises to 4.0) |
 | RO7 | 4.1.7 | withdrawn: 4.1.7.3 writes the dynamic deployment policy itself | none, as RO1 |

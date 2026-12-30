@@ -5699,13 +5699,13 @@
     {
       "id": "forecast",
       "layer": "purpose",
-      "function": "finance",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/forecast.schema.json",
       "generator": "packages/naive/src/engine/generators/forecast.ts",
       "route": "finance/forecasts",
-      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/finance/forecasts/*.json",
         "packages/naive/src/records/examples/**/finance/forecasts/*.json"
@@ -6493,13 +6493,13 @@
     {
       "id": "interaction",
       "layer": "purpose",
-      "function": "marketing-and-sales",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/interaction.schema.json",
       "generator": "packages/naive/src/engine/generators/interaction.ts",
       "route": "customers/interactions",
-      "catalog": "packages/naive/src/functions/marketing-and-sales/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/customers/interactions/*.json",
         "packages/naive/src/records/examples/**/customers/interactions/*.json"
@@ -7780,13 +7780,13 @@
     {
       "id": "metric-reading",
       "layer": "operations",
-      "function": "capabilities",
+      "function": null,
       "level": "venture",
       "data": "transactional",
       "schema": "packages/naive/src/records/metric-reading.schema.json",
       "generator": "packages/naive/src/engine/generators/metric-reading.ts",
       "route": "capabilities/metric-readings",
-      "catalog": "packages/naive/src/functions/capabilities/record-types.json",
+      "catalog": "packages/naive/src/functions/shared/record-types.json",
       "paths": [
         "instance/**/capabilities/metric-readings/*.json",
         "packages/naive/src/records/examples/**/capabilities/metric-readings/*.json"
@@ -11474,6 +11474,235 @@
         }
       ],
       "note": "One person's move to another place or post, or one stretch of work away from their usual post or country: why, from where to where and until when, what the work is to bring, how they were asked, what is done for their family and home, the papers that let them work there, what is paid and how it is taxed, who looks after them and what they come back to.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "product-registration",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/product-registration.schema.json",
+      "generator": "packages/naive/src/engine/generators/product-registration.ts",
+      "route": "support/product-registrations",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/product-registrations/*.json",
+        "packages/naive/src/records/examples/**/support/product-registrations/*.json"
+      ],
+      "refs": [
+        {
+          "field": "product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "customer",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "order",
+          "to": "sales-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "passed_to",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One unit a customer told the business they have: which product, its serial or batch number, when and where they got it, and how to reach them if it must be recalled.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "contact-review",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/contact-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/contact-review.ts",
+      "route": "support/contact-reviews",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/contact-reviews/*.json",
+        "packages/naive/src/records/examples/**/support/contact-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "interaction",
+          "to": "interaction",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "worker",
+          "to": "worker",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "contact-review",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One exchange with a customer that was listened to or read again: how it was picked, the mark for each question asked of it and why, what the worker was told and answered, and what it teaches.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "warranty-claim",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/warranty-claim.schema.json",
+      "generator": "packages/naive/src/engine/generators/warranty-claim.ts",
+      "route": "support/warranty-claims",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/warranty-claims/*.json",
+        "packages/naive/src/records/examples/**/support/warranty-claims/*.json"
+      ],
+      "refs": [
+        {
+          "field": "case",
+          "to": "support-case",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "registration",
+          "to": "product-registration",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "responsible.supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "payment",
+          "to": "payment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One claim a customer makes under a warranty, beside the support case it came in as: which part failed and when, the proof, whether a warranty covers it and under which term, who is responsible, what was approved, and what was done.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "supplier-recovery-claim",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/supplier-recovery-claim.schema.json",
+      "generator": "packages/naive/src/engine/generators/supplier-recovery-claim.ts",
+      "route": "support/supplier-recovery-claims",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/supplier-recovery-claims/*.json",
+        "packages/naive/src/records/examples/**/support/supplier-recovery-claims/*.json"
+      ],
+      "refs": [
+        {
+          "field": "supplier",
+          "to": "supplier",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "purchase_order",
+          "to": "purchase-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "recall",
+          "to": "recall",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "term.contract",
+          "to": "contract",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One claim the business makes on a supplier for goods at fault: what was wrong and what proves it, the contract term it rests on, each cost claimed, what the supplier answered, what both agreed in writing and what came back.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "recall-holder",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/recall-holder.schema.json",
+      "generator": "packages/naive/src/engine/generators/recall-holder.ts",
+      "route": "support/recall-holders",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/recall-holders/*.json",
+        "packages/naive/src/records/examples/**/support/recall-holders/*.json"
+      ],
+      "refs": [
+        {
+          "field": "recall",
+          "to": "recall",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "holder.customer",
+          "to": "customer",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One holder of units under a recall, such as a buyer, a shop or a wholesaler: how many they have, each time they were told, what they answered, what was done with their units and how that was checked.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "returned-item",
+      "layer": "operations",
+      "function": "customer-service",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/returned-item.schema.json",
+      "generator": "packages/naive/src/engine/generators/returned-item.ts",
+      "route": "support/returned-items",
+      "catalog": "packages/naive/src/functions/customer-service/record-types.json",
+      "paths": [
+        "instance/**/support/returned-items/*.json",
+        "packages/naive/src/records/examples/**/support/returned-items/*.json"
+      ],
+      "refs": [
+        {
+          "field": "item",
+          "to": "inventory-item",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "return",
+          "to": "return-authorisation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lot",
+          "to": "lot",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "checks[].by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records.",
       "source_role": "of-record"
     },
     {

@@ -199,7 +199,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The Products view | Owner of the product and of the bill of materials (decision PD-3); Supply chain reads both and writes neither. |
 | The Marketing and sales view | Owner of the sales order, which demand, warehousing and shipping read (`C2.3:sales-order`). |
 | The Customer service view | Owner of return authorisations and recalls (`C2.6:return-authorisation`, `C2.6:recall`). |
-| The Finance view | Owner of the one forecast, the budget, invoices and customs declarations (`C2.9:customs-declaration`). Its forecast should drop the kind production (contract page, Findings). |
+| The Finance view | Records the one demand forecast, and owns the budget, invoices and customs declarations (`C2.9:customs-declaration`). Its forecast should drop the kind production (contract page, Findings). |
 | The Risk and compliance view | Owner of risks, obligations, corrective actions and the continuity plan (`C2.11:corrective-action`, `C2.11:continuity-plan`); the policy and control kinds sit there, and their owner is the venture (`C2.11:policy`, `C2.11:control`). |
 | The External relationships view | Sends purchase orders and specifications, and keeps supplier contracts with the other contracts (`C2.12:contract`). |
 | The venture view | Rules R1 to R10; R7 keeps one forecast. |

@@ -4555,6 +4555,79 @@ export type ConstructionPlan = {
   updated?: string;
 };
 
+/** One exchange with a customer that was listened to or read again: how it was picked, the mark for each question asked of it and why, what the worker was told and answered, and what it teaches. At <business>/support/contact-reviews/<id>.json (ISO 18295-1:2017 customer contact centres (quality monitoring), coverage unproven). */
+export type ContactReview = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "in-review" | "approved" | "superseded" | "retired";
+  /** The exchange that was reviewed */
+  interaction: string;
+  /** How it was chosen, so the reviews are not only the bad ones */
+  picked: {
+    /** By chance, for a reason, or because someone asked */
+    how: "sample" | "reason" | "request";
+    /** The reason, or who asked */
+    why?: string;
+  };
+  /** What it was reviewed from, and that both sides knew and agreed */
+  recording?: {
+    /** A recording, the written exchange, or a person listening in */
+    source: "recording" | "text" | "live";
+    /** The customer was told and agreed */
+    customer_agreed?: boolean;
+    /** The worker was told */
+    employee_knew?: boolean;
+  };
+  /** One mark per question asked of the exchange */
+  marks: {
+    /** The question, as support-policy.quality_checks words it */
+    question: string;
+    /** Whether the exchange met it */
+    mark: "met" | "partly" | "not-met" | "does-not-apply";
+    /** What in the exchange shows it */
+    why: string;
+  }[];
+  /** Who or what gave the marks */
+  marked_by: {
+    /** A person or the judge */
+    kind: "person" | "judge";
+    /** The person's id or the judge's site */
+    id: string;
+  }[];
+  /**
+   * The day it was reviewed
+   * @format date
+   */
+  reviewed_on: string;
+  /** The worker whose exchange it was */
+  worker?: string;
+  /** What the worker was told */
+  told?: {
+    /** What they were told */
+    what: string;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** The person who told them */
+    by?: string;
+    /** What they answered */
+    answer?: string;
+  };
+  /** What it teaches: a gap in training, a knowledge article or a policy to mend */
+  teaches?: string[];
+  /** The review of the same exchange that this one corrects and replaces */
+  supersedes?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** The containers a public page is built from, owned by the role that lays pages out (web-and-digital-interface-designer/containers.json). Every word on a page sits in a named container and never loose: a container's kind is the component a sitemap section names (Hero, ForWhom, CallToAction), and each kind fixes its landmark element, its layout and its slots, with the message kinds (marketing-message.schema.json) each slot takes. The chrome every page shows (Header, Footer) is a kind too, holding the matrix's chrome items. The stack says what a page is built with and which frameworks are forbidden. Read by layout.ts beside the catalog, which proves a page against it. Version 0.x, unevaluated. */
 export type ContainerCatalog = {
   version: string;
@@ -21316,6 +21389,55 @@ export type ProductCapability = {
   };
 };
 
+/** One unit a customer told the business they have: which product, its serial or batch number, when and where they got it, and how to reach them if it must be recalled. At <business>/support/product-registrations/<id>.json (ISO 10393:2013 consumer product recall (tracing owners), coverage unproven). */
+export type ProductRegistration = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows */
+  status?: "proposed" | "active" | "retired";
+  /** The product */
+  product: string;
+  /** The customer who has it */
+  customer: string;
+  /** The unit's serial number */
+  serial?: string;
+  /** The batch or lot it came from */
+  batch?: string;
+  /**
+   * The day they got it
+   * @format date
+   */
+  bought_on?: string;
+  /** The shop or person it came from, when that was not the business */
+  bought_from?: string;
+  /** The sales order, when the business sold it to them */
+  order?: string;
+  /** The proof of purchase given, as file names or record ids */
+  proof?: string[];
+  /**
+   * The day it was registered
+   * @format date
+   */
+  registered_on: string;
+  /** How it was registered */
+  registered_by?: "card" | "web" | "email" | "phone" | "in-person";
+  /** What this customer said yes to when registering. A safety notice needs no yes */
+  reach?: {
+    /** How to reach them about safety */
+    safety: "email" | "phone" | "post";
+    /** They also agreed to hear about offers */
+    marketing?: boolean;
+  };
+  /** The customer who has it now, when it changed hands */
+  passed_to?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One product of a venture, stored as a card at products/<id>.json (EE-011). It holds the product's own market, job, technology, offering and business model; Product Anatomy judges it against the venture's core and assigns its portfolio role per phase. */
 export type Product = {
   id: string;
@@ -23060,6 +23182,97 @@ export type RawText = {
   text: string;
 };
 
+/** One holder of units under a recall, such as a buyer, a shop or a wholesaler: how many they have, each time they were told, what they answered, what was done with their units and how that was checked. At <business>/support/recall-holders/<id>.json (21 CFR part 7 (recall effectiveness checks); ISO 10393:2013 consumer product recall, coverage unproven). */
+export type RecallHolder = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The recall */
+  recall: string;
+  /** Who has the units */
+  holder: {
+    /** What they are */
+    kind: "buyer" | "shop" | "wholesaler" | "carrier" | "other";
+    /** Their customer record, when they are one */
+    customer?: string;
+    /** Their name, when they are an organization and no customer. A person is never named here */
+    organization?: string;
+  };
+  /** Which units and how many */
+  units: {
+    /** How many they have */
+    count: number;
+    /** Serial or batch numbers */
+    ids?: string[];
+  };
+  /** Each time they were told */
+  told?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** The way */
+    by: "email" | "phone" | "post" | "visit" | "notice";
+    /** It was seen to arrive */
+    reached?: boolean;
+  }[];
+  /** What they answered */
+  answer?: {
+    /** Their answer */
+    what: "will-return" | "will-destroy" | "has-sold-on" | "has-none" | "refuses" | "other";
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** In their words */
+    words?: string;
+  };
+  /** What was done with their units */
+  done?: {
+    /** What was done */
+    what: "returned" | "destroyed" | "repaired" | "replaced" | "refunded";
+    /** How many units */
+    count: number;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** What proves it */
+    shown_by?: string;
+  }[];
+  /** Each check that the notice worked */
+  checked?: {
+    /** How it was checked, such as a call, a visit or a photo */
+    how: string;
+    /** Who checked */
+    by: string;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** How many units they still had */
+    units_left?: number;
+    /** What the check found */
+    verdict: "effective" | "ineffective" | "out-of-business";
+  }[];
+  /**
+   * The day they are to be told again
+   * @format date
+   */
+  tell_again_on?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One recall or corrective action on a product already in customers' hands: the hazard, the affected units, the remedy, who is notified and how many were reached. Starting and closing one is a person's decision. At <business>/support/recalls/<id>.json (ISO 10393:2013 consumer product recall). */
 export type Recall = {
   /** The business this record belongs to */
@@ -24105,6 +24318,57 @@ export type ReturnAuthorisation = {
   reason_code?: string;
   /** The recall id the goods came back under, so units recovered can be counted from the returns */
   recall?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One unit that came back, from the day it arrived to where it ended up: which product, its serial number and lot, each look at it and what condition it was in. How many arrived is counted from these records. At <business>/support/returned-items/<id>.json (ISO 9001:2015 clause 8.7 (goods that fall short are marked, kept apart and decided on); schema.org OfferItemCondition; coverage unproven). */
+export type ReturnedItem = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The product */
+  item: string;
+  /** The return it came back under */
+  return?: string;
+  /** The unit's serial number */
+  serial?: string;
+  /** The lot it came from */
+  lot?: string;
+  /**
+   * The day it arrived
+   * @format date
+   */
+  received_on?: string;
+  /** Each look at the unit */
+  checks?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** Who looked */
+    by?: string;
+    /** How it was looked at */
+    how?: string;
+    /** The condition it was in */
+    condition: "as-new" | "used" | "repairable" | "beyond-repair";
+  }[];
+  /** Where the unit ended up */
+  ended?: {
+    /** The place it went */
+    where: "stock" | "customer" | "supplier" | "used-for-parts" | "recycled" | "scrapped";
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+  };
   /**
    * When it last changed
    * @format date
@@ -28238,6 +28502,132 @@ export type SupplierCapacity = {
   updated?: string;
 };
 
+/** One claim the business makes on a supplier for goods at fault: what was wrong and what proves it, the contract term it rests on, each cost claimed, what the supplier answered, what both agreed in writing and what came back. At <business>/support/supplier-recovery-claims/<id>.json (established commercial usage: supplier warranty recovery). */
+export type SupplierRecoveryClaim = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the commitment lifecycle; it starts draft and moves only along that lifecycle's rows */
+  status?: "draft" | "issued" | "settled" | "disputed" | "void";
+  /** The supplier */
+  supplier: string;
+  /** The supplier's own number for the claim */
+  supplier_reference?: string;
+  /** The order the goods came on */
+  purchase_order?: string;
+  /** The recall it belongs to, when it is one */
+  recall?: string;
+  /** The goods at fault */
+  goods?: {
+    /** The part or product */
+    what: string;
+    /** Its part number */
+    part_number?: string;
+    /** How many */
+    count: number;
+    /** Serial or batch numbers */
+    ids?: string[];
+  }[];
+  /** What was wrong */
+  fault: string;
+  /** What proves it: warranty claims, test results, photos, as record ids or file names */
+  proof?: string[];
+  /** What the claim rests on */
+  term?: {
+    /** The contract */
+    contract?: string;
+    /** The term, in its own words */
+    says: string;
+  };
+  /** Each cost claimed. Their sum is the sum claimed */
+  costs?: {
+    /** What the money went on */
+    what: "labour" | "parts" | "freight" | "notice" | "other";
+    /** How many hours or parts */
+    quantity?: number;
+    /** The price of one, in the same currency */
+    rate?: number;
+    /** What it came to */
+    sum: {
+      /** The sum */
+      amount: number;
+      /** ISO 4217 code */
+      currency: string;
+    };
+    /** The one warranty claim, customer or bill it traces to */
+    shown_by?: string;
+  }[];
+  /** What the business wants */
+  asks_for: "money" | "credit" | "new-parts" | "repair";
+  /**
+   * The day it was sent
+   * @format date
+   */
+  sent_on?: string;
+  /**
+   * The day an answer is due
+   * @format date
+   */
+  answer_due?: string;
+  /** The person or role who follows it up */
+  owner?: string;
+  /** What the supplier said and offered */
+  answers?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** Their answer */
+    said: string;
+    /** What they offered */
+    offers?: string;
+  }[];
+  /** Which goods go back and who pays */
+  returns?: {
+    /** The goods */
+    what: string;
+    /** Who pays for it */
+    paid_by: "business" | "supplier";
+    /** How they go back */
+    how?: string;
+  };
+  /** What both agreed in writing */
+  agreed?: {
+    /** The agreement */
+    what: string;
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** The document that holds it */
+    document?: string;
+  };
+  /** What came back, each time */
+  recovered?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** How much, in money or credit */
+    sum: {
+      /** The sum */
+      amount: number;
+      /** ISO 4217 code */
+      currency: string;
+    };
+  }[];
+  /** The decision to claim */
+  decision?: string;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
 /** One entry of the approved supplier list, at supply-chain/suppliers/<id>.json (route supply-chain/suppliers/[id]): who supplies the venture with materials, parts, manufacturing or logistics, what they may supply, whether a person approved them and how risky the supply is. It follows ISO 9001:2015 clause 8.4 (control of externally provided processes, products and services: criteria for selecting, evaluating and re-evaluating suppliers) and APQC PCF 4.2.2 (select suppliers and develop and maintain contracts), with the Kraljic matrix (Kraljic, HBR 1983) for the risk class. The supply-chain function owns it, and only the supply-chain agent (role supply-chain-agent) or a person writes it. Approval is a person's: an agent may draft a candidate, and approved_by names the person who approved it. Contacts and bank details are not kept here. */
 export type Supplier = {
   /** The supplier's id, the file name without .json */
@@ -31308,6 +31698,124 @@ export type WarrantyClaimCode = {
   cover?: string;
   /** The repair time allowed, in whole minutes; left out for a code with no repair */
   repair_minutes?: number;
+  /**
+   * When it last changed
+   * @format date
+   */
+  updated?: string;
+};
+
+/** One claim a customer makes under a warranty, beside the support case it came in as: which part failed and when, the proof, whether a warranty covers it and under which term, who is responsible, what was approved, and what was done. At <business>/support/warranty-claims/<id>.json (15 U.S.C. 2301 and following (Magnuson-Moss Warranty Act), coverage unproven). */
+export type WarrantyClaim = {
+  /** The business this record belongs to */
+  venture?: string;
+  id: string;
+  /** Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows */
+  status?: "open" | "in-progress" | "resolved" | "closed" | "withdrawn";
+  /** The support case it came in as, which holds the customer, the product, the order, what they said, the cause and the close */
+  case: string;
+  /** The unit, when it was registered */
+  registration?: string;
+  /**
+   * The day the fault was found
+   * @format date
+   */
+  failed_on?: string;
+  /** The part that failed */
+  failed_part?: {
+    /** What it is */
+    name: string;
+    /** Its part number */
+    number?: string;
+  };
+  /** The proof asked for and sent */
+  proof?: {
+    /** What was asked for */
+    asked?: string[];
+    /** What came, as file names or record ids */
+    sent?: string[];
+  };
+  /** What the customer asks for */
+  asks_for?: "repair" | "replacement" | "refund" | "credit";
+  /** Whether a warranty covers it. This is a finding, and the decision is a person's */
+  cover?: {
+    /** The finding */
+    covered: "yes" | "no" | "unsure";
+    /** The term it rests on, in its own words */
+    term?: string;
+    /** The reason */
+    why: string;
+  };
+  /** Who looks into it and what they found */
+  investigation?: {
+    /** Who looks into it */
+    by?: string;
+    /**
+     * By when
+     * @format date
+     */
+    due?: string;
+    /** What the examination found */
+    found?: string;
+    /** What shows it, as record ids or file names */
+    shown_by?: string[];
+  };
+  /** Who answers for the fault */
+  responsible?: {
+    /** The one who does */
+    who: "business" | "supplier" | "carrier" | "customer";
+    /** Which supplier, when it is one */
+    supplier?: string;
+    /** The reason */
+    why: string;
+  };
+  /** The most the work may cost, approved before it starts */
+  approved_up_to?: {
+    /** The sum */
+    amount: number;
+    /** ISO 4217 code */
+    currency: string;
+  };
+  /** The decision that approved or rejected it */
+  decision?: string;
+  /** What the customer is given */
+  remedy?: {
+    /** The remedy */
+    what: "repair" | "replacement" | "refund" | "credit";
+    /** What they are owed until it is done, such as a loan unit */
+    meanwhile?: string;
+  };
+  /** What was done in the end */
+  done?: {
+    /** What was done */
+    what: "repaired" | "replaced" | "refunded" | "credited" | "refused";
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+  };
+  /** What the parts and labour cost. Money paid to the customer is on the payment */
+  cost?: {
+    /** The sum */
+    amount: number;
+    /** ISO 4217 code */
+    currency: string;
+  };
+  /** The payment that settled it, when money was paid */
+  payment?: string;
+  /** The check of the claim against its records before it closes */
+  checked?: {
+    /**
+     * The day
+     * @format date
+     */
+    on: string;
+    /** Who checked, and follows up what does not match */
+    by: string;
+    /** What does not match, and why */
+    differs?: string;
+  };
   /**
    * When it last changed
    * @format date

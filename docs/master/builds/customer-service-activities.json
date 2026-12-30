@@ -37,7 +37,7 @@
     "acceptance": [
       "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts"
     ],
-    "skeleton": "93b4ab8c4ae862fed53aedd00e6b45f6f9130f86",
+    "skeleton": "217a9f71824d26a676f1359a8ebe5aab5c332123",
     "frozen": [
       "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts",
       "packages/naive/src/functions/customer-service/silent-activities/specified.ts",

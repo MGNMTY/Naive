@@ -37,7 +37,7 @@
       "packages/naive/src/functions/customer-service/asked-activities/acceptance-test.ts",
       "packages/naive/src/functions/customer-service/asked-activities/asked-test.ts"
     ],
-    "skeleton": "c1960ad338bcb855add50e94e7df54045e9be637",
+    "skeleton": "217a9f71824d26a676f1359a8ebe5aab5c332123",
     "frozen": [
       "packages/naive/src/functions/customer-service/asked-activities/asked.ts",
       "packages/naive/src/functions/customer-service/asked-activities/play-for-tests.ts",

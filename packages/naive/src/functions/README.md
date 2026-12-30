@@ -50,6 +50,7 @@ A module is complete when it has every piece below; `node packages/naive/src/che
 | [`risk-and-compliance/`](./risk-and-compliance/README.md) | Legal, risk and compliance |
 | [`external-relationships/`](./external-relationships/README.md) | External relationships |
 | [`capabilities/`](./capabilities/README.md) | Business capabilities |
+| [`shared/record-types.json`](./shared/record-types.json) | The record types that several functions write, so the business owns each and not one function (T8): `advice-given`, `customer-account`, `forecast`, `interaction` and `metric-reading`. `packages/naive/importers/record-catalog.ts` reads it as it reads a function's own list |
 
 ## How it connects
 
