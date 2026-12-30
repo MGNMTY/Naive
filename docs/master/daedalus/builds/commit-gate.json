@@ -109,7 +109,7 @@
     "acceptance": [
       "packages/daedalus/scripts/commit-gate-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "e9a08f3f1ec6d5c576c9cbc169efa476764a6ca0",
     "frozen": [
       "packages/daedalus/scripts/commit-gate-test.ts"
     ],
