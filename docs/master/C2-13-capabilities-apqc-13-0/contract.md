@@ -43,7 +43,7 @@ The twelve rows from organizational-change to emergency-plan, and ehs-event, are
 Their writers are read from [the register of new types](../../../packages/naive/src/functions/capabilities/new-record-types.ts), and the same rule places their owners.
 Their last column is the folder each type is stored in today.
 
-The checker test confirms two points: if 13.9.2.4 also wrote postmortems (as today's 13.9.2 workflow does), T8 would lift the owner to 13.0; and when 13.5.1.9 writes a measure itself, measure moves to 13.0. The first does not happen. The second does, by the decision of 2026-12-21, and with the other functions' writers the owner is the venture. Process groups 13.2, 13.5 and 13.10 own no stored record: what they store is owned at 13.0 or by the venture, and their other results are decisions, computed and compiled outputs, and requests. Process group 13.8 owns data-set and analysis-result.
+The checker test confirms two points: when 13.9.2.4 also writes postmortems, T8 lifts the owner to 13.0; and when 13.5.1.9 writes a measure itself, measure moves to 13.0. Both happen: 13.9.2.4 writes the postmortem of an event it records, and 13.5.1.9 writes a measure by the decision of 2026-12-21, which the other functions write too, so its owner is the venture. Process groups 13.2, 13.5 and 13.10 own no stored record: what they store is owned at 13.0 or by the venture, and their other results are decisions, computed and compiled outputs, and requests. Process group 13.8 owns data-set and analysis-result.
 
 ## Points settled
 
@@ -173,7 +173,7 @@ Answered: requests other functions raise to Capabilities.
 | meeting | 13.8.8 | the meeting (C4) is the mechanism of the review; its outcome is the decision |
 | validation-team | 13.9.2, 13.9.3 | 0 producers; EHS duties are assigned on processes and people |
 | validation-interview | 13.3.1, 13.8.3 | Strategy's research; quality reads support cases and bugs, hypotheses read bets and pre-registrations |
-| postmortem | 13.9.3 (and the write in today's 13.9.2 workflow) | an EHS event opens a postmortem in 13.3.3; one writer group for postmortem |
+| postmortem | 13.9.3 (and the write in today's 13.9.2 workflow) | 13.9.2.4 writes the postmortem of an EHS event, so 13.9.3 has none to read |
 | stakeholder-update | 13.10.2 | External Relationships sends replies; 13.10.2 does not need past updates |
 | investor | 13.10.1 | investor folds into relationship (decided) |
 | customer | 13.4.1 | impacted groups are people and roles; customers are reached through 13.4.2's communication plan |
@@ -197,8 +197,8 @@ Items 1 to 4 are the light fold's To re-derive list; items 5 to 7 are placements
 | 2. Boundary rows were handoffs | Each is now a B8 request naming the record type and its owner: requirement to Products (2.2.3, RO10), corrective-action to Risk and Compliance (RO5), connection and venture-data-model to IT (RO3, RQ5 to RQ7), bet to Strategy 1.2 (RO8), risk, obligation and audit to Risk and Compliance (RO6, RO7), hazardous-substance to Assets (RQ8). |
 | 3. The process record | Kept and restated: a business's process record holds its choices over one shipped element (a Naive platform module, D2): the element it adopts, its owner, its template, SIPOC as this business runs it, control points, the measures it names, its status and its last review. It never holds the element's code or ICOM. Owner 13.1, a record of its own (EE-641). |
 | 4. 13.1.2 and 13.1.5 write no needs | Confirmed. 13.1.2 writes element-retirement and the process's functions field, and its amendment decisions are Decision nodes (owned at the venture, B6). 13.1.5 writes process and process-improvement, and asks 13.2.3 for a project when an improvement is too big for daily work. Needs are venture nodes raised by requests (B5, 01:21Z); 13.1.2 reads them. |
-| 5. 13.2.3 writes project; status report; work item | 13.2.3 is the main writer of project in Capabilities (13.1.5, 13.2.1, 13.2.2, 13.4.1, 13.4.2, 13.5.1, 13.8.1 and 13.8.2 also write it); the status report is Compiled at 13.2.3.4.2; build work is kept on the project (EE-615). By the placement rule with IT 8.2.2, project's owner is the venture. |
-| 6. knowledge-article | Owned by 13.6 (writers in 13.6.5 to 13.6.7); the articles customers read are knowledge articles too, written by Customer service, with a person's approval before a customer sees one (EE-611). 13.5 owns no record: what it stores is owned at 13.0, and its other results are decisions and requests to 13.6. |
+| 5. 13.2.3 writes project; status report; work item | 13.2.3 is the main writer of project in Capabilities (activities of every other group may write it too); the status report is Compiled at 13.2.3.4.2; build work is kept on the project (EE-615). By the placement rule with IT 8.2.2, project's owner is the venture. |
+| 6. knowledge-article | Owned by 13.6 (writers in 13.6.5 to 13.6.7); the articles customers read are knowledge articles too, written by Customer service, with a person's approval before a customer sees one (EE-611). 13.5 owns no record: what it writes is owned at 13.0, by the venture or by the business. |
 | 7. Controls handed to all functions | Level 1 outputs that act as controls on every function: process (owner, control points, procedure), element retirements and amendments, quality-plan, measure, glossary, the content and KM decisions, the EHS and sustainability policies, and portfolio governance (section 5). |
 
 ## 13. Generated contract table

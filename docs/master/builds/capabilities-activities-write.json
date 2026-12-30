@@ -11,7 +11,7 @@
     "EE-698",
     "EE-710"
   ],
-  "no_design": "The activities of the Capabilities view that wrote no record write what the agreed specification names (EE-679), on the runner that is there. They add no record type, no lifecycle and no rule of the runner. The test of the specifications was committed failing at 11:36Z on 2026-12-26 (539ad3965d), the test that really runs each activity at 13:49Z (88271342db), and the first activity at 16:57Z (07b19c23db). Both tests and the specifications were changed several times while the activities were built, so the order of the commits does not show for every activity that its failing test came first. EE-698 allows this. The commit named here as the skeleton holds the locked tests together with the activities they test.",
+  "no_design": "The activities of the Capabilities view that wrote no record write what EE-679 agrees, and 13.5.4.1, 13.8.5 and 13.9.3.3 what was specified while they were written, on the runner that is there. They add no record type, no lifecycle and no rule of the runner. The test of the specifications was committed failing at 11:36Z on 2026-12-26 (539ad3965d), the test that really runs each activity at 13:49Z (88271342db), and the first activity was written at 16:57Z. Both tests and the specifications were changed several times while the activities were built, so the order of the commits does not show for every activity that its failing test came first. EE-698 allows this. The commit named here as the skeleton holds the locked tests together with the activities they test.",
   "spec": {
     "version": 1,
     "kinds": [],

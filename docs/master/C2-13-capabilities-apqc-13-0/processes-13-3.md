@@ -91,17 +91,17 @@ Definition: Keeps the quality system itself: its strategy, scope, targets and po
 |---|---|
 | 13.3.4.1 Define the quality strategy | the quality strategy, in the quality plan |
 | 13.3.4.2 Plan and deploy the EQMS scope, targets, and goals | the system's scope, targets and goals, in the quality plan |
-| 13.3.4.3 Identify core EQMS processes, controls, and metrics | core quality processes and controls, as requests to 13.1 to revise those processes, and their measures asked of 13.7 |
+| 13.3.4.3 Identify core EQMS processes, controls, and metrics | core quality processes and their measures, with requests for their risks and controls |
 | 13.3.4.4 Develop and document EQMS policies, procedures, standards, and measures | quality policies, procedures and standards, in the quality plan |
 | 13.3.4.5 Assess the EQMS performance | a performance assessment of the quality system |
-| 13.3.4.6 Create environment and capability for EQMS improvement(s) | the conditions for improvement: recognition and talent asked of Human Capital, partnerships asked of External Relationships, independent access to authority as a governance decision, and proven methods sent to 13.6 |
+| 13.3.4.6 Create environment and capability for EQMS improvement(s) | the conditions for improvement: recognition and talent asked of Human Capital, partnerships asked of External Relationships, independent access to authority asked as a seat of its own, and proven methods kept as knowledge articles |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the quality plan is first accepted, or the yearly management review |
 | End state | the policy, scope and targets accepted and the assessment on record |
 | Primary output | quality-plan |
-| Outputs | quality-plan (Stored); performance-assessment (Stored); request: revise process (Request); request: quality support (Request) |
+| Outputs | quality-plan (Stored); performance-assessment (Stored); process (Stored); request: quality support (Request) |
 | Inputs | quality-characteristic (own); quality-plan (own); postmortem (own); measure-reading (function); obligation (boundary); goal (boundary) |
 | Controls | values (Strategy 1.2); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

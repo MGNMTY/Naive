@@ -30,14 +30,28 @@ const ok = (what: string, wrong: readonly string[]) => {
 type Row = { readonly activity: string; readonly writes: readonly string[]; readonly contents: readonly Item[] };
 const register = JSON.parse(readFileSync(new URL("./document-contents.json", import.meta.url), "utf8")) as { readonly rows: readonly Row[] };
 const rows = new Map(register.rows.map((r) => [r.activity, r] as const));
-/** The activities whose element names no record yet. One whose element names what it is to write stays specified until it is built. */
-const silent = register.rows.filter((r) => r.writes.length === 0);
+/** The activities and processes that wrote no record before EE-679. The list is fixed, because their rows name records now. */
+const SILENT = `
+  13.1.1.1 13.1.1.4 13.1.4.1 13.1.5.1 13.1.5.2 13.1.5.3 13.2.1.1 13.2.1.2 13.2.2.4 13.2.3.2
+  13.2.3.5 13.3.1.1 13.3.1.2 13.3.1.4 13.3.1.5 13.3.2.1 13.3.2.2 13.3.4.1 13.3.4.2 13.3.4.3
+  13.3.4.4 13.3.4.5 13.3.4.6 13.4.1.2 13.4.1.3 13.4.1.4 13.4.1.5 13.4.1.6 13.4.1.7 13.4.1.8
+  13.4.1.9 13.4.1.11 13.4.1.12 13.4.1.13 13.4.1.14 13.4.2.1 13.4.2.2 13.4.2.3 13.4.2.4 13.4.2.5
+  13.4.2.6 13.4.2.8 13.4.2.9 13.4.3.1 13.4.3.2 13.4.3.3 13.4.3.4 13.4.3.5 13.4.4.1 13.4.4.2
+  13.4.4.3 13.5.1.1 13.5.1.2 13.5.1.3 13.5.1.4 13.5.1.5 13.5.1.6 13.5.1.7 13.5.1.8 13.5.2.1
+  13.5.2.2 13.5.2.3 13.5.3.1 13.5.3.2 13.5.3.3 13.5.3.4 13.5.4.1 13.5.4.2 13.5.4.3 13.6.1.1
+  13.6.1.2 13.6.1.3 13.6.1.4 13.6.1.5 13.6.1.6 13.6.1.8 13.6.2.1 13.6.2.3 13.6.3.1 13.6.3.2
+  13.6.4.3 13.6.4.4 13.6.4.5 13.6.4.6 13.7.2.2 13.7.2.5 13.7.3.5 13.7.3.6 13.7.3.7 13.7.3.8
+  13.8.1 13.8.2 13.8.3 13.8.4 13.8.5 13.8.6 13.8.7 13.8.8 13.8.9 13.8.10
+  13.8.11 13.9.1.1 13.9.1.2 13.9.2.1 13.9.2.2 13.9.2.3 13.9.2.4 13.9.3.1 13.9.3.3 13.9.3.4
+  13.9.3.5 13.9.3.6 13.10.1.1 13.10.1.2 13.10.1.3 13.10.1.5 13.10.2.1 13.10.2.2 13.10.2.3
+`.trim().split(/\s+/);
+const silent = [...new Set([...SILENT, ...register.rows.filter((r) => r.writes.length === 0).map((r) => r.activity)])];
 const reach = functionAgent("capabilities").writes.map((w) => w.replace(/\/\*$/, ""));
 const mayWrite = (place: string) => reach.some((r) => place === r || place.startsWith(`${r}/`) || r.startsWith(`${place}/`));
 
 if (!only.length) {
   const named = [...Object.keys(writes), ...unspecified.map((u) => u.activity)];
-  ok("every silent activity is specified, or named with the reason it is not", silent.filter((r) => !named.includes(r.activity)).map((r) => `${r.activity} is neither`));
+  ok("every silent activity is specified, or named with the reason it is not", silent.filter((a) => !named.includes(a)).map((a) => `${a} is neither`));
   ok("nothing else is specified, and nothing twice", named.filter((a, at) => !rows.has(a) || named.indexOf(a) !== at));
 }
 

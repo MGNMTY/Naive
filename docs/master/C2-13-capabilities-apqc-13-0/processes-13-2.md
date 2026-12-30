@@ -59,7 +59,7 @@ APQC note (verbatim): "Establishing, implementing, and managing business program
 
 ### 13.2.3 Manage projects (APQC 16410)
 
-Definition: Runs each project from scope to close. Inside Capabilities only 13.2 writes the project; elements outside 13.2 ask 13.2.3 by request. (drafted, person confirms)
+Definition: Runs each project from scope to close. Other activities of Capabilities may propose a project for their own work, or add to one. (drafted, person confirms)
 
 | Activity | What it adds |
 |---|---|
@@ -72,7 +72,7 @@ Definition: Runs each project from scope to close. Inside Capabilities only 13.2
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
-| Trigger | a request to start a project (Strategy 1.3.5, 13.1.5, 13.4, 13.8, 13.10), or a milestone or end date |
+| Trigger | a request to start a project (Strategy 1.3.5), a project another activity proposed (13.1.5, 13.4, 13.8, 13.10), or a milestone or end date |
 | End state | the project closed with its benefits read against their measures, or stopped by a person |
 | Primary output | project |
 | Outputs | project (Stored); performance-assessment (Stored); project-step (Stored); decision: project activation (Decision); project-status-report (Compiled); request: project resources (Request); request: IT requirements (Request); request: lesson learned (Request); measure (Stored, its own definition) |

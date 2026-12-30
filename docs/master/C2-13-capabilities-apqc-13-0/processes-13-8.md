@@ -17,29 +17,29 @@ APQC has no activities under this process; the process itself is the writer of i
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | a stakeholder asks a question that the records cannot answer directly |
-| End state | the question in one sentence with a date, sent as a request |
-| Primary output | request: analytics project |
-| Outputs | project (Stored); request: analytics project (Request) |
+| End state | the question in one sentence with a date, on a proposed project |
+| Primary output | project |
+| Outputs | project (Stored); decision: analytics question (Decision); project-stakeholder-register (Stored) |
 | Inputs | goal (boundary); strategic-initiative (boundary); bet (boundary) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | questions answered by their date |
-| Done conditions | the request holds one question and a date [code: schema decode on the request] |
+| Done conditions | the decision holds one question and the project a date [code: schema decode] |
 
 APQC note (verbatim): "Gathering information from stakeholders prior to conducting analytics."
 
 ### 13.8.2 Scope analytics project (APQC 21460)
 
-Definition: Sizes the analytics project from the question and the data that exists, and sends the scope to the project. (drafted, person confirms)
+Definition: Sizes the analytics project from the question and the data that exists, and writes the scope on the project. (drafted, person confirms)
 
 APQC has no activities under this process; the process itself is the writer of its outputs.
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the analytics project is accepted |
-| End state | the scope (in, out, sources, date) on the project, by request |
-| Primary output | request: project scope |
-| Outputs | project (Stored); request: project scope (Request) |
+| End state | the scope (in, out, sources, date) on the project |
+| Primary output | project |
+| Outputs | project (Stored); request: project risk (Request) |
 | Inputs | project (venture); connection (boundary); venture-data-model (boundary) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge) |

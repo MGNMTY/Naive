@@ -1,5 +1,5 @@
 // What the silent activities of 13.8.5 "Prepare data" are to write.
-// A specification (../../specified.ts) nobody has agreed yet: it was written with the activity. ./program.ts does what it says.
+// A specification (../../specified.ts), written with the activity. ./program.ts does what it says.
 
 import { DataSet } from "../../../../records/types/data-set.record.ts";
 import { versionOf } from "../../../../store/records.ts";

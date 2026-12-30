@@ -246,7 +246,6 @@ The measure has no model (Open work).
 | CP-4 | If a figure is read for a window, then it is computed under the definition in force in that window. | code predicate | `none: not built` |
 | CP-5 | If a measure has a target, then a person signed the target. | person's act | `none: not built` |
 | CP-6 | If a step outside a measure's own function revises its definition, then the door refuses it. | code predicate | `none: not built` |
-| CP-7 | If a safety event is recorded, then a postmortem is opened by 13.3.3 and by no other process. | code predicate | `none: not built` |
 | CP-8 | If an improvement is measured twice with no move in its metric, or makes any metric worse, then it is reverted. | code predicate | `none: not built` |
 | CP-9 | If a content system of record is set, then a person's decision record chose it. | person's act | `none: not built` |
 

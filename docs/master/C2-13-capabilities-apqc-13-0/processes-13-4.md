@@ -81,7 +81,7 @@ Definition: Carries a change out: gets commitment, has the processes and systems
 | Activity | What it adds |
 |---|---|
 | 13.4.3.1 Create commitment for improvement/change | the sponsor's signed commitment on the change plan |
-| 13.4.3.2 Reengineer business processes and systems | process and system changes, as requests to 13.1 (process) and to IT (change request) |
+| 13.4.3.2 Reengineer business processes and systems | process changes, written on the process, and system changes, as change requests to IT |
 | 13.4.3.3 Support transition to new roles or exit strategies for incumbents | transition to new roles or exits, asked of Human Capital |
 | 13.4.3.4 Monitor change | adoption computed against the adoption measures |
 | 13.4.3.5 Report on change | the compiled change report |
@@ -91,12 +91,12 @@ Definition: Carries a change out: gets commitment, has the processes and systems
 | Trigger | the change plan's design is accepted |
 | End state | adoption reached per its measures, or the change stopped by a person |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); organizational-change (Stored); change-adoption (Computed); change-report (Compiled); request: revise process (Request); request: IT change (Request); request: role transition (Request) |
+| Outputs | change-plan (Stored); organizational-change (Stored); change-adoption (Computed); change-report (Compiled); process (Stored); request: IT change (Request); request: role transition (Request) |
 | Inputs | organizational-change (function); change-plan (own); measure-reading (function); process (function); connection (boundary) |
 | Controls | decision rights |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | adoption against target; days from commitment to adoption |
-| Done conditions | the sponsor signed the commitment [person: signed act]; every process or system change has a request [code: reference check] |
+| Done conditions | the sponsor signed the commitment [person: signed act]; every system change has a request [code: reference check] |
 
 APQC note (verbatim): "Effectuating the change within the desired impact areas of the organization. Ensure adequate commitment from all corners of the organization for the desired change. Create support structures. Refashion all processes deemed necessary. Observe the progress."
 
@@ -107,7 +107,7 @@ Definition: Keeps a change from sliding back: watches performance after it, capt
 | Activity | What it adds |
 |---|---|
 | 13.4.4.1 Monitor improved process performance | process performance after the change, computed |
-| 13.4.4.2 Capture and reuse lessons learned from change process | lessons learned, sent to 13.6 as a request for a knowledge article |
+| 13.4.4.2 Capture and reuse lessons learned from change process | lessons learned, kept as a knowledge article |
 | 13.4.4.3 Take corrective action as necessary | corrective action on the change plan, or a postmortem (13.3.3) when performance falls back |
 
 | Contract (drafted, person confirms) | Value |
@@ -115,7 +115,7 @@ Definition: Keeps a change from sliding back: watches performance after it, capt
 | Trigger | adoption is reached, then on the change plan's review dates |
 | End state | performance held for the review window, or a corrective action taken |
 | Primary output | change-plan |
-| Outputs | change-plan (Stored); process-improvement (Stored); sustained-performance (Computed); request: lesson learned (Request) |
+| Outputs | change-plan (Stored); process-improvement (Stored); sustained-performance (Computed); knowledge-article (Stored); request: corrective action (Request) |
 | Inputs | organizational-change (function); change-plan (own); measure-reading (function); postmortem (function) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |
