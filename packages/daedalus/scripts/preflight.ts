@@ -37,6 +37,7 @@ import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.t
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { ASKED_FROM } from "../src/essence/facts.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 import { mainRef } from "../../effect-base/src/main-ref.ts";
@@ -118,6 +119,14 @@ export const BuildRecord = Schema.Struct({
   /** The design it is built from, a `*.design.ts` module, or why it has none. A new build says one of the two (EE-564). */
   design: Schema.optional(Schema.String),
   no_design: Schema.optional(Schema.String.check(Schema.isPattern(/\S/))),
+  /** What was looked at before writing our own, and the person's message that decided (EE-742). Looking at nothing is not an answer. */
+  buy_or_build: Schema.optional(Schema.Struct({
+    explored: Schema.NonEmptyArray(Schema.Struct({ name: Schema.String, where: Schema.String, outcome: Schema.String })),
+    decided: Schema.Literals(["adopt", "build", "both"]),
+    decided_by: Schema.String.check(Schema.isPattern(/\S/)),
+  })),
+  /** Every system outside Naive the build talks to, each with the test that proves it. An empty list says it talks to none (EE-742). */
+  outside: Schema.optional(Schema.Array(Schema.Struct({ system: Schema.String, proved_by: Schema.optional(Schema.String) }))),
   spec: Schema.optional(BuildSpec),
 });
 export type BuildRecord = typeof BuildRecord.Type;
@@ -629,6 +638,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
     builds.push(record);
     if (before === undefined) fresh.add(id);
     if (record.design !== undefined && (yield* show(root, head, record.design).pipe(Effect.option))._tag === "Some") there.add(record.design);
+    for (const o of record.outside ?? []) if (o.proved_by !== undefined && (yield* show(root, head, o.proved_by).pipe(Effect.option))._tag === "Some") there.add(o.proved_by);
   }
   // The plan as it will stand once this lands: the change's own word on a path it changes, and main's on every other.
   // `--no-renames` names both ends of a move, so a view or an entry that moved is not read where it was.
@@ -690,10 +700,30 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   }
   // A build on the no-spec list is older than designs too.
   const asked = new Set([...fresh].filter((id) => !noSpec.has(id)));
-  const ready = readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, designNodes(builds, asked, there));
+  const ready = readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, [...designNodes(builds, asked, there), ...askNodes(builds, askedByDate(builds, asked, fiveStep), there)]);
   const corrections = [...evidence.values()].flatMap((e) => e.corrections ?? []);
   return corrections.length > 0 ? { ...ready, corrections } : ready;
 });
+
+/** The first day a build's plan line may carry for the build to be asked the two facts of EE-742. */
+export const ASKS_FROM = ASKED_FROM;
+
+/** The new builds asked the two facts: those whose plan line, on main or brought by the change itself, is dated on or after `from`. Pure. */
+export function askedByDate(builds: readonly { readonly id: string; readonly five_step: string }[], fresh: ReadonlySet<string>, fiveStep: ReadonlyMap<string, { readonly date: string }>, from: string = ASKS_FROM): Set<string> {
+  return new Set(builds.filter((b) => fresh.has(b.id) && (fiveStep.get(b.five_step)?.date ?? "") >= from).map((b) => b.id));
+}
+
+/**
+ * Two nodes for each asked build that is not a plan (EE-742). `spec/<id>/buy-or-build` is done when the record says
+ * what was looked at and who decided. `spec/<id>/outside` is done when it lists the outside systems it talks to, none
+ * included, each with a test that is there. Pure.
+ */
+export function askNodes(builds: readonly BuildRecord[], asked: ReadonlySet<string>, there: ReadonlySet<string>): Effective[] {
+  return builds.filter((b) => b.plan !== true && asked.has(b.id)).flatMap((b) => [
+    node(`spec/${b.id}/buy-or-build`, b.buy_or_build !== undefined),
+    node(`spec/${b.id}/outside`, b.outside !== undefined && b.outside.every((o) => o.proved_by !== undefined && there.has(o.proved_by))),
+  ]);
+}
 
 /** What the check prints. */
 export function report(r: Readiness): string[] {
@@ -706,10 +736,12 @@ export function report(r: Readiness): string[] {
   if (r.state === "ready") return [`pass  ${who}: ready`, ...corrected];
   const unnamed = r.failing.some((f) => f.startsWith("spec/") && f.endsWith("/design"))
     ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
+  const unasked = r.failing.some((f) => f.startsWith("spec/") && (f.endsWith("/buy-or-build") || f.endsWith("/outside")))
+    ? [`  A new build's record says two more things (EE-742): "buy_or_build", what was looked at before writing our own and whose message decided, and "outside", every outside system it talks to with the test that proves it (an empty list when none).`] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
     : `  Add what is missing to this change (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, fix, ...corrected];
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, ...unasked, fix, ...corrected];
 }
 
 if (import.meta.url === startedAs()) {

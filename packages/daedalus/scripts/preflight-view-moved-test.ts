@@ -22,7 +22,7 @@ function repo(t: TestContext) {
     for (const [path, text] of Object.entries(files)) { mkdirSync(dirname(join(root, path)), { recursive: true }); writeFileSync(join(root, path), text); }
     git("add", "--all"); git("commit", "--quiet", "--message", "work"); return git("rev-parse", "HEAD");
   };
-  const record = (skeleton: string) => ({ "docs/master/daedalus/builds/b2.json": JSON.stringify({ id: "b2", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test",
+  const record = (skeleton: string) => ({ "docs/master/daedalus/builds/b2.json": JSON.stringify({ id: "b2", realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test", buy_or_build: { explored: [{ name: "a library", where: "its page", outcome: "a test" }], decided: "build", decided_by: "EE-1" }, outside: [],
     spec: { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: [TEST], skeleton, frozen: [TEST], agreed_by: "cmsg_1" } }) });
   git("init", "--quiet", "--initial-branch=main");
   commit({ "docs/master/no-spec-builds.json": JSON.stringify({ about: "builds older than specs", builds: [] }), [`${VIEWS}/README.md`]: "| Fold pass | verified by Torian |\n",

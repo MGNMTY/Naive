@@ -1,0 +1,48 @@
+# D11 Build readiness: what a build says besides, and what it is after ready
+
+Up: [D11 Build readiness](README.md)
+
+State: the two fields of part 1 are read by [the preflight](../../../packages/daedalus/scripts/preflight.ts), and the states of part 2 are worked out in [`packages/daedalus/src/essence/`](../../../packages/daedalus/src/essence/README.md). Torian agreed both on 2026-12-28 ([EE-731](../../decisions/EE-731.json), [EE-742](../../decisions/EE-742.json)).
+
+## 1. Two more answers on a build's record
+
+| Field | Holds |
+|---|---|
+| `buy_or_build` | `explored[]`, never empty, each with `name`, `where` and `outcome`; `decided`: `adopt`, `build` or `both`; `decided_by`, a person's message |
+| `outside[]` | each outside system with `proved_by`, the test that proves it; an empty list says it talks to none |
+
+The preflight asks both of every new build whose five-step entry is dated 2026-12-29 or later. New means that main does not hold the record. A build that is only a plan (`plan: true`) is not asked, and neither is a build planned earlier. A missing answer fails by its own name: `spec/<id>/buy-or-build` or `spec/<id>/outside`.
+
+## 2. What a build is after ready
+
+Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked, by `node packages/daedalus/scripts/essence-state.ts`. Asked with `--pr <number>`, it also adds each change of a state to a log in the clone's git folder.
+
+| Thing | States | What moves it on |
+|---|---|---|
+| Requirement Item | Identified, Described, Implemented, Verified | its plan line is on main; gates 1 to 4 pass and it has a rank; gate 6 passes and the tests pass on the pushed head; the verifier passes and it is merged |
+| Software System Element | Identified, Interfaces Agreed, Developed, Ready | its plan line is on main and buy or build was explored; gate 5 passes and buy or build is decided; gate 6 passes and the tests pass; the verifier passes, each outside system is proved, and it is merged |
+| Task | Identified, In Progress, Done | it realizes a view and names an acceptance test; it is taken; gate 6 passes and it is merged |
+| Bug | Detected, Located, Fixed, Closed | it is reported with a level; its file and line are known; a commit fixes it; a rerun no longer finds it |
+
+A build that is only a plan has nothing to test, so its Task needs no acceptance test and is done when it is merged (EE-742).
+
+## 3. Rank
+
+A view's rank is the number of other views that depend on it, directly or through others. A build's rank is the highest rank among the views it realizes. Ties go to the lower pull request number. It is worked out when asked and never written on the build record (EE-742).
+
+## 4. Gap table
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | A changed checklist reaches a build the next time its state is asked, because no state is stored: [the states](#2-what-a-build-is-after-ready) |
+| 2 | answered | The fields are read from the record at the head on each run: [the two answers](#1-two-more-answers-on-a-builds-record) |
+| 3 | answered | A push runs the preflight, and a person or an agent asks for the states; neither starts itself, and the one thing written is the log of changes of state, which starts nothing: [the two answers](#1-two-more-answers-on-a-builds-record) |
+| 4 | answered | A build that is asked and gives no answer is refused by the name of what is missing: [the two answers](#1-two-more-answers-on-a-builds-record) |
+| 5 | not applicable | It waits on no person: `decided_by` names a message already written |
+| 6 | answered | The same commit gives the same answer, because every part is a function of the record and what GitHub says of the head: [the states](#2-what-a-build-is-after-ready) |
+| 7 | answered | A wrong answer in the record is caught by the verifier, which reads the change: [the states](#2-what-a-build-is-after-ready) |
+| 8 | answered | It reads only the builds a change carries: [the two answers](#1-two-more-answers-on-a-builds-record) |
+| 9 | not applicable | It writes nothing outside the repository |
+| 10 | answered | Two builds are judged each on its own record, and their turn follows from their rank: [rank](#3-rank) |
+| 11 | answered | A build given up is never merged, so its Task never reads Done: [the states](#2-what-a-build-is-after-ready) |
+| 12 | answered | A person decides whether to adopt or build, and the record names the message; code works out the state: [the two answers](#1-two-more-answers-on-a-builds-record) |

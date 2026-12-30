@@ -88,6 +88,14 @@
       "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
       "packages/daedalus/scripts/ship/verifier-named-fault-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ"
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8QgSDh56TrBq5HKzX8kBiGJ",
+    "corrections": [
+      {
+        "file": "packages/daedalus/scripts/preflight-plan-with-code-test.ts",
+        "at": "be681ec9b30d02a11f502ae3fd9fcc53c2880b6b",
+        "what": "A wrong example. The example build in it is planned on 2026-12-29, and a build planned from that day on owes two more answers (EE-742): what was looked at before writing our own, and the outside systems it talks to. The example gives both now. No assertion changes, so nothing is asked less.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }

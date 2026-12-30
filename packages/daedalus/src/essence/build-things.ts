@@ -8,7 +8,7 @@
 // head, the independent verifier passed the head, it landed) is brought by the caller.
 //
 // Three items had no fact and now ask one of every new build (EE-736): where it ranks against its peers, that buy or
-// build was explored and decided, and that it works with each outside system it talks to. A build recorded before that
+// build was explored and decided, and that it works with each outside system it talks to. A build planned before that
 // rule is not asked them. The items left out are in LEFT_OUT, each with its reason. The standard lets a practice
 // extend these things or leave parts out (A.1.4, A.1.5).
 //
@@ -39,9 +39,11 @@ export interface BuildFacts {
   readonly realizes: readonly string[];
   /** How many acceptance tests its specification names. */
   readonly acceptance: number;
+  /** It is only a plan, so it has nothing to test (EE-742). Absent means it is not. */
+  readonly plan?: boolean;
   /** The build kind's state: the first of the six gates it fails, or ready. */
   readonly readiness: BuildState;
-  /** Its record was on main before the three new facts were asked (EE-736), so it is not asked them. */
+  /** Its plan line is older than the rule that asks the three new facts (EE-736, EE-742), so it is not asked them. */
   readonly recordedBeforeTheRule: boolean;
   /** What was looked at before building, and the decision to build or buy. */
   readonly buildOrBuy: { readonly explored: string; readonly decided: string | null } | null;
@@ -119,14 +121,14 @@ export const SOFTWARE_SYSTEM_ELEMENT: Alpha<BuildFacts> = { name: "Software Syst
 export const TASK: Alpha<BuildFacts> = { name: "Task", states: [
   { name: "Identified", description: "The task is identified and ready to be done.", checkListItem: [
     point("its objective is clear", (f) => f.realizes.length > 0, "its record realizes no view"),
-    point("its finish condition is defined", (f) => f.acceptance > 0, "no acceptance test says when it is finished"),
+    point("its finish condition is defined", (f) => f.plan === true || f.acceptance > 0, "no acceptance test says when it is finished"),
   ] },
   { name: "In Progress", description: "A builder has accepted it and work has started.", checkListItem: [
     // A claim is let go when the build lands, so a landed build was taken.
     point("a builder has accepted it", (f) => f.claimed || f.merged, "nobody holds its claim"),
   ] },
   { name: "Done", description: "The work the task asks is complete.", checkListItem: [
-    point("its finish condition is met as agreed", (f) => gate(6)(f) && f.merged, "it is not on main with its acceptance tests passing"),
+    point("its finish condition is met as agreed", (f) => f.merged && (f.plan === true || gate(6)(f)), (f) => (f.plan === true ? "it is not on main" : "it is not on main with its acceptance tests passing")),
   ] },
 ] };
 
