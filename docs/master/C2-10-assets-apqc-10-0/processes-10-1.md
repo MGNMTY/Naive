@@ -23,8 +23,8 @@ Definition: Says where the business will work for the coming year and why: what 
 | Trigger | a goal, initiative or team plan changes what the business needs of a place, or intake finds no position on space |
 | End state | the property strategy accepted and the build, buy or lease decision taken |
 | Primary output | property-strategy |
-| Outputs | property-strategy (Stored); property-option (Stored); decision: build, buy or lease (Decision) |
-| Inputs | goal (boundary); strategic-initiative (boundary); team-plan (boundary); budget (boundary); lease (function); fixed-asset (function) |
+| Outputs | property-strategy (Stored); property-option (Stored); decision: build, buy or lease (Decision); request (Stored) |
+| Inputs | goal (boundary); strategic-initiative (boundary); team-plan (boundary); budget (boundary); lease (function); fixed-asset (function); requirement |
 | Controls | decision rights (spend-money, legal-or-terms); publication policy (market sources must be public); venture phase |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | months the strategy covers; options costed over the same period |
