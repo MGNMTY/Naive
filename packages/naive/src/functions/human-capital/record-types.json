@@ -163,7 +163,10 @@
               "blocks": { "type": "string", "description": "The goal the gap blocks" },
               "process": { "type": "string", "description": "The process whose work calls for the competency" },
               "priority": { "enum": ["first", "next", "later"], "description": "Which gaps are closed first when money and hours do not reach for all" },
-              "good_when": { "type": "string", "description": "What shows this gap is closed: what the person does on the real task, and how well" }
+              "good_when": { "type": "string", "description": "What shows this gap is closed: what the person does on the real task, and how well" },
+              "required_by": { "type": "string", "minLength": 1, "description": "The obligation or risk that calls for it, when a law or a hazard does" },
+              "repeats": { "enum": ["on-hire", "on-change", "yearly", "every-three-years"], "description": "When it falls due: when a person starts, when the hazard or the work changes, every year or every three years. The next day is worked out from the training record" },
+              "role": { "type": "string", "minLength": 1, "description": "The job it is for, when it is for everyone who holds that job and not for people named one by one" }
             }
           }
         },
@@ -204,6 +207,7 @@
         { "field": "needs[].competency", "to": "skill" },
         { "field": "needs[].people", "to": "people" },
         { "field": "needs[].blocks", "to": "goal" },
+        { "field": "needs[].role", "to": "role" },
         { "field": "actions[].provider", "to": "party" },
         { "field": "decision", "to": "decision-record" }
       ],

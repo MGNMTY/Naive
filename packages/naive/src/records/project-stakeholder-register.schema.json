@@ -213,6 +213,76 @@
         }
       }
     },
+    "impact": {
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ],
+      "description": "How hard the change hits them, on one scale for every entry"
+    },
+    "unit": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The org unit the group is, by id, when it is one"
+    },
+    "work_changes": {
+      "type": "array",
+      "description": "Each part of their work the change touches",
+      "items": {
+        "type": "object",
+        "required": [
+          "part"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "part": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The step, tool or duty it touches"
+          },
+          "now": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it is done today"
+          },
+          "then": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it will be done"
+          },
+          "stays": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What about it stays the same"
+          }
+        }
+      }
+    },
+    "told": {
+      "type": "array",
+      "description": "What they have been told, and when",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "on"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they were told"
+          },
+          "on": {
+            "type": "string",
+            "format": "date",
+            "description": "The day they were told"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -48,7 +48,7 @@ Definition: Keeps this business's process framework: which shipped APQC elements
 | End state | the proposal decided by a person and the framework compiled again |
 | Primary output | process-framework |
 | Outputs | process-framework (Compiled); element-retirement (Stored); decision: amendment (Decision); process (Stored) |
-| Inputs | need (venture); process (own); element-retirement (own); improvement-opportunities (computed) |
+| Inputs | need (venture); process (own); element-retirement (own); process-improvement (function) |
 | Controls | the shipped element modules (Naive platform code, D2); the membership test (B5 part 4); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | proposals open; days from proposal to decision; elements retired |
@@ -73,8 +73,8 @@ Definition: Writes down how each process the business performs runs: its scope, 
 | Trigger | a process is adopted, an amendment is accepted, or a request to revise a process arrives |
 | End state | the process published with scope, SIPOC, procedure and control points, and accepted by its owner |
 | Primary output | process |
-| Outputs | process (Stored) |
-| Inputs | process (own); element-retirement (own); quality-plan (function); knowledge-article (function); benchmark-comparison (function) |
+| Outputs | process (Stored); performance-assessment (Stored) |
+| Inputs | process (own); element-retirement (own); quality-plan (function); knowledge-article (function); benchmark-comparison (function); quality-characteristic (function) |
 | Controls | the governance approach (13.1.1); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | processes published; control points per process |
@@ -112,7 +112,7 @@ Definition: Finds the improvements worth making, chooses how to make them, and m
 
 | Activity | What it adds |
 |---|---|
-| 13.1.5.1 Identify and select improvement opportunities | improvement opportunities computed from readings, postmortems and benchmarks, and the founder's selection |
+| 13.1.5.1 Identify and select improvement opportunities | process improvements proposed from readings, postmortems and benchmarks, and the founder's selection |
 | 13.1.5.2 Select process improvement methodology | a decision on the method (Lean, Six Sigma or a plain redesign) |
 | 13.1.5.3 Manage improvement projects | a request to 13.2.3 to run the improvement as a project |
 | 13.1.5.4 Perform continuous improvement activities | the changed procedure on the process record; a change to the framework goes on to 13.1.2 |
@@ -122,7 +122,7 @@ Definition: Finds the improvements worth making, chooses how to make them, and m
 | Trigger | a reading misses its target, a postmortem names a process condition, or a benchmark shows a gap |
 | End state | each selected improvement made to the process, run as a project, or declined with a reason |
 | Primary output | process |
-| Outputs | process (Stored); improvement-opportunities (Computed); decision: improvement method (Decision); request: improvement project (Request) |
+| Outputs | process (Stored); process-improvement (Stored); project (Stored); decision: improvement method (Decision); request: improvement project (Request) |
 | Inputs | process (own); measure-reading (function); postmortem (function); benchmark-comparison (function); goal (boundary) |
 | Controls | the governance approach (13.1.1); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

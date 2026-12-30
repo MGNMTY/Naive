@@ -4,10 +4,11 @@ import { type Element, derived, hole, objectOf, proposed } from "../metamodel/el
 import { ProductTemplate } from "../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT, VERB_CLASS } from "../metamodel/sources.ts";
 import { E5_1_1_2 } from "./handles.ts";
-import { EngagementMarginComputation, ServiceRun, StakeholderProfile } from "../shared/owed.ts";
+import { EngagementMarginComputation, StakeholderProfile } from "../shared/owed.ts";
 import { PriceList } from "../../records/types/price-list.record.ts";
 import { ServiceEngagement } from "../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../records/types/service-offer.record.ts";
+import { ServiceRun } from "../../records/types/service-run.record.ts";
 
 // APQC PCF 8.0, element 20025, name: "Deliver Services"
 // APQC PCF 8.0, element 20025, definition: "Offering services to customers. This is the act of providing service delivery as a core business practice and covers identifying strategies for performing service delivery, managing resources, and delivering services to the customer."

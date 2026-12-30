@@ -1,0 +1,200 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "performance-assessment.schema.json",
+  "title": "Performance assessment",
+  "description": "One person's dated judgement of how well one thing did: a process, a project, a program, an area of work, a measure or a fix. It says what it was held against, what explains the result, what follows from it and what to keep, change or stop. It points at the readings it rests on and holds no figure of its own. A later judgement is a new record. At <business>/capabilities/performance-assessments/<id>.json (ISO 9004:2018 clause 10 (analysis and evaluation of an organization's performance)).",
+  "type": "object",
+  "required": [
+    "id",
+    "subject",
+    "assessed_on",
+    "assessed_by",
+    "judgement"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "subject": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What was judged, in plain words"
+    },
+    "record": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+      "description": "The record it is about, as type/id, when there is one"
+    },
+    "period_start": {
+      "type": "string",
+      "format": "date",
+      "description": "The first day of the period judged"
+    },
+    "period_end": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day of the period judged"
+    },
+    "assessed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the judgement was made"
+    },
+    "assessed_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role who made it"
+    },
+    "against": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it was held against: a target, an earlier period, a standard or a comparison"
+    },
+    "judgement": {
+      "enum": [
+        "met",
+        "partly-met",
+        "not-met",
+        "unclear"
+      ],
+      "description": "How well it did, or unclear when the facts do not settle it"
+    },
+    "summary": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How it stands in a few lines: what is strong and where it falls short"
+    },
+    "readings": {
+      "type": "array",
+      "description": "The metric readings it rests on",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "A metric reading, by its id"
+      }
+    },
+    "facts": {
+      "type": "array",
+      "description": "The other records it rests on",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+        "description": "A record, as type/id"
+      }
+    },
+    "answers": {
+      "type": "array",
+      "description": "Each question that was asked to reach it",
+      "items": {
+        "type": "object",
+        "required": [
+          "question",
+          "answer"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The question"
+          },
+          "answer": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The answer"
+          },
+          "shown_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows that the answer is right"
+          }
+        }
+      }
+    },
+    "causes": {
+      "type": "array",
+      "description": "What explains the result, events outside the business included",
+      "items": {
+        "type": "object",
+        "required": [
+          "cause",
+          "shown_by"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "explains": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which problem or miss it explains, when there is more than one"
+          },
+          "cause": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The cause, as a condition and never a person"
+          },
+          "shown_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What shows it, or how it was found"
+          }
+        }
+      }
+    },
+    "leads_to": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What follows for the goal or the larger work if nothing changes"
+    },
+    "advice": {
+      "type": "array",
+      "description": "What to keep, change or stop, for a person to decide on",
+      "items": {
+        "type": "object",
+        "required": [
+          "do",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "do": {
+            "enum": [
+              "keep",
+              "change",
+              "stop"
+            ],
+            "description": "What is advised"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it is about, and what should be different"
+          },
+          "why": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The reason for it"
+          },
+          "matters": {
+            "enum": [
+              "low",
+              "medium",
+              "high"
+            ],
+            "description": "How much it matters"
+          }
+        }
+      }
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}

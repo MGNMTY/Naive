@@ -487,7 +487,7 @@ export const RULES: readonly Rule[] = [
   },
   {
     id: "daedalus:preflight-baselines",
-    about: "Every shrink-only baseline is registered in preflight-baselines.ts and never grows outside an upgrade PR or signed baseline-reset decision.",
+    about: "Every shrink-only baseline is registered in preflight-baselines.ts and never grows outside an upgrade PR or signed baseline-reset decision, save for a rule new in the change in sarif-whole-run.json.",
     subject: "binding",
     move: "in-kit",
     file: "packages/daedalus/scripts/preflight-baselines.ts",

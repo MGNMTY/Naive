@@ -23,11 +23,13 @@ Finance is function 9.0 of the 13. It plans the business's money, accounts for i
 This view is the function's contract. The detail sits on two pages:
 
 - [The element tree, definitions and processes](processes.md): 11 process groups, 47 processes and 190 activities, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
-- [Owners, boundary, requests and needs](contract.md): where each of the 22 record types is owned and kept, the 28 inputs, the 7 inbound and 23 outbound requests, the one need, the reads deleted, and one contract row per process.
+- [Owners, boundary, requests and needs](contract.md): where each of the 33 record types is owned and kept, the 28 inputs, the 7 inbound and 23 outbound requests, the one need, the reads deleted, and one contract row per process.
 
 No element is added to APQC's tree. The equity element that an earlier draft added under 9.7.4 is replaced by two widenings: 9.7.4.5 also processes equity issuances, grants, SAFEs and notes, and 9.7.4.7 also produces the capitalization table, which cites every instrument by id.
 
 Not built; owner F-master: the re-derived contract of Finance. The code today runs the twelve kinds listed under Build contracts. It runs no workflow: intake and the monthly spend review were deleted on 2026-12-15 (commit 97832cd667).
+It also runs the eight kinds agreed on 2026-12-26.
+
 
 ## Stakeholders and concerns
 
@@ -76,8 +78,8 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | The business knows its money, stays able to pay, and its ownership record is true. | Goals and weights from Strategy, read as records. |
 | Function | 47 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person approves each payment and records it as paid until the business has connected its bank ([EE-613](../../decisions/EE-613.json)). A person also commits the budget, issues each invoice, signs each instrument, accepts each cap table change and files each return. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. Approval limits from the venture. |
-| Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. | Runs pinned to a program version: `B15:workflow-run`. |
-| Structure | 22 record types, nine owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
+| Behavior | Lifecycles of the twelve kinds under Build contracts, in six shapes. The eight kinds agreed on 2026-12-26 are in the shapes document, register and mirror. | Runs pinned to a program version: `B15:workflow-run`. |
+| Structure | 33 record types, 13 owned at 9.0 and the rest at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. |
 | Derivation | Computed: the money summary, budget variance, profitability, exposures. Compiled: five key documents (budget, financial projections, cap table, bank accounts, spend against budget). | None. |
 | Effects | A sync from each rail, inward only. No payment, transfer or filing leaves through Naive. | Connections: `C5:connection`. |
 | Observation | Every write, sync and decision lands on the timeline through the door. | None. |
@@ -91,7 +93,7 @@ How the function meets each aspect, with its binding.
 | Purpose | Process 9.1.1 states what the money must do against the goals, and a person decides the funding strategy. Binding: `none: not built`. |
 | Function | Each process is an element whose contract row names its trigger, outputs and inputs. Binding: [the element contract](../../../packages/naive/src/functions/metamodel/element.ts). |
 | Authority | Each approval, signature and filing is a person's event on the kind's machine; an agent's draft is held. Binding: [the payment contract](kinds/payment.json). |
-| Behavior | Each kind's machine is its schema's transitions table, in one of six shapes. Binding: [the invoice contract](kinds/invoice.json). |
+| Behavior | Each kind's machine is its schema's transitions table, in one of seven shapes. Binding: [the invoice contract](kinds/invoice.json). |
 | Structure | The owner of a record type is the lowest common ancestor of its writers, never below level 2. Binding: [data-model.json](../../../packages/naive/src/records/data-model.json). |
 | Derivation | Computed outputs are computed on read; compiled documents store no fact of their own. Binding: `none: not built`. |
 | Effects | Each rail is read through the one connection port. Binding: `none: not built`. |
@@ -127,9 +129,22 @@ What the contracts declare and the code does not do yet:
 
 The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
 
-Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, and the new `time-entry` (Open work).
+Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, `payment-application`, `payee-account-check`, `market-rate`, and the new `time-entry` (Open work).
 
 A person commits the budget. A change to it by Finance's agent waits for a person, and the budget stays as it was until then.
+
+### Build contracts of the record types agreed on 2026-12-26
+
+| Kind | Lifecycle shape | Writer | Owner | Mirrors a rail |
+|---|---|---|---|---|
+| [account-reconciliation](kinds/account-reconciliation.json) | document | 9.3.2 | 9.0 | no |
+| [credit-review](kinds/credit-review.json) | document | 9.2.1 | 9.0 | no |
+| [group-company](kinds/group-company.json) | register | 9.3.4 | 9.3 | no |
+| [hedge-designation](kinds/hedge-designation.json) | register | 9.7.5 | 9.7 | no |
+| [origin-certificate](kinds/origin-certificate.json) | document | 9.11.8 | 9.11 | no |
+| [pay-deduction](kinds/pay-deduction.json) | mirror | 9.5.2 | 9.5 | payroll |
+| [variance-explanation](kinds/variance-explanation.json) | document | 9.1.2 | 9.0 | no |
+| [withholding-statement](kinds/withholding-statement.json) | mirror | 9.5.2 | 9.5 | payroll |
 
 ## Runtime view
 
@@ -152,7 +167,7 @@ TLC 1.8.0 results for the models these kinds use:
 | InvoicePayment.cfg | holds: NeverOverpaid, SettledMeansPaid, VoidMeansNothingPaid, NoPaymentOnDraft (476 distinct states) |
 | InvoicePaymentNaive.cfg | breaks NeverOverpaid |
 
-The lifecycle shapes (commitment, register, document, request, run, case) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds and an anyone config that breaks AgentNeverMoves, and the view of the kinds that share the shape names them.
+The lifecycle shapes (commitment, register, document, request, run, case, mirror) are checked in [models/record-types](../D2-element-and-record-type-modules-in-effect/models/record-types/). Each shape has a design config that holds and an anyone config that breaks AgentNeverMoves, and the view of the kinds that share the shape names them.
 
 ### Scenario 2: a founder records a SAFE (9.7.4)
 
@@ -206,11 +221,11 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The outside boundary view | The system of record of each record type, and the rule that Naive never moves money. |
 | The venture view | Rules R1 to R10 for every function's contract; owner of the board, decision rights, approval limits and the founder agreement. |
 | The Strategy view | Owner of goals, constraints, initiatives and the exit record. |
-| The Risk and compliance view | Owner of obligations, risks, filings and legal matters. Finance writes policies and controls for its own activities (FND-1). |
+| The Risk and compliance view | Owner of obligations, risks and filings, and opens a legal matter (EE-602). Finance writes policies and controls for its own activities (FND-1). |
 | The relationships view | An investor's or lender's relationship is committed there on Finance's request. |
 | The channels and connections view | Each rail is read through a connection (`C5:connection`). |
-| The ownership view | Where the records live for the 22 record types. |
-| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The six lifecycle shapes the kinds use, and the InvoicePayment model. |
+| The ownership view | Where the records live for the 33 record types. |
+| [The record-type modules view](../D2-element-and-record-type-modules-in-effect/README.md) | The seven lifecycle shapes the kinds use, and the InvoicePayment model. |
 
 ## Models
 
@@ -221,7 +236,7 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | [Commitment](../D2-element-and-record-type-modules-in-effect/models/record-types/Commitment.tla), Commitment-design.cfg | only a person issues or settles | holds |
 | [Register](../D2-element-and-record-type-modules-in-effect/models/record-types/Register.tla), Register-design.cfg | only a person activates or retires | holds |
 
-The other four shapes (document, request, run, case) are checked the same way in the record-type modules view. An instrument's states converted and repaid, a raise's lifecycle and the cap table's draft and live states have no model of their own (Open work).
+The other five shapes (document, request, run, case, mirror) are checked the same way in the record-type modules view. An instrument's states converted and repaid, a raise's lifecycle and the cap table's draft and live states have no model of their own (Open work).
 
 ## Quality
 
@@ -230,7 +245,7 @@ The other four shapes (document, request, run, case) are checked the same way in
 | One owner per record type | every Finance record type has one owner, equal to the placement rule over its writers | the checker script of 2026-12-15, outside the repository |
 | No orphan read | every input has a writer, a computing element or a request | the same script: 53 reads had no producer before, 0 after |
 | Never overpaid | approved plus fulfilled payments never pass what an invoice owes | InvoicePayment.cfg |
-| A person commits | no agent issues, approves, signs or files | the design configs of the six shapes |
+| A person commits | no agent issues, approves, signs or files | the design configs of the seven shapes |
 
 ### Conditions
 
@@ -283,6 +298,60 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 10 | answered | two approvals on one invoice are counted together ([Scenario 1](#scenario-1-a-customer-pays-an-invoice-in-two-parts-922-923), step 6) |
 | 11 | open | not built (owner F-master): a raise closed or abandoned part way, and an instrument converted or repaid; decided: a person closes the raise, signed agreements stand and unsigned ones are listed and dropped, and converted and repaid are steps only a person makes, with the cap table change drafted alongside (EE-615) |
 | 12 | answered | a person approves, issues, signs, accepts and files; drafts are an agent's and are held ([Black box](#black-box), Authority) |
+
+The answers every record type shares are in the [master README](../README.md). Each of the eight new types that have a lifecycle answers its own rows.
+
+### Gap table for the `account-reconciliation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 3](../README.md#rules-for-two-records-about-the-same-thing), for the same ledger account of the same company, compared with the same outside side. A comparison for another day is one more record. One done again for the same day names the one it replaces in `supersedes` |
+
+### Gap table for the `credit-review` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 3](../README.md#rules-for-two-records-about-the-same-thing), for the same party in the same role. A look on another day is one more record, and one that takes the place of another names it in `supersedes` |
+
+### Gap table for the `group-company` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same company, by its `party`, with days that overlap. A company that left the group and comes back is a new record with its own first day |
+
+### Gap table for the `hedge-designation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same trade that covers the same item against the same risk, while the first has not ended. A hedge that was replaced ends, and `ended.replaced_by` names the one that took its place |
+
+### Gap table for the `origin-certificate` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same goods under the same trade agreement, for the same shipments or for days that overlap. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
+
+### Gap table for the `pay-deduction` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing). `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
+| 7 | answered | [rule 7](../README.md#rules-for-two-records-about-the-same-thing). The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `origin_grade` says when a report is a claim and not yet a fact. A wrong one is corrected there, after a request |
+| 10 | answered | [rule 5](../README.md#rules-for-two-records-about-the-same-thing), for the same deduction, by the payroll system's own number in `source_id`. A second report with that number updates the record and is added to its `changes` |
+
+### Gap table for the `variance-explanation` kind
+
+| # | State | Answer |
+|---|---|---|
+| 10 | answered | [rule 1](../README.md#rules-for-two-records-about-the-same-thing), for the same figure and period against the same plan. A new version names the one it replaces in `supersedes`, and the old one stays in force until the new one is approved, by rule 2 |
+
+### Gap table for the `withholding-statement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 5 | answered | [rule 6](../README.md#rules-for-two-records-about-the-same-thing). `answer_due` holds the last day to hear whether the payroll system accepted it. After that day it still stands as pending |
+| 7 | answered | [rule 7](../README.md#rules-for-two-records-about-the-same-thing). The named source is the payroll system: only its report moves the record, `source` and `fetched_at` say where and when it was read, and `signed_copy` says where the signed form is kept. A wrong one is corrected there, after a request |
+| 10 | answered | [rule 5](../README.md#rules-for-two-records-about-the-same-thing), for the same form, by the payroll system's own number in `source_id`. A second report with that number updates the record. A new form is a new record and names the one it replaced in `replaces` |
 
 ## Open work
 

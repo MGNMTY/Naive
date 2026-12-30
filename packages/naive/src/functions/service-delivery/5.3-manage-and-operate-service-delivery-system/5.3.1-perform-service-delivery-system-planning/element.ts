@@ -4,7 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { DesignTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_2_1_2, E5_3, E5_4_2 } from "../../handles.ts";
-import { FunctionSwitchControl, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceSystem, SystemPartRequest } from "../../../shared/owed.ts";
+import { FunctionSwitchControl, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, SystemPartRequest } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
@@ -12,6 +12,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
+import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 
 const ServiceOfferApproved = owed("service-offer-approved", "trigger", "an event with no module yet", "a service offer is first approved");

@@ -1,0 +1,298 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "process-improvement.schema.json",
+  "title": "Process improvement",
+  "description": "One improvement of one process, from the first sight of the chance to the proof: what is not good enough, what is done differently, each small trial of it, the metric that shows whether it worked, and why it was kept or put back. A project carries the work when it is too big for daily work. At <business>/capabilities/process-improvements/<id>.json (ISO 9001:2015 clauses 10.1 and 10.3 (improvement); the plan, do, study, act cycle).",
+  "type": "object",
+  "required": [
+    "id",
+    "title",
+    "process",
+    "problem"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "applied",
+        "measured",
+        "kept",
+        "reverted"
+      ],
+      "description": "Where it stands in the improvement lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "title": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The improvement in a few words"
+    },
+    "process": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The process it improves"
+    },
+    "problem": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is not good enough today and what it costs, in figures where there are any"
+    },
+    "found_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the chance was seen"
+    },
+    "seen_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role who saw it"
+    },
+    "seen_in": {
+      "type": "array",
+      "description": "The records that showed it, such as a metric reading, a benchmark or a finding",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+/[a-z0-9-]+$",
+        "description": "A record, as type/id"
+      }
+    },
+    "cause": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Why the work goes as it does, as a condition and never a person"
+    },
+    "change": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is done differently"
+    },
+    "brings": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it is expected to bring, said as a guess"
+    },
+    "takes": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The time, money and people it would take"
+    },
+    "rank": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Its place among the improvements that wait, 1 first, as a person set it"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The one person or role who answers for it"
+    },
+    "due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the change should be in the work"
+    },
+    "decision": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The decision that chose it, put it off or dropped it"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The project that carries the work, when one does"
+    },
+    "trials": {
+      "type": "array",
+      "description": "Each time it was tried small first, in order",
+      "items": {
+        "type": "object",
+        "required": [
+          "question"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "question": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The question this trial answers"
+          },
+          "expects": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is expected to happen"
+          },
+          "steps": {
+            "type": "array",
+            "description": "What is done in the trial, in order",
+            "items": {
+              "type": "string",
+              "minLength": 1,
+              "description": "One thing that is done"
+            }
+          },
+          "by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person or role who tries it"
+          },
+          "where": {
+            "type": "string",
+            "minLength": 1,
+            "description": "On which part of the work, and with whom"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The first day of the trial"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The last day of the trial"
+          },
+          "found": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What happened, beside what was expected"
+          },
+          "next": {
+            "enum": [
+              "keep",
+              "alter",
+              "drop"
+            ],
+            "description": "What a person chose to do after it"
+          }
+        }
+      }
+    },
+    "changed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the change took effect in the work"
+    },
+    "metric": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The metric that shows whether it worked"
+    },
+    "judge_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the result is judged"
+    },
+    "verdict": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it achieved, and why it is kept or put back"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Process improvement follows the improvement lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "applied": {
+          "stage": "open"
+        },
+        "measured": {
+          "stage": "open"
+        },
+        "kept": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "reverted": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "apply": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} into the way the work is done."
+        },
+        "measure": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person marks {id} measured, once the days to compare have passed. An agent's try waits for a person."
+        },
+        "keep": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person decides that {id} is kept."
+        },
+        "revert": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person marks {id} put back, because it made a figure worse or twice moved nothing. An agent's try waits for a person."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "apply",
+          "to": "applied"
+        },
+        {
+          "from": "applied",
+          "on": "measure",
+          "to": "measured"
+        },
+        {
+          "from": "measured",
+          "on": "measure",
+          "to": "measured"
+        },
+        {
+          "from": "measured",
+          "on": "keep",
+          "to": "kept"
+        },
+        {
+          "from": "applied",
+          "on": "revert",
+          "to": "reverted"
+        },
+        {
+          "from": "measured",
+          "on": "revert",
+          "to": "reverted"
+        }
+      ]
+    }
+  ]
+}

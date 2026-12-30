@@ -23,7 +23,7 @@ import * as Base64 from "effect/encoding/Base64";
 import * as Base64Url from "effect/encoding/Base64Url";
 import { Refused } from "../../core/effect/errors.ts";
 import type { Session } from "../../store/postgres/records.ts";
-import { type ChangeJob, type ConnectionError, Connections, type ReadJob, type ReadOver, ReaderOf, type Service, TurnedDown } from "./port.ts";
+import { type ChangeJob, type ConnectionError, Connections, Outside, type ReadJob, type ReadOver, ReaderOf, type Service, TurnedDown } from "./port.ts";
 import { addressIn, headerOf, Listed, Part, partsOf, repliesIn } from "./reading-mail.ts";
 
 const service = "google-mail";
@@ -110,7 +110,7 @@ export const GMAIL: Service = {
       { id: sendDraft.id, kind: "send", approval: "public-commitment", note: "The person says yes to each mail, to exactly its address and its words" },
       { id: deleteDraft.id, kind: "delete", approval: null, note: "Only a draft that Naive made, and only while it never left" },
     ],
-    idempotency: { key: "one name for each mail, kept with the record of the call", retries: { max: 0 }, reconciliation: { cadence: "daily", compares: "a mail that may have been sent against the draft and its own conversation" } },
+    idempotency: { key: "one name for each mail, kept with the record of the call", retries: { max: Outside.TRIES_AGAIN, backoff: "as long as Gmail says, up to 20 seconds, and only when it did nothing because it had too many calls" }, reconciliation: { cadence: "daily", compares: "a mail that may have been sent against the draft and its own conversation" } },
     exit: { deletion: "Nothing of the mailbox is copied, so nothing is left to delete.", export: "The mail is in the person's own mailbox.", disconnect: "The person ends the connection, and the sign-in is deleted at Nango." },
     failure: { stale: [], blocks: ["mail from this person's mailbox"], degrades: [] },
   },

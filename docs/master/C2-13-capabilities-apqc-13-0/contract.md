@@ -2,7 +2,7 @@
 
 Up: [the Capabilities view](README.md)
 
-Re-derived on 2026-12-15 under the metamodel. The two points the draft left as choices are settled: one by Torian's decision of 2026-12-21 and one by a decided rule. The view lists them under Decisions.
+Re-derived on 2026-12-15 under the metamodel. The two points the draft left as choices are settled: one by Torian's decision of 2026-12-21 and one by a decided rule. They are listed [below](#points-settled).
 
 ## 4. Owners placed by T5 and T8
 
@@ -22,19 +22,45 @@ A file the table names for a process group ([EE-641](../../decisions/EE-641.json
 | publications | 13.6.6.2, 13.6.7.2 | 13.6 | 13.6 | content.json, section |
 | measure-reading | none: computed on read by 13.7.3.4 from the records the measure's definition names | none | none: a computed output has no owner and no file | none |
 | benchmark-comparison | 13.7.2.3, 13.7.2.4 | 13.7.2 | 13.7 (lifted) | measures-and-benchmarks.json, one file per instance |
-| quality-plan (schema not built) | 13.3.1.1, 13.3.1.2, 13.3.1.3, 13.3.1.4, 13.3.1.5, 13.3.4.1, 13.3.4.2, 13.3.4.4 | 13.3 | 13.3 | enterprise-quality.json, section |
-| change-plan (schema not built) | 13.4.1.2, 13.4.1.3, 13.4.1.4, 13.4.1.5, 13.4.1.6, 13.4.1.7, 13.4.1.9, 13.4.1.11, 13.4.1.12, 13.4.1.13, 13.4.1.14, 13.4.1.15, 13.4.2.1, 13.4.2.2, 13.4.2.4, 13.4.2.5, 13.4.3.1, 13.4.4.3 | 13.4 | 13.4 | changes.json, one file per instance |
-| ehs-event (schema not built) | 13.9.2.4 | 13.9.2.4 | 13.9 (lifted) | environmental-health-and-safety.json, one file per instance |
-| project | 13.2.1.3, 13.2.2.1, 13.2.2.3, 13.2.3.1, 13.2.3.3, 13.2.3.4, 13.2.3.6; IT 8.2.2 (decided) | 0 | venture (0): the rule gives it from the two decided writes | the venture's projects folder, one file per project |
+| quality-plan (no record type of its own: see N2) | 13.3.1.1, 13.3.1.2, 13.3.1.3, 13.3.1.4, 13.3.1.5, 13.3.4.1, 13.3.4.2, 13.3.4.4 | 13.3 | 13.3 | enterprise-quality.json, section |
+| change-plan (no record type of its own: see N3) | 13.4.1.2, 13.4.1.3, 13.4.1.4, 13.4.1.5, 13.4.1.6, 13.4.1.7, 13.4.1.9, 13.4.1.11, 13.4.1.12, 13.4.1.13, 13.4.1.14, 13.4.1.15, 13.4.2.1, 13.4.2.2, 13.4.2.4, 13.4.2.5, 13.4.3.1, 13.4.4.3 | 13.4 | 13.4 | changes.json, one file per instance |
+| ehs-event | 13.9.2.4 | 13.9.2.4 | 13.9 (lifted) | capabilities/ehs-events, one file per event |
+| organizational-change | 13.4.1.3, 13.4.1.4, 13.4.1.5, 13.4.1.7, 13.4.1.9, 13.4.1.11, 13.4.1.13, 13.4.1.14, 13.4.2.2, 13.4.2.5, 13.4.3.3, 13.5.1.8, 13.5.3.3, 13.6.1.6, 13.7.2.5 | 13.0 | 13.0 | capabilities/changes, one file per change |
+| project-step | 13.2.3.3, 13.2.3.4, 13.5.4.1, 13.10.1.5, 13.10.2.2 | 13.0 | 13.0 | capabilities/project-steps, one file per step |
+| process-improvement | 13.1.5.1, 13.1.5.4, 13.4.4.3, 13.5.3.3, 13.5.4.1, 13.7.2.4 | 13.0 | 13.0 | capabilities/process-improvements, one file per improvement |
+| performance-assessment | 13.1.3.2, 13.2.1.3, 13.2.2.4, 13.2.3.4, 13.2.3.5, 13.3.2.2, 13.3.4.5, 13.4.1.6, 13.5.2.1, 13.5.2.2, 13.7.2.1, 13.7.2.4, 13.7.3.5, 13.7.3.6, 13.8.11 | 13.0 | 13.0 | capabilities/performance-assessments, one file per assessment |
+| quality-characteristic | 13.3.1.1, 13.3.1.3 | 13.3.1 | 13.3 (lifted) | capabilities/quality-characteristics, one file per characteristic |
+| content-group | 13.6.2.2 | 13.6.2.2 | 13.6 (lifted) | capabilities/content-groups, one file per group |
+| content-review | 13.6.4.5, 13.6.5.4, 13.6.5.5, 13.6.5.6, 13.6.5.7, 13.6.5.8, 13.6.6.1, 13.6.7.1 | 13.6 | 13.6 | capabilities/content-reviews, one file per review |
+| data-set | 13.8.4, 13.8.5 | 13.8 | 13.8 | capabilities/data-sets, one file per set |
+| analysis-result | 13.8.6 | 13.8.6 | 13.8 (lifted) | capabilities/analysis-results, one file per result |
+| environmental-aspect | 13.9.1.1 | 13.9.1.1 | 13.9 (lifted) | capabilities/environmental-aspects, one file per aspect |
+| emergency-plan | 13.9.3.3 | 13.9.3.3 | 13.9 (lifted) | capabilities/emergency-plans, one file per plan |
+| project | 13.1.5.3, 13.2.1.3, 13.2.2.1, 13.2.2.3, 13.2.3.1, 13.2.3.3, 13.2.3.4, 13.2.3.6, 13.4.1.4, 13.4.1.5, 13.4.2.2, 13.5.1.6, 13.8.1, 13.8.2; IT 8.2.2 (decided) | 0 | venture (0): the rule gives it from the two decided writes | the venture's projects folder, one file per project |
 | measure (definition only) | 13.7.1.1, 13.7.1.2, 13.7.3.1, 13.7.3.2 for the measures of the whole business; each activity that names measures for its own work (13.1.4.3.1, 13.2.3.1.5, 13.3.1.3.3, 13.4.2.7, 13.5.1.9, 13.6.1.7, 13.10.1.4); the measuring activities of the other functions | 0 | venture (0): the rule gives it, since every function declares its own measure definitions (decided 2026-12-21) | the venture's measures folder, one file per measure |
 
-The checker test confirms two points: if 13.9.2.4 also wrote postmortems (as today's 13.9.2 workflow does), T8 would lift the owner to 13.0; and when 13.5.1.9 writes a measure itself, measure moves to 13.0. The first does not happen. The second does, by the decision of 2026-12-21, and with the other functions' writers the owner is the venture. Process groups 13.2, 13.5, 13.8 and 13.10 own no stored record: their results are decisions, computed and compiled outputs, and requests.
+The twelve rows from organizational-change to emergency-plan, and ehs-event, are the types agreed on 2026-12-26.
+Their writers are read from [the register of new types](../../../packages/naive/src/functions/capabilities/new-record-types.ts), and the same rule places their owners.
+Their last column is the folder each type is stored in today.
+
+The checker test confirms two points: if 13.9.2.4 also wrote postmortems (as today's 13.9.2 workflow does), T8 would lift the owner to 13.0; and when 13.5.1.9 writes a measure itself, measure moves to 13.0. The first does not happen. The second does, by the decision of 2026-12-21, and with the other functions' writers the owner is the venture. Process groups 13.2, 13.5 and 13.10 own no stored record: what they store is owned at 13.0 or by the venture, and their other results are decisions, computed and compiled outputs, and requests. Process group 13.8 owns data-set and analysis-result.
+
+## Points settled
+
+One point the December draft left as a choice was decided by Torian, and two are settled by rules already decided.
+
+| Point | Result | What gives it |
+|---|---|---|
+| Who writes a measure | each function declares its own measure definitions, so the placement rule gives the venture as owner; 13.7 declares the measures of the whole business | Torian, 2026-12-21 08:35Z, decision card cmsg_01TRojivaFzywKqAKrsycdv8C9z1ewQ7ERWbtyVAq1tRBX |
+| Whether a figure is stored | the rule gives: no. A figure is computed on read by 13.7.3.4 and has no record type; a target is a person's signed commitment | no fact is stored twice, and code decides what a rule can settle; Torian asked for exactly this on 2026-12-21 08:31Z |
+| Who owns the project | the rule gives the venture | the decided writes at 13.2.3 and IT's 8.2.2, then the placement rule; the draft's proposal to reopen this is dropped |
+| Who sets a content system of record | the rule gives: a person's decision record; 13.6.3 only proposes | only a person makes a commitment, and a vendor choice is a decision record |
 
 ## 5. The level 1 boundary
 
 | Arrow | Record type | Owner | Producers today | Read by |
 |---|---|---|---|---|
-| Input | project | 0 | 0 today; 13.2 and IT 8.2.2 declare writes | 13.2.1, 13.2.2, 13.2.3, 13.4.1, 13.4.2, 13.6.5, 13.8.2, 13.8.4 |
+| Input | project | 0 | 0 today; 13.1, 13.2, 13.4, 13.5, 13.8 and IT 8.2.2 declare writes | 13.2.1, 13.2.2, 13.2.3, 13.4.1, 13.4.2, 13.6.5, 13.8.2, 13.8.4 |
 | Input | need | venture (0): a B5 node raised by a request that escalates | 1 | 13.1.2 |
 | Input | venture-goal | venture (0) | 1 | 13.7.1 |
 | Input | goal | Strategy, 1.2 | 2 | 13.1.5, 13.2.1, 13.2.2, 13.2.3, 13.3.4, 13.4.1, 13.5.1, 13.7.1, 13.7.3, 13.8.1, 13.8.10 |
@@ -102,7 +128,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO9 | 13.10.1 | sustainability goals | Strategy (1.2), owner of goal |
 | RO10 | 13.3.1 | change a product requirement a quality characteristic depends on | Products (2.0); 2.2.3 writes requirement |
 | RO11 | 13.3.4, 13.10.2 | quality partnerships; send the sustainability statement and replies outside | External Relationships (12.0) |
-| RO12 | 13.1.5, 13.8.1, 13.8.2, 13.10.1, 13.7.3 | start or scope a project (improvement, analytics, sustainability) | 13.2.3 (internal), the writer of project; owner venture by T8 |
+| RO12 | 13.1.5, 13.8.1, 13.8.2, 13.10.1, 13.7.3 | start or scope a project (improvement, analytics, sustainability) | 13.2.3 (internal), the main writer of project; owner venture by T8 |
 | RO13 | 13.1.4, 13.2.3, 13.3.1, 13.3.4, 13.4.1, 13.4.2, 13.5.1, 13.5.3, 13.6.1, 13.9.3, 13.10.1 | retired as a request: each activity declares its own measure definition (decided 2026-12-21); 13.7.3.4 then computes its figure on read | none |
 | RO14 | 13.3.4, 13.4.3, 13.8.11, 13.9.3 | revise a process (core quality processes, reengineering, remedial action, EHS programs) | 13.1 (internal), owner of process |
 | RO15 | 13.2.3, 13.3.4, 13.4.4, 13.5.2 | write a knowledge article (lessons learned, proven methods, gaps) | 13.6 (internal), owner of knowledge-article |
@@ -122,9 +148,9 @@ Answered: requests other functions raise to Capabilities.
 | Id | Record type | Raised by | Owner guess | Proposal | Status |
 |---|---|---|---|---|---|
 | N1 | work-item | 13.2.3 (13.2.3.4.2 reports completed and open tasks; 13.2.3.4.3 manages scope) | 13.2 or the venture (decided: a work item is a need) | no record type; until a person accepts one, the status report compiles task state from the project's milestones and deliverables; the B5 procedure runs in 13.1.2 | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms); replaced 2026-12-26: build work goes on the project record (EE-615) |
-| N2 | quality-plan | 13.3.1 and 13.3.4 output; read by 13.1.3, 13.3.2, 13.3.3 | 13.3 (writers 13.3.1.1 to 13.3.1.5, 13.3.4.1, 13.3.4.2, 13.3.4.4) | new record type, a record of its own; elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N3 | change-plan | 13.4 output; read by 13.4.2 to 13.4.4 | 13.4 (writers in 13.4.1 to 13.4.4) | new record type, one file per change, referencing its project; the people side of a change that project does not hold | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
-| N4 | ehs-event | 13.9.2.4 output; read by 13.3.3, 13.9.3 | 13.9 (writer 13.9.2.4) | new record type, one file per event (date, place, severity, people affected, immediate action) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
+| N2 | quality-plan | 13.3.1 and 13.3.4 output; read by 13.1.3, 13.3.2, 13.3.3 | 13.3 (writers 13.3.1.1 to 13.3.1.5, 13.3.4.1, 13.3.4.2, 13.3.4.4) | new record type, a record of its own; elements are APQC, so no membership test on an element | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); gets no type of its own: [the new types](../../../packages/naive/src/functions/capabilities/new-types.ts) fold it into quality-characteristic, project-step, policy and decision-record; the elements still name it as an output they owe |
+| N3 | change-plan | 13.4 output; read by 13.4.2 to 13.4.4 | 13.4 (writers in 13.4.1 to 13.4.4) | new record type, one file per change, referencing its project; the people side of a change that project does not hold | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); gets no type of its own: [the new types](../../../packages/naive/src/functions/capabilities/new-types.ts) fold it into organizational-change, project-stakeholder-register, project-step and employee-communication; the elements still name it as an output they owe |
+| N4 | ehs-event | 13.9.2.4 output; read by 13.3.3, 13.9.3 | 13.9 (writer 13.9.2.4) | new record type, one file per event (date, place, severity, people affected, immediate action) | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); built: [ehs-event](../../../packages/naive/src/records/ehs-event.schema.json) |
 | N5 | glossary | read by 13.5.2, 13.6.2, 13.6.5; 0 producers, no owner | 13.6 (writer 13.6.2.2 through the EE-095 term engine) | B5 step 5 quick path: 13.6.2.2 declares the write; if another function also writes terms, T8 moves it to the venture | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N6 | knowledge-sources | read by 13.6.3, 13.6.4, 13.6.6; 0 producers, no owner | 13.6 (writers 13.6.4.1, 13.6.4.2) | B5 step 5 quick path: 13.6.4.1 declares the write | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
 | N7 | publications | read by 13.6.1, 13.6.7; 0 producers in workflows (the publish command writes it today) | 13.6 (writers 13.6.6.2, 13.6.7.2) | B5 step 5 quick path; if Marketing's publishing also writes it, T8 moves it to the venture | accepted 2026-12-15 08:40Z (Torian: "add those new types and anything else missing"); design only, code not built (drafted, person confirms) |
@@ -170,9 +196,9 @@ Items 1 to 4 are the light fold's To re-derive list; items 5 to 7 are placements
 | 1. ICOM is not authored | Each of the 46 level 3 processes now has trigger, end state, typed outputs with a primary output, inputs, controls, mechanisms, measures and done conditions ([the processes page](processes.md#3-level-3-the-processes)). Levels 1 and 2 are computed from them (sections 2 and 5). |
 | 2. Boundary rows were handoffs | Each is now a B8 request naming the record type and its owner: requirement to Products (2.2.3, RO10), corrective-action to Risk and Compliance (RO5), connection and venture-data-model to IT (RO3, RQ5 to RQ7), bet to Strategy 1.2 (RO8), risk, obligation and audit to Risk and Compliance (RO6, RO7), hazardous-substance to Assets (RQ8). |
 | 3. The process record | Kept and restated: a business's process record holds its choices over one shipped element (a Naive platform module, D2): the element it adopts, its owner, its template, SIPOC as this business runs it, control points, the measures it names, its status and its last review. It never holds the element's code or ICOM. Owner 13.1, a record of its own (EE-641). |
-| 4. 13.1.2 and 13.1.5 write no needs | Confirmed. 13.1.2 writes element-retirement and the process's functions field, and its amendment decisions are Decision nodes (owned at the venture, B6). 13.1.5 writes process only and asks 13.2.3 for an improvement project. Needs are venture nodes raised by requests (B5, 01:21Z); 13.1.2 reads them. |
-| 5. 13.2.3 writes project; status report; work item | 13.2.3 is the writer of project in Capabilities (13.2.1.3 and 13.2.2 also write it, inside 13.2); the status report is Compiled at 13.2.3.4.2; build work is kept on the project (EE-615). By the placement rule with IT 8.2.2, project's owner is the venture. |
-| 6. knowledge-article | Owned by 13.6 (writers in 13.6.5 to 13.6.7); the articles customers read are knowledge articles too, written by Customer service, with a person's approval before a customer sees one (EE-611). 13.5 owns no record: its results are decisions and requests to 13.6. |
+| 4. 13.1.2 and 13.1.5 write no needs | Confirmed. 13.1.2 writes element-retirement and the process's functions field, and its amendment decisions are Decision nodes (owned at the venture, B6). 13.1.5 writes process and process-improvement, and asks 13.2.3 for a project when an improvement is too big for daily work. Needs are venture nodes raised by requests (B5, 01:21Z); 13.1.2 reads them. |
+| 5. 13.2.3 writes project; status report; work item | 13.2.3 is the main writer of project in Capabilities (13.1.5, 13.2.1, 13.2.2, 13.4.1, 13.4.2, 13.5.1, 13.8.1 and 13.8.2 also write it); the status report is Compiled at 13.2.3.4.2; build work is kept on the project (EE-615). By the placement rule with IT 8.2.2, project's owner is the venture. |
+| 6. knowledge-article | Owned by 13.6 (writers in 13.6.5 to 13.6.7); the articles customers read are knowledge articles too, written by Customer service, with a person's approval before a customer sees one (EE-611). 13.5 owns no record: what it stores is owned at 13.0, and its other results are decisions and requests to 13.6. |
 | 7. Controls handed to all functions | Level 1 outputs that act as controls on every function: process (owner, control points, procedure), element retirements and amendments, quality-plan, measure, glossary, the content and KM decisions, the EHS and sustainability policies, and portfolio governance (section 5). |
 
 ## 13. Generated contract table
@@ -180,56 +206,56 @@ Items 1 to 4 are the light fold's To re-derive list; items 5 to 7 are placements
 | Process | Trigger | Primary output | Outputs | Inputs | Owner of primary output |
 |---|---|---|---|---|---|
 | 13.1.1 | intake, a process with no owner, or the governance review falls due | process | process, decision: governance approach, process-governance-review | process, element-retirement, people, team-plan | 13.1 |
-| 13.1.2 | a need reaches a proposal (B5 step 7), a person asks to retire an element, or 13.1.5 finds an improvement that changes the framework | process-framework | process-framework, element-retirement, decision: amendment, process | need, process, element-retirement, improvement-opportunities | compiled |
-| 13.1.3 | a process is adopted, an amendment is accepted, or a request to revise a process arrives | process | process | process, element-retirement, quality-plan, knowledge-article, benchmark-comparison | 13.1 |
+| 13.1.2 | a need reaches a proposal (B5 step 7), a person asks to retire an element, or 13.1.5 finds an improvement that changes the framework | process-framework | process-framework, element-retirement, decision: amendment, process | need, process, element-retirement, process-improvement | compiled |
+| 13.1.3 | a process is adopted, an amendment is accepted, or a request to revise a process arrives | process | process, performance-assessment | process, element-retirement, quality-plan, knowledge-article, benchmark-comparison, quality-characteristic | 13.1 |
 | 13.1.4 | the weekly process review (today's weekly-process-review workflow), or a reading crosses its measure's decision criteria | process-performance-report | process-performance-report, process, request: process training, measure | process, measure, measure-reading, postmortem | compiled |
-| 13.1.5 | a reading misses its target, a postmortem names a process condition, or a benchmark shows a gap | process | process, improvement-opportunities, decision: improvement method, request: improvement project | process, measure-reading, postmortem, benchmark-comparison, goal | 13.1 |
-| 13.2.1 | a strategic initiative is selected (Strategy's start-initiative request), a project is proposed, or the portfolio review falls due | project | project, decision: portfolio strategy, decision: portfolio governance, portfolio-view | project, strategic-initiative, goal, budget, money-summary | venture |
-| 13.2.2 | two or more projects share a goal, or the program review falls due | project | project, project-stakeholder-register, program-performance-report | project, goal, people, relationship, budget | venture |
-| 13.2.3 | a request to start a project (Strategy 1.3.5, 13.1.5, 13.4, 13.8, 13.10), or a milestone or end date | project | project, decision: project activation, project-status-report, project-performance, request: project resources, request: IT requirements, request: lesson learned, measure | project, requirement, goal, strategic-initiative, budget, team-plan, people, measure-reading | venture |
-| 13.3.1 | a process is published, a requirement is accepted in Products, or support cases on one product cross a line | quality-plan | quality-plan, measure, request: product requirement | requirement, product, support-case, bug, obligation, process | 13.3 |
-| 13.3.2 | the sampling plan's schedule, or a release | quality-evaluation | quality-evaluation, decision: disposition | quality-plan, measure-reading, bug, support-case | computed |
-| 13.3.3 | a non-conforming disposition (13.3.2), a closed incident, an EHS event, or a customer escalation (today's postmortem workflow) | postmortem | postmortem, request: corrective action | quality-plan, process, ehs-event, support-case, bug, obligation | 13.3 |
-| 13.3.4 | the quality plan is first accepted, or the yearly management review | quality-plan | quality-plan, eqms-assessment, request: revise process, request: quality support | quality-plan, postmortem, measure-reading, obligation, goal | 13.3 |
-| 13.4.1 | a request for change (13.7.2.5), a process redesign, or a project of kind process change | change-plan | change-plan, project-stakeholder-register, request: register risk, measure | project, process, people, team-plan, goal, risk | 13.4 |
-| 13.4.2 | the change plan is accepted | change-plan | change-plan, request: training and roles, request: change budget, measure | change-plan, strategic-initiative, project, budget | 13.4 |
-| 13.4.3 | the change plan's design is accepted | change-plan | change-plan, change-adoption, change-report, request: revise process, request: IT change, request: role transition | change-plan, measure-reading, process, connection | 13.4 |
-| 13.4.4 | adoption is reached, then on the change plan's review dates | change-plan | change-plan, sustained-performance, request: lesson learned | change-plan, measure-reading, postmortem | 13.4 |
-| 13.5.1 | intake, or the KM assessment (13.5.2) shows a gap | decision: KM strategy | decision: KM strategy, request: KM funding, request: KM IT needs, request: KM training, measure | goal, strategic-initiative, knowledge-article | B6 or B8 node |
-| 13.5.2 | the KM review falls due, or support cases repeat a question | km-assessment | km-assessment, request: article gap | knowledge-article, support-case, where-used, glossary | computed |
-| 13.5.3 | the KM strategy is decided, or the assessment names a gap an approach must close | decision: KM approaches | decision: KM approaches, request: KM change, request: KM IT needs, measure | km-assessment, knowledge-article, connection | B6 or B8 node |
-| 13.5.4 | the assessment falls below a line, or use outgrows the infrastructure | decision: KM approach change | decision: KM approach change, request: KM engagement, request: KM IT needs | km-assessment | B6 or B8 node |
-| 13.6.1 | intake, or content intelligence shows a gap | decision: content strategy | decision: content strategy, content-intelligence, request: content funding, request: content IT needs, measure | knowledge-article, publications, support-case | B6 or B8 node |
-| 13.6.2 | a new term appears in content, or the content strategy changes | glossary | glossary, decision: naming and tagging standard | glossary, knowledge-article, marketing-brand | 13.6 |
+| 13.1.5 | a reading misses its target, a postmortem names a process condition, or a benchmark shows a gap | process | process, process-improvement, project, decision: improvement method, request: improvement project | process, measure-reading, postmortem, benchmark-comparison, goal | 13.1 |
+| 13.2.1 | a strategic initiative is selected (Strategy's start-initiative request), a project is proposed, or the portfolio review falls due | project | project, performance-assessment, decision: portfolio strategy, decision: portfolio governance, portfolio-view | project, strategic-initiative, goal, budget, money-summary | venture |
+| 13.2.2 | two or more projects share a goal, or the program review falls due | project | project, project-stakeholder-register, performance-assessment, program-performance-report | project, goal, people, relationship, budget | venture |
+| 13.2.3 | a request to start a project (Strategy 1.3.5, 13.1.5, 13.4, 13.8, 13.10), or a milestone or end date | project | project, performance-assessment, project-step, decision: project activation, project-status-report, request: project resources, request: IT requirements, request: lesson learned, measure | project, requirement, goal, strategic-initiative, budget, team-plan, people, measure-reading | venture |
+| 13.3.1 | a process is published, a requirement is accepted in Products, or support cases on one product cross a line | quality-plan | quality-plan, quality-characteristic, measure, request: product requirement | requirement, product, support-case, bug, obligation, process | 13.3 |
+| 13.3.2 | the sampling plan's schedule, or a release | quality-evaluation | performance-assessment, quality-evaluation, decision: disposition | quality-characteristic, quality-plan, measure-reading, bug, support-case | computed |
+| 13.3.3 | a non-conforming disposition (13.3.2), a closed incident, an EHS event, or a customer escalation (today's postmortem workflow) | postmortem | postmortem, request: corrective action | quality-characteristic, quality-plan, process, ehs-event, support-case, bug, obligation | 13.3 |
+| 13.3.4 | the quality plan is first accepted, or the yearly management review | quality-plan | quality-plan, performance-assessment, request: revise process, request: quality support | quality-characteristic, quality-plan, postmortem, measure-reading, obligation, goal | 13.3 |
+| 13.4.1 | a request for change (13.7.2.5), a process redesign, or a project of kind process change | change-plan | change-plan, project-stakeholder-register, performance-assessment, organizational-change, project, request: register risk, measure | project, process, people, team-plan, goal, risk | 13.4 |
+| 13.4.2 | the change plan is accepted | change-plan | change-plan, organizational-change, project, request: training and roles, request: change budget, measure | organizational-change, change-plan, strategic-initiative, project, budget | 13.4 |
+| 13.4.3 | the change plan's design is accepted | change-plan | change-plan, organizational-change, change-adoption, change-report, request: revise process, request: IT change, request: role transition | organizational-change, change-plan, measure-reading, process, connection | 13.4 |
+| 13.4.4 | adoption is reached, then on the change plan's review dates | change-plan | change-plan, process-improvement, sustained-performance, request: lesson learned | organizational-change, change-plan, measure-reading, postmortem | 13.4 |
+| 13.5.1 | intake, or the KM assessment (13.5.2) shows a gap | decision: KM strategy | organizational-change, project, decision: KM strategy, request: KM funding, request: KM IT needs, request: KM training, measure | goal, strategic-initiative, knowledge-article | B6 or B8 node |
+| 13.5.2 | the KM review falls due, or support cases repeat a question | performance-assessment | performance-assessment, request: article gap | knowledge-article, support-case, where-used, glossary | 13.0 |
+| 13.5.3 | the KM strategy is decided, or the assessment names a gap an approach must close | decision: KM approaches | process-improvement, organizational-change, decision: KM approaches, request: KM change, request: KM IT needs, measure | performance-assessment, knowledge-article, connection | B6 or B8 node |
+| 13.5.4 | the assessment falls below a line, or use outgrows the infrastructure | decision: KM approach change | process-improvement, project-step, decision: KM approach change, request: KM engagement, request: KM IT needs | performance-assessment | B6 or B8 node |
+| 13.6.1 | intake, or content intelligence shows a gap | decision: content strategy | organizational-change, decision: content strategy, content-intelligence, request: content funding, request: content IT needs, measure | knowledge-article, publications, support-case | B6 or B8 node |
+| 13.6.2 | a new term appears in content, or the content strategy changes | glossary | glossary, content-group, decision: naming and tagging standard | glossary, knowledge-article, marketing-brand | 13.6 |
 | 13.6.3 | a new kind of content, a new obligation, or a new system is connected | decision: content systems of record | decision: content systems of record, decision: access and retention | knowledge-sources, connection, obligation | B6 or B8 node |
-| 13.6.4 | a systems-of-record decision, or the audit cadence | knowledge-sources | knowledge-sources, content-audit, request: fix non-compliance | knowledge-sources, connection, obligation | 13.6 |
-| 13.6.5 | a request for an article (13.2.3, 13.3.4, 13.4.4, 13.5.2), or a question repeats | knowledge-article | knowledge-article | knowledge-article, glossary, support-case, project, postmortem, product, marketing-brand, raw-source | 13.6 |
-| 13.6.6 | an article is drafted | knowledge-article | knowledge-article, publications | knowledge-article, knowledge-sources | 13.6 |
-| 13.6.7 | an article's review date, or retention ends | knowledge-article | knowledge-article, publications, decision: delete content | knowledge-article, publications, obligation | 13.6 |
+| 13.6.4 | a systems-of-record decision, or the audit cadence | knowledge-sources | knowledge-sources, content-review, content-audit, request: fix non-compliance | knowledge-sources, connection, obligation | 13.6 |
+| 13.6.5 | a request for an article (13.2.3, 13.3.4, 13.4.4, 13.5.2), or a question repeats | knowledge-article | knowledge-article, content-review | knowledge-article, glossary, support-case, project, postmortem, product, marketing-brand, raw-source | 13.6 |
+| 13.6.6 | an article is drafted | knowledge-article | knowledge-article, publications, content-review | knowledge-article, knowledge-sources | 13.6 |
+| 13.6.7 | an article's review date, or retention ends | knowledge-article | knowledge-article, publications, content-review, decision: delete content | knowledge-article, publications, obligation | 13.6 |
 | 13.7.1 | a goal is accepted, or a request for a new measure arrives from any group | measure | measure | measure, goal, venture-goal, strategic-initiative, process | 13.7 |
-| 13.7.2 | a measure has a year of readings, or the benchmark review falls due | benchmark-comparison | benchmark-comparison, decision: benchmark sources, request: change | measure, measure-reading, industry-anatomy | 13.7 |
-| 13.7.3 | a measure's frequency comes due | measure-reading | measure-reading, measure, performance-trends, performance-report, request: improvement | measure, goal, money-summary, strategic-initiative | 13.7 |
-| 13.8.1 | a stakeholder asks a question that the records cannot answer directly | request: analytics project | request: analytics project | goal, strategic-initiative, bet | B6 or B8 node |
-| 13.8.2 | the analytics project is accepted | request: project scope | request: project scope | project, connection, venture-data-model | B6 or B8 node |
+| 13.7.2 | a measure has a year of readings, or the benchmark review falls due | benchmark-comparison | benchmark-comparison, performance-assessment, process-improvement, organizational-change, decision: benchmark sources, request: change | measure, measure-reading, industry-anatomy | 13.7 |
+| 13.7.3 | a measure's frequency comes due | measure-reading | performance-assessment, measure-reading, measure, performance-report, request: improvement | measure, goal, money-summary, strategic-initiative | 13.7 |
+| 13.8.1 | a stakeholder asks a question that the records cannot answer directly | request: analytics project | project, request: analytics project | goal, strategic-initiative, bet | B6 or B8 node |
+| 13.8.2 | the analytics project is accepted | request: project scope | project, request: project scope | project, connection, venture-data-model | B6 or B8 node |
 | 13.8.3 | the scope is set | request: add or revise bet | request: add or revise bet | bet, pre-registration | B6 or B8 node |
-| 13.8.4 | the scope is set | analysis-data-set | analysis-data-set | project, connection, venture-data-model | computed |
-| 13.8.5 | the data set is collected | prepared-data-set | prepared-data-set | analysis-data-set | computed |
-| 13.8.6 | the data set is prepared | analysis-result | analysis-result | prepared-data-set, bet | computed |
-| 13.8.7 | the analysis result is ready | analytic-model | analytic-model | prepared-data-set, venture-data-model | computed |
+| 13.8.4 | the scope is set | data-set | data-set | project, connection, venture-data-model | 13.8 |
+| 13.8.5 | the data set is collected | data-set | data-set | data-set | 13.8 |
+| 13.8.6 | the data set is prepared | analysis-result | analysis-result | data-set, bet | 13.8 |
+| 13.8.7 | the analysis result is ready | analytic-model | analytic-model | data-set, venture-data-model | computed |
 | 13.8.8 | the model is built | decision: model accepted | decision: model accepted | analytic-model | B6 or B8 node |
-| 13.8.9 | the review sends the model back | analytic-model | analytic-model | analytic-model, prepared-data-set | computed |
+| 13.8.9 | the review sends the model back | analytic-model | analytic-model | data-set, analytic-model | computed |
 | 13.8.10 | the model is accepted | analysis-report | analysis-report | analysis-result, analytic-model, goal | compiled |
-| 13.8.11 | the report shows a shortcoming | request: remedial action | request: remedial action | analysis-result, process, postmortem | B6 or B8 node |
-| 13.9.1 | a new product, site, asset or supplier, or the yearly EHS review | request: register EHS risk | request: register EHS risk, request: EHS audit | product, fixed-asset, lease, supplier, hazardous-substance, risk, obligation | B6 or B8 node |
+| 13.8.11 | the report shows a shortcoming | request: remedial action | performance-assessment, request: remedial action | analysis-result, process, postmortem | B6 or B8 node |
+| 13.9.1 | a new product, site, asset or supplier, or the yearly EHS review | request: register EHS risk | environmental-aspect, request: register EHS risk, request: EHS audit | product, fixed-asset, lease, supplier, hazardous-substance, risk, obligation | B6 or B8 node |
 | 13.9.2 | the EHS impacts are known, or an EHS event happens | decision: EHS policy | decision: EHS policy, ehs-event, request: EHS obligations and risks | obligation, risk, ehs-event | B6 or B8 node |
-| 13.9.3 | the EHS reporting period ends, or an event crosses a line | ehs-report | ehs-report, request: EHS process, request: EHS training, measure | ehs-event, measure-reading, money-summary, obligation | compiled |
-| 13.10.1 | Strategy's sustainability strategy is accepted, or a disclosure duty arises | decision: sustainability policy | decision: sustainability policy, request: sustainability goals, request: disclosure obligations, request: sustainability project, measure | long-term-strategy, obligation, supplier, relationship, money-summary | B6 or B8 node |
-| 13.10.2 | the reporting period ends, or a stakeholder asks | sustainability-statement | sustainability-statement, request: sustainability training, request: send statement | measure-reading, relationship, money-summary | compiled |
+| 13.9.3 | the EHS reporting period ends, or an event crosses a line | ehs-report | emergency-plan, ehs-report, request: EHS process, request: EHS training, measure | ehs-event, measure-reading, money-summary, obligation | compiled |
+| 13.10.1 | Strategy's sustainability strategy is accepted, or a disclosure duty arises | decision: sustainability policy | project-step, decision: sustainability policy, request: sustainability goals, request: disclosure obligations, request: sustainability project, measure | long-term-strategy, obligation, supplier, relationship, money-summary | B6 or B8 node |
+| 13.10.2 | the reporting period ends, or a stakeholder asks | sustainability-statement | project-step, sustainability-statement, request: sustainability training, request: send statement | measure-reading, relationship, money-summary | compiled |
 
 ## Findings for other views (not changed here)
 
 - project: the decided writes (13.2.3 here, 8.2.2 in IT) put its owner at the venture by T8, so its folder leaves capabilities. The IT re-derivation should record the same result.
-- No process group has a master record of its own (EE-641). Under this draft 13.2, 13.5, 13.8 and 13.10 own none: their results are decisions, computed and compiled outputs and requests.
+- No process group has a master record of its own (EE-641). Under this draft 13.2, 13.5 and 13.10 own no record type: what they store is owned at 13.0 or by the business.
 - Decisions are owned at the venture (B6), so the KM strategy, content strategy, systems-of-record, EHS and sustainability policies sit outside Capabilities' folders. B7 or B6 should say how a function finds its own policy decisions (by kind and by what they affect).
 - The checker script's rule R2 tests that a writer is inside its owner with a string prefix, so a writer 13.10.x passes as inside owner 13.1. It does not change any result here, but it could hide a wrong writer.
 - glossary and publications have their writers declared here (N5, N7). If Marketing and Sales also writes terms or publishes, T8 moves both to the venture; check this when Marketing is re-derived.

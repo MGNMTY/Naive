@@ -422,6 +422,108 @@
       "minLength": 1,
       "description": "Who runs the result once the work ends, which is seldom the manager"
     },
+    "scope": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What the project covers and what it leaves out",
+      "properties": {
+        "in": {
+          "type": "array",
+          "description": "What it covers, such as a process, a group, a period or a place",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One thing that is in"
+          }
+        },
+        "out": {
+          "type": "array",
+          "description": "What it leaves out",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One thing that is out"
+          }
+        },
+        "limits": {
+          "type": "array",
+          "description": "Each limit it must keep beside money, hours and dates",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "description": "One limit, such as a rule or a signed agreement it must keep to"
+          }
+        },
+        "changed_by": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The person or role who may add something or take something out"
+        }
+      }
+    },
+    "touches": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "What is running today that it will disturb",
+      "properties": {
+        "systems": {
+          "type": "array",
+          "description": "The systems, devices and data stores",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "One of them, by its configuration-item id"
+          }
+        },
+        "connections": {
+          "type": "array",
+          "description": "The connections to systems outside",
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "One of them, by its connection id"
+          }
+        }
+      }
+    },
+    "assumes": {
+      "type": "array",
+      "description": "What it takes for granted, so that a wrong guess can be seen",
+      "items": {
+        "type": "string",
+        "minLength": 1,
+        "description": "One thing that is taken as true"
+      }
+    },
+    "roles": {
+      "type": "array",
+      "description": "Who works on it beside the sponsor and the manager",
+      "items": {
+        "type": "object",
+        "required": [
+          "role",
+          "answers_for"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "role": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The part they play, such as the one who checks the work"
+          },
+          "person": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The one who holds it, by their id in people/people.json"
+          },
+          "answers_for": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What they answer for"
+          }
+        }
+      }
+    },
     "updated": {
       "type": "string",
       "format": "date",

@@ -1,0 +1,307 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "obligation-assessment.schema.json",
+  "title": "Obligation assessment",
+  "description": "On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept. At <business>/legal/obligation-assessments/<id>.json (ISO 37301:2021 clauses 4.5 and 4.6).",
+  "type": "object",
+  "required": [
+    "id",
+    "rule",
+    "assessed_on",
+    "assessed_by",
+    "asks",
+    "reach"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "rule": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The rule judged, cited so a reader can find it"
+    },
+    "assessed_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was judged"
+    },
+    "assessed_by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Who judged it: a people record id, or the adviser by name."
+    },
+    "asks": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the rule asks of the business, in a sentence"
+    },
+    "reach": {
+      "type": "object",
+      "required": [
+        "holds",
+        "why"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "holds": {
+          "enum": [
+            "yes",
+            "in-part",
+            "no",
+            "not-yet",
+            "not-settled"
+          ],
+          "description": "Whether it holds the business. `not-yet` is a rule still to come, or one the business will meet when it grows"
+        },
+        "why": {
+          "type": "string",
+          "minLength": 1,
+          "description": "Why: where the business sells, what it makes, whom it employs or what it signed"
+        },
+        "from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The day or the event from which a rule that reads `not-yet` will hold, such as 2027-08-01 or the first hire"
+        }
+      },
+      "description": "Whether the rule holds the business, and why"
+    },
+    "largest_penalty": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "sum": {
+          "type": "object",
+          "required": [
+            "value",
+            "currency"
+          ],
+          "additionalProperties": false,
+          "properties": {
+            "value": {
+              "type": "number",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$"
+            }
+          },
+          "description": "The most the rule itself lets anyone charge for one breach, when it names a sum"
+        },
+        "otherwise": {
+          "type": "string",
+          "minLength": 1,
+          "description": "What else the rule allows, such as an order to stop"
+        }
+      },
+      "description": "The most the rule lets anyone do about one breach"
+    },
+    "held_in": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "obligation": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The duty, once it is in the register. A rule that does not hold the business has none"
+        },
+        "permit": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The permit whose conditions set it"
+        },
+        "contract": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The contract that sets it"
+        }
+      },
+      "description": "The record that carries the duty once the rule holds the business"
+    },
+    "touches": {
+      "type": "array",
+      "description": "Each thing in the business the rule touches",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "system",
+              "data",
+              "people",
+              "product",
+              "supplier",
+              "substance",
+              "unit",
+              "policy",
+              "control"
+            ],
+            "description": "What sort of thing it touches"
+          },
+          "record": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The thing it touches, as a record route"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The thing in a few words, when no record holds it; people as a group, never by name"
+          }
+        }
+      }
+    },
+    "cost_to_meet": {
+      "type": "object",
+      "required": [
+        "value",
+        "currency"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "value": {
+          "type": "number",
+          "minimum": 0
+        },
+        "currency": {
+          "type": "string",
+          "pattern": "^[A-Z]{3}$"
+        }
+      },
+      "description": "What meeting it is expected to cost, before a budget line exists for it"
+    },
+    "supersedes": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The earlier judgment of the same rule"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Obligation assessment follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

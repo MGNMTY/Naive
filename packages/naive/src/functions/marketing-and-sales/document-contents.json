@@ -4,10 +4,10 @@
  "function": "marketing-and-sales",
  "baseline": {
   "items": 1132,
-  "held": 412,
+  "held": 422,
   "partly": 83,
-  "absent": 637,
-  "noHolder": 58,
+  "absent": 627,
+  "noHolder": 39,
   "uncovered": 0
  },
  "rows": [
@@ -9431,13 +9431,13 @@
     {
      "item": "What is being bought and how much of it",
      "state": "partly",
-     "fix": "add-field",
-     "note": "opportunity.title names the sale and opportunity.value.amount its worth. No field holds what is bought or how much of it. The drafted customer-requirement type holds it as one record for each thing asked for. Part of this is not in the source of this row (what is being bought, and its quantity): our own addition.",
+     "fix": "other-record",
+     "note": "opportunity.title names the sale and opportunity.value.amount its worth. customer-requirement.delivers.includes[] holds what is bought and how much of it, and this activity does not write that record. Part of this is not in the source of this row (what is being bought, and its quantity): our own addition.",
      "fields": [
       "opportunity.title",
       "opportunity.value.amount"
      ],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "Our strategy for winning it",
@@ -9698,13 +9698,13 @@
     {
      "item": "The buyer's timeline and budget",
      "state": "partly",
-     "fix": "add-field",
-     "note": "opportunity.funding.amount.value is the most the buyer can spend and opportunity.funding.secured how far that money has got. No field holds the days the buyer needs things by. The drafted customer-requirement type holds it as the day each need is due.",
+     "fix": "other-record",
+     "note": "opportunity.funding.amount.value is the most the buyer can spend and opportunity.funding.secured how far that money has got. customer-requirement.due holds the day each need is due, and this activity does not write that record.",
      "fields": [
       "opportunity.funding.amount.value",
       "opportunity.funding.secured"
      ],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "Who else decides, and how they buy",
@@ -9805,7 +9805,7 @@
      "item": "The level of service the account will get",
      "state": "absent",
      "fix": "other-record",
-     "note": "service-level.customer names the one customer a promise is made to, with service-level.targets[].target and service-level.review_cycle. Service Delivery owns this record.",
+     "note": "service-level.customer names the one customer a promise is made to, with service-level.targets[].target and service-level.review_cycle. The business owns this record, and Service Delivery and IT write it.",
      "fields": [],
      "holder": "service-level"
     },
@@ -10285,7 +10285,8 @@
    "basis": "sourced",
    "source": "https://assets.crowncommercial.gov.uk/wp-content/uploads/SGG-T15-Attachment-3-Statement-of-Requirements-v6.0-1-1.docx",
    "writes": [
-    "opportunity"
+    "opportunity",
+    "customer-requirement"
    ],
    "contents": [
     {
@@ -10299,35 +10300,44 @@
     },
     {
      "item": "What is in scope and what is not",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of opportunity holds what the customer asked for point by point. The drafted customer-requirement type holds it as what is to be delivered and what is not.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement.delivers.includes[] holds what is to be delivered and customer-requirement.delivers.leaves_out[] what is not.",
+     "fields": [
+      "customer-requirement.delivers.includes[].what",
+      "customer-requirement.delivers.leaves_out[]"
+     ]
     },
     {
      "item": "Each deliverable, whether it is a must or an option, and the standard it has to meet",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of opportunity holds what the customer asked for point by point. The drafted customer-requirement type holds it with whether it must be met or is a wish, and what it must be like.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement.strength says whether it must be met or is a wish, and customer-requirement.qualities[] what it must be like.",
+     "fields": [
+      "customer-requirement.delivers.includes[].what",
+      "customer-requirement.strength",
+      "customer-requirement.qualities[]"
+     ]
     },
     {
      "item": "The dates the customer needs things by",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of opportunity holds what the customer asked for point by point. The drafted customer-requirement type holds it as the day each need is due.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement.due is the day the need is due.",
+     "fields": [
+      "customer-requirement.due"
+     ]
     },
     {
      "item": "The data to be used, the volumes expected and the places served",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of opportunity holds what the customer asked for point by point. The drafted customer-requirement type holds it as figures under its qualities. Part of this is not in the source of this row (the data to be used): from APQC's definition of the activity.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement.qualities[] holds the data and the places in words with a figure where there is one, and customer-requirement.delivers.includes[].quantity the volume. Part of this is not in the source of this row (the data to be used): from APQC's definition of the activity.",
+     "fields": [
+      "customer-requirement.qualities[].what",
+      "customer-requirement.qualities[].figure",
+      "customer-requirement.delivers.includes[].quantity"
+     ]
     },
     {
      "item": "How the customer will judge the offers",
@@ -10340,19 +10350,22 @@
     },
     {
      "item": "Terms and special conditions, such as security, payment and service levels",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "No field of opportunity holds what the customer asked for point by point. The drafted customer-requirement type holds it as the terms that come with a need.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement.terms[] holds the terms that come with a need.",
+     "fields": [
+      "customer-requirement.terms[]"
+     ]
     },
     {
      "item": "What was unclear, what we asked and what the customer answered",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "opportunity.solicitation holds the request and its deadlines. No field holds a question put to the customer or its answer. The drafted customer-requirement type holds it as questions with their answers and dates. Not in the source of this row: our own addition.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "customer-requirement.questions[] holds each question put to the customer, the answer and their dates. Not in the source of this row: our own addition.",
+     "fields": [
+      "customer-requirement.questions[].question",
+      "customer-requirement.questions[].answer"
+     ]
     }
    ]
   },
@@ -10371,42 +10384,42 @@
     {
      "item": "Every requirement in the request, under the request's own numbering",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity wrote no record when this was compared, and no record type in use holds a requirement. The drafted customer-requirement type holds it with where in the document it stands.",
+     "fix": "other-record",
+     "note": "This activity wrote no record when this was compared. customer-requirement.statement holds a requirement and customer-requirement.source.number the number it has in the request.",
      "fields": [],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "Whether we meet each one fully, partly or not at all",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity wrote no record when this was compared, and no record type in use holds it. The drafted service-solution type is where it belongs, as one answer for each requirement: fully, partly or not. Service Delivery owns that type and is asked for the field. Part of this is not in the source of this row (a named answer for a requirement not met at all, besides two noes): our own addition.",
+     "fix": "other-record",
+     "note": "This activity wrote no record when this was compared. service-solution.meets[].met holds one answer for each requirement: yes, partly or no. Part of this is not in the source of this row (a named answer for a requirement not met at all, besides two noes): our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "The reason for each partial answer, with the passage it concerns",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity wrote no record when this was compared, and no record type in use holds it. The drafted service-solution type is where it belongs, as what is missing for each requirement, with the passage it rests on. Service Delivery owns that type and is asked for the field.",
+     "fix": "other-record",
+     "note": "This activity wrote no record when this was compared. service-solution.meets[].missing holds what is missing for a requirement and service-solution.meets[].passage the passage it rests on.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "The gaps that would get our offer thrown out",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity wrote no record when this was compared, and no record type in use holds it. The drafted service-solution type is where it belongs, as the requirements it does not meet, read beside the ones that must be met. Service Delivery owns that type and is asked for the field.",
+     "fix": "other-record",
+     "note": "This activity wrote no record when this was compared. service-solution.meets[].met says which requirements are not met, read beside customer-requirement.strength, which says which ones must be.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "The capability that answers each requirement, and whether it is live yet",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity wrote no record when this was compared. product-capability.status says whether a capability is live, and nothing ties it to a requirement. The drafted service-solution type is where it belongs, as the capability that meets each requirement. Service Delivery owns that type and is asked for the field. Not in the source of this row: our own addition.",
+     "fix": "other-record",
+     "note": "This activity wrote no record when this was compared. service-solution.meets[].capability names the capability that meets a requirement, and product-capability.status says whether it is live. Not in the source of this row: our own addition.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "What could go wrong if we took the work on these terms",
@@ -10649,10 +10662,10 @@
     {
      "item": "Laws or mandates the customer has to satisfy",
      "state": "absent",
-     "fix": "add-field",
-     "note": "No field of opportunity names a rule that binds the customer. The drafted customer-requirement type holds it as a need whose origin is the law.",
+     "fix": "other-record",
+     "note": "No field of opportunity names a rule that binds the customer. customer-requirement.origin says that a need comes from the law, and this activity does not write that record.",
      "fields": [],
-     "holder": null
+     "holder": "customer-requirement"
     },
     {
      "item": "Who has a stake in the purchase and what each wants from it",
@@ -10687,47 +10700,57 @@
    "alternative": "Statement of work",
    "basis": "sourced",
    "source": "https://www.greenclimate.fund/sites/default/files/procurement/rfp-2018-s-026/formtech4.docx",
-   "writes": [],
+   "writes": [
+    "service-solution"
+   ],
    "contents": [
     {
      "item": "Our understanding of what the customer wants to achieve",
      "state": "absent",
      "fix": "other-record",
-     "note": "This activity writes no record. opportunity.qualification.pain holds the problem and opportunity.qualification.metrics the gain the buyer expects.",
+     "note": "This activity writes no opportunity. opportunity.qualification.pain holds the problem and opportunity.qualification.metrics the gain the buyer expects.",
      "fields": [],
      "holder": "opportunity"
     },
     {
      "item": "The approach and methods we will use, and why they suit this job",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. service-offer.runbook covers a standard offer. service-engagement.title and service-engagement.offer name the job, and no field of the engagement says how the work will be done for this customer. The drafted service-solution type holds it as what it does and how it answers each need. Part of this is not in the source of this row (why the methods suit this job): our own addition.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution.approach.how says the way the work will be done and service-solution.approach.suits why it suits this job. Part of this is not in the source of this row (why the methods suit this job): our own addition.",
+     "fields": [
+      "service-solution.approach.how",
+      "service-solution.approach.suits"
+     ]
     },
     {
      "item": "The main activities in order, how long each takes and what it waits on",
-     "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. service-engagement.start and service-engagement.end bound the whole job, and no field lists planned activities with a length and what each one waits on. The drafted service-solution type holds it as steps, each with its day and the steps it waits for.",
-     "fields": [],
-     "holder": null
+     "state": "held",
+     "fix": null,
+     "note": "service-solution.steps[] holds each step in order, the days it takes and the steps it waits for.",
+     "fields": [
+      "service-solution.steps[].what",
+      "service-solution.steps[].days",
+      "service-solution.steps[].after"
+     ]
     },
     {
      "item": "The list of things the customer will receive",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "This activity writes no record. service-engagement.deliverables[].description lists each deliverable, and service-engagement.status can stand at proposed before anything is signed.",
-     "fields": [],
-     "holder": "service-engagement"
+     "state": "held",
+     "fix": null,
+     "note": "service-solution.hands_over[].what names each thing the customer receives.",
+     "fields": [
+      "service-solution.hands_over[].what"
+     ]
     },
     {
      "item": "Delivery dates and the points where the customer has to approve",
-     "state": "absent",
-     "fix": "other-record",
-     "note": "This activity writes no record. service-engagement.deliverables[].due is the date and service-engagement.deliverables[].acceptance the test the client applies to accept it.",
-     "fields": [],
-     "holder": "service-engagement"
+     "state": "held",
+     "fix": null,
+     "note": "service-solution.steps[].due is the day of each step, a delivery included, and service-solution.hands_over[].approves says what the customer has to approve.",
+     "fields": [
+      "service-solution.steps[].due",
+      "service-solution.hands_over[].approves"
+     ]
     }
    ]
   },
@@ -10744,10 +10767,10 @@
     {
      "item": "The roles the work needs and what each is responsible for",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. team-plan.roles lists the roles of the whole business and cannot say which ones this job needs. The engagement has no list of the team for one job. The drafted service-solution type holds it as the roles, the number of people and their days.",
+     "fix": "other-record",
+     "note": "This activity writes no record. team-plan.roles lists the roles of the whole business and cannot say which ones this job needs. service-solution.takes.people[] holds the roles one job needs, the number of people and their days.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "How many hours of each role, and in which weeks or months",
@@ -10800,10 +10823,10 @@
     {
      "item": "What the staffing numbers assume",
      "state": "absent",
-     "fix": "add-field",
-     "note": "This activity writes no record. forecast.assumptions holds one sentence for each thing that has to hold, such as no overtime, but no field says which opportunity the forecast is for. The drafted service-solution type holds it as its assumptions.",
+     "fix": "other-record",
+     "note": "This activity writes no record. service-solution.assumptions[] holds what is taken for granted, the staffing included.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     }
    ]
   },
@@ -11075,10 +11098,10 @@
     {
      "item": "The people and time the bid promises, agreed by whoever manages them",
      "state": "absent",
-     "fix": "add-field",
-     "note": "team-plan.roles covers the whole business. The engagement has no list of the team for one job, with the time each role gives and the manager's agreement. The drafted service-solution type holds it as the roles and days it takes, without the manager's agreement.",
+     "fix": "other-record",
+     "note": "team-plan.roles covers the whole business. service-solution.takes.people[] holds the roles and days one job takes and service-solution.takes.agreed[] who agreed to them, and this activity does not write that record.",
      "fields": [],
-     "holder": null
+     "holder": "service-solution"
     },
     {
      "item": "Laws, licences and other duties the work would bring with it",
@@ -11528,7 +11551,7 @@
      "item": "The credit limit and the usual payment terms",
      "state": "absent",
      "fix": "add-field",
-     "note": "sales-order.payment_terms and invoice.payment_terms are set for one document. customer-account holds neither, because Finance answers for both. The drafted credit-review type holds the credit limit, and nothing holds the usual payment terms yet. Not in the source of this row: our own addition.",
+     "note": "sales-order.payment_terms and invoice.payment_terms are set for one document. customer-account holds neither, because Finance answers for both. credit-review holds the limit advised, and nothing holds the usual payment terms yet. Not in the source of this row: our own addition.",
      "fields": [],
      "holder": null
     },
@@ -12283,7 +12306,7 @@
      "item": "The cash in the till at the start of the day",
      "state": "absent",
      "fix": "add-field",
-     "note": "sales-order.point_of_sale names the till and holds no balance, and payment.amount is money moving and not money sitting in a till. The drafted account-reconciliation type holds the cash counted on a day, so the count that closed the day before is the opening cash.",
+     "note": "sales-order.point_of_sale names the till and holds no balance, and payment.amount is money moving and not money sitting in a till. The account-reconciliation type holds the cash counted on a day, so the count that closed the day before is the opening cash.",
      "fields": [],
      "holder": null
     },
@@ -12322,7 +12345,7 @@
      "item": "The amount over or short against the record, and the reason",
      "state": "absent",
      "fix": "add-field",
-     "note": "Recorded sales can be added up from sales-order.total, but no field in use holds the money counted. stock-count.quantity counts goods only. The drafted account-reconciliation type sets the count beside the books, with each difference and its cause.",
+     "note": "Recorded sales can be added up from sales-order.total, but no field in use holds the money counted. stock-count.quantity counts goods only. The account-reconciliation type sets the count beside the books, with each difference and its cause.",
      "fields": [],
      "holder": null
     },
@@ -12330,7 +12353,7 @@
      "item": "The sign-off by the person on the till and by a reviewer",
      "state": "absent",
      "fix": "add-field",
-     "note": "sales-order.point_of_sale.by names who served on one sale, and neither sales-order nor interaction names a reviewer of the whole day. The drafted account-reconciliation type names who prepared the count and who reviewed it.",
+     "note": "sales-order.point_of_sale.by names who served on one sale, and neither sales-order nor interaction names a reviewer of the whole day. The account-reconciliation type names who prepared the count and who reviewed it.",
      "fields": [],
      "holder": null
     }
