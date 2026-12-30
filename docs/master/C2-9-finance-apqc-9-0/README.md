@@ -127,7 +127,7 @@ What the contracts declare and the code does not do yet:
 - The bank's own report as the record that a payment was made is not built (owner F-master). Once a bank is connected, its report marks the payment: money coming in is matched to its invoice, and a person is shown only what does not match ([EE-613](../../decisions/EE-613.json)). In the code, only a person records a payment as paid, and a person approves money coming in as well as money going out.
 - The tests each contract names as fixtures are not built (owner F-master). The payment and the journal entry are the exceptions: their fixtures are built.
 
-The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0, and `forecast`, which other functions write too, at 0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
+The Owner column follows the re-derivation: a record type with writers in more than one process group is owned at 9.0, and `forecast` at 0. `payment` keeps one record type with writers in 9.2, 9.5, 9.6, 9.7, 9.10 and 9.11; it is not split by direction.
 
 Record types the re-derivation binds and no contract holds yet: `exchange-rate`, `trade-screening`, `money-account`, `spend-register`, `budget`, `ownership`, `raise`, `fund-thesis`, `fund-terms`, `payment-application`, `payee-account-check`, `market-rate`, and the new `time-entry` (Open work).
 

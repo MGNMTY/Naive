@@ -95,9 +95,7 @@
         "at": "f018aeb9ff5866586d8af5a32483e70570da831d",
         "what": "The entry for variance-explanation is out too: Finance writes that type now, and its pull request 1842 took the entry out of the list on main. This commit is where both corrections meet. The locked test fails while a type that exists is still on the list, so it asks for this.",
         "agreed_by": "EE-678"
-      }
-    ],
-    "corrections": [
+      },
       {
         "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
         "at": "fa0af47b20346e104887f0df61c402321fc8c1aa",

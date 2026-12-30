@@ -45,9 +45,7 @@
         "at": "8debdc0d0a485c7f4a606f5f1b98a77ad31efc45",
         "what": "Housekeeping: the line on the field forecast.opportunity said that Finance owns the forecast. It says the business owns it now, because the record type moves to the shared catalog. No field, activity or check changes.",
         "agreed_by": "EE-689"
-      }
-    ],
-    "corrections": [
+      },
       {
         "file": "packages/naive/src/functions/marketing-and-sales/record-types-to-come-acceptance-test.ts",
         "at": "c7d7b177650181a9cf51727be2f725e86e45f9ef",
