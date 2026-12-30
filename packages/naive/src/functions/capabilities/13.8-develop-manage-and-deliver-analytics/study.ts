@@ -32,6 +32,8 @@ export const aStudy = (says: string, ready: (_r: Rec) => boolean = () => true): 
 
 /** The two answers a review of a data model can have, in the words the decision is written with. */
 export const ACCEPT = "Accept the model", SEND_BACK = "Send it back";
+/** How the decision on whether a data model is accepted begins its name (13.8.8). */
+export const ACCEPTED = "model-accepted";
 /** The file a data model is kept in, which is how a decision names it. Pure. */
 export const modelFile = (model: Rec): string => (filesOf(VentureDataModel)[0] ?? `${placeOf(VentureDataModel)}/*.json`).replace("*", model.id);
 /** What a model that was reviewed is named by on the decision. Pure. */

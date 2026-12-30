@@ -10,7 +10,7 @@ import { DecisionRecord } from "../../../../records/types/decision-record.record
 import { Request } from "../../../../records/types/request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import { all, basisOf, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
-import { list, modelFile, models, reviewed, SEND_BACK, settledWith, show } from "../study.ts";
+import { ACCEPTED, list, modelFile, models, reviewed, SEND_BACK, settledWith, show } from "../study.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -52,5 +52,5 @@ export const program = process(e13_8_9, {
       },
     }),
   },
-  triggers: [{ kind: "request" }, changed(DecisionRecord, ["answer", "reasons"]), changed(VentureDataModel, ["entities"])],
+  triggers: [{ kind: "request" }, changed(DecisionRecord, ["answer", "reasons"], { ids: [`${ACCEPTED}-`] }), changed(VentureDataModel, ["entities"])],
 });

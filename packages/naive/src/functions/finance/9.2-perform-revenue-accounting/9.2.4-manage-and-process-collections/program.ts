@@ -177,5 +177,5 @@ export const program = process(e9_2_4, {
     }),
   },
   // The clock, because a bill falls overdue with the day, and a person's answer on a debt, which the recovery acts on at once.
-  triggers: [{ kind: "schedule", every: "daily" }, changed(DecisionRecord, ["answer"])],
+  triggers: [{ kind: "schedule", every: "daily" }, changed(DecisionRecord, ["answer"], { ids: ["overdue-", "terms-", "default-"] })],
 });

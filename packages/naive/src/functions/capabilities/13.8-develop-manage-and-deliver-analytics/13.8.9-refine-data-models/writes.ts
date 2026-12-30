@@ -10,7 +10,7 @@ import { asks, type Specifications, type Unspecified } from "../../specified.ts"
 // What the request says when no finished report rests on the model.
 const noReport = {
   about: "Test value: let a leaving answer hold two reasons in order, because some clients gave two. No finished report was found that rests on the model. Keep the old model beside the new one until the figures match, and go back to it if they do not. A person approves the change and says how it went.",
-  basis: ["decision-record/test-bookings-model-accepted", "venture-data-model/test-bookings-model"],
+  basis: ["decision-record/model-accepted-test-bookings-model", "venture-data-model/test-bookings-model"],
 };
 
 export const writes: Specifications = {
@@ -19,7 +19,7 @@ export const writes: Specifications = {
     writes: [
       asks({
         from: "13.8.9", wants: ChangeRequest, subject: "model-sent-back", of: { field: "venture-data-model.id", id: "test-bookings-model" }, closes: [4, 7, 8], drawn: ["decision-record.answer", "decision-record.reasons", "venture-data-model.id", "venture-data-model.entities", "artifact.title", "artifact.built_from"],
-        basis: ["decision-record/test-bookings-model-accepted", "venture-data-model/test-bookings-model", "artifact/test-december-report"],
+        basis: ["decision-record/model-accepted-test-bookings-model", "venture-data-model/test-bookings-model", "artifact/test-december-report"],
         saying: "what changes in the model and why the review wanted it, which finished reports rest on the old one, or that none was found, how to go back and until when, and that a person approves it and says how it went",
         about: "Test value: let a leaving answer hold two reasons in order, because some clients gave two. The report for December rests on the old model. Keep the old model beside the new one until the figures match, and go back to it if they do not. A person approves the change and says how it went.",
       }),
@@ -28,7 +28,7 @@ export const writes: Specifications = {
       {
         record: DecisionRecord, for: "the review that sent the model back, and what it said must change", needed: true,
         missing: { wait: "A model is not changed because somebody feels like it. It opens once 13.8.8 has settled a review." },
-        good: { id: "test-bookings-model-accepted", question: "Test value: can the bookings model tell us why clients leave?", decides: { record: "venture-data-model", path: "it/data-models/test-bookings-model.json" }, options: ["Accept the model", "Send it back"], answer: "Send it back", reasons: [{ claim: "Test value: it holds one reason for each client, and some gave two", kind: "against" }], decided_by: "test-founder", decided_at: "2025-12-30T10:00:00Z", status: "decided" },
+        good: { id: "model-accepted-test-bookings-model", question: "Test value: can the bookings model tell us why clients leave?", decides: { record: "venture-data-model", path: "it/data-models/test-bookings-model.json" }, options: ["Accept the model", "Send it back"], answer: "Send it back", reasons: [{ claim: "Test value: it holds one reason for each client, and some gave two", kind: "against" }], decided_by: "test-founder", decided_at: "2025-12-30T10:00:00Z", status: "decided" },
         poor: { when: "the model was accepted", like: { answer: "Accept the model" }, then: { wait: "There is nothing to change. It opens when a review sends the model back." } },
         changed: { propose_again: "The changes are asked for again as the review now puts them. One already made is named, so it is not made twice." },
         taken_back: { mark: "The change request is marked, so that nobody makes a change the review no longer asks for." },
@@ -54,7 +54,7 @@ export const writes: Specifications = {
       {
         when: "another review sent another model back",
         reads: {
-          "decision-record": { id: "test-visits-model-accepted", question: "Test value: can the visits model tell us why clients leave?", decides: { record: "venture-data-model", path: "it/data-models/test-visits-model.json" } },
+          "decision-record": { id: "model-accepted-test-visits-model", question: "Test value: can the visits model tell us why clients leave?", decides: { record: "venture-data-model", path: "it/data-models/test-visits-model.json" } },
           "venture-data-model": { id: "test-visits-model", name: "Test visits model" },
           artifact: { id: "test-november-report", title: "Test value: why clients leave, November", built_from: [{ record: "it/data-models/test-visits-model.json" }] },
         },
@@ -62,7 +62,7 @@ export const writes: Specifications = {
           write: 0, is: {
             id: "wants-change-request--change-request--model-sent-back-test-visits-model",
             about: "Test value: let a leaving answer hold two reasons in order, because some clients gave two. The report for November rests on the old model. Keep the old model beside the new one until the figures match, and go back to it if they do not. A person approves the change and says how it went.",
-            basis: ["decision-record/test-visits-model-accepted", "venture-data-model/test-visits-model", "artifact/test-november-report"],
+            basis: ["decision-record/model-accepted-test-visits-model", "venture-data-model/test-visits-model", "artifact/test-november-report"],
           },
         }],
       },

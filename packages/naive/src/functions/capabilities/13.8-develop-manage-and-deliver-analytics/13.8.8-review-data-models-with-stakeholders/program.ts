@@ -12,7 +12,7 @@ import { Project } from "../../../../records/types/project.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
 import { VentureDataModel } from "../../../../records/types/venture-data-model.record.ts";
 import { all, basisOf, leftBehind, RAISED, request, requestsFor } from "../../activity-parts.ts";
-import { ACCEPT, aStudy, list, modelFile, SEND_BACK, show, studies } from "../study.ts";
+import { ACCEPT, ACCEPTED, aStudy, list, modelFile, SEND_BACK, show, studies } from "../study.ts";
 
 /** The prompts this program sends, beside the tasks that send them (B15 rule 8). */
 export const prompts = {
@@ -26,7 +26,7 @@ export const prompts = {
   },
 } as const;
 
-const REVIEW = "review-of-model", ACCEPTED = "model-accepted";
+const REVIEW = "review-of-model";
 /** The models put up for review that name each thing with at least one fact about it. */
 const toReview = (f: Facts): readonly Rec[] => all(f, VentureDataModel).filter((r) => r.value["status"] === "in-review" && list(r, "entities").every((e) => ((e as { readonly attributes?: readonly unknown[] }).attributes ?? []).length > 0));
 const modelReady: Guard = { says: `${placeOf(VentureDataModel)} holds a data model in review, and each thing it names has its facts`, reads: [placeOf(VentureDataModel)], holds: (f) => toReview(f).length > 0 };

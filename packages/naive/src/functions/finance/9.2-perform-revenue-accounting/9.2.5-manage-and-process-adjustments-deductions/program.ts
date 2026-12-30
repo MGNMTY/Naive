@@ -119,6 +119,6 @@ export const program = process(e9_2_5, {
     }),
   },
   // A customer who disputes a bill waits, and so does the answer once a person has decided. The clock takes up what changed besides.
-  triggers: [{ kind: "schedule", every: "daily" }, changed(DecisionRecord, ["answer"]), reaches(SupportCase, "created", {})],
+  triggers: [{ kind: "schedule", every: "daily" }, changed(DecisionRecord, ["answer"], { ids: ["adjust-"] }), reaches(SupportCase, "created", {})],
   writes: [],
 });
