@@ -8,7 +8,7 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import type { Register } from "../../checks/check-document-contents.ts";
 import { readDataModel } from "../../records/index.ts";
-import { schemaOf, type Shapes } from "../../records/record-catalog.ts";
+import { CATALOG_PATH, schemaOf, type Shapes } from "../../records/record-catalog.ts";
 import { faultsOf, heldOnFaults, missingOf } from "./record-types-to-come/faults-for-tests.ts";
 import { ASKED_OF_US, NO_TYPE, TYPES_TO_COME } from "./record-types-to-come/index.ts";
 
@@ -42,7 +42,12 @@ void test("a draft that is no type is not specified as one, and each field asked
     assert.ok(!TYPES_TO_COME.some((t) => t.entry.id === n.id) && !model.some((r) => r.id === n.id), `${n.id} is a type after all`);
     for (const f of n.insteadOn) assert.ok(model.some((r) => r.id === f.type) || COMES.includes(f.type), `${f.type} is no record type`);
   }
-  for (const f of ASKED_OF_US) assert.equal(model.find((r) => r.id === f.type)?.function, "marketing-and-sales", `${f.type} is not ours`);
+  for (const f of ASKED_OF_US) {
+    // An interaction has writers in several functions, so it stands in the business's own catalog (rule T8) and names no function.
+    const type = model.find((r) => r.id === f.type), shared = f.type === "interaction";
+    assert.equal(type?.function, shared ? null : "marketing-and-sales", `${f.type} is not ours`);
+    if (shared) assert.equal(type?.catalog, CATALOG_PATH("shared"), `${f.type} is not in the business's own catalog`);
+  }
 });
 
 void test("a type built to its specification has nothing missing, and one built wrong is found", () => {
