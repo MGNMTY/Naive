@@ -22127,7 +22127,7 @@ export type RequestForQuotation = {
   updated?: string;
 };
 
-/** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks; only a person answers. The owner's side, which picks a request up and writes the record, is not built. */
+/** One request from an element for a record another element owns (B8, EE-345), at <venture>/operations/requests/<id>.json (route operations/requests/[id]). It names only the record type it wants, what it is about and the element that raised it; the owner is the record type's owner in the data model, resolved when the request is read, so no element names another function. Strategy 1.1.1.5 raises one for each regulatory obligation it finds (wants obligation) and 1.1.1.10 one for each possible infringement (wants risk), both owned by Risk and compliance. Anyone asks, and only a person approves, rejects or withdraws a request. Naive's code may mark a request about a change to a record as answered (EE-654). The owner's side, which picks a request up and writes the record, is not built. */
 export type Request = {
   /** The business this record belongs to */
   venture?: string;
@@ -22146,8 +22146,8 @@ export type Request = {
    * @format date
    */
   raised?: string;
-  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows */
-  status: "requested" | "approved" | "rejected" | "withdrawn";
+  /** Where it stands in the request lifecycle; it starts requested and moves only along that lifecycle's rows. Answered is only for a request to look at a record again because something it rests on changed after it was handed on (its id ends in --for-changed-since, and a number from the second on) */
+  status: "requested" | "approved" | "rejected" | "withdrawn" | "answered";
 };
 
 /** A canonical requirement, at <venture>/strategy/requirements/<id>.json: something that must hold, derived from goals or their measures, by a phase, constraining named functions and verified by a check, evidence or a person, owned by one named person. A requirement is never removed: deleting one sets status deleted and records who deleted it, when and why, so the deletion can be traced and the requirement added back. Read by validation, premise lint and the decision index; framework-neutral. */
