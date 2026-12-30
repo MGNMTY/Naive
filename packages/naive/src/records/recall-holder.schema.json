@@ -215,7 +215,8 @@
           "by": {
             "type": "string",
             "minLength": 1,
-            "description": "Who checked"
+            "description": "Who checked",
+            "x-person-act": true
           },
           "on": {
             "type": "string",

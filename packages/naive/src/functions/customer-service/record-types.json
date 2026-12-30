@@ -402,7 +402,7 @@
           "properties": {
             "what": { "type": "string", "minLength": 1, "description": "What they were told" },
             "on": { "type": "string", "format": "date", "description": "The day" },
-            "by": { "type": "string", "minLength": 1, "description": "The person who told them" },
+            "by": { "type": "string", "minLength": 1, "description": "The person who told them", "x-person-act": true },
             "answer": { "type": "string", "minLength": 1, "description": "What they answered" }
           },
           "description": "What the worker was told"
@@ -543,7 +543,7 @@
           "additionalProperties": false,
           "properties": {
             "on": { "type": "string", "format": "date", "description": "The day" },
-            "by": { "type": "string", "minLength": 1, "description": "Who checked, and follows up what does not match" },
+            "by": { "type": "string", "minLength": 1, "description": "Who checked, and follows up what does not match", "x-person-act": true },
             "differs": { "type": "string", "minLength": 1, "description": "What does not match, and why" }
           },
           "description": "The check of the claim against its records before it closes"
@@ -795,7 +795,7 @@
             "additionalProperties": false,
             "properties": {
               "how": { "type": "string", "minLength": 1, "description": "How it was checked, such as a call, a visit or a photo" },
-              "by": { "type": "string", "minLength": 1, "description": "Who checked" },
+              "by": { "type": "string", "minLength": 1, "description": "Who checked", "x-person-act": true },
               "on": { "type": "string", "format": "date", "description": "The day" },
               "units_left": { "type": "integer", "minimum": 0, "description": "How many units they still had" },
               "verdict": { "enum": ["effective", "ineffective", "out-of-business"], "description": "What the check found" }
@@ -837,7 +837,7 @@
             "description": "One look",
             "properties": {
               "on": { "type": "string", "format": "date", "description": "The day" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked", "x-person-act": true },
               "how": { "type": "string", "minLength": 1, "description": "How it was looked at" },
               "condition": { "enum": ["as-new", "used", "repairable", "beyond-repair"], "description": "The condition it was in" }
             }

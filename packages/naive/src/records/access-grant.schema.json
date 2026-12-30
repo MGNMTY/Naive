@@ -82,12 +82,14 @@
     "issued_by": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Who issued it, by people record id"
+      "description": "Who issued it, by people record id",
+      "x-person-act": true
     },
     "approved_by": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Who approved it before it was issued, by people record id"
+      "description": "Who approved it before it was issued, by people record id",
+      "x-person-act": true
     },
     "acknowledged": {
       "type": "string",
@@ -110,7 +112,8 @@
         },
         "to": {
           "type": "string",
-          "description": "Who took it back, by people record id"
+          "description": "Who took it back, by people record id",
+          "x-person-act": true
         },
         "method": {
           "enum": [

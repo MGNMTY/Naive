@@ -175,11 +175,13 @@
     },
     "prepared_by": {
       "type": "string",
-      "description": "The people id of whoever did it"
+      "description": "The people id of whoever did it",
+      "x-person-act": true
     },
     "reviewed_by": {
       "type": "string",
-      "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money"
+      "description": "The people id of whoever else looked it over, who neither prepared it nor moved the money",
+      "x-person-act": true
     },
     "reviewed_on": {
       "type": "string",

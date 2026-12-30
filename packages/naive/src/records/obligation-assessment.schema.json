@@ -45,7 +45,8 @@
     "assessed_by": {
       "type": "string",
       "minLength": 1,
-      "description": "Who judged it: a people record id, or the adviser by name."
+      "description": "Who judged it: a people record id, or the adviser by name.",
+      "x-person-act": true
     },
     "asks": {
       "type": "string",

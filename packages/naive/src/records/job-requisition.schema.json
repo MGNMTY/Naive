@@ -65,7 +65,8 @@
     },
     "opened_by": {
       "type": "string",
-      "description": "The person who opened it"
+      "description": "The person who opened it",
+      "x-person-act": true
     },
     "opened_on": {
       "type": "string",
@@ -230,7 +231,8 @@
         },
         "placed_by": {
           "type": "string",
-          "description": "The person who placed it"
+          "description": "The person who placed it",
+          "x-person-act": true
         },
         "placed_on": {
           "type": "string",
@@ -546,7 +548,8 @@
             "by": {
               "type": "string",
               "description": "The person who checked it",
-              "minLength": 1
+              "minLength": 1,
+              "x-person-act": true
             },
             "on": {
               "type": "string",

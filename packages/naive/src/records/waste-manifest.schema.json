@@ -204,7 +204,8 @@
     "certified_by": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "The person who signed the generator's certification, by people record id. Only a person signs one"
+      "description": "The person who signed the generator's certification, by people record id. Only a person signs one",
+      "x-person-act": true
     },
     "cost": {
       "type": "object",

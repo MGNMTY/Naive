@@ -202,7 +202,7 @@
         "additionalProperties": false,
         "required": ["person", "as", "on"],
         "properties": {
-          "person": { "type": "string", "description": "The person who says so", "minLength": 1},
+          "person": { "type": "string", "description": "The person who says so", "minLength": 1, "x-person-act": true},
           "as": { "enum": ["holder", "manager", "former-holder", "knows-the-work"], "description": "How they know the job" },
           "on": { "type": "string", "format": "date", "description": "The day they said so" }
         }

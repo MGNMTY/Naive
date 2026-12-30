@@ -36,6 +36,8 @@ export type AskedFor = {
   /** Lists that must hold at least one item. Any other list may be empty, and an empty one says that none was found. */
   readonly not_empty: readonly string[];
   readonly fields: Readonly<Record<string, readonly [Kind, string]>>;
+  /** Fields that say what a person did. The built field carries `x-person-act`, so the router holds a record in which an agent fills one (EE-683). */
+  readonly person_acts?: readonly string[];
   /** Contents the writer's own document holds once the type exists, and the fields that hold them. */
   readonly holds: readonly (Content & { readonly fields: readonly string[] })[];
   /** Contents of another activity's document, which reads this record and does not write it. */
@@ -100,6 +102,7 @@ export const ASKED_FOR: readonly AskedFor[] = [
     standard: "IEC 62740:2015, root cause analysis; APQC PCF 8.0 element 11205",
     required: ["started_from", "damage", "damage[].what", "investigated_by", "began_on", "country_facts[].fact", "country_facts[].source", "evidence[].id", "evidence[].kind", "evidence[].what", "causes[].kind", "causes[].what", "causes[].evidence", "ruled_out[].what", "ruled_out[].why"],
     not_empty: ["damage", "investigated_by"],
+    person_acts: ["investigated_by", "ordered_by"],
     fields: {
       "started_from": ["text", "The incident, postmortem, support case or audit finding that showed the harm, as a record route"],
       "investigated_by": ["texts", "Who did the study, by people record id or by the name of the firm"],
@@ -150,6 +153,7 @@ export const ASKED_FOR: readonly AskedFor[] = [
     standard: "ISO 31000:2018 clause 6.6, monitoring and review; NIST IR 8286A, inherent and residual risk",
     required: ["risk", "reviewed_on", "reviewed_by", "activities", "activities[].what", "untreated.likelihood.low", "untreated.likelihood.high", "untreated.impact.low", "untreated.impact.high", "untreated.impact.currency", "changes[].act", "changes[].what", "changes[].why", "conclusion"],
     not_empty: ["activities"],
+    person_acts: ["reviewed_by"],
     fields: {
       "risk": [{ id: "risk" }, "The risk looked back on. How likely and how costly it is now stays on the risk"],
       "reviewed_on": ["day", "The day of the review"],
@@ -195,6 +199,7 @@ export const ASKED_FOR: readonly AskedFor[] = [
     standard: "ISO 37301:2021 clauses 4.5 and 4.6",
     required: ["rule", "assessed_on", "assessed_by", "asks", "reach", "reach.holds", "reach.why", "touches[].kind"],
     not_empty: [],
+    person_acts: ["assessed_by"],
     fields: {
       "rule": ["text", "The rule judged, cited so a reader can find it"],
       "assessed_on": ["day", "The day it was judged"],

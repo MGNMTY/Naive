@@ -23,8 +23,8 @@
         "properties": {
           "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
           "date": { "type": "string", "format": "date" },
-          "released_by": { "type": "string", "description": "Who handed it over, by people record id" },
-          "accepted_by": { "type": "string", "description": "Who took it over, by people record id" }
+          "released_by": { "type": "string", "description": "Who handed it over, by people record id", "x-person-act": true },
+          "accepted_by": { "type": "string", "description": "Who took it over, by people record id", "x-person-act": true }
         }
       }
     },
