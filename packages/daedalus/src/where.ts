@@ -32,6 +32,9 @@ export const listAt = (path: string): string => ownPath(path, INSTALLED);
 /** A file of the kit, given by its path in the kit's own repository, as a path that can be started from anywhere. */
 export const kitFile = (path: string): string => `${HERE.replace(/\/*$/, "/")}${path}`;
 
+/** The shape of a decision log. The package carries it beside the programs that read it. */
+export const DECISION_SCHEMA = "packages/naive/src/records/decision.schema.json";
+
 /** The branch a change is compared with when nobody names one: the first of these a repository holds. Naive's is origin/main; another may call it something else, or have no remote yet. `origin/HEAD` is the remote's own default branch, whatever its name. */
 export const MAIN_REFS: readonly string[] = ["origin/main", "origin/HEAD", "main", "master"];
 

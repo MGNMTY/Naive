@@ -16,10 +16,7 @@ import { CannotRun, Refused, type KernelError } from "../../effect-base/src/erro
 import { Files, readJson } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../effect-base/src/decision-log.ts";
-import { kitFile, repository } from "../src/where.ts";
-
-/** The shape of a decision log, which the package carries beside this program. */
-const SCHEMA = "packages/naive/src/records/decision.schema.json";
+import { DECISION_SCHEMA, kitFile, repository } from "../src/where.ts";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--root");
@@ -37,7 +34,7 @@ const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(fun
   const value: unknown = JSON.parse(log.bytes);
   const ajv = new Ajv2020({ allErrors: true, strict: false });
   addFormats.default(ajv);
-  const valid = ajv.compile((yield* readJson(kitFile(SCHEMA))) as object);
+  const valid = ajv.compile((yield* readJson(kitFile(DECISION_SCHEMA))) as object);
   if (!valid(value)) return yield* new CannotRun({ message: (valid.errors ?? []).map((e) => `${e.instancePath || "/"}: ${e.message}`).join("\n") });
   console.log(`${DECISION_DIR}/ composes ${log.entries.length} decisions`);
 });
