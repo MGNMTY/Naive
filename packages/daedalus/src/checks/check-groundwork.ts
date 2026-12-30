@@ -20,6 +20,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { readViews, root } from "./check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "./check-view-sections.ts";
 import { Layer, readDesign, type Design as DesignType } from "../standard/shape.ts";
@@ -142,7 +143,7 @@ const every = Effect.fnUntraced(function* () {
 
 const printed = (file: string, found: readonly Finding[]): string[] => [`${file}: ${found.length === 0 ? "its groundwork is there" : `REFUSED, ${found.length} thing${found.length === 1 ? " is" : "s are"} missing`}`, ...found.map((f) => `  ${f.rule}: ${f.message}`)];
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2), file = args.find((a) => !a.startsWith("--")), back = args.includes("--before");
     if (args.some((a) => a.startsWith("--") && a !== "--before") || (back && !file) || (file && !file.endsWith(".design.ts")))

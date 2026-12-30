@@ -27,6 +27,7 @@ import { Process } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
 import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../effect-base/src/decision-log.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 
 const args = process.argv.slice(2);
 const value = (flag: string): string | undefined => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };
@@ -135,4 +136,4 @@ const program: Effect.Effect<void, KernelError, "kernel/Files" | "kernel/Process
   if (!hasBranch && !(yield* fs.exists(combined))) console.log("nothing to split");
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) await runMain(program);
+if (import.meta.url === startedAs()) await runMain(program);

@@ -81,6 +81,14 @@
     "frozen": [
       "packages/daedalus/src/ports/package-test.ts"
     ],
-    "agreed_by": "EE-790"
+    "agreed_by": "EE-790",
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/ports/package-test.ts",
+        "at": "77ceb69d0b99ba9df4e6379b9da97f6c36b497cc",
+        "what": "Extra cases. The small repository now sits in a folder with a space and an accent in its path, so every case asks that the kit works there. New cases start the MCP server and the HTTP server, start one check directly, and look for a file of the package that would tell its own place wrongly in such a folder. No case is removed and no assertion is loosened, so nothing is asked less.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }

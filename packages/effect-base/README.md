@@ -17,6 +17,7 @@ What every package shares: the tagged errors, the services that reach files, pro
 | [`src/standard-names.ts`](./src/standard-names.ts) | The shapes a standard's name takes in a sentence |
 | [`src/tracer.ts`](./src/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/run.ts`](./src/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |
+| [`src/started.ts`](./src/started.ts) | `startedAs`, the address of the file this process was started with, for a file that asks whether it was started or imported |
 | [`src/effect-base-test.ts`](./src/effect-base-test.ts) | The tests of the files above, and the check that none of them imports Naive or Daedalus |
 
 The service keys are `kernel/Files` and `kernel/Process`, and the union of errors is `KernelError`: the names they had in the kernel, which every program that asks for them states.

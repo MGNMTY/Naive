@@ -14,6 +14,7 @@ import { Files } from "../../../effect-base/src/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt, repository } from "../where.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? repository();
@@ -100,7 +101,7 @@ export const readSizes = Effect.fn("context-budgets.sizes")(function* () {
   return sizes;
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const json = process.argv.includes("--json"), fix = process.argv.includes("--fix");
   await runMain(Effect.gen(function* () {
     const sizes = yield* readSizes();

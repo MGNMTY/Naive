@@ -26,6 +26,7 @@ import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { buildIdOf } from "../../src/builds.ts";
 import { repoAt } from "../catch-up.ts";
 import { gateFor } from "../ci-paths.ts";
@@ -403,7 +404,7 @@ const alsoRead = Effect.fn("beforePush.alsoRead")(function* (root: string, base:
   return { ok: r.status === 0, said: `${r.stdout}${r.stderr}`.trim(), left: short.left };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const [verb = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const all = [verb, ...args], i = all.indexOf(name); return i >= 0 ? all[i + 1] : undefined; };
   const root = flag("--root") ?? repository().replace(/\/$/, "");

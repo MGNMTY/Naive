@@ -13,6 +13,7 @@ import { join } from "node:path";
 import { Refused } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { JUDGED } from "../src/essence/build-things.ts";
 import { judgementOf } from "../src/essence/facts.ts";
 import { buildOf } from "./essence-read.ts";
@@ -20,7 +21,7 @@ import type { BuildRecord } from "./preflight.ts";
 
 const usage = (message: string) => new Refused({ rule: "usage", message });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const root = new URL("../../..", import.meta.url).pathname;

@@ -13,6 +13,7 @@
 import { DateTime, Effect } from "effect";
 import { Refused } from "../../effect-base/src/errors.ts";
 import { runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { preflight } from "./preflight.ts";
 import { buildOf } from "./essence-read.ts";
 import { parseTokens } from "./token-line.ts";
@@ -30,7 +31,7 @@ import { mainRef, repository } from "../src/where.ts";
 /** The tokens a pull request's text reports, in and out together, or null when it gives none. */
 const spentOf = (body: string): number | null => { const t = parseTokens(body); return t === null ? null : t.in + t.out; };
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const root = repository();
