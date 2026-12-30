@@ -17,7 +17,7 @@ Its tests run on a real Postgres against a stand-in for Nango and Gmail. None of
 | [`gmail.ts`](./gmail.ts) | Gmail: its connection record, its jobs, and `draftMail`, `seeMail`, `permitMail`, `sendMail`, `repliesTo` and `dropMail`. |
 | [`reading-mail.ts`](./reading-mail.ts) | What a mail says, and whether a person or a machine wrote it. Pure. |
 | [`../../store/postgres/connections.sql`](../../store/postgres/connections.sql) | The tables, and the functions that decide who may connect, who said yes and whether a change may be made. The app cannot write these tables itself. |
-| [`connections-test.ts`](./connections-test.ts), [`replies-test.ts`](./replies-test.ts), [`business-for-tests.ts`](./business-for-tests.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, the business each one starts with, and the stand-in for Nango and Gmail. |
+| [`connections-test.ts`](./connections-test.ts), [`replies-test.ts`](./replies-test.ts), [`too-many-calls-test.ts`](./too-many-calls-test.ts), [`business-for-tests.ts`](./business-for-tests.ts), [`nango-for-tests.ts`](./nango-for-tests.ts) | The tests, the business each one starts with, and the stand-in for Nango and Gmail. |
 | [`on-real-gmail-for-tests.ts`](./on-real-gmail-for-tests.ts) | A script that a person runs on two real accounts of their own. |
 
 ## Signing in
@@ -46,6 +46,8 @@ stateDiagram-v2
   Failed --> [*]
 ```
 
+When the tool says "too many calls" and how long to wait, the port waits up to 20 seconds and tries again, twice at most. What the change reads before it leaves is waited for in the same way. Each call that leaves with the change is written down as one of its own. A longer wait, or one with no time, is told as `NotTaken`, and asking again later sends the same mail once. Somebody who asks for the same change while a try of it is under way is told of the change once it is made. If that try ends with nothing made they are told `NotTaken`, or `TurnedDown` when the tool turned it down for good. Each asker keeps the wait for themselves, so somebody who asks during it reaches the tool at once.
+
 An unclear mail is looked for only three minutes after it left, when Naive takes it that it can no longer land. Until then `sendMail` fails with `Unclear`. After that, asking again makes it look first. When Gmail cannot say, or the connection is not connected any more, a person looks, and `looked` keeps what they saw.
 
 A lost draft is looked for by its subject and by a header of our own, `X-Draft-Mark`. When none it finds has our mark and one has no such header, that one may be ours and changed by a person. So a person has to look, and no second draft is made. A lost draft whose subject no longer holds those words, or that they sent themselves, is not found, and a second one can be made. It waits for a yes like any other.
@@ -70,7 +72,7 @@ What an answer that is no result counts as is decided by `send` and `whyNot` in 
 
 ## Run and test
 
-- `node packages/naive/src/engine/connections/connections-test.ts` and `replies-test.ts` beside it: each starts a Postgres of its own and prints one line for each test. They need no key and reach nothing outside.
+- `node packages/naive/src/engine/connections/connections-test.ts`, and `replies-test.ts` and `too-many-calls-test.ts` beside it: each starts a Postgres of its own and prints one line for each test. They need no key and reach nothing outside.
 - `node packages/naive/src/engine/connections/on-real-gmail-for-tests.ts <step> <private folder>`: a run on two real accounts, on the Postgres at `NAIVE_OWNER_URL`. The steps are `links`, `mails`, `by-hand` and `ended`, and the top of the file says what a person does between them. Mail goes only between the two accounts. `mails` loses two answers and kills one program on purpose, so it takes several minutes.
 
 ## How it connects

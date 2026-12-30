@@ -1,0 +1,256 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "project-step.schema.json",
+  "title": "Project step",
+  "description": "One piece of work of one project: what is done, who does it, when it is due, which steps come first and what it needs. The project holds the purpose, the money and the few dates that say where it stands. The plan of a project is drawn from its steps. At <business>/capabilities/project-steps/<id>.json (ISO 21502:2020 project management guidance; ISO 21511:2018 work breakdown structures (work package)).",
+  "type": "object",
+  "required": [
+    "id",
+    "project",
+    "what"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "on-hold",
+        "completed",
+        "cancelled"
+      ],
+      "description": "Where it stands in the program lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "project": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The project it is part of"
+    },
+    "what": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What is done, as something a person can start"
+    },
+    "by": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role who does it"
+    },
+    "skill": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The skill it takes"
+    },
+    "starts": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is planned to start"
+    },
+    "due": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it is due"
+    },
+    "after": {
+      "type": "array",
+      "description": "The steps that must be done first",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "A step, by its id"
+      }
+    },
+    "milestone": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The milestone of the project it leads to, by the id it has there"
+    },
+    "group": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The group of people it is for, when it is for one"
+    },
+    "output": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it leaves behind once it is done"
+    },
+    "done_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day the work was really done"
+    },
+    "needs": {
+      "type": "array",
+      "description": "What it takes beside the people who do it",
+      "items": {
+        "type": "object",
+        "required": [
+          "kind",
+          "what"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "kind": {
+            "enum": [
+              "money",
+              "people",
+              "material",
+              "equipment",
+              "information"
+            ],
+            "description": "The kind of thing needed"
+          },
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What is needed, and how much"
+          },
+          "from": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is needed from"
+          },
+          "until": {
+            "type": "string",
+            "format": "date",
+            "description": "The day it is needed until"
+          },
+          "provided_by": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The person, team or supplier who provides it"
+          },
+          "missing": {
+            "type": "boolean",
+            "description": "True while the business does not have it"
+          }
+        }
+      }
+    },
+    "protects": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it keeps safe or running while the work goes on"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Project step follows the program lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "open"
+        },
+        "on-hold": {
+          "stage": "open"
+        },
+        "completed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "cancelled": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "pause": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person pauses {id}."
+        },
+        "resume": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person resumes {id}."
+        },
+        "complete": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} completed."
+        },
+        "cancel": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person cancels {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "pause",
+          "to": "on-hold"
+        },
+        {
+          "from": "on-hold",
+          "on": "resume",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "complete",
+          "to": "completed"
+        },
+        {
+          "from": "proposed",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "active",
+          "on": "cancel",
+          "to": "cancelled"
+        },
+        {
+          "from": "on-hold",
+          "on": "cancel",
+          "to": "cancelled"
+        }
+      ]
+    }
+  ]
+}

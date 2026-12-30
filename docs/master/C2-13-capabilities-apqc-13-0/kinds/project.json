@@ -173,7 +173,7 @@
       "packages/naive/src/engine/generators/project.ts"
     ],
     "non_goals": [
-      "the improvement subtype and its statechart (not built)",
+      "an improvement of a process: it is a record of its own, process-improvement, and it names the project that carries it",
       "narrowing `by: anyone` in the schema: one build for every kind (EE-348)",
       "the timers the clock reads would start"
     ],

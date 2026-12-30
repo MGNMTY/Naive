@@ -381,6 +381,46 @@
       "pattern": "^[a-z0-9-]+$",
       "description": "The metric this one replaces"
     },
+    "levels": {
+      "type": "array",
+      "description": "What each level means, lowest first, when it is read on a scale of steps",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "name",
+          "proof"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "The value a reading takes at this level"
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the level is called"
+          },
+          "looks_like": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What it looks like in this business"
+          },
+          "proof": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be true for the level to be reached"
+          }
+        }
+      }
+    },
+    "bet": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The bet it was worked out to test, when there is one"
+    },
     "updated": {
       "type": "string",
       "format": "date",

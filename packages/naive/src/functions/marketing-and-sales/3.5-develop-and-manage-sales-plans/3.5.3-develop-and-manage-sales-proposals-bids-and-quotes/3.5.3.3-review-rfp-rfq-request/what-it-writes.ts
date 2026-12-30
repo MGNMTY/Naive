@@ -74,10 +74,6 @@ export const specification: Specification = {
     fields: ["reasons", "due"], until: "a person has answered the question",
     after: { field: "proposed", says: "The answer stands. If what it rested on has changed, the id of the choice that fits now, one of the two 3.5.3.5 added, waits here, and a person approves it or not. What changed is read on the records the reasons cite." },
   })],
-  stillNeeds: [
-    { type: "customer-requirement", says: "Every requirement in the request, one record for each, with the request it stands in and its number there (source.document, source.number) and the sale (opportunity)." },
-    { type: "service-solution", says: "For each requirement, whether we meet it fully, partly or not (meets[].requirement, meets[].met)." },
-  ],
   closes: ["Where our answer is strong and where it is weak overall"],
   example: {
     business: [rec(Opportunity, sale), rec(Opportunity, refused), rec(ProductCapability, early), rec(Risk, oven)],

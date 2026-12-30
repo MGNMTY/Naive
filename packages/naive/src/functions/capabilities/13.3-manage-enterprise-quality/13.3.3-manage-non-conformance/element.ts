@@ -4,12 +4,14 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { IssueTemplate } from "../../../metamodel/head-nouns.ts";
 import { PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1, E11_4_5 } from "../../../risk-and-compliance/handles.ts";
-import { BlamelessCausesControl, CapabilitiesAgent, CorrectiveActionRequest, EhsEvent, EhsEventHappened, QualityPlan } from "../../../shared/owed.ts";
+import { BlamelessCausesControl, CapabilitiesAgent, CorrectiveActionRequest, EhsEventHappened, QualityPlan } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bug } from "../../../../records/types/bug.record.ts";
+import { EhsEvent } from "../../../../records/types/ehs-event.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
 import { Process } from "../../../../records/types/process.record.ts";
+import { QualityCharacteristic } from "../../../../records/types/quality-characteristic.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
 
 const ResultFoundNonConforming = owed("result-found-non-conforming", "trigger", "an event with no module yet", "a test result is found non-conforming");
@@ -19,7 +21,7 @@ const CustomerEscalationRaised = owed("customer-escalation-raised", "trigger", "
 // APQC PCF 8.0, element 17492, name: "Manage non-conformance"
 // APQC PCF 8.0, element 17492, definition: "Handling any nonconformance activities or events. Assess the potential impact of nonconformity. Decide the immediate actions to take. Identify the root causes. Take corrective or preventive action. Ensure future conformance."
 // Ours, printed from the slots below, name: "Handle each issue with work that fell short of the quality plan"
-// Ours, printed from the slots below, definition: "Handle each issue with work that fell short of the quality plan, so that what has gone wrong with work that fell short of the quality plan is put right, and does not come back. What went wrong is stated by the postmortem record. Whom it harms, and how badly, is stated by the postmortem record. Why it happened is stated by the postmortem record. What puts it right is stated by the postmortem record. Who answers for it is stated by the postmortem record. That it is over is shown by the postmortem record. It starts when a test result is found non-conforming, an incident is closed, an EHS event happens or a customer escalation is raised. It reads the quality plan, process, ehs event, support case, bug and obligation records. It is held to the rule that a cause is a condition and never a person. The capabilities agent performs it. It writes the postmortem record. It raises a corrective action request."
+// Ours, printed from the slots below, definition: "Handle each issue with work that fell short of the quality plan, so that what has gone wrong with work that fell short of the quality plan is put right, and does not come back. What went wrong is stated by the postmortem record. Whom it harms, and how badly, is stated by the postmortem record. Why it happened is stated by the postmortem record. What puts it right is stated by the postmortem record. Who answers for it is stated by the postmortem record. That it is over is shown by the postmortem record. It starts when a test result is found non-conforming, an incident is closed, an EHS event happens or a customer escalation is raised. It reads the quality characteristic, quality plan, process, ehs event, support case, bug and obligation records. It is held to the rule that a cause is a condition and never a person. The capabilities agent performs it. It writes the postmortem record. It raises a corrective action request."
 export const e13_3_3: Element = {
   id: "13.3.3", level: 3, parent: E13_3,
   pcf_id: 17492,
@@ -38,6 +40,7 @@ export const e13_3_3: Element = {
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([
+    { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },
     { record: Process, place: "inside" },
     { record: EhsEvent, place: "inside" },

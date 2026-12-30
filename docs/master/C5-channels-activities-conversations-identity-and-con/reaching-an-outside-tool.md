@@ -2,7 +2,7 @@
 
 Up: [C5 Channels, activities, conversations, identity and connections](README.md)
 
-State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. Their tests run against a stand-in for Nango and Gmail, and no run on a real account has left a receipt. The rest of this page is not built: the bridge for incoming events, clearing what leaves for a tool, waiting and trying a change again, the look on a schedule, Nango's half of a trace, and a business's own limits.
+State: decided by [EE-553](../../decisions/EE-553.json) on 2026-12-25. The connection record is built, and a connection may be reached only while it is connected. [The port and the Nango adapter](../../../packages/naive/src/engine/connections/README.md) are built for Gmail and run on Postgres. Their tests run against a stand-in for Nango and Gmail, and no run on a real account has left a receipt. The rest of this page is not built: the bridge for incoming events, clearing what leaves for a tool, waiting as long as the tool says for a read that belongs to no change, trying a change again when the tool was down, the look on a schedule, Nango's half of a trace, and a business's own limits.
 
 A process chooses a tool, such as Gmail to invite an interview guest. This page says how any step reaches any such tool, how the answer and the errors come back, how an event from outside comes in, and how all of it is seen. Which tool a process uses is chosen elsewhere.
 
@@ -62,7 +62,7 @@ The port writes the record of a change, with its key, before the call goes out. 
 | Not connected, or not allowed | no | nothing leaves. The founder is told which connection or permission is missing |
 | The sign-in is refused | no | the connection becomes failing, and the founder is asked to sign in again |
 | Turned down, such as an address that does not exist | no | the step gets the tool's reason |
-| Too many calls | no | the port waits as long as the tool says, inside the step's time |
+| Too many calls | no | the port waits as long as the tool says, inside the step's time. Whoever asks for a change waits up to 20 seconds and tries three times at most, and a longer wait is told to the step. A read that belongs to no change is tried again only when the tool says to wait less than two seconds |
 | Down before the call was taken | no | tried again, inside the step's time |
 | No answer | nobody knows | the change is unclear, and is looked up before anything else |
 

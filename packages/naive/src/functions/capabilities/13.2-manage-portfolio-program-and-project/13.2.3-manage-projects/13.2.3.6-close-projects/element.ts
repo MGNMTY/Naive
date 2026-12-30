@@ -3,16 +3,17 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist } from "
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProjectTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { Founder, PortfolioGovernanceDecision, ProjectPerformance } from "../../../../shared/owed.ts";
+import { Founder, PortfolioGovernanceDecision } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
+import { PerformanceAssessment } from "../../../../../records/types/performance-assessment.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
 
 // APQC PCF 8.0, element 16418, name: "Close projects"
 // APQC PCF 8.0, element 16418, definition: "Settling each contract. Close each contract applicable to the project or project phase. Finalize all activities across all of the process groups in order to formally close the project or a project phase."
 // Ours, printed from the slots below, name: "Close the project for work that has reached its end"
-// Ours, printed from the slots below, definition: "Close the project for work that has reached its end, so that work that has reached its end is finished once, on time, for what was agreed. What it makes is stated by the project record. What is in it and out of it is stated by the project record. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by the risk record. The result is accepted only by the decision rights record. It starts when the project performance record is written. It reads the project, metric reading and project performance records. It is held to the portfolio governance and decision rights records. The founder performs it. It writes the project record."
+// Ours, printed from the slots below, definition: "Close the project for work that has reached its end, so that work that has reached its end is finished once, on time, for what was agreed. What it makes is stated by the project record. What is in it and out of it is stated by the project record. When it starts and ends is stated by the project record. The money and hours it may use are stated by the project record. Who works on it is stated by the project record. What could stop it is stated by the risk record. The result is accepted only by the decision rights record. It starts when the performance assessment record is written. It reads the project, metric reading and performance assessment records. It is held to the portfolio governance and decision rights records. The founder performs it. It writes the project record."
 export const e13_2_3_6: Element = {
   id: "13.2.3.6", level: 4, parent: E13_2_3,
   pcf_id: 16418,
@@ -31,7 +32,7 @@ export const e13_2_3_6: Element = {
   inputs: proposed([
     { record: Project, place: "inside" },
     { record: MetricReading, place: "inside" },
-    { record: ProjectPerformance, place: "inside" },
+    { record: PerformanceAssessment, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: PortfolioGovernanceDecision, source: E13_2_3 },

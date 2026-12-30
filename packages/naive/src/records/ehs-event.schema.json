@@ -1,0 +1,287 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ehs-event.schema.json",
+  "title": "Safety or environmental event",
+  "description": "One injury, illness, spill, near miss or unsafe condition at work: what happened, when and where, how many people were harmed and how badly, and whether the law wants it written in a log or told to an authority. People are given by id, and nothing medical is kept. At <business>/capabilities/ehs-events/<id>.json (ISO 45001:2018 10.2 incident, nonconformity and corrective action; 29 CFR Part 1904 recording and reporting occupational injuries and illnesses).",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "happened_on",
+    "place",
+    "what_happened"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "kind": {
+      "enum": [
+        "injury",
+        "illness",
+        "spill-or-release",
+        "near-miss",
+        "unsafe-condition",
+        "property-damage"
+      ],
+      "description": "What kind of event it is"
+    },
+    "happened_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it happened, or was first noticed"
+    },
+    "time": {
+      "type": "string",
+      "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$",
+      "description": "The time of day as HH:MM, when it is known"
+    },
+    "place": {
+      "type": "string",
+      "minLength": 1,
+      "description": "Where it happened, by the short name the business uses for it"
+    },
+    "what_happened": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What happened, told as events and conditions, naming nobody and giving no medical detail"
+    },
+    "people": {
+      "type": "array",
+      "description": "Who was hurt, took part or saw it",
+      "items": {
+        "type": "object",
+        "required": [
+          "person",
+          "part"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "person": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Their id in people/people.json, outside when they do not work here, or withheld when the law keeps their name private"
+          },
+          "part": {
+            "enum": [
+              "hurt",
+              "involved",
+              "witness"
+            ],
+            "description": "What they were to it"
+          },
+          "doing": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The work they were doing at the time"
+          }
+        }
+      }
+    },
+    "harm": {
+      "type": "array",
+      "description": "How many people were harmed, by how badly, naming nobody. Left out when nobody was",
+      "items": {
+        "type": "object",
+        "required": [
+          "level",
+          "people"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "level": {
+            "enum": [
+              "first-aid",
+              "medical-treatment",
+              "days-away",
+              "permanent-harm",
+              "death"
+            ],
+            "description": "The worst that came of it for these people"
+          },
+          "people": {
+            "type": "integer",
+            "minimum": 1,
+            "description": "How many people it came to this for"
+          }
+        }
+      }
+    },
+    "release_reached": {
+      "enum": [
+        "contained",
+        "on-site",
+        "off-site"
+      ],
+      "description": "How far anything spilled or released got"
+    },
+    "substance": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The hazardous substance involved, by id"
+    },
+    "recordable": {
+      "type": "boolean",
+      "description": "Whether the law asks for it to be written in the injury log"
+    },
+    "report": {
+      "type": "object",
+      "description": "Whether an authority must be told of it, and when it was",
+      "required": [
+        "required"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "required": {
+          "type": "boolean",
+          "description": "Whether the law asks for an authority to be told"
+        },
+        "obligation": {
+          "type": "string",
+          "minLength": 1,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "The obligation that says so, by id. It names the authority"
+        },
+        "due_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it must be told by, to the hour, because some limits are hours"
+        },
+        "reported_at": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When it was told"
+        }
+      }
+    },
+    "postmortem": {
+      "type": "string",
+      "minLength": 1,
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The account of why it happened, by postmortem id"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Safety or environmental event follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

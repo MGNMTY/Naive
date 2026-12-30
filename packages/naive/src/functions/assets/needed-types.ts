@@ -189,7 +189,7 @@ export const NEEDED: readonly Needed[] = [
   },
   {
     type: "site-diary", class: "transactional", fact: "what happened on one building site on one day",
-    leavesOut: "an accident (Capabilities' drafted ehs-event)",
+    leavesOut: "an accident (Capabilities' ehs-event)",
     writers: ["10.2.3.3"], required: ["construction_plan", "day", "kept_by"], lifecycle: null,
     adds: { fields: ["on_site[].machines", "instructions"], why: "the draft has no field for the machines on site and their hours, nor for an instruction given to the contractor" },
     closes: [

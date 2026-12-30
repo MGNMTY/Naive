@@ -8,23 +8,24 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { InformationTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_5 } from "../../../risk-and-compliance/handles.ts";
-import { AnalysisDataSet, AnalysisDataSetComputation, CapabilitiesAgent, PreparedDataSet, PreparedDataSetComputation } from "../../../shared/owed.ts";
+import { AnalysisDataSetComputation, CapabilitiesAgent, PreparedDataSetComputation } from "../../../shared/owed.ts";
 import { E1_2_2 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Bet } from "../../../../records/types/bet.record.ts";
 import { Connection } from "../../../../records/types/connection.record.ts";
+import { DataSet } from "../../../../records/types/data-set.record.ts";
 
 const AnalysisDataSetCollected = owed("analysis-data-set-collected", "trigger", "an event with no module yet", "the data set is collected");
 
 // APQC PCF 8.0, element 21461, name: "Prepare data"
 // APQC PCF 8.0, element 21461, definition: "Creation and validation of data in order to initiate the process of analysis."
 // Ours, printed from the slots below, name: "Clean the information about the question being studied, source by source"
-// Ours, printed from the slots below, definition: "Clean the information about the question being studied, source by source, so that anyone who may see it can rely on what is on record about the question being studied, source by source. What it says is stated by prepared data set, which process 13.8.5 computes. Where it comes from is stated by analysis data set, which process 13.8.4 computes. What it is used for is stated by the bet record. That it is right is shown by prepared data set, which process 13.8.5 computes. Who may see and change it is stated by the connection record. How long it is kept is stated by nothing, because nothing written says when the cleaned data is deleted. It starts when the data set is collected. It reads the analysis data set record. The capabilities agent performs it. It computes prepared data set."
+// Ours, printed from the slots below, definition: "Clean the information about the question being studied, source by source, so that anyone who may see it can rely on what is on record about the question being studied, source by source. What it says is stated by prepared data set, which process 13.8.5 computes. Where it comes from is stated by analysis data set, which process 13.8.4 computes. What it is used for is stated by the bet record. That it is right is shown by prepared data set, which process 13.8.5 computes. Who may see and change it is stated by the connection record. How long it is kept is stated by nothing, because nothing written says when the cleaned data is deleted. It starts when the data set is collected. It reads the data set record. The capabilities agent performs it. It writes the data set record."
 export const e13_8_5: Element = {
   id: "13.8.5", level: 3, parent: E13_8,
   pcf_id: 21461,
   verb: { generic: proposed("create", JEV_GENERIC_VERB, 0.95, ["stable"]), content: proposed("clean", TEMPLATE_DRAFT) },
-  object: proposed(objectOf(InformationTemplate, { of: PreparedDataSet, words: "the question being studied, source by source" }, {
+  object: proposed(objectOf(InformationTemplate, { of: DataSet, words: "the question being studied, source by source" }, {
     holds: proposed({ computed: PreparedDataSetComputation, from: E13_8_5 }, TEMPLATE_DRAFT),
     source: proposed({ computed: AnalysisDataSetComputation, from: E13_8_4 }, TEMPLATE_DRAFT),
     used_for: proposed({ record: Bet }, TEMPLATE_DRAFT),
@@ -32,9 +33,9 @@ export const e13_8_5: Element = {
     access: proposed({ record: Connection }, TEMPLATE_DRAFT),
     kept_until: proposed({ none: "nothing written says when the cleaned data is deleted" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: PreparedDataSet, type: "computed", place: "inside", by: PreparedDataSetComputation }], VIEW_DRAFT),
-  output_types: proposed(["computed"], VIEW_DRAFT),
-  inputs: proposed([{ record: AnalysisDataSet, place: "inside" }], VIEW_DRAFT),
+  outputs: [{ record: DataSet, type: "stored", place: "inside" }],
+  output_types: ["stored"],
+  inputs: proposed([{ record: DataSet, place: "inside" }], VIEW_DRAFT),
   controls: proposed([], VIEW_DRAFT),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, VIEW_DRAFT),
   trigger: proposed([{ kind: "event", ref: AnalysisDataSetCollected }], VIEW_DRAFT),

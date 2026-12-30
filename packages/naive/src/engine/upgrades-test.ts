@@ -7,14 +7,16 @@
 // The platform adapter here is a stand-in, handed in with NAIVE_PLATFORM_ADAPTER as an app would.
 
 import { execFileSync, spawnSync } from "node:child_process";
-import { existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, writeFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { entries } from "../core/provenance.ts";
+import { entries, record as provenance } from "../core/provenance.ts";
 import { CODE_OVER_DOCS, withCodeOverDocs } from "../core/code-over-docs.ts";
 import { apply as addCodeOverDocs } from "./migrations/code-over-docs.ts";
 import { renamed as renameStrategy } from "./migrations/strategy-folder.ts";
 import { renamed as renameCheckpoints } from "./migrations/strategy-names.ts";
+import { apply as moveServiceLevels, moved as renameServiceLevels } from "./migrations/service-levels-folder.ts";
 import { cmp, registry, snapshot, updateFramework } from "./upgrades.ts";
 import type { upgrade } from "./upgrades.ts";
 import { rewriteRoute } from "./migrations/kit-to-package.ts";
@@ -68,7 +70,7 @@ expect("kit-to-package rewrites team-plan access to package routes", plan2.roles
 expect("a route glob that spans several packages is escalated, not rewritten", plan2.roles[0].routes.read[0] === "purpose/**" && /purpose\/\*\* spans routes/.test(up.stdout));
 expect("kit-to-package rewrites the where-used parent route", json(join(a, "knowledge/where-used.json")).facts[0].parent.route === "product/alpha-app");
 const rel: Awaited<ReturnType<typeof upgrade>>["release"] = json(join(a, `.release/upgrade-${reg.framework}.json`));
-expect("the release record lists each migration, the packages pinned and the guides", rel.from === "0.1.0" && rel.migrations.map((m) => m.id).join() === "package-layout,kit-to-package,effect-pin,code-over-docs,record-type-renames,strategy-folder,strategy-names,stakeholder-audiences,connection-states,icp-profiles,telos-to-goals,strategy-elements" && rel.guides.length === 7 && rel.packages.length > 5, rel.migrations.map((m) => m.id).join() + " guides " + rel.guides.length);
+expect("the release record lists each migration, the packages pinned and the guides", rel.from === "0.1.0" && rel.migrations.map((m) => m.id).join() === "package-layout,kit-to-package,effect-pin,code-over-docs,record-type-renames,strategy-folder,strategy-names,service-levels-folder,stakeholder-audiences,connection-states,icp-profiles,telos-to-goals,strategy-elements" && rel.guides.length === 8 && rel.packages.length > 5, rel.migrations.map((m) => m.id).join() + " guides " + rel.guides.length);
 expect("code-over-docs adds the sentence to an AGENTS.md that lacked it", readFileSync(join(a, "AGENTS.md"), "utf8").includes(`- ${CODE_OVER_DOCS}`));
 const log = entries(a);
 expect("each move, rewrite and pin is a provenance line, and the chain holds", log.some((e) => e.activity === "move" && e.entity === "people/team-plan.json") && log.some((e) => e.activity === "write" && e.entity === "people/team-plan.json" && e.agent?.id === "naive-upgrade") && log.some((e) => e.entity === "naive.config.json") && run("packages/naive/src/platform/check-provenance.ts", [a]).status === 0);
@@ -145,6 +147,46 @@ writeFileSync(join(twin, "naive.config.json"), JSON.stringify({ naive: { version
 const twinUp = naive(["upgrade", twin]);
 const twinCfg = json(join(twin, "naive.config.json"));
 expect("strategy-names escalates a config that holds both lint blocks and changes neither", /strategy_lint already exists, so foundation_lint stayed/.test(twinUp.stdout + twinUp.stderr) && twinCfg.foundation_lint?.rules?.a?.mode === "fail-closed" && twinCfg.strategy_lint?.rules?.b?.mode === "fail-open", twinUp.stdout + twinUp.stderr + JSON.stringify(twinCfg));
+
+// service-levels-folder (EE-614): a business made before 0.9.0 keeps its service levels under service-delivery/.
+expect("service-levels-folder renames the old place as a path, a draft and a decision between drafts, and nothing that only looks like it", JSON.stringify(renameServiceLevels({ rests_on: ["service-delivery/service-levels/a", "service-delivery/service-levels", "service-delivery/service-levels-old/a", "service-delivery/engagements/a"], draft: "_drafts/service-delivery__service-levels__a.json.draft", decision: "variants-service-delivery-service-levels-a", note: "see service-delivery/service-levels/a" }))
+  === '{"rests_on":["business/service-levels/a","business/service-levels","service-delivery/service-levels-old/a","service-delivery/engagements/a"],"draft":"_drafts/business__service-levels__a.json.draft","decision":"variants-business-service-levels-a","note":"see service-delivery/service-levels/a"}');
+const promise = (id: string, name: string) => `${JSON.stringify({ id, name, targets: [{ id: "answer", measures: "time to first answer", target: "one working day" }] })}\n`;
+/** A business on 0.8.0 with one service level, a waiting change to it, a waiting new one, and a view that names it. */
+const onTheOldPlace = (id: string) => {
+  const dir = make(id), was = "service-delivery/service-levels/answers.json";
+  mkdirSync(join(dir, "service-delivery/service-levels"), { recursive: true });
+  mkdirSync(join(dir, "_drafts"), { recursive: true });
+  mkdirSync(join(dir, "views"), { recursive: true });
+  writeFileSync(join(dir, "naive.config.json"), JSON.stringify({ naive: { version: "0.8.0" } }, null, 2));
+  writeFileSync(join(dir, was), promise("answers", "Practice answers"));
+  provenance(dir, { entity: was, activity: "write", agent: { kind: "person", via: "cli" } });
+  for (const [record, name, base] of [["answers", "Practice answers, reworded", createHash("sha256").update(promise("answers", "Practice answers")).digest("hex")], ["new", "A new practice promise", "none"]] as const) {
+    const draft = `_drafts/service-delivery__service-levels__${record}.json.draft`;
+    writeFileSync(join(dir, draft), promise(record, name));
+    provenance(dir, { entity: draft, activity: "draft", agent: { kind: "agent", via: "cli" }, derived_from: [`service-delivery/service-levels/${record}.json@${base}`] });
+  }
+  writeFileSync(join(dir, "_drafts/service-delivery__service-levels__new.json.draft.gate"), JSON.stringify({ route: "service-delivery/service-levels/new", file: "service-delivery/service-levels/new.json", then: "draft" }));
+  writeFileSync(join(dir, "views/answers.json"), JSON.stringify({ id: "answers", route: "service-delivery/service-levels/answers" }));
+  return dir;
+};
+const levels = onTheOldPlace("levels"), lUp = naive(["upgrade", levels]);
+expect("service-levels-folder moves the records and the waiting drafts, and what names them follows", lUp.status === 0 && !existsSync(join(levels, "service-delivery/service-levels")) && readFileSync(join(levels, "business/service-levels/answers.json"), "utf8") === promise("answers", "Practice answers")
+  && json(join(levels, "views/answers.json")).route === "business/service-levels/answers" && json(join(levels, "_drafts/business__service-levels__new.json.draft.gate")).file === "business/service-levels/new.json" && !readdirSync(join(levels, "_drafts")).some((f) => f.startsWith("service-delivery__service-levels")), lUp.stdout + lUp.stderr);
+const yes = (record: string) => mentura(["accept", `business/service-levels/${record}`, "--venture", "levels", "--by", "founder"]);
+const newOne = yes("new");
+expect("a person can say yes to a draft that waited while it moved", newOne.status === 0 && json(join(levels, "business/service-levels/new.json")).name === "A new practice promise", newOne.stdout + newOne.stderr);
+writeFileSync(join(levels, "business/service-levels/answers.json"), promise("answers", "Changed by a person since"));
+const late = yes("answers");
+expect("a yes to a moved draft is refused when its record changed after the draft was made", late.status !== 0 && json(join(levels, "business/service-levels/answers.json")).name === "Changed by a person since", late.stdout + late.stderr);
+const taken = onTheOldPlace("taken");
+mkdirSync(join(taken, "business/service-levels"), { recursive: true });
+writeFileSync(join(taken, "business/service-levels/answers.json"), promise("answers", "Already in the new place"));
+const takenUp = naive(["upgrade", taken]);
+expect("service-levels-folder stops before anything moves when the new place already holds that record", takenUp.status !== 0 && /already exists/.test(takenUp.stdout + takenUp.stderr) && json(join(taken, "business/service-levels/answers.json")).name === "Already in the new place" && existsSync(join(taken, "service-delivery/service-levels/answers.json")) && existsSync(join(taken, "_drafts/service-delivery__service-levels__new.json.draft")) && json(join(taken, "naive.config.json")).naive.version === "0.8.0", takenUp.stdout + takenUp.stderr);
+const levelsAgain: string[] = [];
+moveServiceLevels(levels, { mv: (from) => { levelsAgain.push(from); }, read: () => null, write: (rel) => { levelsAgain.push(rel); }, escalate: (m) => { levelsAgain.push(m); }, removeEmpty() {} });
+expect("a rerun of service-levels-folder moves and writes nothing", levelsAgain.length === 0, levelsAgain.join());
 
 // U-1 in git: files move with git mv, so history follows them.
 const g = make("gamma");

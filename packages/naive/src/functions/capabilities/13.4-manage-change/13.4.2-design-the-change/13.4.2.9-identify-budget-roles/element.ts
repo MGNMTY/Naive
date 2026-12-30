@@ -6,12 +6,13 @@ import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } fro
 import { BudgetVarianceComputation, CapabilitiesAgent, ChangeBudgetRequest, ChangePlan } from "../../../../shared/owed.ts";
 import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { OrganizationalChange } from "../../../../../records/types/organizational-change.record.ts";
 import { Project } from "../../../../../records/types/project.record.ts";
 
 // APQC PCF 8.0, element 11159, name: "Identify budget/roles"
 // APQC PCF 8.0, element 11159, definition: "Creating a plan of financial outlay for the newly defined roles. Determine the amount of capital the organization is willing to invest in effectuating these new roles, how would the roles be financed, and what would comprise the ROI from these flows. Coordinate personnel responsible for change management and the finance division."
 // Ours, printed from the slots below, name: "Ask for the budget for a change and the new roles it brings"
-// Ours, printed from the slots below, definition: "Ask for the budget for a change and the new roles it brings, so that what is spent on a change and the new roles it brings is decided before it is spent. What the money is for is stated by a change budget request that activity 13.4.2.9 raises and the change plan record. How much is stated by a change budget request that activity 13.4.2.9 raises. The period it covers is stated by the budget record. What has been spent is seen from budget variance, which activity 9.1.2.5 computes. What follows when it is overspent is stated by nothing, because no record says what follows when a change costs more than its budget. It is approved, and changed, only by the decision rights record. It starts when the change plan record is written. It reads the change plan, project and budget records. It is held to the decision rights record. The capabilities agent performs it. It raises a change budget request."
+// Ours, printed from the slots below, definition: "Ask for the budget for a change and the new roles it brings, so that what is spent on a change and the new roles it brings is decided before it is spent. What the money is for is stated by a change budget request that activity 13.4.2.9 raises and the change plan record. How much is stated by a change budget request that activity 13.4.2.9 raises. The period it covers is stated by the budget record. What has been spent is seen from budget variance, which activity 9.1.2.5 computes. What follows when it is overspent is stated by nothing, because no record says what follows when a change costs more than its budget. It is approved, and changed, only by the decision rights record. It starts when the organizational change record is written, the change plan record is written or the project record is written. It reads the organizational change, change plan, project and budget records. It is held to the decision rights record. The capabilities agent performs it. It raises a change budget request."
 export const e13_4_2_9: Element = {
   id: "13.4.2.9", level: 4, parent: E13_4_2,
   pcf_id: 11159,
@@ -27,6 +28,7 @@ export const e13_4_2_9: Element = {
   outputs: proposed([{ record: ChangeBudgetRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: OrganizationalChange, place: "inside" },
     { record: ChangePlan, place: "inside" },
     { record: Project, place: "inside" },
     { record: Budget, place: "inside" },

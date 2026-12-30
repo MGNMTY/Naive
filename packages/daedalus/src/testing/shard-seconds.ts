@@ -559,7 +559,7 @@ export const SHARD_SECONDS = {
     "the SARIF log of Daedalus's rule runs: registry rules become the log's rules, a rule run is one result (pass at none, fail at error or warning), a rule that could not run is a notification, and the log is the same byte for byte (EE-730, EE-734, EE-735)": 0.7,
     "an advisory rule that found something is a fail at warning in the SARIF log, as the dispatch really reports it (EE-730)": 0.8,
     "Microsoft's validator reads the SARIF log of Daedalus's rule runs: nothing at error or warning, every note accepted by name with a reason on a list that only shrinks, and a planted fault is reported (EE-735)": 8.4,
-    "a SARIF result for each finding: its message, its file under SRCROOT and its line, an advisory finding at warning, a path outside the repository refused, and the list of rules that still give one result for a whole run only shrinks (EE-730, EE-734)": 1.6,
+    "a SARIF result for each finding: its message, its file under SRCROOT and its line, an advisory finding at warning, a path outside the repository refused, and the list of rules that still give one result for a whole run only shrinks, save for a rule new in a change (EE-730, EE-734, EE-784)": 1.6,
     "Microsoft's validator reads a SARIF log that holds a result for each finding: nothing at error or warning, and no note beyond those accepted (EE-735)": 4.2,
     "the SARIF logs Daedalus writes have the shape of the schema fetched from OASIS for SARIF 2.1.0, held to the sha256 of that fetch and kept with its notice: a whole run, a rule that could not run and a result for each finding pass, and a wrong kind, an unknown property, a missing version and a bad address are refused (EE-747, EE-734)": 2.2,
     "what Daedalus's rules establish, worked out from the registry and the SARIF log as an assurance case: a rule is a claim, a pass is evidence and a fail counter-evidence, a rule that did not run needs support, and the hand-written top claim rests on the rules a change must pass (EE-757, EE-728)": 1.8,
@@ -1045,7 +1045,20 @@ export const SHARD_SECONDS = {
     "before a push: the closing lines that say Claude Code made a text make no other text (EE-763)": 0.8,
     "capabilities kinds: every move a process and a postmortem may make, written out by hand, and every pair of states they may not, for a person, an agent and Naive's own code": 0.9,
     "capabilities at the router's door: an agent adopts no process and reviews no postmortem, a retired process and a closed postmortem stay so when two people act at once, and one killed halfway goes on": 12.2,
-    "a person confirms an idea slot in exactly the words shown: show and next print the words and the command, a confirm of a reading replaced since is refused, writes nothing and shows the new words, and a confirm at a terminal that names no reading is refused (EE-279)": 52.6
+    "a person confirms an idea slot in exactly the words shown: show and next print the words and the command, a confirm of a reading replaced since is refused, writes nothing and shows the new words, and a confirm at a terminal that names no reading is refused (EE-279)": 52.6,
+    "service delivery records: the fields added to the offer, the engagement and the service level take what a document says, and a malformed one is refused": 0.2,
+    "what service delivery's silent activities should write: a row for each one, every field and input real, and every request named after the record it wants": 0.8,
+    "the runner service delivery's activity tests stand on: it passes an activity built as agreed and names what is wrong with fourteen built wrongly": 27.1,
+    "Service Delivery 5.1.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 11.2,
+    "Service Delivery 5.2.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 12.2,
+    "Service Delivery 5.2.2 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 13.9,
+    "Service Delivery 5.2.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 16.1,
+    "Service Delivery 5.3.1 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 19.4,
+    "Service Delivery 5.3.2 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 6.8,
+    "Service Delivery 5.3.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 11.1,
+    "Service Delivery 5.3.4 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 8,
+    "Service Delivery 5.4.3 run for real: what each written activity leaves with its inputs in order, missing, not good enough, changed, taken back and answered": 4.2,
+    "the record types service delivery asks for: each shape takes a full practice record and refuses a wrong one, and points only at types that exist": 20.9
   }
 } as {
   readonly defaultSeconds: number;
