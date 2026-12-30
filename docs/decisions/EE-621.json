@@ -2,7 +2,7 @@
   "id": "EE-621",
   "date": "2026-12-26",
   "decision": "A process improvement is its own record type, process-improvement, and not a project subtype. Its states are the ones EE-346 names: proposed, applied, measured, then kept or reverted. The Capabilities function owns it. A project may carry the work of one, and the improvement then names the project. This replaces item (4) of EE-346; the rest of EE-346 stays in force.",
-  "why": "Torian answered \"Yes to all.\" on 2026-12-23, 05:51Z, to a list that recommended this type. On 2026-12-26, 15:52Z, he agreed the Capabilities record types, this one among them: \"Let's go with all of your recommendations and continue.\" Rewards and reviews point at one improvement whether or not a project carried it, and most improvements are too small to be a project with a budget and a sponsor.",
+  "why": "Torian answered \"Yes to all.\" on 2026-12-23, 05:51Z (cmsg_01TRojivaFzywKqAKrsycdv85ZhmRoSbUF5HzBaU3TJSup), to a list that recommended this type. On 2026-12-26, 15:52Z, Torian agreed the Capabilities record types, this one among them: \"Let's go with all of your recommendations and continue.\" (cmsg_01TRojivaFzywKqAKrsycdv8UTuWxUcDJ6F7fvcx6xFwAA) Rewards and reviews point at one improvement whether or not a project carried it, and most improvements are too small to be a project with a budget and a sponsor.",
   "status": "in-force",
   "related": [
     "EE-346",
