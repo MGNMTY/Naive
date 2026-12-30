@@ -10,7 +10,7 @@ import { TeamPlan } from "../../../../../../records/types/team-plan.record.ts";
 // APQC PCF 8.0, element 19972, name: "Identify required capabilities"
 // APQC PCF 8.0, element 19972, definition: "Determining the necessary skills and competencies required to efficiently collect customer experiences through the support structure."
 // Ours, printed from the slots below, name: "Identify the capability for giving customers the planned experience"
-// Ours, printed from the slots below, definition: "Identify the capability for giving customers the planned experience, so that the business can do what giving customers the planned experience asks of it when it is needed. What it lets the business do is stated by the product capability record. How well it can do it today is stated by the product capability record. How well it needs to is stated by the customer experience strategy record. It rests on the team plan record. What the shortfall costs is stated by nothing, because no record says what a missing ability costs the business. Who answers for it is stated by the product capability record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy and product capability records. The strategy agent performs it. It writes the customer experience strategy record."
+// Ours, printed from the slots below, definition: "Identify the capability for giving customers the planned experience, so that the business can do what giving customers the planned experience asks of it when it is needed. What it lets the business do is stated by the product capability record. How well it can do it today is stated by the product capability record. How well it needs to is stated by the customer experience strategy record. It rests on the team plan record. What the shortfall costs is stated by nothing, because no record says what a missing ability costs the business. Who answers for it is stated by the product capability record. It starts when the customer profile is accepted or bugs cross a line. It reads the customer experience strategy and product capability records. The strategy agent performs it. It compiles customer experience strategy."
 export const e1_2_8_3_1: Element = {
   id: "1.2.8.3.1", level: 5, parent: E1_2_8_3,
   pcf_id: 19972,
@@ -23,8 +23,8 @@ export const e1_2_8_3_1: Element = {
     shortfall: proposed({ none: "no record says what a missing ability costs the business" }, TEMPLATE_DRAFT),
     owner: proposed({ record: ProductCapability }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CustomerExperienceStrategy, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: proposed([{ record: CustomerExperienceStrategy, type: "compiled", place: "inside" }], CONTRACT_CHOICE),
+  output_types: proposed(["compiled"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: CustomerExperienceStrategy, place: "inside" },
     { record: ProductCapability, place: "inside" },

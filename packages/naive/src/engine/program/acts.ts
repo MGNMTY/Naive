@@ -1,7 +1,8 @@
 // A verb that runs (docs/master/B15-programs/work-that-runs-alone.md, section 1). At the task level a verb is an act over a
 // record type, named by its imported handle: `create(Opportunity)` makes a record that does not exist yet, and
 // `modify(SupportCase, ["severity"])` changes only the named fields of one that does. A task carries its act, and the
-// runner holds it: a create leaves a record that is there already as it stands, and a modify refuses a record that is
+// runner holds it: a create leaves a record that is there already as it stands (in a rerun, a step makes a new version of what
+// it made before: ./beside.ts), and a modify refuses a record that is
 // not there or a change to a field it does not own. The act also says which task a call for a record reaches (./call.ts).
 
 import type { RecordHandle } from "../../records/record-type.ts";
@@ -95,6 +96,19 @@ export const allows = (a: Act, was: Readonly<Record<string, unknown>> | null, ne
   if (a.owns.every((k) => same(was[k], next[k]))) return { go: "there-already" };
   const moved = read === null ? [] : a.owns.filter((k) => !same(was[k], read[k]) && !same(was[k], next[k]));
   return moved.length ? { go: "refuse", why: `${moved.join(", ")} changed since the task read ${a.record.id}, so it is not written over` } : { go: "write" };
+};
+
+/**
+ * A changed record as it is written over the record as it stands: a field the act does not name, which the task left as it
+ * read it, is taken from what stands now, so the second of two processes that share a record keeps what the first wrote
+ * (EE-608). A field the task set itself stays as the task set it, for `allows` to judge. Pure.
+ */
+export const keepingOthers = (a: Act, read: Readonly<Record<string, unknown>>, now: Readonly<Record<string, unknown>>, next: Readonly<Record<string, unknown>>): Readonly<Record<string, unknown>> => {
+  const same = (x: unknown, y: unknown) => JSON.stringify(x) === JSON.stringify(y);
+  const theirs = a.act !== "modify" ? [] : [...new Set([...Object.keys(read), ...Object.keys(now)])].filter((k) => !(a.owns as readonly string[]).includes(k) && same(next[k], read[k]) && !same(now[k], read[k]));
+  if (!theirs.length) return next;
+  const kept = new Set(theirs);
+  return { ...Object.fromEntries(Object.entries(next).filter(([k]) => !kept.has(k))), ...Object.fromEntries(theirs.flatMap((k) => k in now ? [[k, now[k]]] : [])) };
 };
 
 /**

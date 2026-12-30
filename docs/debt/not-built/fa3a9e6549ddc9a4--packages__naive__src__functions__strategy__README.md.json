@@ -1,0 +1,6 @@
+{
+  "file": "packages/naive/src/functions/strategy/README.md",
+  "anchor": "fa3a9e6549ddc9a4",
+  "owner": "F-record-types",
+  "text": "| [record-types-needed.md](./record-types-needed.md) | Why this function has `prioritization-model`, `material-topic` and `initiative-performance`, agreed by Torian on 2026-12-26: the contents of its register ([document-contents.json](./document-contents.json)) no other type could hold, each type with its class, its writer and the contents it holds; each field with its shape, whether a record must carry it and where a reference points; the record types drafted on December 23 held against the rule for what a record is; and what was agreed on each choice. [`needed-record-types-strategy.ts`](../../checks/needed-record-types-strategy.ts) is the specification as data, `node packages/naive/src/checks/needed-record-types-spec-test.ts` holds it to itself, and `node packages/naive/src/checks/needed-record-types-strategy-test.ts` is its acceptance test, which the built types pass. Agreed the same day and not built: `strategic-option` as a master record, a way for the register to say a content is computed, and the reading `metric` names as its baseline |"
+}

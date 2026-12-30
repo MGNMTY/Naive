@@ -172,7 +172,7 @@
     {
       "name": "deleted in Nango only after revoked",
       "tla": "DeletedOnlyAfterRevoked",
-      "predicate": "not built: no code deletes a Nango connection yet; the revoke write lands in the box first, and the delete and the sweep read revoked"
+      "predicate": "a sign-in made through the connection port: connect_end in packages/naive/src/store/postgres/connections.sql writes revoked first, and end and tidy in packages/naive/src/engine/connections/port.ts delete at Nango afterwards. For any other connection it is not built: no code deletes it"
     },
     {
       "name": "revoked stays revoked",
@@ -380,7 +380,7 @@
       "packages/naive/src/checks/check-connections.ts"
     ],
     "non_goals": [
-      "the connection port, Nango, the token vault, the bridge, the probe schedule and the sweep (bound in D3 and D5, not built)",
+      "the connection port and Nango (built since for Gmail only, in packages/naive/src/engine/connections), the token vault, the bridge, the probe schedule and the sweep (bound in D3 and D5, not built)",
       "inbound activities and their idempotency key (C5 7.2)",
       "email for greenfield businesses (C5 7.3)",
       "capability manifests (A3)",

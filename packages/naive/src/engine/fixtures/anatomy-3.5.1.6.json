@@ -12,10 +12,10 @@
   "grade": {
     "grade": "absent",
     "counts": {
-      "absent": 9,
+      "absent": 6,
       "declared": 0,
-      "built": 2,
-      "verified": 0,
+      "built": 4,
+      "verified": 1,
       "not-applicable": 13
     }
   },
@@ -202,16 +202,26 @@
       "level": 4,
       "part": "inputs-and-outputs",
       "layer": "framework",
-      "state": "absent",
-      "members": []
+      "state": "built",
+      "members": [
+        {
+          "id": "decisions/[id]",
+          "state": "built"
+        }
+      ]
     },
     {
       "element": "3.5.1.6",
       "level": 4,
       "part": "record-types",
       "layer": "framework",
-      "state": "absent",
-      "members": []
+      "state": "verified",
+      "members": [
+        {
+          "id": "decision-record",
+          "state": "verified"
+        }
+      ]
     },
     {
       "element": "3.5.1.6",
@@ -219,7 +229,20 @@
       "part": "document-kinds",
       "layer": "framework",
       "state": "not-applicable",
-      "members": [],
+      "members": [
+        {
+          "id": "adr",
+          "state": "built"
+        },
+        {
+          "id": "board-update",
+          "state": "built"
+        },
+        {
+          "id": "memo",
+          "state": "built"
+        }
+      ],
       "reason": {
         "kind": "inherited",
         "rule": "document-kinds.2-3-4-5"
@@ -230,8 +253,13 @@
       "level": 4,
       "part": "interfaces",
       "layer": "framework",
-      "state": "absent",
-      "members": []
+      "state": "built",
+      "members": [
+        {
+          "id": "decisions/[id]",
+          "state": "built"
+        }
+      ]
     },
     {
       "element": "3.5.1.6",

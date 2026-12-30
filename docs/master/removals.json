@@ -426,7 +426,7 @@
     {
       "id": "six-record-types",
       "group": "used",
-      "what": "Six record types that are pages, passages or repeats of other records: document-passages, marketing-content, venture-profile, pillar, idea-map, anatomy-input.",
+      "what": "Five record types that are pages, passages or repeats of other records: document-passages, marketing-content, venture-profile, pillar, idea-map. The sixth, anatomy-input, is out of the data model.",
       "replaced_by": [
         "EE-573"
       ],
@@ -453,10 +453,6 @@
         {
           "file": "packages/naive/src/records/data-model.json",
           "says": "\"id\": \"idea-map\""
-        },
-        {
-          "file": "packages/naive/src/records/data-model.json",
-          "says": "\"id\": \"anatomy-input\""
         }
       ],
       "names": [
@@ -464,8 +460,7 @@
         "\"marketing-content\"",
         "\"venture-profile\"",
         "\"pillar\"",
-        "\"idea-map\"",
-        "\"anatomy-input\""
+        "\"idea-map\""
       ],
       "used_by": [
         "packages/naive/src/engine/need-now.json",

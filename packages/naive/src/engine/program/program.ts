@@ -25,12 +25,13 @@
 // from the task's kind (B15 section 3), and every step names the node it touches and that node's state before and
 // after.
 //
-// Not built: the fetch and send steps reach no connection yet, because the connection port is not built (B15
-// section 7), so the runner fails them with the reason; the judge's verdict is kept in the run's journal and not
-// written as a record, because no verdict record type exists.
+// Not built: the fetch and send steps reach no connection yet, because the runner does not call the
+// connection port (B15 section 7), and a send task leaves a line that says so; the judge's verdict is kept in the run's
+// journal and not written as a record, because no verdict record type exists.
 
 import type { CodeBody, CodeStep, Test } from "./code.ts";
-import { Refused } from "../../core/effect/errors.ts";
+import type { Effect } from "effect";
+import { Refused, type NaiveError } from "../../core/effect/errors.ts";
 import type { ElementId } from "../../core/element-id.ts";
 import type { JudgeAnswer, JudgeQuestion } from "../../core/judge-protocol.ts";
 import type { QuestionFile } from "../../core/judge-questions.ts";
@@ -82,7 +83,13 @@ export type Facts = {
  * the input, the version that was read, and the version that stands now, or null when that record is gone. A version is the
  * hash a run names in `basedOn`.
  */
-export type Behind = { readonly place: string; readonly id: string; readonly element: string; readonly record: string; readonly input: string; readonly read: string; readonly now: string | null };
+export type Behind = {
+  readonly place: string; readonly id: string; readonly element: string; readonly record: string; readonly input: string; readonly read: string; readonly now: string | null;
+  /** The activity of the same process whose task wrote the version that stands now. Left out when anybody else did. */
+  readonly by?: string;
+  /** Set when the activity's own work has read the version that stands, and only what a person said still rests on the older one. So the person is to be asked again, and the work is not to be done again. */
+  readonly redone?: true;
+};
 
 /** One search a run made, as a record that names its searches holds it. */
 export type Searched = { readonly task: string; readonly query: string; readonly where: string; readonly on: string; readonly results: number };
@@ -310,7 +317,7 @@ export type LabelTask = Acting & {
   readonly decide: (_r: Rec, _answers: Readonly<Record<string, JudgeAnswer>>, _f: Facts) => Labelled;
   readonly owns: readonly [string, ...string[]];
 };
-/** A task code settles by a pure rule over the facts, writing what the rule worked out. */
+/** A task code settles by a rule over the facts, writing what the rule worked out. The rule may be an Effect: one that fails writes nothing, and its reason is the try's (EE-542). A plain function is taken too. */
 export type ComputeTask = Acting & {
   readonly kind: "compute";
   readonly title: string;
@@ -318,7 +325,7 @@ export type ComputeTask = Acting & {
   readonly writes: string;
   /** The places it reads only its own process's records of (`own` and `ownRaised` in ./acts.ts). */
   readonly ownOf?: ReadonlyMap<string, OwnRecords>;
-  readonly compute: (_f: Facts) => readonly Rec[];
+  readonly compute: (_f: Facts) => readonly Rec[] | Effect.Effect<readonly Rec[], NaiveError>;
 };
 /** The records a task is handed: of a place it reads only its own of, those its process wrote. Pure. */
 export const handedTo = (task: string, t: ComputeTask | GenerateTask, records: ReadonlyMap<string, readonly Rec[]>): ReadonlyMap<string, readonly Rec[]> => !t.ownOf ? records : narrowed(t.ownOf, records, task);

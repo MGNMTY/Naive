@@ -85,6 +85,17 @@ broken("an exit criterion naming a route the router does not serve fails", "chec
 broken("an exit criterion naming a measure the venture lacks fails", "check-ventures.ts", (d) => timeBox(d, [{ id: "hundred", statement: "A hundred signed up.", judged_by: "measure", measure: "scale/signups", threshold: 100 }]), /exit criterion hundred: scale\/signups is no measure of one of the venture's goals/);
 broken("two exit criteria with one id fail", "check-ventures.ts", (d) => timeBox(d, [confirms, confirms]), /two exit criteria are named founder-says-so/);
 
+// A reading of an initiative (Strategy's record-types-needed.md): the initiative and the metric it names are records of the venture.
+const reading = (d: string, named: { initiative: string, metric: string }) => {
+  for (const folder of ["strategy/initiatives", "capabilities/metrics", "strategy/initiative-performance"]) mkdirSync(join(d, folder), { recursive: true });
+  writeFileSync(join(d, "strategy/initiatives/test-initiative.json"), JSON.stringify({ id: "test-initiative" }));
+  writeFileSync(join(d, "capabilities/metrics/test-metric.json"), JSON.stringify({ id: "test-metric" }));
+  writeFileSync(join(d, "strategy/initiative-performance/test-reading.json"), JSON.stringify({ id: "test-reading", ...named, as_of: "2026-12-01", explanation: "Test reading." }));
+};
+fine("a reading of an initiative and a metric the venture has passes", "check-ventures.ts", (d) => reading(d, { initiative: "test-initiative", metric: "test-metric" }));
+broken("a reading of an initiative the venture lacks fails", "check-ventures.ts", (d) => reading(d, { initiative: "nope", metric: "test-metric" }), /initiative-performance\/test-reading: initiative nope is not in strategy\/initiatives/);
+broken("a reading on a metric the venture lacks fails", "check-ventures.ts", (d) => reading(d, { initiative: "test-initiative", metric: "nope" }), /initiative-performance\/test-reading: metric nope is not in capabilities\/metrics/);
+
 expect("check-execution passes on the software example", run("check-execution.ts", [venture]).status === 0);
 broken("a class the role does not own fails", "check-execution.ts", (d) => edit(handoff(d, "json-output"), (h: Handoff) => { h.decision_classes.push("new-structure"); }), /belongs to architect/);
 broken("no self-proof criterion fails", "check-execution.ts", (d) => edit(handoff(d, "flag-fixes"), (h: Handoff) => { h.done_criteria = h.done_criteria.filter((c) => c.kind !== "self-proof"); }), /no self-proof/);

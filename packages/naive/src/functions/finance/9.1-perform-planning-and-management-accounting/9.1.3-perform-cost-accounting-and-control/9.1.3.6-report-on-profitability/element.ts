@@ -3,7 +3,8 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ReportTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { ChangeMixRequest, CostVariance, CustomerAccount, FinanceAgent, Profitability, ProfitabilityComputation, ProfitabilityReportDocument } from "../../../../shared/owed.ts";
+import { ChangeMixRequest, CostVariance, FinanceAgent, Profitability, ProfitabilityComputation, ProfitabilityReportDocument } from "../../../../shared/owed.ts";
+import { CustomerAccount } from "../../../../../records/types/customer-account.record.ts";
 import { DocumentCatalog } from "../../../../../records/types/document-catalog.record.ts";
 import { ElementOwners } from "../../../../../records/types/element-owners.record.ts";
 import { JournalEntry } from "../../../../../records/types/journal-entry.record.ts";

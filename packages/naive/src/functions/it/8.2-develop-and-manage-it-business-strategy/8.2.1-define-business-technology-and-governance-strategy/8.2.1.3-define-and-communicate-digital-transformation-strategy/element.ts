@@ -9,11 +9,14 @@ import { DecisionRights } from "../../../../../records/types/decision-rights.rec
 import { Goal } from "../../../../../records/types/goal.record.ts";
 import { StrategicInitiative } from "../../../../../records/types/strategic-initiative.record.ts";
 import { Swot } from "../../../../../records/types/swot.record.ts";
+import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
+import { Process } from "../../../../../records/types/process.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
 
 // APQC PCF 8.0, element 20656, name: "Define and communicate digital transformation strategy"
 // APQC PCF 8.0, element 20656, definition: "Defining the integration of digital technology into business operations and service delivery, and convey the strategy to different segments of business. It is always backed by continuous improvement followed by periodic review and change per requirement of the business."
 // Ours, printed from the slots below, name: "Set and share the strategy for moving the business's work onto digital systems"
-// Ours, printed from the slots below, definition: "Set and share the strategy for moving the business's work onto digital systems, so that the separate choices about moving the business's work onto digital systems pull the same way. The goal it serves is stated by the goal record and the strategic initiative record. What stands in the way is stated by the swot record and the constraints record. The approach chosen is stated by the technology strategy decision. What it chooses not to do is stated by the technology strategy decision. Why it should work is stated by the technology strategy decision. Whether it works is seen from it alignment, which activity 8.2.1.6 computes. It is settled, and changed, only by the decision rights record. It starts when a goal changes, a strategic initiative changes or the yearly review falls due. It reads the goal, strategic initiative and constraints records. It is held to the decision rights and venture phase records. The founder performs it. It records the technology strategy decision."
+// Ours, printed from the slots below, definition: "Set and share the strategy for moving the business's work onto digital systems, so that the separate choices about moving the business's work onto digital systems pull the same way. The goal it serves is stated by the goal record and the strategic initiative record. What stands in the way is stated by the swot record and the constraints record. The approach chosen is stated by the technology strategy decision. What it chooses not to do is stated by the technology strategy decision. Why it should work is stated by the technology strategy decision. Whether it works is seen from it alignment, which activity 8.2.1.6 computes. It is settled, and changed, only by the decision rights record. It starts when a goal changes, a strategic initiative changes or the yearly review falls due. It reads the goal, strategic initiative, constraints and process records. It is held to the decision rights and venture phase records. The founder performs it. It writes the decision record, strategic initiative and request records. It records the technology strategy decision."
 export const e8_2_1_3: Element = {
   id: "8.2.1.3", level: 4, parent: E8_2_1,
   pcf_id: 20656,
@@ -27,12 +30,18 @@ export const e8_2_1_3: Element = {
     progress: proposed({ computed: ItAlignmentComputation, from: E8_2_1_6 }, TEMPLATE_DRAFT),
     settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: TechnologyStrategyDecision, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: TechnologyStrategyDecision, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: StrategicInitiative, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Goal, place: "inside" },
     { record: StrategicInitiative, place: "inside" },
     { record: Constraints, place: "inside" },
+    { record: Process, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: proposed([
     { ref: DecisionRights, source: E8_2_1 },

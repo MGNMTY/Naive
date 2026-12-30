@@ -3,9 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { AssessmentTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CompensationPlan, HumanCapitalAgent, PayComparison, PayComparisonComputation } from "../../../../shared/owed.ts";
+import { HumanCapitalAgent, PayComparison, PayComparisonComputation } from "../../../../shared/owed.ts";
 import { BenchmarkComparison } from "../../../../../records/types/benchmark-comparison.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { CompensationPlan } from "../../../../../records/types/compensation-plan.record.ts";
 
 // APQC PCF 8.0, element 10500, name: "Perform competitive analysis of benefits and rewards"
 // APQC PCF 8.0, element 10500, definition: "Analyzing and evaluating the organization's benefits and rewards plan. Compare/Benchmark the benefits and employees plan with other organizations to adhere to industry standard practices."

@@ -113,7 +113,7 @@ APQC note (verbatim): "Creating specific plans to market offerings to customers.
 
 ### 3.4 Develop sales strategy (APQC 10103)
 
-Definition: Sets how the business will sell: what it expects to sell, with which partners, what the sales effort costs, and what it measures. Owns the sales strategy records; partner agreements are one file each. (drafted, person confirms)
+Definition: Sets how the business will sell: what it expects to sell, with which partners, what the sales effort costs, and what it measures. Owns the sales strategy records. An agreement with a partner is a `contract`, kept by External relationships (EE-598). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|
@@ -127,7 +127,7 @@ APQC note (verbatim): "Developing concrete plans for guiding and providing suppo
 
 ### 3.5 Develop and manage sales plans (APQC 10105)
 
-Definition: Sells: finds and qualifies leads, works opportunities, keeps customer relationships and accounts, quotes, accepts orders, manages sales partners, and records sales made at outlets, in the field and online. Owns the sales plans records; opportunities, quotes, orders and customer contracts are one file each. (drafted, person confirms)
+Definition: Sells: finds and qualifies leads, works opportunities, keeps customer relationships and accounts, quotes, accepts orders, manages sales partners, and records sales made at outlets, in the field and online. Owns the sales plans records; opportunities, quotes and orders are one file each. A customer's contract is a `contract`, kept by External relationships (EE-598). (drafted, person confirms)
 
 | Child | What it adds |
 |---|---|

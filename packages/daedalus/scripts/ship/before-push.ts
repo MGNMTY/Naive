@@ -38,8 +38,12 @@ const MAIN = "origin/main";
 const AGENT = ".github/workflows/verifier-agent.yml";
 /** How long a pass holds. Another pull request can open at any moment and ask for an answer. */
 export const LASTS_MINUTES = 30;
+/** A repair is small up to this many files and lines, added and taken out together, since the last full run (EE-779). */
+const SMALL = { files: 10, lines: 200 };
+/** What checks others: a script whose name begins with `check-` or `lint-`, the scripts that choose or run the steps, a workflow, and a configuration of the packages, the compiler or Lean. A test of those is not one. */
+const SHARED = /^(test\.ts|scripts\/.+\.ts|packages\/daedalus\/scripts\/.+\.(ts|sh)|packages\/(daedalus|naive)\/src\/checks\/.+\.ts|packages\/daedalus\/src\/testing\/.+\.ts|\.github\/.+)$|(^|\/)(check|lint)-[^/]+\.(ts|mjs)$|(^|\/)eslint\.config\.\w+$|(^|\/)((package(-lock)?|tsconfig[^/]*|lake-manifest)\.json|lakefile\.toml|lean-toolchain)$/;
 /** A step the change reaches only through what it reads runs here when it takes at most this long. GitHub runs the others. */
-const SHORT_SECONDS = 15;
+const SHORT_SECONDS = 30;
 
 /** The change, as the gates need it. `builds` are the build records it adds. */
 export interface Change {
@@ -52,6 +56,8 @@ export interface Change {
   /** Its open pull request, or null while it has none. */
   readonly pr: number | null;
   readonly docsOnly: boolean; readonly openBuild: boolean; readonly hold?: boolean; readonly builds: readonly string[];
+  /** The files repaired since the branch passed a full run, or null when this run is a full one (EE-779). */
+  readonly since?: readonly string[] | null;
 }
 
 /** One gate: the required check on GitHub that it stands for, and its command, or null when the change does not owe it. */
@@ -82,7 +88,6 @@ const CLAIMABLE = 'script=$1 branch=$2 dry=$3; shift 3; for b in "$@"; do node "
 /** What GitHub runs on a ready pull request. before-push-test.ts holds this list to the workflows. */
 export const GATES: readonly Gate[] = [
   { name: "the build is ready", settles: "preflight", live: false, againstMain: true, evidence: "preflight", command: (c) => node("packages/daedalus/scripts/preflight.ts", ...range(c)) },
-  { name: "open pull requests that overlap", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--catch-up", ...draft(c)) },
   { name: "sentences taken out of a view", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/preflight.ts", "--lost-sentences", ...draft(c)) },
   { name: "no new open question and no new not-built line", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/src/checks/check-only-shrinks.ts", ...range(c)) },
   { name: "lists that only shrink", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/preflight-baselines.ts", ...range(c)) },
@@ -92,8 +97,8 @@ export const GATES: readonly Gate[] = [
   { name: "decision ids", settles: "preflight", live: true, command: (c) => node("packages/daedalus/scripts/decisions-ids.ts", "--check", ...range(c), ...(c.pr === null ? [] : ["--pr", String(c.pr)]), "--repo", c.repo) },
   { name: "the roadmap's plan", settles: "preflight", live: false, againstMain: true, command: (c) => node("packages/daedalus/scripts/roadmap-state.ts", "--check-plan", ...range(c)) },
   { name: "documents beside the code", settles: "docs-required", live: true, command: (c) => node(SELF, "docs-required", "--body", c.body, "--base", c.base) },
-  { name: "the quick check", settles: "test", live: false, evidence: "quick-check", command: (c) => node("packages/daedalus/scripts/quick-check.ts", "--base", c.base, "--body", c.body) },
-  { name: "short steps that read what changed", settles: "test", live: false, command: (c) => (c.docsOnly ? null : node(SELF, "also-read", "--base", c.base)) },
+  { name: "the quick check", settles: "test", live: false, evidence: "quick-check", command: (c) => node("packages/daedalus/scripts/quick-check.ts", "--base", c.base, "--body", c.body, ...(c.since ? ["--among", ...c.since] : [])) },
+  { name: "short steps that read what changed", settles: "test", live: false, command: (c) => (c.docsOnly || c.since ? null : node(SELF, "also-read", "--base", c.base)) },
   { name: "what is not built has an owner", settles: "test", live: false, evidence: "not-built", command: () => node("packages/daedalus/src/checks/check-not-built.ts") },
   { name: "what the documents claim", settles: "test", live: false, evidence: "docs-claims", command: () => node("packages/daedalus/src/checks/check-docs-claims.ts") },
   docsJob("which files are documents", "packages/daedalus/scripts/ci-paths-test.ts"),
@@ -231,7 +236,33 @@ const sinceLastReading = Effect.fn("beforePush.sinceLastReading")(function* (c: 
     `- what changed since, in the commits and in the text: ${evidence}/since-last-reading.diff`,
     "- every statement, in the change or in the text, that rests on what changed",
     `- whether each finding of that reading is repaired: ${evidence}/last-findings.txt`,
+    "A finding is repaired when the fault is gone from what it names, or when the evidence shows there was none. Words that explain a fault, that admit nothing shows a claim, or that write down a result nobody can check here repair nothing while the claim still stands: report it again, as a defect or as unsettled. A limit the change now states is a repair when nothing else in the change claims the same thing. A fault in a commit that is already on GitHub is not reported again, because a pushed commit is not written again.",
     "Judge those by the instructions above, every one of them. Report a fault you meet elsewhere too."];
+});
+
+/** The last full run every gate of which passed: the commit, and the branch it asked to join. */
+const FullRun = Schema.Struct({ head: Schema.String, base: Schema.String });
+const fullRunAt = (kept: string, branch: string): string => join(kept, `full-run-${sha(branch).slice(0, 16)}.json`);
+
+/** Whether a repair of these files is small enough for a repeat. `lines` counts the lines added and taken out of each, and is NaN for a file that has none. A script `testTs` names, the text of test.ts, is a check when it is no test. Pure. */
+export const isSmall = (files: ReadonlyMap<string, number>, testTs: string): boolean =>
+  files.size <= SMALL.files && [...files.values()].reduce((a, b) => a + b, 0) <= SMALL.lines && ![...files.keys()].some((f) => (SHARED.test(f) || testTs.includes(`"${f}"`)) && !f.endsWith("-test.ts"));
+
+/** The files the branch's own commits changed since its last full run, or null when it owes a full one: none passed, another base, a branch written again, a join that clashed, or a repair that is not small. */
+const sinceFullRun = Effect.fn("beforePush.sinceFullRun")(function* (root: string, kept: string, branch: string, base: string) {
+  const last = yield* readJson(fullRunAt(kept, branch)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(FullRun)), Effect.orElseSucceed(() => null));
+  // On the commit of the full run itself, what passed is kept, and this is the same run going on.
+  if (last === null || last.head === (yield* git(root, "rev-parse", "HEAD")) || last.base !== base || (yield* run(root, ["git", "merge-base", "--is-ancestor", last.head, "HEAD"])).status !== 0) return null;
+  // Each commit starts with its parents. What main itself brought is not this change.
+  const commits = (yield* git(root, "log", "--numstat", "--remerge-diff", "--no-renames", "--format=%x01%P", `${last.head}..HEAD`, "--not", base)).split("\u0001").slice(1).map(lines);
+  const files = new Map<string, number>();
+  for (const [parents = "", ...stats] of commits) {
+    const own = stats.map((l) => l.split("\t")).filter((l) => l.length === 3);
+    // A join counts as clean when git makes it of the two sides without a clash and nothing in it was changed by hand.
+    if (parents.includes(" ") && (own.length > 0 || (yield* run(root, ["git", "merge-tree", "--write-tree", "--no-messages", ...parents.split(" ")])).status !== 0)) return null;
+    for (const [added, gone, file = ""] of own) files.set(file, (files.get(file) ?? 0) + Number(added) + Number(gone));
+  }
+  return isSmall(files, (yield* run(root, ["git", "show", "HEAD:test.ts"])).stdout) ? [...files.keys()].sort() : null;
 });
 
 /** Writes what the verifier on GitHub would be given, and the file that tells a reader what to do. */
@@ -279,19 +310,27 @@ export const beforePush = Effect.fn("beforePush")(function* (root: string, { bod
   const change: Change = {
     root, repo, base, head, branch, body: resolve(body), pr: pull?.number ?? null, openBuild: labels.includes("open-build"), hold: labels.includes("hold"),
     docsOnly: gateFor(changed, labels, actor).docsOnly, builds: (yield* names("A")).flatMap((p) => buildIdOf(p) ?? []),
+    since: yield* sinceFullRun(root, kept, branch, base),
   };
   // One folder for each commit, so a reader never gets what a gate said of another.
   const evidence = join(kept, "evidence", head), main = yield* git(root, "rev-parse", base);
-  const results = yield* Effect.forEach(gates.filter((g) => !passedBefore.includes(keptAs(g, main) ?? "")), Effect.fnUntraced(function* (g: Gate) {
+  // What a repeat narrowed is kept under a name of its own, so it never counts in a full run of the same commit.
+  const name = (g: Gate): string | null => {
+    const as = keptAs(g, main), narrowed = change.since !== null && JSON.stringify(g.command(change)) !== JSON.stringify(g.command({ ...change, since: null }));
+    return as !== null && narrowed ? `${as}, on ${change.since?.join(" ")}` : as;
+  };
+  const results = yield* Effect.forEach(gates.filter((g) => !passedBefore.includes(name(g) ?? "")), Effect.fnUntraced(function* (g: Gate) {
     const argv = g.command(change);
     if (argv === null) return { gate: g, ok: true, owed: false, said: "" };
     const r = yield* run(root, argv), said = `${r.stdout}${r.stderr}`.trim();
     if (g.evidence !== undefined) yield* fs.writeText(join(evidence, `${g.evidence}.txt`), `$ ${argv.join(" ")}\n${said}\nexit ${r.status}\n`);
     return { gate: g, ok: r.status === 0, owed: true, said };
   }), { concurrency: 4 });
-  yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.flatMap((r) => (r.ok && r.owed ? keptAs(r.gate, main) ?? [] : []))])]);
+  yield* writeJson(checksAt, [...new Set([...passedBefore, ...results.flatMap((r) => (r.ok && r.owed ? name(r.gate) ?? [] : []))])]);
   const red = results.filter((r) => !r.ok);
   if (red.length > 0) return { state: "refused", by: "gates", why: red.map((r) => `${r.gate.name} (${r.gate.settles} on GitHub)\n${failedLines(r.said, 100).map((l) => `  ${l}`).join("\n")}`) } satisfies Outcome;
+
+  if (change.since === null) yield* writeJson(fullRunAt(kept, branch), { head, base } satisfies typeof FullRun.Type);
 
   // The reader's answer holds while what they read stays the same: the change, its own commit messages, the text and main's instructions.
   const patch = yield* ask(root, ["bash", "-c", 'git diff "$1...HEAD" | git patch-id --stable', "_", base]);

@@ -2,10 +2,11 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { CommunicationTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { DeliveredQualityComputation, QualitySpecificationDocument, QualityStandard, SendSpecificationRequest, SupplyChainAgent } from "../../../../shared/owed.ts";
+import { DeliveredQualityComputation, QualitySpecificationDocument, SendSpecificationRequest, SupplyChainAgent } from "../../../../shared/owed.ts";
 import { E4_1_8, E4_1_8_3, E4_2_5_4 } from "../../../handles.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { InventoryItem } from "../../../../../records/types/inventory-item.record.ts";
+import { QualityStandard } from "../../../../../records/types/quality-standard.record.ts";
 import { Supplier } from "../../../../../records/types/supplier.record.ts";
 import { Venture } from "../../../../../records/types/venture.record.ts";
 

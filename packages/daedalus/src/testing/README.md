@@ -38,12 +38,15 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/kit-test.ts` tests which check runs from the released kit and which from the branch; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/testing-test.ts` tests the pure rules and the edits; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/runner-at-once-test.ts` tests what cases running at once share and what they do not, with a stand-in process; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/git-housekeeping-test.ts` tests that a case's commit leaves another case's half-made worktree alone, with the real git; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/git-half-made-worktree-test.ts` tests what this machine's git does to a half-made worktree when a commit starts its housekeeping: git 2.54 and later remove it, earlier ones keep it; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/canary-says-why-test.ts` tests that a case that cannot run says what ended it, still fails and runs once, with real processes that are killed; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/moved-files-test.ts` tests a case whose file moved; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/changed-lists-test.ts` tests that the case of a requirement cycle applies when an element's list of records changes; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/counted-cases-test.ts` refuses a case that repeats a count of today's tree, because a released kit runs it on trees whose counts have moved; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/step-reads-test.ts` tests the selection and the fold, and traces a real run of the view sections test to show a new Daedalus view selects it; `node test.ts` runs it. `node test.ts --trace-reads <file> [--only <text>]` writes a trace, and `node packages/daedalus/src/testing/step-reads.ts --fold <file> --out <map>` folds it.
 
-The canary runs four cases at once and prints them in the corpus's order. Cases share git's list of worktrees and the download of the TLC jar, so those are taken one at a time. Each TLC run has its own temporary folder, because TLC unpacks its standard modules there under fixed names ([`tlcArgs` in case.ts](./case.ts)).
+The canary runs four cases at once and prints them in the corpus's order. Cases share git's list of worktrees and the download of the TLC jar, so those are taken one at a time. The runner's git commands start none of git's own housekeeping, which since git 2.54 removes a worktree another case is halfway through adding. Each TLC run has its own temporary folder, because TLC unpacks its standard modules there under fixed names ([`tlcArgs` in case.ts](./case.ts)).
 
 A case that cannot run fails, is run once, and says why on its own line, before what the check printed: the signal that ended it or its exit code, the machine's free memory just after, and how many processes the kernel has ended for want of memory since the machine started (`lineOf` and `memoryNow` in [case.ts](./case.ts)). A count above 0 on a fresh runner means memory ran out; a signal with a count of 0 means something else stopped the check.
 

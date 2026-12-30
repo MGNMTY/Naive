@@ -7,11 +7,12 @@ import { ChannelPerformance, ChannelPerformanceComputation, MarketingAndSalesAge
 import { Campaign } from "../../../../../records/types/campaign.record.ts";
 import { Channel } from "../../../../../records/types/channel.record.ts";
 import { Interaction } from "../../../../../records/types/interaction.record.ts";
+import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 
 // APQC PCF 8.0, element 16575, name: "Monitor and report events influencing factors"
 // APQC PCF 8.0, element 16575, definition: "Analyzing the factors and circumstances that influence desired outcomes. Communicate core findings to relevant parties."
 // Ours, printed from the slots below, name: "Gather the knowledge about what moved a channel's results"
-// Ours, printed from the slots below, definition: "Gather the knowledge about what moved a channel's results, so that what was learned about what moved a channel's results is used by those who were not there. What was learned is stated by channel performance, which activity 3.2.5.3 computes. That it is so is shown by the interaction record and the campaign record. When it applies is stated by the campaign record. Who knows it is stated by the channel record. Others find it through channel performance, which activity 3.2.5.3 computes. When it stops being true is stated by nothing, because no record says when an old event stops explaining a channel's results. It starts when a period ends or a channel's count crosses its target. It reads the channel performance, interaction and campaign records. The marketing and sales agent performs it. It computes channel performance."
+// Ours, printed from the slots below, definition: "Gather the knowledge about what moved a channel's results, so that what was learned about what moved a channel's results is used by those who were not there. What was learned is stated by channel performance, which activity 3.2.5.3 computes. That it is so is shown by the interaction record and the campaign record. When it applies is stated by the campaign record. Who knows it is stated by the channel record. Others find it through channel performance, which activity 3.2.5.3 computes. When it stops being true is stated by nothing, because no record says when an old event stops explaining a channel's results. It starts when a period ends or a channel's count crosses its target. It reads the channel performance, channel, interaction, campaign and metric reading records. The marketing and sales agent performs it. It writes the channel record. It computes channel performance."
 export const e3_2_5_3: Element = {
   id: "3.2.5.3", level: 4, parent: E3_2_5,
   pcf_id: 16575,
@@ -24,12 +25,17 @@ export const e3_2_5_3: Element = {
     reached: proposed({ computed: ChannelPerformanceComputation, from: E3_2_5_3 }, TEMPLATE_DRAFT),
     stale_when: proposed({ none: "no record says when an old event stops explaining a channel's results" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: Channel, type: "stored", place: "inside" },
+    { record: ChannelPerformance, type: "computed", place: "inside", by: ChannelPerformanceComputation },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["stored", "computed"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: ChannelPerformance, place: "inside" },
+    { record: Channel, place: "inside" },
     { record: Interaction, place: "inside" },
     { record: Campaign, place: "inside" },
+    { record: MetricReading, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: MarketingAndSalesAgent, place: "inside" }, CONTRACT_CHOICE),

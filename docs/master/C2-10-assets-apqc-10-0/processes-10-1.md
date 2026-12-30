@@ -49,7 +49,7 @@ Definition: Turns the property strategy into a chosen place: writes what the spa
 | Trigger | the build, buy or lease decision chooses a space, or the team outgrows the current one |
 | End state | the founder chose a property, or chose to stay as things are; any terms offered are a proposed lease |
 | Primary output | property-option |
-| Outputs | property-option (Stored); property-strategy (Stored); lease (Stored); work-order (Stored); decision: property selection (Decision); request: plan construction (Request) |
+| Outputs | property-option (Stored); property-strategy (Stored); lease (Stored); work-order (Stored); decision: property selection (Decision); request: plan construction (Request); cost-estimate (Stored); site-survey (Stored); workplace-layout (Stored) |
 | Inputs | property-strategy (own); budget (boundary); team-plan (boundary); risk (boundary); lease (function) |
 | Controls | decision rights (spend-money, legal-or-terms) |
 | Mechanisms | assets agent (generate, judge); code (store, compute, compile); founder (decide, person store) |

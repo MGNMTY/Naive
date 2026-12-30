@@ -2,12 +2,13 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { PerformanceTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, NAME_PARSE, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { FloorWorker, ProductionPerformance, ProductionPerformanceComputation, ProductionStrategy } from "../../../../shared/owed.ts";
+import { FloorWorker, ProductionPerformance, ProductionPerformanceComputation } from "../../../../shared/owed.ts";
 import { E4_3_2, E4_3_2_6 } from "../../../handles.ts";
 import { BillOfMaterials } from "../../../../../records/types/bill-of-materials.record.ts";
 import { CorrectiveAction } from "../../../../../records/types/corrective-action.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ProductionOrder } from "../../../../../records/types/production-order.record.ts";
+import { ProductionStrategy } from "../../../../../records/types/production-strategy.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
 
 // APQC PCF 8.0, element 10314, name: "Assess production performance"

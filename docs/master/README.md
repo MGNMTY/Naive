@@ -76,7 +76,7 @@ What every node kind runs on: the statechart machine, the words it is typed in, 
 | C1 | [The venture and the 13 functions](C1-the-venture-and-the-13-functions/README.md) | design definition, written before the metamodel | none | - | no | no |
 | C2.1 | [Strategy (APQC 1.0)](C2-1-strategy-apqc-1-0/README.md) | design definition, written before the metamodel; re-derive first | none | contracts/strategy-contracts.md | no | no |
 | C2.2 | [Products (APQC 2.0)](C2-2-products-apqc-2-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/products-contracts.md | no | no |
-| C2.3 | [Marketing and sales (APQC 3.0)](C2-3-marketing-and-sales-apqc-3-0/README.md) | design definition, written before the metamodel; re-derive | analysis | kinds/; D2-element-and-record-type-modules-in-effect/models/record-types/ (Commitment, Program, Document, Register, on Acts.tla) | no | no |
+| C2.3 | [Marketing and sales (APQC 3.0)](C2-3-marketing-and-sales-apqc-3-0/README.md) | design definition, written before the metamodel; re-derive | analysis | kinds/; D2-element-and-record-type-modules-in-effect/models/record-types/ (Commitment, Program, Document, Register, on Acts.tla; Opportunity, on Write.tla) | no | no |
 | C2.4 | [Supply chain (APQC 4.0)](C2-4-supply-chain-apqc-4-0/README.md) | design definition, written before the metamodel; re-derive | analysis | kinds/; D2-element-and-record-type-modules-in-effect/models/record-types/ (Document, Register, Run, Request, on Acts.tla) | no | no |
 | C2.5 | [Service delivery (APQC 5.0)](C2-5-service-delivery-apqc-5-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
 | C2.6 | [Customer service (APQC 6.0)](C2-6-customer-service-apqc-6-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
@@ -89,7 +89,7 @@ What every node kind runs on: the statechart machine, the words it is typed in, 
 | C2.13 | [Capabilities (APQC 13.0)](C2-13-capabilities-apqc-13-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
 | C3 | [Relationships, stakeholder profiles and the engagement program](C3-relationships-stakeholder-profiles-and-the-engagem/README.md) | design definition | analysis | C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship, C3-relationships-stakeholder-profiles-and-the-engagem/models/engagement | no | no |
 | C4 | [Meetings and scheduling](C4-meetings-and-scheduling/README.md) | design definition | analysis | C4-meetings-and-scheduling/models/meetings | no | no |
-| C5 | [Channels, activities, conversations, identity and connections](C5-channels-activities-conversations-identity-and-con/README.md) | design definition | analysis | - | no | no |
+| C5 | [Channels, activities, conversations, identity and connections](C5-channels-activities-conversations-identity-and-con/README.md) | design definition | analysis | - | no | partly |
 | C6 | [The stakeholder list](C6-the-stakeholder-list/README.md) | design definition | none | - | no | no |
 
 ## D. Binding
@@ -136,7 +136,7 @@ A table sits in a view's README under a heading that holds "Gap table". When the
 
 The first table written is the `workflow-run` kind's, in [B15 section 8.10](B15-programs/README.md#810-gap-table-for-the-workflow-run-kind). The second is B14 Operators, in [section 9](B14-operators/README.md#9-gap-table). [`check-gap-table.ts`](../../packages/daedalus/src/checks/check-gap-table.ts) fails when a view or a registered node kind has no table, a table breaks this shape, or an open row has no ledger entry. Every view and kind without a table is listed in [`gap-table.json`](../../packages/daedalus/src/checks/gap-table/), which may only shrink (EE-341).
 
-A page under a view answers the same questions (EE-485, [two gates before work starts, part 2](D11-build-readiness/gates-before-work.md#2-the-twelve-questions-on-every-page)). It has its own table under a heading that holds "Gap table" and names no kind, or the one line `Gap table: covered by [the view's table](README.md#gap-table)`. The check refuses that line on a page that describes behavior: one with a sequence diagram, a state diagram, a link to a model file or a conditions table. An open row of a page's own table has a not-built ledger entry, as in a README; the ledger check reads no other line of a page. The pages that meet neither are listed in [`gap-table-pages`](../../packages/daedalus/src/checks/gap-table-pages/), which may only shrink.
+A page under a view answers the same questions (EE-485, [the gap table of every page](D11-build-readiness/gates-before-work.md#2-the-twelve-questions-on-every-page)). It has its own table under a heading that holds "Gap table" and names no kind, or the one line `Gap table: covered by [the view's table](README.md#gap-table)`. The check refuses that line on a page that describes behavior: one with a sequence diagram, a state diagram, a link to a model file or a conditions table. An open row of a page's own table has a not-built ledger entry, as in a README; the ledger check reads no other line of a page. The pages that meet neither are listed in [`gap-table-pages`](../../packages/daedalus/src/checks/gap-table-pages/), which may only shrink.
 
 ### Shared gap table for record types
 

@@ -305,7 +305,7 @@ export function verifyRun(run: WorkflowRun, workflow: DueWorkflow | undefined, f
   // A step that called another workflow names its child, which the kind reads as one child started and ended.
   const children = new Map((run.results ?? []).flatMap((r) => (r.child ? [[r.step, { run: r.child.run, end: r.child.end }] as const] : [])));
   // A rerun carried these steps from the run it reran, so they settle on the rerun itself and fire no step of their own.
-  const carried = new Set((run.results ?? []).filter((r) => r.carried).map((r) => r.step));
+  const carried = new Set([...(run.carried ?? []), ...(run.results ?? []).filter((r) => r.carried).map((r) => r.step)]);
   const st = runStateOf({
     ...seen,
     ...(run.rerun ? { rerun: run.rerun } : {}),

@@ -23,7 +23,7 @@ import { readJson } from "../../core/effect/fs.ts";
 import { CannotRun, Refused } from "../../core/effect/errors.ts";
 import type { NaiveError } from "../../core/effect/errors.ts";
 import { runMain } from "../../core/effect/run.ts";
-import { readDataModel } from "../../records/index.ts";
+import { readDataModel, venturePaths } from "../../records/index.ts";
 import { resolve, type SourceMap, type SourceRule } from "../../store/connectors/resolve.ts";
 import { decisionFile, PHASES, propose } from "../decisions.ts";
 import { SHARED_WRITES } from "../../platform/access.ts";
@@ -183,6 +183,9 @@ const textOf = (report: Report): string => [
   report.filed.length ? `filed ${report.filed.join(", ")}` : "filed nothing",
 ].join("\n");
 
+/** The folder a record type's one path stands in, for a type that names no route: `decisions` for a decision record. */
+const folderOf = (paths: readonly string[]): string | null => (paths.length === 1 ? /^([^*]+)\/\*/.exec(paths[0] ?? "")?.[1] ?? null : null);
+
 /** Reads the venture and classifies. With propose, files each open decision that is not already there. */
 export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecisions: boolean): Effect.fn.Return<Report, NaiveError, "kernel/Files"> {
   const venture = yield* readJson(ventureFile(dir, "venture.json"));
@@ -194,7 +197,7 @@ export const overlap = Effect.fn("overlap")(function* (dir: string, proposeDecis
   const graph = buildGraph(input);
   const categoryOf = new Map(input.functions.map((f) => [f.id, f.category]));
   const map = sourceMapOf(yield* readJson(ventureFile(dir, "knowledge/sources.json")).pipe(Effect.catchTag("NotFound", () => Effect.succeed({}))));
-  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? null }));
+  const types = readDataModel().records.map((r): ModelType => ({ id: r.id, function: r.function, route: r.route ?? folderOf(venturePaths(r)) }));
   const found = classify(claimsOf(graph), types, categoryOf, map, phase, accountableOf(graph));
   const filed: string[] = [];
   const open = found.open.map((o) => ({ ...o, already: decisionFile(dir, o.decision) !== undefined }));

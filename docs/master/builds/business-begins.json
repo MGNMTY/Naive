@@ -1,0 +1,63 @@
+{
+  "id": "business-begins",
+  "realizes": [
+    "D13"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-546",
+    "EE-623",
+    "EE-698"
+  ],
+  "no_design": "It writes a record type that exists, `venture`, through the door that exists (EE-546), and adds no kind, state or screen. EE-623 says who writes the record and what it starts with. It adds one role to the database, which of its own can only begin a business, and may take the app's role to write the record. Nothing calls it on main, and sign-up stays closed. The first five cases were committed on 2026-12-26 at 18:28 UTC, seven minutes before their code. The role was added later that day, at 19:42 UTC, and the last two cases on 2026-12-27, all after that code. So for part of it the code came before its test. All of it existed on 2026-12-28 at 04:38 UTC, and it may merge under EE-698. The commit named as `skeleton` was made afterwards. It takes the code out and leaves the tests, to show that they fail without it, and the commit after it puts the code back.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-623",
+        "case": "a business that begins has one record of itself, in Discovery, in the founder's name",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      },
+      {
+        "source": "EE-623",
+        "case": "one that cannot be written leaves nothing behind",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      },
+      {
+        "source": "EE-623",
+        "case": "begun twice at once",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      },
+      {
+        "source": "EE-623",
+        "case": "the founder of another business looks",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      },
+      {
+        "source": "EE-623",
+        "case": "the founder's assistant moves the phase",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      },
+      {
+        "source": "EE-623",
+        "case": "an AI writes in a contract on the first day",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      },
+      {
+        "source": "EE-623",
+        "case": "a colleague who may write but not approve changes the business's own record",
+        "test": "packages/naive/src/store/postgres/begin-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/store/postgres/begin-test.ts"
+    ],
+    "skeleton": "5e977a273bff0a8f4f0930061c0699774aeb8f9e",
+    "frozen": [
+      "packages/naive/src/store/postgres/begin-test.ts"
+    ],
+    "agreed_by": "EE-623"
+  }
+}

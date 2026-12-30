@@ -9,8 +9,8 @@ Up: [the master design](../README.md)
 | Platform (MDA, relative) | Independent of the Effect platform |
 | Serves | FD4 (APQC levels and contracts), FD3 (Naive decides within the business's limits, and a person where the law or the business asks for one), FD1 (one live model of the business) |
 | Stage (ISO/IEC/IEEE 15288) | design definition, re-derived under the metamodel on 2026-12-15 |
-| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape |
-| Evidence | the two pages beside this file; [`kinds/`](kinds/), one build contract per kind |
+| Verification method | analysis: a checker script over the function's table, run outside the repository on 2026-12-15, with a test that breaks each of its rules; model checking: TLC on the Document lifecycle shape, and on the four kinds with a lifecycle of their own |
+| Evidence | the three pages beside this file; [`kinds/`](kinds/), one build contract per kind |
 | Encoded as schema | no |
 | Implemented | no |
 | Sources | APQC PCF 8.0, 5.0 Deliver Services, Definitions and Key Measures; the record schemas on main |
@@ -22,14 +22,15 @@ Service delivery is function 5.0 of the 13. It is how the business delivers a se
 
 The function is a switch. It runs only while a person has switched it on, and a business that sells no service never switches it on.
 
-This view is the function's contract. The detail sits on two pages:
+This view is the function's contract. The detail sits on three pages:
 
 - [The element tree, definitions and processes](processes.md): 4 process groups and 12 processes, each with our definition and APQC's text word for word. The processes of each process group are on a page of their own, listed there.
 - [Owners, boundary, requests and needs](contract.md): where each of the 5 record types is owned, the inputs, the inbound and outbound requests, the 5 needs, the reads deleted, and one contract row per process.
+- [The moves and scenarios of an offer and an engagement](scenarios.md): the moves each may make and who makes them, with the engagement's changes of scope and deliverables, and two people acting on one at once.
 
 No element is added to APQC's tree. The four processes that manage and operate the delivery system have no APQC activities, so they write at level 3. The process group that manages delivery resources stores nothing: every result of it is computed, a decision or a request.
 
-Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the one kind listed under Build contracts, and no workflow writes a service system or a service run.
+Not built; owner F-master: the re-derived contract of Service delivery. The code today holds the five kinds listed under Build contracts, and no workflow writes a service system or a service run.
 
 ## Stakeholders and concerns
 
@@ -53,7 +54,7 @@ The entity of interest is function 5.0 and every element below it. It sits insid
 | Customers | Outside the box | Reached only through Marketing and sales, the customer relationship's port. |
 | Strategy (1.0) | Inside the box | In: goals, the customer stakeholder profile, the customer experience strategy. |
 | Products (2.0) | Inside the box | In: products. |
-| Marketing and sales (3.0) | Inside the box | In: opportunities, sales orders, customer contracts. Out: requests for a list price, to tell a customer of a missed promise, to update the customer record. |
+| Marketing and sales (3.0) | Inside the box | In: opportunities, sales orders. Out: requests for a list price, to tell a customer of a missed promise, to update the customer record. |
 | Supply chain (4.0) | Inside the box | In: suppliers, purchase orders. Out: requests for subcontracted capacity, a solution part, closing subcontract orders. |
 | Customer service (6.0) | Inside the box | In: support cases, survey results. Out: a request for a delivery satisfaction survey. |
 | Human capital (7.0) | Inside the box | In: people, the team plan, skills, shift schedules, training records, timesheets. Out: requests for staffing, skills and delivery training. |
@@ -62,13 +63,15 @@ The entity of interest is function 5.0 and every element below it. It sits insid
 | Assets (10.0) | Inside the box | In: fixed assets and leases. Out: a request for a missing system part. |
 | Risk and compliance (11.0) | Inside the box | In: obligations. |
 | Capabilities (13.0) | Inside the box | Out: requests for training materials and for harvested knowledge as articles. |
+| External relationships (12.0) | Inside the box | In: customer contracts. |
 | The venture (0) | Inside the box | The function switch, decision rights, the decision classes, activity and relationship records, and the owner of policy. |
 
 ```mermaid
 flowchart LR
   F[Founder] -- signed acts, the switch --> D[5.0 Service delivery]
   S[1.0 Strategy] -- goals, customer profile --> D
-  M[3.0 Marketing and sales] -- sales orders, customer contracts --> D
+  M[3.0 Marketing and sales] -- sales orders --> D
+  X[12.0 External relationships] -- customer contracts --> D
   H[7.0 Human capital] -- people, team plan, skills --> D
   D -- requests: staffing, training --> H
   D -- requests: forecast lines, credit, final bill --> FI[9.0 Finance]
@@ -87,7 +90,7 @@ What the function provides and requires, one row per aspect. Required graph memb
 | Purpose | A sold service is delivered as promised, at a margin the business chose. | Goals and weights from Strategy, read as records: `C2.1:goal`. |
 | Function | 12 processes, each with a trigger, a primary output, inputs and requests (the contract page, "Generated contract table"). | Boundary requests: `B8:request`. |
 | Authority | A person switches the function on, approves each service level, decides each go-live and accepts each change of scope. Once the business sets limits, an act within one is Naive's own, unless the law or the business leaves it to a person ([EE-542](../../decisions/EE-542.json)). | Decisions and their states: `B6:decision`. |
-| Behavior | The lifecycle of the kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
+| Behavior | The lifecycle of each kind under Build contracts. | Runs pinned to a program version: `B15:workflow-run`. |
 | Structure | 5 record types, each owned at a process group (the contract page, "Owners placed by T5 and T8"). | One owner per record type: the ownership view. A service system's parts cite connections: `C5:connection`. |
 | Derivation | Computed: service demand, the skill gap, the resource plan, delivery readiness, service performance, the engagement margin. Compiled: the service catalogue and the engagement close report. | Forecast, budget and invoices, all Finance's. |
 | Effects | A delivery and a message to a customer leave the box; a person or a signed agreement stands behind each. | The outside boundary view's rule for effects. |
@@ -115,15 +118,24 @@ Each kind below is generated from its record schema's transitions block, so its 
 | Kind | Lifecycle model | Writer | Owner | Contract |
 |---|---|---|---|---|
 | `service-level` | Document | 5.0 (5.1.1, 5.3.1 and 5.3.4 write it) | 5.0 | [service-level.json](kinds/service-level.json) |
+| `service-offer` | ServiceOffer | 5.1.2 | 5.1 | [service-offer.json](kinds/service-offer.json) |
+| `service-engagement` | ServiceEngagement | 5.4 | 5.4 | [service-engagement.json](kinds/service-engagement.json) |
+| `service-engagement-changes`, one change of scope | ServiceEngagementChanges | 5.4 | 5.4 | [service-engagement-changes.json](kinds/service-engagement-changes.json) |
+| `service-engagement-deliverables`, one thing promised | ServiceEngagementDeliverables | 5.4 | 5.4 | [service-engagement-deliverables.json](kinds/service-engagement-deliverables.json) |
+
+An offer and an engagement have lifecycles of their own, and so does each change of scope and each deliverable inside an engagement: [how each moves](scenarios.md#the-moves).
+
+Not built (owner F-master): the guards between them, that an engagement starts only once the statement of work is signed, that work on a deliverable starts only while its engagement is active, that a change of scope is approved before its work begins, and that an engagement closes only when every deliverable is accepted.
 
 Every contract gives each event one sender by the same rule:
 
 - A program writes a draft (`create`, `revise`, `submit`) after a model step whose output passed the schema check. The sender is code.
 - An event the schema gives to a person stays a person's.
+- Naive's own code may also make the moves marked `!` in [the moves](scenarios.md#the-moves). Every other move is a person's.
 
 The code holds this too: none of these kinds has an event open to `anyone` in the resolved tables of [`blocks.ts`](../../../packages/naive/src/engine/kinds/blocks.ts), so an agent's own attempt is held.
 
-The table's writer and owner columns are older than this re-derivation. The contract page lists the writers of the service level as 5.1.1.2 and 5.1.2.1, so the placement rule gives owner 5.1, and the contract changes with the build that declares the writers (Open work).
+The writer and owner of `service-level` in the table are older than this re-derivation. The contract page lists the writers of the service level as 5.1.1.2 and 5.1.2.1, so the placement rule gives owner 5.1, and the contract changes with the build that declares the writers (Open work).
 
 ## Runtime view
 
@@ -155,43 +167,7 @@ sequenceDiagram
 5. A write that fails the schema or is refused ends with nothing appended. A stale base fails with `VersionConflict`, and the writer reads again.
 6. End: the node is approved.
 
-### Scenario 2: the function is switched on
-
-Trigger: a request addressed to an owner inside Service delivery arrives while the function is off, or code computes from the records that the business has sold a service. Where: the hosted working copy. Nodes: the function switch of 5.0 (a venture control), the request, and the decision card.
-
-```mermaid
-sequenceDiagram
-  participant M as Marketing and sales 3.5.4
-  participant D as Door
-  participant C as Code
-  participant P as Person
-  participant W as Workflow run of 5.0 intake
-  M->>D: request: open an engagement for a sales order
-  D-->>M: refused: Service delivery is switched off
-  C->>C: a sales order names a service offer, so the function is needed
-  C->>D: decision card: switch Service delivery on (code, held)
-  P->>D: switch on (a signed act)
-  D-->>P: switch on
-  D-->>W: start intake
-  W->>D: first runs of 5.1.2 and 5.4.1
-  alt an agent switches the function on
-    W->>D: switch on (agent)
-    D-->>W: refused: only a person switches a function on
-  end
-  alt no person answers the card
-    C->>C: the card stays open, the switch stays off
-    D-->>M: the request stays refused with the reason
-  end
-```
-
-1. A request reaches an owner inside 5.0 while the switch is off. The door refuses it at once with the reason switched off. The request, a node of the inputs and requests view: absent to refused. It is not a need.
-2. Code computes that the function is needed: a sales order names a service offer. No model answers this. Code raises a decision card. The card: absent to open. The switch: off.
-3. A person signs the switch. The switch: off to on (person). This is Torian's decision of 2026-12-21 under Decisions: code proposes, a person switches on.
-4. The intake run starts and opens the first runs of 5.1.2 for offers and 5.4.1 for engagements. (drafted, person confirms)
-5. Failure, an agent switches the function on: the door refuses it and the switch stays off. This is the same shape as the bug path of Scenario 1, a state only a person may reach, reached by an agent.
-6. Failure, no person answers: the card stays open, the switch stays off, and every request to the function keeps failing with its reason. Nothing runs. (drafted, person confirms)
-7. Switched off later by a person: every element of 5.0 is off with a reason, its records stay readable, and open engagements keep their state. (drafted, person confirms)
-8. End: the function is on, a person switched it, and the act is on the timeline.
+On [a page of their own](scenarios.md): [the function is switched on](scenarios.md#scenario-2-the-function-is-switched-on), and [two people act on one engagement, and a process dies (5.4)](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54). The last one fails when an agent acts (ServiceOffer-anyone, ServiceEngagement-anyone, ServiceEngagementChanges-anyone, ServiceEngagementDeliverables-anyone), nothing is compared (ServiceOffer-norecheck, ServiceEngagement-norecheck, ServiceEngagementChanges-norecheck, ServiceEngagementDeliverables-norecheck) or the timeline is written first (ServiceOffer-logfirst, ServiceEngagement-logfirst, ServiceEngagementChanges-logfirst, ServiceEngagementDeliverables-logfirst).
 
 ## Relationships
 
@@ -204,7 +180,8 @@ Views this one names in plain text have no kind on the graph to point at, or are
 | The programs view | Each process run is pinned and bounded (`B15:workflow-run`). |
 | The connections view | A service system's parts cite connections (`C5:connection`). |
 | The Strategy view | Owner of goals, the customer profile and the customer experience strategy (`C2.1:goal`). |
-| The Marketing and sales view | Owner of sales orders, customer contracts and the price list; the port to the customer. |
+| The Marketing and sales view | Owner of sales orders and the price list; the port to the customer. |
+| The External relationships view | Keeps every contract, a customer's too (EE-598). |
 | The Human capital view | Owner of people, the team plan, skills, shifts and training. |
 | The Finance view | Owner of the forecast, invoices and budget. One forecast: 5.2.1 computes demand and asks for the lines. |
 | The Supply chain view | Owner of requisitions and purchase orders for subcontracted work. The other function that is a switch. |
@@ -221,10 +198,14 @@ The lifecycle models instance the rules in [`Acts.tla`](../D2-element-and-record
 | Model | Design config | Bug config |
 |---|---|---|
 | [Document](../D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla) | Document-design.cfg holds | Document-anyone.cfg breaks AgentNeverMoves |
+| [ServiceOffer](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceOffer.tla) | ServiceOffer-design.cfg holds | ServiceOffer-anyone.cfg breaks AgentNeverMoves, ServiceOffer-norecheck.cfg breaks EveryMoveHasARow, ServiceOffer-logfirst.cfg breaks LineIsNeverAhead |
+| [ServiceEngagement](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagement.tla) | ServiceEngagement-design.cfg holds | ServiceEngagement-anyone.cfg, ServiceEngagement-norecheck.cfg and ServiceEngagement-logfirst.cfg break the same three |
+| [ServiceEngagementChanges](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagementChanges.tla) | ServiceEngagementChanges-design.cfg holds | ServiceEngagementChanges-anyone.cfg, ServiceEngagementChanges-norecheck.cfg and ServiceEngagementChanges-logfirst.cfg break the same three |
+| [ServiceEngagementDeliverables](../D2-element-and-record-type-modules-in-effect/models/record-types/ServiceEngagementDeliverables.tla) | ServiceEngagementDeliverables-design.cfg holds | ServiceEngagementDeliverables-anyone.cfg, ServiceEngagementDeliverables-norecheck.cfg and ServiceEngagementDeliverables-logfirst.cfg break the same three |
 
-Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person), SystemOnly and AbsorbingStays.
+Each design config also holds PersonOnly (a state only a person's event reaches was reached by a person) and AbsorbingStays, and those of the shared shapes hold SystemOnly.
 
-The service offer, the service engagement, the service system, the service run and the function switch have no model in this view (Open work).
+The service system, the service run and the function switch have no model in this view (Open work).
 
 ## Quality
 
@@ -281,9 +262,9 @@ The 12 questions of the [gap table](../README.md#gap-table).
 |---|---|---|
 | 1 | answered | a kind's table changes only by a Naive pull request, and a run is pinned to its program's version ([the programs view](../B15-programs/README.md)) |
 | 2 | open | not built (owner F-master): a customer contract or a service level changes while an engagement or a review window is open; decided: work under way keeps the terms it started with, unless a person approves a change of scope (EE-593) |
-| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself, and the function starts only by a person's switch ([Scenario 2](#scenario-2-the-function-is-switched-on)) |
+| 3 | answered | each process names its trigger ([the contract table](contract.md#13-generated-contract-table)); none starts itself, and the function starts only by a person's switch ([Scenario 2](scenarios.md#scenario-2-the-function-is-switched-on)) |
 | 4 | answered | a missing input raises a request to its owner or is a need ([the requests](contract.md#6-requests-b8-replacing-every-handoff)) |
-| 5 | answered | an unanswered card leaves the switch off and requests refused with a reason ([Scenario 2](#scenario-2-the-function-is-switched-on), step 6) |
+| 5 | answered | an unanswered card leaves the switch off and requests refused with a reason ([Scenario 2](scenarios.md#scenario-2-the-function-is-switched-on), step 6) |
 | 6 | answered | a write carries the version it read; a second arrival fails with a version conflict ([Scenario 1](#scenario-1-a-model-drafts-a-service-level-a-person-moves-it), step 5) |
 | 7 | answered | code checks a model's draft against the record schema, and a person approves each service level ([Scenario 1](#scenario-1-a-model-drafts-a-service-level-a-person-moves-it)) |
 | 8 | answered | runs are bounded by the budget rule of [the programs view](../B15-programs/README.md) |
@@ -292,16 +273,83 @@ The 12 questions of the [gap table](../README.md#gap-table).
 | 11 | open | not built (owner F-master): an engagement cancelled part way, and what state its deliverables, subcontract orders and final bill are left in; decided: the unfinished items, the orders to suppliers and the final bill are listed, and a person settles each (EE-593) |
 | 12 | answered | a person switches, approves and decides; drafts are an agent's and are held ([Black box](#black-box), Authority) |
 
+### Gap table for the `service-offer` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/service-offer.json)) |
+| 2 | open | not built (owner F-master): an offer is not looked at again when its product or its price model changes |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | not applicable | a draft has no date to be offered by |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | an offer reaches a client in a quote, a record of its own |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
+| 11 | answered | code drops a draft, only a person retires an offer, and retired is final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `service-engagement` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/service-engagement.json)) |
+| 2 | open | as [the view's](#gap-table) row 2, not built (owner F-master): the check itself |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of an engagement the client has not signed |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | what leaves is a deliverable, a record of its own |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
+| 11 | open | as [the view's](#gap-table) row 11, not built (owner F-master): the list of unfinished items |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `service-engagement-changes` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/service-engagement-changes.json)) |
+| 2 | open | not built (owner F-master): a change of scope waiting for an answer is not looked at again when its engagement ends |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of a change of scope that waits for an answer |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | not applicable | nothing leaves: a change of scope is a record inside the engagement |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
+| 11 | answered | only a person approves or rejects, and both are final ([the moves](scenarios.md#the-moves)) |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
+### Gap table for the `service-engagement-deliverables` kind
+
+| # | State | Answer |
+|---|---|---|
+| 1 | answered | a table of moves changes only by a Naive pull request ([its contract](kinds/service-engagement-deliverables.json)) |
+| 2 | open | not built (owner F-master): work on a deliverable is not stopped when its engagement is paused or cancelled |
+| 3 | answered | its drafting step [writes the draft](#build-contracts); it never starts itself |
+| 4 | answered | [a request to its owner](contract.md#6-requests-b8-replacing-every-handoff) |
+| 5 | open | not built (owner F-master): nobody is reminded of a deliverable the client has not accepted |
+| 6 | answered | a move made twice has no row the second time ([the moves](scenarios.md#the-moves)) |
+| 7 | answered | code checks the draft against the schema, and every move that commits the business is a person's ([the moves](scenarios.md#the-moves)) |
+| 8 | answered | one model step per draft, in its run's budget ([Programs](../B15-programs/README.md)) |
+| 9 | answered | a deliverable that left can't be taken back, so only a person delivers it; one the client turns down is worked on again ([the moves](scenarios.md#the-moves)) |
+| 10 | answered | the first write lands and the second is refused ([scenario](scenarios.md#scenario-3-two-people-act-on-one-engagement-and-a-process-dies-54)) |
+| 11 | open | not built (owner F-master): a deliverable of a cancelled engagement stays where it stood |
+| 12 | answered | code makes the moves marked `!`, a person every other ([the moves](scenarios.md#the-moves)) |
+
 ## Open work
 
 - Record schemas for the service system and the service run, and the field changes of needs N4 and N5.
 - The function switch as a venture control with its decision card, shared with Supply chain.
-- Build contracts and lifecycle models for the service offer, the service engagement, the service system, the service run and the switch; the service-level contract brought to the writers and owner the placement rule gives.
+- Build contracts and lifecycle models for the service system, the service run and the switch; the service-level contract brought to the writers and owner the placement rule gives.
 - The writers of every record type declared as element outputs in code, so the record placement check proves each owner.
 - The checker script and its rule tests brought into the repository.
 - The refusals and checks of conditions SD-3 to SD-9.
 - Gap rows 2, 9, 10 and 11.
-- The code still names the record type `engagement`; the rename to service-engagement is a build.
 
 ## Folded out of this view
 

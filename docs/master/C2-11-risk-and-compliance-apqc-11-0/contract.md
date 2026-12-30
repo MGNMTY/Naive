@@ -126,7 +126,7 @@ Inbound: a process imports a record that does not exist yet.
 | RQ7 | incident | 11.1.2 | IT (8.0) | 0 producers today |
 | RQ8 | incident | 11.3.5 | IT (8.0) | joins RQ7 |
 | RQ9 | service-level | 11.4.1 | the function of each service (split by service, decided) | 0 producers today |
-| RQ10 | contracts | 11.3.4 | each counterparty role's function (contracts split, decided) | 0 producers today |
+| RQ10 | contracts | 11.3.4 | External relationships (12.0), owner of `contract` (EE-598) | 0 producers today |
 
 Outbound: what a process asks of another function's owner when its result needs work there.
 
@@ -209,7 +209,7 @@ Other functions raise requests to 11 for filings, legal matters, legal holds and
 | 11.2.1 | the risk policy is accepted, a new obligation must be reflected in a policy, or an internal audit is due | policy | policy, control, audit, audit-finding, privacy-policy document, request: controls tool, request: reflect an obligation in a policy | risk, obligation, connection | venture (0) |
 | 11.2.2 | intake, the weekly compliance check, a new lease, grant, permit or tax registration, or a notice arrives | obligation | obligation, control, policy, control-test, audit-finding, filing, authority-notice, compliance-position, obligations-due, compliance-scorecard, compliance-calendar document, request: tighten connection, request: pay fee, request: regulator relationship, request: reflect an obligation in a policy | ownership, lease, permit, tax-registration, legal-matter, policy, control, constraint-register, publication-policy, relationship | 11.2 |
 | 11.3.1 | an audit finding, a failed control test, an incident or a damage cause opens a remediation | corrective-action | corrective-action | audit-finding, risk, obligation | 11.3 |
-| 11.3.2 | a corrective action needs a skill the business lacks, or the founder asks | corrective-action | corrective-action, request: engage expert | corrective-action | 11.3 |
+| 11.3.2 | a corrective action needs a skill the business lacks, or the founder asks | corrective-action | corrective-action, request: engage expert, advice-given | corrective-action | 11.3 |
 | 11.3.3 | a corrective action is accepted | decision: remediation resources | decision: remediation resources, request: fund remediation, request: staff remediation | corrective-action, budget, money-summary, people | B6 or B8 node |
 | 11.3.4 | a remediation, a dispute, a claim, an authority notice or another function's request (12.4) opens a legal question | legal-matter | legal-matter, legal-hold, decision: engage counsel, request: counsel relationship | corrective-action, authority-notice, contracts, risk, obligation | 11.3 |
 | 11.3.5 | an incident, a postmortem, a support case or an audit finding shows harm | corrective-action | corrective-action | incident, postmortem, support-case, audit-finding | 11.3 |
@@ -229,6 +229,6 @@ Other functions raise requests to 11 for filings, legal matters, legal holds and
 - APQC 11.2.1.3 Manage internal audits carries the definition 'Managing accounts and prepare regular reports on financial performance', which does not describe an audit; the name is used, the text is kept verbatim as a note.
 - APQC 12.4.4 Ensure compliance overlaps 11.2.2. Under the port rule function 12 cites 11's records and owns none of them.
 - The checker script of 2026-12-15 returns the function root, not the venture, when writers share no prefix, so a writer in another function is reported as 'outside owner 11.0'. T8 would give the venture (0); the check still fails, but its message understates the move.
-- The document kinds terms-of-service and liability-waiver are declared by risk-and-compliance in documents.json, but they are customer agreements; under the contract split by counterparty role they belong with the customer-facing function, with 11 reviewing them as a control (C2.3 and C2.5 to confirm).
+- The document kinds terms-of-service and liability-waiver are declared by risk-and-compliance in documents.json, but they are customer agreements; they belong with the customer-facing function, with 11 reviewing them as a control (C2.3 and C2.5 to confirm).
 - The External relationships view (pull request 1253) raises requests to 11 for policy (its RQ15 to RQ18 and RO9). Under Torian's decision of 2026-12-21 08:22Z, card cmsg_01TRojivaFzywKqAKrsycdv8DsRoCPRjGDczf3VidA6Rst, 12 writes its own policies and those requests go.
 - C2.11's build contract for `disclosure` names the venture as owner, and B7 does not state the split of the out log by audience role. Both should, as the External relationships view also finds.

@@ -16,20 +16,21 @@ import type { RecordMissing } from "./import.ts";
 import { folderKeeper } from "./folder-keeper.ts";
 import type { WorkflowEngine } from "effect/workflow/WorkflowEngine";
 import type { WorkflowRun } from "../due.ts";
+import type { Version } from "./beside.ts";
 import type { Rec } from "./program.ts";
 
-/** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. */
-export const Wrote = Schema.Struct({ ok: Schema.Boolean, there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), error: Schema.optional(Schema.String) });
+/** What one write through the door came to: live, there already, held as a draft (by which name, and only because of what it was built on), or refused. `as` is the record as it was written, where that is another version than the task made, and `inForce` what stands while a rerun's version waits. */
+export const Wrote = Schema.Struct({ ok: Schema.Boolean, as: Schema.optional(Schema.Struct({ id: Schema.String, value: Schema.Record(Schema.String, Schema.Unknown) })), there: Schema.optional(Schema.Boolean), held: Schema.optional(Schema.Boolean), draft: Schema.optional(Schema.String), waits: Schema.optional(Schema.Boolean), inForce: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)), value: Schema.optional(Schema.Record(Schema.String, Schema.Unknown)), error: Schema.optional(Schema.String) });
 export type Wrote = typeof Wrote.Type;
 
 /** Who writes: the agent of a run's task, or the person whose answer the run took. */
-export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null; readonly corrects?: true };
+export type Writer = { readonly run: string; readonly task: string; readonly actor: string; readonly person?: string; readonly base?: string | null; readonly corrects?: true; /** Set on a rerun's own write: a record a person stands behind stays in force, and this waits (./beside.ts). */ readonly beside?: true };
 
 /** One record a task of a run wrote: at which place, for which task, who wrote it, and the hash of what it said then. */
 export type Written = { readonly place: string; readonly id: string; readonly run: string; readonly task: string; readonly by: string; readonly person: boolean; readonly at: string; readonly hash: string };
 
-/** The last thing one task wrote in one record that went live, and the version of each record it was worked out from. */
-export type Rested = { readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
+/** The last thing one task wrote in one record that went live, the version of each record it was worked out from, and whether that task wrote the version that stands now. */
+export type Rested = { readonly stands?: true; readonly place: string; readonly id: string; readonly task: string; readonly on: readonly { readonly place: string; readonly id: string; readonly read: string }[] };
 
 /** What one answer of a model used, in the run and the step that asked for it. It holds no price and nothing that was said. */
 export type Spent = {
@@ -68,12 +69,16 @@ export type KeeperShape = {
   readonly walks: boolean;
   /** Holds one record, so two writers of it take turns. */
   readonly hold: (_record: string) => Does<void, Scope>;
+  /** Runs a hand-written rule, which asks for records by the files a folder keeps them in. It is refused by name when it asks for what is not kept here (./rule-files.ts). */
+  readonly answer: <A>(_rule: Effect.Effect<A, NaiveError, "kernel/Files">) => Does<A>;
   /** What one raw source says. */
   readonly text: (_source: string) => Does<string>;
   /** What runs wrote at these places, the oldest first, or only what one run wrote. */
   readonly wrote: (_places: readonly string[], _run?: string) => Does<readonly Written[]>;
   /** What the records at these places rest on, for each of the named tasks that wrote in one, the oldest first. A draft that became the record counts for the task that drafted it. */
   readonly rests: (_places: readonly string[], _tasks: readonly string[]) => Does<readonly Rested[]>;
+  /** The versions of one record, the oldest first, each with the drafts it came from before it, and what waits last. */
+  readonly versions: (_place: string, _id: string) => Does<readonly Version[]>;
   /** The person of the business a typed name means, or why it means nobody who may answer. */
   readonly meant: (_said: string) => Does<{ readonly by: string } | { readonly why: string }>;
   /** Why this name is nobody in the business, or null. */
@@ -104,8 +109,10 @@ export type KeeperShape = {
     readonly engine: ((_run: string) => Layer.Layer<WorkflowEngine>) | null;
     readonly claim: (_name: string) => Does<void, Scope>;
     readonly standing: (_name: string) => Does<(RunStanding & { readonly version: string | null }) | null>;
-    /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. */
-    readonly open: (_name: string, _version: string, _places: readonly string[]) => Does<string>;
+    /** Opens the run, or answers with the one that is open. `places` are the ones it reads and writes, which its lines quote. `rerun` is kept in the same write as the opening, so no open rerun is ever taken for an ordinary run. */
+    readonly open: (_name: string, _version: string, _places: readonly string[], _rerun?: unknown) => Does<string>;
+    /** The line one finished run left in the run log, or null when no run of that id finished, or the one asking may not read it. */
+    readonly ran: (_run: string) => Does<WorkflowRun | null>;
     readonly began: (_name: string) => Does<string>;
     readonly waits: (_name: string, _on: RunWait) => Does<void>;
     readonly answered: (_name: string, _answer: unknown) => Does<void>;

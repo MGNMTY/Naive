@@ -19,13 +19,15 @@
     "opportunity",
     "price-list",
     "quote",
-    "sales-order"
+    "sales-order",
+    "partner-course"
   ],
   "schemas": [
     "packages/naive/src/records/opportunity.schema.json",
     "packages/naive/src/records/price-list.schema.json",
     "packages/naive/src/records/quote.schema.json",
-    "packages/naive/src/records/sales-order.schema.json"
+    "packages/naive/src/records/sales-order.schema.json",
+    "packages/naive/src/records/partner-course.schema.json"
   ],
   "templates": [],
   "checks": [],

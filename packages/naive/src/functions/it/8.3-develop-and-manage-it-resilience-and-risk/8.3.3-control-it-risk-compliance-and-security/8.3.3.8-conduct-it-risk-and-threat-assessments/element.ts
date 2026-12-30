@@ -10,11 +10,13 @@ import { Connection } from "../../../../../records/types/connection.record.ts";
 import { Control } from "../../../../../records/types/control.record.ts";
 import { Permission } from "../../../../../records/types/permission.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
+import { Request } from "../../../../../records/types/request.record.ts";
+import { Policy } from "../../../../../records/types/policy.record.ts";
 
 // APQC PCF 8.0, element 20728, name: "Conduct IT risk and threat assessments"
 // APQC PCF 8.0, element 20728, definition: "Evaluate IT risk and threat assessments by way of IT assets, information security, and breach points within the organization."
 // Ours, printed from the slots below, name: "Carry out the assessment of the safety of each connected system and device"
-// Ours, printed from the slots below, definition: "Carry out the assessment of the safety of each connected system and device, so that whether the safety of each connected system and device is good enough is known from evidence, and something is done about it. What is looked at is stated by the connection record and the configuration item record. It is held against the control record. The evidence is stated by the permission record and the risk record. What was found is stated by it threat assessment, which activity 8.3.3.8 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the control record and a training request that activity 8.3.3.5 raises. It starts when the control record is written. It reads the connection, configuration item, permission, risk and control records. It is held to the decision rights record. The IT agent performs it. It computes it threat assessment."
+// Ours, printed from the slots below, definition: "Carry out the assessment of the safety of each connected system and device, so that whether the safety of each connected system and device is good enough is known from evidence, and something is done about it. What is looked at is stated by the connection record and the configuration item record. It is held against the control record. The evidence is stated by the permission record and the risk record. What was found is stated by it threat assessment, which activity 8.3.3.8 computes. Who judges is stated by the activity assignments record. What is done about it is stated by the control record and a training request that activity 8.3.3.5 raises. It starts when the control record is written or the policy record is written. It reads the connection, configuration item, permission, risk, control and policy records. It is held to the decision rights record. The IT agent performs it. It writes the request record. It computes it threat assessment."
 export const e8_3_3_8: Element = {
   id: "8.3.3.8", level: 4, parent: E8_3_3,
   pcf_id: 20728,
@@ -27,14 +29,18 @@ export const e8_3_3_8: Element = {
     by: proposed({ record: ActivityAssignments }, TEMPLATE_DRAFT),
     next: proposed([{ record: Control }, { request: TrainingRequest, raised_by: E8_3_3_5 }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: ItThreatAssessment, type: "computed", place: "inside", by: ItThreatAssessmentComputation }], CONTRACT_CHOICE),
-  output_types: proposed(["computed"], CONTRACT_CHOICE),
+  outputs: proposed([
+    { record: ItThreatAssessment, type: "computed", place: "inside", by: ItThreatAssessmentComputation },
+    { record: Request, type: "stored", place: "inside" },
+  ], CONTRACT_CHOICE),
+  output_types: proposed(["computed", "stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Connection, place: "inside" },
     { record: ConfigurationItem, place: "inside" },
     { record: Permission, place: "inside" },
     { record: Risk, place: "inside" },
     { record: Control, place: "inside" },
+    { record: Policy, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: ItAgent, place: "inside" }, CONTRACT_CHOICE),
