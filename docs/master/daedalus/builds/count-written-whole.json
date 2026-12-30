@@ -1,0 +1,29 @@
+{
+  "id": "count-written-whole",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-15b",
+  "decisions": [
+    "EE-778"
+  ],
+  "no_design": "A repair of one test. workflow-wait-test.ts starts a stand-in agent that counts its steps in a file, and reads that file while the agent runs. The agent wrote straight into it, so a read could find it empty and stop the test. The agent now writes a second file and renames it over the first. Every question the test asks stays. No product code and no record, state or event of a business changes. No person was asked.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "D11",
+        "case": "the test reads the count while the stand-in agent writes it, and finds the old count or the new one",
+        "test": "packages/naive/src/engine/workflow-wait-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/workflow-wait-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [],
+    "agreed_by": "EE-778"
+  }
+}
