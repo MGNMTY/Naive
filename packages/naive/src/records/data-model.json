@@ -13994,6 +13994,10 @@
       "reason": "EE-483: per function, the names of another function's elements that element modules below level 1 import, read by check-element-imports.ts; a ratchet count, not a record"
     },
     {
+      "path": "packages/naive/src/checks/inputs-on-change.json",
+      "reason": "EE-543: how many inputs of the elements state nothing about a changed record, a count that may only shrink, read by packages/naive/src/checks/check-inputs-on-change.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/checks/graph-coverage.json",
       "reason": "Which stateful things the venture graph's kinds cover and the rest with the classed reason each is not yet a kind, a list that may only shrink, read by packages/naive/src/checks/check-graph-coverage.ts (EE-305); repository tooling, not a record"
     },
