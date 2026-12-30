@@ -344,14 +344,29 @@ create trigger may before insert on document for each row execute function may_a
 create function newest(kind text, rid text) returns int language sql stable set search_path = public, pg_temp as $$
   select coalesce(max(n), 0) from version where business = here() and type = kind and id = rid
 $$;
-create function shaken(kind text, rid text) returns table (type text, id text, was int, is_now int, steps int) language sql stable set search_path = public, pg_temp as $$
-  with recursive walk as (
-    select r.on_type, r.on_id, r.on_n, 1 as steps from rests_on r where r.business = here() and r.type = kind and r.id = rid and r.n = newest(kind, rid)
-    union
-    select r.on_type, r.on_id, r.on_n, w.steps + 1 from walk w join rests_on r on r.business = here() and r.type = w.on_type and r.id = w.on_id and r.n = newest(w.on_type, w.on_id)
-    where w.steps < 50
-  )
-  select w.on_type, w.on_id, w.on_n, newest(w.on_type, w.on_id), min(w.steps) from walk w where newest(w.on_type, w.on_id) > w.on_n group by 1, 2, 3, 4 order by 5, 1, 2
+-- Records can rest on each other in a circle. So each record is asked only once, at the fewest steps that lead to it.
+create function shaken(kind text, rid text) returns table (type text, id text, was int, is_now int, steps int) language plpgsql stable set search_path = public, pg_temp as $$
+  #variable_conflict use_column
+  declare
+    types text[] := array[kind]; ids text[] := array[rid]; -- every record met so far, the ones not asked yet at the end
+    asked int := 0; met int; found_at jsonb := '[]'; read jsonb;
+  begin
+    for step in 1..50 loop
+      met := cardinality(types);
+      select jsonb_agg(distinct jsonb_build_object('type', r.on_type, 'id', r.on_id, 'n', r.on_n, 'steps', step)) into read
+        from unnest(types[asked + 1:met], ids[asked + 1:met]) w(type, id)
+        join rests_on r on r.business = (select here()) and r.type = w.type and r.id = w.id and r.n = newest(w.type, w.id);
+      exit when read is null;
+      found_at := found_at || read;
+      asked := met;
+      select types || coalesce(array_agg(x.type), '{}'), ids || coalesce(array_agg(x.id), '{}') into types, ids
+        from (select distinct r.type, r.id from jsonb_to_recordset(read) r(type text, id text)
+              except select * from unnest(types, ids)) x;
+      exit when cardinality(types) = met;
+    end loop;
+    return query select r.type, r.id, r.n, newest(r.type, r.id), min(r.steps) from jsonb_to_recordset(found_at) r(type text, id text, n int, steps int)
+      where newest(r.type, r.id) > r.n group by 1, 2, 3 order by 5, 1, 2, 3;
+  end
 $$;
 
 -- Who sees which rows. `(select ...)` is worked out once for a statement, not once for a row.

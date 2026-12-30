@@ -46,6 +46,7 @@ import { waitsOnDraft } from "./gate-drafts.ts";
 import { mark } from "./stale.ts";
 import { changedReasons, citesOf, shaOf, stamp, stampedWith } from "./reasons.ts";
 import { grantBacked, isVentureDir, layoutOf, liveGrant, logicalFiles, readDelegation, scopeWithin, ventureFile, logical } from "../core/venture-paths.ts";
+import { oncePerPattern } from "../core/patterns.ts";
 import { readDataModel, schemaNameOf, venturePaths } from "../records/index.ts";
 import { validateFile } from "../records/validate.ts";
 import { writeRecord, type WriteInput } from "../store/record-write.ts";
@@ -175,7 +176,7 @@ function loaded(f: string, loose = false) {
 const load = (f: string) => loaded(f).value;
 const MODEL: DataModel = readDataModel();
 export const PHASES = ["discovery", "validation", "beachhead", "scale", "platform"];
-const glob = (g: string) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$");
+const glob = oncePerPattern((g) => new RegExp("^" + g.replace(/[.+^${}()|[\]\\]/g, "\\$&").replace(/\*\*\//g, "\0").replace(/\*/g, "[^/]*").replace(/\0/g, "(?:[^/]+/)*") + "$"));
 const BRIEF_RECORDS = new Set<string | null | undefined>((FRAME as StrategyBrief).questions.flatMap((q) => q.statements).map((s) => s.record).filter(Boolean));
 
 /** The record type a venture-relative file belongs to. */

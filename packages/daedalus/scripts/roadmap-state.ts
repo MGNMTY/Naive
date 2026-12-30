@@ -790,7 +790,8 @@ if (import.meta.url === startedAs()) {
     if (args.includes("--requirements")) {
       if (args.includes("--ref")) return yield* new Refused({ rule: "roadmap-state", message: "--requirements reads the working folder, because a proof runs there: check out the commit instead of naming it with --ref" });
       const only = arg("--only");
-      const reading = yield* requirements.readRequirements(root, { run: args.includes("--run"), ...(only === undefined ? {} : { only }) });
+      const all = args.includes("--all-passing");
+      const reading = yield* requirements.readRequirements(root, { run: args.includes("--run"), allPassing: all, ...(only === undefined ? {} : { only }) });
       if (reading.requirements.length === 0) return yield* new Refused({ rule: "roadmap-state", message: `no requirement's id holds ${JSON.stringify(only)}` });
       if (args.includes("--json")) console.log(JSON.stringify(reading, null, 2));
       else {
@@ -798,8 +799,8 @@ if (import.meta.url === startedAs()) {
         const items = new Map(phases.flatMap((p) => p.items).flatMap((i) => Object.keys(i.views).map((v) => [v, `roadmap item ${i.id}: ${stateText(i)}`] as const)));
         for (const line of requirements.report(reading, items)) console.log(line);
       }
-      const all = args.includes("--all-passing");
       const open = requirements.unmet(reading.requirements, all);
+      if (reading.cannot > 0) console.error(`No proof was run: ${reading.cannot} requirements cannot pass whatever a run says. Leave --all-passing out to run every proof.`);
       for (const r of open) console.error(`FAIL  ${r.id} is ${r.state}: ${r.why}`);
       if (open.length > 0) process.exitCode = 1;
       return;
