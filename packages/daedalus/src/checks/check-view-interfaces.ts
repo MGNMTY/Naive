@@ -34,9 +34,10 @@ import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";
+import { listAt } from "../where.ts";
 
 /** The shrink-only list of undeclared links, one shard per view under this directory (baseline-shards.ts). */
-export const LIST = "packages/daedalus/src/checks/view-links";
+export const LIST = listAt("packages/daedalus/src/checks/view-links");
 
 const Use = Schema.Struct({ member: Schema.String, pin: Schema.optional(Schema.String), why: Schema.String });
 const OffGraph = Schema.Struct({ view: Schema.String, rule: Schema.String, why: Schema.String });

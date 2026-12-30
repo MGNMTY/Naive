@@ -14,11 +14,11 @@ import { Files } from "../../../effect-base/src/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { handOver, runMain } from "../../../effect-base/src/run.ts";
-import { repository } from "../where.ts";
+import { listAt, repository } from "../where.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? repository();
 /** The shrink-only list of oversized files, one shard per file under this directory (baseline-shards.ts). */
-export const LIST = "packages/daedalus/src/checks/context-budgets";
+export const LIST = listAt("packages/daedalus/src/checks/context-budgets");
 
 /** One budget: the files it covers and the most bytes each may hold. */
 export interface Budget { readonly name: string; readonly covers: (path: string) => boolean; readonly bytes: number }

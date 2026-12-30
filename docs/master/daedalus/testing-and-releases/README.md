@@ -263,9 +263,14 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 
 | [EE-449](../../../decisions/EE-449.json) | `packages/daedalus` is published as `@mgnmty/daedalus` on GitHub Packages first, from `daedalus-release.yml` on the `daedalus-v<version>` tag with npm provenance, and mirrored to public npm only when an outside business asks to pin it; publishing needs a `--dry-run` tarball check and a canary corpus pass on the exact release commit, and runs only from a signed release tag on `main` | `needs-judgment` until the published package workflow and its safeguards are built |
 | [EE-450](../../../decisions/EE-450.json) | Every migration shipped with a Daedalus release is a pure, idempotent Effect transform under `packages/daedalus/src/migrations/<version>/`, with a `--dry-run` flag and a canary case proving the migrated tree passes the new rule | `needs-judgment` until the release codemod runner is built |
-| [EE-790](../../../decisions/EE-790.json) | Daedalus is a package a repository installs, proved in a repository other than Naive's; Torian is asked before the first version is published | `packages/daedalus/src/ports/package-test.ts` |
 
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #988.
+
+Torian agreed to the next decision on 2026-12-30.
+
+| Decision | What it settles for this view | Enforcer |
+|---|---|---|
+| [EE-790](../../../decisions/EE-790.json) | Daedalus is a package a repository installs, proved in a repository other than Naive's; Torian is asked before the first version is published | `packages/daedalus/src/ports/package-test.ts` for the package; `needs-judgment` for asking before the first version |
 
 | [EE-474](../../../decisions/EE-474.json) | Whole-system verification items are `verify` edges to sets of views, stored once in `whole-system-verification/`, which this view owns | `needs-judgment` |
 | [EE-478](../../../decisions/EE-478.json) | The canonical release pin is `daedalusVersion` in root `daedalus.manifest.json`; `company/daedalus.json` is Naive's legacy alias until an upgrade pull request migrates it | `needs-judgment` until the `daedalusVersion` field and its reader are built |
