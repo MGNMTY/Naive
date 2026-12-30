@@ -55,7 +55,6 @@
     "freshness-log",
     "fund-terms",
     "fund-thesis",
-    "glossary",
     "goal",
     "handoff",
     "icp",
@@ -74,8 +73,6 @@
     "lead-plan",
     "lease",
     "ledger-account",
-    "legal-hold",
-    "legal-matter",
     "lint-finding",
     "lot",
     "loyalty-program",
@@ -87,12 +84,10 @@
     "marketing-design-system",
     "marketing-message",
     "marketing-sitemap",
-    "metric",
     "metric-reading",
     "mission",
     "money-account",
     "naive-config",
-    "obligation",
     "ownership",
     "partner",
     "party",
@@ -126,10 +121,8 @@
     "requirement",
     "research-program",
     "return-authorisation",
-    "risk",
     "saved-view",
     "segment",
-    "service-engagement",
     "service-level",
     "service-offer",
     "shift-schedule",
@@ -178,6 +171,7 @@
   ],
   "unproved": [
     "artifact",
+    "glossary",
     "knowledge-sources"
   ]
 }

@@ -19,7 +19,7 @@ APQC has no activities under this process; the process itself is the writer of i
 | Trigger | a stakeholder asks a question that the records cannot answer directly |
 | End state | the question in one sentence with a date, sent as a request |
 | Primary output | request: analytics project |
-| Outputs | request: analytics project (Request) |
+| Outputs | project (Stored); request: analytics project (Request) |
 | Inputs | goal (boundary); strategic-initiative (boundary); bet (boundary) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge); founder (decide, person store) |
@@ -39,7 +39,7 @@ APQC has no activities under this process; the process itself is the writer of i
 | Trigger | the analytics project is accepted |
 | End state | the scope (in, out, sources, date) on the project, by request |
 | Primary output | request: project scope |
-| Outputs | request: project scope (Request) |
+| Outputs | project (Stored); request: project scope (Request) |
 | Inputs | project (venture); connection (boundary); venture-data-model (boundary) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge) |
@@ -77,9 +77,9 @@ APQC has no activities under this process; the process itself is the writer of i
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the scope is set |
-| End state | a data set computed from the named sources |
-| Primary output | analysis-data-set |
-| Outputs | analysis-data-set (Computed) |
+| End state | a data set on record, made from the named sources |
+| Primary output | data-set |
+| Outputs | data-set (Stored) |
 | Inputs | project (venture); connection (boundary); venture-data-model (boundary) |
 | Controls | no personal data beyond what consent allows |
 | Mechanisms | code (store, compute, compile) |
@@ -98,9 +98,9 @@ APQC has no activities under this process; the process itself is the writer of i
 |---|---|
 | Trigger | the data set is collected |
 | End state | a prepared data set and its cleaning steps |
-| Primary output | prepared-data-set |
-| Outputs | prepared-data-set (Computed) |
-| Inputs | analysis-data-set (computed) |
+| Primary output | data-set |
+| Outputs | data-set (Stored) |
+| Inputs | data-set (own) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile) |
 | Measures | rows dropped, with reasons |
@@ -119,8 +119,8 @@ APQC has no activities under this process; the process itself is the writer of i
 | Trigger | the data set is prepared |
 | End state | an analysis result for each hypothesis |
 | Primary output | analysis-result |
-| Outputs | analysis-result (Computed) |
-| Inputs | prepared-data-set (computed); bet (boundary) |
+| Outputs | analysis-result (Stored) |
+| Inputs | data-set (own); bet (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
 | Measures | hypotheses tested |
@@ -140,7 +140,7 @@ APQC has no activities under this process; the process itself is the writer of i
 | End state | a data model computed from the prepared data |
 | Primary output | analytic-model |
 | Outputs | analytic-model (Computed) |
-| Inputs | prepared-data-set (computed); venture-data-model (boundary) |
+| Inputs | data-set (own); venture-data-model (boundary) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
 | Measures | models built |
@@ -180,7 +180,7 @@ APQC has no activities under this process; the process itself is the writer of i
 | End state | the refined model |
 | Primary output | analytic-model |
 | Outputs | analytic-model (Computed) |
-| Inputs | analytic-model (computed); prepared-data-set (computed) |
+| Inputs | data-set (own); analytic-model (computed) |
 | Controls | none |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
 | Measures | review rounds per model |
@@ -200,7 +200,7 @@ APQC has no activities under this process; the process itself is the writer of i
 | End state | the analysis report compiled and sent to the stakeholder |
 | Primary output | analysis-report |
 | Outputs | analysis-report (Compiled) |
-| Inputs | analysis-result (computed); analytic-model (computed); goal (boundary) |
+| Inputs | analysis-result (own); analytic-model (computed); goal (boundary) |
 | Controls | publication policy |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge) |
 | Measures | reports delivered by the question's date |
@@ -219,8 +219,8 @@ APQC has no activities under this process; the process itself is the writer of i
 | Trigger | the report shows a shortcoming |
 | End state | a request to the owner of each affected record |
 | Primary output | request: remedial action |
-| Outputs | request: remedial action (Request) |
-| Inputs | analysis-result (computed); process (function); postmortem (function) |
+| Outputs | performance-assessment (Stored); request: remedial action (Request) |
+| Inputs | analysis-result (own); process (function); postmortem (function) |
 | Controls | none |
 | Mechanisms | capabilities agent (generate, judge) |
 | Measures | remedial requests accepted |

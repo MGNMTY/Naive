@@ -9,12 +9,13 @@ import { Opportunity } from "../../../../../records/types/opportunity.record.ts"
 import { ProductCapability } from "../../../../../records/types/product-capability.record.ts";
 import { Product } from "../../../../../records/types/product.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
+import { ServiceSolution } from "../../../../../records/types/service-solution.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
 
 // APQC PCF 8.0, element 20015, name: "Develop solution and delivery approach"
 // APQC PCF 8.0, element 20015, definition: "Creating a plan with detailed steps about how produce and deliver the goods or services."
 // Ours, printed from the slots below, name: "Develop the design of the solution offered to one buyer"
-// Ours, printed from the slots below, definition: "Develop the design of the solution offered to one buyer, so that whoever makes the solution offered to one buyer knows what to make, and it does what it is for once made. What it must do is stated by the opportunity record. Its parts, and how they fit, are stated by the service offer record, the product record and the product capability record. How it behaves in use is stated by the product capability record. What it must stay within is stated by the opportunity record and the service offer record. Why this was chosen is stated by nothing, because no record says why one solution was chosen for a buyer over another. That it works is shown by the product capability record. It is approved only by the decision rights record. Its other object is the plan for making and delivering the solution offered to one buyer, so that those who work on making and delivering the solution offered to one buyer reach one result by a date, and each knows their part. The result it is meant to reach is stated by the opportunity record. The work that gets there is stated by the service offer record. Who does each part is stated by the team plan record. By when each part is done is stated by the service offer record. The money and hours it may use are stated by nothing, because no record says what delivering one buyer's solution may cost before it is quoted. What it takes for granted is stated by the service offer record. Whether it is on course is seen from nothing, because delivery has not begun, so there is no progress to see. It is approved only by the decision rights record. It starts when the opportunity record is written. It reads the opportunity, service offer, product and product capability records. It is held to the decision rights record and the rule that a quote past its validity date expires. The marketing and sales agent performs it. It raises an offer, requirement or staffing request."
+// Ours, printed from the slots below, definition: "Develop the design of the solution offered to one buyer, so that whoever makes the solution offered to one buyer knows what to make, and it does what it is for once made. What it must do is stated by the opportunity record. Its parts, and how they fit, are stated by the service offer record, the product record and the product capability record. How it behaves in use is stated by the product capability record. What it must stay within is stated by the opportunity record and the service offer record. Why this was chosen is stated by nothing, because no record says why one solution was chosen for a buyer over another. That it works is shown by the product capability record. It is approved only by the decision rights record. Its other object is the plan for making and delivering the solution offered to one buyer, so that those who work on making and delivering the solution offered to one buyer reach one result by a date, and each knows their part. The result it is meant to reach is stated by the opportunity record. The work that gets there is stated by the service offer record. Who does each part is stated by the team plan record. By when each part is done is stated by the service offer record. The money and hours it may use are stated by nothing, because no record says what delivering one buyer's solution may cost before it is quoted. What it takes for granted is stated by the service offer record. Whether it is on course is seen from nothing, because delivery has not begun, so there is no progress to see. It is approved only by the decision rights record. It starts when the opportunity record is written. It reads the opportunity, service offer, product and product capability records. It is held to the decision rights record and the rule that a quote past its validity date expires. The marketing and sales agent performs it. It writes the service solution record. It raises an offer, requirement or staffing request."
 export const e3_5_3_7: Element = {
   id: "3.5.3.7", level: 4, parent: E3_5_3,
   pcf_id: 20015,
@@ -40,8 +41,11 @@ export const e3_5_3_7: Element = {
       settled_by: proposed({ record: DecisionRights }, TEMPLATE_DRAFT),
     }),
   ], TEMPLATE_DRAFT),
-  outputs: proposed([{ record: OfferRequirementOrStaffingRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
-  output_types: proposed(["stored"], CONTRACT_CHOICE),
+  outputs: [
+    { record: ServiceSolution, type: "stored", place: "inside" },
+    { record: OfferRequirementOrStaffingRequest, type: "stored", place: "inside" },
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Opportunity, place: "inside" },
     { record: ServiceOffer, place: "inside" },

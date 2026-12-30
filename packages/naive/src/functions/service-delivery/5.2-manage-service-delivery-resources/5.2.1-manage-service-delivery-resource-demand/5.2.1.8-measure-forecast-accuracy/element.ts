@@ -3,11 +3,12 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { MetricTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_2_1, E5_2_1_8 } from "../../../handles.ts";
-import { ResourceForecastAccuracy, ResourceForecastAccuracyComputation, ServiceDeliveryAgent, ServiceRun } from "../../../../shared/owed.ts";
+import { ResourceForecastAccuracy, ResourceForecastAccuracyComputation, ServiceDeliveryAgent } from "../../../../shared/owed.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
+import { ServiceRun } from "../../../../../records/types/service-run.record.ts";
 
 // APQC PCF 8.0, element 20049, name: "Measure forecast accuracy"
 // APQC PCF 8.0, element 20049, definition: "Analyzing forecasting against actuals to determine accuracy. Modify forecasting to align with actual need."

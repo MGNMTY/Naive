@@ -7,9 +7,10 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ReportTemplate } from "../../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_3_1 } from "../../../risk-and-compliance/handles.ts";
-import { AnalysisReportDocument, AnalysisResult, AnalysisResultComputation, AnalyticModel, AnalyticModelComputation, AnalyticsProjectRequest, CapabilitiesAgent } from "../../../shared/owed.ts";
+import { AnalysisReportDocument, AnalysisResultComputation, AnalyticModel, AnalyticModelComputation, AnalyticsProjectRequest, CapabilitiesAgent } from "../../../shared/owed.ts";
 import { E1_2_3, E1_2_7, E1_2_8, E1_3_1, E1_3_6 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { AnalysisResult } from "../../../../records/types/analysis-result.record.ts";
 import { Bet } from "../../../../records/types/bet.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";

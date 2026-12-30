@@ -1,5 +1,5 @@
 ---- MODULE Program ----
-\* The shared program lifecycle of these schema-generated kinds: campaign, loyalty-program.
+\* The shared program lifecycle of these schema-generated kinds: campaign, loyalty-program, organizational-change, project-step.
 \* Written from their transitions blocks, one row per move. who: person, system (code), draft (an `anyone` event that
 \* writes a draft), act (an `anyone` event that commits or records something).
 EXTENDS Naturals, Sequences

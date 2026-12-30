@@ -19,7 +19,7 @@ import { missingOf, refersTo, unheldOf } from "./record-types-to-come/faults-for
 import { ASKED_OF_US, NO_TYPE, TYPES_TO_COME } from "./record-types-to-come/index.ts";
 
 /** What another function has to add first, as `type.field`. It may only shrink. */
-const WAITS_FOR_OTHERS: readonly string[] = ["customer-account.relationship", "partner-course.relationships[]", "service-solution.meets", "forecast.opportunity", "inventory-item.pack"];
+const WAITS_FOR_OTHERS: readonly string[] = ["customer-account.relationship", "partner-course.relationships[]", "forecast.opportunity", "inventory-item.pack"];
 
 const register: Register = JSON.parse(readFileSync(new URL("document-contents.json", import.meta.url), "utf8"));
 const shapes: Shapes = JSON.parse(readFileSync(new URL("../../records/lifecycle-shapes.json", import.meta.url), "utf8")).shapes, only = process.argv.slice(2);

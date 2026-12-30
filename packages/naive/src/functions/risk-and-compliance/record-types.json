@@ -14,7 +14,7 @@
       "properties": {
         "title": { "type": "string", "minLength": 1 },
         "topic": {
-          "enum": ["treasury", "accounting", "budget", "pricing", "risk", "security", "privacy", "ethics", "labour", "partner", "service-delivery", "maintenance", "knowledge", "compliance", "it", "other"],
+          "enum": ["treasury", "accounting", "budget", "pricing", "risk", "security", "privacy", "ethics", "labour", "partner", "service-delivery", "maintenance", "knowledge", "compliance", "it", "quality", "other"],
           "description": "The one subject it governs, so a reader finds the rule by topic instead of reading every policy"
         },
         "purpose": { "type": "string", "minLength": 1, "description": "What it is for, in a sentence (ISO 37301 5.2: appropriate to the purpose of the organisation)" },
@@ -42,6 +42,10 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "name": { "type": "string", "minLength": 1 },
+              "kind": {
+                "enum": ["legal", "regulatory", "political", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"],
+                "description": "The kind of risk the limit is for. Left out when the limit holds for every kind, or is not about risk"
+              },
               "amount": {
                 "type": "object", "required": ["value", "currency"], "additionalProperties": false,
                 "properties": { "value": { "type": "number" }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
@@ -133,6 +137,16 @@
         "connection": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The it/connections id of the tool that enforces it or leaves its evidence, when one does" },
         "tested_every": { "enum": ["monthly", "quarterly", "annual", "never"], "description": "How often a control test is due. A control nobody has tried is an intention" },
         "evidence": { "type": "string", "description": "What one run of it leaves behind that a test can read, named as a record route or a place, never a credential" },
+        "evidence_kept_for": {
+          "type": "object",
+          "required": ["years", "rule"],
+          "additionalProperties": false,
+          "properties": {
+            "years": { "type": "number", "exclusiveMinimum": 0, "description": "How many years the proof is kept" },
+            "rule": { "type": "string", "minLength": 1, "description": "The rule that asks for it, cited, or the obligation as a record route" }
+          },
+          "description": "How long the proof this control leaves is kept, and the rule that asks for it"
+        },
         "policy_rules": {
           "type": "array",
           "description": "The policy rules this control puts into practice",
@@ -211,6 +225,16 @@
         "reported_on": { "type": "string", "format": "date" },
         "findings": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The audit finding ids it raised" },
         "conclusion": { "type": "string", "description": "What the audit concluded, in a sentence (ISO 19011 6.4.9)" },
+        "limitations": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "taken_for_granted": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What was taken as true and not checked" },
+            "not_looked_at": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What could not be looked at, and why" },
+            "sureness": { "enum": ["high", "medium", "low"], "description": "How sure the assessors are of what they found" }
+          },
+          "description": "How far a reader can trust the audit: what was taken as true, what was not seen and how sure the assessors are"
+        },
         "report": { "type": "string", "description": "Where the report itself sits, as a record route or an artifact id" },
         "tests": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "uniqueItems": true, "description": "The control test ids run for this audit" }
       },
@@ -483,15 +507,17 @@
     {
       "id": "exercise",
       "title": "Continuity exercise",
-      "description": "One run of a continuity plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first.",
+      "description": "One run of a continuity plan or an emergency plan, planned against the plan's limits before anything is done: what it had to show, what it actually took, what was lost and which step failed. Anything touching live data, a customer or a production account is approved by a person first.",
       "folder": "legal/exercises",
       "data": "transactional",
       "lifecycle": "run",
       "standard": "ISO 22301:2019 clause 8.5, exercise programme",
       "writer": "function",
-      "required": ["plan", "kind", "objective"],
+      "required": ["kind", "objective"],
+      "at_least_one_of": ["plan", "emergency_plan"],
       "properties": {
         "plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The continuity plan id exercised" },
+        "emergency_plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The emergency plan the drill tests" },
         "title": { "type": "string" },
         "kind": { "enum": ["walkthrough", "tabletop", "restore-test", "failover", "full"], "description": "From a discussion to a live run, in order of how much it touches" },
         "objective": { "type": "string", "minLength": 1, "description": "What the exercise must show against the plan's limits, written before anything runs, including what the exercise itself could break" },
@@ -529,6 +555,7 @@
       },
       "refs": [
         { "field": "plan", "to": "continuity-plan" },
+        { "field": "emergency_plan", "to": "emergency-plan" },
         { "field": "raises[]", "to": "risk" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.4, "platform": 0.6 },
@@ -678,6 +705,458 @@
       ],
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "A letter from an authority carries a deadline, and the notice, the clock and the answer belong in one place a person can find in a hurry"
+    },
+    {
+      "id": "insurance-review",
+      "title": "Insurance review",
+      "description": "On this day, these policies would pay this much of these losses, and would not pay for that. It is one dated look. The next look is a new record that follows it.",
+      "folder": "legal/insurance-reviews",
+      "data": "transactional",
+      "lifecycle": "document",
+      "standard": "ISO 31000:2018 clause 6.5, risk treatment; APQC PCF 8.0 element 18129",
+      "writer": "function",
+      "source_role": "of-record",
+      "required": ["reviewed_on", "losses", "policies"],
+      "properties": {
+        "reviewed_on": { "type": "string", "format": "date", "description": "The day the cover was looked at. Every statement here is as of this day" },
+        "previous": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The look this one follows" },
+        "losses": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each loss the business could not bear alone, with what a policy would pay of it",
+          "items": {
+            "type": "object",
+            "required": ["risk", "cover"],
+            "additionalProperties": false,
+            "properties": {
+              "risk": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+$",
+                "description": "The loss the business could not bear alone. How likely and how costly it is stays on the risk"
+              },
+              "cover": { "enum": ["full", "part", "none"], "description": "How much of it a policy would pay, read from the policy. A loss with none is written down" },
+              "contracts": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The policies that would pay" },
+              "gap": { "type": "string", "minLength": 1, "description": "What the business would still pay" }
+            }
+          }
+        },
+        "policies": {
+          "type": "array",
+          "description": "Each policy read for this review. Empty when the business has none",
+          "items": {
+            "type": "object",
+            "required": ["contract"],
+            "additionalProperties": false,
+            "properties": {
+              "contract": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The policy. Its insurer, price and end date stay on the contract" },
+              "pays_for": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What it pays for, read from the policy" },
+              "leaves_out": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What it does not pay for, read from the policy" },
+              "limit": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "The most it pays"
+              },
+              "deductible": {
+                "type": "object",
+                "required": ["value", "currency"],
+                "additionalProperties": false,
+                "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+                "description": "What the business pays first"
+              }
+            }
+          }
+        },
+        "required_cover": {
+          "type": "array",
+          "description": "Cover that a law, a lease or a contract makes the business carry",
+          "items": {
+            "type": "object",
+            "required": ["what", "asked_by"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The cover asked for, and how much of it" },
+              "asked_by": { "type": "string", "minLength": 1, "description": "The obligation, lease or contract that asks for it, as a record route" },
+              "met": { "type": "boolean", "description": "Whether a policy in force gives it" }
+            }
+          }
+        },
+        "should_change": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "description": "What should change, each one something a person can say yes or no to"
+        },
+        "decision": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Where a person settled the changes" }
+      },
+      "refs": [
+        { "field": "previous", "to": "insurance-review" },
+        { "field": "losses[].risk", "to": "risk" },
+        { "field": "losses[].contracts[]", "to": "contract" },
+        { "field": "policies[].contract", "to": "contract" },
+        { "field": "decision", "to": "decision-record" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.4, "platform": 0.6 },
+      "why": "Cover nobody has read is a guess, and the loss it leaves out is found on the day it happens"
+    },
+    {
+      "id": "damage-study",
+      "title": "Damage study",
+      "description": "This harm was done here, and the evidence shows these causes. It is one inquiry that opens and closes.",
+      "folder": "legal/damage-studies",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "IEC 62740:2015, root cause analysis; APQC PCF 8.0 element 11205",
+      "writer": "function",
+      "source_role": "of-record",
+      "required": ["started_from", "damage", "investigated_by", "began_on"],
+      "properties": {
+        "started_from": {
+          "type": "string",
+          "minLength": 1,
+          "description": "The incident, postmortem, support case or audit finding that showed the harm, as a record route"
+        },
+        "investigated_by": {
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
+          "minItems": 1,
+          "description": "Who did the study, by people record id or by the name of the firm"
+        },
+        "began_on": { "type": "string", "format": "date", "description": "The day they began" },
+        "ordered_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who asked for the study" },
+        "privileged": { "type": "boolean", "description": "True when counsel asked for it, so it goes into nothing public" },
+        "damage": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each thing harmed, where it is and how far the harm has spread",
+          "items": {
+            "type": "object",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The land, building, thing or group of people harmed. A person is never named" },
+              "where": { "type": "string", "minLength": 1, "description": "Where it is" },
+              "how_badly": { "type": "string", "minLength": 1, "description": "How bad it is, measured where it can be" },
+              "spread": { "type": "string", "minLength": 1, "description": "What got into the place and how far it has gone, when something did" }
+            }
+          }
+        },
+        "country": { "type": "string", "pattern": "^[A-Z]{2}$", "description": "The country it happened in" },
+        "country_facts": {
+          "type": "array",
+          "description": "What about the country bears on the cause",
+          "items": {
+            "type": "object",
+            "required": ["fact", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "fact": { "type": "string", "minLength": 1, "description": "What bears on the cause there: its weather, its laws or its ways" },
+              "source": { "type": "string", "minLength": 1, "description": "Where that is written" }
+            }
+          }
+        },
+        "evidence": {
+          "type": "array",
+          "description": "Everything the study rests on, each with a name the causes point at",
+          "items": {
+            "type": "object",
+            "required": ["id", "kind", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "description": "Its name inside this study" },
+              "kind": { "enum": ["sample", "record", "account"], "description": "A sample taken, a paper or data, or what a person said" },
+              "what": { "type": "string", "minLength": 1, "description": "What it shows" },
+              "where": { "type": "string", "minLength": 1, "description": "Where it is kept: a record route, a lab report or a place" },
+              "taken_on": { "type": "string", "format": "date", "description": "The day it was taken or heard" }
+            }
+          }
+        },
+        "causes": {
+          "type": "array",
+          "description": "What the evidence shows did it. Empty while nothing is shown yet",
+          "items": {
+            "type": "object",
+            "required": ["kind", "what", "evidence"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["environmental", "physical", "social"], "description": "What kind of cause it is" },
+              "what": { "type": "string", "minLength": 1, "description": "What did it, named as a condition and never as a person" },
+              "since": { "type": "string", "minLength": 1, "description": "Since when, as closely as the evidence shows" },
+              "evidence": {
+                "type": "array",
+                "minItems": 1,
+                "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+                "description": "What shows it. A cause nothing shows is a guess and is not listed"
+              }
+            }
+          }
+        },
+        "ruled_out": {
+          "type": "array",
+          "description": "Causes looked at and set aside",
+          "items": {
+            "type": "object",
+            "required": ["what", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "A cause looked at and set aside" },
+              "why": { "type": "string", "minLength": 1, "description": "What shows it was not this" }
+            }
+          }
+        },
+        "corrective_action": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The plan that treats the cause" }
+      },
+      "refs": [{ "field": "ordered_by", "to": "people" }, { "field": "corrective_action", "to": "corrective-action" }],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.1, "scale": 0.2, "platform": 0.4 },
+      "why": "A repair that starts before the cause is known fixes the wrong thing, and the evidence for the cause goes first"
+    },
+    {
+      "id": "risk-activity-review",
+      "title": "Risk activity review",
+      "description": "On this day this person looked back at what is done about this risk, and changed this for that reason. It is one dated look back, written once.",
+      "folder": "legal/risk-activity-reviews",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ISO 31000:2018 clause 6.6, monitoring and review; NIST IR 8286A, inherent and residual risk",
+      "writer": "function",
+      "source_role": "of-record",
+      "required": ["risk", "reviewed_on", "reviewed_by", "activities", "conclusion"],
+      "properties": {
+        "risk": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The risk looked back on. How likely and how costly it is now stays on the risk" },
+        "reviewed_on": { "type": "string", "format": "date", "description": "The day of the review" },
+        "reviewed_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who did it" },
+        "activities": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Each thing done about the risk, and whether to keep it",
+          "items": {
+            "type": "object",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "One thing done about the risk" },
+              "control": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The control, when it is a standing one. Its tests say whether it works" },
+              "worth_it": { "type": "boolean", "description": "Whether it is worth what it costs" },
+              "why": { "type": "string", "minLength": 1, "description": "Why it is or is not worth keeping" }
+            }
+          }
+        },
+        "untreated": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "likelihood": {
+              "type": "object",
+              "required": ["low", "high"],
+              "additionalProperties": false,
+              "properties": {
+                "low": { "type": "number", "minimum": 0, "maximum": 1, "description": "The low end of the chance with none of the activities, as a probability" },
+                "high": { "type": "number", "minimum": 0, "maximum": 1, "description": "The high end" }
+              },
+              "description": "The chance it happens in the next 12 months with none of the activities, as a 90% range of probabilities"
+            },
+            "impact": {
+              "type": "object",
+              "required": ["low", "high", "currency"],
+              "additionalProperties": false,
+              "properties": {
+                "low": { "type": "number", "minimum": 0, "description": "The low end of the cost with none of the activities" },
+                "high": { "type": "number", "minimum": 0, "description": "The high end" },
+                "currency": { "type": "string", "pattern": "^[A-Z]{3}$", "description": "The three letter currency code" }
+              },
+              "description": "What it would cost with none of the activities, as a 90% range"
+            }
+          },
+          "description": "How the risk would stand with none of the activities, as ranges"
+        },
+        "changes": {
+          "type": "array",
+          "description": "What was added, changed or stopped because of this review. Empty when nothing was",
+          "items": {
+            "type": "object",
+            "required": ["act", "what", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "act": { "enum": ["added", "changed", "stopped"], "description": "What kind of change it is" },
+              "what": { "type": "string", "minLength": 1, "description": "What was added, changed or stopped" },
+              "why": { "type": "string", "minLength": 1, "description": "Why" }
+            }
+          }
+        },
+        "conclusion": { "type": "string", "minLength": 1, "description": "What the plan should say from now on" },
+        "decision": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Where a person settled the changes, when they needed one" }
+      },
+      "refs": [
+        { "field": "risk", "to": "risk" },
+        { "field": "reviewed_by", "to": "people" },
+        { "field": "activities[].control", "to": "control" },
+        { "field": "decision", "to": "decision-record" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.4, "platform": 0.6 },
+      "why": "What is done about a risk goes on costing money until somebody looks back and says whether it is worth it"
+    },
+    {
+      "id": "obligation-assessment",
+      "title": "Obligation assessment",
+      "description": "On this day this rule was judged to hold the business, or not to, for this reason. The same rule is judged again when the business or the rule changes, and each judgment is kept.",
+      "folder": "legal/obligation-assessments",
+      "data": "transactional",
+      "lifecycle": "document",
+      "standard": "ISO 37301:2021 clauses 4.5 and 4.6",
+      "writer": "function",
+      "source_role": "of-record",
+      "required": ["rule", "assessed_on", "assessed_by", "asks", "reach"],
+      "properties": {
+        "rule": { "type": "string", "minLength": 1, "description": "The rule judged, cited so a reader can find it" },
+        "assessed_on": { "type": "string", "format": "date", "description": "The day it was judged" },
+        "assessed_by": { "type": "string", "minLength": 1, "description": "Who judged it: a people record id, or the adviser by name." },
+        "asks": { "type": "string", "minLength": 1, "description": "What the rule asks of the business, in a sentence" },
+        "reach": {
+          "type": "object",
+          "required": ["holds", "why"],
+          "additionalProperties": false,
+          "properties": {
+            "holds": {
+              "enum": ["yes", "in-part", "no", "not-yet", "not-settled"],
+              "description": "Whether it holds the business. `not-yet` is a rule still to come, or one the business will meet when it grows"
+            },
+            "why": { "type": "string", "minLength": 1, "description": "Why: where the business sells, what it makes, whom it employs or what it signed" },
+            "from": {
+              "type": "string",
+              "minLength": 1,
+              "description": "The day or the event from which a rule that reads `not-yet` will hold, such as 2027-08-01 or the first hire"
+            }
+          },
+          "description": "Whether the rule holds the business, and why"
+        },
+        "largest_penalty": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "sum": {
+              "type": "object",
+              "required": ["value", "currency"],
+              "additionalProperties": false,
+              "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+              "description": "The most the rule itself lets anyone charge for one breach, when it names a sum"
+            },
+            "otherwise": { "type": "string", "minLength": 1, "description": "What else the rule allows, such as an order to stop" }
+          },
+          "description": "The most the rule lets anyone do about one breach"
+        },
+        "held_in": {
+          "type": "object",
+          "additionalProperties": false,
+          "properties": {
+            "obligation": {
+              "type": "string",
+              "pattern": "^[a-z0-9-]+$",
+              "description": "The duty, once it is in the register. A rule that does not hold the business has none"
+            },
+            "permit": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The permit whose conditions set it" },
+            "contract": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The contract that sets it" }
+          },
+          "description": "The record that carries the duty once the rule holds the business"
+        },
+        "touches": {
+          "type": "array",
+          "description": "Each thing in the business the rule touches",
+          "items": {
+            "type": "object",
+            "required": ["kind"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": {
+                "enum": ["system", "data", "people", "product", "supplier", "substance", "unit", "policy", "control"],
+                "description": "What sort of thing it touches"
+              },
+              "record": { "type": "string", "minLength": 1, "description": "The thing it touches, as a record route" },
+              "what": { "type": "string", "minLength": 1, "description": "The thing in a few words, when no record holds it; people as a group, never by name" }
+            }
+          }
+        },
+        "cost_to_meet": {
+          "type": "object",
+          "required": ["value", "currency"],
+          "additionalProperties": false,
+          "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } },
+          "description": "What meeting it is expected to cost, before a budget line exists for it"
+        },
+        "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The earlier judgment of the same rule" }
+      },
+      "refs": [
+        { "field": "held_in.obligation", "to": "obligation" },
+        { "field": "held_in.permit", "to": "permit" },
+        { "field": "held_in.contract", "to": "contract" },
+        { "field": "supersedes", "to": "obligation-assessment" }
+      ],
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.7 },
+      "why": "A rule judged not to apply is judged again from nothing each year when nobody wrote down why"
+    },
+    {
+      "id": "rule-watch",
+      "title": "Rule watch",
+      "description": "The business reads these sources for new rules on this subject, this often, and last did so on this day. It is one standing arrangement for each subject, kept current. Each reading is a change to it on the timeline.",
+      "folder": "legal/rule-watches",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "ISO 37301:2021 clause 4.5",
+      "writer": "function",
+      "source_role": "of-record",
+      "required": ["subject", "sources", "how_often"],
+      "properties": {
+        "subject": { "type": "string", "minLength": 1, "description": "The subject of law watched, in the business's own words" },
+        "rule_makers": {
+          "type": "array",
+          "description": "The governments and agencies whose rules count for this subject",
+          "items": {
+            "type": "object",
+            "required": ["name"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "description": "A government or agency whose rules count, by name" },
+              "jurisdiction": {
+                "type": "string",
+                "pattern": "^[A-Z]{2}(-[A-Z0-9]{1,3})?$",
+                "description": "Where its rules reach, as an ISO 3166 code such as US or US-TX"
+              }
+            }
+          }
+        },
+        "sources": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Where new rules are read",
+          "items": {
+            "type": "object",
+            "required": ["name", "url"],
+            "additionalProperties": false,
+            "properties": {
+              "name": { "type": "string", "minLength": 1, "description": "Where its rules are read, by name" },
+              "url": { "type": "string", "pattern": "^https?://", "description": "The address it is read at" }
+            }
+          }
+        },
+        "reader": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The role that reads the sources" },
+        "how_often": { "enum": ["weekly", "monthly", "quarterly", "annual"], "description": "How often they are read" },
+        "last_read": {
+          "type": "object",
+          "required": ["on", "obligations"],
+          "additionalProperties": false,
+          "properties": {
+            "on": { "type": "string", "format": "date", "description": "The day they were last read" },
+            "obligations": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+              "description": "The duties added or changed because of it. Empty when nothing new was found"
+            }
+          },
+          "description": "The last time the sources were read, and what came of it"
+        }
+      },
+      "refs": [{ "field": "reader", "to": "role" }, { "field": "last_read.obligations[]", "to": "obligation" }],
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.4, "platform": 0.6 },
+      "why": "A new rule reaches a business through a source somebody reads, and a source nobody has read for a year looks the same as no news"
     }
   ]
 }

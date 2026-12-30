@@ -1,0 +1,180 @@
+{
+  "kind": "emergency-plan",
+  "machine": {
+    "from_schema": "emergency-plan"
+  },
+  "events": [
+    {
+      "kind": "create",
+      "payload": "emergency-plan",
+      "sender": "code"
+    },
+    {
+      "kind": "submit",
+      "payload": "emergency-plan",
+      "sender": "code"
+    },
+    {
+      "kind": "revise",
+      "payload": "emergency-plan",
+      "sender": "code"
+    },
+    {
+      "kind": "approve",
+      "payload": "emergency-plan",
+      "sender": "person"
+    },
+    {
+      "kind": "supersede",
+      "payload": "emergency-plan",
+      "sender": "person"
+    },
+    {
+      "kind": "retire",
+      "payload": "emergency-plan",
+      "sender": "person"
+    }
+  ],
+  "invariants": [
+    {
+      "name": "a model never moves the record",
+      "tla": "AgentNeverMoves",
+      "predicate": "mayFire in packages/statechart/src/machine.ts over the by column of packages/naive/src/records/emergency-plan.schema.json: false for an agent on every event (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla)"
+    },
+    {
+      "name": "a person's state is reached by a person",
+      "tla": "PersonOnly",
+      "predicate": "mayFire: an event by person fires only for a person actor; an agent's attempt is held (docs/master/D2-element-and-record-type-modules-in-effect/models/record-types/Document.tla)"
+    }
+  ],
+  "operations": [
+    {
+      "name": "draft emergency-plan",
+      "effect": "outside",
+      "failures": [
+        {
+          "failure": "the model cannot be reached or times out",
+          "error": "CannotRun",
+          "recovery": "retry"
+        },
+        {
+          "failure": "the model's answer is not a valid record",
+          "error": "SchemaInvalid",
+          "recovery": "request"
+        }
+      ],
+      "idempotency_key": "the step's Activity id in its workflow run, so a replay never asks twice",
+      "span": "step",
+      "attributes": [
+        "engine",
+        "operation",
+        "record",
+        "run"
+      ]
+    },
+    {
+      "name": "write emergency-plan",
+      "effect": "write",
+      "failures": [
+        {
+          "failure": "the record does not match its schema",
+          "error": "SchemaInvalid",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the event has no row from the record's state, or the actor may not fire it and it is refused",
+          "error": "Refused",
+          "recovery": "fail"
+        },
+        {
+          "failure": "the file changed while the write was checked",
+          "error": "VersionConflict",
+          "recovery": "retry"
+        }
+      ],
+      "idempotency_key": "the act id of the signed act; the door writes an act id once",
+      "span": "door.act",
+      "attributes": [
+        "business",
+        "act",
+        "seq",
+        "record",
+        "event"
+      ]
+    }
+  ],
+  "services": [
+    {
+      "service": "VentureFs",
+      "methods": [
+        "readText",
+        "writeText",
+        "exists"
+      ],
+      "test_layer": "MemoryFs"
+    },
+    {
+      "service": "Model",
+      "methods": [
+        "ask"
+      ],
+      "test_layer": "ModelFake"
+    }
+  ],
+  "records": [
+    {
+      "type": "emergency-plan",
+      "route": "<business>/capabilities/emergency-plans/<id>.json",
+      "writer": "13.9.3.3",
+      "owner": "13.9",
+      "version": 1,
+      "migration_from": null
+    }
+  ],
+  "derived": [],
+  "fixtures": [
+    {
+      "path": "packages/naive/src/engine/kinds/record-acts-test.ts",
+      "scenario": "Document-anyone.cfg, carried to a person's act: an agent fires approve on a emergency-plan that is in-review",
+      "end_state": "the emergency-plan stays in-review: the attempt is held for a person"
+    }
+  ],
+  "model_steps": [
+    {
+      "step": "draft emergency-plan",
+      "prompt": "the questions of packages/naive/src/engine/generators/emergency-plan.ts (describe), answered from the records the writing activity reads and from what the person said",
+      "output": "emergency-plan",
+      "check": "catalogGenerator(\"emergency-plan\").draft validates the answer against packages/naive/src/records/emergency-plan.schema.json; code writes it only when valid",
+      "fixture": "none yet: no program writes this record, and the stand-in for the model comes with the programs"
+    }
+  ],
+  "time": {
+    "clock_reads": [],
+    "ordering_key": "the timeline seq of each act on the record",
+    "concurrent_writes": "two acts on one record are ordered by timeline seq, and the second is refused when no row leads from the new state; a program's draft names the version it was written from, and the door refuses it with VersionConflict when the record changed; a person's write that names the version it was made from is refused the same way"
+  },
+  "terms": [
+    "emergency plan",
+    "risk",
+    "draft",
+    "act"
+  ],
+  "scope": {
+    "paths": [
+      "packages/naive/src/records/emergency-plan.schema.json",
+      "packages/naive/src/engine/generators/emergency-plan.ts"
+    ],
+    "non_goals": [
+      "the drills held: exercise is Risk and compliance's record, and it names the emergency plan it tests",
+      "the timers its dates would start"
+    ],
+    "prerequisites": []
+  },
+  "open": [],
+  "not_applicable": [
+    {
+      "item": 7,
+      "reason": "no field of emergency-plan is computed from its other fields; every field is written"
+    }
+  ]
+}

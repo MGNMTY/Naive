@@ -1,5 +1,5 @@
 ---- MODULE Case ----
-\* The shared case lifecycle of these schema-generated kinds: incident.
+\* The shared case lifecycle of these schema-generated kinds: incident, ehs-event.
 \* Written from their transitions blocks, one row per move. who: person, system (code), draft (an `anyone` event that
 \* writes a draft), act (an `anyone` event that commits or records something).
 EXTENDS Naturals, Sequences

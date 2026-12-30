@@ -15,6 +15,7 @@ import { CorrectiveAction } from "../../../../records/types/corrective-action.re
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { LegalHold } from "../../../../records/types/legal-hold.record.ts";
 import { LegalMatter } from "../../../../records/types/legal-matter.record.ts";
+import { LegalOpinion } from "../../../../records/types/legal-opinion.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
@@ -29,7 +30,7 @@ const LegalQuestionAsked = owed("legal-question-asked", "trigger", "a request wi
 // APQC PCF 8.0, element 11204, name: "Investigate legal aspects"
 // APQC PCF 8.0, element 11204, definition: "Examining regulatory and legislative frameworks. Obligate the organization to remediate any damages through compensations, fines, and any other remedial efforts necessitated to correct the situations. Analyze local environmental laws, binding international covenants, etc. in order to examine legal accuracy about the rules and procedures."
 // Ours, printed from the slots below, name: "Make the assessment of the business's legal position after harm or in a dispute"
-// Ours, printed from the slots below, definition: "Make the assessment of the business's legal position after harm or in a dispute, so that whether the business's legal position after harm or in a dispute is good enough is known from evidence, and something is done about it. What is looked at is stated by the legal matter record. It is held against the obligation record and the contract record. The evidence is stated by the corrective action record, the authority notice record and the legal hold record. What was found is stated by the legal matter record. Who judges is stated by the legal matter record and the decision rights record. What is done about it is stated by the engage counsel decision and the legal hold record. It starts when a remediation opens a legal question, a dispute opens a legal question, a claim opens a legal question, an authority notice opens a legal question or another function asks a legal question. It reads the corrective action, authority notice, contract, risk and obligation records. It is held to the decision rights and privilege records. The risk and compliance agent performs it. It writes the legal matter and legal hold records. It records the engage counsel decision. It raises a counsel relationship request."
+// Ours, printed from the slots below, definition: "Make the assessment of the business's legal position after harm or in a dispute, so that whether the business's legal position after harm or in a dispute is good enough is known from evidence, and something is done about it. What is looked at is stated by the legal matter record. It is held against the obligation record and the contract record. The evidence is stated by the corrective action record, the authority notice record and the legal hold record. What was found is stated by the legal matter record. Who judges is stated by the legal matter record and the decision rights record. What is done about it is stated by the engage counsel decision and the legal hold record. It starts when a remediation opens a legal question, a dispute opens a legal question, a claim opens a legal question, an authority notice opens a legal question or another function asks a legal question. It reads the corrective action, authority notice, contract, risk and obligation records. It is held to the decision rights and privilege records. The risk and compliance agent performs it. It writes the legal opinion, legal matter and legal hold records. It records the engage counsel decision. It raises a counsel relationship request."
 export const e11_3_4: Element = {
   id: "11.3.4", level: 3, parent: E11_3,
   pcf_id: 11204,
@@ -42,13 +43,14 @@ export const e11_3_4: Element = {
     by: proposed([{ record: LegalMatter }, { record: DecisionRights }], TEMPLATE_DRAFT),
     next: proposed([{ decision: EngageCounselDecision }, { record: LegalHold }], TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([
+  outputs: [
+    { record: LegalOpinion, type: "stored", place: "inside" },
     { record: LegalMatter, type: "stored", place: "inside" },
     { record: LegalHold, type: "stored", place: "inside" },
     { record: EngageCounselDecision, type: "stored", place: "inside" },
     { record: CounselRelationshipRequest, type: "stored", place: "inside" },
-  ], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  ],
+  output_types: ["stored"],
   inputs: proposed([
     { record: CorrectiveAction, place: "inside" },
     { record: AuthorityNotice, place: "inside" },

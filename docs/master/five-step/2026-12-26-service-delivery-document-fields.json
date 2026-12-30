@@ -117,6 +117,11 @@
       "paths": "test.ts",
       "verdict": "keep",
       "why": "Names the tests that hold the change."
+    },
+    {
+      "paths": "packages/daedalus/src/testing/shard-seconds.ts",
+      "verdict": "keep",
+      "why": "The planner that shares the test steps over machines needs a weight for each new step, because a check allows one step in ten without."
     }
   ]
 }

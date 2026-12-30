@@ -2,7 +2,7 @@
 
 Up: [the Risk and compliance view](README.md)
 
-How the kinds with a lifecycle of their own move, and what happens when two people move one at once.
+How the kinds with a lifecycle of their own move, how a duty reaches another function's policy, and what happens when two people move one at once.
 
 ## The moves
 
@@ -27,6 +27,44 @@ stateDiagram-v2
 ```
 
 Two people moving one of these records at once: the first write lands, and the second is refused because the record moved since it was judged. A process that dies halfway leaves the record in a state the table has, with its timeline line missing and never one too many. [`Write.tla`](../D2-element-and-record-type-modules-in-effect/models/record-types/Write.tla) holds both rules and [`obligations-door-test.ts`](../../../packages/naive/src/interfaces/tests/obligations-door-test.ts) runs them.
+
+### Scenario 3: a new duty is reflected in another function's policy (11.2.2)
+
+Trigger: 11.2.2.3 finds a new duty on customer data that IT's access policy does not meet. Where: the hosted working copy. Nodes: `workflow-run:R`, `request:RO14`, `policy:P` (IT's, approved) and `policy:P2`. Not one step of this scenario is in code. (drafted, person confirms)
+
+```mermaid
+sequenceDiagram
+  box Outside
+    participant F as Founder
+  end
+  box Hosted
+    participant R as Run of 11.2.2
+    participant D as Door
+    participant I as IT 8.0
+  end
+  R->>D: write the obligation
+  R->>D: raise request RO14 (reflect the duty in the access policy)
+  Note over D: request RO14: absent to open
+  D->>I: route RO14 to the function that writes policy P
+  I->>D: draft and submit policy P2 (code)
+  Note over D: policy P2: absent to draft to in-review
+  F->>D: approve P2 (a signed act)
+  Note over D: policy P2: in-review to approved, P: approved to superseded
+  Note over D: request RO14: open to answered
+  alt 11.2.2 writes IT's policy itself
+    R->>D: write policy P
+    D-->>R: refused: P is written by IT
+  end
+```
+
+1. 11.2.2 runs. Node `workflow-run:R`: none to running. It records the duty as an obligation. Node `obligation:O`: absent to upcoming (`record`).
+2. 11.2.2.5 compares the duty with the policies that bind IT and finds the gap. It raises RO14 through the door. Node `request:RO14`: absent to open.
+3. The door routes it to IT, the function that writes policy P. IT's element drafts the amendment and puts it forward. Node `policy:P2`: absent to draft (`create`, code), then draft to in-review (`submit`, code).
+4. A person approves it. Node `policy:P2`: in-review to approved, and node `policy:P`: approved to superseded (both a person's acts). Node `request:RO14`: open to answered.
+5. 11.4.5 compiles IT's control set again. It cites `policy:P2` by id and stores no fact of its own, so it has no node and is computed on read.
+6. Failure: a step of 11.2.2 writes policy P itself. The door refuses it, because P names IT as the function that writes it. Node `policy:P` stays approved. The refusal waits on condition RC-4.
+7. IT never answers: node `request:RO14` stays open, and the compliance position of 11.2.2.4 shows the duty unmet. The request's own wait rule applies (the inputs and requests view).
+8. End: IT's policy meets the duty, a person approved it, and IT's control set cites it.
 
 ### Scenario 4: two people act on one duty, and a process dies (11.2.2)
 

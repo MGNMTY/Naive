@@ -2045,7 +2045,7 @@
      "item": "Any accident on site",
      "state": "absent",
      "fix": "add-field",
-     "note": "site-diary.found[] holds what was unsafe and stops[] why work was stopped, and neither has a field for a person hurt. incident.kind has only service, security, privacy, delivery and other, so an injury can be filed and its severity cannot. The drafted ehs-event holds it in kind, severity, happened_on; candidate: ehs-event",
+     "note": "site-diary.found[] holds what was unsafe and stops[] why work was stopped, and neither has a field for a person hurt. incident.kind has only service, security, privacy, delivery and other, so an injury can be filed and its severity cannot. ehs-event holds it in kind, harm[].level and happened_on; candidate: ehs-event",
      "fields": [],
      "holder": null
     },
@@ -2588,7 +2588,7 @@
      "item": "Each accident, near miss or hazard reported",
      "state": "absent",
      "fix": "add-field",
-     "note": "access-grant.returned.method can say a key was lost and nothing more; the owed act report-hazard has incident as its nearest record, which cannot say how badly a person was hurt. Not on the sheet that was read; injury reporting is a legal duty in itself. The drafted ehs-event holds it in kind, severity, what_happened; candidate: ehs-event. Part of this is not in the source of this row (accidents and near misses, and hazards reported while the work goes on): our own addition.",
+     "note": "access-grant.returned.method can say a key was lost and nothing more; the owed act report-hazard has incident as its nearest record, which cannot say how badly a person was hurt. Not on the sheet that was read; injury reporting is a legal duty in itself. ehs-event holds it in kind, harm[].level and what_happened; candidate: ehs-event. Part of this is not in the source of this row (accidents and near misses, and hazards reported while the work goes on): our own addition.",
      "fields": [],
      "holder": null
     }
@@ -5638,7 +5638,7 @@
      "item": "What each one demands, in plain words",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.title names the duty and basis cites it, but no field says what the rule demands; a standing duty such as labelling every container has no due date to say it either. The drafted obligation-assessment holds it in asks; candidate: obligation-assessment",
+     "note": "obligation.title names the duty and basis cites it, but no field says what the rule demands; a standing duty such as labelling every container has no due date to say it either. obligation-assessment holds it in asks; candidate: obligation-assessment",
      "fields": [],
      "holder": null
     },
@@ -5646,7 +5646,7 @@
      "item": "What each one applies to: which material or activity, and whether it binds the business or its contractor",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation has no scope field: authority is who imposes it and owner is who files, signs or pays, so a rule cannot be traced to the hazardous substance it covers. The drafted obligation-assessment holds it in touches[].kind, touches[].hazardous_substance; candidate: obligation-assessment",
+     "note": "obligation has no scope field: authority is who imposes it and owner is who files, signs or pays, so a rule cannot be traced to the hazardous substance it covers. obligation-assessment holds it in touches[].kind and touches[].record; candidate: obligation-assessment",
      "fields": [],
      "holder": null
     },
@@ -5670,7 +5670,7 @@
      "item": "When each entry was last checked against the published rule",
      "state": "absent",
      "fix": "add-field",
-     "note": "obligation.last_met is when the duty was done and due_date when it is next owed; neither says when the rule itself was last checked for changes, which the companion procedure asks for every three months. Not in the source of this row: our own addition. The drafted obligation-assessment holds it in assessed_on; candidate: obligation-assessment",
+     "note": "obligation.last_met is when the duty was done and due_date when it is next owed; neither says when the rule itself was last checked for changes, which the companion procedure asks for every three months. Not in the source of this row: our own addition. obligation-assessment holds it in assessed_on; candidate: obligation-assessment",
      "fields": [],
      "holder": null
     },
@@ -5836,7 +5836,7 @@
      "item": "The records that were read as proof",
      "state": "absent",
      "fix": "add-field",
-     "note": "audit.report is where the finished report sits and findings lists faults; no field of audit or audit-finding lists what was read, and the owed audit-pack is a document kind, not a record. Not in the source of this row: our own addition. The drafted obligation-assessment holds it in met.evidence[].what; candidate: obligation-assessment",
+     "note": "audit.report is where the finished report sits and findings lists faults; no field of audit or audit-finding lists what was read, and the owed audit-pack is a document kind, not a record. Not in the source of this row: our own addition. obligation-assessment has no field for it either",
      "fields": [],
      "holder": null
     }

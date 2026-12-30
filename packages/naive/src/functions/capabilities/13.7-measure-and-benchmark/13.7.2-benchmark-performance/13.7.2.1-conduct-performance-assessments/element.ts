@@ -7,11 +7,12 @@ import { BenchmarkSourcesDecision, CapabilitiesAgent } from "../../../../shared/
 import { BenchmarkComparison } from "../../../../../records/types/benchmark-comparison.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { Metric } from "../../../../../records/types/metric.record.ts";
+import { PerformanceAssessment } from "../../../../../records/types/performance-assessment.record.ts";
 
 // APQC PCF 8.0, element 11083, name: "Conduct performance assessments"
 // APQC PCF 8.0, element 11083, definition: "Measuring, researching, and recording the performance of people, processes, mechanisms, or other areas of the business that the organization wants to benchmark or track."
 // Ours, printed from the slots below, name: "Make the assessment of each area of work the business wants to compare"
-// Ours, printed from the slots below, definition: "Make the assessment of each area of work the business wants to compare, so that whether each area of work the business wants to compare is good enough is known from evidence, and something is done about it. What is looked at is stated by the metric record. It is held against the metric record. The evidence is stated by the metric reading record. What was found is stated by the benchmark comparison record. Who judges is stated by nothing, because code takes the figure from the readings and nobody is named to judge it. What is done about it is stated by the benchmark sources decision. It starts when a measure has a year of readings or the benchmark review falls due. It reads the metric and metric reading records. It is held to the rule that only public sources are used. The capabilities agent performs it. It writes the benchmark comparison record."
+// Ours, printed from the slots below, definition: "Make the assessment of each area of work the business wants to compare, so that whether each area of work the business wants to compare is good enough is known from evidence, and something is done about it. What is looked at is stated by the metric record. It is held against the metric record. The evidence is stated by the metric reading record. What was found is stated by the benchmark comparison record. Who judges is stated by nothing, because code takes the figure from the readings and nobody is named to judge it. What is done about it is stated by the benchmark sources decision. It starts when a measure has a year of readings or the benchmark review falls due. It reads the metric and metric reading records. It is held to the rule that only public sources are used. The capabilities agent performs it. It writes the benchmark comparison and performance assessment records."
 export const e13_7_2_1: Element = {
   id: "13.7.2.1", level: 4, parent: E13_7_2,
   pcf_id: 11083,
@@ -24,7 +25,7 @@ export const e13_7_2_1: Element = {
     by: proposed({ none: "code takes the figure from the readings and nobody is named to judge it" }, TEMPLATE_DRAFT),
     next: proposed({ decision: BenchmarkSourcesDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: BenchmarkComparison, type: "stored", place: "inside" }], CONTRACT_CHOICE),
+  outputs: proposed([{ record: BenchmarkComparison, type: "stored", place: "inside" }, { record: PerformanceAssessment, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
     { record: Metric, place: "inside" },
