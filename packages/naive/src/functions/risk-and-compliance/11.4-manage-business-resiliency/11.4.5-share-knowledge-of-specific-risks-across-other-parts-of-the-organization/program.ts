@@ -4,7 +4,7 @@
 import { Effect } from "effect";
 import { e11_4_5 } from "./element.ts";
 import { create, placeOf, ownRaised } from "../../../../engine/program/acts.ts";
-import { activity, has, process, task } from "../../../../engine/program/program.ts";
+import { activity, has, process, reaches, task } from "../../../../engine/program/program.ts";
 import { requestIdFor } from "../../../../engine/program/request-id.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { Request } from "../../../../records/types/request.record.ts";
@@ -38,5 +38,5 @@ export const program = process(e11_4_5, {
       },
     }),
   },
-  triggers: [{ kind: "request" }],
+  triggers: [reaches(CorrectiveAction, "completed", {}), { kind: "request" }],
 });
