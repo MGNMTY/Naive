@@ -47,7 +47,7 @@ import { anchorOf, entryId } from "./check-not-built.ts";
 import { driversIn, headerOf, linkTargets, resolveFrom, viewFindings } from "./check-view-header.ts";
 import { bindingPath, bindingRefs, readAllPartitionViews, sectionMisses } from "./check-view-sections.ts";
 import { pageOf, tablesIn, type Table } from "./gap-tables.ts";
-import { mainRef } from "../where.ts";
+import { mainRef } from "../../../effect-base/src/main-ref.ts";
 
 export const RULES = ["running code", "sections", "header", "gap table", "runtime view", "platform word", "binding terms"] as const;
 export type Rule = (typeof RULES)[number];

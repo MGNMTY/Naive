@@ -15,6 +15,7 @@ What every package shares: the tagged errors, the services that reach files, pro
 | [`src/findings.ts`](./src/findings.ts) | What a check started with `--findings` prints, its findings one by one, and how that is read back |
 | [`src/process.ts`](./src/process.ts) | The `Process` service, `NodeProcessLive`, `ProcessFake` and `runProcess` |
 | [`src/decision-log.ts`](./src/decision-log.ts) | Reads the decision log from one file per decision, and composes its bytes |
+| [`src/main-ref.ts`](./src/main-ref.ts) | Asks git which branch a change is compared with when nobody names one |
 | [`src/standard-names.ts`](./src/standard-names.ts) | The shapes a standard's name takes in a sentence |
 | [`src/tracer.ts`](./src/tracer.ts) | Span attribute helpers (`inSession`, `asKind`) and `memoryTracer` for tests |
 | [`src/run.ts`](./src/run.ts) | `CoreServices`, `CoreLive`, `exitCode`, `describe`, `runIn`, `unwrapExit`, `runPromise`, `runMain` and `runCliEffect`, for entry points only |
