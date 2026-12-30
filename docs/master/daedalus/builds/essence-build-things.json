@@ -80,6 +80,42 @@
         "at": "b6729c94bb1205283d01e9e0c7ea125d5c6a4593",
         "what": "Housekeeping. A build record has fields for the two answers now (EE-742), so the case that said no day is set asks for the day, 2026-12-29, and that a build planned from it is asked and one planned earlier is not. The date is the plan line's, where it was the record's first commit, because EE-742 says so. The case that both answers are open when a record says nothing keeps its assertion and also asks that a record which answers is read as it stands. No case is removed, so nothing is asked less.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "at": "d7144e9e089a99dfa1f815d9f9feef7115215a24",
+        "what": "Housekeeping, and a new line in a list. The items it names are in the standard's own words (EE-788) where they were in ours. The list of items left out gains the one that asks whether a task is for a team, a group or one person, which EE-736 left out and the list lacked. Every case asserts what it asserted before.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "d7144e9e089a99dfa1f815d9f9feef7115215a24",
+        "what": "Housekeeping, and extra cases. The items in the printed lines are in the standard's own words (EE-788) where they were in ours. The lines also say how many items of the standard have no answer yet, and the last case compares all of the lines where it compared the first three. No case is removed.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "at": "533e3574b113cdd1e04b8cadbb1a500482665252",
+        "what": "A clash with something agreed. The case that lists the items left out asks now that none is, because Torian put them back. A build is Described only once its specification is agreed, because the standard's item on being ready for development is asked now. The bug's case brings the facts of all its items. The fixtures carry the new facts, and there are extra cases for each new answer.",
+        "agreed_by": "EE-789"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "533e3574b113cdd1e04b8cadbb1a500482665252",
+        "what": "A clash with something agreed. The printed lines name the one item with no answer and how many the build is not asked, and they hold back on the new facts. The fixtures carry what is newly read, and there are extra cases for judgements, the day the items are asked from and the full list of items.",
+        "agreed_by": "EE-789"
+      },
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "at": "d6466ac65b7ec39d4ca65a9112bc85991afe9369",
+        "what": "A clash with something agreed. The case that named one item with no answer asks now that none is left without one, because the activities are described. It also reads what the answer says. No case is removed, so nothing is asked less.",
+        "agreed_by": "EE-791"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "d6466ac65b7ec39d4ca65a9112bc85991afe9369",
+        "what": "A clash with something agreed. The printed lines no longer name an item with no answer, because there is none. All the lines are still compared word for word.",
+        "agreed_by": "EE-791"
       }
     ]
   }

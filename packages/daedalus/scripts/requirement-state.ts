@@ -7,7 +7,8 @@
 //
 // `--run` runs each proof that has no recorded run on today's code, records it, then reads the states. `--only` keeps the
 // requirements whose id holds the text. The command exits 1 when a requirement is failing, and with `--all-passing` when any
-// is not passing, naming each.
+// is not passing, naming each. The two together run nothing while some requirement cannot pass whatever a run says, and
+// say so: the answer is no either way.
 //
 // Where requirements come from today: the rules of every kind contract, `docs/master/<view>/kinds/<kind>.json`
 // (`invariants`). A rule's proof is each test file its contract lists (`fixtures`) that names the rule by its model name.
@@ -189,7 +190,12 @@ export interface Asked {
   readonly run: boolean;
   /** Only the requirements whose id holds this text. */
   readonly only?: string;
+  /** Asked only whether every requirement passes: nothing is run when one of them cannot. */
+  readonly allPassing?: boolean;
 }
+
+/** Whether no run could make this requirement pass: its code is not there, nothing here proves it, or its proof stands in for a service. Pure. */
+export const cannotPass = (c: Claimed): boolean => c.absent.length > 0 || !("run" in c.proof) || "standsInFor" in c.proof;
 
 /** Every requirement with its state on the working folder as it is now. */
 export const readRequirements = Effect.fn("requirement-state.readRequirements")(function* (root: string, asked: Asked) {
@@ -217,7 +223,8 @@ export const readRequirements = Effect.fn("requirement-state.readRequirements")(
     return { requirements: claimed.map((c) => stateOf(c, own, current, plays)), own, current, unreadable };
   });
   const before = yield* read;
-  const owed = !asked.run ? [] : [...new Map(before.requirements.flatMap((r) => r.state === "not-built" || !("run" in r.proof) ? [] :
+  const cannot = asked.allPassing === true ? claimed.filter(cannotPass).length : 0;
+  const owed = !asked.run || cannot > 0 ? [] : [...new Map(before.requirements.flatMap((r) => r.state === "not-built" || !("run" in r.proof) ? [] :
     r.proof.run.filter((command) => !before.own.some((run) => named(run.command) === named(command) && before.current(run, r.files))).map((command) => [named(command), command] as const))).values()];
   const { recorded, moved } = owed.length === 0 ? { recorded: [], moved: [] } : yield* recordRuns(root, owed);
   const after = owed.length === 0 ? before : yield* read;
@@ -229,7 +236,7 @@ export const readRequirements = Effect.fn("requirement-state.readRequirements")(
     yield* fs.writeText(join(root, receipt), `${JSON.stringify({ service: reaches, run: r.run.command, at: r.run.at, ids }, null, 2)}\n`).pipe(Effect.mapError(failed(receipt)));
   }
   return {
-    requirements: after.requirements, unreadable: after.unreadable, ran: recorded.length, moved,
+    requirements: after.requirements, unreadable: after.unreadable, ran: recorded.length, moved, cannot: asked.run ? cannot : 0,
     commit: (yield* git(root, ["rev-parse", "--short", "HEAD"])).trim(),
     uncommitted: lines(yield* git(root, ["status", "--porcelain"])).length,
   };
