@@ -130,6 +130,14 @@
     "frozen": [
       "packages/daedalus/scripts/commit-gate-test.ts"
     ],
-    "agreed_by": "EE-787"
+    "agreed_by": "EE-787",
+    "corrections": [
+      {
+        "file": "packages/daedalus/scripts/commit-gate-test.ts",
+        "at": "8129f8d042d185e80dace320a4de6f3837d26680",
+        "what": "Two wrong examples. The example build is planned on 2026-12-30, and a build planned from 2026-12-29 on owes two more answers (EE-742): what was looked at before writing our own, and the outside systems it talks to. The example gives both now. The case with no main to compare with took away origin/main and left a local main, which the preflight now compares with when there is no other (EE-790), so the case takes both away. No assertion changes, so nothing is asked less.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
