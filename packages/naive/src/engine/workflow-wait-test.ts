@@ -82,13 +82,15 @@ const harness = join(ws, "harness.ts");
 const count = (dir: string) => join(ws, `${dir.split("/").at(-1)}-count.json`);
 // The stand-in agent: it writes a record for the step that reads what exists, and fails loudly on a person's step, which it must never be handed.
 writeFileSync(harness, `
-import { readFileSync, writeFileSync, existsSync } from "node:fs";
+import { readFileSync, renameSync, writeFileSync, existsSync } from "node:fs";
 import { call } from ${JSON.stringify(join(repo, "packages/naive/src/router/router.ts"))};
 const step = process.env.NAIVE_STEP;
 const where = process.env.NAIVE_WAIT_COUNT;
 const seen = existsSync(where) ? JSON.parse(readFileSync(where, "utf8")) : {};
 seen[step] = (seen[step] ?? 0) + 1;
-writeFileSync(where, JSON.stringify(seen));
+// The count is written beside its file and renamed over it, so a test that reads while the agent counts finds a whole count.
+writeFileSync(where + ".next", JSON.stringify(seen));
+renameSync(where + ".next", where);
 // A slow first step keeps the run's process alive, so a second process can try the same run while it holds it.
 // It goes on when the test says so and not after a set time, which a busy machine outlasts. It gives up after two minutes.
 if (step === "read-what-exists" && process.env.NAIVE_WAIT_UNTIL) for (let i = 0; i < 2400 && !existsSync(process.env.NAIVE_WAIT_UNTIL); i++) Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 50);
