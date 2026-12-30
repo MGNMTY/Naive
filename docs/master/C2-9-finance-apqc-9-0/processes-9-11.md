@@ -143,7 +143,7 @@ Definition: Claims the trade preferences the goods qualify for, on the declarati
 | Trigger | goods qualify under a trade agreement |
 | End state | each qualifying declaration claims its preference |
 | Primary output | customs-declaration |
-| Outputs | customs-declaration (Stored) |
+| Outputs | customs-declaration (Stored); origin-certificate (Stored) |
 | Inputs | product (boundary); supplier (boundary); obligation (boundary) |
 | Controls | legal-or-terms decision class |
 | Mechanisms | finance agent (generate, judge); founder (decide, approve, sign) |

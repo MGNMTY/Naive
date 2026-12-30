@@ -1,0 +1,186 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "group-company.schema.json",
+  "title": "Group company",
+  "description": "One company that counts in the accounts of the whole group: from which day and why, the share others own, and how its books are lined up with the group's. It names the party that is the company and repeats none of its details. At <business>/finance/group-companies/<id>.json (ASC 810 consolidation (controlling financial interest, noncontrolling interests); ISO 17442 legal entity identifier).",
+  "type": "object",
+  "required": [
+    "id",
+    "party",
+    "from",
+    "included_because"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "party": {
+      "type": "string",
+      "description": "The party id of the company"
+    },
+    "lei": {
+      "type": "string",
+      "pattern": "^[A-Z0-9]{20}$",
+      "description": "Its legal entity identifier, when it has one"
+    },
+    "from": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it first counts"
+    },
+    "to": {
+      "type": "string",
+      "format": "date",
+      "description": "The last day it counts, once it has left"
+    },
+    "included_because": {
+      "enum": [
+        "majority-of-votes",
+        "control-by-contract",
+        "primary-beneficiary",
+        "parent"
+      ],
+      "description": "Why it counts"
+    },
+    "votes_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The share of the votes the group holds"
+    },
+    "others_own_percent": {
+      "type": "number",
+      "minimum": 0,
+      "maximum": 100,
+      "description": "The share that owners outside the group hold"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "The currency of its books"
+    },
+    "year_end": {
+      "type": "string",
+      "pattern": "^(0[1-9]|1[0-2])-(0[1-9]|[12][0-9]|3[01])$",
+      "description": "The month and day its year ends, as MM-DD"
+    },
+    "lined_up": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": [
+          "what",
+          "how"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "what": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What differs, such as an account, a rule or a year end"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "How it is brought in line"
+          },
+          "ledger_account": {
+            "type": "string",
+            "description": "The group's ledger account id it goes to"
+          }
+        }
+      },
+      "description": "Each place its accounts are lined up with the group's"
+    },
+    "management_view": {
+      "type": "string",
+      "description": "Where the view for managers treats it otherwise than the view the law asks for, and why"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Group company follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

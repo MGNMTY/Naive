@@ -5475,6 +5475,11 @@
           "field": "reverses",
           "to": "journal-entry",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lines[].fixed_asset",
+          "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
       "note": "One balanced entry posted to the ledger: its date, its period, its lines of debits and credits against ledger accounts, and the record it came from. The set of entries is the general ledger, and a trial balance is read from them rather than stored; a conversion names the exchange rate it used."
@@ -5726,6 +5731,11 @@
         {
           "field": "collateral",
           "to": "fixed-asset",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "card.holder",
+          "to": "people",
           "checked_by": "packages/naive/src/checks/check-record-references.ts"
         }
       ],
@@ -11823,6 +11833,488 @@
       ],
       "note": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it.",
       "source_role": "of-record"
+    },
+    {
+      "id": "credit-review",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/credit-review.schema.json",
+      "generator": "packages/naive/src/engine/generators/credit-review.ts",
+      "route": "finance/credit-reviews",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/credit-reviews/*.json",
+        "packages/naive/src/records/examples/**/finance/credit-reviews/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "reviewed_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "changes[].fraud_case",
+          "to": "fraud-case",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "credit-review",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One look at the credit of one customer, bank or other party: each outside report read, what changed and which change could be fraud, and the limit and terms advised. A person decides the limit, and the next look has a date. What they owe and how they paid is worked out from the bills and payments.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "payment-application",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/payment-application.schema.json",
+      "generator": "packages/naive/src/engine/generators/payment-application.ts",
+      "route": "finance/payment-applications",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/payment-applications/*.json",
+        "packages/naive/src/records/examples/**/finance/payment-applications/*.json"
+      ],
+      "refs": [
+        {
+          "field": "payment",
+          "to": "payment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "payer",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "applied[].invoice",
+          "to": "invoice",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "abroad.moved_by",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "abroad.exchange_rate",
+          "to": "exchange-rate",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "applied_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "payment-application",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "How one sum that came in was laid against bills: who sent it and for what, each bill it settles and how much, why it is short or over, and what is done with money that fits no bill. It is appended once. Laying the money out again is a second record that names the first.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "account-reconciliation",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/account-reconciliation.schema.json",
+      "generator": "packages/naive/src/engine/generators/account-reconciliation.ts",
+      "route": "finance/reconciliations",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/reconciliations/*.json",
+        "packages/naive/src/records/examples/**/finance/reconciliations/*.json"
+      ],
+      "refs": [
+        {
+          "field": "ledger_account",
+          "to": "ledger-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "money_account",
+          "to": "money-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "group_company",
+          "to": "group-company",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "differences[].journal_entry",
+          "to": "journal-entry",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "prepared_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "reviewed_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "account-reconciliation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One comparison of one ledger account with what stands outside it, such as a bank statement, a count, the asset register or a sister company's books, on one day. It holds both balances, each difference with its cause and what was corrected, who did it and who else checked it. The balance itself is still read from the journal.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "payee-account-check",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/payee-account-check.schema.json",
+      "generator": "packages/naive/src/engine/generators/payee-account-check.ts",
+      "route": "finance/payee-account-checks",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/payee-account-checks/*.json",
+        "packages/naive/src/records/examples/**/finance/payee-account-checks/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "checked_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "fraud_case",
+          "to": "fraud-case",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One check of the bank account a payee asks to be paid on, when it is new or was changed: who asked and how, which contact already known was called back, what they answered and whether money may go there. It is appended once and never edited, and it never holds the account number.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "variance-explanation",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/variance-explanation.schema.json",
+      "generator": "packages/naive/src/engine/generators/variance-explanation.ts",
+      "route": "finance/variance-explanations",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/variance-explanations/*.json",
+        "packages/naive/src/records/examples/**/finance/variance-explanations/*.json"
+      ],
+      "refs": [
+        {
+          "field": "ledger_account",
+          "to": "ledger-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "forecast",
+          "to": "forecast",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "explained_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "action_by",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "decision",
+          "to": "decision-record",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "variance-explanation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "Why one figure is off the budget, the forecast or a planned cost: which figure and period, what caused it in the words of whoever answers for it, and whether the work or the plan changes because of it. How far off it is, is worked out from the records it compares.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "pay-deduction",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/pay-deduction.schema.json",
+      "generator": "packages/naive/src/engine/generators/pay-deduction.ts",
+      "route": "finance/pay-deductions",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/pay-deductions/*.json",
+        "packages/naive/src/records/examples/**/finance/pay-deductions/*.json"
+      ],
+      "refs": [
+        {
+          "field": "person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "withholding_statement",
+          "to": "withholding-statement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "passed_to",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "source",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One sum held back from one person's pay, run after run, as the payroll system holds it: how much, what allows it, the first and last pay it counts for, and to whom the money goes. The payroll system is the system of record, so only its connection's report changes this record, and a change is asked for with a request. What was actually held back in a run is on the pay run.",
+      "decision_class": "legal-or-terms",
+      "source_role": "mirrored"
+    },
+    {
+      "id": "withholding-statement",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/withholding-statement.schema.json",
+      "generator": "packages/naive/src/engine/generators/withholding-statement.ts",
+      "route": "finance/withholding-statements",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/withholding-statements/*.json",
+        "packages/naive/src/records/examples/**/finance/withholding-statements/*.json"
+      ],
+      "refs": [
+        {
+          "field": "person",
+          "to": "people",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "first_pay_run",
+          "to": "pay-run",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "replaces",
+          "to": "withholding-statement",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "source",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "What one employee stated, over their signature, about the tax to be held back from their pay, as the payroll system holds it: which tax, what they stated, the pay it counts from and the statement it replaced. The payroll system is the system of record, so only its connection's report changes this record. The signed form itself is a document, kept where signed_copy says.",
+      "source_role": "mirrored"
+    },
+    {
+      "id": "group-company",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "master",
+      "schema": "packages/naive/src/records/group-company.schema.json",
+      "generator": "packages/naive/src/engine/generators/group-company.ts",
+      "route": "finance/group-companies",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/group-companies/*.json",
+        "packages/naive/src/records/examples/**/finance/group-companies/*.json"
+      ],
+      "refs": [
+        {
+          "field": "party",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "lined_up[].ledger_account",
+          "to": "ledger-account",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One company that counts in the accounts of the whole group: from which day and why, the share others own, and how its books are lined up with the group's. It names the party that is the company and repeats none of its details.",
+      "source_role": "of-record"
+    },
+    {
+      "id": "hedge-designation",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/hedge-designation.schema.json",
+      "generator": "packages/naive/src/engine/generators/hedge-designation.ts",
+      "route": "finance/hedge-designations",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/hedge-designations/*.json",
+        "packages/naive/src/records/examples/**/finance/hedge-designations/*.json"
+      ],
+      "refs": [
+        {
+          "field": "instrument",
+          "to": "financial-instrument",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "covered_record.instrument",
+          "to": "financial-instrument",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "covered_record.invoice",
+          "to": "invoice",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "covered_record.purchase_order",
+          "to": "purchase-order",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "covered_record.forecast",
+          "to": "forecast",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ended.replaced_by",
+          "to": "hedge-designation",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "ended.journal_entry",
+          "to": "journal-entry",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One hedge as the books name it: the trade, the item and the risk it covers, the day it was marked and how it is judged, with each later test. It is marked on the day the hedge is made, because a hedge named afterwards does not count as one.",
+      "decision_class": "legal-or-terms",
+      "source_role": "of-record"
+    },
+    {
+      "id": "market-rate",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/market-rate.schema.json",
+      "generator": "packages/naive/src/engine/generators/market-rate.ts",
+      "route": "finance/market-rates",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/market-rates/*.json",
+        "packages/naive/src/records/examples/**/finance/market-rates/*.json"
+      ],
+      "refs": [
+        {
+          "field": "corrects",
+          "to": "market-rate",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "source",
+          "to": "connection",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One price of money on one day for one length of time, such as a three month interest rate or the price today of changing dollars into euros in six months, as its published source gave it. The source, such as a central bank or a market data service, is the authority on it, so only its connection's report writes this record. It is appended once and never edited. When the source corrects a figure, a second record names the first. A plain exchange rate for a conversion is an exchange rate record.",
+      "source_role": "mirrored"
+    },
+    {
+      "id": "origin-certificate",
+      "layer": "purpose",
+      "function": "finance",
+      "level": "venture",
+      "data": "transactional",
+      "schema": "packages/naive/src/records/origin-certificate.schema.json",
+      "generator": "packages/naive/src/engine/generators/origin-certificate.ts",
+      "route": "finance/origin-certificates",
+      "catalog": "packages/naive/src/functions/finance/record-types.json",
+      "paths": [
+        "instance/**/finance/origin-certificates/*.json",
+        "packages/naive/src/records/examples/**/finance/origin-certificates/*.json"
+      ],
+      "refs": [
+        {
+          "field": "goods[].product",
+          "to": "product",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "certifier",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "producer",
+          "to": "party",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "covers.shipments[]",
+          "to": "shipment",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "declarations[]",
+          "to": "customs-declaration",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        },
+        {
+          "field": "supersedes",
+          "to": "origin-certificate",
+          "checked_by": "packages/naive/src/checks/check-record-references.ts"
+        }
+      ],
+      "note": "One certification that goods come from the country they are said to come from, so that a lower tariff can be claimed: the goods, the trade agreement, the rule of origin they meet, who signed it and the shipments or months it covers. The papers that prove it are named and kept.",
+      "decision_class": "legal-or-terms",
+      "source_role": "of-record"
     }
   ],
   "ignore": [
@@ -12321,6 +12813,10 @@
     {
       "path": "packages/naive/src/functions/external-relationships/new-types.json",
       "reason": "The shape of seven record types as a person agreed them on 2026-12-26, held against the types as built by new-types-acceptance-test.ts beside it; a build's specification, not a record"
+    },
+    {
+      "path": "packages/naive/src/functions/finance/new-record-types.json",
+      "reason": "The specification of Finance's 11 record types and added fields that a person agreed, with the activities that write each type and the contents each settles. packages/naive/src/functions/finance/new-types-acceptance-test.ts holds the catalog to it; a specification, not a record of a business"
     }
   ],
   "files": [

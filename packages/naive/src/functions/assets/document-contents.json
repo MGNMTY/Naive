@@ -1291,7 +1291,7 @@
      "item": "Why spending has left the budget, and what is being done about it",
      "state": "absent",
      "fix": "add-field",
-     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. The drafted variance-explanation holds it in cause, action; candidate: variance-explanation",
+     "note": "project.cost_to_date shows the gap, and project.issues[] holds each problem and how it was settled without tying it to an amount. Part of this is not in the source of this row (what is being done about it): our own addition. variance-explanation holds it in cause, action; candidate: variance-explanation",
      "fields": [],
      "holder": null
     }

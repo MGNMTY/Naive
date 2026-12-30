@@ -114,6 +114,11 @@
           "project": {
             "type": "string",
             "description": "The project id this amount belongs to, so what a project has cost is read from the ledger"
+          },
+          "fixed_asset": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "The fixed asset id this line is about"
           }
         }
       }

@@ -1,0 +1,111 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "market-rate.schema.json",
+  "title": "Market rate",
+  "description": "One price of money on one day for one length of time, such as a three month interest rate or the price today of changing dollars into euros in six months, as its published source gave it. The source, such as a central bank or a market data service, is the authority on it, so only its connection's report writes this record. It is appended once and never edited. When the source corrects a figure, a second record names the first. A plain exchange rate for a conversion is an exchange rate record. At <business>/finance/market-rates/<id>.json (ISO 4217 currency codes; Federal Reserve H.15 selected interest rates; DAMA-DMBOK2 reference data quality).",
+  "type": "object",
+  "required": [
+    "id",
+    "kind",
+    "currency",
+    "rate_date",
+    "tenor",
+    "figure",
+    "unit",
+    "source",
+    "fetched_at",
+    "origin_grade"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "kind": {
+      "enum": [
+        "interest-rate",
+        "forward-exchange",
+        "swap-rate",
+        "volatility"
+      ],
+      "description": "What is priced"
+    },
+    "name": {
+      "type": "string",
+      "description": "What the source calls it, such as SOFR or the ten year Treasury"
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "The currency it is for"
+    },
+    "quote_currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$",
+      "description": "The second currency, for a price between two"
+    },
+    "rate_date": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it was given for"
+    },
+    "tenor": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The length of time it covers, as an ISO 8601 duration such as P3M"
+    },
+    "figure": {
+      "type": "number",
+      "description": "The figure as given"
+    },
+    "unit": {
+      "enum": [
+        "percent-a-year",
+        "basis-points",
+        "quote-units-per-base-unit",
+        "percent"
+      ],
+      "description": "What the figure is counted in"
+    },
+    "checked_with": {
+      "type": "string",
+      "description": "The second source it was checked with"
+    },
+    "checked_figure": {
+      "type": "number",
+      "description": "What the second source gave"
+    },
+    "corrects": {
+      "type": "string",
+      "description": "The market rate id this one replaces, when it puts a wrong figure right"
+    },
+    "source": {
+      "type": "string",
+      "description": "The connection to the published source that gave the figure, such as a central bank's or a market data service's",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "fetched_at": {
+      "type": "string",
+      "format": "date-time",
+      "description": "When it was read from the published source"
+    },
+    "origin_grade": {
+      "enum": [
+        "original",
+        "stated",
+        "relayed"
+      ],
+      "description": "How the facts reached the box: read by the platform from the source itself, stated by a person who signed for them, or relayed by a tool, which is a claim and not yet a fact"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  }
+}
