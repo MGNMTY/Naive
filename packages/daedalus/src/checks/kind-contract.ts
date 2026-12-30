@@ -29,6 +29,7 @@ import { Effect, Schema } from "effect";
 import type { KindId, MachineTable, RegisteredKind } from "../../../statechart/src/machine.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
 import { Files, writeJson } from "../../../effect-base/src/fs.ts";
+import { nodeKinds } from "../node-kinds.ts";
 import type { Finding } from "./check-design-docs-baseline.ts";
 import { MASTER, root, viewId } from "./check-design-docs-baseline.ts";
 
@@ -299,7 +300,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       process.exitCode = 2;
       return;
     }
-    const { REGISTERED, BLOCK_KINDS } = yield* Effect.promise(() => import("../../../naive/src/engine/kinds/index.ts"));
+    const { REGISTERED, BLOCK_KINDS } = yield* nodeKinds(root);
     const kind = REGISTERED.get(id as KindId);
     if (!kind) { console.log(`no registered kind ${id}`); process.exitCode = 2; return; }
     const generated = BLOCK_KINDS.some((k) => k.id === id);

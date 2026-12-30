@@ -39,7 +39,7 @@ function check(tests: Texts, workers: number): { readonly state: string; readonl
     return git("rev-parse", "HEAD");
   };
   const records = (skeleton: string): Texts => Object.fromEntries(Object.keys(tests).map((id) => [`docs/master/daedalus/builds/${id}.json`, JSON.stringify({
-    id, realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test",
+    id, realizes: ["D11"], five_step: "e1", decisions: ["EE-1"], no_design: "a test", buy_or_build: { explored: [{ name: "a library", where: "its page", outcome: "a test" }], decided: "build", decided_by: "EE-1" }, outside: [],
     spec: { version: 1, kinds: [], effect: [], edge_cases: [], acceptance: [`src/${id}-test.mjs`], skeleton, frozen: [], agreed_by: "cmsg_1" },
   })]));
   git("init", "--quiet", "--initial-branch=main");

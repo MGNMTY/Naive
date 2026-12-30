@@ -62,6 +62,7 @@ Where something new has to be asked, it waits beside the answer; otherwise the a
 - [`run-one-activity-test.ts`](./run-one-activity-test.ts) and [`run-one-finance-activity-test.ts`](./run-one-finance-activity-test.ts) build activities as stand-ins and show that a right build passes and that each kind of wrong build fails.
 - [`silent-activities-acceptance-test.ts`](./silent-activities-acceptance-test.ts) runs each of the 73 on its example.
 - [`silent-activities-on-postgres-test.ts`](./silent-activities-on-postgres-test.ts) runs the same 73 on a real Postgres, in three processes that each start their own.
+- [`every-activity-is-run-test.ts`](./every-activity-is-run-test.ts) fails when the parts in which the suite runs those two tests leave an activity out or name it twice.
 - [`silent-activities-beside-other-forecasts-test.ts`](./silent-activities-beside-other-forecasts-test.ts) runs the ones that read a forecast in a business where other functions keep forecasts too.
 
 ```sh

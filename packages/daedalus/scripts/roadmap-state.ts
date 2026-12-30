@@ -56,6 +56,7 @@ import { Recording } from "../src/groundwork/use.ts";
 import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
+import { mainRef, repository } from "../src/where.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
 export const PLAN = "docs/master/roadmap/plan.json";
@@ -745,7 +746,7 @@ export const checkPlan = Effect.fn("roadmap-state.checkPlan")(function* (root: s
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const program = Effect.gen(function* () {
@@ -772,7 +773,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     if (args.includes("--check-plan")) {
-      const found = yield* checkPlan(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
+      const found = yield* checkPlan(root, arg("--base") ?? (yield* mainRef(root)), arg("--head") ?? "HEAD");
       for (const line of found.length ? found.map((f) => `FAIL  roadmap: ${f}`) : ["pass  roadmap: the plan change keeps every rule (EE-360)"]) console.log(line);
       if (found.length) process.exitCode = 1;
       return;

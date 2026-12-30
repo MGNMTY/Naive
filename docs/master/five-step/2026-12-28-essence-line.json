@@ -4,6 +4,11 @@
   "about": "The waiting line printed in turn from GitHub (EE-742): every open pull request that carries a build record, ordered by the rank of the views its builds realize, a tie to the lower number. Question: can the turn order stop being kept by hand? Delete: the hand-kept order, once this is used for it. Simplify: one command, the rank rule that exists. Accelerate: none. Automate: the command reads GitHub itself. Not built: it does not say which pull requests wait on a decision or a plan line that is not on main, and nothing gives a turn from it.",
   "lines": [
     {
+      "paths": "packages/daedalus/scripts/essence-line.ts",
+      "verdict": "add",
+      "why": "The command that prints the line. It sits with the kit's scripts, because the package ships none."
+    },
+    {
       "paths": "packages/daedalus/src/essence/**",
       "verdict": "add",
       "why": "The command, its test and the README's lines."

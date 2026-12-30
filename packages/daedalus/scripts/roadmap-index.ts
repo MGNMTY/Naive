@@ -9,11 +9,12 @@
 //   node packages/daedalus/scripts/roadmap-index.ts [--check]
 import { join } from "node:path";
 import { Effect } from "effect";
-import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
+import { PATTERNS } from "../../effect-base/src/standard-names.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import type { PhaseRead } from "./roadmap-exit.ts";
 import { openText, roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
+import { repository } from "../src/where.ts";
 
 export const INDEX = "docs/master/roadmap/README.md";
 
@@ -85,7 +86,7 @@ export function roadmapIndex(r: Roadmap, phases: readonly PhaseState[]): string 
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   const check = process.argv.slice(2).includes("--check");
   const program = Effect.gen(function* () {
     const { roadmap, phases } = yield* roadmapState(root, "HEAD");

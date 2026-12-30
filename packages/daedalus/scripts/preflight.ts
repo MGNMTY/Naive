@@ -37,8 +37,10 @@ import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.t
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { ASKED_FROM } from "../src/essence/facts.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
+import { mainRef, OWN, repository } from "../src/where.ts";
 
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
@@ -116,6 +118,14 @@ export const BuildRecord = Schema.Struct({
   /** The design it is built from, a `*.design.ts` module, or why it has none. A new build says one of the two (EE-564). */
   design: Schema.optional(Schema.String),
   no_design: Schema.optional(Schema.String.check(Schema.isPattern(/\S/))),
+  /** What was looked at before writing our own, and the person's message that decided (EE-742). Looking at nothing is not an answer. */
+  buy_or_build: Schema.optional(Schema.Struct({
+    explored: Schema.NonEmptyArray(Schema.Struct({ name: Schema.String, where: Schema.String, outcome: Schema.String })),
+    decided: Schema.Literals(["adopt", "build", "both"]),
+    decided_by: Schema.String.check(Schema.isPattern(/\S/)),
+  })),
+  /** Every system outside Naive the build talks to, each with the test that proves it. An empty list says it talks to none (EE-742). */
+  outside: Schema.optional(Schema.Array(Schema.Struct({ system: Schema.String, proved_by: Schema.optional(Schema.String) }))),
   spec: Schema.optional(BuildSpec),
   /** Rules this change's code already keeps, each with the test on main that holds it. Its runs count as the build's own (EE-787). */
   already_held: Schema.optional(Schema.Array(Schema.Struct({ source: Schema.String, case: Schema.String, test: Schema.String }))),
@@ -137,12 +147,20 @@ export const FiveStepEntry = Schema.Struct({
 });
 export type FiveStepEntry = typeof FiveStepEntry.Type;
 
-export type Kind = "docs-only" | "dependency-pin" | "shrink-work" | "build";
+export type Kind = "docs-only" | "dependency-pin" | "shrink-work" | "set-up" | "build";
+
+const LOCKS: readonly string[] = ["package-lock.json", "pnpm-lock.yaml", "yarn.lock"];
+const pin = (f: string): boolean => LOCKS.includes(f) || f === "package.json" || f.endsWith("/package.json") || f.startsWith("tools/repos/");
+
+/** True for the change that sets a repository up with Daedalus: the base has no manifest yet, and every file is what
+ *  `daedalus init` and the installer write. A later change to the same files is a build like any other. Pure. */
+export const isSetUp = (files: readonly string[], manifestAtBase: boolean): boolean =>
+  !manifestAtBase && files.includes("daedalus.manifest.json")
+  && files.every((f) => f === "daedalus.manifest.json" || f.startsWith(`${OWN}/`) || f.endsWith("/.gitkeep") || isDocsPath(f) || pin(f));
 
 /** Which kind of change these files are. An empty change is a build, so it is never waved through. */
 export function kindOf(files: readonly string[]): Kind {
   if (files.length > 0 && files.every(isDocsPath)) return "docs-only";
-  const pin = (f: string) => f === "package-lock.json" || f === "package.json" || f.endsWith("/package.json") || f.startsWith("tools/repos/");
   if (files.length > 0 && files.every(pin)) return "dependency-pin";
   return "build";
 }
@@ -661,6 +679,8 @@ const runTheRest = Effect.fn("preflight.runTheRest")(function* (root: string, he
  */
 export const preflight = Effect.fn("preflight")(function* (root: string, base: string, head: string, proof?: string, plan = false) {
   const changed = lines(yield* git(root, ["diff", "--name-only", `${base}...${head}`]));
+  const manifestAtBase = (yield* show(root, base, "daedalus.manifest.json").pipe(Effect.option))._tag === "Some";
+  if (isSetUp(changed, manifestAtBase)) return { kind: "set-up", builds: [], state: "exempt", gate: null, failing: [] } satisfies Readiness;
   // The change's builds, by id and not by path: a record whose file only moved between the two build folders
   // (EE-361) reads the same at the base, so it is the build it already was, not one this change makes.
   const builds: BuildRecord[] = [], fresh = new Set<string>(), there = new Set<string>();
@@ -673,6 +693,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
     builds.push(record);
     if (before === undefined) fresh.add(id);
     if (record.design !== undefined && (yield* show(root, head, record.design).pipe(Effect.option))._tag === "Some") there.add(record.design);
+    for (const o of record.outside ?? []) if (o.proved_by !== undefined && (yield* show(root, head, o.proved_by).pipe(Effect.option))._tag === "Some") there.add(o.proved_by);
   }
   // The plan as it will stand once this lands: the change's own word on a path it changes, and main's on every other.
   // `--no-renames` names both ends of a move, so a view or an entry that moved is not read where it was.
@@ -740,7 +761,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   if (plan) return readiness(changed, builds.map(({ spec: _spec, ...b }) => b), { views, fiveStep, decisions, noSpec: new Set(builds.map((b) => b.id)) }, evidence, shrunk, designNodes(builds, asked, there));
   const rules = rulesByTest(builds), own = new Map([...evidence.values()].flatMap((e) => [...(e.ran ?? [])]));
   const { nodes, held } = owed.length === 0 ? { nodes: [], held: [] } : ranNodes(owed, yield* runTheRest(root, head, owed, own, rules).pipe(Effect.provide(NodeFs)), rules);
-  const ready = { ...readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, [...designNodes(builds, asked, there), ...nodes]), ...(held.length > 0 ? { held } : {}) };
+  const ready = { ...readiness(changed, builds, { views, fiveStep, decisions, noSpec }, evidence, shrunk, [...designNodes(builds, asked, there), ...askNodes(builds, askedByDate(builds, asked, fiveStep), there), ...nodes]), ...(held.length > 0 ? { held } : {}) };
   const corrections = [...evidence.values()].flatMap((e) => e.corrections ?? []);
   return corrections.length > 0 ? { ...ready, corrections } : ready;
 });
@@ -752,6 +773,26 @@ export const stagedCommit = Effect.fn("preflight.stagedCommit")(function* (root:
   const parents = ["HEAD", ...(merged._tag === "Some" ? [merged.value.trim()] : [])].flatMap((p) => ["-p", p]);
   return (yield* git(root, ["-c", "user.name=preflight", "-c", "user.email=preflight@invalid", "commit-tree", tree, ...parents, "-m", "what is staged"])).trim();
 });
+
+/** The first day a build's plan line may carry for the build to be asked the two facts of EE-742. */
+export const ASKS_FROM = ASKED_FROM;
+
+/** The new builds asked the two facts: those whose plan line, on main, is dated on or after `from`. Pure. */
+export function askedByDate(builds: readonly { readonly id: string; readonly five_step: string }[], fresh: ReadonlySet<string>, fiveStep: ReadonlyMap<string, { readonly date: string }>, from: string = ASKS_FROM): Set<string> {
+  return new Set(builds.filter((b) => fresh.has(b.id) && (fiveStep.get(b.five_step)?.date ?? "") >= from).map((b) => b.id));
+}
+
+/**
+ * Two nodes for each asked build that is not a plan (EE-742). `spec/<id>/buy-or-build` is done when the record says
+ * what was looked at and who decided. `spec/<id>/outside` is done when it lists the outside systems it talks to, none
+ * included, each with a test that is there. Pure.
+ */
+export function askNodes(builds: readonly BuildRecord[], asked: ReadonlySet<string>, there: ReadonlySet<string>): Effective[] {
+  return builds.filter((b) => b.plan !== true && asked.has(b.id)).flatMap((b) => [
+    node(`spec/${b.id}/buy-or-build`, b.buy_or_build !== undefined),
+    node(`spec/${b.id}/outside`, b.outside !== undefined && b.outside.every((o) => o.proved_by !== undefined && there.has(o.proved_by))),
+  ]);
+}
 
 /** What the check prints. */
 export function report(r: Readiness): string[] {
@@ -769,16 +810,18 @@ export function report(r: Readiness): string[] {
     ? [`  A new build's record says one of two things (EE-564): "design", the path of its *.design.ts module, or "no_design", why it has none.`] : [];
   const never = r.failing.some((f) => f.startsWith("ran/"))
     ? [`  No test that holds a rule of this build ran the functions under ran/ (EE-787). Add a case that calls each one and name its rule in the spec's edge_cases. If a test on main already runs it, name that rule and test in the record's "already_held".`] : [];
+  const unasked = r.failing.some((f) => f.startsWith("spec/") && (f.endsWith("/buy-or-build") || f.endsWith("/outside")))
+    ? [`  A new build's record says two more things (EE-742): "buy_or_build", what was looked at before writing our own and whose message decided, and "outside", every outside system it talks to with the test that proves it (an empty list when none).`] : [];
   const fix = r.state === "decided" || r.state === "modeled" || r.state === "encoded"
     ? `  Fix the build's spec evidence (D11, "Build specs: gates 4 to 6"), or list a build that predates specs in ${NO_SPEC} on main.`
     : `  Add what is missing to this change (a view, a line in ${FIVE_STEP}/, or a decision), or add <id>.json to this change, in whichever of ${BUILD_DIRS.join(" and ")} its views name.`;
-  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, ...never, fix, ...corrected];
+  return [`FAIL  ${who}: ${r.state}, because not ${r.gate}`, ...r.failing.map((f) => `  ${f}`), ...unnamed, ...unasked, ...never, fix, ...corrected];
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const root = arg("--root") ?? new URL("../../..", import.meta.url).pathname;
+  const root = arg("--root") ?? repository();
   const pullNumber = Effect.fnUntraced(function* (name: string, given: string) {
     const pr = Number(given);
     if (!(Number.isInteger(pr) && pr > 0)) return yield* new Refused({ rule: "usage", message: `${name} is a pull request number: got "${given}"` });
@@ -795,35 +838,36 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // (src/checks/check-lost-sentences.ts): every sentence the change takes out of a view of the master design has a
     // line under the body's heading Lost sentences. The workflow runs it on every
     // push and body edit of a pull request, and not in a merge group, which has no body.
+    const base = arg("--base") ?? (yield* mainRef(root));
     const lostSentences = arg("--lost-sentences");
     if (lostSentences !== undefined) {
       const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
       const { readPull } = yield* Effect.promise(() => import("./open-pulls.ts"));
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const body = (yield* draftBody) ?? (yield* readPull(root, yield* repoAt(root, arg("--repo")), yield* pullNumber("--lost-sentences", lostSentences))).body;
-      const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
+      const r = yield* lostSentencesGate(root, base, arg("--head") ?? "HEAD", body);
       for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
       return;
     }
     // --staged judges what `git commit` is about to write, as git's own question before each commit (ship/hooks/pre-commit).
     if (args.includes("--staged")) {
-      const r = yield* preflight(root, arg("--base") ?? "origin/main", yield* stagedCommit(root), undefined, true);
+      const r = yield* preflight(root, base, yield* stagedCommit(root), undefined, true);
       if (r.state === "ready" || r.state === "exempt") return;
       for (const line of report(r)) console.error(line);
       console.error("Not committed (EE-787). Write the build record and its five-step line first, and commit them before the code or with it.");
       process.exitCode = 1;
       return;
     }
-    const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
+    const r = yield* preflight(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
-    const lost = yield* nothingLost(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
+    const lost = yield* nothingLost(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost }, null, 2));
     else for (const line of [...report(r), ...lostLines(lost)]) console.log(line);
     if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
     if (args.includes("--claims") && r.state !== "exempt") {
       const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
-      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });
+      const failing = yield* preflightClaims(root, base, arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });
       for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
       if (failing.length) process.exitCode = 1;
     }

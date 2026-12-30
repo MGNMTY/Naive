@@ -8,7 +8,9 @@ import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
 import { dispatchRule, type Range, rangeProblem, type RuleRunReport } from "../rules/dispatch.ts";
-import { listRules, RULES, type RuleFilter } from "../rules/registry.ts";
+import { NEEDS, notApplicable } from "../rules/applies.ts";
+import { findRule, listRules, RULES, type RuleFilter } from "../rules/registry.ts";
+import { INSTALLED } from "../where.ts";
 import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
@@ -93,9 +95,20 @@ export const DaedalusKitLive: Layer.Layer<
       );
     };
 
-    const checkRuleAt = (root: string, idOrLocal: string, range?: Range): Effect.Effect<RuleRunReport, CannotRun | Refused> =>
-      dispatchRule(idOrLocal, {
+    /** Why a rule says nothing about a repository that installed the kit. In the kit's own repository every rule applies. */
+    const outOfScope = Effect.fnUntraced(function* (root: string, idOrLocal: string) {
+      const rule = INSTALLED ? findRule(idOrLocal) : undefined;
+      if (rule === undefined) return null;
+      const missing: string[] = [];
+      for (const need of NEEDS[rule.id] ?? []) if (!(yield* fs.exists(join(root, need)))) missing.push(need);
+      return notApplicable(rule, missing);
+    });
+
+    const checkRuleAt = Effect.fn("daedalus.kit.check.run")(function* (root: string, idOrLocal: string, range?: Range) {
+      const why = yield* outOfScope(root, idOrLocal);
+      return yield* dispatchRule(idOrLocal, {
         root,
+        ...(why === null ? {} : { notApplicable: why }),
         ...(range === undefined ? {} : { range }),
         inProcess: {
           "daedalus:config-manifest": (dir) =>
@@ -114,10 +127,8 @@ export const DaedalusKitLive: Layer.Layer<
               })),
             ),
         },
-      }).pipe(
-        Effect.provide(procLayer),
-        Effect.withSpan("daedalus.kit.check.run", { attributes: { root, rule: idOrLocal } }),
-      );
+      }).pipe(Effect.provide(procLayer));
+    });
 
     const checkAllAt = Effect.fn("daedalus.kit.check.all")(function* (root: string, range?: Range) {
       // Refused here, once, or every rule would be written as one that could not run.

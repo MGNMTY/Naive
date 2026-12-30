@@ -23,6 +23,7 @@ import { existsSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE, tracked } from "./dependency-rules.ts";
+import { listAt, repository } from "../src/where.ts";
 
 export const STACKS = ["business", "model", "harness", "runtime", "knowledge", "tools"] as const;
 export type Stack = (typeof STACKS)[number];
@@ -39,7 +40,7 @@ export type StackMap = {
 export type Allow = { readonly files: Readonly<Record<string, string>> };
 export type Exclusion = { readonly tests: string; readonly excluded: readonly string[] };
 export type OutsideFile = { readonly file: string; readonly stack: Stack };
-export type Unused = { readonly path: string; readonly from: "packages/daedalus/scripts/stack-layers.json" | "packages/daedalus/scripts/stack-rules.json" };
+export type Unused = { readonly path: string; readonly from: string };
 export type Scan = { readonly outside: readonly OutsideFile[]; readonly unlabelled: readonly string[]; readonly unused: readonly Unused[] };
 export type Finding = { readonly rule: "outside" | "shrink" | "labelled" | "present"; readonly detail: string };
 
@@ -55,7 +56,7 @@ function isStack(value: unknown): value is Stack {
 
 /** Reads packages/daedalus/scripts/stack-layers.json, refusing a layer outside the six and a layers block that is not those six. */
 export function parseStack(text: string): StackMap {
-  const raw = objectOf(text, "packages/daedalus/scripts/stack-layers.json");
+  const raw = objectOf(text, listAt("packages/daedalus/scripts/stack-layers.json"));
   const layers = raw.layers;
   if (typeof layers !== "object" || layers === null || Array.isArray(layers)) throw new Error(`packages/daedalus/scripts/stack-layers.json: layers must be ${STACKS.join(", ")}`);
   const described = layers as Record<string, unknown>;
@@ -77,7 +78,7 @@ export function parseStack(text: string): StackMap {
 
 /** Reads packages/daedalus/scripts/stack-rules.json. Each listed file needs a reason, so a blank entry cannot hold a place. */
 export function parseAllow(text: string): Allow {
-  const raw = objectOf(text, "packages/daedalus/scripts/stack-rules.json");
+  const raw = objectOf(text, listAt("packages/daedalus/scripts/stack-rules.json"));
   const files = raw.files;
   if (typeof files !== "object" || files === null || Array.isArray(files)) throw new Error("packages/daedalus/scripts/stack-rules.json: files must be an object");
   const out: Record<string, string> = {};
@@ -90,7 +91,7 @@ export function parseAllow(text: string): Allow {
 
 /** The test pattern and the excluded paths from packages/daedalus/scripts/layers.json, so both checks leave out the same files. */
 export function parseExclusion(text: string): Exclusion {
-  const raw = objectOf(text, "packages/daedalus/scripts/layers.json");
+  const raw = objectOf(text, listAt("packages/daedalus/scripts/layers.json"));
   if (typeof raw.tests !== "string" || raw.tests === "") throw new Error("packages/daedalus/scripts/layers.json: tests must be a string");
   const excluded = raw.excluded;
   if (typeof excluded !== "object" || excluded === null || Array.isArray(excluded)) throw new Error("packages/daedalus/scripts/layers.json: excluded must be an object");
@@ -129,8 +130,8 @@ export function scan(root: string, map: StackMap, exclusion: Exclusion, allow: A
   }
   const present = new Set(files.flatMap((f) => f.split("/").map((_, i, parts) => parts.slice(0, i + 1).join("/"))));
   const unused: Unused[] = [
-    ...Object.keys(map.paths).filter((k) => !present.has(k)).map((path) => ({ path, from: "packages/daedalus/scripts/stack-layers.json" as const })),
-    ...Object.keys(allow.files).filter((k) => !present.has(k)).map((path) => ({ path, from: "packages/daedalus/scripts/stack-rules.json" as const })),
+    ...Object.keys(map.paths).filter((k) => !present.has(k)).map((path) => ({ path, from: listAt("packages/daedalus/scripts/stack-layers.json") })),
+    ...Object.keys(allow.files).filter((k) => !present.has(k)).map((path) => ({ path, from: listAt("packages/daedalus/scripts/stack-rules.json") })),
   ];
   outside.sort((a, b) => a.file.localeCompare(b.file));
   unlabelled.sort();
@@ -157,10 +158,10 @@ export function check(found: Scan, allow: Allow): Finding[] {
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
-  const root = fileURLToPath(new URL("../../..", import.meta.url));
-  const map = parseStack(readFileSync(join(root, "packages/daedalus/scripts/stack-layers.json"), "utf8"));
-  const allow = parseAllow(readFileSync(join(root, "packages/daedalus/scripts/stack-rules.json"), "utf8"));
-  const exclusion = parseExclusion(readFileSync(join(root, "packages/daedalus/scripts/layers.json"), "utf8"));
+  const root = repository();
+  const map = parseStack(readFileSync(join(root, listAt("packages/daedalus/scripts/stack-layers.json")), "utf8"));
+  const allow = parseAllow(readFileSync(join(root, listAt("packages/daedalus/scripts/stack-rules.json")), "utf8"));
+  const exclusion = parseExclusion(readFileSync(join(root, listAt("packages/daedalus/scripts/layers.json")), "utf8"));
   const findings = check(scan(root, map, exclusion, allow), allow);
   for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
   if (findings.length) process.exit(1);

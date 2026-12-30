@@ -23,8 +23,9 @@ import {
   type CapabilityFacts,
   type ConsumerReadinessReport,
 } from "./schema.ts";
+import { listAt } from "../where.ts";
 
-export const LIST = "packages/daedalus/src/consumer-readiness/unused.json";
+export const LIST = listAt("packages/daedalus/src/consumer-readiness/unused.json");
 export const DEFAULT_MAX_RELEASES = 2;
 
 const BUILTIN_KINDS = ["module", "view", "check", "standard"] as const;
