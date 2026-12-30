@@ -308,6 +308,7 @@ export const steps: Step[] = [
   ["a test has to fail before the code only for a bug a build names, and every other build still brings a locked test that passes (EE-778)", "node", ["packages/daedalus/scripts/preflight-bug-first-test.ts"]],
   ["the reviewer stops a change only for a fault it can name that no other check covers (EE-777)", "node", ["packages/daedalus/scripts/ship/verifier-named-fault-test.ts"]],
   ["the preflight on a merge group: a squash is the pull request whole when main gained something beside its change, and no proof when it is not exactly what git makes of the two (EE-339)", "node", ["packages/daedalus/scripts/preflight-queue-beside-test.ts"]],
+  ["the preflight reads the builds of one change side by side, and refuses only the one whose test fails", "node", ["packages/daedalus/scripts/preflight-side-by-side-test.ts"]],
   ["the preflight's install: no package runs a script of its own, and the SARIF validator can still be started (EE-735, EE-339)", "node", ["packages/daedalus/scripts/preflight-install-test.ts"]],
   ["the preflight: a change takes back nothing main holds without saying so, on a pull request and in the merge queue: a decision in force goes only with a successor, and a commit written from an old working tree fails (D11, EE-339)", "node", ["packages/daedalus/scripts/preflight-lost-test.ts"]],
   ["the pinned TLC runner: an exit status is holds, breaks or cannot run, and each config finds its module (D11 gate 4)", "node", ["packages/daedalus/scripts/tla-test.ts"]],
