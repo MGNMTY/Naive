@@ -1,13 +1,14 @@
 // The two things an Assets activity may do when it owns no record to write: ask the owner of a record for it, or put a
-// choice to a person. Code settles everything but the words, and a model only words them. The activity says what it wants
-// written from what the business holds now, and this turns that into its tasks and its exit check:
+// choice to a person. The activity says what it wants written from what the business holds now, and this turns that into
+// its tasks and its exit check:
 //
 //   - one task writes the record when it is not there yet;
-//   - a second words it again when what it rests on has changed, for as long as nobody has answered it;
+//   - a second writes it again when what it rests on has changed, for as long as nobody has answered it;
 //   - a record a person has answered stands as it is;
 //   - a request another process raised first is joined, and its words stay that process's own;
 //   - the options and reasons a person added to an open decision, and an option a person withdrew, stay when it is worded again.
 //
+// Code writes all of a request (EE-619). In a decision code settles everything but the words, and a model only words them.
 // `mustSay` is what holds a model to the facts: words that leave one out are refused, and words that no longer hold one
 // are out of date. `onlyWhile` is the other half: a phrase that stopped being so makes them out of date too. Used by the file of each such activity.
 import { create, modify, modifyRaised, placeOf } from "../../engine/program/acts.ts";
@@ -19,7 +20,7 @@ import { Request } from "../../records/types/request.record.ts";
 import type { Json } from "../../records/validate.ts";
 
 export type Value = { readonly [k: string]: Json };
-/** One record this activity wants there: the fields code settles, what the model is shown, and each fact its words must hold. */
+/** One decision this activity wants there: the fields code settles, what the model is shown, and each fact its words must hold. */
 export type Wanted = { readonly id: string; readonly settled: Value; readonly shows: Readonly<Record<string, unknown>>; readonly mustSay: readonly string[];
   /** The phrases that are said only while something is so, such as "nobody has signed for it". One that `mustSay` does not hold today is untrue today. */
   readonly onlyWhile?: readonly (string | RegExp)[] };
@@ -57,17 +58,15 @@ const untrue = (w: Wanted, text: string): readonly string[] => {
   ];
 };
 
-/** How one of the two kinds of record is kept: when it is open, which fields hold words, and which facts code writes again. */
+/** How a record is kept: when it is open, which fields hold words, and which facts code writes again. */
 type Kept = {
   readonly open: string; readonly worded: (_v: Value) => unknown; readonly moved: (_now: Value, _w: Wanted) => boolean;
-  /** Whether a record that is there still has to be asked for, because another process raised it. */ readonly joins: (_now: Value, _w: Wanted) => boolean;
-  /** Whether the words are another process's, so this one never changes them. */ readonly theirs: (_now: Value, _w: Wanted) => boolean;
 };
 const part = (type: RecordHandle, kept: Kept, x: Reads, make: (_brief: { readonly each: (_f: Facts) => readonly Brief[]; readonly refuse: (_d: Rec, _f: Facts) => string | null }, _new: boolean) => Task): Part => {
   const now = (f: Facts, w: Wanted): Value | undefined => there(f, type, w.id)?.value as Value | undefined;
   const isOpen = (v: Value | undefined): v is Value => v !== undefined && v["status"] === kept.open;
-  const isLacking = (f: Facts, w: Wanted): boolean => { const v = now(f, w); return v === undefined || (isOpen(v) && kept.joins(v, w)); };
-  const isStale = (f: Facts, w: Wanted): boolean => { const v = now(f, w); return isOpen(v) && !kept.theirs(v, w) && (kept.moved(v, w) || untrue(w, textIn(kept.worded(v))).length > 0); };
+  const isLacking = (f: Facts, w: Wanted): boolean => now(f, w) === undefined;
+  const isStale = (f: Facts, w: Wanted): boolean => { const v = now(f, w); return isOpen(v) && (kept.moved(v, w) || untrue(w, textIn(kept.worded(v))).length > 0); };
   const brief = (w: Wanted): Brief => ({ about: w.id, inputs: { ...w.shows, must_say: w.mustSay }, fixed: w.settled });
   const refuse = (d: Rec, f: Facts): string | null => {
     const w = x.wants(f).find((y) => y.id === d.id), wrong = w ? untrue(w, textIn(kept.worded(d.value as Value))) : [];
@@ -84,25 +83,40 @@ const part = (type: RecordHandle, kept: Kept, x: Reads, make: (_brief: { readonl
 
 const processOf = (element: unknown): string => String(element).split(".").slice(0, 3).join(".");
 const asAsked = (v: Value): Request => v as unknown as Request;
-/** A request another process raised keeps that one's words, and this one joins it. One another process joined holds its sources too. */
-const REQUESTS: Kept = {
-  open: "requested", worded: (v) => v["about"],
-  theirs: (v, w) => processOf(v["from"]) !== processOf(w.settled["from"]),
-  joins: (v, w) => REQUESTS.theirs(v, w) && v["wants"] === w.settled["wants"] && !askedBy(v, String(w.settled["from"])),
-  moved: (v, w) => !same(correctRequest(asAsked(v), asAsked({ ...v, basis: w.settled["basis"] ?? [] })).basis, v["basis"]),
+/** One request this activity wants there: the fields code settles, and its text, which code puts together too. */
+export type Asked = { readonly id: string; readonly settled: Value; readonly about: string };
+type Asks = Pick<Reads, "title" | "reads" | "mayRead" | "ids"> & { readonly wants: (_f: Facts) => readonly Asked[] };
+/**
+ * Asks for a record with a request, so that one function decides what goes in it. Its text is fixed phrases and what the
+ * records say, so no model is asked (EE-619). A request another process raised keeps that one's words, and this one joins
+ * it. One that another process joined holds its sources too.
+ */
+export const asking = ({ title, reads, mayRead, ids, wants }: Asks): Part => {
+  const now = (f: Facts, w: Asked): Value | undefined => there(f, Request, w.id)?.value as Value | undefined;
+  const isOpen = (v: Value | undefined): v is Value => v?.["status"] === "requested";
+  const isTheirs = (v: Value, w: Asked): boolean => processOf(v["from"]) !== processOf(w.settled["from"]);
+  const isLacking = (f: Facts, w: Asked): boolean => { const v = now(f, w); return v === undefined || (isOpen(v) && isTheirs(v, w) && v["wants"] === w.settled["wants"] && !askedBy(v, String(w.settled["from"]))); };
+  const corrected = (v: Value, w: Asked): Value => correctRequest(asAsked(v), asAsked({ ...v, about: w.about, basis: w.settled["basis"] ?? [] })) as unknown as Value;
+  const isStale = (f: Facts, w: Asked): boolean => { const v = now(f, w); return isOpen(v) && !isTheirs(v, w) && !same(corrected(v, w), v); };
+  return {
+    tasks: [
+      task.code.compute({ title, reads, mayRead, act: create(Request, "id", { ids: [ids] }), compute: (f) => wants(f).filter((w) => isLacking(f, w)).map((w) => ({ id: w.id, value: { id: w.id, ...w.settled, about: w.about } })) }),
+      task.code.compute({ title: `${title}, again, because what it rests on has changed`, reads, mayRead, act: { ...modifyRaised(Request, ["about", "basis"]), ids: [ids] },
+        compute: (f) => wants(f).filter((w) => isStale(f, w)).map((w) => ({ id: w.id, value: { ...now(f, w), about: w.about, basis: w.settled["basis"] ?? [] } })) }),
+    ],
+    finished: (f) => wants(f).every((w) => !isLacking(f, w) && !isStale(f, w)),
+  };
 };
-
-/** Asks for a record with a request, so that one function decides what goes in it. */
-export const asking = (x: Reads): Part => part(Request, REQUESTS, x, (b, isNew) => task.worker.generate({
-  title: isNew ? x.title : `${x.title}, again, because what it rests on has changed`, reads: x.reads, mayRead: x.mayRead, fills: ["id", "about"], prompt: { id: "request-words", text: x.words }, ...b,
-  act: isNew ? create(Request, "id", { ids: [x.ids] }) : { ...modifyRaised(Request, ["about", "basis"]), ids: [x.ids] },
-}));
+/** A text of whole sentences. A sentence that ends in a stop of its own gets no second one. */
+export const sentences = (...xs: readonly (string | false | undefined)[]): string => xs.flatMap((x) => x ? [/[.?!]$/.test(x.trim()) ? x.trim() : `${x.trim()}.`] : []).join(" ");
+/** Things in a row, as a person writes them: one, two and three. */
+export const row = (xs: readonly string[]): string => xs.length < 2 ? xs.join("") : `${xs.slice(0, -1).join(", ")} and ${xs.at(-1)}`;
 const listOf = (v: Value, k: string): readonly Value[] => Array.isArray(v[k]) ? v[k] as readonly Value[] : [];
 const byPerson = (who: Json | undefined): boolean => (who as Value | undefined)?.["kind"] === "person";
 const reasonsOfTheirs = (v: Value): readonly Value[] => listOf(v, "reasons").filter((r) => byPerson(r["given_by"]));
 const candidatesOfTheirs = (v: Value): readonly Value[] => listOf(v, "candidates").filter((c) => byPerson(c["proposed_by"]));
 const DECISIONS: Kept = {
-  open: "open", joins: () => false, theirs: () => false,
+  open: "open",
   worded: (v) => [listOf(v, "candidates").filter((c) => !candidatesOfTheirs(v).includes(c)), listOf(v, "reasons").filter((r) => !byPerson(r["given_by"]))],
   moved: (v, w) => ["question", "due"].some((k) => k in w.settled && !same(v[k], w.settled[k])),
 };

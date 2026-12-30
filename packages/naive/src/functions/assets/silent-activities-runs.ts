@@ -61,17 +61,17 @@ const lineOf = (h: Held): Json => list(h["maintenance-plan"], "capital_lines")[0
 const line = (id: string, item: string, value: number): Json => ({ id, item, need_by: "2027-06-01", cost: { value, currency: "USD" }, goal: "test-goal" });
 const DESK: Json = { id: "desk", item: "TEST desk", need_by: "2027-03-01", cost: { value: 300, currency: "USD" }, goal: "test-goal", funding: "cash" };
 
-const REQUEST = ["about"], DECISION = ["candidates", "reasons"], ANSWER = ["answer", "decided_by", "decided_at", "provenance"];
+const DECISION = ["candidates", "reasons"], ANSWER = ["answer", "decided_by", "decided_at", "provenance"];
 
 export const RUNS: readonly Run[] = [
   {
-    activity: "10.1.1.1", worker: REQUEST, person: [], shown: ["goal.statement", "goal.due", "strategic-initiative.name", "strategic-initiative.starts", "team-plan.roles"],
+    activity: "10.1.1.1", worker: [], person: [], shown: [],
     leaves: (h) => {
       const goal = h["goal"], work = h["strategic-initiative"], seats = list(h["team-plan"], "roles").filter((r) => say(r, "occupant") === "person").length;
       return [asked("10.1.1.1", "requirement", words(
         `A place that serves "${say(goal, "statement")}" by ${say(goal, "due")}.`,
         work ? say(work, "starts") ? `It has room for ${say(work, "name")} from ${say(work, "starts")}.` : `It has room for ${say(work, "name")}, which has no dates yet.` : "No planned work needs room.",
-        seats ? `It seats ${seats}.` : h["team-plan"] ? "It is for the founder alone." : "How many people it seats is not on record.",
+        seats ? `It seats ${seats}.` : h["team-plan"] ? "No role in the team plan is held by a person." : "How many people it seats is not on record.",
       ), h, ["goal", say(goal, "id")], ["goal", "strategic-initiative", "team-plan"])];
     },
     changed: {
@@ -80,7 +80,7 @@ export const RUNS: readonly Run[] = [
     },
   },
   {
-    activity: "10.1.1.2", worker: REQUEST, person: [], shown: ["requirement.statement", "lease.rent"],
+    activity: "10.1.1.2", worker: [], person: [], shown: [],
     leaves: (h) => {
       const need = h["requirement"], lease = h["lease"], pays = `${say(lease, "rent.amount")} ${say(lease, "rent.currency")} ${say(lease, "rent.cadence")}`;
       return [asked("10.1.1.2", "market-study", words(
@@ -116,7 +116,7 @@ export const RUNS: readonly Run[] = [
       ], [reason(`It costs ${cost}`, refOf("maintenance-plan", h["maintenance-plan"])), reason(`The budget opens with ${say(h["budget"], "opening_cash.amount")} ${say(h["budget"], "currency")}`, refOf("budget", h["budget"]))])];
     },
     changed: { "maintenance-plan": { capital_lines: [line("laptop", "TEST laptop", 1500)] }, budget: { opening_cash: { amount: 700, as_of: TODAY, source: "money/_summary" } } },
-    answered: { answer: "loan", otherwise: "defer", worker: REQUEST, leaves: (h) => {
+    answered: { answer: "loan", otherwise: "defer", worker: [], leaves: (h) => {
       const l = lineOf(h), r = asked("10.2.1.3", "financial-instrument", `A loan of ${money(l, "cost")} for ${say(l, "item")}, needed by ${say(l, "need_by")}.`, h, ["decision-record", `pay-for-${say(l, "id")}`], ["maintenance-plan"]);
       return [{ ...r, value: { ...r.value, basis: [...list(r.value, "basis"), `decision-record/pay-for-${say(l, "id")}`] } }];
     } },
@@ -154,7 +154,7 @@ export const RUNS: readonly Run[] = [
     changed: { "maintenance-plan": { period: { from: "2027-01-01", to: "2028-12-31" } }, "fixed-asset": { useful_life_months: 48 }, "work-order": { failure: { mode: "TEST goes dark", cause: "TEST wet floor", detected: "2026-12-19" } } },
   },
   {
-    activity: "10.3.2.7", worker: REQUEST, person: [], shown: ["maintenance-plan.targets", "metric-reading.value", "work-order.failure", "contract.terms"],
+    activity: "10.3.2.7", worker: [], person: [], shown: [],
     leaves: (h) => {
       const target = num(h["maintenance-plan"], "targets.0.target"), value = num(h["metric-reading"], "value"), repair = h["work-order"], deal = h["contract"];
       return [asked("10.3.2.7", "corrective-action", words(
@@ -182,13 +182,13 @@ export const RUNS: readonly Run[] = [
       ])];
     },
     changed: { "fixed-asset": { useful_life_months: 24 }, "work-order": { cost: { value: 400, currency: "USD" } }, "maintenance-plan": { capital_lines: [{ id: "laptop", item: "TEST laptop", need_by: "2027-06-01", cost: { value: 1500, currency: "USD" }, goal: "test-goal", replaces: "test-laptop" }] } },
-    answered: { answer: "replace", otherwise: "keep", worker: REQUEST, leaves: (h) => {
+    answered: { answer: "replace", otherwise: "keep", worker: [], leaves: (h) => {
       const item = h["fixed-asset"], end = lifeEnd(item), r = asked("10.4.1.2", "maintenance-plan", `A new ${say(item, "name")}${end ? ` by ${end}` : ""}.`, h, ["fixed-asset", say(item, "id")], ["fixed-asset"]);
       return [{ ...r, value: { ...r.value, basis: [...list(r.value, "basis"), `decision-record/future-of-${say(item, "id")}`] } }];
     } },
   },
   {
-    activity: "10.4.9", worker: REQUEST, person: [], shown: ["obligation.title", "obligation.authority", "obligation.due_date", "fixed-asset.cost", "waste-manifest.wastes", "lease.counterparty"],
+    activity: "10.4.9", worker: [], person: [], shown: [],
     leaves: (h) => {
       const duty = h["obligation"], item = h["fixed-asset"], load = h["waste-manifest"], lease = h["lease"], year = say(duty, "due_date").slice(0, 4);
       return [asked("10.4.9", "filing", words(
@@ -202,7 +202,7 @@ export const RUNS: readonly Run[] = [
     changed: { obligation: { due_date: "2027-05-01" }, "fixed-asset": { cost: 1250 }, "waste-manifest": { received: "2026-12-06", wastes: [{ id: "one", shipping_name: "TEST waste flammable liquid", quantity: { amount: 30, unit: "kg" } }] }, lease: { status: "ended" } },
   },
   {
-    activity: "10.4.10.3", worker: REQUEST, person: [], shown: ["permit.conditions", "permit.authority", "lease.end", "obligation.basis"],
+    activity: "10.4.10.3", worker: [], person: [], shown: [],
     leaves: (h) => {
       const permit = h["permit"], lease = h["lease"], known = h["obligation"];
       return [asked("10.4.10.3", "obligation", words(
@@ -214,7 +214,7 @@ export const RUNS: readonly Run[] = [
     changed: { permit: { conditions: "TEST measure the ground each month" }, lease: { end: "2027-11-30" }, obligation: { status: "not-applicable" } },
   },
   {
-    activity: "10.4.11.2", worker: REQUEST, person: [], shown: ["hazardous-substance.name", "hazardous-substance.hazard_classes", "obligation.basis"],
+    activity: "10.4.11.2", worker: [], person: [], shown: [],
     leaves: (h) => {
       const what = h["hazardous-substance"], known = h["obligation"];
       return [asked("10.4.11.2", "obligation", words(
@@ -225,7 +225,7 @@ export const RUNS: readonly Run[] = [
     changed: { "hazardous-substance": { quantity: { amount: 40, unit: "l" } }, obligation: { basis: "TEST rule 2" } },
   },
   {
-    activity: "10.4.11.4", worker: REQUEST, person: [], shown: ["obligation.basis", "hazardous-substance.name", "hazardous-substance.location", "waste-manifest.received"],
+    activity: "10.4.11.4", worker: [], person: [], shown: [],
     leaves: (h) => {
       const what = h["hazardous-substance"], load = h["waste-manifest"];
       return [asked("10.4.11.4", "audit", words(

@@ -10,7 +10,7 @@ import { allPrograms } from "../programs.ts";
 import { DecisionRecord } from "../../records/types/decision-record.record.ts";
 import { Goal } from "../../records/types/goal.record.ts";
 import { Request } from "../../records/types/request.record.ts";
-import { type Part, type Value, type Wanted, answerTo, asking, deciding, settledDecision, settledRequest } from "./ask-and-decide.ts";
+import { type Asked, type Part, type Value, type Wanted, answerTo, asking, deciding, row, sentences, settledDecision, settledRequest } from "./ask-and-decide.ts";
 
 const facts = (asked: readonly Value[], decided: readonly Value[] = []): Facts => {
   const recs = (vs: readonly Value[]): readonly Rec[] => vs.map((v) => ({ id: String(v["id"]), value: v }));
@@ -18,36 +18,56 @@ const facts = (asked: readonly Value[], decided: readonly Value[] = []): Facts =
 };
 const briefs = (p: Part, f: Facts): readonly (readonly string[])[] => p.tasks.map((t: Task) => t.kind === "generate" ? (t.each?.(f) ?? []).map((b) => String(b.about)) : []);
 const refusal = (p: Part, f: Facts, value: Value): string | null => { const t = p.tasks[0]; return t.kind === "generate" ? t.refuse?.({ id: String(value["id"]), value }, f, []) ?? null : null; };
+/** What each task of a part works out by code. */
+const written = (p: Part, f: Facts): readonly (readonly Value[])[] => p.tasks.map((t: Task) => { assert.ok(t.kind === "compute"); const got = t.compute(f); assert.ok(Array.isArray(got)); return (got as readonly Rec[]).map((r) => r.value as Value); });
 
 const settled = settledRequest("10.4.9", "filing", "2026-12-26", ["obligation/test-return"]);
-const want: Wanted = { id: "filing-for-test-return", settled, shows: {}, mustSay: ['the "TEST" return', "1 load"], onlyWhile: ["nobody has signed for it", /\d+ of \d+ loads/] };
-const ask = (w: Wanted = want): Part => asking({ title: "Ask", reads: [Goal], mayRead: [], words: "Say it.", ids: "filing-for-", wants: () => [w] });
-const good: Value = { id: want.id, ...settled, about: 'File the "TEST" return, for 1 load.' };
+const want: Asked = { id: "filing-for-test-return", settled, about: 'File the "TEST" return, for 1 load.' };
+const ask = (w: Asked = want): Part => asking({ title: "Ask", reads: [Goal], mayRead: [], ids: "filing-for-", wants: () => [w] });
+const good: Value = { id: want.id, ...settled, about: want.about };
 
-test("a request that is not there is asked for once", () => {
-  assert.deepEqual(briefs(ask(), facts([])), [[want.id], []]);
-  assert.deepEqual(briefs(ask(), facts([good])), [[], []]);
+test("a request that is not there is asked for once, in the text code put together", () => {
+  assert.deepEqual(written(ask(), facts([])), [[good], []]);
+  assert.deepEqual(written(ask(), facts([good])), [[], []]);
   assert.equal(ask().finished(facts([])), false);
   assert.equal(ask().finished(facts([good])), true);
 });
-test("it is worded again when a fact is missing, when a phrase stopped being so, and when it rests on other records", () => {
-  const changes: readonly Value[] = [{ about: 'File the "TEST" return.' }, { about: `${String(good["about"])} And nobody has signed for it.` }, { about: `${String(good["about"])} So 1 of 2 loads is open.` }, { basis: ["obligation/test-other"] }];
+test("it is written again when its text or what it rests on has changed, and keeps every other field", () => {
+  const changes: readonly Value[] = [{ about: "TEST old words" }, { basis: ["obligation/test-other"] }];
   for (const change of changes) {
-    assert.deepEqual(briefs(ask(), facts([{ ...good, ...change }])), [[], [want.id]], JSON.stringify(change));
-    assert.equal(ask().finished(facts([{ ...good, ...change }])), false);
+    const old: Value = { ...good, ...change, raised: "2026-12-01" };
+    assert.deepEqual(written(ask(), facts([old])), [[], [{ ...good, raised: "2026-12-01" }]], JSON.stringify(change));
+    assert.equal(ask().finished(facts([old])), false);
   }
 });
+test("a request somebody has answered stands as it is", () => {
+  const answered: Value = { ...good, status: "fulfilled", about: "TEST old words" };
+  assert.deepEqual(written(ask(), facts([answered])), [[], []]);
+  assert.equal(ask().finished(facts([answered])), true);
+});
+test("a text is whole sentences, with one stop each, and things in a row read as a person writes them", () => {
+  assert.equal(sentences("TEST one", false, "TEST two.", "", "TEST three?"), "TEST one. TEST two. TEST three?");
+  assert.deepEqual([[], ["a"], ["a", "b"], ["a", "b", "c"]].map(row), ["", "a", "a and b", "a, b and c"]);
+});
+
+const fixedWay = settledDecision("How does it leave?", "legal-or-terms", "2027-03-01");
+const way: Wanted = { id: "way-out-of-test", settled: fixedWay, shows: {}, mustSay: ["2 l", "1 load"], onlyWhile: ["nobody has signed for it", /\d+ of \d+ loads/] };
+const put = (w: Wanted = way): Part => deciding({ title: "Put it", reads: [Goal], mayRead: [], words: "Give the ways.", ways: [], ids: "way-out-of-", wants: () => [w] });
+const says = (claim: string): Value => ({ id: way.id, ...fixedWay, candidates: [], reasons: [{ claim }] });
+
+test("a decision is worded again when a fact is missing and when a phrase stopped being so", () => {
+  assert.deepEqual(briefs(put(), facts([], [says("2 l in 1 load")])), [[], []]);
+  for (const claim of ["2 l", "2 l in 1 load, and nobody has signed for it", "2 l in 1 load, and 1 of 2 loads is open"])
+    assert.deepEqual(briefs(put(), facts([], [says(claim)])), [[], [way.id]], claim);
+});
 test("a phrase that is so today is no fault", () => {
-  const now = { ...want, mustSay: [...want.mustSay, "nobody has signed for it"] }, about = `${String(good["about"])} And nobody has signed for it.`;
-  assert.deepEqual(briefs(ask(now), facts([{ ...good, about }])), [[], []]);
+  const now = { ...way, mustSay: [...way.mustSay, "nobody has signed for it"] };
+  assert.deepEqual(briefs(put(now), facts([], [says("2 l in 1 load, and nobody has signed for it")])), [[], []]);
 });
 test("a draft that leaves a fact out or says what is not so is sent back with the reason", () => {
-  assert.equal(refusal(ask(), facts([]), good), null);
-  assert.match(String(refusal(ask(), facts([]), { ...good, about: "File it, for 1 load." })), /does not say "the "TEST" return"/);
-  assert.match(String(refusal(ask(), facts([]), { ...good, about: `${String(good["about"])} But nobody has signed for it.` })), /says "nobody has signed for it", which is not so/);
-});
-test("a request somebody has answered stands as it is", () => {
-  assert.deepEqual(briefs(ask(), facts([{ ...good, status: "fulfilled", about: "TEST old words" }])), [[], []]);
+  assert.equal(refusal(put(), facts([]), says("2 l in 1 load")), null);
+  assert.match(String(refusal(put(), facts([]), says("1 load"))), /does not say "2 l"/);
+  assert.match(String(refusal(put(), facts([]), says("2 l in 1 load, but nobody has signed for it"))), /says "nobody has signed for it", which is not so/);
 });
 test("a decision is finished only when a person has answered it, and then it stands", () => {
   const id = "way-out-of-test", fixed = settledDecision("How does it leave?", "legal-or-terms", "2027-03-01");
@@ -78,25 +98,25 @@ test("a process that asks for something because of a person's answer starts agai
 });
 
 test("an amount is not said by a longer one that only ends or begins the same", () => {
-  const p = ask({ ...want, mustSay: ["500 USD", "5 l", "obligation/test-a"], onlyWhile: [] }), says = (about: string): Value => ({ ...good, about });
-  assert.deepEqual(briefs(p, facts([says("500 USD for 5 l, by obligation/test-a.")])), [[], []]);
+  const p = put({ ...way, mustSay: ["500 USD", "5 l", "obligation/test-a"], onlyWhile: [] });
+  assert.deepEqual(briefs(p, facts([], [says("500 USD for 5 l, by obligation/test-a.")])), [[], []]);
   for (const old of ["1500 USD for 5 l, by obligation/test-a", "500 USD for 15 l, by obligation/test-a", "2,500 USD for 5 l, by obligation/test-a", "500 USD for 0.5 l, by obligation/test-a", "500 USD for 5 lb, by obligation/test-a", "500 USD for 5 l, by obligation/test-a-2"])
-    assert.deepEqual(briefs(p, facts([says(old)])), [[], [want.id]], old);
+    assert.deepEqual(briefs(p, facts([], [says(old)])), [[], [way.id]], old);
 });
 test("a request another process joined is not out of date because it holds that one's sources too", () => {
   const joined = { ...good, basis: ["obligation/test-return", "goal/test-other", "5.2.1@run-1"] };
-  assert.deepEqual(briefs(ask(), facts([joined])), [[], []]);
+  assert.deepEqual(written(ask(), facts([joined])), [[], []]);
   assert.equal(ask().finished(facts([joined])), true);
-  assert.deepEqual(briefs(ask(), facts([{ ...joined, basis: ["goal/test-other", "5.2.1@run-1"] }])), [[], [want.id]]);
+  assert.deepEqual(written(ask(), facts([{ ...joined, basis: ["goal/test-other", "5.2.1@run-1"] }])), [[], [good]]);
 });
 test("a request another process raised first is joined once, and its words stay that one's", () => {
   const theirs = { ...good, from: "5.2.1", about: "TEST words of another process", basis: ["goal/test-other"] };
-  assert.deepEqual(briefs(ask(), facts([theirs])), [[want.id], []]);
+  assert.deepEqual(written(ask(), facts([theirs])), [[good], []]);
   assert.equal(ask().finished(facts([theirs])), false);
   const joined = { ...theirs, basis: ["goal/test-other", "obligation/test-return", "10.4.9@run-2"] };
-  assert.deepEqual(briefs(ask(), facts([joined])), [[], []]);
+  assert.deepEqual(written(ask(), facts([joined])), [[], []]);
   assert.equal(ask().finished(facts([joined])), true);
-  assert.deepEqual(briefs(ask(), facts([{ ...theirs, status: "fulfilled" }])), [[], []]);
+  assert.deepEqual(written(ask(), facts([{ ...theirs, status: "fulfilled" }])), [[], []]);
 });
 test("a decision worded again keeps what a person put in it", () => {
   const id = "way-out-of-test", fixed = settledDecision("How does it leave?", "legal-or-terms", undefined), by = { kind: "person", id: "test-person" }, agent = { kind: "agent", id: "assets-agent" };

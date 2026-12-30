@@ -6,7 +6,7 @@ import { Budget } from "../../../../../records/types/budget.record.ts";
 import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { FinancialInstrument } from "../../../../../records/types/financial-instrument.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
-import { answerTo, asking, deciding, entryOf, exitOf, refOf, settledDecision, settledRequest, tasksOf, type Wants } from "../../../ask-and-decide.ts";
+import { answerTo, type Asked, asking, deciding, entryOf, exitOf, refOf, sentences, settledDecision, settledRequest, tasksOf, type Wants } from "../../../ask-and-decide.ts";
 import { cashFor, costOf, linesOf, money, nameOf, type Planned, plansOf, sayingWhatWaits, standing, text } from "../../planned-purchases.ts";
 
 /** The name of the request for the loan a decision chose, as every process names it (EE-609). */
@@ -55,21 +55,19 @@ const decide = deciding({
 });
 
 // The answer is what counts here, so a loan is asked for even when the plan already says that it is borrowed.
-const wantsLoan: Wants = (f) => {
+const wantsLoan = (f: Facts): readonly Asked[] => {
   const lines = all(f);
   return lines.flatMap((p) => {
     const name = nameOf(f, PAY, lines, p), cost = costOf(p.line), by = text(p.line, "need_by");
     if (!cost || answerTo(f, `${PAY}${name}`) !== "loan") return [];
     return [{
       id: named(`${PAY}${name}`), settled: settledRequest("10.2.1.3", "financial-instrument", f.today, [refOf(MaintenancePlan, p.plan), `${DecisionRecord.id}/${PAY}${name}`]),
-      shows: { amount: money(cost), buys: p.line["item"], needed_by: by ?? "no day is on record" },
-      mustSay: [money(cost), String(p.line["item"]), ...(by ? [by] : [])],
+      about: sentences(`A loan of ${money(cost)} for ${String(p.line["item"])}${by ? `, needed by ${by}` : ""}`, !by && "No day it is needed is on record"),
     }];
   });
 };
 const borrow = asking({
   title: "Ask Finance for the loan", reads: [MaintenancePlan, DecisionRecord], mayRead: [], wants: wantsLoan, ids: named(PAY),
-  words: "Say in `about` that a loan is asked for: the amount, what it buys and the day it is needed, each as it is shown. Name no lender, rate or term. Add nothing that is not shown.",
 });
 
 export const chooseHowItIsPaidFor = activity({

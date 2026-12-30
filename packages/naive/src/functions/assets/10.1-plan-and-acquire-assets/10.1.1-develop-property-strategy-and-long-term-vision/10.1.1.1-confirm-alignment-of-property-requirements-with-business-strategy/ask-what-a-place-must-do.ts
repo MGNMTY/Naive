@@ -7,7 +7,7 @@ import { Goal } from "../../../../../records/types/goal.record.ts";
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
 import { StrategicInitiative } from "../../../../../records/types/strategic-initiative.record.ts";
 import { TeamPlan } from "../../../../../records/types/team-plan.record.ts";
-import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+import { asking, entryOf, exitOf, live, refOf, row, sentences, settledRequest, tasksOf, type Asked, type Value } from "../../../ask-and-decide.ts";
 
 /** The name of the request about one goal, as every process names it (EE-609). */
 const named = (id: string): string => requestIdFor(Requirement, { type: Goal, id });
@@ -27,30 +27,21 @@ const roomFor = (w: Value): string => {
   return typeof w["ends"] === "string" ? `${name}, which ends by ${w["ends"]} and has no start yet` : `${name}, which has no dates yet`;
 };
 
-const wants: Wants = (f) => goals(f).map((goal) => {
+const wants = (f: Facts): readonly Asked[] => goals(f).map((goal) => {
   const all = planned(f), work = all.filter((w) => serves(w, goal)), plans = live(f, TeamPlan);
   const roles = plans.flatMap((p) => p["roles"] as unknown as readonly Role[]), seats = roles.filter((r) => r.occupant === "person").length;
   const none = all.length ? "No planned work for this goal needs room." : "No planned work needs room.";
+  const goalWords = `"${String(goal["statement"])}"`;
+  const byWhen = typeof goal["due"] === "string" ? ` by ${goal["due"]}.` : `. No due date is on record beside the goal's own words.`;
+  const people = seats ? `It seats ${seats}.` : roles.length ? "No role in the team plan is held by a person." : "How many people it seats is not on record.";
   return {
     id: named(String(goal["id"])),
     settled: settledRequest("10.1.1.1", "requirement", f.today, [refOf(Goal, goal), ...work.map((w) => refOf(StrategicInitiative, w)), ...plans.map((p) => refOf(TeamPlan, p))]),
-    shows: {
-      goal: { statement: goal["statement"], due: goal["due"] ?? "no due date is on record" },
-      planned_work: work.length ? work.map((w) => ({ name: w["name"], room_needed: roomFor(w) })) : none,
-      people_in_the_whole_business: { seats, roles: roles.length ? roles.map(({ id, name, occupant, needed_by, status }) => ({ id, ...(name ? { name } : {}), occupant, needed_by, status })) : "no team plan is on record" },
-    },
-    // Whole phrases, so that words which hold a longer number or an older date never pass for today's.
-    mustSay: [
-      `"${String(goal["statement"])}" ${typeof goal["due"] === "string" ? `by ${goal["due"]}` : "with no due date on record"}`,
-      ...(work.length ? work.map(roomFor) : [none]),
-      seats ? `It seats ${seats}.` : plans.length ? "It is for the founder alone." : "How many people it seats is not on record.",
-    ],
-    onlyWhile: ["No planned work needs room.", "No planned work for this goal needs room.", "It is for the founder alone.", "How many people it seats is not on record.", "with no due date on record"],
+    about: sentences(`A place that serves ${goalWords}${byWhen}`, work.length ? `It has room for ${row(work.map(roomFor))}` : none, people),
   };
 });
 const ask = asking({
   title: "Ask for what a place must do to be recorded", reads: [Goal], mayRead: [StrategicInitiative, TeamPlan], wants, ids: named(""),
-  words: "Say in `about` what a place to work must do for this goal, in plain sentences: the goal it serves and by when, the planned work it must have room for and from when, and how many people it seats. Use each line of `must_say` word for word. Add nothing that is not shown.",
 });
 
 export const askWhatAPlaceMustDo = activity({

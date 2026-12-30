@@ -2,7 +2,7 @@
 // record, and what amounts come to. Pure.
 import type { Facts } from "../../../engine/program/program.ts";
 import { Obligation } from "../../../records/types/obligation.record.ts";
-import { live, type Value } from "../ask-and-decide.ts";
+import { live, row, type Value } from "../ask-and-decide.ts";
 
 const literal = (s: string): string => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 /** Whether a text holds a name or a reference whole, so that permit 42 is not found in permit 421. */
@@ -18,6 +18,9 @@ const ELSEWHERE: readonly unknown[] = ["tax", "election", "privacy-request"];
 export const dutiesOnRecord = (f: Facts): readonly Value[] => live(f, Obligation, "not-applicable").filter((o) => !ELSEWHERE.includes(o["kind"]));
 /** The rules they cite, each once. */
 export const rulesCited = (duties: readonly Value[]): readonly string[] => [...new Set(duties.map((o) => String(o["basis"])))];
+/** What the duties on record cite, as one sentence that says the new one is another. */
+export const others = (rules: readonly string[], none: string): string =>
+  !rules.length ? none : rules.length === 1 ? `The duty on record cites ${rules[0]}, which is another one` : `The duties on record cite ${row(rules)}, which are other ones`;
 
 export type Amount = { readonly amount: number; readonly unit: string };
 /** What amounts come to, one figure for each unit or currency, since two of them are never added together. */

@@ -13345,10 +13345,6 @@
       ],
       "acts": [
         "request"
-      ],
-      "asks_model": [
-        "intake",
-        "subject"
       ]
     },
     {

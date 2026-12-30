@@ -7,7 +7,7 @@ import { DecisionRecord } from "../../../../../records/types/decision-record.rec
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
-import { answerTo, asking, deciding, entryOf, exitOf, live, refOf, settledDecision, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+import { answerTo, type Asked, asking, deciding, entryOf, exitOf, live, refOf, sentences, settledDecision, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
 import { type Amount, totals } from "../../what-records-say.ts";
 
 /** The name of the request about one item, as every process names it (EE-609). */
@@ -64,18 +64,16 @@ const decide = deciding({
   words: "Give four candidates, with the ids keep, repair, replace and do-without, proposed by the agent assets-agent. Each says in `why` what it gains and what it risks. The one to replace names each price shown, or says that the price is not known. Give a reason for what was paid for the item, one for what its repairs cost and how long it stood still, and one for the life it has left. Each cites the record it comes from by its ref. Use every phrase of must_say word for word. Add nothing that is not shown, and choose nothing.",
 });
 
-const purchases: Wants = (f) => items(f).filter((item) => answerTo(f, idOf(item)) === "replace").map((item) => {
+const purchases = (f: Facts): readonly Asked[] => items(f).filter((item) => answerTo(f, idOf(item)) === "replace").map((item) => {
   const end = lifeEnd(item), name = String(item["name"]);
   return {
     id: named(String(item["id"])),
     settled: settledRequest("10.4.1.2", "maintenance-plan", f.today, [refOf(FixedAsset, item), `${DecisionRecord.id}/${idOf(item)}`]),
-    shows: { item_to_replace: name, needed_by: end ?? "no day is on record, because its expected life is not" },
-    mustSay: [name, ...(end ? [end] : [])],
+    about: sentences(`A new ${name}${end ? ` by ${end}` : ""}`, !end && "No day it is needed is on record"),
   };
 });
 const ask = asking({
   title: "Ask for the planned purchase of a new one", reads: [FixedAsset], mayRead: [DecisionRecord], wants: purchases, ids: named(""),
-  words: "Say in `about`, in one plain sentence, that a new one of this item is to be planned for, and the day it is needed by. Where no day is on record, say so. Add nothing that is not shown.",
 });
 
 export const askWhatHappensToIt = activity({

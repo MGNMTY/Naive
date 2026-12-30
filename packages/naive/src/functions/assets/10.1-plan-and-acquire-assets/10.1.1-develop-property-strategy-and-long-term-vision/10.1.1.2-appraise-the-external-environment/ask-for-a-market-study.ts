@@ -6,7 +6,7 @@ import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { MarketStudy } from "../../../../../records/types/market-study.record.ts";
 import { Requirement } from "../../../../../records/types/requirement.record.ts";
-import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+import { asking, entryOf, exitOf, live, refOf, row, sentences, settledRequest, tasksOf, type Asked, type Value } from "../../../ask-and-decide.ts";
 
 /** The name of the request about one requirement, as every process names it (EE-609). */
 const named = (id: string): string => requestIdFor(MarketStudy, { type: Requirement, id });
@@ -26,29 +26,19 @@ const sizeOf = (s: Space): string => {
 };
 const paysFor = (l: Value): string => {
   const rent = l["rent"] as unknown as Rent, spaces = spacesOf(l), pays = `the business pays ${rent.amount} ${rent.currency} ${rent.cadence}`;
-  return spaces.length ? `${pays} for ${spaces.map(sizeOf).join(" and ")}.` : `${pays}, and the space is not described.`;
+  return spaces.length ? `${pays} for ${row(spaces.map(sizeOf))}.` : `${pays}, and the space is not described.`;
 };
 
-const wants: Wants = (f) => needs(f).map((need) => {
+const wants = (f: Facts): readonly Asked[] => needs(f).map((need) => {
   const today = places(f);
   return {
     id: named(String(need["id"])),
     settled: settledRequest("10.1.1.2", "market-study", f.today, [refOf(Requirement, need), ...today.map((l) => refOf(Lease, l))]),
-    shows: {
-      requirement: need["statement"],
-      places_today: today.length ? today.map((l) => ({
-        kind: l["kind"], rent: l["rent"],
-        spaces: spacesOf(l).length ? spacesOf(l).map((s) => ({ name: s.name, size: sizeOf(s), ...(s.permitted_use ? { used_for: s.permitted_use } : {}) })) : "the space is not described",
-      })) : "there is no present rent to compare with",
-    },
-    // Whole phrases, so that words which hold a longer number or an older rent never pass for today's.
-    mustSay: [`"${String(need["statement"])}"`, ...(today.length ? today.map(paysFor) : ["no present rent to compare with"])],
-    onlyWhile: ["no present rent to compare with", "the space is not described"],
+    about: sentences(`What do rents, supply and planning rules look like for "${String(need["statement"])}"?`, ...(today.length ? today.map((l) => `Today ${paysFor(l)}`) : ["There is no present rent to compare with"])),
   };
 });
 const ask = asking({
   title: "Ask for a study of the market for places", reads: [Requirement], mayRead: [Lease], wants, ids: named(""),
-  words: "Say in `about` what the study must answer, in plain sentences: what rents, supply and planning rules look like for the space the requirement calls for, and what the business pays today to compare with. Use each line of `must_say` word for word. No record says which area to look in, so say that none is on record. Add nothing that is not shown.",
 });
 
 export const askForAMarketStudy = activity({

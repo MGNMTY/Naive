@@ -8,7 +8,7 @@ import { HazardousSubstance } from "../../../../../records/types/hazardous-subst
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Request } from "../../../../../records/types/request.record.ts";
 import { WasteManifest } from "../../../../../records/types/waste-manifest.record.ts";
-import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+import { asking, entryOf, exitOf, live, refOf, row, sentences, settledRequest, tasksOf, type Asked, type Value } from "../../../ask-and-decide.ts";
 import type { Facts } from "../../../../../engine/program/program.ts";
 
 const rules = (f: Facts): readonly Value[] => live(f, Obligation, "not-applicable").filter((o) => o["kind"] !== "tax");
@@ -24,24 +24,24 @@ const named = (f: Facts): string => {
 };
 const lacks = (f: Facts): string | null => !rules(f).length ? "an obligation other than a tax is on record" : !materials(f).length ? "a hazardous-substance is on record" : null;
 
-const wants: Wants = (f) => {
+const wants = (f: Facts): readonly Asked[] => {
   if (lacks(f)) return [];
-  const loads = live(f, WasteManifest, "void"), text = (x: unknown): readonly string[] => typeof x === "string" ? [x] : [];
+  const loads = live(f, WasteManifest, "void"), received = loads.flatMap((l) => typeof l["received"] === "string" ? [l["received"]] : []), open = loads.length - received.length;
+  const kept = (m: Value): string => `how ${String(m["name"])} is kept${typeof m["location"] === "string" ? ` in ${m["location"]}` : ", at a place that is not on record"}`;
+  const scope = `${row(materials(f).map(kept))}, against ${row([...new Set(rules(f).map((o) => String(o["basis"])))])}`;
   return [{
     id: named(f),
     settled: settledRequest("10.4.11.4", "audit", f.today, [...rules(f).map((v) => refOf(Obligation, v)), ...materials(f).map((v) => refOf(HazardousSubstance, v)), ...loads.map((v) => refOf(WasteManifest, v))]),
-    shows: {
-      rules: rules(f).map((o) => o["basis"]),
-      materials: materials(f).map((m) => ({ name: m["name"], kept_in: m["location"] ?? "not on record" })),
-      loads: loads.length ? loads.map((l) => ({ received: l["received"] ?? "nobody has signed for it" })) : "No load was sent",
-    },
-    mustSay: [...rules(f).flatMap((o) => text(o["basis"])), ...materials(f).flatMap((m) => [...text(m["name"]), ...(typeof m["location"] === "string" ? [m["location"]] : ["a place that is not on record"])]), ...loads.flatMap((l) => text(l["received"])), ...(loads.length ? [] : ["No load was sent"]), ...(loads.some((l) => !l["received"]) ? ["nobody has signed for it"] : [])],
-    onlyWhile: ["No load was sent", "nobody has signed for it", "a place that is not on record"],
+    about: sentences(
+      `${scope.charAt(0).toUpperCase()}${scope.slice(1)}`,
+      received.length > 0 && (received.length === 1 ? `One load was received on ${received[0]}` : `${received.length} loads were received, on ${row(received)}`),
+      open > 0 && (open === 1 ? "One load was sent and nobody has signed for it" : `${open} loads were sent and nobody has signed for them`),
+      !loads.length && "No load was sent",
+    ),
   }];
 };
 const ask = asking({
   title: "Ask for an audit of how hazardous materials are kept", reads: [Obligation, HazardousSubstance], mayRead: [WasteManifest], wants, ids: BY_YEAR,
-  words: "Say in `about` what the audit covers, in plain sentences: each material and the place it is kept, each rule it is held to, and the loads sent away. Use each phrase of must_say word for word. Add nothing that is not shown.",
 });
 
 export const askForAnAudit = activity({

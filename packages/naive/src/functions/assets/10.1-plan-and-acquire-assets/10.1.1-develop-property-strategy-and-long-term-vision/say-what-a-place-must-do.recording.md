@@ -1,6 +1,6 @@
-# A founder says what a place must do, and Naive works out what to ask next
+# A founder says what a place must do, and Naive asks for what follows from it
 
-Who: a founder who needs a place for the business. Code at `fd3e7ca8e3`, with changes not committed, on 2026-12-29. Every step went as it should.
+Who: a founder who needs a place for the business. Code at `29878b9cdb`, with changes not committed, on 2026-12-30. Every step went as it should.
 
 ## 1. I start my business
 
@@ -40,7 +40,7 @@ Layers: harness, work-catalogue, rules. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 10.1.1
-Question n3rnc. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.
+Question 44k7h. Develop property strategy and long term vision (10.1.1). Asked on 30 December 2026.
 
   The goal is not written down yet, and only a person can give the first one. The work that waits goes on once a goal is active. Its status has to be active.
 
@@ -51,10 +51,10 @@ Question n3rnc. Develop property strategy and long term vision (10.1.1). Asked o
     kind (needed): venture: the end the venture exists for. owner: what the owners intend once it is reached (hold, sell, list, wind down). scale: how far through the phases the venture means to go. product, function: a goal of one product or function. learning: what the venture must find out
     status (the waiting work checks it): Where the goal stands (EE-210). A record with no status is proposed, so goals written before the ledger stay valid. Only a person moves a goal on (naive goals status <id> <status> --by <person>); an agent proposes one, and its write of a lifecycle field is held as a draft whatever the gate says, as a write that settles a decision is (EE-058). The transitions, in packages/naive/src/engine/goals.ts LIFECYCLE: proposed to active, dropped or superseded; active to met, missed, dropped or superseded; a settled goal reopens only to active. A goal nobody adopted is never met or missed.
 
-  naive process yes n3rnc --by <you> --set statement="..." --set kind="..." --set status="..."
-  naive process no n3rnc --by <you>   if you do not have it yet
+  naive process yes 44k7h --by <you> --set statement="..." --set kind="..." --set status="..."
+  naive process no 44k7h --by <you>   if you do not have it yet
 
-Question p23ka. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.
+Question erhcy. Develop property strategy and long term vision (10.1.1). Asked on 30 December 2026.
 
   The requirement is not written down yet, and only a person can give the first one. The work that waits goes on once a requirement that binds the assets function is on record.
 
@@ -65,8 +65,8 @@ Question p23ka. Develop property strategy and long term vision (10.1.1). Asked o
     derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)
     constrains (the waiting work checks it): Function ids from venture.json functions
 
-  naive process yes p23ka --by <you> --set statement="..." --set derives_from="..." --set constrains="..."
-  naive process no p23ka --by <you>   if you do not have it yet
+  naive process yes erhcy --by <you> --set statement="..." --set derives_from="..." --set constrains="..."
+  naive process no erhcy --by <you>   if you do not have it yet
 (exit 5)
 ```
 
@@ -75,21 +75,10 @@ Question p23ka. Develop property strategy and long term vision (10.1.1). Asked o
 Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes n3rnc --by Founder --set 'statement=TEST goal: open a test room for ten people' --set kind=product --set status=active
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes 44k7h --by Founder --set 'statement=TEST goal: open a test room for ten people' --set kind=product --set status=active
 Your yes is recorded, Founder.
 
-Question f7pzu. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.
-
-  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
-  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
-  Say yes once it is fixed, and the work goes on.
-
-  Waiting for it: Confirm alignment of property requirements with business strategy.
-
-  naive process yes f7pzu --by <you>
-  naive process no f7pzu --by <you>   to leave it for later
-
-1 question you have seen still waits: p23ka. naive process shows it.
+1 question you have seen still waits: erhcy. naive process shows it.
 (exit 5)
 ```
 
@@ -99,9 +88,9 @@ Layers: harness, records. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process
-2 questions wait on you.
+1 question waits on you.
 
-Question p23ka. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.
+Question erhcy. Develop property strategy and long term vision (10.1.1). Asked on 30 December 2026.
 
   The requirement is not written down yet, and only a person can give the first one. The work that waits goes on once a requirement that binds the assets function is on record.
 
@@ -112,19 +101,8 @@ Question p23ka. Develop property strategy and long term vision (10.1.1). Asked o
     derives_from (needed): Goal ids or measure ids (goal/measure or a bare measure id)
     constrains (the waiting work checks it): Function ids from venture.json functions
 
-  naive process yes p23ka --by <you> --set statement="..." --set derives_from="..." --set constrains="..."
-  naive process no p23ka --by <you>   if you do not have it yet
-
-Question f7pzu. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.
-
-  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
-  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
-  Say yes once it is fixed, and the work goes on.
-
-  Waiting for it: Confirm alignment of property requirements with business strategy.
-
-  naive process yes f7pzu --by <you>
-  naive process no f7pzu --by <you>   to leave it for later
+  naive process yes erhcy --by <you> --set statement="..." --set derives_from="..." --set constrains="..."
+  naive process no erhcy --by <you>   if you do not have it yet
 (exit 0)
 ```
 
@@ -133,28 +111,55 @@ Question f7pzu. Develop property strategy and long term vision (10.1.1). Asked o
 Layers: harness, decisions. As it should be.
 
 ```
-$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes p23ka --by Founder --set 'statement=TEST requirement: a test room that seats ten test people' --set derives_from=goal-1 --set constrains=assets
+$ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process yes erhcy --by Founder --set 'statement=TEST requirement: a test room that seats ten test people' --set derives_from=goal-1 --set constrains=assets
 Your yes is recorded, Founder.
-
-1 question you have seen still waits: f7pzu. naive process shows it.
-(exit 5)
+Develop property strategy and long term vision (10.1.1) did what it can do for now.
+  Done: "Confirm alignment of property requirements with business strategy": what a place must do is asked for, for each goal, in words that hold today.
+  Done: "Appraise the external environment": the study is asked for, for each requirement, in words that hold today.
+  One later part of this process is not in Naive yet, so nothing is asked of you there.
+(exit 4)
 ```
 
-## 6. Naive goes on with the goal, and says it needs a model to word the question
+## 6. Naive has asked for what a place must do and for a study of the market
 
-Layers: harness, models. As it should be.
+Layers: harness, work-catalogue. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 10.1.1
-Question f7pzu. Develop property strategy and long term vision (10.1.1). Asked on 29 December 2026.
+Develop property strategy and long term vision (10.1.1) did what it can do for now.
+  Done: "Confirm alignment of property requirements with business strategy": what a place must do is asked for, for each goal, in words that hold today.
+  Done: "Appraise the external environment": the study is asked for, for each requirement, in words that hold today.
+  One later part of this process is not in Naive yet, so nothing is asked of you there.
+(exit 4)
+```
 
-  This work asks an AI model, and it cannot be used. Not chosen: no model is configured.
-  Set model.base_url and model.model in naive.config.json, or NAIVE_MODEL_BASE_URL and NAIVE_MODEL.
-  Say yes once it is fixed, and the work goes on.
+## 7. I read the two requests, which code wrote from what I said
 
-  Waiting for it: Confirm alignment of property requirements with business strategy; Appraise the external environment.
+Layers: records. As it should be.
 
-  naive process yes f7pzu --by <you>
-  naive process no f7pzu --by <you>   to leave it for later
-(exit 5)
+```
+$ sh -c 'find magnanimity -name '\''wants-*--*.json'\'' -not -path '\''*/node_modules/*'\'' | sort | xargs cat'
+{
+  "id": "wants-market-study--requirement--requirement-1",
+  "wants": "market-study",
+  "from": "10.1.1.2",
+  "basis": [
+    "requirement/requirement-1"
+  ],
+  "raised": "2026-12-30",
+  "status": "requested",
+  "about": "What do rents, supply and planning rules look like for \"TEST requirement: a test room that seats ten test people\"? There is no present rent to compare with."
+}
+{
+  "id": "wants-requirement--goal--goal-1",
+  "wants": "requirement",
+  "from": "10.1.1.1",
+  "basis": [
+    "goal/goal-1"
+  ],
+  "raised": "2026-12-30",
+  "status": "approved",
+  "about": "A place that serves \"TEST goal: open a test room for ten people\". No due date is on record beside the goal's own words. No planned work needs room. How many people it seats is not on record."
+}
+(exit 0)
 ```

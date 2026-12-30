@@ -8,7 +8,7 @@ import { FixedAsset } from "../../../../records/types/fixed-asset.record.ts";
 import { Lease } from "../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { WasteManifest } from "../../../../records/types/waste-manifest.record.ts";
-import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../ask-and-decide.ts";
+import { asking, entryOf, exitOf, live, refOf, row, sentences, settledRequest, tasksOf, type Asked, type Value } from "../../ask-and-decide.ts";
 import { type Amount, totals } from "../what-records-say.ts";
 
 /**
@@ -40,7 +40,7 @@ const sent = (load: Value, p: Period): boolean => { const on = load["shipped"] ?
 /** What some of them do not say, as words: nothing when each says it. */
 const gap = (missing: number, of: number, one: string, many: string): readonly string[] => missing === 0 ? [] : [of === 1 ? one : many];
 
-const wants: Wants = (f) => duties(f).map((duty) => {
+const wants = (f: Facts): readonly Asked[] => duties(f).map((duty) => {
   const p = periodOf(duty), title = String(duty["title"]), authority = String(duty["authority"]), due = String(duty["due_date"]);
   const items = live(f, FixedAsset, "disposed").filter((a) => begun(a["acquired"], p));
   const loads = live(f, WasteManifest, "void").filter((l) => l["status"] !== "draft" && sent(l, p));
@@ -48,29 +48,20 @@ const wants: Wants = (f) => duties(f).map((duty) => {
   const wastes = loads.flatMap((l) => l["wastes"] as readonly Value[]), weighed = wastes.flatMap((w) => w["quantity"] ? [w["quantity"] as Amount] : []);
   const worth = totals(items.map((a) => ({ amount: Number(a["cost"]), unit: String(a["currency"]) }))), waste = totals(weighed);
   const noPlace = items.filter((a) => !a["location"]).length, unsigned = loads.filter((l) => !l["received"]).length, bare = leases.filter((l) => !(l["premises"] as Value[] | undefined)?.length).length, unweighed = wastes.length - weighed.length;
-  const gaps = [
-    ...gap(noPlace, items.length, "with no place on record", `${noPlace} of ${items.length} items have no place on record`),
-    ...gap(unweighed, wastes.length, "how much waste was sent is not on record", `${unweighed} of ${wastes.length} wastes do not say how much was sent`),
-    ...gap(unsigned, loads.length, "nobody has signed for it", `nobody has signed for ${unsigned} of ${loads.length} loads`),
-    ...gap(bare, leases.length, "the space is not described", `${bare} of ${leases.length} leases do not describe the space`),
-  ];
+  const names = row(items.map((a) => String(a["name"]))), lessors = row([...new Set(leases.map((l) => String(l["counterparty"])))]);
   return {
     id: named(duty, p),
     settled: settledRequest("10.4.9", "filing", f.today, [refOf(Obligation, duty), ...items.map((v) => refOf(FixedAsset, v)), ...loads.map((v) => refOf(WasteManifest, v)), ...leases.map((v) => refOf(Lease, v))]),
-    shows: {
-      return: { title, authority, period: p.says, due },
-      items: items.length ? { cost_together: worth, each: items.map((a) => ({ name: a["name"], cost: a["cost"], currency: a["currency"], acquired: a["acquired"], place: a["location"] ?? "no place on record" })) } : "No asset is on the register",
-      waste: loads.length ? { amount_together: waste, loads: loads.map((l) => ({ wastes: l["wastes"], shipped: l["shipped"] ?? "no day on record", received: l["received"] ?? "nobody has signed for it" })) } : "No waste was sent",
-      leased: leases.length ? leases.map((l) => ({ from: l["counterparty"], premises: l["premises"] ?? "the space is not described" })) : "Nothing is leased",
-      not_on_record: gaps,
-    },
-    mustSay: [title, authority, p.says, due, ...(items.length ? [...items.map((a) => String(a["name"])), ...worth] : ["No asset is on the register"]), ...(loads.length ? waste : ["No waste was sent"]), ...(leases.length ? leases.map((l) => String(l["counterparty"])) : ["Nothing is leased"]), ...gaps],
-    onlyWhile: ["No asset is on the register", "No waste was sent", "Nothing is leased", "with no place on record", "how much waste was sent is not on record", "nobody has signed for it", "the space is not described", /\d+ of \d+ (items have no place|wastes do not say|leases do not describe)/, /nobody has signed for \d+ of \d+ loads/],
+    about: sentences(
+      `${title} for ${authority}, for ${p.says}, due ${due}`,
+      items.length ? [`It names ${names}, ${row(worth)}${items.length > 1 ? " together" : ""}`, ...gap(noPlace, items.length, "with no place on record", `and ${noPlace} of ${items.length} items have no place on record`)].join(", ") : "No asset is on the register",
+      loads.length ? [weighed.length ? `${row(waste)} of waste was sent` : "Waste was sent", ...gap(unweighed, wastes.length, "and how much is not on record", `and ${unweighed} of ${wastes.length} wastes do not say how much was sent`), ...gap(unsigned, loads.length, "and nobody has signed for it", `and nobody has signed for ${unsigned} of ${loads.length} loads`)].join(", ") : "No waste was sent",
+      leases.length ? [leases.length > 1 ? `${leases.length} places of ${lessors} are leased` : `A place of ${lessors} is leased`, ...gap(bare, leases.length, "and the space is not described", `and ${bare} of ${leases.length} leases do not describe the space`)].join(", ") : "Nothing is leased",
+    ),
   };
 });
 const ask = asking({
   title: "Ask for each return an authority wants", reads: [Obligation], mayRead: [FixedAsset, WasteManifest, Lease], wants, ids: `${requestIdFor(Filing)}--`,
-  words: "Say in `about`, in plain sentences, which return is to be filed, for which authority, for what period and by what day. Then name each item the business holds and what they cost together, the waste that was sent and how much it came to, and each party it leases from. Say what is not on record. Use every phrase of must_say word for word. Add nothing that is not shown, and never say what the law requires beyond it.",
 });
 
 export const askForEachReturn = activity({

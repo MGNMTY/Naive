@@ -1,6 +1,6 @@
 // A founder says what the business is after and what a place must do, and Naive starts on the property strategy.
 //   node packages/daedalus/src/groundwork/run-use.ts <this file>
-// It plays no model, so it ends where the process needs one: a play never lets a stand-in write the words.
+// No model is played, because none is asked: code writes both requests from what the records say.
 import { Effect } from "effect";
 
 const NAIVE = ["node", new URL("../../../../interfaces/cli/naive.ts", import.meta.url).pathname] as const;
@@ -10,7 +10,7 @@ const GOAL = "The goal is not written down yet", REQUIREMENT = "The requirement 
 export const use = {
   id: "say-what-a-place-must-do",
   who: "a founder who needs a place for the business",
-  wants: "A founder says what a place must do, and Naive works out what to ask next",
+  wants: "A founder says what a place must do, and Naive asks for what follows from it",
   world: (given: object) => Effect.succeed({ ...given, env: {} }),
   steps: [
     { _tag: "Type", says: "I start my business", at: ["harness", "records"], command: [...NAIVE, "new", "magnanimity", "--yes", "--skip-install"], sees: { exit: 0, words: ["Created magnanimity"] } },
@@ -31,8 +31,12 @@ export const use = {
       sees: { words: ["Your yes is recorded, Founder."], not: ["a requirement that binds the assets function is on record", "is not written down yet"] },
     },
     {
-      _tag: "Type", says: "Naive goes on with the goal, and says it needs a model to word the question", at: ["harness", "models"], command: inside("process", "10.1.1"),
-      sees: { exit: 5, words: ["This work asks an AI model, and it cannot be used", "Confirm alignment of property requirements with business strategy"] },
+      _tag: "Type", says: "Naive has asked for what a place must do and for a study of the market", at: ["harness", "work-catalogue"], command: inside("process", "10.1.1"),
+      sees: { exit: 4, words: ["what a place must do is asked for", "the study is asked for"], not: ["AI model"] },
+    },
+    {
+      _tag: "Type", says: "I read the two requests, which code wrote from what I said", at: ["records"], command: ["sh", "-c", "find magnanimity -name 'wants-*--*.json' -not -path '*/node_modules/*' | sort | xargs cat"],
+      sees: { exit: 0, words: ["A place that serves", "TEST goal: open a test room for ten people", "What do rents, supply and planning rules look like for", "How many people it seats is not on record."] },
     },
   ],
 };

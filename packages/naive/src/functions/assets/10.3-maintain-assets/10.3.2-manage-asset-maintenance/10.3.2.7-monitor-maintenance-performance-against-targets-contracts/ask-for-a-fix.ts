@@ -12,7 +12,7 @@ import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.r
 import { Metric } from "../../../../../records/types/metric.record.ts";
 import { MetricReading } from "../../../../../records/types/metric-reading.record.ts";
 import { WorkOrder } from "../../../../../records/types/work-order.record.ts";
-import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
+import { asking, entryOf, exitOf, live, refOf, row, sentences, settledRequest, tasksOf, type Asked, type Value } from "../../../ask-and-decide.ts";
 
 /** The name of the request about one reading, as every process names it (EE-609). */
 const named = (id: string): string => requestIdFor(CorrectiveAction, { type: MetricReading, id });
@@ -85,36 +85,26 @@ const contractsBehind = (f: Facts, reading: Value): readonly Value[] => {
 /** What the other side promised. A term that binds this business is not the supplier's. */
 const promises = (c: Value): readonly Term[] => ((c["terms"] ?? []) as unknown as readonly Term[]).filter((t) => t.kind === "obligation" && t.on !== "us");
 
-const wants: Wants = (f) => {
+const wants = (f: Facts): readonly Asked[] => {
   const missed = judged(f).filter((j) => j.missed);
   return once(missed.map((j) => j.reading)).map((reading) => {
     const mine = missed.filter((j) => j.reading["id"] === reading["id"]), plans = once(mine.map((j) => j.plan));
     const repairs = repairsBehind(f, reading, plans), silent = repairs.filter((w) => failureOf(w) === "").length, contracts = contractsBehind(f, reading), part = text(reading["entity"]);
-    // A target on the same reading that is met now is no longer spoken of.
-    const met = judged(f).filter((j) => !j.missed && j.reading["id"] === reading["id"]).map((j) => `${j.line.measure}:`);
-    const mustSay = [
-      ...mine.map(gap), ...(part ? [part] : []),
-      ...(repairs.length ? repairs.map(failureOf).filter((x) => x !== "") : ["No repair on record explains it"]),
-      ...(silent ? [silent === 1 ? "A repair on record does not say what failed" : `${silent} repairs on record do not say what failed`] : []),
-      ...(contracts.length ? contracts.flatMap((c) => promises(c).length ? promises(c).map((t) => t.text) : [`${contracts.length === 1 ? "The service contract" : text(c["title"])} holds no promise`]) : ["The miss is the business's own"]),
-    ];
+    const seen = [...new Set(repairs.map(failureOf).filter((x) => x !== ""))];
     return {
       id: named(text(reading["id"])),
       settled: settledRequest("10.3.2.7", "corrective-action", f.today, [...plans.map((p) => refOf(MaintenancePlan, p)), refOf(MetricReading, reading), ...repairs.map((w) => refOf(WorkOrder, w)), ...contracts.map((c) => refOf(Contract, c))]),
-      shows: {
-        missed: mine.map((j) => ({ target: j.line, better: directionOf(j.metric), unit: j.line.unit ?? j.metric["unit"], says: gap(j) })),
-        reading: { value: reading["value"], as_of: reading["as_of"], from: reading["period_start"] ?? "not on record", of: part || "all of it", note: reading["note"] ?? "none" },
-        repairs: repairs.length ? repairs.map((w) => ({ summary: w["summary"], failure: w["failure"] ?? "it does not say what failed" })) : "no repair on record explains the figure",
-        contracts: contracts.length ? contracts.map((c) => ({ title: c["title"], with: c["counterparty"], promised: promises(c).length ? promises(c) : "no promise" })) : "no service contract is on record, so the miss is the business's own",
-      },
-      mustSay: [...new Set(mustSay)],
-      onlyWhile: [...met, "No repair on record explains it", "A repair on record does not say what failed", /\d+ repairs on record do not say what failed/, "holds no promise", "The miss is the business's own"],
+      about: sentences(
+        ...mine.map(gap), part !== "" && `This is for ${part}`,
+        !repairs.length && "No repair on record explains it", seen.length > 0 && `The repairs show ${row(seen)}`,
+        silent > 0 && (silent === 1 ? "A repair on record does not say what failed" : `${silent} repairs on record do not say what failed`),
+        ...(contracts.length ? contracts.map((c) => promises(c).length ? `The supplier promised ${row(promises(c).map((t) => t.text))}` : `${contracts.length === 1 ? "The service contract" : text(c["title"])} holds no promise`) : ["The miss is the business's own"]),
+      ),
     };
   });
 };
 const ask = asking({
   title: "Ask for a corrective action where a target is missed", reads: [MaintenancePlan, Metric, MetricReading], mayRead: [WorkOrder, Contract], wants, ids: named(""),
-  words: "Say in `about` what has to be put right, in plain sentences: each target that was missed, with the figure and how far apart they are, then what the repairs show, then what the service supplier promised. Use each entry of `must_say` word for word. Do not say that a repair caused the miss, only what the repairs show. Do not say what the corrective action should be. Add nothing that is not shown.",
 });
 
 export const askForAFix = activity({

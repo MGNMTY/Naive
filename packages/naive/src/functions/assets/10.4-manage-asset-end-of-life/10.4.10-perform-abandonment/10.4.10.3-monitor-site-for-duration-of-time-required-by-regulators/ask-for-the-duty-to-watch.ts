@@ -7,8 +7,8 @@ import { requestIdFor } from "../../../../../engine/program/request-id.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { Permit } from "../../../../../records/types/permit.record.ts";
-import { asking, entryOf, exitOf, live, refOf, settledRequest, tasksOf, type Value, type Wants } from "../../../ask-and-decide.ts";
-import { dutiesOnRecord, holds, rulesCited } from "../../what-records-say.ts";
+import { asking, entryOf, exitOf, live, refOf, row, sentences, settledRequest, tasksOf, type Asked, type Value } from "../../../ask-and-decide.ts";
+import { dutiesOnRecord, holds, others, rulesCited } from "../../what-records-say.ts";
 
 /** The name of the request about one permit, as every process names it (EE-609). */
 const named = (id: string): string => requestIdFor(Obligation, { type: Permit, id });
@@ -21,33 +21,23 @@ const isCited = (permit: Value, duties: readonly Value[]): boolean => duties.som
 /** The lease on the permit's place. One that is only proposed was never entered into. */
 const leaseOf = (f: Facts, permit: Value): Value | undefined => live(f, Lease, "proposed").find((l) => l["id"] === permit["lease"]);
 
-const NO_DAY = "no day is on record";
-/** Why the watch begins when it does, or why nobody can say yet. */
-const whyThen = (leased: boolean, dated: boolean): string => leased
-  ? (dated ? "the business leaves when the lease ends" : "the lease does not say when it ends, so when the business leaves is not known")
-  : (dated ? "no lease is on record, so it is the day of the permit" : "no lease is on record, and the permit does not say its day");
-
-const wants: Wants = (f) => {
+const wants = (f: Facts): readonly Asked[] => {
   const duties = dutiesOnRecord(f), rules = rulesCited(duties);
   return permits(f).filter((p) => !isCited(p, duties)).map((p) => {
-    const lease = leaseOf(f, p), day = lease ? lease["end"] : p["issued"], begins = String(day ?? NO_DAY), handedBack = "nothing says how the place was handed back";
+    const lease = leaseOf(f, p), issued = p["issued"];
     return {
       id: named(String(p["id"])),
       settled: settledRequest("10.4.10.3", "obligation", f.today, [refOf(Permit, p), ...(lease ? [refOf(Lease, lease)] : [])]),
-      shows: {
-        asked_by: p["authority"], to_be_watched: p["conditions"], place: p["site"] ?? "not on record",
-        watch_begins: { on: begins, because: whyThen(lease !== undefined, day !== undefined && day !== null) },
-        ...(lease ? { handed_back: lease["handback"] ?? handedBack } : {}),
-        other_duties_on_record: rules.length ? rules : "No duty is on record that says anything of a place",
-      },
-      mustSay: [String(p["authority"]), String(p["conditions"]), begins, ...(lease && !lease["handback"] ? [handedBack] : []), ...(rules.length ? rules : ["No duty is on record"])],
-      onlyWhile: [NO_DAY, handedBack, "No duty is on record"],
+      about: sentences(
+        `${String(p["authority"])} asks for this to be watched: ${String(p["conditions"])}`,
+        lease ? `The watch begins when the business leaves, ${lease["end"] ? `on ${String(lease["end"])}` : "and the lease does not say when it ends"}${lease["handback"] ? "" : ", and nothing says how the place was handed back"}` : issued ? `The watch begins on ${String(issued)}, the day of the permit` : "No day is on record for the watch to begin",
+        others(rules, "No duty is on record"),
+      ),
     };
   });
 };
 const ask = asking({
   title: "Ask for the duty to keep watching the place", reads: [Permit], mayRead: [Lease, Obligation], wants, ids: named(""),
-  words: "Say in `about`, in plain sentences, who asks for the place to be watched, what must be watched, in the authority's own words, and the day the watch begins and why. Say how often and for how long only where the condition says it. Then name the rules the duties on record cite, and say that this duty is another one, or say that none is on record. Use every phrase of must_say word for word. Add nothing that is not shown.",
 });
 
 export const askForTheDutyToWatch = activity({
