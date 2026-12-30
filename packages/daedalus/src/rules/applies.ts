@@ -24,14 +24,13 @@ export const NEEDS: Readonly<Record<string, readonly string[]>> = {
   "daedalus:design-grid": [],
   "daedalus:docs-claims": ["doc-claims.lock.json"],
   "daedalus:done": [own("src/done/open.json")],
-  "daedalus:draft": [],
   "daedalus:gap-table": [VIEWS],
   "daedalus:generated-blocks": ["daedalus.manifest.json"],
   "daedalus:groundwork": [],
   "daedalus:layer-rules": [own("scripts/layers.json"), own("scripts/layer-rules.json")],
   "daedalus:ledger-shape": ["docs/debt"],
   "daedalus:lost-sentences": [VIEWS],
-  "daedalus:not-built": ["docs/debt/not-built"],
+  "daedalus:not-built": ["docs/debt/README.md", "docs/debt/not-built"],
   "daedalus:only-shrinks": [VIEWS],
   "daedalus:placement": [own("src/placement.json"), own("src/root.json")],
   "daedalus:preflight": [BUILDS],
@@ -56,5 +55,7 @@ export const NEEDS: Readonly<Record<string, readonly string[]>> = {
 export const notApplicable = (rule: Rule, missing: readonly string[]): string | null => {
   if (rule.subject === "product" || rule.subject === "business") return "it is about Naive's own product";
   if (rule.subject === "kit") return "it is about Daedalus's own code";
+  if (rule.id === "daedalus:draft") return "it reads one page: run daedalus draft <page>";
+  if (rule.run._tag === "command" && rule.run.argv.length === 0) return "no check is written for it yet";
   return missing.length === 0 ? null : `this repository has no ${missing.join(" and no ")}`;
 };

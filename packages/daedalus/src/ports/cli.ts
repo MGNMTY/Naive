@@ -6,7 +6,7 @@
 //   node packages/daedalus/src/ports/cli.ts check <rule-id> [--root <dir>] [--base <commit> --head <commit>] [--json]
 //   node packages/daedalus/src/ports/cli.ts check all [--root <dir>] [--base <commit> --head <commit>] [--text]
 //   node packages/daedalus/src/ports/cli.ts init [--root <dir>]
-//   node packages/daedalus/src/ports/cli.ts preflight | claims | state <its own arguments>
+//   node packages/daedalus/src/ports/cli.ts preflight | claims | state | draft <its own arguments>
 //   node packages/daedalus/src/ports/cli.ts inspect [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts query <kind> [arg] [--root <dir>] [--at <ref>] [--json]
 //   node packages/daedalus/src/ports/cli.ts contract [--json]
@@ -134,6 +134,7 @@ const PROGRAMS: Readonly<Record<string, string>> = {
   preflight: "packages/daedalus/scripts/preflight.ts",
   claims: "packages/daedalus/scripts/claims.ts",
   state: "packages/daedalus/scripts/essence-state.ts",
+  draft: "packages/daedalus/src/checks/check-draft.ts",
 };
 
 export const runCli = Effect.fnUntraced(function* (argv: readonly string[]) {

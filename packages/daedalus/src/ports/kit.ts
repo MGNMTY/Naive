@@ -10,7 +10,7 @@ import { checkConfigManifest, type ManifestFinding } from "../checks/check-confi
 import { dispatchRule, type Range, rangeProblem, type RuleRunReport } from "../rules/dispatch.ts";
 import { NEEDS, notApplicable } from "../rules/applies.ts";
 import { findRule, listRules, RULES, type RuleFilter } from "../rules/registry.ts";
-import { INSTALLED, kitFile } from "../where.ts";
+import { INSTALLED } from "../where.ts";
 import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
 import { MANIFEST_PIN, PIN, type ResolvedPin, resolvePinFromObjects } from "../testing/release.ts";
@@ -99,8 +99,6 @@ export const DaedalusKitLive: Layer.Layer<
     const outOfScope = Effect.fnUntraced(function* (root: string, idOrLocal: string) {
       const rule = INSTALLED ? findRule(idOrLocal) : undefined;
       if (rule === undefined) return null;
-      const started = rule.run._tag === "command" ? rule.run.argv[1] : undefined;
-      if (rule.subject !== "product" && rule.subject !== "kit" && started !== undefined && !(yield* fs.exists(kitFile(started)))) return "its check still reads Naive's own node kinds, so the package does not hold it yet";
       const missing: string[] = [];
       for (const need of NEEDS[rule.id] ?? []) if (!(yield* fs.exists(join(root, need)))) missing.push(need);
       return notApplicable(rule, missing);

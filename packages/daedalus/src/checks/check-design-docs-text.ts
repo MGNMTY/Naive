@@ -39,6 +39,7 @@ import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { describe } from "../../../effect-base/src/run.ts";
 import { type Finding, readViews, root, type View, viewId } from "./check-design-docs-baseline.ts";
+import { INSTALLED } from "../where.ts";
 
 export const TEXT_GATES = ["platform-word", "binding-terms", "b-concepts-bound"] as const;
 export const EFFECT_SRC = "tools/repos/effect/packages/effect/src";
@@ -217,6 +218,8 @@ export const effectModules = Effect.fn("effectModules")(function* () {
   const fs = yield* Files;
   const files = (yield* fs.listTree(join(root, EFFECT_SRC)).pipe(Effect.mapError(cannot(EFFECT_SRC)))).map((f) => f.split("\\").join("/"));
   const names = moduleNames(files);
+  // Another repository need not vendor Effect, and then no module name stands for a platform word there.
+  if (INSTALLED && names.size === 0) return names;
   if (!names.size) return yield* new CannotRun({ message: `${EFFECT_SRC}: no module files; is the vendored source there?` });
   return names;
 });

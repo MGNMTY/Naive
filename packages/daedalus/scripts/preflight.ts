@@ -39,6 +39,7 @@ import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 import { OWN, repository } from "../src/where.ts";
+import { mainRef } from "../src/main-ref.ts";
 
 /** Where five-step entries live. */
 export const FIVE_STEP = "docs/master/five-step";
@@ -727,26 +728,27 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     // (src/checks/check-lost-sentences.ts): every sentence the change takes out of a view of the master design has a
     // line under the body's heading Lost sentences. The workflow runs it on every
     // push and body edit of a pull request, and not in a merge group, which has no body.
+    const base = arg("--base") ?? (yield* mainRef(root));
     const lostSentences = arg("--lost-sentences");
     if (lostSentences !== undefined) {
       const { repoAt } = yield* Effect.promise(() => import("./catch-up.ts"));
       const { readPull } = yield* Effect.promise(() => import("./open-pulls.ts"));
       const { lostSentencesGate, verdictLines } = yield* Effect.promise(() => import("../src/checks/check-lost-sentences.ts"));
       const body = (yield* draftBody) ?? (yield* readPull(root, yield* repoAt(root, arg("--repo")), yield* pullNumber("--lost-sentences", lostSentences))).body;
-      const r = yield* lostSentencesGate(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", body);
+      const r = yield* lostSentencesGate(root, base, arg("--head") ?? "HEAD", body);
       for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
       if (r.verdict.failing.length > 0) process.exitCode = 1;
       return;
     }
-    const r = yield* preflight(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
+    const r = yield* preflight(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     // Nothing main holds is taken out in silence (preflight-lost.ts), whatever kind of change this is.
-    const lost = yield* nothingLost(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", arg("--proof-head"));
+    const lost = yield* nothingLost(root, base, arg("--head") ?? "HEAD", arg("--proof-head"));
     if (args.includes("--json")) console.log(JSON.stringify({ ...r, lost }, null, 2));
     else for (const line of [...report(r), ...lostLines(lost)]) console.log(line);
     if ((r.state !== "ready" && r.state !== "exempt") || lost.decisions.length + lost.undone.length > 0) process.exitCode = 1;
     if (args.includes("--claims") && r.state !== "exempt") {
       const { preflightClaims } = yield* Effect.promise(() => import("./claims.ts"));
-      const failing = yield* preflightClaims(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });
+      const failing = yield* preflightClaims(root, base, arg("--head") ?? "HEAD", r.builds, args.includes("--hold"), { BuildRecord, frozenChanged });
       for (const line of failing.length ? failing.map((f) => `FAIL  claim: ${f}`) : [`pass  claims: ${args.includes("--hold") ? "the hold label passes" : `${r.builds.join(", ")} held by this change`}`]) console.log(line);
       if (failing.length) process.exitCode = 1;
     }

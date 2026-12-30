@@ -26,6 +26,7 @@ import { ITEMS } from "./items.ts";
 import { proveAll, type Standing } from "./prove.ts";
 import { unrun, type Unrun } from "./unrun.ts";
 import { listAt, repository } from "../where.ts";
+import { mainRef } from "../main-ref.ts";
 
 export const LIST = listAt("packages/daedalus/src/done/open.json");
 export const Listed = Schema.Struct({ says: Schema.String, items: Schema.Array(Schema.Number), unrun: Schema.Array(Schema.String) });
@@ -96,7 +97,7 @@ export interface Ruled { readonly id: string; readonly state: "pass" | "FAIL" | 
 
 /** One line for each rule of the registry that judges this repository, run on it now. */
 const runRules = Effect.fnUntraced(function* (root: string) {
-  const base = yield* runProcess({ feature: "done", command: "git", args: ["merge-base", "origin/main", "HEAD"], cwd: root }).pipe(Effect.mapError(cannot("cannot find where this branch left main")));
+  const base = yield* runProcess({ feature: "done", command: "git", args: ["merge-base", yield* mainRef(root), "HEAD"], cwd: root }).pipe(Effect.mapError(cannot("cannot find where this branch left main")));
   const head = yield* runProcess({ feature: "done", command: "git", args: ["rev-parse", "HEAD"], cwd: root }).pipe(Effect.mapError(cannot("cannot read the commit")));
   const at = { base: base.status === 0 ? base.stdout.trim() : "HEAD", head: head.stdout.trim() };
   const live = RULES.filter((r) => r.retired === undefined && r.lands !== "advisory" && r.run._tag === "command" && r.subject !== "business")

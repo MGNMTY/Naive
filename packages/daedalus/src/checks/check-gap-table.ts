@@ -41,7 +41,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
-import { BLOCK_KINDS, KINDS } from "../../../naive/src/engine/kinds/index.ts";
+import { nodeKinds } from "../node-kinds.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { ownRows, SHARED_HEADING, type OwnRow } from "./shared-gap-rows.ts";
 import { designPages, MASTER, tablesIn, viewFolders, type Page, type Subject, type Table } from "./gap-tables.ts";
@@ -168,8 +168,11 @@ const cannot = (path: string) => (e: Parameters<typeof describe>[0]) => new Cann
 export const sharedNow = Effect.gen(function* () {
   const fs = yield* Files;
   const ledger: ReadonlySet<string> = new Set((yield* fs.list(join(root, LEDGER)).pipe(Effect.mapError(cannot(LEDGER)))).map((f) => f.replace(/\.json$/, "")));
+  const { BLOCK_KINDS } = yield* nodeKinds(root);
+  // The shared table answers for the record types that are node kinds, so a repository with none owes none.
+  if (BLOCK_KINDS.length === 0) return { ledger, table: null, errors: [], own: new Map<string, readonly OwnRow[]>() };
   const { table, errors } = sharedIn(yield* fs.readText(join(root, SHARED)).pipe(Effect.mapError(cannot(SHARED))), ledger);
-  const own: ReadonlyMap<string, readonly OwnRow[]> = new Map(table === null ? [] : BLOCK_KINDS.map((k) => [k.id as string, ownRows(k)]));
+  const own: ReadonlyMap<string, readonly OwnRow[]> = new Map(table === null ? [] : BLOCK_KINDS.map((k) => [k.id, ownRows(k)]));
   return { ledger, table, errors, own };
 });
 
@@ -177,7 +180,7 @@ export const sharedNow = Effect.gen(function* () {
 export const checkGapTable = Effect.gen(function* () {
   const fs = yield* Files;
   const listed: Missing = { missing: yield* readMembers(root, MISSING, "missing") };
-  const kinds = KINDS.map((k) => k.id as string);
+  const kinds = (yield* nodeKinds(root)).KINDS.map((k) => k.id);
   const pagesListed: Missing = { missing: yield* readMembers(root, PAGES_MISSING, "missing") };
   const subjects: Subject[] = [];
   const tables: Table[] = [];

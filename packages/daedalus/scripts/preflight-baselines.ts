@@ -29,6 +29,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { INSTALLED, listAt, repository } from "../src/where.ts";
+import { mainRef } from "../src/main-ref.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
@@ -342,13 +343,12 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
-  const base = i >= 0 ? args[i + 1] : "origin/main";
   const hi = args.indexOf("--head");
   const head = hi >= 0 && args[hi + 1] ? args[hi + 1] : "HEAD";
   const ri = args.indexOf("--root");
   if (ri >= 0 && args[ri + 1]) ROOT = args[ri + 1];
   await runMain(Effect.gen(function* () {
-    const findings = yield* checkBaselines(base, head);
+    const findings = yield* checkBaselines(i >= 0 ? args[i + 1] : yield* mainRef(ROOT), head);
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
     else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade, a signed baseline reset or a rule new in the change`);
     if (findings.length) process.exitCode = 1;

@@ -4,8 +4,8 @@
 //
 // Node refuses TypeScript under node_modules, so the package holds compiled files (./build.ts does the compiling). It
 // holds what its commands and rules reach through their imports, and no more: the two small packages it shares with
-// Naive, and the files of Naive in FROM_NAIVE. A rule whose check reaches further into Naive is left out, and an
-// installed kit says so. It writes a file and publishes nothing.
+// Naive, and the files of Naive in FROM_NAIVE. A command or rule that reaches further into Naive stops the pack. It
+// writes a file and publishes nothing.
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { spawnSync } from "node:child_process";
 import { tmpdir } from "node:os";
@@ -23,6 +23,7 @@ export const FROM_NAIVE: readonly string[] = [
   "packages/naive/src/core/clock-port.ts", "packages/naive/src/core/runtime.ts", "packages/naive/src/platform/clock.ts",
   "packages/naive/src/engine/kinds/build.ts", "packages/naive/src/engine/kinds/claim.ts",
   "packages/naive/src/platform/extensions/extension.ts", "packages/naive/src/records/index.ts",
+  "packages/naive/src/engine/kinds/roadmap-item.ts",
 ];
 
 /** The programs a person starts. */
@@ -43,25 +44,19 @@ export function reach(root: string, start: string): Set<string> {
   return seen;
 }
 
-const fits = (files: ReadonlySet<string>): boolean => [...files].every((f) => !f.startsWith("packages/naive/") || FROM_NAIVE.includes(f));
-
-/** What the package holds, and the rules left out because their checks reach further into Naive. */
-export function contents(root: string): { readonly entries: readonly Entry[]; readonly leftOut: readonly string[] } {
-  const paths = new Set<string>(), leftOut: string[] = [];
-  for (const p of PROGRAMS) {
-    const files = reach(root, p);
-    if (!fits(files)) throw new Error(`${p} reaches Naive beyond FROM_NAIVE: ${[...files].filter((f) => f.startsWith("packages/naive/") && !FROM_NAIVE.includes(f)).join(", ")}`);
+/** What the package holds. */
+export function contents(root: string): readonly Entry[] {
+  const checks = RULES.flatMap((r) => (r.retired || r.subject === "product" || r.subject === "kit" || r.run._tag !== "command" || r.run.argv[1] === undefined ? [] : [r.run.argv[1]]));
+  const paths = new Set<string>();
+  for (const start of [...PROGRAMS, ...checks]) {
+    const files = [...reach(root, start)], more = files.filter((f) => f.startsWith("packages/naive/") && !FROM_NAIVE.includes(f));
+    if (more.length > 0) throw new Error(`${start} reaches further into Naive than FROM_NAIVE allows: ${more.join(", ")}`);
     for (const f of files) paths.add(f);
   }
-  for (const r of RULES) {
-    if (r.retired || r.subject === "product" || r.subject === "kit" || r.run._tag !== "command" || r.run.argv[1] === undefined) continue;
-    const files = reach(root, r.run.argv[1]);
-    if (fits(files)) for (const f of files) paths.add(f); else leftOut.push(r.id);
-  }
-  const listed = spawnSync("git", ["ls-files", `${KIT}/src`, `${KIT}/scripts`, `${KIT}/readme-template.md`, `${KIT}/package.json`], { cwd: root, encoding: "utf8" });
+  const listed = spawnSync("git", ["ls-files", `${KIT}/src`, `${KIT}/scripts`, `${KIT}/readme-template.md`, "packages/naive/src/records/decision.schema.json", `${KIT}/package.json`], { cwd: root, encoding: "utf8" });
   if (listed.status !== 0) throw new Error(`git ls-files: ${listed.stderr}`);
   for (const f of listed.stdout.split("\n")) if (/\.(json|md)$/.test(f) && !/\/(research|done|method|fixtures)\/|recording|\.before\.json$/.test(f)) paths.add(f);
-  return { entries: [...paths].sort().map((path) => ({ path, kind: isCode(path) ? "compile" : "copy" })), leftOut };
+  return [...paths].sort().map((path) => ({ path, kind: isCode(path) ? "compile" : "copy" }));
 }
 
 /** The version of each outside package the compiled files import, as this repository pins it. */
@@ -77,8 +72,8 @@ function dependencies(root: string, entries: readonly Entry[]): Record<string, s
 }
 
 /** Writes the tarball into `out` and returns its path. */
-export function pack(root: string, out: string): { readonly file: string; readonly files: number; readonly leftOut: readonly string[] } {
-  const { entries, leftOut } = contents(root);
+export function pack(root: string, out: string): { readonly file: string; readonly files: number } {
+  const entries = contents(root);
   const tmp = mkdtempSync(join(tmpdir(), "daedalus-pack-"));
   try {
     mirror(root, tmp, entries);
@@ -87,7 +82,7 @@ export function pack(root: string, out: string): { readonly file: string; readon
     mkdirSync(out, { recursive: true });
     const r = spawnSync("npm", ["pack", "--silent", "--pack-destination", out], { cwd: tmp, encoding: "utf8" });
     if (r.status !== 0) throw new Error(`npm pack: ${r.stderr}`);
-    return { file: join(out, r.stdout.trim().split("\n").at(-1)!), files: entries.length, leftOut };
+    return { file: join(out, r.stdout.trim().split("\n").at(-1)!), files: entries.length };
   } finally {
     rmSync(tmp, { recursive: true, force: true });
   }
@@ -97,5 +92,4 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   const at = process.argv.indexOf("--out");
   const made = pack(ROOT, resolve(at >= 0 ? process.argv[at + 1]! : "."));
   console.log(`${made.file}: ${made.files} files`);
-  if (made.leftOut.length > 0) console.log(`left out, because their checks read Naive's own node kinds or records: ${made.leftOut.join(", ")}`);
 }

@@ -55,6 +55,8 @@ export const DaedalusManifest = Schema.Struct({
   packages: Schema.Array(PackageEntry),
   plugin: Schema.optional(PluginConfig),
   allowedTopLevelFolders: Schema.Array(Schema.String),
+  /** The module that registers this repository's node kinds, when it has any (src/node-kinds.ts). */
+  kinds: Schema.optional(Schema.String),
 });
 export type DaedalusManifest = typeof DaedalusManifest.Type;
 

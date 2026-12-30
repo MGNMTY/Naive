@@ -26,7 +26,7 @@ import { readJson, Files } from "../../effect-base/src/fs.ts";
 import { Process } from "../../effect-base/src/process.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LEDGER, entryId, formatEntry, ledgerBytes, ledgerDelta, sameEntries, SAYS, type Entry, type Ledger } from "../src/checks/check-not-built.ts";
-import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../naive/src/engine/decision-log.ts";
+import { COMBINED_LOG, formatDecisionLog, type DecisionEntry } from "../../effect-base/src/decision-log.ts";
 
 const args = process.argv.slice(2);
 const value = (flag: string): string | undefined => { const i = args.indexOf(flag); return i >= 0 ? args[i + 1] : undefined; };

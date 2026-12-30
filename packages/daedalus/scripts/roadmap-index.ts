@@ -9,7 +9,7 @@
 //   node packages/daedalus/scripts/roadmap-index.ts [--check]
 import { join } from "node:path";
 import { Effect } from "effect";
-import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
+import { PATTERNS } from "../../effect-base/src/standard-names.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import type { PhaseRead } from "./roadmap-exit.ts";

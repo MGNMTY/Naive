@@ -57,6 +57,7 @@ import * as requirements from "./requirement-state.ts";
 import { phaseRead, type PhaseRead } from "./roadmap-exit.ts";
 import { verified, viewFolder, wellFormedAgreement } from "./preflight.ts";
 import { repository } from "../src/where.ts";
+import { mainRef } from "../src/main-ref.ts";
 
 /** The plan: its phases, and the agreement behind the set of items it holds. */
 export const PLAN = "docs/master/roadmap/plan.json";
@@ -773,7 +774,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     if (args.includes("--check-plan")) {
-      const found = yield* checkPlan(root, arg("--base") ?? "origin/main", arg("--head") ?? "HEAD");
+      const found = yield* checkPlan(root, arg("--base") ?? (yield* mainRef(root)), arg("--head") ?? "HEAD");
       for (const line of found.length ? found.map((f) => `FAIL  roadmap: ${f}`) : ["pass  roadmap: the plan change keeps every rule (EE-360)"]) console.log(line);
       if (found.length) process.exitCode = 1;
       return;
