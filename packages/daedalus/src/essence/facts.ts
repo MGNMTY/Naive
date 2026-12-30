@@ -26,7 +26,7 @@ export interface Evidence { readonly shown: Shown; readonly builders: readonly s
 /** Everything read about one build. */
 export interface Seen {
   readonly record: BuildRecord;
-  /** The plan line the record names is on main before the change. One that came with the change is there once it landed (EE-777). */
+  /** The plan line the record names is on main before the change. One the change brings counts too (EE-777): `planned` says it is there. */
   readonly planLine: boolean;
   /** The build kind's state for the change that carries the record. */
   readonly readiness: BuildState;
@@ -66,7 +66,7 @@ export const judgementOf = (asked: { readonly item?: string; readonly by?: strin
 
 /** The facts of a build, from what was seen of it. */
 export const factsOf = (seen: Seen, askedFrom: string = ASKED_FROM, itemsFrom: string = ITEMS_FROM): BuildFacts => ({
-  record: true, decisions: seen.record.decisions, planLine: seen.planLine || (seen.planned !== null && seen.github?.merged === true), realizes: seen.record.realizes,
+  record: true, decisions: seen.record.decisions, planLine: seen.planLine || seen.planned !== null, realizes: seen.record.realizes,
   acceptance: seen.record.spec?.acceptance.length ?? 0, ...(seen.record.plan === true ? { plan: true } : {}),
   // A landed build cannot be judged again from main: its skeleton is no ancestor of the one commit it landed as. The
   // preflight that passed on its pushed head is the answer.

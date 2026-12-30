@@ -116,6 +116,12 @@
         "at": "d6466ac65b7ec39d4ca65a9112bc85991afe9369",
         "what": "A clash with something agreed. The printed lines no longer name an item with no answer, because there is none. All the lines are still compared word for word.",
         "agreed_by": "EE-791"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "f79ed772aefdf3cc82bb096137f5a89ee84537ea",
+        "what": "A clash with something agreed. A plan line that comes with the change counted only once the change landed. It counts from the start now, because EE-777 lets a plan arrive in the same pull request as its code. The case still refuses a plan line that is nowhere, and asks that before the merge too.",
+        "agreed_by": "EE-777"
       }
     ]
   }
