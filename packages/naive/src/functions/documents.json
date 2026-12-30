@@ -5883,12 +5883,12 @@
         {
           "id": "who",
           "title": "Who can be a partner",
-          "hole": "Which kinds of organization or person may join as referral partners, which no record type holds, and which organizations have joined. The partner record holds those, but a section reads every partner record and cannot pick the referral partners, and this document goes outside the business."
+          "hole": "Which kinds of organization or person may join as referral partners, which no record type holds, and which organizations have joined. The partner record holds those, and a section can pick the referral partners, but this document goes outside the business and the list would show each partner who the others are."
         },
         {
           "id": "terms",
           "title": "Referral fee and payment",
-          "hole": "The referral fee, when it is earned and how it is paid. A contract's charges hold it, but a section reads every contract and cannot pick the referral agreements, and this document goes outside the business."
+          "hole": "The referral fee, when it is earned and how it is paid. A contract's charges hold it, and a section can pick the referral agreements, but this document goes outside the business and the list would show each partner the others' terms."
         },
         {
           "id": "offers",

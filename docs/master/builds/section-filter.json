@@ -249,6 +249,12 @@
         "at": "18d6c2b3084ea3dd947a54db2fb8a89ee578e37c",
         "what": "Housekeeping: the comment at the head of the file said the owner had not chosen and that the runner took the skeleton's not-built error as owed. The choices are agreed and the build is filled, so the comment says that. No test or assertion changes, so the file asks for as much as before.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/naive/src/engine/document-selection-test.ts",
+        "at": "82976b6ef455aa379a3e5a272b97e4a87fbadac8",
+        "what": "Housekeeping: two comments spoke of the leak and of the field limit as they were before the filter. They say what holds now. No test or assertion changes, so the file asks for as much as before.",
+        "agreed_by": "EE-689"
       }
     ]
   }
