@@ -27,7 +27,7 @@ This view is the function's contract. The detail sits on two pages:
 
 No element is added to APQC's tree. Physical access is an access grant here; logical access is IT's permission, and both stay, because they are two concepts. Money is never written here: a sale asks Finance to record the proceeds, and financing a capital plan is Finance's.
 
-The code holds the nineteen kinds listed under Build contracts, and 10.2.1, 10.4.1 and 10.4.9 name no output that a record type of Assets holds. See [Open work](#open-work).
+The code holds the nineteen kinds listed under Build contracts, and 10.4.1 and 10.4.9 name no output that a record type of Assets holds. See [Open work](#open-work).
 
 ## Stakeholders and concerns
 
