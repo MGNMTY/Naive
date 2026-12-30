@@ -1,0 +1,49 @@
+{
+  "id": "customer-service-asked-activities",
+  "realizes": [
+    "C2.6",
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-390",
+    "EE-582",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "The specification is code: asked-activities/asked.ts. It follows the record types and the rule on asking a person (EE-582) that Torian agreed on 2026-12-26 (EE-679, which quotes that yes). The failing tests and this record were committed after Torian's yes and before most of the code, and corrected while it was written. So the code was taken out in one skeleton commit and put back after this record. Torian allowed waiting work to merge this way when its record says so, on 2026-12-28 (EE-698, which quotes that yes).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.6",
+        "case": "each activity keeps what the records say, asks a person for the rest and writes it on their yes",
+        "test": "packages/naive/src/functions/customer-service/asked-activities/acceptance-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a yes that cannot stand is sent back with the reason, a no writes nothing, and nobody is asked while an input is missing",
+        "test": "packages/naive/src/functions/customer-service/asked-activities/acceptance-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "a record nobody answers for holds up no other",
+        "test": "packages/naive/src/functions/customer-service/asked-activities/acceptance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/customer-service/asked-activities/acceptance-test.ts",
+      "packages/naive/src/functions/customer-service/asked-activities/asked-test.ts"
+    ],
+    "skeleton": "c1960ad338bcb855add50e94e7df54045e9be637",
+    "frozen": [
+      "packages/naive/src/functions/customer-service/asked-activities/asked.ts",
+      "packages/naive/src/functions/customer-service/asked-activities/play-for-tests.ts",
+      "packages/naive/src/functions/customer-service/asked-activities/acceptance-test.ts",
+      "packages/naive/src/functions/customer-service/asked-activities/asked-test.ts"
+    ],
+    "agreed_by": "EE-679"
+  }
+}

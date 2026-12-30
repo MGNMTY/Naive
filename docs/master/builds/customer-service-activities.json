@@ -1,0 +1,49 @@
+{
+  "id": "customer-service-activities",
+  "realizes": [
+    "C2.6",
+    "B15"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-390",
+    "EE-600",
+    "EE-609",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "The specification is code: silent-activities/specified.ts, which Torian agreed on 2026-12-26 (EE-679, which quotes that yes). This record came after the code: the activities were written after Torian's yes, and the test that runs them for real and this record were committed with them. The code was taken out in the skeleton commit and put back after this record. A forecast, an interaction and a metric reading move to the shared record catalog here, because these activities write them beside the function that owned each (the ownership rule T8). Torian allowed waiting work to merge this way when its record says so, on 2026-12-28 (EE-698, which quotes that yes). shape.ts, a locked file, is changed for housekeeping (EE-689): the rule of a code task may be an Effect now, so the player refuses one that is, and it asks for as much as before. An entry guard may say that it rests (engine/program/program.ts): it waits for something to happen, no record lacks a part, and the runner asks nobody to change one. EE-651 has a person asked for the part a record lacks, and a month without a complaint lacks none. The agents added this. The specification and the tests name each request as requestIdFor makes it (EE-609), with the due day in the name of a request to file, because a duty falls due again (EE-600).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.6",
+        "case": "each activity that wrote no record writes the one its specification names, with every field from the record it says",
+        "test": "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "an input that is missing, not good enough, changed or taken back gets the answer written beside it, and what a person answered is never written over",
+        "test": "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts"
+      },
+      {
+        "source": "B15",
+        "case": "the real runner and the real door leave the same records, first and after each input changed",
+        "test": "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts"
+    ],
+    "skeleton": "93b4ab8c4ae862fed53aedd00e6b45f6f9130f86",
+    "frozen": [
+      "packages/naive/src/functions/customer-service/silent-activities/acceptance-test.ts",
+      "packages/naive/src/functions/customer-service/silent-activities/specified.ts",
+      "packages/naive/src/functions/customer-service/silent-activities/shape.ts",
+      "packages/naive/src/functions/customer-service/silent-activities/real-run-for-tests.ts"
+    ],
+    "agreed_by": "EE-679"
+  }
+}

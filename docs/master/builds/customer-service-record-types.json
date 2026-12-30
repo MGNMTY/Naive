@@ -1,0 +1,45 @@
+{
+  "id": "customer-service-record-types",
+  "realizes": [
+    "C2.6",
+    "B7"
+  ],
+  "five_step": "2026-12-23-first-functions",
+  "decisions": [
+    "EE-390",
+    "EE-633",
+    "EE-679",
+    "EE-698"
+  ],
+  "no_design": "A specification of record types only: drafted.ts is the shape, and Torian agreed it on 2026-12-26 (EE-679, which quotes that yes). Added afterwards: contact-review names the review it corrects (supersedes), which follows from the seven rules for two records about one thing that Torian agreed on 2026-12-27 (EE-633, which quotes that yes). The failing test was written before the types were agreed, and the types were written after that. This record was finished after the code, so the code was taken out in the skeleton commit and put back after it. Torian allowed waiting work to merge this way when its record says so, on 2026-12-28 (EE-698, which quotes that yes).",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "C2.6",
+        "case": "each of the six types is a record type of customer service with its class and its schema",
+        "test": "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+      },
+      {
+        "source": "C2.6",
+        "case": "an activity of this function writes each type, and the register contents it closes are held",
+        "test": "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+      },
+      {
+        "source": "B7",
+        "case": "a content another activity only reads names the type that holds it and stores no copy",
+        "test": "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+    ],
+    "skeleton": "be8f8aae495035c07052971005020bd84efb974f",
+    "frozen": [
+      "packages/naive/src/functions/customer-service/drafted-types/acceptance-test.ts"
+    ],
+    "agreed_by": "EE-679"
+  }
+}
