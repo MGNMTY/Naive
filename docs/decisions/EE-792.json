@@ -1,0 +1,30 @@
+{
+  "id": "EE-792",
+  "date": "2026-12-30",
+  "decision": "Six named pull requests of Daedalus may still hold more than one build after the pile of open pull requests is gone.\n\nThis is the choice of the project's coordinator, an agent, and it goes past the end Torian agreed to in EE-760, which was until the pile is gone. Torian has not answered it by itself and can change it.\n\n(1) The six are, in this order: the decision records EE-787 to EE-792; Daedalus as a package; a build's rank, waiting line and watcher; Essence in its own words with an answer for every checklist item and the activities; every design and every model in one run with one result per finding; the gate at every commit. The package comes before the Essence builds, as Torian agreed in EE-790. (2) Two or three of them are open at a time. (3) The exception ends when the last of the six is open. One item per pull request then holds again without exception, and the two sentences leave AGENTS.md and CLAUDE.md as EE-760 says. (4) Each build in them keeps its own record and its own commits, and the description names every build.",
+  "why": "The builds were finished on branches while Torian wanted every open pull request merged first. One pull request for each build would be fifteen, one after another. On 2026-12-30 at 00:25Z Torian wrote: \"Just keep going with you recommend on anything that needs me.\" (cmsg_01TRojivaFzywKqAKrsycdv83Ank6QfhRQKTm9htXwWVkK). The coordinator chose this under that message.",
+  "status": "in-force",
+  "related": [
+    "EE-760",
+    "EE-333"
+  ],
+  "affects": [
+    {
+      "kind": "path",
+      "target": "docs/decisions/EE-760.json",
+      "root": "repo",
+      "expect": "exists"
+    },
+    {
+      "kind": "path",
+      "target": "AGENTS.md",
+      "root": "repo",
+      "expect": "exists"
+    }
+  ],
+  "enforcer": {
+    "kind": "needs-judgment",
+    "breaks": "A pull request opened after 2026-12-30 with more than one build that is not one of the six named, or the exception still in AGENTS.md after the last of the six is open.",
+    "owner": "F-master"
+  }
+}
