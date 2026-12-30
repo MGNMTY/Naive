@@ -256,6 +256,7 @@
     "rule-range",
     "pins-left-alone",
     "erased-words-leave-the-files",
+    "run-again-on-change",
     "shared-record-types-first-part",
     "section-filter"
   ],
