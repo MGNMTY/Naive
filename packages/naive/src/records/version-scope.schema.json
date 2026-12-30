@@ -41,7 +41,7 @@
       "enum": ["proposed", "committed", "shipped", "superseded"],
       "description": "proposed: drafted, nobody stands behind it. committed: a person stands behind this cut for this version. shipped: the version went out. superseded: another scope replaced it"
     },
-    "committed_by": { "type": "string", "minLength": 1, "description": "The person who committed it. Only a person commits a scope, so an agent's write that sets this is held as a draft" },
+    "committed_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who committed it. Only a person commits a scope, so an agent's write that sets this is held as a draft" },
     "committed_at": { "type": "string", "format": "date-time" },
     "shipped_at": { "type": "string", "format": "date-time" },
     "superseded_by": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The version scope that replaced this one, by id" },

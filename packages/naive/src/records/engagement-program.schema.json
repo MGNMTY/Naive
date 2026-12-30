@@ -157,7 +157,8 @@
         "set_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person id of whoever set it, because only a person does"
+          "description": "The person id of whoever set it, because only a person does",
+          "x-person-act": true
         }
       }
     },
@@ -177,7 +178,8 @@
         "set_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person id of whoever set the limit"
+          "description": "The person id of whoever set the limit",
+          "x-person-act": true
         }
       }
     },

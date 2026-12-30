@@ -162,7 +162,8 @@
         },
         "marked_by": {
           "type": "string",
-          "description": "The person who marked it"
+          "description": "The person who marked it",
+          "x-person-act": true
         }
       }
     },
@@ -380,7 +381,8 @@
               },
               "by": {
                 "type": "string",
-                "description": "The person who told them"
+                "description": "The person who told them",
+                "x-person-act": true
               },
               "what": {
                 "type": "string",

@@ -58,11 +58,13 @@
     },
     "decided_by": {
       "type": "string",
-      "description": "The person who decided to give it, when the business gave it; an outside body answers for its own"
+      "description": "The person who decided to give it, when the business gave it; an outside body answers for its own",
+      "x-person-act": true
     },
     "signed_by": {
       "type": "string",
-      "description": "The person who signed it in the business's name"
+      "description": "The person who signed it in the business's name",
+      "x-person-act": true
     },
     "decision": {
       "type": "string",
@@ -210,7 +212,8 @@
           },
           "decided_by": {
             "type": "string",
-            "description": "The person who decided it, when the business did"
+            "description": "The person who decided it, when the business did",
+            "x-person-act": true
           }
         }
       }
@@ -243,7 +246,8 @@
           },
           "decided_by": {
             "type": "string",
-            "description": "The person who decided it, when the business did"
+            "description": "The person who decided it, when the business did",
+            "x-person-act": true
           },
           "decision": {
             "type": "string",
@@ -290,7 +294,8 @@
         },
         "decided_by": {
           "type": "string",
-          "description": "The person who decided it, when the business did"
+          "description": "The person who decided it, when the business did",
+          "x-person-act": true
         },
         "decision": {
           "type": "string",
@@ -343,7 +348,8 @@
           },
           "heard_by": {
             "type": "string",
-            "description": "The person who heard it, and who did not take the first decision"
+            "description": "The person who heard it, and who did not take the first decision",
+            "x-person-act": true
           },
           "ended_on": {
             "type": "string",

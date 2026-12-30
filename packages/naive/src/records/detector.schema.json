@@ -229,6 +229,7 @@
           "description": "The value of saying no when the answer was no."
         },
         "set_by": {
+          "x-person-act": {"unless": ["tier"]},
           "type": "string",
           "minLength": 1,
           "description": "The person who set the costs, or tier when they are the tier's defaults."
@@ -261,6 +262,7 @@
           "description": "stated only: the proportion of calls whose true answer is yes."
         },
         "set_by": {
+          "x-person-act": true,
           "type": "string",
           "minLength": 1,
           "description": "stated only: the person who stated it."
@@ -341,6 +343,7 @@
           "description": "The score at the line."
         },
         "set_by": {
+          "x-person-act": {"unless": ["default"]},
           "type": "string",
           "minLength": 1,
           "description": "The person who set it; derived when Naive derived it from the costs and the base rate and a person accepted it; or default when it is a default Naive ships in packages/naive/template/governance/detectors/, chosen by hand in Naive and not by a person of the venture. A venture that keeps its own copy names the person who set it."

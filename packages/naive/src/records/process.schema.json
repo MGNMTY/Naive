@@ -75,7 +75,7 @@
     "records_kept": {"type": "array", "description": "What a run leaves behind as proof that it ran", "items": {"type": "object", "required": ["record", "where"], "additionalProperties": false, "properties": {"record": {"type": "string", "minLength": 1, "description": "The record, form or log"}, "where": {"type": "string", "minLength": 1, "description": "Where it is kept"}}}},
     "version": {"type": "string", "minLength": 1, "description": "Which wording of the procedure this is"},
     "change_note": {"type": "string", "minLength": 1, "description": "What differs from the version before"},
-    "approved_by": {"type": "string", "minLength": 1, "description": "The person who approved this version"},
+    "approved_by": {"type": "string", "minLength": 1, "description": "The person who approved this version", "x-person-act": true},
     "approved_on": {"type": "string", "format": "date", "description": "The day this version was approved"},
     "effective_from": {"type": "string", "format": "date", "description": "The day this version must be followed"},
     "review_due": {"type": "string", "format": "date", "description": "The day it must be read again"},

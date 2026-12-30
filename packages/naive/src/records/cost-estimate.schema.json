@@ -81,7 +81,8 @@
     "made_by": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "Who made the estimate, by people record id, or by party id where they are from outside"
+      "description": "Who made the estimate, by people record id, or by party id where they are from outside",
+      "x-person-act": true
     },
     "lines": {
       "type": "array",
@@ -277,7 +278,8 @@
         "by": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "Who made it, by people record id, or by party id where they are from outside"
+          "description": "Who made it, by people record id, or by party id where they are from outside",
+          "x-person-act": true
         },
         "stake": {
           "type": "string",
@@ -668,7 +670,8 @@
         "by": {
           "type": "string",
           "pattern": "^[a-z0-9-]+$",
-          "description": "Who judged it, by people record id"
+          "description": "Who judged it, by people record id",
+          "x-person-act": true
         },
         "on": {
           "type": "string",

@@ -206,7 +206,8 @@
     },
     "approved_by": {
       "type": "string",
-      "description": "The person who approved sending it"
+      "description": "The person who approved sending it",
+      "x-person-act": true
     },
     "updated": {
       "type": "string",

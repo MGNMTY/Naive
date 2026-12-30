@@ -40,6 +40,7 @@
             "description": "records (the default): the venture's records live there. signals: a signal library in the naive-signal-library@1 layout, read in place, whose signals reach records only through listeners (signal library design). Reading a paid library tells its publisher which signal types the venture hears, so a signal library whose connector is not the filesystem needs confirmed_by"
           },
           "confirmed_by": {
+            "x-person-act": true,
             "type": "object",
             "required": [
               "person",

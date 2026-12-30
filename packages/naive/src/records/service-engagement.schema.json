@@ -112,7 +112,7 @@
           "of": { "enum": ["plan", "change", "start"], "description": "What was approved" },
           "change": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The change approved, by its id on this engagement" },
           "side": { "enum": ["us", "client"] },
-          "by": { "type": "string", "minLength": 1, "description": "Who approved it: a person of ours or of theirs, by id" },
+          "by": { "type": "string", "minLength": 1, "description": "Who approved it: a person of ours or of theirs, by id", "x-person-act": true },
           "at": { "type": "string", "format": "date-time" },
           "decision": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The decision record behind our own yes, by id" },
           "proof": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The artifact or interaction that shows it, by id" }
@@ -179,7 +179,7 @@
               "properties": {
                 "on": { "type": "string", "format": "date", "description": "The day it was judged" },
                 "accepted": { "type": "boolean" },
-                "by": { "type": "string", "minLength": 1, "description": "Who judged it for the client: a party or a stakeholder by id" },
+                "by": { "type": "string", "minLength": 1, "description": "Who judged it for the client: a party or a stakeholder by id", "x-person-act": true },
                 "reason": { "type": "string", "minLength": 1, "description": "Why. A no always says" }
               },
               "allOf": [

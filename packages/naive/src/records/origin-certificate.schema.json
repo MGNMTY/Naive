@@ -94,7 +94,8 @@
     },
     "signed_by": {
       "type": "string",
-      "description": "The name and title of whoever signed it"
+      "description": "The name and title of whoever signed it",
+      "x-person-act": true
     },
     "signed_on": {
       "type": "string",
