@@ -2,7 +2,7 @@
 
 Up: [D11 Build readiness](README.md)
 
-State: the two fields of part 1 are read by [the preflight](../../../packages/daedalus/scripts/preflight.ts), and the states of part 2 are worked out in [`packages/daedalus/src/essence/`](../../../packages/daedalus/src/essence/README.md). Torian agreed both on 2026-12-28 ([EE-731](../../decisions/EE-731.json), [EE-742](../../decisions/EE-742.json)), and on 2026-12-30 that no item of the standard is left out ([EE-789](../../decisions/EE-789.json)).
+State: the two fields of part 1 are read by [the preflight](../../../packages/daedalus/scripts/preflight.ts), and the states of part 2 are worked out in [`packages/daedalus/src/essence/`](../../../packages/daedalus/src/essence/README.md). Torian agreed both on 2026-12-28 ([EE-731](../../decisions/EE-731.json), [EE-742](../../decisions/EE-742.json)), and on 2026-12-30 that no item of the standard is left out ([EE-789](../../decisions/EE-789.json)) and that the standard's activities come next ([EE-791](../../decisions/EE-791.json)).
 
 ## 1. Two more answers on a build's record
 
@@ -35,6 +35,18 @@ The table names the main facts. Every item of the standard's checklists has its 
 A build whose five-step entry is dated before 2026-12-31 is not asked the last two, and the command says how many items that leaves out of its state. The preflight refuses no build for them.
 
 A build that is only a plan names no acceptance test, so its Task is done when it is merged.
+
+What to do next follows from the states. [`activities.ts`](../../../packages/daedalus/src/essence/activities.ts) writes each activity of a build in the shape the standard gives one: it may start when some states are reached, and it is complete when others are. No order is written down. `essence-state.ts --to-do` prints what may start now, who does it, and what each of the others waits for.
+
+| Activity | Who | May start at | Complete at |
+|---|---|---|---|
+| Record what is needed | a builder | any time | Requirement Item, Software System Element and Task Identified |
+| Write its specification | a builder | Requirement Item Identified | Specification Checked: gates 1 to 4 pass |
+| Agree its specification | a person | Specification Checked, Software System Element Identified | Requirement Item Described, Software System Element Interfaces Agreed |
+| Take the task | a builder | Task Identified, Requirement Item Described, Software System Element Interfaces Agreed | Task In Progress |
+| Build it | a builder | Task In Progress, Requirement Item Described, Software System Element Interfaces Agreed | Requirement Item Implemented, Software System Element Developed |
+| Verify it | the verifier | Requirement Item Implemented, Software System Element Developed | Verification Report Passed |
+| Land it | the merge queue | Verification Report Passed, Software System Element Developed | Requirement Item Verified, Software System Element Ready, Task Done |
 
 ## 3. Rank
 

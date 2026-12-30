@@ -79,10 +79,11 @@ test("a build recorded before the rule is not asked the three new facts", () => 
   assert.deepEqual(states(but({ recordedBeforeTheRule: true, recordedBeforeTheItems: true, buildOrBuy: null, rank: null, outside: null })), ["Verified", "Ready", "Done"]);
 });
 
-test("no item of the standard is left out, and only the activities have no answer yet", () => {
-  assert.deepEqual(UNANSWERED.map((u) => u.item), ["The activities that need to be done have been clearly described."]);
+test("no item of the standard is left out, and each has an answer", () => {
+  assert.deepEqual(UNANSWERED, []);
   assert.equal(itemsOf(landed).length, 46);
-  assert.deepEqual(itemsOf(landed).filter((i) => i.stands !== "yes").map((i) => i.stands), ["no answer yet"]);
+  assert.deepEqual(itemsOf(landed).filter((i) => i.stands !== "yes"), []);
+  assert.match(itemsOf(landed).find((i) => i.item === "The activities that need to be done have been clearly described.")!.says, /^7 activities take a build from Record what is needed to Land it/);
 });
 
 /** Each new answer, the fact that is lacking, and what is said of it. */

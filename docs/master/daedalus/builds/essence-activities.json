@@ -1,0 +1,93 @@
+{
+  "id": "essence-activities",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-essence-activities",
+  "decisions": [
+    "EE-791",
+    "EE-727",
+    "EE-731",
+    "EE-789"
+  ],
+  "design": "packages/daedalus/src/essence/build-things.design.ts",
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "OMG's machine-readable file for Essence",
+        "where": "https://www.omg.org/spec/Essence/20150601/Essence.xmi",
+        "outcome": "Not used. States and checklists are written in TypeScript (EE-727)."
+      },
+      {
+        "name": "SematAcc",
+        "where": "its repository on GitHub",
+        "outcome": "Not used. A web application of 2013 that holds alphas and their states only."
+      }
+    ],
+    "decided": "build",
+    "decided_by": "EE-727"
+  },
+  "outside": [],
+  "constraints": [
+    "It reads what the state command read and asks nothing more of git or GitHub.",
+    "It stores nothing."
+  ],
+  "outcomes": [
+    "essence-state.ts --to-do prints which activities may start now, who does each and what completes it, and what each of the others waits for."
+  ],
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-791",
+        "case": "every state of the four things and every level of a work product is where some activity ends, so each can be planned for",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "every activity has a name of its own, an approach, and criteria in the standard's words",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "a build that does what may start never gets stuck and arrives",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "a bug that does what may start is closed",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "the standard's own list holds the activities that end at the target or at a state on the way, and no other",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "an activity may start only when all of its entry criteria are reached, and is complete only when all of its completion criteria are",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "from the facts of a build, what may start now follows it to main, and back when something stops holding",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      },
+      {
+        "source": "EE-791",
+        "case": "the lines say what may start now, who does it and what completes it, then what waits and for what",
+        "test": "packages/daedalus/src/essence/to-do-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/to-do-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/essence/to-do-test.ts"
+    ],
+    "agreed_by": "EE-791"
+  }
+}

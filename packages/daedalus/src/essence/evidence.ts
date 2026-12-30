@@ -24,7 +24,11 @@ export const foldersOf = (file: string): string[] => {
 };
 
 /** Whether a page names a file, or a folder by itself or by its README. Naming one file of a folder does not name the folder. Pure. */
-export const names = (page: string, path: string): boolean => new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:/README\\.md|/)?(?![\\w/-]|\\.\\w)`).test(page);
+export const names = (page: string, path: string): boolean => {
+  // A check or a command is also named by its file's name alone, when that is no ordinary word.
+  const bare = /\/([a-z0-9]+(?:-[a-z0-9]+)+)\.\w+$/.exec(path)?.[1];
+  return (bare !== undefined && new RegExp(`(?<![\\w/-])${bare}(?![\\w/-])`).test(page)) || new RegExp(`${path.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}(?:/README\\.md|/)?(?![\\w/-]|\\.\\w)`).test(page);
+};
 
 /** The files that import one of `targets` and are none of them, from lines of `file:import text`. Pure. */
 export const importersOf = (found: readonly string[], targets: readonly string[]): string[] => {
@@ -68,7 +72,15 @@ export const evidenceOf = Effect.fn("essence.evidence")(function* (root: string,
   }
   const added = new Set(lines(yield* out(root, "git", ["diff", "--name-only", "--diff-filter=A", `${base}...${head}`])));
   const imports = changes.length === 0 ? [] : yield* grep("-E", "(from|import\\() ?[\"']\\.{1,2}/", head, "--", "*.ts", "*.tsx", "*.mjs");
-  const stubs = yield* grep("-l", "-F", `not built (${record.id})`, head, "--", "*.ts", "*.mjs");
+  const stubs = new Set<string>();
+  for (const line of yield* grep("-F", `not built (${record.id})`, head, "--", "*.ts", "*.mjs")) {
+    const file = line.slice(0, line.indexOf(":")), name = /export const (\w+) =/.exec(line)?.[1];
+    if (!isPart(file)) continue;
+    // A failure with a name is a stub where code fails with it: here, or in code that imports it from here. A locked test
+    // may still import one that no body uses.
+    const users = name === undefined ? [] : yield* grep("-w", name, head, "--", file, ...importersOf(imports, [file]));
+    if (name === undefined || users.length > 1) stubs.add(file);
+  }
   const judgedText = digest(agreed ?? "", about ?? "");
   return {
     shown: {
@@ -77,7 +89,7 @@ export const evidenceOf = Effect.fn("essence.evidence")(function* (root: string,
       neededBy: importersOf(imports, changes),
       reaches: [...new Set(uses.filter((u) => record.realizes.includes(u.to) && !record.realizes.includes(u.from)).map((u) => u.from))].sort(),
       untested: (record.spec?.edge_cases ?? []).filter((c) => !tree.has(c.test)).map((c) => c.case),
-      stubs: stubs.filter(isPart), records: BUILD_DIRS.filter((dir) => tree.has(`${dir}/${record.id}.json`)).length,
+      stubs: [...stubs], records: BUILD_DIRS.filter((dir) => tree.has(`${dir}/${record.id}.json`)).length,
     },
     builders,
     digests: {

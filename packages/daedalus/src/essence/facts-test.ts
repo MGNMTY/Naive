@@ -58,7 +58,6 @@ test("the lines say the state of each thing in the standard's words and every ch
   assert.deepEqual(linesOf("essence-states", thingsOf(f), true), [
     "essence-states",
     "  Requirement Item: Implemented   Software System Element: Developed   Task: In Progress",
-    "  no answer yet, Task::Identified: \"The activities that need to be done have been clearly described.\" it arrives with the activities, which are not built",
     "  13 items are not asked of it, because it was planned before they could be answered, so each state says less than the standard's",
     "  Requirement Item::Verified: \"Tests showing that the Requirement Item has been implemented to an acceptable level of quality have been successfully executed.\" the independent verifier has not passed its head",
     "  Requirement Item::Verified: \"Verification report is stored and available for future reference.\" the verifier's report on its head cannot be opened",
@@ -71,7 +70,6 @@ test("the lines say the state of each thing in the standard's words and every ch
     "x",
     "  Requirement Item: (no state)   Software System Element: (no state)   Task: (no state)",
     "  GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there",
-    "  no answer yet, Task::Identified: \"The activities that need to be done have been clearly described.\" it arrives with the activities, which are not built",
   ]);
 });
 

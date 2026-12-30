@@ -1,7 +1,7 @@
 // A build as the four things OMG Essence 1.2 gives for one (EE-731): a Requirement Item (Annex A.3.2.1), a Software System
 // Element (A.3.2.3), a Task (A.4.2.2) and its Bugs (A.3.2.2). The state names, their descriptions and every checklist item
 // are the standard's own words, from ./the-standard.ts (EE-788). What is ours is the answer to each item: the fact that
-// decides it, or that nothing answers it yet. The types refuse an item without an answer, and no item is left out (EE-789).
+// decides it. The types refuse an item without an answer, and no item is left out (EE-789).
 //
 // Nothing here works a fact out. The six gates stay where they are decided, in the build kind
 // (packages/naive/src/engine/kinds/build.ts): a build's `readiness` is that kind's state, and a gate has passed when the
@@ -9,12 +9,13 @@
 // head, the independent verifier passed the head, it landed) is brought by the caller.
 //
 // Where code cannot decide an item, a reviewer or a named person judges it, and never the agent that built it (EE-789). A
-// state is worked out from the items that have a fact, so it says less than the standard's state while UNANSWERED holds
-// one. A build planned before an item could be answered is not asked it, and that is said for each build (EE-736, EE-789).
+// state is worked out from all of its items, and UNANSWERED would name one that nothing answers. A build planned before an
+// item could be answered is not asked it, and that is said for each build (EE-736, EE-789).
 //
 // Pure.
 
 import { criterion, stateOf, type Alpha } from "../../../statechart/src/alpha.ts";
+import { OF_A_BUILD } from "./activities.ts";
 import { ESSENCE, type Item, type Thing } from "./the-standard.ts";
 
 /**
@@ -220,7 +221,7 @@ export const SOFTWARE_SYSTEM_ELEMENT = alphaOf("Software System Element", ELEMEN
 const TASK_ANSWERS: Answers<"Task", BuildFacts> = {
   "A portion of work has been clearly identified, isolated and named as a task.": by((f) => f.shown.records === 1, (f) => `${f.shown.records} build records carry its id`, "one build record carries its id"),
   "The objective of the task is clear.": by((f) => f.realizes.length > 0, "its record realizes no view", (f) => `it realizes ${f.realizes.join(", ")}`),
-  "The activities that need to be done have been clearly described.": { unanswered: "it arrives with the activities, which are not built" },
+  "The activities that need to be done have been clearly described.": by(() => true, "", `${OF_A_BUILD.length} activities take a build from ${OF_A_BUILD[0]!.name} to ${OF_A_BUILD.at(-1)!.name}, each with when it may start and when it is complete`),
   "It is clear whether the task is a full team task, group task or individual task.": told((f) => f.told.task !== null, "its record does not say who does the task", (f) => `it is a task of ${f.told.task!.doneBy}`),
   "The completion criteria for the task are clearly defined.": by((f) => f.acceptance > 0, "no acceptance test says when it is finished", (f) => `it is finished when its acceptance tests pass, ${f.acceptance} in all`),
   "The effort required to complete the task has been estimated and agreed.": told((f) => f.told.task !== null, "its record gives no estimate of its tokens", (f) => `an estimate of ${f.told.task!.tokens} tokens, agreed by ${f.told.task!.agreedBy}`),

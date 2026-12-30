@@ -48,6 +48,15 @@ test("a build's own commits say what it changes and who built it, and the tree s
     assert.deepEqual(seen.shown, { changes: ["packages/x/src/a.ts", "packages/x/src/b.ts"], undescribed: ["packages/x/src/b.ts"], unnamed: ["packages/x/src/b.ts"], neededBy: ["packages/y/src/user.ts"], reaches: ["B2"], untested: ["it stops"], stubs: ["packages/x/src/b.ts"], records: 1 });
     assert.deepEqual(seen.builders, ["claude-code:builder"]);
     assert.deepEqual((await look(root, true)).shown.changes, ["packages/x/src/a.ts", "packages/x/src/b.ts", "packages/z/src/c.ts"]);
+    // A named failure that only a test still imports is no stub, and one a body fails with is.
+    spawnSync("git", ["checkout", "-q", "-b", "named"], { cwd: root });
+    const named = (body: string) => { writeFileSync(join(root, "packages/x/src/b.ts"), `export const notBuilt = () => "not built (one)";\n${body}`); spawnSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", "commit", "-qam", "one\n\nClaim: one claude-code:builder"], { cwd: root }); };
+    // Another part's own `notBuilt` has nothing to do with it.
+    writeFileSync(join(root, "packages/y/src/user.ts"), 'import { a } from "../../x/src/a.ts";\nconst notBuilt = [a];\n');
+    named("export const b = 1;\n");
+    assert.deepEqual((await look(root, false)).shown.stubs, []);
+    named("export const b = () => { throw notBuilt(); };\n");
+    assert.deepEqual((await look(root, false)).shown.stubs, ["packages/x/src/b.ts"]);
     // What was judged is the specification and what the plan line says, so a changed rule makes another digest.
     const changed = { ...record, spec: { ...record.spec!, edge_cases: [] } };
     assert.notEqual((await look(root, false, changed)).digests[JUDGED[0]], seen.digests[JUDGED[0]]);
@@ -58,6 +67,8 @@ test("a build's own commits say what it changes and who built it, and the tree s
 test("a test, a design, a use and a fixture are no part of the system, and a relative import is followed to its file", () => {
   assert.deepEqual(["packages/x/a.ts", "packages/x/a-test.ts", "packages/x/a.design.ts", "packages/x/a.use.ts", "packages/x/test/b.ts", "test.ts", "docs/a.md"].filter(isPart), ["packages/x/a.ts"]);
   assert.deepEqual(["see packages/x.", "[x](../packages/x/README.md)", "`packages/x/`", "packages/x/a.ts", "packages/xy"].map((page) => names(page, "packages/x")), [true, true, true, false, false]);
+  // A check is also named by its file's name alone, when that is no ordinary word.
+  assert.deepEqual([["`check-inputs` holds it", "x/check-inputs.ts"], ["`recheck-inputs-now`", "x/check-inputs.ts"], ["an element", "x/element.ts"]].map(([page, path]) => names(page!, path!)), [true, false, false]);
   assert.deepEqual(foldersOf("packages/x/src/a.ts"), ["packages/x/src", "packages/x"]);
   assert.deepEqual(importersOf(['packages/y/b.ts:import { a } from "../x/a.ts";', 'packages/y/c.ts:import { a } from "../x/z.ts";', 'packages/x/a.ts:import "./a.ts";', 'packages/y/b-test.ts:import "../x/a.ts";'], ["packages/x/a.ts"]), ["packages/y/b.ts"]);
 });
