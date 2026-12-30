@@ -30,8 +30,7 @@ if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const id = args[0];
     if (id === undefined || !/^[a-z0-9][a-z0-9-]*$/.test(id)) return yield* usage(`the first word is a build's id: got "${id ?? ""}"`);
-    // Read as if other builds share the change, so that only the commits that name this one count as its own.
-    const { path, record, evidence } = yield* buildOf(root, { base: arg("--base") ?? (yield* mainRef(root)), head: arg("--head") ?? "HEAD", alone: false }, id, []);
+    const { path, record, evidence } = yield* buildOf(root, { base: arg("--base") ?? (yield* mainRef(root)), head: arg("--head") ?? "HEAD" }, id, []);
     if (arg("--item") === undefined) {
       JUDGED.forEach((item, i) => {
         const last = record.judged?.findLast((j) => j.item === item);

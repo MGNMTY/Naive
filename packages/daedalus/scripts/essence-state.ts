@@ -8,7 +8,7 @@
 // GitHub whether the build is taken, tested, verified and landed. Without --pr those count as not there, and it says so.
 // It works out each build's rank from the views it realizes (../src/essence/rank.ts) and prints it. With --pr it also
 // records each change of state since the build was last seen (../src/essence/watch.ts). With --items it prints every
-// item of the standard's checklists with how it stands and what says so (EE-789). With --to-do it prints what may be done
+// checklist item of a build's three things with how it stands and what says so (EE-789). With --to-do it prints what may be done
 // on the build now, and what each of the other activities waits for (EE-791).
 import { DateTime, Effect } from "effect";
 import { Refused } from "../../effect-base/src/errors.ts";
@@ -46,7 +46,7 @@ if (import.meta.url === startedAs()) {
     const { edges } = yield* checkViewInterfaces();
     const viewRank = rankViews(edges);
     for (const id of ready.builds) {
-      const read = yield* buildOf(root, { base, head, alone: ready.builds.length === 1 }, id, edges);
+      const read = yield* buildOf(root, { base, head }, id, edges);
       const { record } = read;
       const repo = arg("--repo") ?? (/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec((yield* out(root, "git", ["remote", "get-url", "origin"])).trim())?.[1] ?? "");
       const github = pr === undefined ? null : yield* onGitHub(root, repo, Number(pr), id);
