@@ -51,6 +51,6 @@
       "packages/daedalus/scripts/preflight-asks-test.ts",
       "packages/daedalus/scripts/preflight-asks-date-test.ts"
     ],
-    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv88ZnhgU7zcHBSMpQcUPC2Lp"
+    "agreed_by": "EE-742"
   }
 }
