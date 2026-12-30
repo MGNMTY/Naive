@@ -1,6 +1,6 @@
 # A builder reads the state of each build of a change, and what is still in the way
 
-Who: a builder who wants to know where a change stands. Code at `a54f838d1c`, with changes not committed, on 2026-12-30. Every step went as it should.
+Who: a builder who wants to know where a change stands. Code at `5ad4fa0975`, on 2026-12-30. Every step went as it should.
 
 ## 1. I ask where a change with no code stands, and it says it is not a build
 
@@ -20,17 +20,15 @@ Layers: state. As it should be.
 $ node packages/daedalus/scripts/essence-state.ts --base '2caedcb614a1f0dee13efef680b59c143e5569e4^' --head 2caedcb614a1f0dee13efef680b59c143e5569e4
 new-rules-not-growth: rank 2, the most views that depend on a view it realizes (D11)
 new-rules-not-growth
-  Requirement Item: (no state)   Software System Element: (no state)   Task: Identified
+  Requirement Item: Identified   Software System Element: (no state)   Task: Identified
   GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there
   10 items are not asked of it, because it was planned before they could be answered, so each state says less than the standard's
-  Requirement Item::Identified: "The value of implementing the Requirement Item is clear." the plan line its record names is not on main
   Requirement Item::Described: "The Requirement Item is described in a verifiable way, and is possible to test." its specification's model does not pass the model checker
   Requirement Item::Described: "The Requirement Item is ready for development." not judged yet, because an earlier gate fails
   Requirement Item::Implemented: "The development and developer testing of the code that implements the Requirement Item is complete." not judged yet, because an earlier gate fails
   Requirement Item::Implemented: "A version of the Software System implementing the Requirement Item is available for further demonstration and testing." the tests have not passed on its pushed head
   Requirement Item::Verified: "Tests showing that the Requirement Item has been implemented to an acceptable level of quality have been successfully executed." the independent verifier has not passed its head
   Requirement Item::Verified: "Verification report is stored and available for future reference." the verifier's report on its head cannot be opened
-  Software System Element::Identified: "The Software System Element’s expected behavior and responsibilities in the Software System are clear." no plan line on main names its files
   Software System Element::Identified: "The options about whether to buy or build the Software System Element have been explored." it does not say what was looked at before building
   Software System Element::Interfaces Agreed: "Interfaces of the Software System Element with the other system elements are defined." not judged yet, because an earlier gate fails
   Software System Element::Interfaces Agreed: "Buy or build decisions have been made." no decision to build or buy is named
@@ -80,17 +78,15 @@ Layers: state. As it should be.
 $ node packages/daedalus/scripts/essence-state.ts --base '2caedcb614a1f0dee13efef680b59c143e5569e4^' --head 2caedcb614a1f0dee13efef680b59c143e5569e4 --to-do
 new-rules-not-growth: rank 2, the most views that depend on a view it realizes (D11)
 new-rules-not-growth
-  Requirement Item: (no state)   Software System Element: (no state)   Task: Identified
+  Requirement Item: Identified   Software System Element: (no state)   Task: Identified
   GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there
   10 items are not asked of it, because it was planned before they could be answered, so each state says less than the standard's
-  Requirement Item::Identified: "The value of implementing the Requirement Item is clear." the plan line its record names is not on main
   Requirement Item::Described: "The Requirement Item is described in a verifiable way, and is possible to test." its specification's model does not pass the model checker
   Requirement Item::Described: "The Requirement Item is ready for development." not judged yet, because an earlier gate fails
   Requirement Item::Implemented: "The development and developer testing of the code that implements the Requirement Item is complete." not judged yet, because an earlier gate fails
   Requirement Item::Implemented: "A version of the Software System implementing the Requirement Item is available for further demonstration and testing." the tests have not passed on its pushed head
   Requirement Item::Verified: "Tests showing that the Requirement Item has been implemented to an acceptable level of quality have been successfully executed." the independent verifier has not passed its head
   Requirement Item::Verified: "Verification report is stored and available for future reference." the verifier's report on its head cannot be opened
-  Software System Element::Identified: "The Software System Element’s expected behavior and responsibilities in the Software System are clear." no plan line on main names its files
   Software System Element::Identified: "The options about whether to buy or build the Software System Element have been explored." it does not say what was looked at before building
   Software System Element::Interfaces Agreed: "Interfaces of the Software System Element with the other system elements are defined." not judged yet, because an earlier gate fails
   Software System Element::Interfaces Agreed: "Buy or build decisions have been made." no decision to build or buy is named
@@ -105,8 +101,8 @@ new-rules-not-growth
   Task::In Progress: "The progress of the task is monitored." nobody holds its claim, so nothing watches it
   Task::In Progress: "The amount of effort required to complete the task is being tracked." its pull request does not say how many tokens were spent
   Task::Done: "The task is determined to be complete according to its agreed to completion criteria." it is not on main with its acceptance tests passing
-  may start now: Record what is needed (a builder). Complete at Requirement Item::Identified, Software System Element::Identified
-  waits: Write its specification (a builder), for Requirement Item::Identified
+  may start now: Record what is needed (a builder). Complete at Software System Element::Identified
+  may start now: Write its specification (a builder). Complete at Specification::Checked
   waits: Agree its specification (a person), for Specification::Checked, Software System Element::Identified
   waits: Take the task (a builder), for Requirement Item::Described, Software System Element::Interfaces Agreed
   waits: Build it (a builder), for Task::In Progress, Requirement Item::Described, Software System Element::Interfaces Agreed
