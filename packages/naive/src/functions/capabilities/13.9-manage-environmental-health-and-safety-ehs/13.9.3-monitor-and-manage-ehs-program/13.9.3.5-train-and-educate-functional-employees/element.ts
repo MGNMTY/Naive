@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { TrainingTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, EhsEvent, EhsPolicyDecision, EhsTrainingRequest } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent, EhsPolicyDecision, EhsTrainingRequest } from "../../../../shared/owed.ts";
+import { EhsEvent } from "../../../../../records/types/ehs-event.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";
 import { TrainingPlan } from "../../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../../records/types/training-record.record.ts";

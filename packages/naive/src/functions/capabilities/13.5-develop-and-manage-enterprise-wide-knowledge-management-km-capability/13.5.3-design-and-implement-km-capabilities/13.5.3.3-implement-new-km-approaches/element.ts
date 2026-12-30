@@ -7,11 +7,13 @@ import { CapabilitiesAgent, ChangeAdoptionComputation, KmApproachesDecision, KmC
 import { ChangeRequest } from "../../../../../records/types/change-request.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { EmployeeCommunication } from "../../../../../records/types/employee-communication.record.ts";
+import { OrganizationalChange } from "../../../../../records/types/organizational-change.record.ts";
+import { ProcessImprovement } from "../../../../../records/types/process-improvement.record.ts";
 
 // APQC PCF 8.0, element 11115, name: "Implement new KM approaches"
 // APQC PCF 8.0, element 11115, definition: "Implementing new policies, procedures, and guidelines to support knowledge management."
 // Ours, printed from the slots below, name: "Carry out each change to daily work that a new way of keeping knowledge brings"
-// Ours, printed from the slots below, definition: "Carry out each change to daily work that a new way of keeping knowledge brings, so that daily work that a new way of keeping knowledge brings is altered on purpose, and what depended on the old way still works. What is altered is stated by a KM change request that activity 13.5.3.3 raises. Why it is made is stated by the KM approaches decision. Whom and what it touches is stated by the change request record. What could go wrong is stated by the change request record. How it is undone is stated by the change request record. It is approved only by the decision rights record. That it took hold is shown by change adoption, which activity 13.4.3.4 computes. It starts when the KM approaches decision is taken. It reads the KM approaches record. It is held to the KM strategy record. The capabilities agent performs it. It writes the employee communication record. It raises a KM change request."
+// Ours, printed from the slots below, definition: "Carry out each change to daily work that a new way of keeping knowledge brings, so that daily work that a new way of keeping knowledge brings is altered on purpose, and what depended on the old way still works. What is altered is stated by a KM change request that activity 13.5.3.3 raises. Why it is made is stated by the KM approaches decision. Whom and what it touches is stated by the change request record. What could go wrong is stated by the change request record. How it is undone is stated by the change request record. It is approved only by the decision rights record. That it took hold is shown by change adoption, which activity 13.4.3.4 computes. It starts when the KM approaches decision is taken. It reads the KM approaches record. It is held to the KM strategy record. The capabilities agent performs it. It writes the employee communication, organizational change and process improvement records. It raises a KM change request."
 export const e13_5_3_3: Element = {
   id: "13.5.3.3", level: 4, parent: E13_5_3,
   pcf_id: 11115,
@@ -28,6 +30,8 @@ export const e13_5_3_3: Element = {
   outputs: proposed([
     { record: KmChangeRequest, type: "stored", place: "inside" },
     { record: EmployeeCommunication, type: "stored", place: "inside" },
+    { record: OrganizationalChange, type: "stored", place: "inside" },
+    { record: ProcessImprovement, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([{ record: KmApproachesDecision, place: "inside" }], CONTRACT_CHOICE),

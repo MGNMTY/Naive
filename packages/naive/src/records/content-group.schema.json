@@ -1,0 +1,145 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "content-group.schema.json",
+  "title": "Content group",
+  "description": "One group the business sorts its content into: its one agreed name, what belongs in it, the other words people use for it, and where it sits among the other groups. The group with no wider group stands for the whole set, and says what the set is for. At <business>/capabilities/content-groups/<id>.json (W3C SKOS (preferred and alternative label, definition, scope note, broader, related); ISO 25964-1:2011 thesauri for information retrieval).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "meaning"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "proposed",
+        "active",
+        "retired"
+      ],
+      "description": "Where it stands in the register lifecycle; it starts proposed and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The one agreed name"
+    },
+    "meaning": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What the group is, or what the whole set is for when no group is wider"
+    },
+    "covers": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What belongs in it, and what looks as if it does and goes elsewhere"
+    },
+    "also_called": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "description": "The other words people use for it"
+    },
+    "broader": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$",
+      "description": "The wider group it is part of"
+    },
+    "related": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "pattern": "^[a-z0-9-]+$",
+        "description": "A content group id"
+      },
+      "description": "The groups it goes with, where neither is part of the other"
+    },
+    "owner": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person or role who may change it and answers for the content in it"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Content group follows the register lifecycle",
+      "default": "proposed",
+      "states": {
+        "proposed": {
+          "stage": "proposed"
+        },
+        "active": {
+          "stage": "done"
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as proposed"
+        },
+        "activate": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person puts {id} in force."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        },
+        "retire-proposed": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Only a person retires {id} once it is in force; Naive's code may drop a proposal too."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "proposed"
+        },
+        {
+          "from": "proposed",
+          "on": "activate",
+          "to": "active"
+        },
+        {
+          "from": "active",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "proposed",
+          "on": "retire-proposed",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

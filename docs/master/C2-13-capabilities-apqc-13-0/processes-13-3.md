@@ -25,7 +25,7 @@ Definition: Says what quality means for each output that matters, and how the bu
 | Trigger | a process is published, a requirement is accepted in Products, or support cases on one product cross a line |
 | End state | a quality plan accepted for every output in scope |
 | Primary output | quality-plan |
-| Outputs | quality-plan (Stored); measure (Stored, its own definition); request: product requirement (Request) |
+| Outputs | quality-plan (Stored); quality-characteristic (Stored); measure (Stored, its own definition); request: product requirement (Request) |
 | Inputs | requirement (boundary); product (boundary); support-case (boundary); bug (boundary); obligation (boundary); process (function) |
 | Controls | values (Strategy 1.2); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
@@ -48,8 +48,8 @@ Definition: Checks outputs against the quality plan and decides what to do with 
 | Trigger | the sampling plan's schedule, or a release |
 | End state | each sampled output dispositioned; each non-conformance opens 13.3.3 |
 | Primary output | quality-evaluation |
-| Outputs | quality-evaluation (Computed); decision: disposition (Decision) |
-| Inputs | quality-plan (own); measure-reading (function); bug (boundary); support-case (boundary) |
+| Outputs | performance-assessment (Stored); quality-evaluation (Computed); decision: disposition (Decision) |
+| Inputs | quality-characteristic (own); quality-plan (own); measure-reading (function); bug (boundary); support-case (boundary) |
 | Controls | the quality plan |
 | Mechanisms | code (store, compute, compile); capabilities agent (generate, judge); founder (decide, person store) |
 | Measures | share of samples conforming; days from test to disposition |
@@ -75,7 +75,7 @@ Definition: Handles each non-conformance: contains it, finds its causes as condi
 | End state | the postmortem closed, every action with an owner and a due date |
 | Primary output | postmortem |
 | Outputs | postmortem (Stored); request: corrective action (Request) |
-| Inputs | quality-plan (own); process (function); ehs-event (function); support-case (boundary); bug (boundary); obligation (boundary) |
+| Inputs | quality-characteristic (own); quality-plan (own); process (function); ehs-event (function); support-case (boundary); bug (boundary); obligation (boundary) |
 | Controls | blameless: causes are conditions, never people |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | postmortems closed within 14 days; repeat non-conformances |
@@ -93,16 +93,16 @@ Definition: Keeps the quality system itself: its strategy, scope, targets and po
 | 13.3.4.2 Plan and deploy the EQMS scope, targets, and goals | the system's scope, targets and goals, in the quality plan |
 | 13.3.4.3 Identify core EQMS processes, controls, and metrics | core quality processes and controls, as requests to 13.1 to revise those processes, and their measures asked of 13.7 |
 | 13.3.4.4 Develop and document EQMS policies, procedures, standards, and measures | quality policies, procedures and standards, in the quality plan |
-| 13.3.4.5 Assess the EQMS performance | a computed assessment of the quality system |
+| 13.3.4.5 Assess the EQMS performance | a performance assessment of the quality system |
 | 13.3.4.6 Create environment and capability for EQMS improvement(s) | the conditions for improvement: recognition and talent asked of Human Capital, partnerships asked of External Relationships, independent access to authority as a governance decision, and proven methods sent to 13.6 |
 
 | Contract (drafted, person confirms) | Value |
 |---|---|
 | Trigger | the quality plan is first accepted, or the yearly management review |
-| End state | the policy, scope and targets accepted and the assessment computed |
+| End state | the policy, scope and targets accepted and the assessment on record |
 | Primary output | quality-plan |
-| Outputs | quality-plan (Stored); people-program (Stored); eqms-assessment (Computed); request: revise process (Request); request: quality support (Request) |
-| Inputs | quality-plan (own); postmortem (own); measure-reading (function); obligation (boundary); goal (boundary) |
+| Outputs | quality-plan (Stored); people-program (Stored); performance-assessment (Stored); request: revise process (Request); request: quality support (Request) |
+| Inputs | quality-characteristic (own); quality-plan (own); postmortem (own); measure-reading (function); obligation (boundary); goal (boundary) |
 | Controls | values (Strategy 1.2); decision rights |
 | Mechanisms | capabilities agent (generate, judge); code (store, compute, compile); founder (decide, person store) |
 | Measures | targets met; postmortems per quarter |

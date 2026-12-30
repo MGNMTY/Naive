@@ -3,10 +3,11 @@ import { type Element, derived, objectOf, proposed } from "../../../../metamodel
 import { DesignTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
 import { E5_1_2 } from "../../../handles.ts";
-import { ServiceDeliveryAgent, ServiceSystem } from "../../../../shared/owed.ts";
+import { ServiceDeliveryAgent } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Policy } from "../../../../../records/types/policy.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
+import { ServiceSystem } from "../../../../../records/types/service-system.record.ts";
 
 // APQC PCF 8.0, element 20039, name: "Define service delivery workplace layout and infrastructure"
 // APQC PCF 8.0, element 20039, definition: "Creating a workplace that best serves the needs of the organization and customer through strategic layout and infrastructure."

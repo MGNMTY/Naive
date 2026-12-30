@@ -3,7 +3,8 @@ import { opensOnWhatItReads, readersOfWhatItWrites, readsAndWritesExist, servesI
 import { type Element, derived, objectOf, proposed } from "../../../../metamodel/element.ts";
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, EhsEvent, EhsPolicyDecision, EhsProcessRequest } from "../../../../shared/owed.ts";
+import { CapabilitiesAgent, EhsPolicyDecision, EhsProcessRequest } from "../../../../shared/owed.ts";
+import { EhsEvent } from "../../../../../records/types/ehs-event.record.ts";
 import { FixedAsset } from "../../../../../records/types/fixed-asset.record.ts";
 import { HazardousSubstance } from "../../../../../records/types/hazardous-substance.record.ts";
 import { Obligation } from "../../../../../records/types/obligation.record.ts";

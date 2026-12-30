@@ -7,7 +7,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ForecastTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_2, E5_2_1_2, E5_2_1_5, E5_2_1_8, E5_2_2 } from "../../handles.ts";
-import { AgreedDemandDecision, FunctionSwitchControl, ResourceForecastAccuracy, ResourceForecastAccuracyComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceDemandLinesInTheForecastRequest, ServiceRun, SkillGap, SkillGapComputation, WeeklyReviewDue } from "../../../shared/owed.ts";
+import { AgreedDemandDecision, FunctionSwitchControl, ResourceForecastAccuracy, ResourceForecastAccuracyComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceDemandLinesInTheForecastRequest, SkillGap, SkillGapComputation, WeeklyReviewDue } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../records/types/forecast.record.ts";
@@ -16,6 +16,7 @@ import { People } from "../../../../records/types/people.record.ts";
 import { Relationship } from "../../../../records/types/relationship.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../records/types/service-offer.record.ts";
+import { ServiceRun } from "../../../../records/types/service-run.record.ts";
 import { Skill } from "../../../../records/types/skill.record.ts";
 
 const OpportunityStageChanged = owed("opportunity-stage-changed", "trigger", "an event with no module yet", "an opportunity changes stage");

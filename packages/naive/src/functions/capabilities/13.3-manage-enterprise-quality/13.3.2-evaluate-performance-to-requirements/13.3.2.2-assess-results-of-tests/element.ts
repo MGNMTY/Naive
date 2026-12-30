@@ -6,12 +6,14 @@ import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../m
 import { CapabilitiesAgent, DispositionDecision, QualityEvaluation, QualityEvaluationComputation, QualityPlan } from "../../../../shared/owed.ts";
 import { Bug } from "../../../../../records/types/bug.record.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
+import { PerformanceAssessment } from "../../../../../records/types/performance-assessment.record.ts";
+import { QualityCharacteristic } from "../../../../../records/types/quality-characteristic.record.ts";
 import { SupportCase } from "../../../../../records/types/support-case.record.ts";
 
 // APQC PCF 8.0, element 17487, name: "Assess results of tests"
 // APQC PCF 8.0, element 17487, definition: "Assessing the significance of the sample. Summarize the results of the test. Recommend improvement actions. Decide what steps to take next."
 // Ours, printed from the slots below, name: "Make the assessment of the outcome of a round of quality tests"
-// Ours, printed from the slots below, definition: "Make the assessment of the outcome of a round of quality tests, so that whether the outcome of a round of quality tests is good enough is known from evidence, and something is done about it. What is looked at is stated by quality evaluation, which task 13.3.2.1.2 computes. It is held against the quality plan record. The evidence is stated by quality evaluation, which task 13.3.2.1.2 computes, the bug record and the support case record. What was found is stated by quality evaluation, which task 13.3.2.2.2 computes. Who judges is stated by the decision rights record. What is done about it is stated by the disposition of a test result decision. It starts when a sample in the sampling plan falls due or a release is deployed. It reads the quality plan, quality evaluation, bug and support case records. It is held to the quality plan record. The capabilities agent performs it. It records the disposition of a test result decision. It computes quality evaluation."
+// Ours, printed from the slots below, definition: "Make the assessment of the outcome of a round of quality tests, so that whether the outcome of a round of quality tests is good enough is known from evidence, and something is done about it. What is looked at is stated by quality evaluation, which task 13.3.2.1.2 computes. It is held against the quality plan record. The evidence is stated by quality evaluation, which task 13.3.2.1.2 computes, the bug record and the support case record. What was found is stated by quality evaluation, which task 13.3.2.2.2 computes. Who judges is stated by the decision rights record. What is done about it is stated by the disposition of a test result decision. It starts when the quality evaluation record is written. It reads the quality characteristic, quality plan, performance assessment, quality evaluation, bug and support case records. It is held to the quality characteristic and quality plan records. The capabilities agent performs it. It writes the performance assessment record. It records the disposition of a test result decision."
 export const e13_3_2_2: Element = {
   id: "13.3.2.2", level: 4, parent: E13_3_2,
   pcf_id: 17487,
@@ -25,17 +27,19 @@ export const e13_3_2_2: Element = {
     next: proposed({ decision: DispositionDecision }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
   outputs: proposed([
-    { record: QualityEvaluation, type: "computed", place: "inside", by: QualityEvaluationComputation },
+    { record: PerformanceAssessment, type: "stored", place: "inside" },
     { record: DispositionDecision, type: "stored", place: "inside" },
   ], CONTRACT_CHOICE),
-  output_types: proposed(["computed","stored"], CONTRACT_CHOICE),
+  output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },
+    { record: PerformanceAssessment, place: "inside" },
     { record: QualityEvaluation, place: "inside" },
     { record: Bug, place: "inside" },
     { record: SupportCase, place: "inside" },
   ], CONTRACT_CHOICE),
-  controls: proposed([{ ref: QualityPlan, source: E13_3_2 }], CONTRACT_CHOICE),
+  controls: proposed([{ ref: QualityCharacteristic, source: E13_3_2 }, { ref: QualityPlan, source: E13_3_2 }], CONTRACT_CHOICE),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),
   trigger: derived(opensOnWhatItReads),
   conditions: derived(readsAndWritesExist),

@@ -100,7 +100,7 @@ Outbound: what a process asks of another owner when its result needs work there.
 | RO2 | 2.1.1 | open project for an offering change | Capabilities (13.0), owner of project (13.2.3) |
 | RO3 | 2.1.2 | launch: campaign, support readiness, deployment | Marketing and Sales (3.0); Customer service (6.0), owner of support-policy; IT (8.0), owner of software-release |
 | RO4 | 2.1.2 | retire: after-sales service, supply wind-down, public notice | Customer service (6.0); Supply chain (4.0); External relationships (12.0) |
-| RO5 | 2.1.3 | legal matter on an infringement found | Risk and compliance (11.0), owner of legal-matter (decided) |
+| RO5 | 2.1.3 | legal matter on an infringement found | Risk and compliance (11.0), which opens the legal matter (EE-602) |
 | RO6 | 2.1.3 | register regulatory obligations and submissions; train people | Risk and compliance (11.0), owner of obligation; Human capital (7.0) |
 | RO7 | 2.1.4 | routing and process specification | Capabilities (13.0), owner of process |
 | RO8 | 2.2.3 | post launch support model | Customer service (6.0), owner of support-policy; Service delivery (5.0), owner of service-level (split by service) |

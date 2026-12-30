@@ -9,6 +9,7 @@ import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from ".
 import { E5_4_3 } from "../../../service-delivery/handles.ts";
 import { AccessAndRetentionDecision, Founder } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { ContentReview } from "../../../../records/types/content-review.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
 import { KnowledgeSources } from "../../../../records/types/knowledge-sources.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
@@ -19,7 +20,7 @@ const ArticleDrafted = owed("article-drafted", "trigger", "an event with no modu
 // APQC PCF 8.0, element 21679, name: "Deliver approved content"
 // APQC PCF 8.0, element 21679, definition: "Delivering approved content to intended audiences through appropriate channels, repositories, or platforms in accordance with defined standards and controls."
 // Ours, printed from the slots below, name: "Run the process for getting a finished article to its readers"
-// Ours, printed from the slots below, definition: "Run the process for getting a finished article to its readers, so that getting a finished article to its readers comes out the same way each time, whoever does the work. What starts it is stated by the knowledge article record. What it takes in is stated by the knowledge article record and the knowledge sources record. The steps are stated by the publication policy record. The rules it is held to are stated by the publication policy record and the access and retention decision. What comes out is stated by the publications record. Whether it goes right is seen from the publications record. Who answers for it is stated by the publication policy record. It starts when an article is drafted. It reads the knowledge article and knowledge sources records. It is held to the publication policy and access and retention records. The founder performs it. It writes the knowledge article and publications records."
+// Ours, printed from the slots below, definition: "Run the process for getting a finished article to its readers, so that getting a finished article to its readers comes out the same way each time, whoever does the work. What starts it is stated by the knowledge article record. What it takes in is stated by the knowledge article record and the knowledge sources record. The steps are stated by the publication policy record. The rules it is held to are stated by the publication policy record and the access and retention decision. What comes out is stated by the publications record. Whether it goes right is seen from the publications record. Who answers for it is stated by the publication policy record. It starts when an article is drafted. It reads the knowledge article and knowledge sources records. It is held to the publication policy and access and retention records. The founder performs it. It writes the knowledge article, publications and content review records."
 export const e13_6_6: Element = {
   id: "13.6.6", level: 3, parent: E13_6,
   pcf_id: 21679,
@@ -36,6 +37,7 @@ export const e13_6_6: Element = {
   outputs: proposed([
     { record: KnowledgeArticle, type: "stored", place: "inside" },
     { record: Publications, type: "stored", place: "inside" },
+    { record: ContentReview, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

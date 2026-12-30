@@ -3,12 +3,13 @@ import { type Element, derived, hole, objectOf, proposed } from "../../../../met
 import { ProcessTemplate } from "../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../../../metamodel/sources.ts";
 import { E5_2_1, E5_2_1_2, E5_2_1_8 } from "../../../handles.ts";
-import { Founder, ResourceForecastAccuracy, ResourceForecastAccuracyComputation, ServiceDemand, ServiceDemandComputation, ServiceRun } from "../../../../shared/owed.ts";
+import { Founder, ResourceForecastAccuracy, ResourceForecastAccuracyComputation, ServiceDemand, ServiceDemandComputation } from "../../../../shared/owed.ts";
 import { DecisionRights } from "../../../../../records/types/decision-rights.record.ts";
 import { Forecast } from "../../../../../records/types/forecast.record.ts";
 import { Opportunity } from "../../../../../records/types/opportunity.record.ts";
 import { ServiceEngagement } from "../../../../../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../../../../../records/types/service-offer.record.ts";
+import { ServiceRun } from "../../../../../records/types/service-run.record.ts";
 
 // APQC PCF 8.0, element 20048, name: "Evaluate and revise forecasting approach"
 // APQC PCF 8.0, element 20048, definition: "Recognizing potential problems in the current forecast and making the necessary changes to align the forecast meet demand."

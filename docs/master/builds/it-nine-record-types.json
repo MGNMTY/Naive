@@ -96,6 +96,20 @@
         "what": "The entry for variance-explanation is out too: Finance writes that type now, and its pull request 1842 took the entry out of the list on main. This commit is where both corrections meet. The locked test fails while a type that exists is still on the list, so it asks for this.",
         "agreed_by": "EE-678"
       }
+    ],
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
+        "at": "fa0af47b20346e104887f0df61c402321fc8c1aa",
+        "what": "The entry for performance-assessment is taken out, because Capabilities wrote that type. The locked test asks for this: it fails while a type that exists is still listed as waited for. The clash is with EE-679, which agrees the new record types the functions need. The two contents of the entry name that type as their holder in document-contents.json. No test changes and none asks for less.",
+        "agreed_by": "EE-678"
+      },
+      {
+        "file": "packages/naive/src/functions/it/record-types-asked-for/owned-elsewhere.ts",
+        "at": "f877fd145934990f833a17f4d6c0e16a44148997",
+        "what": "The entries for obligation-assessment and rule-watch are taken out, because Risk and Compliance wrote those types. The locked test asks for this: it fails while a type that exists is still listed as waited for. The clash is with EE-679, which agrees the new record types the functions need. The contents of the two entries name the type as their holder in document-contents.json. No test changes and none asks for less.",
+        "agreed_by": "EE-678"
+      }
     ]
   }
 }

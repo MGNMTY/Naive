@@ -3,8 +3,10 @@ import { heldLikeItsParent, opensOnWhatItReads, readersOfWhatItWrites, readsAndW
 import { type Element, derived, objectOf, proposed } from "../../../../../metamodel/element.ts";
 import { CompetenceTemplate } from "../../../../../metamodel/head-nouns.ts";
 import { CONTRACT_CHOICE, DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT } from "../../../../../metamodel/sources.ts";
-import { CapabilitiesAgent, EqmsAssessment, QualityPlan, QualitySupportRequest } from "../../../../../shared/owed.ts";
+import { CapabilitiesAgent, QualityPlan, QualitySupportRequest } from "../../../../../shared/owed.ts";
 import { People } from "../../../../../../records/types/people.record.ts";
+import { PerformanceAssessment } from "../../../../../../records/types/performance-assessment.record.ts";
+import { QualityCharacteristic } from "../../../../../../records/types/quality-characteristic.record.ts";
 import { Skill } from "../../../../../../records/types/skill.record.ts";
 import { TrainingPlan } from "../../../../../../records/types/training-plan.record.ts";
 import { TrainingRecord } from "../../../../../../records/types/training-record.record.ts";
@@ -12,7 +14,7 @@ import { TrainingRecord } from "../../../../../../records/types/training-record.
 // APQC PCF 8.0, element 17507, name: "Maintain talent capabilities and competencies"
 // APQC PCF 8.0, element 17507, definition: "Maintaining a common denominator for the competency level within the organization's talent circle. Conduct training sessions, skill development activities, and quality excellence activities to ensure that the resources of the organization are competent enough and have the capabilities to achieve the required level of quality."
 // Ours, printed from the slots below, name: "Keep up each competence of the people quality depends on"
-// Ours, printed from the slots below, definition: "Keep up each competence of the people quality depends on, so that the business knows what the people quality depends on can be relied on to do, what must be bought or learned, and what others cannot easily copy. The one who has the ability is stated by the skill record. The result it reaches is stated by the quality plan record. It has been shown by the skill record and the training record. What keeps others from copying it is stated by nothing, because no record says what keeps others from copying these skills. It rests on the people record and the training record. It is kept up by a quality support request that task 13.3.4.6.3 raises and the training plan record. It starts when the quality plan record is written or the eqms assessment record is written. It reads the quality plan and eqms assessment records. It is held to the decision rights record. The capabilities agent performs it. It raises a quality support request."
+// Ours, printed from the slots below, definition: "Keep up each competence of the people quality depends on, so that the business knows what the people quality depends on can be relied on to do, what must be bought or learned, and what others cannot easily copy. The one who has the ability is stated by the skill record. The result it reaches is stated by the quality plan record. It has been shown by the skill record and the training record. What keeps others from copying it is stated by nothing, because no record says what keeps others from copying these skills. It rests on the people record and the training record. It is kept up by a quality support request that task 13.3.4.6.3 raises and the training plan record. It starts when the quality plan record is written or the performance assessment record is written. It reads the quality characteristic, quality plan and performance assessment records. It is held to the decision rights record. The capabilities agent performs it. It raises a quality support request."
 export const e13_3_4_6_3: Element = {
   id: "13.3.4.6.3", level: 5, parent: E13_3_4_6,
   pcf_id: 17507,
@@ -28,8 +30,9 @@ export const e13_3_4_6_3: Element = {
   outputs: proposed([{ record: QualitySupportRequest, type: "stored", place: "inside" }], CONTRACT_CHOICE),
   output_types: proposed(["stored"], CONTRACT_CHOICE),
   inputs: proposed([
+    { record: QualityCharacteristic, place: "inside" },
     { record: QualityPlan, place: "inside" },
-    { record: EqmsAssessment, place: "inside" },
+    { record: PerformanceAssessment, place: "inside" },
   ], CONTRACT_CHOICE),
   controls: derived(heldLikeItsParent),
   mechanism: proposed({ role: CapabilitiesAgent, place: "inside" }, CONTRACT_CHOICE),

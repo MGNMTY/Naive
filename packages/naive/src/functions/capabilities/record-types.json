@@ -83,7 +83,23 @@
         "reviewer": {"type": "string", "minLength": 1, "description": "The person or role who reads each result and decides what to do"},
         "last_reviewed": {"type": "string", "format": "date", "description": "The day the definition was last read against the goals it serves"},
         "change_note": {"type": "string", "minLength": 1, "description": "What was changed in the definition or why it was withdrawn"},
-        "supersedes": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric this one replaces"}
+        "supersedes": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric this one replaces"},
+        "levels": {
+          "type": "array",
+          "description": "What each level means, lowest first, when it is read on a scale of steps",
+          "items": {
+            "type": "object",
+            "required": ["level", "name", "proof"],
+            "additionalProperties": false,
+            "properties": {
+              "level": { "type": "integer", "minimum": 0, "description": "The value a reading takes at this level" },
+              "name": { "type": "string", "minLength": 1, "description": "What the level is called" },
+              "looks_like": { "type": "string", "minLength": 1, "description": "What it looks like in this business" },
+              "proof": { "type": "string", "minLength": 1, "description": "What must be true for the level to be reached" }
+            }
+          }
+        },
+        "bet": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The bet it was worked out to test, when there is one" }
       },
       "refs": [{ "field": "goal", "to": "goal" }],
       "need_now": { "discovery": 0.0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.8 },
@@ -120,12 +136,26 @@
         "source": { "type": "string", "description": "The reference id of the public source the peer figure was read from" },
         "note": { "type": "string", "description": "What the gap would be worth in hours or money a month, and what closing it would take" },
         "peer_selection": {"type": "string", "minLength": 1, "description": "The peers by name, where the source names them, and how they were picked"},
-        "comparability_note": {"type": "string", "minLength": 1, "description": "What differs in definition, period, size or data quality"}
+        "comparability_note": {"type": "string", "minLength": 1, "description": "What differs in definition, period, size or data quality"},
+        "better_practices": {
+          "type": "array",
+          "description": "What the better performers do that the business does not",
+          "items": {
+            "type": "object",
+            "required": ["what", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "What they do, in our own words" },
+              "source": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The reference that says so" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "metric", "to": "metric" },
         { "field": "source", "to": "reference" },
-        { "field": "peer_group.industry", "to": "naics" }
+        { "field": "peer_group.industry", "to": "naics" },
+        { "field": "better_practices[].source", "to": "reference" }
       ],
       "need_now": { "discovery": 0.0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
       "why": "A business asking whether a figure is any good needs the outside figure, its peer group and its date kept beside its own, or the answer is a guess"
@@ -160,7 +190,64 @@
         "needed_by": {"type": "string", "format": "date", "description": "The day it must be ready"},
         "supersedes": {"type": "string", "pattern": "^[a-z0-9-]+$", "description": "The article this one replaces"},
         "retain_until": {"type": "object", "required": ["rule"], "additionalProperties": false, "properties": {"rule": {"type": "string", "minLength": 1, "description": "The policy or obligation that sets how long it is kept"}, "on": {"type": "string", "format": "date", "description": "The earliest day it may be destroyed, once it is known"}}, "description": "How long it must be kept"},
-        "archive_location": {"type": "string", "minLength": 1, "description": "Where the kept copy sits and in what format"}
+        "archive_location": {"type": "string", "minLength": 1, "description": "Where the kept copy sits and in what format"},
+        "example": { "type": "string", "minLength": 1, "description": "Where a filled in or worked example is kept" },
+        "readers": { "type": "string", "minLength": 1, "description": "Who it is written for, and what they need or know that others do not" },
+        "language": { "type": "string", "pattern": "^[a-z]{2,3}(-[A-Za-z0-9]{2,8})*$", "description": "The language it is written in, as a BCP 47 tag such as en or es-MX" },
+        "made_from": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The knowledge article it was adapted from" },
+        "must_keep": { "type": "string", "minLength": 1, "description": "The message every article adapted from this one must keep" },
+        "differences": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["part", "why"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string", "minLength": 1, "description": "The part of the original" },
+              "instead": { "type": "string", "minLength": 1, "description": "What stands in its place, left out when nothing does" },
+              "why": { "type": "string", "minLength": 1, "description": "Why it did not carry over" }
+            }
+          },
+          "description": "Each part of the original that did not carry over"
+        },
+        "governed_by": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^(obligation|contract|policy)/[a-z0-9-]+$", "description": "One of them, as type/id" },
+          "description": "The laws, contracts and policies it must meet"
+        },
+        "claims": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["claim", "source"],
+            "additionalProperties": false,
+            "properties": {
+              "claim": { "type": "string", "minLength": 1, "description": "The claim" },
+              "source": { "type": "string", "minLength": 1, "description": "What shows it: a record as type/id, or the address of a published source" }
+            }
+          },
+          "description": "What it states as fact, and what shows each"
+        },
+        "uses": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "ground"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "What is used, and whose it is" },
+              "source": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The raw source it was taken from, when there is one" },
+              "ground": {
+                "enum": ["open-license", "permission", "public-domain", "quotation"],
+                "description": "Why it may be used: a license open to all, permission given to the business, no right in force, or a right to quote"
+              },
+              "contract": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The contract that gives the permission, when there is one" },
+              "until": { "type": "string", "format": "date", "description": "The last day it may be used, when no contract says it" },
+              "credit": { "type": "string", "minLength": 1, "description": "The exact credit line that must appear" }
+            }
+          },
+          "description": "The words and pictures of others in it"
+        }
       },
       "refs": [
         { "field": "product", "to": "product" },
@@ -237,12 +324,74 @@
         "forecast_cost": {"type": "object", "required": ["value", "currency"], "additionalProperties": false, "properties": {"value": {"type": "number", "minimum": 0}, "currency": {"type": "string", "pattern": "^[A-Z]{3}$"}}, "description": "What the work is now expected to cost by its end"},
         "issues": {"type": "array", "description": "Each problem that has come up on the work", "items": {"type": "object", "required": ["id", "what", "owner"], "additionalProperties": false, "properties": {"id": {"type": "string", "pattern": "^[a-z0-9-]+$"}, "what": {"type": "string", "minLength": 1, "description": "The problem"}, "urgency": {"enum": ["low", "medium", "high"], "description": "How soon it hurts the work"}, "owner": {"type": "string", "minLength": 1, "description": "Who is dealing with it"}, "due": {"type": "string", "format": "date", "description": "When it should be settled"}, "settled_on": {"type": "string", "format": "date", "description": "The day it was settled"}, "outcome": {"type": "string", "description": "How it was settled"}}}},
         "closed_on": {"type": "string", "format": "date", "description": "The day the work really ended"},
-        "handed_to": {"type": "string", "minLength": 1, "description": "Who runs the result once the work ends, which is seldom the manager"}
+        "handed_to": {"type": "string", "minLength": 1, "description": "Who runs the result once the work ends, which is seldom the manager"},
+        "scope": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What the project covers and what it leaves out",
+          "properties": {
+            "in": {
+              "type": "array",
+              "description": "What it covers, such as a process, a group, a period or a place",
+              "items": { "type": "string", "minLength": 1, "description": "One thing that is in" }
+            },
+            "out": {
+              "type": "array",
+              "description": "What it leaves out",
+              "items": { "type": "string", "minLength": 1, "description": "One thing that is out" }
+            },
+            "limits": {
+              "type": "array",
+              "description": "Each limit it must keep beside money, hours and dates",
+              "items": { "type": "string", "minLength": 1, "description": "One limit, such as a rule or a signed agreement it must keep to" }
+            },
+            "changed_by": { "type": "string", "minLength": 1, "description": "The person or role who may add something or take something out" }
+          }
+        },
+        "touches": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What is running today that it will disturb",
+          "properties": {
+            "systems": {
+              "type": "array",
+              "description": "The systems, devices and data stores",
+              "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "One of them, by its configuration-item id" }
+            },
+            "connections": {
+              "type": "array",
+              "description": "The connections to systems outside",
+              "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "One of them, by its connection id" }
+            }
+          }
+        },
+        "assumes": {
+          "type": "array",
+          "description": "What it takes for granted, so that a wrong guess can be seen",
+          "items": { "type": "string", "minLength": 1, "description": "One thing that is taken as true" }
+        },
+        "roles": {
+          "type": "array",
+          "description": "Who works on it beside the sponsor and the manager",
+          "items": {
+            "type": "object",
+            "required": ["role", "answers_for"],
+            "additionalProperties": false,
+            "properties": {
+              "role": { "type": "string", "minLength": 1, "description": "The part they play, such as the one who checks the work" },
+              "person": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The one who holds it, by their id in people/people.json" },
+              "answers_for": { "type": "string", "minLength": 1, "description": "What they answer for" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "initiative", "to": "strategic-initiative", "checked_by": "packages/naive/src/checks/check-ventures.ts" },
         { "field": "benefits[].metric", "to": "metric" },
-        { "field": "decision", "to": "decision-record" }
+        { "field": "decision", "to": "decision-record" },
+        { "field": "touches.systems[]", "to": "configuration-item" },
+        { "field": "touches.connections[]", "to": "connection" },
+        { "field": "roles[].person", "to": "people" }
       ],
       "decision_class": "spend-money",
       "need_now": { "discovery": 0.0, "validation": 0.5, "beachhead": 0.5, "scale": 0.6, "platform": 0.7 },
@@ -278,7 +427,37 @@
         "sensitivities": {"type": "array", "items": {"type": "string", "minLength": 1}, "description": "What could confuse or upset them, and what follows if they are told badly"},
         "tolerance": {"type": "string", "minLength": 1, "description": "How far money, dates and scope may each move before they object"},
         "feedback": {"type": "array", "description": "What they have said about the work", "items": {"type": "object", "required": ["on", "said"], "additionalProperties": false, "properties": {"on": {"type": "string", "format": "date", "description": "The day they said it"}, "said": {"type": "string", "minLength": 1, "description": "What they said"}, "answer": {"type": "string", "description": "What was done about it"}}}},
-        "agreed": {"type": "array", "description": "What they have agreed to do or back", "items": {"type": "object", "required": ["what", "on"], "additionalProperties": false, "properties": {"what": {"type": "string", "minLength": 1, "description": "What they agreed to"}, "on": {"type": "string", "format": "date", "description": "The day they agreed"}, "kept_on": {"type": "string", "format": "date", "description": "The day it was done"}}}}
+        "agreed": {"type": "array", "description": "What they have agreed to do or back", "items": {"type": "object", "required": ["what", "on"], "additionalProperties": false, "properties": {"what": {"type": "string", "minLength": 1, "description": "What they agreed to"}, "on": {"type": "string", "format": "date", "description": "The day they agreed"}, "kept_on": {"type": "string", "format": "date", "description": "The day it was done"}}}},
+        "impact": { "enum": ["low", "medium", "high"], "description": "How hard the change hits them, on one scale for every entry" },
+        "unit": { "type": "string", "minLength": 1, "description": "The org unit the group is, by id, when it is one" },
+        "work_changes": {
+          "type": "array",
+          "description": "Each part of their work the change touches",
+          "items": {
+            "type": "object",
+            "required": ["part"],
+            "additionalProperties": false,
+            "properties": {
+              "part": { "type": "string", "minLength": 1, "description": "The step, tool or duty it touches" },
+              "now": { "type": "string", "minLength": 1, "description": "How it is done today" },
+              "then": { "type": "string", "minLength": 1, "description": "How it will be done" },
+              "stays": { "type": "string", "minLength": 1, "description": "What about it stays the same" }
+            }
+          }
+        },
+        "told": {
+          "type": "array",
+          "description": "What they have been told, and when",
+          "items": {
+            "type": "object",
+            "required": ["what", "on"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "What they were told" },
+              "on": { "type": "string", "format": "date", "description": "The day they were told" }
+            }
+          }
+        }
       },
       "refs": [
         { "field": "party", "to": "party" },
@@ -306,6 +485,853 @@
       },
       "need_now": { "discovery": 0.0, "validation": 0.0, "beachhead": 0.1, "scale": 0.3, "platform": 0.4 },
       "why": "Work a business has chosen to stop doing must read as retired, not absent or failing, so it is not flagged as a gap and what it fed is warned"
+    },
+    {
+      "id": "analysis-result",
+      "title": "Analysis result",
+      "description": "What one analysis found on one day: the question, the data and the plan it followed, the method and whether it suited the data, the figures with their range, and the unusual values. It is never edited, and a second run is a second result. A figure that a metric defines stays on its metric reading, and is named here.",
+      "folder": "capabilities/analysis-results",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "EPA QA/G-9R data quality assessment (2006): the method chosen, its assumptions checked and the conclusion drawn",
+      "required": ["question", "done_on", "method"],
+      "properties": {
+        "question": { "type": "string", "minLength": 1, "description": "The one question it answers" },
+        "done_on": { "type": "string", "format": "date", "description": "The day it was run" },
+        "data": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A data set id" },
+          "description": "The data sets it was run on"
+        },
+        "plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The pre-registration it followed, when one was fixed beforehand" },
+        "method": { "type": "string", "minLength": 1, "description": "How the answer was worked out, in words a reader can follow" },
+        "why_method": { "type": "string", "minLength": 1, "description": "Why that method suits this data" },
+        "assumptions": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["assumes"],
+            "additionalProperties": false,
+            "properties": {
+              "assumes": { "type": "string", "minLength": 1, "description": "What must be so" },
+              "checked": { "type": "string", "minLength": 1, "description": "How that was checked" },
+              "holds": { "type": "boolean", "description": "Whether it turned out to be so" }
+            }
+          },
+          "description": "What the method takes for granted"
+        },
+        "figures": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "What the figure is, such as the average or the difference between two groups" },
+              "group": { "type": "string", "minLength": 1, "description": "The part of the data it is for, when it is not the whole" },
+              "reading": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric reading that holds the value, when a metric defines the figure" },
+              "value": { "type": "number", "description": "The figure, left out when a metric reading holds it" },
+              "unit": { "type": "string", "minLength": 1, "description": "The unit it is in, left out when a metric reading holds it" },
+              "low": { "type": "number", "description": "The low end of the range it may lie in" },
+              "high": { "type": "number", "description": "The high end of the range it may lie in" },
+              "level": { "type": "number", "minimum": 0, "maximum": 1, "description": "How sure the range is, as a share such as 0.95" },
+              "error_rate": { "type": "number", "minimum": 0, "maximum": 1, "description": "The chance of seeing such a figure when there is nothing to find, as a share" }
+            }
+          },
+          "description": "The figures found, from which every table and graph is drawn"
+        },
+        "unusual": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "done"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "What stood out" },
+              "done": { "type": "string", "minLength": 1, "description": "What was done with it" },
+              "without": { "type": "string", "minLength": 1, "description": "How the answer changes when it is left out" }
+            }
+          },
+          "description": "Each value or group of values that stood out"
+        }
+      },
+      "refs": [
+        { "field": "data[]", "to": "data-set" },
+        { "field": "plan", "to": "pre-registration" },
+        { "field": "figures[].reading", "to": "metric-reading" }
+      ],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.2, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
+      "why": "A figure with no method, range or check behind it cannot be told from a lucky one"
+    },
+    {
+      "id": "content-group",
+      "title": "Content group",
+      "description": "One group the business sorts its content into: its one agreed name, what belongs in it, the other words people use for it, and where it sits among the other groups. The group with no wider group stands for the whole set, and says what the set is for.",
+      "folder": "capabilities/content-groups",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "W3C SKOS (preferred and alternative label, definition, scope note, broader, related); ISO 25964-1:2011 thesauri for information retrieval",
+      "required": ["name", "meaning"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The one agreed name" },
+        "meaning": { "type": "string", "minLength": 1, "description": "What the group is, or what the whole set is for when no group is wider" },
+        "covers": { "type": "string", "minLength": 1, "description": "What belongs in it, and what looks as if it does and goes elsewhere" },
+        "also_called": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The other words people use for it" },
+        "broader": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The wider group it is part of" },
+        "related": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A content group id" },
+          "description": "The groups it goes with, where neither is part of the other"
+        },
+        "owner": { "type": "string", "minLength": 1, "description": "The person or role who may change it and answers for the content in it" }
+      },
+      "refs": [{ "field": "broader", "to": "content-group" }, { "field": "related[]", "to": "content-group" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.2, "scale": 0.5, "platform": 0.6 },
+      "why": "Content is found again only when everyone sorts it into the same groups"
+    },
+    {
+      "id": "content-review",
+      "title": "Content review",
+      "description": "One dated reading of one article by one reader or program: what was checked and against what, what should be put right, and the advice to use it, change it, merge it or retire it. It is never edited, and a second look is a second review. A person who says no to an article leaves one, with the reason in their own words.",
+      "folder": "capabilities/content-reviews",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ISO/IEC/IEEE 26513:2017 testing and reviewing of information for users",
+      "required": ["article", "reviewed_on", "reviewer", "advice"],
+      "properties": {
+        "article": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The knowledge article that was read" },
+        "reviewed_on": { "type": "string", "format": "date", "description": "The day it was read" },
+        "reviewer": { "type": "string", "minLength": 1, "description": "The person, role or program that read it" },
+        "read_as": {
+          "enum": ["editor", "expert", "reader", "program"],
+          "description": "What the reader stood for: an editor, somebody who knows the subject, one of the people it is written for, or a program"
+        },
+        "checks": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "result"],
+            "additionalProperties": false,
+            "properties": {
+              "what": {
+                "enum": ["true", "current", "complete", "duplicate", "useful", "plain", "findable", "faithful", "brand", "accessible", "links", "rights"],
+                "description": "What was checked, where findable covers its order, title and headings and faithful compares it with its original"
+              },
+              "against": { "type": "string", "minLength": 1, "description": "The rule or source it was held to, as type/id where it is a record" },
+              "result": { "enum": ["pass", "fail", "not-checked"], "description": "How it came out" },
+              "found": { "type": "string", "minLength": 1, "description": "What was seen" }
+            }
+          },
+          "description": "Each thing checked and how it came out"
+        },
+        "fixes": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["what", "must"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The change" },
+              "must": { "type": "boolean", "description": "True when it has to be made, false when it is only suggested" }
+            }
+          },
+          "description": "What should be put right"
+        },
+        "advice": { "enum": ["use", "change", "merge", "retire"], "description": "What the reader advises, which a person then decides on" },
+        "reason": { "type": "string", "minLength": 1, "description": "Why, in the reader's own words" }
+      },
+      "refs": [{ "field": "article", "to": "knowledge-article" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.3, "scale": 0.6, "platform": 0.7 },
+      "why": "A person can only stand behind content when what was checked, and against what, is on record"
+    },
+    {
+      "id": "data-set",
+      "title": "Data set",
+      "description": "One set of data gathered or prepared to answer a question: what it covers, how it was gathered, the sets it was made from, each step taken on it, how large it is and where the file is. It never holds the data itself, nor anything about one person.",
+      "folder": "capabilities/data-sets",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "W3C DCAT 3 (dataset); W3C PROV-O (derivation)",
+      "required": ["title", "covers"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "What the set is called" },
+        "covers": { "type": "string", "minLength": 1, "description": "Which people, cases or things it describes" },
+        "period": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "from": { "type": "string", "format": "date", "description": "The first day it describes" },
+            "to": { "type": "string", "format": "date", "description": "The last day it describes" }
+          },
+          "description": "The time it describes"
+        },
+        "about_people": {
+          "type": "object",
+          "required": ["identified"],
+          "additionalProperties": false,
+          "description": "Whether it can be traced to single people. Left out while nobody can tell, and it is then handled as if it can",
+          "properties": {
+            "identified": { "type": "boolean", "description": "Whether somebody could work out who a row is about" },
+            "allowed_by": { "type": "string", "minLength": 1, "description": "What those people agreed to, or the law that allows this use, naming nobody" }
+          }
+        },
+        "wanted": { "type": "integer", "minimum": 0, "description": "How many rows were wanted" },
+        "rows": { "type": "integer", "minimum": 0, "description": "How many rows it holds" },
+        "columns": { "type": "integer", "minimum": 0, "description": "How many variables each row has" },
+        "gathered": {
+          "type": "object",
+          "required": ["how"],
+          "additionalProperties": false,
+          "properties": {
+            "from": {
+              "type": "array",
+              "items": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "One of them, as type/id" },
+              "description": "The records it was read from, such as connection/<id> or survey/<id>"
+            },
+            "how": { "type": "string", "minLength": 1, "description": "How it was gathered" },
+            "by": { "type": "string", "minLength": 1, "description": "The person or role who gathered it" },
+            "on": { "type": "string", "format": "date", "description": "The day it was gathered" }
+          },
+          "description": "How it was gathered, when it was not made from other sets"
+        },
+        "made_from": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["set"],
+            "additionalProperties": false,
+            "properties": {
+              "set": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The other set" },
+              "version": { "type": "string", "minLength": 1, "description": "The version of that record that was read" }
+            }
+          },
+          "description": "The sets it was made from"
+        },
+        "steps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["did"],
+            "additionalProperties": false,
+            "properties": {
+              "did": { "type": "string", "minLength": 1, "description": "What was done" },
+              "why": { "type": "string", "minLength": 1, "description": "Why it was done" },
+              "rows_dropped": { "type": "integer", "minimum": 0, "description": "How many rows it took out" }
+            }
+          },
+          "description": "Each step taken to join, clean or reshape it, in order"
+        },
+        "odd_values": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["kind", "treated"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["missing", "doubtful", "unusual"], "description": "Which sort of value" },
+              "marked": { "type": "string", "minLength": 1, "description": "How one is marked in the set" },
+              "treated": { "type": "string", "minLength": 1, "description": "What was done with it" }
+            }
+          },
+          "description": "How values that are not as they should be are handled"
+        },
+        "file": {
+          "type": "object",
+          "required": ["at"],
+          "additionalProperties": false,
+          "properties": {
+            "at": { "type": "string", "minLength": 1, "description": "Where the file is" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "The hash that fixes exactly which file it is" },
+            "code": { "type": "string", "minLength": 1, "description": "Where the code is that made it" }
+          },
+          "description": "The finished file"
+        }
+      },
+      "refs": [{ "field": "made_from[].set", "to": "data-set" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.2, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
+      "why": "Nobody can trust or repeat an answer without knowing which data it came from and what was done to it"
+    },
+    {
+      "id": "ehs-event",
+      "title": "Safety or environmental event",
+      "description": "One injury, illness, spill, near miss or unsafe condition at work: what happened, when and where, how many people were harmed and how badly, and whether the law wants it written in a log or told to an authority. People are given by id, and nothing medical is kept.",
+      "folder": "capabilities/ehs-events",
+      "data": "transactional",
+      "lifecycle": "case",
+      "standard": "ISO 45001:2018 10.2 incident, nonconformity and corrective action; 29 CFR Part 1904 recording and reporting occupational injuries and illnesses",
+      "required": ["kind", "happened_on", "place", "what_happened"],
+      "properties": {
+        "kind": {
+          "enum": ["injury", "illness", "spill-or-release", "near-miss", "unsafe-condition", "property-damage"],
+          "description": "What kind of event it is"
+        },
+        "happened_on": { "type": "string", "format": "date", "description": "The day it happened, or was first noticed" },
+        "time": { "type": "string", "pattern": "^([01][0-9]|2[0-3]):[0-5][0-9]$", "description": "The time of day as HH:MM, when it is known" },
+        "place": { "type": "string", "minLength": 1, "description": "Where it happened, by the short name the business uses for it" },
+        "what_happened": { "type": "string", "minLength": 1, "description": "What happened, told as events and conditions, naming nobody and giving no medical detail" },
+        "people": {
+          "type": "array",
+          "description": "Who was hurt, took part or saw it",
+          "items": {
+            "type": "object",
+            "required": ["person", "part"],
+            "additionalProperties": false,
+            "properties": {
+              "person": { "type": "string", "minLength": 1, "description": "Their id in people/people.json, outside when they do not work here, or withheld when the law keeps their name private" },
+              "part": { "enum": ["hurt", "involved", "witness"], "description": "What they were to it" },
+              "doing": { "type": "string", "minLength": 1, "description": "The work they were doing at the time" }
+            }
+          }
+        },
+        "harm": {
+          "type": "array",
+          "description": "How many people were harmed, by how badly, naming nobody. Left out when nobody was",
+          "items": {
+            "type": "object",
+            "required": ["level", "people"],
+            "additionalProperties": false,
+            "properties": {
+              "level": {
+                "enum": ["first-aid", "medical-treatment", "days-away", "permanent-harm", "death"],
+                "description": "The worst that came of it for these people"
+              },
+              "people": { "type": "integer", "minimum": 1, "description": "How many people it came to this for" }
+            }
+          }
+        },
+        "release_reached": { "enum": ["contained", "on-site", "off-site"], "description": "How far anything spilled or released got" },
+        "substance": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "The hazardous substance involved, by id" },
+        "recordable": { "type": "boolean", "description": "Whether the law asks for it to be written in the injury log" },
+        "report": {
+          "type": "object",
+          "description": "Whether an authority must be told of it, and when it was",
+          "required": ["required"],
+          "additionalProperties": false,
+          "properties": {
+            "required": { "type": "boolean", "description": "Whether the law asks for an authority to be told" },
+            "obligation": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "The obligation that says so, by id. It names the authority" },
+            "due_at": { "type": "string", "format": "date-time", "description": "When it must be told by, to the hour, because some limits are hours" },
+            "reported_at": { "type": "string", "format": "date-time", "description": "When it was told" }
+          }
+        },
+        "postmortem": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "The account of why it happened, by postmortem id" }
+      },
+      "refs": [
+        { "field": "people[].person", "to": "people" },
+        { "field": "substance", "to": "hazardous-substance" },
+        { "field": "report.obligation", "to": "obligation" },
+        { "field": "postmortem", "to": "postmortem" }
+      ],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },
+      "why": "The law can give hours, not weeks, to report a serious injury, and a near miss nobody wrote down can be the next injury"
+    },
+    {
+      "id": "emergency-plan",
+      "title": "Emergency plan",
+      "description": "What people do at one place when a fire, a spill, a storm or an injury puts them in danger: who takes charge, the steps from the alarm to going back in, the way out, the meeting place and the help to call. There is one for each place.",
+      "folder": "capabilities/emergency-plans",
+      "data": "master",
+      "lifecycle": "document",
+      "standard": "29 CFR 1910.38 emergency action plans; ISO 45001:2018 8.2 emergency preparedness and response",
+      "required": ["place", "emergencies", "in_charge", "steps"],
+      "properties": {
+        "place": { "type": "string", "minLength": 1, "description": "The one place it holds for, by the short name the business uses for it" },
+        "emergencies": {
+          "type": "array",
+          "description": "The emergencies it covers",
+          "items": {
+            "type": "object",
+            "required": ["id", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "A short name for it, unique in this plan" },
+              "what": { "type": "string", "minLength": 1, "description": "What could happen, such as a fire" },
+              "risk": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "The risk it was judged under, by id. How likely and how bad stand there" }
+            }
+          },
+          "minItems": 1
+        },
+        "in_charge": { "type": "string", "minLength": 1, "description": "The person, by id, or the role that takes charge" },
+        "stands_in": { "type": "string", "minLength": 1, "description": "The person, by id, or the role that takes charge when the first is away" },
+        "areas": {
+          "type": "array",
+          "description": "Who takes charge of each part of the place, when it has parts",
+          "items": {
+            "type": "object",
+            "required": ["area", "in_charge"],
+            "additionalProperties": false,
+            "properties": {
+              "area": { "type": "string", "minLength": 1, "description": "The part of the place, such as a floor or a room" },
+              "in_charge": { "type": "string", "minLength": 1, "description": "The person, by id, or the role that takes charge there" },
+              "stands_in": { "type": "string", "minLength": 1, "description": "Who takes charge there when the first is away" }
+            }
+          }
+        },
+        "steps": {
+          "type": "array",
+          "description": "What is done, in order",
+          "items": {
+            "type": "object",
+            "required": ["id", "part", "do"],
+            "additionalProperties": false,
+            "properties": {
+              "id": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "A short name for the step, unique in this plan. A drill names it" },
+              "part": {
+                "enum": ["report", "raise-alarm", "leave", "shelter", "shut-down", "count-people", "go-back-in", "other"],
+                "description": "Which part of the response it belongs to"
+              },
+              "do": { "type": "string", "minLength": 1, "description": "What is done, and how people who cannot see, hear or move easily are reached" },
+              "who": { "type": "string", "minLength": 1, "description": "The person, by id, or the role that does it. Left out when everybody does" },
+              "emergency": { "type": "string", "minLength": 1, "pattern": "^[a-z0-9-]+$", "description": "The emergency the step is for, by its short name here. Left out when it is for all of them" }
+            }
+          },
+          "minItems": 1
+        },
+        "ways_out": {
+          "type": "array",
+          "description": "Each way out",
+          "items": { "type": "string", "minLength": 1, "description": "One way out, from the room to the open air" }
+        },
+        "meeting_place": { "type": "string", "minLength": 1, "description": "Where everybody meets once they are out" },
+        "outside_help": {
+          "type": "array",
+          "description": "Who outside is called",
+          "items": {
+            "type": "object",
+            "required": ["who", "number"],
+            "additionalProperties": false,
+            "properties": {
+              "who": { "type": "string", "minLength": 1, "description": "Who is called, such as fire, police, ambulance or the gas company" },
+              "number": { "type": "string", "minLength": 1, "description": "The number to call" }
+            }
+          }
+        },
+        "equipment": {
+          "type": "array",
+          "description": "What must be at hand",
+          "items": {
+            "type": "object",
+            "required": ["what", "where"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The equipment, such as an extinguisher or a first aid kit" },
+              "where": { "type": "string", "minLength": 1, "description": "Where it is kept" },
+              "asset": { "type": "string", "minLength": 1, "description": "The item on the asset register, by id, when it is there. Its inspections say when it was last checked" }
+            }
+          }
+        },
+        "owner": { "type": "string", "minLength": 1, "description": "The person, by id, or the role that keeps the plan true" },
+        "review_due": { "type": "string", "format": "date", "description": "The day it is next read against the place as it then is" },
+        "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The plan this one replaces, by id. The old one stays in force until a person approves this one" }
+      },
+      "refs": [{ "field": "emergencies[].risk", "to": "risk" }, { "field": "equipment[].asset", "to": "fixed-asset" }, { "field": "supersedes", "to": "emergency-plan" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.6, "platform": 0.7 },
+      "why": "In an emergency nobody has time to work out who is in charge, which way is out or whether everyone got there"
+    },
+    {
+      "id": "environmental-aspect",
+      "title": "Environmental aspect",
+      "description": "One activity, product, place or supplier of the business that touches the environment: what it does to air, water, land and the rest, how it scores against each criterion, whether that makes it significant, and who answers for it.",
+      "folder": "capabilities/environmental-aspects",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "ISO 14001 6.1.2 environmental aspects",
+      "required": ["name", "effects"],
+      "properties": {
+        "name": { "type": "string", "minLength": 1, "description": "The activity, product, place or supplier, and what about it touches the environment, such as heating the workshop" },
+        "source": { "type": "string", "minLength": 1, "description": "The record it comes from, as a route to a process, a product, a lease, an asset or a supplier" },
+        "effects": {
+          "type": "array",
+          "description": "What it does to the environment",
+          "items": {
+            "type": "object",
+            "required": ["on", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "on": { "enum": ["air", "water", "land", "waste", "resources", "noise", "wildlife", "climate"], "description": "What it touches" },
+              "what": { "type": "string", "minLength": 1, "description": "What it does there, good or bad. How much it amounts to is a metric reading" }
+            }
+          },
+          "minItems": 1
+        },
+        "scores": {
+          "type": "array",
+          "description": "How it was judged, one line for each criterion",
+          "items": {
+            "type": "object",
+            "required": ["criterion", "score"],
+            "additionalProperties": false,
+            "properties": {
+              "criterion": { "type": "string", "minLength": 1, "description": "What it is judged by, such as how often it happens or how much harm it does" },
+              "score": { "type": "integer", "minimum": 1, "maximum": 5, "description": "From 1, the least, to 5, the most" }
+            }
+          }
+        },
+        "significant": { "type": "boolean", "description": "Whether the business treats it as one that matters enough to act on" },
+        "owner": { "type": "string", "minLength": 1, "description": "The person, by id, or the role that answers for the entry" },
+        "review_due": { "type": "string", "format": "date", "description": "The day the entry is next read again" }
+      },
+      "refs": [],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0, "beachhead": 0.2, "scale": 0.4, "platform": 0.6 },
+      "why": "A business can lower its harm to the environment only once it knows which few of the things it does cause most of it"
+    },
+    {
+      "id": "organizational-change",
+      "title": "Organizational change",
+      "description": "One change to how people work: how the work goes today and how it will go, what the change alters and leaves alone, which roles move, who speaks for it, and what helps it or holds it back. The project it points at holds its purpose, people in charge, dates and money, each group's stakeholder entry holds what the change does to that group, and the project's steps hold the work. It is completed when people work the new way, which can be long after the project ends.",
+      "folder": "capabilities/changes",
+      "data": "master",
+      "lifecycle": "program",
+      "standard": "ACMP Standard for Change Management (vision of the future state, impact, sponsorship, sustaining the change); Lewin's force field analysis for forces",
+      "required": ["project"],
+      "properties": {
+        "project": { "type": "string", "minLength": 1, "description": "The project that carries it, which holds its purpose, sponsor, manager, dates and money" },
+        "current_state": { "type": "string", "minLength": 1, "description": "How the work goes today, in the words of those who do it" },
+        "future_state": { "type": "string", "minLength": 1, "description": "What is true once people work the new way, in a few sentences they can repeat" },
+        "if_not": { "type": "string", "minLength": 1, "description": "What happens to the business if nothing is done" },
+        "covers": {
+          "type": "array",
+          "description": "Each thing the change alters: a process, unit, place, policy, system or piece of equipment",
+          "items": {
+            "type": "object",
+            "required": ["what"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The record route of the thing, or its name when it has no record" },
+              "how": { "type": "string", "minLength": 1, "description": "What becomes different about it" }
+            }
+          }
+        },
+        "leaves_out": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "What stays as it is, though somebody might expect it to change" },
+        "roles": {
+          "type": "array",
+          "description": "Each role the change alters or ends, never naming the person who holds it",
+          "items": {
+            "type": "object",
+            "required": ["role"],
+            "additionalProperties": false,
+            "properties": {
+              "role": { "type": "string", "minLength": 1, "description": "The role as it is today, by id" },
+              "becomes": { "type": "string", "minLength": 1, "description": "The role its holders move to, by id. Left out when the role ends or it is not settled yet" }
+            }
+          }
+        },
+        "approach": { "type": "string", "minLength": 1, "description": "How people are helped through it: the method followed and the principles held to" },
+        "design_team": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "What the team that designs the change may settle",
+          "properties": {
+            "decides": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Each kind of choice it may make itself" },
+            "asks_sponsor": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Each kind of choice it must take to the sponsor" }
+          }
+        },
+        "champion_role": {
+          "type": "object",
+          "additionalProperties": false,
+          "description": "The part champions play in this change, the same for all of them",
+          "properties": {
+            "aim": { "type": "string", "minLength": 1, "description": "What the champions together are there to achieve" },
+            "chosen_for": { "type": "string", "minLength": 1, "description": "What makes a good champion here, and how they are chosen" },
+            "does": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Each thing a champion is asked to do" },
+            "may_not_decide": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "Each thing a champion does not decide" }
+          }
+        },
+        "champions": {
+          "type": "array",
+          "description": "The people who speak for the change among their own colleagues",
+          "items": {
+            "type": "object",
+            "required": ["person"],
+            "additionalProperties": false,
+            "properties": {
+              "person": { "type": "string", "minLength": 1, "description": "Their id in people/people.json" },
+              "covers": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The stakeholder entries of the groups they speak for, by id" },
+              "leads": { "type": "string", "minLength": 1, "description": "Who leads the new way in that area, by people id, when it is not the champion" },
+              "hours_a_month": { "type": "number", "minimum": 0, "description": "The working hours a month set aside for it" },
+              "agreed_on": { "type": "string", "format": "date", "description": "The day they and their manager both agreed" },
+              "stand_in": { "type": "string", "minLength": 1, "description": "Who takes over if they leave, by people id" }
+            }
+          }
+        },
+        "forces": {
+          "type": "array",
+          "description": "Each thing that is true now and helps the change or holds it back. What may yet happen is a risk",
+          "items": {
+            "type": "object",
+            "required": ["what", "side"],
+            "additionalProperties": false,
+            "properties": {
+              "what": { "type": "string", "minLength": 1, "description": "The thing in plain words, naming no person" },
+              "side": { "enum": ["helps", "holds-back"], "description": "Whether it helps the change or holds it back" },
+              "comes_from": { "enum": ["people", "money", "time", "tools", "rules"], "description": "Where it comes from" },
+              "strength": { "enum": ["weak", "medium", "strong"], "description": "How strong it is today" },
+              "strength_needed": { "enum": ["weak", "medium", "strong"], "description": "How strong it has to be for the change to hold" },
+              "ease": { "enum": ["easy", "medium", "hard"], "description": "How easily it can be moved" },
+              "rank": { "type": "integer", "minimum": 1, "description": "Its place in the order they are worked on, 1 first" },
+              "steps": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The project steps that strengthen it or lower it, by id" }
+            }
+          }
+        },
+        "next_review": { "type": "string", "format": "date", "description": "The day the forces and the state of the change are next looked at" }
+      },
+      "refs": [
+        { "field": "project", "to": "project" },
+        { "field": "roles[].role", "to": "role" },
+        { "field": "roles[].becomes", "to": "role" },
+        { "field": "champions[].person", "to": "people" },
+        { "field": "champions[].covers[]", "to": "project-stakeholder-register" },
+        { "field": "champions[].leads", "to": "people" },
+        { "field": "champions[].stand_in", "to": "people" },
+        { "field": "forces[].steps[]", "to": "project-step" }
+      ],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.3, "scale": 0.5, "platform": 0.6 },
+      "why": "A project can end on time while people go on working the old way, so the change itself is on record until the new way holds"
+    },
+    {
+      "id": "performance-assessment",
+      "title": "Performance assessment",
+      "description": "One person's dated judgement of how well one thing did: a process, a project, a program, an area of work, a measure or a fix. It says what it was held against, what explains the result, what follows from it and what to keep, change or stop. It points at the readings it rests on and holds no figure of its own. A later judgement is a new record.",
+      "folder": "capabilities/performance-assessments",
+      "data": "transactional",
+      "lifecycle": null,
+      "standard": "ISO 9004:2018 clause 10 (analysis and evaluation of an organization's performance)",
+      "required": ["subject", "assessed_on", "assessed_by", "judgement"],
+      "properties": {
+        "subject": { "type": "string", "minLength": 1, "description": "What was judged, in plain words" },
+        "record": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "The record it is about, as type/id, when there is one" },
+        "period_start": { "type": "string", "format": "date", "description": "The first day of the period judged" },
+        "period_end": { "type": "string", "format": "date", "description": "The last day of the period judged" },
+        "assessed_on": { "type": "string", "format": "date", "description": "The day the judgement was made" },
+        "assessed_by": { "type": "string", "minLength": 1, "description": "The person or role who made it" },
+        "against": { "type": "string", "minLength": 1, "description": "What it was held against: a target, an earlier period, a standard or a comparison" },
+        "judgement": { "enum": ["met", "partly-met", "not-met", "unclear"], "description": "How well it did, or unclear when the facts do not settle it" },
+        "summary": { "type": "string", "minLength": 1, "description": "How it stands in a few lines: what is strong and where it falls short" },
+        "readings": {
+          "type": "array",
+          "description": "The metric readings it rests on",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A metric reading, by its id" }
+        },
+        "facts": {
+          "type": "array",
+          "description": "The other records it rests on",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "A record, as type/id" }
+        },
+        "answers": {
+          "type": "array",
+          "description": "Each question that was asked to reach it",
+          "items": {
+            "type": "object",
+            "required": ["question", "answer"],
+            "additionalProperties": false,
+            "properties": {
+              "question": { "type": "string", "minLength": 1, "description": "The question" },
+              "answer": { "type": "string", "minLength": 1, "description": "The answer" },
+              "shown_by": { "type": "string", "minLength": 1, "description": "What shows that the answer is right" }
+            }
+          }
+        },
+        "causes": {
+          "type": "array",
+          "description": "What explains the result, events outside the business included",
+          "items": {
+            "type": "object",
+            "required": ["cause", "shown_by"],
+            "additionalProperties": false,
+            "properties": {
+              "explains": { "type": "string", "minLength": 1, "description": "Which problem or miss it explains, when there is more than one" },
+              "cause": { "type": "string", "minLength": 1, "description": "The cause, as a condition and never a person" },
+              "shown_by": { "type": "string", "minLength": 1, "description": "What shows it, or how it was found" }
+            }
+          }
+        },
+        "leads_to": { "type": "string", "minLength": 1, "description": "What follows for the goal or the larger work if nothing changes" },
+        "advice": {
+          "type": "array",
+          "description": "What to keep, change or stop, for a person to decide on",
+          "items": {
+            "type": "object",
+            "required": ["do", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "do": { "enum": ["keep", "change", "stop"], "description": "What is advised" },
+              "what": { "type": "string", "minLength": 1, "description": "What it is about, and what should be different" },
+              "why": { "type": "string", "minLength": 1, "description": "The reason for it" },
+              "matters": { "enum": ["low", "medium", "high"], "description": "How much it matters" }
+            }
+          }
+        }
+      },
+      "refs": [{ "field": "readings[]", "to": "metric-reading" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.3, "scale": 0.6, "platform": 0.7 },
+      "why": "A figure says that something fell, and only a judgement with its cause on record says what to do about it"
+    },
+    {
+      "id": "process-improvement",
+      "title": "Process improvement",
+      "description": "One improvement of one process, from the first sight of the chance to the proof: what is not good enough, what is done differently, each small trial of it, the metric that shows whether it worked, and why it was kept or put back. A project carries the work when it is too big for daily work.",
+      "folder": "capabilities/process-improvements",
+      "data": "transactional",
+      "lifecycle": "improvement",
+      "standard": "ISO 9001:2015 clauses 10.1 and 10.3 (improvement); the plan, do, study, act cycle",
+      "required": ["title", "process", "problem"],
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "description": "The improvement in a few words" },
+        "process": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The process it improves" },
+        "problem": { "type": "string", "minLength": 1, "description": "What is not good enough today and what it costs, in figures where there are any" },
+        "found_on": { "type": "string", "format": "date", "description": "The day the chance was seen" },
+        "seen_by": { "type": "string", "minLength": 1, "description": "The person or role who saw it" },
+        "seen_in": {
+          "type": "array",
+          "description": "The records that showed it, such as a metric reading, a benchmark or a finding",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+/[a-z0-9-]+$", "description": "A record, as type/id" }
+        },
+        "cause": { "type": "string", "minLength": 1, "description": "Why the work goes as it does, as a condition and never a person" },
+        "change": { "type": "string", "minLength": 1, "description": "What is done differently" },
+        "brings": { "type": "string", "minLength": 1, "description": "What it is expected to bring, said as a guess" },
+        "takes": { "type": "string", "minLength": 1, "description": "The time, money and people it would take" },
+        "rank": { "type": "integer", "minimum": 1, "description": "Its place among the improvements that wait, 1 first, as a person set it" },
+        "owner": { "type": "string", "minLength": 1, "description": "The one person or role who answers for it" },
+        "due": { "type": "string", "format": "date", "description": "The day the change should be in the work" },
+        "decision": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The decision that chose it, put it off or dropped it" },
+        "project": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The project that carries the work, when one does" },
+        "trials": {
+          "type": "array",
+          "description": "Each time it was tried small first, in order",
+          "items": {
+            "type": "object",
+            "required": ["question"],
+            "additionalProperties": false,
+            "properties": {
+              "question": { "type": "string", "minLength": 1, "description": "The question this trial answers" },
+              "expects": { "type": "string", "minLength": 1, "description": "What is expected to happen" },
+              "steps": {
+                "type": "array",
+                "description": "What is done in the trial, in order",
+                "items": { "type": "string", "minLength": 1, "description": "One thing that is done" }
+              },
+              "by": { "type": "string", "minLength": 1, "description": "The person or role who tries it" },
+              "where": { "type": "string", "minLength": 1, "description": "On which part of the work, and with whom" },
+              "from": { "type": "string", "format": "date", "description": "The first day of the trial" },
+              "until": { "type": "string", "format": "date", "description": "The last day of the trial" },
+              "found": { "type": "string", "minLength": 1, "description": "What happened, beside what was expected" },
+              "next": { "enum": ["keep", "alter", "drop"], "description": "What a person chose to do after it" }
+            }
+          }
+        },
+        "changed_on": { "type": "string", "format": "date", "description": "The day the change took effect in the work" },
+        "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric that shows whether it worked" },
+        "judge_on": { "type": "string", "format": "date", "description": "The day the result is judged" },
+        "verdict": { "type": "string", "minLength": 1, "description": "What it achieved, and why it is kept or put back" }
+      },
+      "refs": [
+        { "field": "process", "to": "process" },
+        { "field": "decision", "to": "decision-record" },
+        { "field": "project", "to": "project" },
+        { "field": "metric", "to": "metric" }
+      ],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.2, "beachhead": 0.5, "scale": 0.8, "platform": 0.9 },
+      "why": "A change that nobody checks may have made the work worse, so each one names what it was meant to better and what showed that it did"
+    },
+    {
+      "id": "project-step",
+      "title": "Project step",
+      "description": "One piece of work of one project: what is done, who does it, when it is due, which steps come first and what it needs. The project holds the purpose, the money and the few dates that say where it stands. The plan of a project is drawn from its steps.",
+      "folder": "capabilities/project-steps",
+      "data": "transactional",
+      "lifecycle": "program",
+      "standard": "ISO 21502:2020 project management guidance; ISO 21511:2018 work breakdown structures (work package)",
+      "required": ["project", "what"],
+      "properties": {
+        "project": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The project it is part of" },
+        "what": { "type": "string", "minLength": 1, "description": "What is done, as something a person can start" },
+        "by": { "type": "string", "minLength": 1, "description": "The person or role who does it" },
+        "skill": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The skill it takes" },
+        "starts": { "type": "string", "format": "date", "description": "The day it is planned to start" },
+        "due": { "type": "string", "format": "date", "description": "The day it is due" },
+        "after": {
+          "type": "array",
+          "description": "The steps that must be done first",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A step, by its id" }
+        },
+        "milestone": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The milestone of the project it leads to, by the id it has there" },
+        "group": { "type": "string", "minLength": 1, "description": "The group of people it is for, when it is for one" },
+        "output": { "type": "string", "minLength": 1, "description": "What it leaves behind once it is done" },
+        "done_on": { "type": "string", "format": "date", "description": "The day the work was really done" },
+        "needs": {
+          "type": "array",
+          "description": "What it takes beside the people who do it",
+          "items": {
+            "type": "object",
+            "required": ["kind", "what"],
+            "additionalProperties": false,
+            "properties": {
+              "kind": { "enum": ["money", "people", "material", "equipment", "information"], "description": "The kind of thing needed" },
+              "what": { "type": "string", "minLength": 1, "description": "What is needed, and how much" },
+              "from": { "type": "string", "format": "date", "description": "The day it is needed from" },
+              "until": { "type": "string", "format": "date", "description": "The day it is needed until" },
+              "provided_by": { "type": "string", "minLength": 1, "description": "The person, team or supplier who provides it" },
+              "missing": { "type": "boolean", "description": "True while the business does not have it" }
+            }
+          }
+        },
+        "protects": { "type": "string", "minLength": 1, "description": "What it keeps safe or running while the work goes on" }
+      },
+      "refs": [{ "field": "project", "to": "project" }, { "field": "skill", "to": "skill" }, { "field": "after[]", "to": "project-step" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.3, "beachhead": 0.5, "scale": 0.6, "platform": 0.7 },
+      "why": "Once more than one person works on a project, each needs to see what is theirs, by when, and what they are waiting for"
+    },
+    {
+      "id": "quality-characteristic",
+      "title": "Quality characteristic",
+      "description": "One trait of one product or process that must stay within limits: the need it answers, the lowest and highest value that is still good, the metric that shows it, the sample that is checked and the controls that keep it there. The figure aimed at is the target of that metric.",
+      "folder": "capabilities/quality-characteristics",
+      "data": "master",
+      "lifecycle": "register",
+      "standard": "ISO 9000:2015 quality characteristic; ISO 10005:2018 quality plans, which are drawn from these records",
+      "required": ["trait", "of"],
+      "properties": {
+        "trait": { "type": "string", "minLength": 1, "description": "The trait, in the customer's terms" },
+        "of": { "type": "string", "pattern": "^(product|process)/[a-z0-9-]+$", "description": "The product or process that must have it, as type/id" },
+        "need": { "type": "string", "minLength": 1, "description": "The need it answers, in the words of whoever has it" },
+        "requirement": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The requirement that need became" },
+        "metric": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The metric that shows it, which also holds its unit and the figure aimed at" },
+        "lowest": { "type": "number", "description": "The lowest value that is still good, in the unit of its metric" },
+        "highest": { "type": "number", "description": "The highest value that is still good, in the unit of its metric" },
+        "accepted_when": { "type": "string", "minLength": 1, "description": "What must be true for it to pass, when it is not a figure" },
+        "sample": {
+          "type": "object",
+          "required": [],
+          "additionalProperties": false,
+          "properties": {
+            "size": { "type": "integer", "minimum": 1, "description": "How many are checked each time" },
+            "how": { "type": "string", "minLength": 1, "description": "How they are picked, so that each one had its chance" },
+            "every": { "type": "string", "minLength": 1, "description": "How often a sample is taken, such as once a shift or every fiftieth order" }
+          },
+          "description": "What is checked, when not everything is"
+        },
+        "controls": {
+          "type": "array",
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A control id" },
+          "description": "The controls that keep it within its limits"
+        }
+      },
+      "refs": [{ "field": "requirement", "to": "requirement" }, { "field": "metric", "to": "metric" }, { "field": "controls[]", "to": "control" }],
+      "source_role": "of-record",
+      "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.5, "scale": 0.7, "platform": 0.8 },
+      "why": "Good enough has to be written down before the work is checked, or every check is somebody's opinion on the day"
     }
   ]
 }

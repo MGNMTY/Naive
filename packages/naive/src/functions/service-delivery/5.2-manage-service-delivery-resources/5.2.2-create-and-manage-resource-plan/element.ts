@@ -4,7 +4,7 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { PlanTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E5_2, E5_2_1_2, E5_2_1_5, E5_2_2_2, E5_2_2_6 } from "../../handles.ts";
-import { AgreedDemandDecision, CoverCapacityGapDecision, FunctionSwitchControl, ResourcePlan, ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, ServiceSystem, SkillGap, SkillGapComputation, SkillsTaxonomyRequest, StaffingAndShiftsRequest, SubcontractRequest, WeeklyReviewDue } from "../../../shared/owed.ts";
+import { AgreedDemandDecision, CoverCapacityGapDecision, FunctionSwitchControl, ResourcePlan, ResourcePlanComputation, ServiceDeliveryAgent, ServiceDemand, ServiceDemandComputation, SkillGap, SkillGapComputation, SkillsTaxonomyRequest, StaffingAndShiftsRequest, SubcontractRequest, WeeklyReviewDue } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Activity } from "../../../../records/types/activity.record.ts";
 import { Budget } from "../../../../records/types/budget.record.ts";
@@ -12,6 +12,7 @@ import { DecisionRights } from "../../../../records/types/decision-rights.record
 import { People } from "../../../../records/types/people.record.ts";
 import { Ranking } from "../../../../records/types/ranking.record.ts";
 import { ServiceEngagement } from "../../../../records/types/service-engagement.record.ts";
+import { ServiceSystem } from "../../../../records/types/service-system.record.ts";
 import { ShiftSchedule } from "../../../../records/types/shift-schedule.record.ts";
 import { Supplier } from "../../../../records/types/supplier.record.ts";
 import { TeamPlan } from "../../../../records/types/team-plan.record.ts";

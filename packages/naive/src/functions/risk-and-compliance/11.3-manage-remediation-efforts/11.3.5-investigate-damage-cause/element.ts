@@ -11,6 +11,7 @@ import { E1_2_2, E1_3_1 } from "../../../strategy/handles.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
 import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
+import { DamageStudy } from "../../../../records/types/damage-study.record.ts";
 import { Incident } from "../../../../records/types/incident.record.ts";
 import { Postmortem } from "../../../../records/types/postmortem.record.ts";
 import { SupportCase } from "../../../../records/types/support-case.record.ts";
@@ -23,7 +24,7 @@ const AuditFindingShowedHarm = owed("audit-finding-showed-harm", "trigger", "an 
 // APQC PCF 8.0, element 11205, name: "Investigate damage cause"
 // APQC PCF 8.0, element 11205, definition: "Studying the causes of damage, which could be environmental, physical, social, etc. at country level in order to institute better policies and regulations."
 // Ours, printed from the slots below, name: "Find the knowledge about why harm happened"
-// Ours, printed from the slots below, definition: "Find the knowledge about why harm happened, so that what was learned about why harm happened is used by those who were not there. What was learned is stated by the corrective action record. That it is so is shown by the incident record, the postmortem record, the support case record and the audit finding record. When it applies is stated by nothing, because no record says in what other cases the same cause would do harm. Who knows it is stated by the corrective action record. Others find it through the corrective action record and the postmortem record. When it stops being true is stated by nothing, because no record says when a cause that was found no longer holds. It starts when an incident shows harm, a postmortem shows harm, a support case shows harm or an audit finding shows harm. It reads the incident, postmortem, support case and audit finding records. The risk and compliance agent performs it. It writes the corrective action record."
+// Ours, printed from the slots below, definition: "Find the knowledge about why harm happened, so that what was learned about why harm happened is used by those who were not there. What was learned is stated by the corrective action record. That it is so is shown by the incident record, the postmortem record, the support case record and the audit finding record. When it applies is stated by nothing, because no record says in what other cases the same cause would do harm. Who knows it is stated by the corrective action record. Others find it through the corrective action record and the postmortem record. When it stops being true is stated by nothing, because no record says when a cause that was found no longer holds. It starts when an incident shows harm, a postmortem shows harm, a support case shows harm or an audit finding shows harm. It reads the incident, postmortem, support case and audit finding records. The risk and compliance agent performs it. It writes the damage study and corrective action records."
 export const e11_3_5: Element = {
   id: "11.3.5", level: 3, parent: E11_3,
   pcf_id: 11205,
@@ -36,8 +37,8 @@ export const e11_3_5: Element = {
     reached: proposed([{ record: CorrectiveAction }, { record: Postmortem }], TEMPLATE_DRAFT),
     stale_when: proposed({ none: "no record says when a cause that was found no longer holds" }, TEMPLATE_DRAFT),
   }), TEMPLATE_DRAFT),
-  outputs: proposed([{ record: CorrectiveAction, type: "stored", place: "inside" }], VIEW_DRAFT),
-  output_types: proposed(["stored"], VIEW_DRAFT),
+  outputs: [{ record: DamageStudy, type: "stored", place: "inside" }, { record: CorrectiveAction, type: "stored", place: "inside" }],
+  output_types: ["stored"],
   inputs: proposed([
     { record: Incident, place: "inside" },
     { record: Postmortem, place: "inside" },

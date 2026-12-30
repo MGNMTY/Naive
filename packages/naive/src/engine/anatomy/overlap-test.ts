@@ -71,6 +71,12 @@ for (const type of Object.keys(WRITTEN)) {
     kept?.element === "0" && kept.function === "venture" && kept.by === "data-model" && !settledOn.open.some((o) => o.record === type));
 }
 
+const decided = classify([
+  claim("decision-record", "5.1.1.1", "service-delivery"),
+  claim("decision-record", "5.2.1.4", "service-delivery"),
+], modelTypes(), categoryOf);
+t("a decision states no route, has the folder of its one path, and is the venture's, element 0, and no overlap", decided.open.length === 0 && decided.kept[0]?.element === "0" && decided.kept[0]?.function === "venture");
+
 const alone = classify([claim("goal", "1.0", "strategy")], types, categoryOf);
 t("one element is not an overlap", alone.kept.length === 0 && alone.open.length === 0);
 

@@ -32,7 +32,7 @@
     "title": { "type": "string", "minLength": 1, "description": "The event, in a short sentence" },
     "cause": { "type": "string", "minLength": 1, "description": "What would make it happen" },
     "consequence": { "type": "string", "minLength": 1, "description": "What it would do to the venture" },
-    "category": { "enum": ["legal", "regulatory", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"], "description": "The kind of risk. hazard is harm from an accident or from nature, such as a fire, a storm or an injury" },
+    "category": { "enum": ["legal", "regulatory", "political", "financial", "operational", "security", "privacy", "strategic", "reputational", "hazard"], "description": "The kind of risk. political is unrest, a change of government or an act of one that is not a rule the business has to meet; a rule is regulatory. hazard is harm from an accident or from nature, such as a fire, a storm or an injury" },
     "owner": { "type": "string", "minLength": 1, "description": "The person who owns the risk's treatment, by people record id or role" },
     "likelihood": {
       "type": "object",

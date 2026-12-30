@@ -6,6 +6,7 @@ import { ClassificationTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { CapabilitiesAgent, EstablishedTermFirstControl, NamingAndTaggingStandardDecision, TermEngineControl } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { ContentGroup } from "../../../../records/types/content-group.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Glossary } from "../../../../records/types/glossary.record.ts";
 import { KnowledgeArticle } from "../../../../records/types/knowledge-article.record.ts";
@@ -17,7 +18,7 @@ const ContentStrategyChanged = owed("content-strategy-changed", "trigger", "an e
 // APQC PCF 8.0, element 21656, name: "Develop and manage taxonomies"
 // APQC PCF 8.0, element 21656, definition: "Developing and managing taxonomies, ontologies, and related semantic structures to classify, enrich, and relate enterprise content and knowledge assets, supporting consistent interpretation, discoverability, reuse, and advanced capabilities such as automated classification and semantic processing."
 // Ours, printed from the slots below, name: "Keep the classification of content and the files that hold it"
-// Ours, printed from the slots below, definition: "Keep the classification of content and the files that hold it, so that two people put the same content and the files that hold it in the same group. The groups are stated by the glossary record. Which group is part of which is stated by nothing, because the glossary lists terms and not which one sits under which. What puts a thing in a group is stated by the glossary record and the naming and tagging standard decision. Who relies on it is stated by the knowledge article record. It is changed only by the decision rights record. It starts when a new term appears in content or the content strategy changes. It reads the glossary, knowledge article and marketing brand records. It is held to the term engine (EE-095) for classification terms record and the rule that an established term comes before a coined one. The capabilities agent performs it. It writes the glossary record. It records the naming and tagging standard decision."
+// Ours, printed from the slots below, definition: "Keep the classification of content and the files that hold it, so that two people put the same content and the files that hold it in the same group. The groups are stated by the glossary record. Which group is part of which is stated by nothing, because the glossary lists terms and not which one sits under which. What puts a thing in a group is stated by the glossary record and the naming and tagging standard decision. Who relies on it is stated by the knowledge article record. It is changed only by the decision rights record. It starts when a new term appears in content or the content strategy changes. It reads the glossary, knowledge article and marketing brand records. It is held to the term engine (EE-095) for classification terms record and the rule that an established term comes before a coined one. The capabilities agent performs it. It writes the glossary and content group records. It records the naming and tagging standard decision."
 export const e13_6_2: Element = {
   id: "13.6.2", level: 3, parent: E13_6,
   pcf_id: 21656,
@@ -32,6 +33,7 @@ export const e13_6_2: Element = {
   outputs: proposed([
     { record: Glossary, type: "stored", place: "inside" },
     { record: NamingAndTaggingStandardDecision, type: "stored", place: "inside" },
+    { record: ContentGroup, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["stored"], VIEW_DRAFT),
   inputs: proposed([

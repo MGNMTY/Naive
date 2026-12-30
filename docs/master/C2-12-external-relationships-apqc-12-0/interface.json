@@ -27,7 +27,7 @@
     },
     {
       "member": "C2.11:legal-matter",
-      "why": "Legal matters are Risk and compliance's; 12.4 requests them (structure)."
+      "why": "Legal matters belong to the business; 12.4 requests them, and 12.4.5.1 writes onto them (structure)."
     },
     {
       "member": "C2.11:disclosure",
