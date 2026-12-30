@@ -78,6 +78,7 @@
       "description": "Who the founder is: attributes in the founder's own words. An agent may draft it; only the founder confirms it"
     },
     "confirmed_by": {
+      "x-person-act": true,
       "type": "object",
       "required": [
         "kind",

@@ -22,7 +22,7 @@ const propertiesUnder = (t: AskedFor, at: string): Record<string, SchemaFragment
   for (const [path, [kind, says]] of Object.entries(t.fields)) {
     if (!path.startsWith(at)) continue;
     const [first = "", ...more] = path.slice(at.length).split("."), name = first.replace("[]", "");
-    if (more.length === 0) { out[name] = { ...kindOf(kind), description: says }; continue; }
+    if (more.length === 0) { out[name] = { ...kindOf(kind), description: says, ...(t.person_acts?.includes(path) ? { "x-person-act": true } : {}) }; continue; }
     const inside = `${at}${first}.`, all: readonly string[] = t.required_inside ?? [];
     const needed = all.filter((r) => r.startsWith(inside) && !r.slice(inside.length).includes(".")).map((r) => r.slice(inside.length));
     const part = { type: "object", additionalProperties: false, ...(needed.length ? { required: needed } : {}), properties: propertiesUnder(t, inside) };

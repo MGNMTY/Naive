@@ -156,6 +156,7 @@
                       "format": "date-time"
                     },
                     "by": {
+                      "x-person-act": true,
                       "type": "string",
                       "description": "The person who said it is met"
                     },

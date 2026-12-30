@@ -73,7 +73,8 @@
           "by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who looked"
+            "description": "Who looked",
+            "x-person-act": true
           },
           "how": {
             "type": "string",

@@ -423,7 +423,8 @@
           },
           "person": {
             "type": "string",
-            "description": "A person id, or the party id of someone outside"
+            "description": "A person id, or the party id of someone outside",
+            "x-person-act": true
           },
           "position": {
             "type": "string",

@@ -19,7 +19,7 @@
       "default": "proposed",
       "description": "Where the bet stands. proposed: an agent or a person wrote it and nobody has fixed it. registered: a person fixed the claim, and from then on it does not change. supported, weakened, refuted: a person's verdict after the evidence, which a selection rule never takes. superseded: a later bet replaced it. withdrawn: it was taken off the table, and a person may put it back by moving it to proposed. The transitions are in packages/naive/src/engine/bets.ts LIFECYCLE, and only a person moves a bet on (naive bets resolve, naive bets register): an agent's write of a lifecycle field is refused, with the decision to raise instead"
     },
-    "status_by": { "type": "string", "description": "The person who set the current status. Never an agent" },
+    "status_by": { "x-person-act": true, "type": "string", "description": "The person who set the current status. Never an agent" },
     "status_at": { "type": "string", "format": "date-time", "description": "When the current status was set" },
     "claim": {
       "type": "object",
@@ -37,7 +37,7 @@
           "properties": {
             "value": { "type": ["number", "string"], "description": "The line itself. A number is compared arithmetically; a string is compared only for equality" },
             "unit": { "type": "string" },
-            "set_by": { "type": "string", "minLength": 1, "description": "The person who chose the line, or the decision that settled it. Never an agent" }
+            "set_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who chose the line, or the decision that settled it. Never an agent" }
           }
         },
         "compared_with": { "type": "string", "description": "For a causal claim: the comparison group the change is measured against. Without one a causal claim has no counterfactual" },
@@ -100,7 +100,7 @@
         "additionalProperties": false,
         "properties": {
           "p": { "type": "number", "minimum": 0, "maximum": 1, "description": "The probability the bet holds, from 0 to 1" },
-          "set_by": { "type": "string", "minLength": 1, "description": "The person who set it. Never an agent" },
+          "set_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who set it. Never an agent" },
           "at": { "type": "string", "format": "date-time" },
           "data_seen": {
             "enum": ["before-data-exists", "before-any-observation", "before-access", "before-analysis", "after-analysis"],
@@ -120,7 +120,7 @@
         "observed": { "type": ["number", "string"], "description": "The value the measure reached, when it has one" },
         "evidence": { "type": "array", "items": { "type": "string" }, "description": "The evidence behind the outcome, by reference" },
         "at": { "type": "string", "format": "date-time" },
-        "by": { "type": "string", "minLength": 1, "description": "The person who resolved it. An agent never resolves a bet" },
+        "by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who resolved it. An agent never resolves a bet" },
         "why": { "type": "string", "description": "Why this outcome, especially when the observation needed a judgment" }
       }
     },
@@ -128,7 +128,7 @@
     "used_by": { "type": "array", "items": { "type": "string", "minLength": 1 }, "description": "The records that rest on this bet, by route or id: a goal, a requirement, a mission or vision line. Traceability downward, as a requirement has it upward" },
     "owner": { "type": "string", "description": "The person who decides about this bet" },
     "registered_at": { "type": "string", "format": "date-time", "description": "When a person registered it. From then on the claim never changes" },
-    "registered_by": { "type": "string", "minLength": 1, "description": "The person who registered it. Only a person registers a bet" },
+    "registered_by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who registered it. Only a person registers a bet" },
     "supersedes": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The bet this one replaces. A registered claim is never edited: a narrowed or corrected claim is a new bet, and supersede_reason says why" },
     "supersede_reason": { "type": "string", "minLength": 1, "description": "Why the earlier bet was replaced, so the change stays visible" },
     "superseded_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The bet that replaced this one. Set exactly when the status is superseded" },

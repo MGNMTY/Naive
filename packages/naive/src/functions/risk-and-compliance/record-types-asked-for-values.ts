@@ -59,7 +59,7 @@ type Names = readonly { readonly name: string; readonly list: boolean }[];
 const namesOf = (path: string): Names =>
   (parseFieldPath(path) ?? []).flatMap((s, i, all) => (s.k === "field" ? [{ name: s.name, list: all[i + 1]?.k === "each" }] : []));
 
-type Shape = { readonly fields: AskedFor["fields"]; readonly required: readonly string[]; readonly not_empty?: readonly string[] };
+type Shape = { readonly fields: AskedFor["fields"]; readonly required: readonly string[]; readonly not_empty?: readonly string[]; readonly person_acts?: readonly string[] };
 
 /** The schema of everything under one path: closed, with what it requires. The top is the path "". */
 const under = (t: Shape, at: string): SchemaFragment => {
@@ -74,7 +74,7 @@ const under = (t: Shape, at: string): SchemaFragment => {
     properties: Object.fromEntries(inside.map((n) => {
       const path = start + n, field = t.fields[path];
       const least = t.not_empty?.includes(bare(path)) ? { minItems: 1 } : {};
-      if (field) return [bare(n), { ...kindSchema(field[0]), ...least }];
+      if (field) return [bare(n), { ...kindSchema(field[0]), ...least, ...(t.person_acts?.includes(path) ? { "x-person-act": true } : {}) }];
       return [bare(n), n.endsWith("[]") ? { type: "array", ...least, items: under(t, path) } : under(t, path)];
     })),
   };

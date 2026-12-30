@@ -117,7 +117,8 @@
               },
               "decided_by": {
                 "type": "string",
-                "description": "The person who decided"
+                "description": "The person who decided",
+                "x-person-act": true
               },
               "decided_on": {
                 "type": "string",
