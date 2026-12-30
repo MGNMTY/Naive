@@ -31,6 +31,14 @@
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
       "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-spec-test.ts"
     ],
-    "agreed_by": "EE-679"
+    "agreed_by": "EE-679",
+    "corrections": [
+      {
+        "file": "packages/naive/src/functions/risk-and-compliance/what-the-activities-write-run-test.ts",
+        "at": "97b6bfffaf6652b5ef0ab2091ba3250f6510c29d",
+        "what": "A test record was taken out, a meeting, with the comment that said every process here waits on 11.1.1. No program of this function waits on it. Every case asks what it asked before.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
