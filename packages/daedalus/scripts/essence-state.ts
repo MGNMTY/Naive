@@ -26,7 +26,8 @@ import { standingOf, toDoLines } from "../src/essence/to-do.ts";
 import { statesLog, watch } from "../src/essence/watch.ts";
 import { BEFORE } from "../../statechart/src/alpha.ts";
 import { rankViews } from "./claims.ts";
-import { mainRef, repository } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
+import { repository } from "../src/where.ts";
 
 /** The tokens a pull request's text reports, in and out together, or null when it gives none. */
 const spentOf = (body: string): number | null => { const t = parseTokens(body); return t === null ? null : t.in + t.out; };

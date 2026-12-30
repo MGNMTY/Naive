@@ -15,7 +15,7 @@ import { runProcess } from "../../effect-base/src/process.ts";
 import { changesOf, readPulls } from "./open-pulls.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { startedAs } from "../../effect-base/src/started.ts";
-import { mainRef } from "../src/where.ts";
+import { mainRef } from "../../effect-base/src/main-ref.ts";
 
 const ID = /^docs\/decisions\/(EE-(\d+))\.json$/;
 
