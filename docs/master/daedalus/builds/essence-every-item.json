@@ -90,6 +90,14 @@
     "frozen": [
       "packages/daedalus/src/essence/evidence-test.ts"
     ],
-    "agreed_by": "EE-789"
+    "agreed_by": "EE-789",
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/essence/evidence-test.ts",
+        "at": "d6466ac65b7ec39d4ca65a9112bc85991afe9369",
+        "what": "Extra cases. A named failure that no body uses any more is no stub, and one a body fails with is. A page also names a check by its file's name alone. No case is removed or changed.",
+        "agreed_by": "EE-689"
+      }
+    ]
   }
 }
