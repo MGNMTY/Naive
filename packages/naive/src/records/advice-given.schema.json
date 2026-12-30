@@ -1,0 +1,217 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "advice-given.schema.json",
+  "title": "Advice given",
+  "description": "One piece of advice the business asked for: the question, who was asked and what they know of it, what they were told, what they stand to gain, what they said, and what was done with it. It is open when the question is put, resolved when the advice is in writing and closed when a person has said what came of it. At <business>/business/advice-given/<id>.json (ISO 37000:2021 stakeholder engagement).",
+  "type": "object",
+  "required": [
+    "id",
+    "question",
+    "advisor",
+    "stake"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "open",
+        "in-progress",
+        "resolved",
+        "closed",
+        "withdrawn"
+      ],
+      "description": "Where it stands in the case lifecycle; it starts open and moves only along that lifecycle's rows"
+    },
+    "question": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The question put to them"
+    },
+    "relationship": {
+      "type": "string",
+      "description": "The relationship id: one party in one role, where the question bears on one"
+    },
+    "advisor": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The person id, or the party id of someone outside"
+    },
+    "knows": {
+      "type": "string",
+      "description": "What they know of the matter"
+    },
+    "told": {
+      "type": "string",
+      "description": "What they were told"
+    },
+    "keep_private": {
+      "type": "string",
+      "description": "What they were asked to keep to themselves"
+    },
+    "stake": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What they stand to gain from the answer, or that they stand to gain nothing"
+    },
+    "said": {
+      "type": "string",
+      "description": "What they advised, in writing"
+    },
+    "differs": {
+      "type": "array",
+      "description": "Where another advisor said something else",
+      "items": {
+        "type": "object",
+        "required": [
+          "advice",
+          "how"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "advice": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the other advice"
+          },
+          "how": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Where the two differ"
+          }
+        }
+      }
+    },
+    "heard_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day they gave it"
+    },
+    "heard_in": {
+      "type": "string",
+      "description": "The route of the meeting or interaction it was given in"
+    },
+    "ask_again_on": {
+      "type": "string",
+      "format": "date",
+      "description": "When they are asked again"
+    },
+    "done": {
+      "type": "string",
+      "description": "What was done with the advice, and why where it was not followed"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Advice given follows the case lifecycle",
+      "default": "open",
+      "states": {
+        "open": {
+          "stage": "open"
+        },
+        "in-progress": {
+          "stage": "open"
+        },
+        "resolved": {
+          "stage": "done"
+        },
+        "closed": {
+          "stage": "done",
+          "absorbing": true
+        },
+        "withdrawn": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as open"
+        },
+        "start": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person takes {id} on."
+        },
+        "resolve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person marks {id} resolved once the work is done."
+        },
+        "reopen": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person reopens {id} when the resolution did not hold."
+        },
+        "close": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person closes {id}, confirming the resolution."
+        },
+        "withdraw": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person withdraws {id}."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "open"
+        },
+        {
+          "from": "open",
+          "on": "start",
+          "to": "in-progress"
+        },
+        {
+          "from": "in-progress",
+          "on": "resolve",
+          "to": "resolved"
+        },
+        {
+          "from": "resolved",
+          "on": "reopen",
+          "to": "in-progress"
+        },
+        {
+          "from": "resolved",
+          "on": "close",
+          "to": "closed"
+        },
+        {
+          "from": "open",
+          "on": "withdraw",
+          "to": "withdrawn"
+        },
+        {
+          "from": "in-progress",
+          "on": "withdraw",
+          "to": "withdrawn"
+        }
+      ]
+    }
+  ]
+}

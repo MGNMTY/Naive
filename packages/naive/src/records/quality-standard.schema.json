@@ -1,0 +1,455 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "quality-standard.schema.json",
+  "title": "Quality standard",
+  "description": "How good one product or material must be and how that is tested: each target with its figure, and for each the test, the sample, the line it passes at and who may do it. Inspections are judged against it, and a person approves it. At <business>/supply-chain/quality-standards/<id>.json (ISO 9001:2015 clauses 6.2 and 8.6; ISO 2859-1 for samples by attributes).",
+  "type": "object",
+  "required": [
+    "id",
+    "name",
+    "targets"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "venture": {
+      "type": "string",
+      "description": "The business this record belongs to"
+    },
+    "id": {
+      "type": "string",
+      "pattern": "^[a-z0-9-]+$"
+    },
+    "status": {
+      "enum": [
+        "draft",
+        "in-review",
+        "approved",
+        "superseded",
+        "retired"
+      ],
+      "description": "Where it stands in the document lifecycle; it starts draft and moves only along that lifecycle's rows"
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "description": "What it is the standard for"
+    },
+    "product": {
+      "type": "string",
+      "description": "The product id, when it is for a product"
+    },
+    "item": {
+      "type": "string",
+      "description": "The inventory item id, when it is for a material or part"
+    },
+    "targets": {
+      "type": "array",
+      "minItems": 1,
+      "description": "What must be true of it (4.1.8.1), each with its test (4.1.8.2)",
+      "items": {
+        "type": "object",
+        "required": [
+          "id",
+          "says",
+          "measure"
+        ],
+        "additionalProperties": false,
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+$",
+            "description": "Its id within this standard, which an inspection or a sample names"
+          },
+          "says": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What must be true, in words"
+          },
+          "measure": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The figure or sign that shows it"
+          },
+          "unit": {
+            "type": "string",
+            "description": "What the figure is counted in"
+          },
+          "at_least": {
+            "type": "number",
+            "description": "The lowest figure that passes"
+          },
+          "at_most": {
+            "type": "number",
+            "description": "The highest figure that passes"
+          },
+          "severity": {
+            "enum": [
+              "critical",
+              "major",
+              "minor"
+            ],
+            "description": "What a miss means: somebody could be hurt or a law broken, it will not do its work, or it only looks wrong"
+          },
+          "obligation": {
+            "type": "string",
+            "description": "The obligation id, when a law or a contract asks it"
+          },
+          "due": {
+            "type": "string",
+            "format": "date",
+            "description": "When the target should be reached, when it is not met yet"
+          },
+          "test": {
+            "type": "object",
+            "required": [
+              "steps",
+              "sample",
+              "accept"
+            ],
+            "additionalProperties": false,
+            "description": "The standard test procedure for this target",
+            "properties": {
+              "steps": {
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "description": "The steps, in order, so that two people reach the same verdict"
+              },
+              "method": {
+                "type": "string",
+                "description": "The outside test method it follows, when there is one"
+              },
+              "sample": {
+                "type": "object",
+                "required": [
+                  "plan"
+                ],
+                "additionalProperties": false,
+                "description": "How many are tested",
+                "properties": {
+                  "plan": {
+                    "enum": [
+                      "every-unit",
+                      "iso-2859-1",
+                      "fixed-number"
+                    ]
+                  },
+                  "size": {
+                    "type": "integer",
+                    "minimum": 1,
+                    "description": "How many, for a fixed number"
+                  },
+                  "level": {
+                    "enum": [
+                      "S-1",
+                      "S-2",
+                      "S-3",
+                      "S-4",
+                      "I",
+                      "II",
+                      "III"
+                    ],
+                    "description": "The ISO 2859-1 inspection level"
+                  },
+                  "acceptance_quality_limit": {
+                    "type": "number",
+                    "exclusiveMinimum": 0,
+                    "description": "The ISO 2859-1 acceptance quality limit, in percent nonconforming"
+                  },
+                  "picked": {
+                    "enum": [
+                      "random",
+                      "every-nth",
+                      "by-layer",
+                      "first-off"
+                    ],
+                    "description": "How the units are chosen"
+                  }
+                }
+              },
+              "accept": {
+                "type": "string",
+                "minLength": 1,
+                "description": "The line it passes at, in words"
+              },
+              "equipment": {
+                "type": "array",
+                "description": "The gauges, equipment and materials it takes",
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": [
+                    "what"
+                  ],
+                  "properties": {
+                    "what": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "Which one"
+                    },
+                    "accuracy": {
+                      "type": "string",
+                      "minLength": 1,
+                      "description": "How accurate it must be"
+                    }
+                  }
+                }
+              },
+              "skills": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9-]+$"
+                },
+                "description": "The skill ids it takes"
+              },
+              "done_by": {
+                "type": "string",
+                "description": "The role that may do it"
+              },
+              "uses_up": {
+                "type": "boolean",
+                "description": "Whether the test breaks or uses up what it is done on, so it is never done on every unit"
+              },
+              "proves": {
+                "type": "string",
+                "minLength": 1,
+                "description": "What the test proves, and where it does not apply"
+              },
+              "minutes": {
+                "type": "number",
+                "minimum": 0,
+                "description": "How long it takes"
+              },
+              "worked_out": {
+                "type": "string",
+                "minLength": 1,
+                "description": "How the reading is worked out from what was measured"
+              }
+            }
+          },
+          "need": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The customer need, result or promise it serves"
+          }
+        }
+      }
+    },
+    "shelf_life_days": {
+      "type": "integer",
+      "minimum": 1,
+      "description": "Days it stays good, when it does not keep"
+    },
+    "storage": {
+      "type": "object",
+      "additionalProperties": false,
+      "description": "How it must be kept so that it stays good",
+      "required": [],
+      "properties": {
+        "coldest_c": {
+          "type": "number",
+          "description": "The lowest temperature it may be kept at, in degrees Celsius"
+        },
+        "warmest_c": {
+          "type": "number",
+          "description": "The highest temperature it may be kept at, in degrees Celsius"
+        },
+        "on": {
+          "enum": [
+            "floor",
+            "shelf",
+            "rack"
+          ],
+          "description": "What it is stored on"
+        },
+        "handling": {
+          "type": "string",
+          "minLength": 1,
+          "description": "How it must be handled"
+        }
+      }
+    },
+    "owner": {
+      "type": "string",
+      "description": "The person or role who answers for it"
+    },
+    "approved_by": {
+      "type": "string",
+      "description": "The person who approved it"
+    },
+    "review_due": {
+      "type": "string",
+      "format": "date",
+      "description": "When it is looked at again"
+    },
+    "bill_of_materials": {
+      "type": "string",
+      "description": "The bill of materials the product was built to when this was written, so a newer one is noticed"
+    },
+    "properties": {
+      "type": "array",
+      "description": "What the thing itself is like, such as density or volume, with the range it may fall in",
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "name",
+          "unit"
+        ],
+        "properties": {
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Which property"
+          },
+          "value": {
+            "type": "number",
+            "description": "Its usual value"
+          },
+          "at_least": {
+            "type": "number",
+            "description": "The lowest it may be"
+          },
+          "at_most": {
+            "type": "number",
+            "description": "The highest it may be"
+          },
+          "unit": {
+            "type": "string",
+            "minLength": 1,
+            "description": "What the figure is counted in"
+          },
+          "target": {
+            "type": "string",
+            "minLength": 1,
+            "description": "The id of the target whose test proves it"
+          }
+        }
+      }
+    },
+    "packing": {
+      "type": "string",
+      "minLength": 1,
+      "description": "How it must be packed, labelled and marked"
+    },
+    "in_force_from": {
+      "type": "string",
+      "format": "date",
+      "description": "The day this version starts to hold"
+    },
+    "supersedes": {
+      "type": "string",
+      "description": "The quality standard id it replaces"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date",
+      "description": "When it last changed"
+    }
+  },
+  "transitions": [
+    {
+      "field": "status",
+      "says": "Quality standard follows the document lifecycle",
+      "default": "draft",
+      "states": {
+        "draft": {
+          "stage": "proposed"
+        },
+        "in-review": {
+          "stage": "open"
+        },
+        "approved": {
+          "stage": "done"
+        },
+        "superseded": {
+          "stage": "gone",
+          "absorbing": true
+        },
+        "retired": {
+          "stage": "gone",
+          "absorbing": true
+        }
+      },
+      "events": {
+        "create": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person writes {id} first as draft"
+        },
+        "submit": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person puts {id} forward for a person to look at."
+        },
+        "revise": {
+          "class": "act",
+          "by": "code-or-person",
+          "agent": "hold",
+          "why": "Naive's code or a person takes {id} back to rework it."
+        },
+        "approve": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person approves {id}, because approving is the business standing behind it."
+        },
+        "supersede": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person replaces an approved {id} with a newer one."
+        },
+        "retire": {
+          "class": "act",
+          "by": "person",
+          "agent": "hold",
+          "why": "Only a person retires {id}, because retiring takes it out of force."
+        }
+      },
+      "moves": [
+        {
+          "from": "absent",
+          "on": "create",
+          "to": "draft"
+        },
+        {
+          "from": "draft",
+          "on": "submit",
+          "to": "in-review"
+        },
+        {
+          "from": "in-review",
+          "on": "revise",
+          "to": "draft"
+        },
+        {
+          "from": "in-review",
+          "on": "approve",
+          "to": "approved"
+        },
+        {
+          "from": "approved",
+          "on": "supersede",
+          "to": "superseded"
+        },
+        {
+          "from": "approved",
+          "on": "retire",
+          "to": "retired"
+        },
+        {
+          "from": "draft",
+          "on": "retire",
+          "to": "retired"
+        }
+      ]
+    }
+  ]
+}

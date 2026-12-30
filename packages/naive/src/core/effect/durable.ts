@@ -135,15 +135,16 @@ export const claimRun = (dir: string, kind: string, name: string): Effect.Effect
  * (`version`, B15 8.1), so a resume builds its payload, and so its wait tokens, from the version it started on.
  * Take the run's claim (claimRun) first, or use claimedRun, which does both. A caller that derives the id rather
  * than minting one passes it as `derived`, which is how a child run takes the id its parent run and step give it:
- * the id is then the same on every attempt, whether or not the file survived.
+ * the id is then the same on every attempt, whether or not the file survived. A run started again from a step of a
+ * finished one keeps which one in the same write (`rerun`), so it is never taken for an ordinary run.
  */
-export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string, derived?: string, version?: string): Effect.fn.Return<string, IoError, "kernel/Files"> {
+export const openRunEffect = Effect.fnUntraced(function* (dir: string, kind: string, name: string, derived?: string, version?: string, rerun?: unknown): Effect.fn.Return<string, IoError, "kernel/Files"> {
   const f = runFile(dir, kind, name);
   const open = (yield* readJson(f).pipe(Effect.orElseSucceed(() => null))) as { id?: unknown } | null;
   if (typeof open?.id === "string") return open.id;
   const id = derived ?? randomUUID();
   const fs = yield* VentureFs;
-  yield* fs.writeText(f, JSON.stringify({ id, name, opened: new Date().toISOString(), ...(version === undefined ? {} : { version }) }) + "\n");
+  yield* fs.writeText(f, JSON.stringify({ id, name, opened: new Date().toISOString(), ...(version === undefined ? {} : { version }), ...(rerun === undefined ? {} : { rerun }) }) + "\n");
   return id;
 });
 
@@ -160,12 +161,12 @@ export type RunWait = { readonly wait: string; readonly since: string; readonly 
  * run says what it waits on next. The file is the one place this is written, so any process reads it without driving
  * the run.
  */
-export type RunStanding = { readonly id: string; readonly waits: RunWait | null; readonly answer: unknown; readonly again: unknown };
+export type RunStanding = { readonly id: string; readonly waits: RunWait | null; readonly answer: unknown; readonly again: unknown; readonly rerun: unknown };
 
 /** Where the open run of one name stands, or null when none is open. */
 export const runStanding = Effect.fnUntraced(function* (dir: string, kind: string, name: string): Effect.fn.Return<RunStanding | null, IoError, "kernel/Files"> {
-  const open = (yield* readJson(runFile(dir, kind, name)).pipe(Effect.orElseSucceed(() => null))) as { id?: unknown; waits?: RunWait | null; answer?: unknown; again?: unknown } | null;
-  return typeof open?.id === "string" ? { id: open.id, waits: open.waits ?? null, answer: open.answer ?? null, again: open.again ?? null } : null;
+  const open = (yield* readJson(runFile(dir, kind, name)).pipe(Effect.orElseSucceed(() => null))) as { id?: unknown; waits?: RunWait | null; answer?: unknown; again?: unknown; rerun?: unknown } | null;
+  return typeof open?.id === "string" ? { id: open.id, waits: open.waits ?? null, answer: open.answer ?? null, again: open.again ?? null, rerun: open.rerun ?? null } : null;
 });
 
 /** Writes on the open run what it waits on, before the process that drove it says so. The answer it was given is spent. */

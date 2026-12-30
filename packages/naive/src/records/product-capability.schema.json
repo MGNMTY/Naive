@@ -2,7 +2,31 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "product-capability.schema.json",
   "title": "Product capability",
-  "description": "One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is live, building or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it.",
+  "description": "One capability of a product, or a category that groups capabilities, at <venture>/product/capabilities/<id>.json (EE-224). Capabilities form a tree under the products function: a category's parent is another category or null (it sits directly under the products function), and a capability always has a category as its parent. Each names the agent role that owns it, the one that keeps its words and its site or docs containers current. A capability is proposed, building, live or retired, and nothing under a retired category is live or building (node packages/naive/src/checks/check-ventures.ts). A feature report (naive features, packages/naive/src/engine/feature-report.ts, EE-228) reads it with the records that name it.",
+  "transitions": [
+    {
+      "field": "status",
+      "says": "A capability is proposed, is built, is live and is retired, in that order. Only a person makes it live or retires it (EE-610). An agent's draft and its move to building are written at once, and its edit of a live or retired one waits for a person (EE-660)",
+      "states": {
+        "proposed": { "stage": "proposed" },
+        "building": { "stage": "open" },
+        "live": { "stage": "done" },
+        "retired": { "stage": "gone", "absorbing": true }
+      },
+      "events": {
+        "propose": { "class": "act", "by": "anyone", "why": "anyone writes {id} first, an agent included, because a draft commits the business to nothing" },
+        "build": { "class": "act", "by": "anyone", "why": "anyone moves {id} to building, an agent included, because nothing is offered yet" },
+        "launch": { "class": "act", "by": "person", "agent": "hold", "why": "only a person marks {id} live, because what the business offers commits it" },
+        "retire": { "class": "act", "by": "person", "agent": "hold", "why": "only a person retires {id}, because what the business stops offering commits it too" }
+      },
+      "moves": [
+        { "from": "absent", "on": "propose", "to": "proposed" },
+        { "from": "proposed", "on": "build", "to": "building" },
+        { "from": "building", "on": "launch", "to": "live" },
+        { "from": "live", "on": "retire", "to": "retired" }
+      ]
+    }
+  ],
   "type": "object",
   "required": ["id", "name", "product", "kind", "parent", "owner", "status"],
   "additionalProperties": false,
@@ -14,7 +38,7 @@
     "kind": { "enum": ["category", "capability"], "description": "A category groups capabilities and other categories; a capability is one thing the product does" },
     "parent": { "type": ["string", "null"], "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The category it sits under, or null for a category directly under the products function" },
     "owner": { "type": "string", "pattern": "^[a-z0-9][a-z0-9-]*$", "description": "The agent role that owns it: <capability>-agent for a capability, the category agent for a category. A container in a site's containers.json names the same role as its owner" },
-    "status": { "enum": ["live", "building", "retired"] },
+    "status": { "enum": ["proposed", "building", "live", "retired"], "description": "Where it stands, in this order. Only a person marks it live or retired" },
     "summary": { "type": "string", "description": "What it does, in one or two plain sentences" },
     "since": { "type": "string", "format": "date", "description": "When it reached its status" },
     "note": { "type": "string" },

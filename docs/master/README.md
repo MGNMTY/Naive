@@ -89,7 +89,7 @@ What every node kind runs on: the statechart machine, the words it is typed in, 
 | C2.13 | [Capabilities (APQC 13.0)](C2-13-capabilities-apqc-13-0/README.md) | design definition, written before the metamodel; re-derive | none | contracts/ | no | no |
 | C3 | [Relationships, stakeholder profiles and the engagement program](C3-relationships-stakeholder-profiles-and-the-engagem/README.md) | design definition | analysis | C3-relationships-stakeholder-profiles-and-the-engagem/models/relationship, C3-relationships-stakeholder-profiles-and-the-engagem/models/engagement | no | no |
 | C4 | [Meetings and scheduling](C4-meetings-and-scheduling/README.md) | design definition | analysis | C4-meetings-and-scheduling/models/meetings | no | no |
-| C5 | [Channels, activities, conversations, identity and connections](C5-channels-activities-conversations-identity-and-con/README.md) | design definition | analysis | - | no | no |
+| C5 | [Channels, activities, conversations, identity and connections](C5-channels-activities-conversations-identity-and-con/README.md) | design definition | analysis | - | no | partly |
 | C6 | [The stakeholder list](C6-the-stakeholder-list/README.md) | design definition | none | - | no | no |
 
 ## D. Binding

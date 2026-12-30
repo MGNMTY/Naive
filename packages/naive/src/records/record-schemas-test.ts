@@ -17,14 +17,13 @@ const NO_SCHEMA: Readonly<Record<string, string>> = {
   "document-passages": "the passages of one document",
   "marketing-content": "a passage of public words drawn from another record",
   "idea-map": "copies the ideas of the idea dump and adds tags",
-  "anatomy-input": "mostly repeats venture.json and the product cards",
   "venture-package": "worked out from other records on every release, never written by hand",
 };
 
 const root = new URL("../../../..", import.meta.url).pathname;
 const records = readDataModel().records;
 const without = records.filter((r) => !r.schema).map((r) => r.id).sort();
-expect("every record type has a schema but the nine named with a reason", without.join() === Object.keys(NO_SCHEMA).sort().join(), without.join(", "));
+expect("every record type has a schema but the eight named with a reason", without.join() === Object.keys(NO_SCHEMA).sort().join(), without.join(", "));
 
 type Obj = { [key: string]: unknown };
 const isObj = (v: unknown): v is Obj => typeof v === "object" && v !== null && !Array.isArray(v);

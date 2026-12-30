@@ -44,6 +44,7 @@ The build kit's testing phase (EE-359). A broken build tool silently defects eve
 - `node packages/daedalus/src/testing/git-half-made-worktree-test.ts` tests what this machine's git does to a half-made worktree when a commit starts its housekeeping: git 2.54 and later remove it, earlier ones keep it; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/canary-says-why-test.ts` tests that a case that cannot run says what ended it, still fails and runs once, with real processes that are killed; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/moved-files-test.ts` tests a case whose file moved; `node test.ts` runs it.
+- `node packages/daedalus/src/testing/changed-lists-test.ts` tests that the case of a requirement cycle applies when an element's list of records changes; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/counted-cases-test.ts` refuses a case that repeats a count of today's tree, because a released kit runs it on trees whose counts have moved; `node test.ts` runs it.
 - `node packages/daedalus/src/testing/step-reads-test.ts` tests the selection and the fold, and traces a real run of the view sections test to show a new Daedalus view selects it; `node test.ts` runs it. `node test.ts --trace-reads <file> [--only <text>]` writes a trace, and `node packages/daedalus/src/testing/step-reads.ts --fold <file> --out <map>` folds it.
 

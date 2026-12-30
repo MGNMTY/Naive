@@ -1,0 +1,58 @@
+{
+  "id": "gmail-replies",
+  "realizes": [
+    "C5"
+  ],
+  "five_step": "2026-12-25-runs-on-postgres",
+  "decisions": [
+    "EE-553",
+    "EE-555",
+    "EE-698"
+  ],
+  "no_design": "Written before designs were code. What it must do is the pages on reaching an outside tool and on email for a founder (EE-553, EE-555). The list of cases below is the agents' own. The code came first: it stood in #1712 before this record, since commit fc62371c09 of 2026-12-25, so the order of the commits does not show that failing tests came first; EE-698 allows this. The skeleton is a commit that takes the code out and leaves the tests, and the commit after it puts the code back. Every test here runs on a real Postgres against a stand-in for Nango and Gmail, and none of them reaches the real Gmail. No run on a real account has left a receipt.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-555",
+        "case": "each reply is read once, with its id, its time and its words, without the founder's own, and only of a mail that Naive sent",
+        "test": "packages/naive/src/engine/connections/replies-test.ts"
+      },
+      {
+        "source": "EE-555",
+        "case": "a machine's answer, a mail that is late and one that was returned are told apart from a person's answer, also when the person's words sound like one",
+        "test": "packages/naive/src/engine/connections/replies-test.ts"
+      },
+      {
+        "source": "EE-555",
+        "case": "a mail whose text is missing or cannot be read, a conversation that is full, and one that the sent mail is no longer in, say that something may be missing",
+        "test": "packages/naive/src/engine/connections/replies-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a draft that never left is deleted once, and one that was never made, is gone, or was sent says so and nothing is deleted",
+        "test": "packages/naive/src/engine/connections/replies-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a draft is not deleted when the answer to sending it is still missing, and when the answer to making it or to deleting it was lost it is looked up first",
+        "test": "packages/naive/src/engine/connections/replies-test.ts"
+      },
+      {
+        "source": "EE-553",
+        "case": "a lost draft that has lost its mark is not deleted, and a person looks",
+        "test": "packages/naive/src/engine/connections/replies-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/naive/src/engine/connections/replies-test.ts"
+    ],
+    "skeleton": "d8e9e1373f347a91d14919eebcdef7e1de3907aa",
+    "frozen": [
+      "packages/naive/src/engine/connections/replies-test.ts"
+    ],
+    "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8VQbemCFAaW38dX1XV43Yfe"
+  }
+}

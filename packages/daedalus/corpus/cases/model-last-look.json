@@ -1,0 +1,65 @@
+[
+  {
+    "id": "model-last-look-ll-asksall",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-look",
+      "cfg": "ll-asksall.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/last-look",
+      "ll-asksall.cfg"
+    ],
+    "about": "last-look/ll-asksall.cfg breaks AskedOnce, as its README says.",
+    "expect": "fail",
+    "says": "breaks AskedOnce"
+  },
+  {
+    "id": "model-last-look-ll-design",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-look",
+      "cfg": "ll-design.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/last-look",
+      "ll-design.cfg"
+    ],
+    "about": "last-look/ll-design.cfg holds, as its README says.",
+    "expect": "pass"
+  },
+  {
+    "id": "model-last-look-ll-forever",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-look",
+      "cfg": "ll-forever.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/last-look",
+      "ll-forever.cfg"
+    ],
+    "about": "last-look/ll-forever.cfg breaks Bounded, as its README says.",
+    "expect": "fail",
+    "says": "breaks Bounded"
+  },
+  {
+    "id": "model-last-look-ll-nolook",
+    "check": "daedalus:tlc",
+    "source": {
+      "_tag": "model",
+      "model": "last-look",
+      "cfg": "ll-nolook.cfg"
+    },
+    "args": [
+      "docs/master/B15-programs/models/last-look",
+      "ll-nolook.cfg"
+    ],
+    "about": "last-look/ll-nolook.cfg breaks NoneMissed, as its README says.",
+    "expect": "fail",
+    "says": "breaks NoneMissed"
+  }
+]

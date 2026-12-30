@@ -3,7 +3,8 @@ import { controlsOfItsProcesses, inputsFromOutside, outputsOfItsProcesses, reade
 import { type Element, derived, objectOf, proposed } from "../../metamodel/element.ts";
 import { ProcessTemplate } from "../../metamodel/head-nouns.ts";
 import { DEFINITION_CUE, JEV_GENERIC_VERB, TEMPLATE_DRAFT, VERB_CLASS } from "../../metamodel/sources.ts";
-import { CustomerAccount, ReceivablesComputation } from "../../shared/owed.ts";
+import { ReceivablesComputation } from "../../shared/owed.ts";
+import { CustomerAccount } from "../../../records/types/customer-account.record.ts";
 import { ElementOwners } from "../../../records/types/element-owners.record.ts";
 import { JournalEntry } from "../../../records/types/journal-entry.record.ts";
 import { Opportunity } from "../../../records/types/opportunity.record.ts";
