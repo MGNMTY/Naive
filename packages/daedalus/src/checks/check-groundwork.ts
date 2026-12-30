@@ -28,9 +28,10 @@ import { Before, lacks, statementsIn, type Finding, type Neighbour, type World }
 import { loadUse } from "../groundwork/run-use.ts";
 import { Recording } from "../groundwork/use.ts";
 import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
+import { listAt } from "../where.ts";
 
-export const BASELINE = "packages/daedalus/src/checks/groundwork.json";
-const LAYER_PATHS = "packages/daedalus/src/checks/layer-paths.json";
+export const BASELINE = listAt("packages/daedalus/src/checks/groundwork.json");
+const LAYER_PATHS = listAt("packages/daedalus/src/checks/layer-paths.json");
 const SKIP = new Set(["node_modules", "dist", ".git"]);
 const CODE = /\.(ts|mjs)$/, TEST = /-(test|for-tests)\.(ts|mjs)$|\/tests\//;
 const Decision = Schema.Struct({ id: Schema.String, decision: Schema.String, status: Schema.String, supersedes: Schema.optionalKey(Schema.Array(Schema.String)) });

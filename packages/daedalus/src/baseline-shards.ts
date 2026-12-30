@@ -16,14 +16,15 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { describe } from "../../effect-base/src/run.ts";
+import { listAt } from "./where.ts";
 
 /** The baselines split into one file per subject: the old monolithic file, and the directory that replaces it. */
 export const SHARDED: readonly { readonly legacy: string; readonly dir: string }[] = [
-  { legacy: "packages/daedalus/src/checks/design-docs.json", dir: "packages/daedalus/src/checks/design-docs" },
-  { legacy: "packages/daedalus/src/checks/view-links.json", dir: "packages/daedalus/src/checks/view-links" },
-  { legacy: "packages/daedalus/src/checks/context-budgets.json", dir: "packages/daedalus/src/checks/context-budgets" },
-  { legacy: "packages/daedalus/src/checks/gap-table.json", dir: "packages/daedalus/src/checks/gap-table" },
-  { legacy: "packages/daedalus/src/citations.json", dir: "packages/daedalus/src/citations" },
+  { legacy: listAt("packages/daedalus/src/checks/design-docs.json"), dir: listAt("packages/daedalus/src/checks/design-docs") },
+  { legacy: listAt("packages/daedalus/src/checks/view-links.json"), dir: listAt("packages/daedalus/src/checks/view-links") },
+  { legacy: listAt("packages/daedalus/src/checks/context-budgets.json"), dir: listAt("packages/daedalus/src/checks/context-budgets") },
+  { legacy: listAt("packages/daedalus/src/checks/gap-table.json"), dir: listAt("packages/daedalus/src/checks/gap-table") },
+  { legacy: listAt("packages/daedalus/src/citations.json"), dir: listAt("packages/daedalus/src/citations") },
 ];
 
 /** A subject's shard file name: the subject with every character outside [A-Za-z0-9._-] written as ~xx. Pure. */

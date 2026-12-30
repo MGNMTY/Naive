@@ -13,9 +13,10 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { handOver, runMain } from "../../effect-base/src/run.ts";
+import { listAt } from "./where.ts";
 
 /** The list beside this file. */
-export const ROOT_LIST = "packages/daedalus/src/root.json";
+export const ROOT_LIST = listAt("packages/daedalus/src/root.json");
 
 /** Canonical repository manifest permitted at the repo root by EE-471. */
 export const DAEDALUS_MANIFEST = "daedalus.manifest.json";

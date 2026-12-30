@@ -8,7 +8,7 @@
 //   C2 the record a ref link names does not name the citing view;
 //   C3 a record names a view that does not exist, or that does not link the record;
 //   C4 a citation the detector finds outside any ref link is not in citations.json, or one listed there is no longer
-//      found (stale). The detector reads author-year citations and standard-shaped names (check-adopted's PATTERNS).
+//      found (stale). The detector reads author-year citations and standard-shaped names (standard-names.ts's PATTERNS).
 // citations/ lists today's unlinked citations per file and may only shrink; --fix lowers it and never adds.
 // The rules are pure; files are read through Files at the edge, so the test breaks each rule on an in-memory tree.
 //
@@ -20,7 +20,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
 import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
-import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
+import { PATTERNS } from "../../effect-base/src/standard-names.ts";
 
 export const MASTER = "docs/master";
 /** The shrink-only list of unlinked citations, one shard per citing file under this directory (baseline-shards.ts). */

@@ -17,9 +17,10 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
+import { listAt } from "../where.ts";
 
 export const DIR = "packages/daedalus/src/standard/coverage";
-export const LIST = "packages/daedalus/src/standard/coverage.json";
+export const LIST = listAt("packages/daedalus/src/standard/coverage.json");
 export const STANDARDS = "packages/naive/src/terms/standards";
 export const MASTER = "docs/master";
 /** The reasons an element may be set aside (15288's tailoring): nothing else counts as a home. */

@@ -24,6 +24,7 @@ import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE, specifiers, tracked } from "./dependency-rules.ts";
 import { handOver } from "../../effect-base/src/run.ts";
+import { listAt, repository } from "../src/where.ts";
 
 export type Layer = "A" | "B" | "C" | "D";
 export type LayerMap = {
@@ -126,9 +127,9 @@ export function report(found: Scan, known: Known): string[] {
 }
 
 if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url)) === "") {
-  const root = fileURLToPath(new URL("../../..", import.meta.url));
-  const map = parseLayers(readFileSync(join(root, "packages/daedalus/scripts/layers.json"), "utf8"));
-  const known = JSON.parse(readFileSync(join(root, "packages/daedalus/scripts/layer-rules.json"), "utf8")) as Known;
+  const root = repository();
+  const map = parseLayers(readFileSync(join(root, listAt("packages/daedalus/scripts/layers.json")), "utf8"));
+  const known = JSON.parse(readFileSync(join(root, listAt("packages/daedalus/scripts/layer-rules.json")), "utf8")) as Known;
   const found = scan(root, map);
   if (process.argv.includes("--report")) {
     for (const line of report(found, known)) console.log(line);

@@ -29,8 +29,9 @@ import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
+import { listAt, repository } from "../src/where.ts";
 
-export const REGISTER = "packages/daedalus/scripts/stack-register.json";
+export const REGISTER = listAt("packages/daedalus/scripts/stack-register.json");
 export const MASTER = "docs/master";
 export const STANDARDS = "packages/naive/src/terms/standards";
 /** The manifest fields whose names the register must hold. */
@@ -158,7 +159,7 @@ export function report(r: Result): string[] {
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname.replace(/\/$/, "");
+  const root = repository().replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     const r = yield* checkStackRegister(root);
     if (handOver(r.problems, `${r.entries} entries over ${r.manifests.length} manifests`)) return;

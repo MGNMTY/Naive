@@ -66,6 +66,8 @@ Ensure every Daedalus check is continuously proved to fire on bad inputs and pas
 | Select kit provenance per check | pinned release version, check id | `release` or `branch` with reason | runs from the pinned tag worktree when the pin is at or above the check's `since` version; otherwise runs from the branch and logs why |
 | Enforce inheritance on upgrades | PR diff, pin change, shrink-only lists | pass or refusal | only a PR that bumps the Daedalus pin (`daedalusVersion`, or `company/daedalus.json` while Naive's legacy alias stands) may add entries to a shrink-only list; every other PR may only shrink it ([EE-371](../../../decisions/EE-371.json)) |
 | Publish package and release codemods | release tag, migration scripts | published package and codemod runner | not built (roadmap item `daedalus-release-migrations` and EE-368 point 3) |
+| Pack the kit | the source tree | one compiled tarball | it holds what its commands and rules reach and no more; a file of Naive that is not on the list in `packages/daedalus/scripts/pack.ts` stops the pack ([EE-790](../../../decisions/EE-790.json)) |
+| Run installed in another repository | the installed package, that repository | the same verdicts, or why a rule does not apply | its settings and lists are read from its own `.daedalus/` folder, never from Naive's ([ports](../../../../packages/daedalus/src/ports/README.md#installed-in-another-repository)) |
 | Run the pre-build whole-system verification | the Daedalus views at one `main` commit | findings list and one verdict, pass or blocked, naming the commit and the checked views | items WSV-1 to WSV-4 of [whole-system verification](../whole-system-verification/record.md); blocking classes and order per [EE-477](../../../decisions/EE-477.json); the verdict is the entry condition on `build` for feature builds ([EE-475](../../../decisions/EE-475.json)) |
 
 ### Authority
@@ -261,6 +263,7 @@ Read against [ISO/IEC 25010](ref:iso-iec-25010).
 
 | [EE-449](../../../decisions/EE-449.json) | `packages/daedalus` is published as `@mgnmty/daedalus` on GitHub Packages first, from `daedalus-release.yml` on the `daedalus-v<version>` tag with npm provenance, and mirrored to public npm only when an outside business asks to pin it; publishing needs a `--dry-run` tarball check and a canary corpus pass on the exact release commit, and runs only from a signed release tag on `main` | `needs-judgment` until the published package workflow and its safeguards are built |
 | [EE-450](../../../decisions/EE-450.json) | Every migration shipped with a Daedalus release is a pure, idempotent Effect transform under `packages/daedalus/src/migrations/<version>/`, with a `--dry-run` flag and a canary case proving the migrated tree passes the new rule | `needs-judgment` until the release codemod runner is built |
+| [EE-790](../../../decisions/EE-790.json) | Daedalus is a package a repository installs, proved in a repository other than Naive's; Torian is asked before the first version is published | `packages/daedalus/src/ports/package-test.ts` |
 
 Torian approved these two decisions on 2026-12-19 at 11:32Z, on the recommendations in pull request #988.
 

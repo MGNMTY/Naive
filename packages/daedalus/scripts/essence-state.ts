@@ -15,13 +15,14 @@ import { BUILD_DIRS } from "../src/builds.ts";
 import { thingsOf } from "../src/essence/build-things.ts";
 import { factsOf, linesOf } from "../src/essence/facts.ts";
 import { onGitHub, out, read, run } from "../src/essence/state.ts";
+import { mainRef, repository } from "../src/where.ts";
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const arg = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   await runMain(Effect.gen(function* () {
-    const base = arg("--base") ?? "origin/main", head = arg("--head") ?? "HEAD", pr = arg("--pr");
+    const base = arg("--base") ?? (yield* mainRef(root)), head = arg("--head") ?? "HEAD", pr = arg("--pr");
     if (pr !== undefined && !/^[1-9]\d*$/.test(pr)) return yield* new Refused({ rule: "usage", message: `--pr is a pull request number: got "${pr}"` });
     if ((yield* out(root, "git", ["diff", "--name-only", `${base}...${head}`])).trim() === "") { console.log("not a build (nothing changed): it has none of the four things"); return; }
     const ready = yield* preflight(root, base, head);

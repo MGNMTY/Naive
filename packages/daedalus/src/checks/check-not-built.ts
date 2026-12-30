@@ -38,6 +38,7 @@ import { CannotRun, type KernelError } from "../../../effect-base/src/errors.ts"
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { designPages, type Page } from "./gap-tables.ts";
+import { repository } from "../where.ts";
 
 /** The ledger: one file per line, under this directory. */
 export const LEDGER = "docs/debt/not-built";
@@ -300,7 +301,7 @@ export const checkNotBuilt = Effect.fnUntraced(function* (root: string): Effect.
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../../..", import.meta.url).pathname;
+  const root = repository();
   const args = process.argv.slice(2);
   const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const r = yield* checkNotBuilt(root);

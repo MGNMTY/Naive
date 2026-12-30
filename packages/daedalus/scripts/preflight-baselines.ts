@@ -28,6 +28,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { handOver, runMain } from "../../effect-base/src/run.ts";
+import { INSTALLED, listAt, mainRef, repository } from "../src/where.ts";
 
 /** A file a fix to a baseline may touch besides the docs: a glob, and when given, the only fields it may change. */
 export interface FixTarget { readonly paths: string; readonly fields?: readonly string[] }
@@ -55,32 +56,32 @@ const b = (file: string, check: string, fixes: readonly FixTarget[] = [], moves?
 /** Every shrink-only baseline in this repository, with the check that decides it. */
 export const BASELINES: readonly Baseline[] = [
   b("docs/master/no-spec-builds.json", "packages/daedalus/scripts/preflight.ts"),
-  b("packages/daedalus/src/consumer-readiness/unused.json", "packages/daedalus/src/consumer-readiness/check.ts"),
-  b("packages/daedalus/src/deletions.json", "packages/daedalus/src/deletions.ts"),
-  b("packages/daedalus/src/done/open.json", "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),
-  b("packages/daedalus/src/placement.json", "packages/daedalus/src/placement.ts"),
-  b("packages/daedalus/src/rules/sarif-validator-notes.json", "packages/daedalus/src/rules/sarif-validator-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }]),
-  b("packages/daedalus/src/rules/sarif-whole-run.json", "packages/daedalus/src/rules/sarif-findings-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }, { paths: "packages/daedalus/src/ports/kit.ts" }], ["rules"], "packages/daedalus/src/rules/registry.ts"),
-  b("packages/daedalus/src/research/practices.json", "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
-  b("packages/daedalus/src/root.json", "packages/daedalus/src/root.ts"),
-  b("packages/daedalus/scripts/roadmap-coverage.json", "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
+  b(listAt("packages/daedalus/src/consumer-readiness/unused.json"), "packages/daedalus/src/consumer-readiness/check.ts"),
+  b(listAt("packages/daedalus/src/deletions.json"), "packages/daedalus/src/deletions.ts"),
+  b(listAt("packages/daedalus/src/done/open.json"), "packages/daedalus/src/done/cli.ts", [{ paths: "test.ts" }, { paths: "packages/**/*-test.ts" }]),
+  b(listAt("packages/daedalus/src/placement.json"), "packages/daedalus/src/placement.ts"),
+  b(listAt("packages/daedalus/src/rules/sarif-validator-notes.json"), "packages/daedalus/src/rules/sarif-validator-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }]),
+  b(listAt("packages/daedalus/src/rules/sarif-whole-run.json"), "packages/daedalus/src/rules/sarif-findings-test.ts", [{ paths: "packages/daedalus/src/rules/sarif.ts" }, { paths: "packages/daedalus/src/ports/kit.ts" }], ["rules"], "packages/daedalus/src/rules/registry.ts"),
+  b(listAt("packages/daedalus/src/research/practices.json"), "packages/daedalus/src/research/check-practices.ts", [{ paths: "packages/**/*.practices.ts" }]),
+  b(listAt("packages/daedalus/src/root.json"), "packages/daedalus/src/root.ts"),
+  b(listAt("packages/daedalus/scripts/roadmap-coverage.json"), "packages/daedalus/scripts/roadmap-coverage.ts", [{ paths: "docs/master/roadmap/items/*.json", fields: ["builds"] }]),
   b("packages/daedalus/src/citations/", "packages/daedalus/src/citations.ts", [{ paths: "packages/naive/src/terms/standards/views/*.json", fields: ["standards"] }]),
-  b("packages/daedalus/src/checks/groundwork.json", "packages/daedalus/src/checks/check-groundwork.ts", [{ paths: "packages/**/*.design.ts" }]),
-  b("packages/daedalus/src/standard/coverage.json", "packages/daedalus/src/standard/coverage.ts"),
-  b("packages/daedalus/src/checks/contact-details.json", "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
-  b("packages/daedalus/src/checks/decision-enforcers.json", "packages/daedalus/src/checks/check-decisions.ts"),
+  b(listAt("packages/daedalus/src/checks/groundwork.json"), "packages/daedalus/src/checks/check-groundwork.ts", [{ paths: "packages/**/*.design.ts" }]),
+  b(listAt("packages/daedalus/src/standard/coverage.json"), "packages/daedalus/src/standard/coverage.ts"),
+  b(listAt("packages/daedalus/src/checks/contact-details.json"), "packages/daedalus/src/checks/check-contact-details.ts", [{ paths: "packages/naive/src/records/**/*.schema.json" }]),
+  b(listAt("packages/daedalus/src/checks/decision-enforcers.json"), "packages/daedalus/src/checks/check-decisions.ts"),
   b("packages/daedalus/src/checks/context-budgets/", "packages/daedalus/src/checks/check-context-budgets.ts", [{ paths: "AGENTS.md" }, { paths: "**/SKILL.md" }]),
   b("packages/daedalus/src/checks/design-docs/", "packages/daedalus/src/checks/check-design-docs.ts"),
-  b("packages/daedalus/src/checks/effect-foundation.json", "packages/daedalus/src/checks/check-effect-foundation.ts"),
+  b(listAt("packages/daedalus/src/checks/effect-foundation.json"), "packages/daedalus/src/checks/check-effect-foundation.ts"),
   b("packages/daedalus/src/checks/gap-table/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/gap-table-pages/", "packages/daedalus/src/checks/check-gap-table.ts"),
   b("packages/daedalus/src/checks/view-links/", "packages/daedalus/src/checks/check-view-interfaces.ts"),
-  b("packages/daedalus/scripts/decisions-unsettled.json", "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
-  b("packages/daedalus/scripts/daedalus-naive-boundary.json", "packages/daedalus/scripts/dependency-rules.ts"),
-  b("packages/daedalus/scripts/dependency-rules.json", "packages/daedalus/scripts/dependency-rules.ts"),
-  b("packages/daedalus/scripts/code-placement.json", "packages/daedalus/scripts/code-placement.ts"),
-  b("packages/daedalus/scripts/layer-rules.json", "packages/daedalus/scripts/layer-rules.ts"),
-  b("packages/daedalus/scripts/stack-rules.json", "packages/daedalus/scripts/stack-rules.ts"),
+  b(listAt("packages/daedalus/scripts/decisions-unsettled.json"), "packages/daedalus/scripts/decisions-unsettled.ts", [{ paths: "docs/decisions/EE-*.json" }]),
+  b(listAt("packages/daedalus/scripts/daedalus-naive-boundary.json"), "packages/daedalus/scripts/dependency-rules.ts"),
+  b(listAt("packages/daedalus/scripts/dependency-rules.json"), "packages/daedalus/scripts/dependency-rules.ts"),
+  b(listAt("packages/daedalus/scripts/code-placement.json"), "packages/daedalus/scripts/code-placement.ts"),
+  b(listAt("packages/daedalus/scripts/layer-rules.json"), "packages/daedalus/scripts/layer-rules.ts"),
+  b(listAt("packages/daedalus/scripts/stack-rules.json"), "packages/daedalus/scripts/stack-rules.ts"),
   b("packages/naive/src/checks/graph-coverage.json", "packages/naive/src/checks/check-graph-coverage.ts"),
   b("packages/naive/src/checks/element-imports.json", "packages/naive/src/checks/check-element-imports.ts", [{ paths: "packages/naive/src/functions/**/element.ts" }]),
   b("packages/naive/src/checks/registers-without-sources.json", "packages/naive/src/checks/check-document-sources.ts", [{ paths: "packages/naive/src/functions/*/document-sources.json" }]),
@@ -254,7 +255,7 @@ export function baselineFindings(registry: readonly Baseline[], seen: readonly S
   return out;
 }
 
-let ROOT = new URL("../../..", import.meta.url).pathname;
+let ROOT = repository();
 
 const git = Effect.fn("baselines.git")(function* (args: readonly string[]) {
   const r = yield* runProcess({ feature: "preflight", command: "git", args, cwd: ROOT });
@@ -331,7 +332,10 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
   for (const path of changedDecisions) decisions.push({ path, value: parse(yield* git(["show", `${head}:${path}`]).pipe(Effect.orElseSucceed(() => ""))) });
   const exempt = growthExemption(pinBumped, decisions);
   const there = (names: readonly string[], file: string): boolean => names.some((f) => (file.endsWith("/") ? f.startsWith(file) : f === file));
-  const findings = baselineFindings(BASELINES.filter((x) => there(files, x.file) || !there(own, x.file)), seen, exempt);
+  // Another repository keeps only some of these lists, so there one counts once the base or the head holds it.
+  const onBase = INSTALLED ? (yield* git(["ls-tree", "-r", "--name-only", base])).split("\n") : [];
+  const kept = INSTALLED ? BASELINES.filter((x) => there(own, x.file) || there(onBase, x.file)) : BASELINES;
+  const findings = baselineFindings(kept.filter((x) => there(files, x.file) || !there(own, x.file)), seen, exempt);
   if (exempt !== null && findings.length === 0) yield* Effect.log(`baselines: growth allowed because ${exempt}`);
   return findings;
 });
@@ -339,13 +343,12 @@ export const checkBaselines = Effect.fn("checkBaselines")(function* (base: strin
 if (import.meta.url === `file://${process.argv[1]}`) {
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");
-  const base = i >= 0 ? args[i + 1] : "origin/main";
   const hi = args.indexOf("--head");
   const head = hi >= 0 && args[hi + 1] ? args[hi + 1] : "HEAD";
   const ri = args.indexOf("--root");
   if (ri >= 0 && args[ri + 1]) ROOT = args[ri + 1];
   await runMain(Effect.gen(function* () {
-    const findings = yield* checkBaselines(base, head);
+    const findings = yield* checkBaselines(i >= 0 ? args[i + 1] : yield* mainRef(ROOT), head);
     if (handOver(findings, `${BASELINES.length} baselines registered`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ baselines: BASELINES.length, findings }, null, 2));
     else console.log(findings.length ? `baselines: ${findings.length} findings\n${findings.map((f) => `  ${f}`).join("\n")}` : `baselines: ${BASELINES.length} registered, none unregistered, none grew outside an upgrade, a signed baseline reset or a rule new in the change`);

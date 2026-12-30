@@ -98,7 +98,10 @@ export function sarifOf(reports: readonly RuleRunReport[], rules: readonly Rule[
       run.addResult(built);
     };
     const facts = { findingsCount: report.findingsCount, lands: report.lands, ...(report.baseline === null ? {} : { baseline: report.baseline }) };
-    if (report.findings === undefined) {
+    if (report.notApplicable !== undefined) {
+      // SARIF 3.27.9: the rule was not evaluated, because it does not apply to what was scanned.
+      add("notApplicable", "none", report.summary, facts);
+    } else if (report.findings === undefined) {
       // An advisory rule that found something is still `ok` to the dispatch; its exit code says what it found.
       const failed = !report.ok || report.exitCode !== 0;
       add(failed ? "fail" : "pass", failed ? failLevel(report.severity) : "none", report.summary, { [WHOLE_RUN]: true, ...facts });
