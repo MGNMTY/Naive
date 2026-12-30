@@ -708,7 +708,7 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
 /** The first day a build's plan line may carry for the build to be asked the two facts of EE-742. */
 export const ASKS_FROM = ASKED_FROM;
 
-/** The new builds asked the two facts: those whose plan line, on main, is dated on or after `from`. Pure. */
+/** The new builds asked the two facts: those whose plan line, on main or brought by the change itself, is dated on or after `from`. Pure. */
 export function askedByDate(builds: readonly { readonly id: string; readonly five_step: string }[], fresh: ReadonlySet<string>, fiveStep: ReadonlyMap<string, { readonly date: string }>, from: string = ASKS_FROM): Set<string> {
   return new Set(builds.filter((b) => fresh.has(b.id) && (fiveStep.get(b.five_step)?.date ?? "") >= from).map((b) => b.id));
 }

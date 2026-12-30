@@ -24,7 +24,7 @@ Ready means ready to start. What is checked after it has a state too, in the wor
 | Task | Identified, In Progress, Done | it realizes a view and names an acceptance test; it is taken; gate 6 passes and it is merged |
 | Bug | Detected, Located, Fixed, Closed | it is reported with a level; its file and line are known; a commit fixes it; a rerun no longer finds it |
 
-A build that is only a plan names no acceptance test, so its Task is done when it is merged.
+A build that is only a plan has nothing to test, so its Task needs no acceptance test and is done when it is merged (EE-742).
 
 ## 3. Rank
 
