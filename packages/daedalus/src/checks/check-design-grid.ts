@@ -35,6 +35,7 @@ import { definitionsOf, testsIn } from "../standard/plumbing.ts";
 import { importsOf, standInsReached } from "../standard/stand-ins.ts";
 import { cellName, cellsOwed, isOutside, layersOf, readDesign, readReceipt, type Design, type Layer, type Need, type Place, type Proof, type Receipt, type Requirement } from "../standard/shape.ts";
 import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 
 export const RULES = ["blank", "twice", "filler", "untouched", "plumbing", "proof"] as const;
 export type Rule = (typeof RULES)[number];
@@ -306,7 +307,7 @@ export const checkDesign = Effect.fn("designGrid.checkDesign")(function* (root: 
 
 const USAGE = "usage: node packages/daedalus/src/checks/check-design-grid.ts [<file> ...] [--root <dir>] [--json] [--landing]";
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2);
     const json = args.includes("--json"), landing = args.includes("--landing");

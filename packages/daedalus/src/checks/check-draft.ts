@@ -33,6 +33,7 @@ import { Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { FINDINGS_FLAG, findingsLine, type Found } from "../../../effect-base/src/findings.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { checkDesign, designsIn, loadDesign } from "./check-groundwork.ts";
 import { PARTITIONS } from "../manifest.ts";
 import { ASKS } from "../standard/aspects.ts";
@@ -257,7 +258,7 @@ export function parseArgs(argv: readonly string[]): { readonly file: string; rea
   return file === undefined ? null : { file, as, page, json };
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const all = Effect.gen(function* () {
     const { drafts, findings } = yield* checkEveryDraft();
     const says = `${drafts} design draft${drafts === 1 ? "" : "s"} checked: the pages of ${MASTER} that differ from main`;

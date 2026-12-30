@@ -28,6 +28,7 @@ import { Before, lacks, statementsIn, type Finding, type Neighbour, type World }
 import { loadUse } from "../groundwork/run-use.ts";
 import { Recording } from "../groundwork/use.ts";
 import { FINDINGS_FLAG } from "../../../effect-base/src/findings.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt } from "../where.ts";
 
 export const BASELINE = listAt("packages/daedalus/src/checks/groundwork.json");
@@ -143,7 +144,7 @@ const every = Effect.fnUntraced(function* () {
 
 const printed = (file: string, found: readonly Finding[]): string[] => [`${file}: ${found.length === 0 ? "its groundwork is there" : `REFUSED, ${found.length} thing${found.length === 1 ? " is" : "s are"} missing`}`, ...found.map((f) => `  ${f.rule}: ${f.message}`)];
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2), file = args.find((a) => !a.startsWith("--")), back = args.includes("--before");
     if (args.some((a) => a.startsWith("--") && a !== "--before" && a !== FINDINGS_FLAG) || (back && !file) || (file && !file.endsWith(".design.ts")))

@@ -21,6 +21,7 @@ import { Files } from "../../effect-base/src/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
 import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { PATTERNS } from "../../effect-base/src/standard-names.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { listAt } from "./where.ts";
 
 export const MASTER = "docs/master";
@@ -180,7 +181,7 @@ export const checkCitations = Effect.fn("daedalus.checkCitations")(function* (ro
   return findings(yield* readInput(root));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

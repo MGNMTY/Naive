@@ -17,6 +17,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { listAt } from "../where.ts";
 
 export const DIR = listAt("packages/daedalus/src/standard/coverage");
@@ -138,7 +139,7 @@ export const checkCoverage = Effect.fn("daedalus.checkCoverage")(function* (root
   return findings(yield* readInput(root, options.complete));
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const args = process.argv.slice(2);
   const at = args.indexOf("--root");
   const root = at >= 0 && args[at + 1] ? args[at + 1]! : process.cwd();

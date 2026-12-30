@@ -11,7 +11,7 @@
 // What it does not prove: that the steps are the ones a real person would take. A person reads the recording for that.
 import { existsSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
-import { pathToFileURL } from "node:url";
+import { fileURLToPath, pathToFileURL } from "node:url";
 import { Clock, Console, Deferred, Effect, Fiber, Queue, Ref, Schema, Stream } from "effect";
 import { ChildProcess, ChildProcessSpawner } from "effect/process";
 import type { BrowserContext, Page } from "playwright-core";
@@ -19,12 +19,13 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { NodeSpawner, Process } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { freshPostgres } from "./fresh-postgres.ts";
 import { asPage, filled, missingFrom, plain, steady, type Played, type Recording, Step, type Use, type World } from "./use.ts";
 
 const LONGEST = "2 minutes";
 /** Where this repository is on this machine, which a recording does not hold. */
-const HERE = new URL("../../../../", import.meta.url).pathname;
+const HERE = fileURLToPath(new URL("../../../../", import.meta.url));
 type Did = { readonly did: string; readonly exit: number | null; readonly saw: string; readonly picture?: Uint8Array; readonly failed?: string };
 
 const quoted = (s: string): string => (/^[\w@%+=:,./<>-]+$/.test(s) ? s : `'${s.replaceAll("'", `'\\''`)}'`);
@@ -162,7 +163,7 @@ const commitOf = Effect.fnUntraced(function* (dir: string) {
 
 export const nameOf = (file: string): string => basename(file).replace(/\.use\.ts$/, "");
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const args = process.argv.slice(2), file = args.find((a) => !a.startsWith("--"));
     if (!file || args.some((a) => a.startsWith("--") && a !== "--write")) return yield* new CannotRun({ message: "usage: node packages/daedalus/src/groundwork/run-use.ts <file.use.ts> [--write]" });

@@ -28,6 +28,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { viewId } from "../src/checks/check-design-docs-baseline.ts";
 import { listAt, repository } from "../src/where.ts";
 
@@ -158,7 +159,7 @@ export function report(r: Result): string[] {
   return [...r.problems.map((p) => `  ${p}`), r.problems.length ? `FAIL  stack register: ${r.problems.length} problem${r.problems.length === 1 ? "" : "s"}, ${summary}` : `pass  stack register: ${summary}`];
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = repository().replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     const r = yield* checkStackRegister(root);

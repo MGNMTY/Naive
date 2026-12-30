@@ -26,6 +26,7 @@ import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
 import { handOver, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { partitionViewOf } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 import { repository } from "../where.ts";
@@ -240,7 +241,7 @@ export const lostSentencesGate = Effect.fn("lostSentencesGate")(function* (root:
   return { lost, verdict: gateOf(lost, lines, { pages, inForce }) };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = repository();
   const args = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };

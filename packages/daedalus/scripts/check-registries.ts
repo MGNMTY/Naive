@@ -17,6 +17,7 @@ import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { handOver, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
 import { listAt, mainRef, repository } from "../src/where.ts";
 
@@ -132,7 +133,7 @@ export function report(r: Result, all: boolean): string[] {
   return out;
 }
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   const root = repository().replace(/\/$/, "");
   const args = process.argv.slice(2);
   const i = args.indexOf("--base");

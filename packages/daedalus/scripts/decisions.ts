@@ -17,6 +17,7 @@ import { Files, readJson } from "../../effect-base/src/fs.ts";
 import { FINDINGS_FLAG } from "../../effect-base/src/findings.ts";
 import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../effect-base/src/decision-log.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { DECISION_SCHEMA, kitFile, repository } from "../src/where.ts";
 
 const args = process.argv.slice(2);
@@ -48,4 +49,4 @@ const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(fun
   console.log(`${DECISION_DIR}/ composes ${log.entries.length} decisions`);
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) await runMain(program);
+if (import.meta.url === startedAs()) await runMain(program);

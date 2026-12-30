@@ -13,6 +13,7 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { readJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { handOver, runMain } from "../../effect-base/src/run.ts";
+import { startedAs } from "../../effect-base/src/started.ts";
 import { listAt } from "./where.ts";
 
 /** The list beside this file. */
@@ -61,7 +62,7 @@ export const checkRoot = Effect.fn("daedalus.checkRoot")(function* (root: string
   return rootErrors(git.stdout.split("\n").filter(Boolean), list);
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const errors = yield* checkRoot(process.cwd());
     if (handOver(errors)) return;

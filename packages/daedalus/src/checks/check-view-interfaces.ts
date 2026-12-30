@@ -31,6 +31,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { MASTER, readViews, root, viewId, type View } from "./check-design-docs-baseline.ts";
 import { NOT_VIEWS } from "../manifest.ts";
 import { readKeyedLists, writeKeyedLists } from "../baseline-shards.ts";
@@ -232,7 +233,7 @@ export const checkViewInterfaces = Effect.fn("checkViewInterfaces")(function* ()
   return { views: faces.length, edges: edgesOf(faces), unlinked, listed, errors: [...ruleFindings(faces), ...compareLinks(unlinked, listed)] };
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) {
+if (import.meta.url === startedAs()) {
   await runMain(Effect.gen(function* () {
     const r = yield* checkViewInterfaces();
     if (process.argv.includes("--fix")) {

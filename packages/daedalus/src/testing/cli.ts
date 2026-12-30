@@ -14,6 +14,7 @@ import { Effect } from "effect";
 import { resolve } from "node:path";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
+import { startedAs } from "../../../effect-base/src/started.ts";
 import { lineOf } from "./case.ts";
 import { coverage } from "./coverage.ts";
 import { carryOut, openIssues } from "./github.ts";
@@ -80,4 +81,4 @@ const main = Effect.gen(function* () {
   return yield* new CannotRun({ message: "usage: cli.ts canary|health|due (see the header of packages/daedalus/src/testing/cli.ts)" });
 });
 
-if (import.meta.url === `file://${process.argv[1]}`) await runMain(main);
+if (import.meta.url === startedAs()) await runMain(main);
