@@ -22,6 +22,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { elementModules } from "./element-modules.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const FUNCTIONS = "packages/naive/src/functions";
@@ -85,6 +86,7 @@ const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effe
   }
   if (print) for (const k of KINDS) yield* out(`${String(now[k]).padStart(5)}  ${k}`);
   const problems = stringProblems(now, baseline);
+  if (handOver(problems, KINDS.map((k) => `${now[k]} ${k}`).join(", "))) return;
   if (problems.length > 0) {
     for (const p of problems) yield* out(`FAIL  ${p}`);
     return yield* new Refused({ rule: "string-references", message: `${problems.length} kinds of string reference grew` });

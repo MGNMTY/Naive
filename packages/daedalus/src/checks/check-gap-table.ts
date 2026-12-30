@@ -40,7 +40,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readMembers, writeMembers } from "../baseline-shards.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { BLOCK_KINDS, KINDS } from "../../../naive/src/engine/kinds/index.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { ownRows, SHARED_HEADING, type OwnRow } from "./shared-gap-rows.ts";
@@ -208,6 +208,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const views = r.subjects.filter((s) => s.startsWith("view:")).length;
     const open = r.tables.flatMap((t) => t.rows).filter((x) => x.state === "open").length;
     const ownPages = r.pages.filter((p) => p.tables.length > 0).length, behavior = r.pages.filter((p) => p.behavior).length;
+    if (handOver(r.errors, `${r.subjects.length} subjects and ${r.pages.length} pages under views`)) return;
     if (json) console.log(JSON.stringify({ subjects: r.subjects.length, views, kinds: r.kinds.length, tables: r.tables.map((t) => t.subject), open_rows: open, missing: r.listed.missing.length, pages: r.pages.length, pages_with_table: ownPages, pages_with_behavior: behavior, pages_missing: r.pagesListed.missing.length, errors: r.errors }, null, 2));
     else {
       console.log(`gap tables: ${r.subjects.length} subjects (${views} views, ${r.kinds.length} kinds), ${have.size} with a table (${[...have].join(", ")}), ${open} open rows, ${r.listed.missing.length} listed as missing`);

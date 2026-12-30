@@ -5,7 +5,7 @@
 
 import { Effect, type Layer } from "effect";
 import { NodeFs } from "../../effect-base/src/fs.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { checkExtensions } from "../../naive/src/engine/kinds/extension-install-check.ts";
 import { bundle } from "../../naive/src/platform/extensions/bundled.ts";
 import { DAEDALUS } from "../src/extension.ts";
@@ -16,6 +16,7 @@ export const daedalusBundle: Layer.Layer<never> = bundle([DAEDALUS]);
 if (import.meta.url === `file://${process.argv[1]}`) {
   await runMain(Effect.gen(function* () {
     const found = yield* checkExtensions().pipe(Effect.provide(daedalusBundle));
+    if (handOver(found.map((p) => `${p.rule} ${p.extension}: ${p.detail}`))) return;
     console.log(`extensions: 1 bundled, ${found.length} broken rules`);
     for (const p of found) console.log(`  ${p.rule} ${p.extension}: ${p.detail}`);
     if (found.length) process.exitCode = 1;

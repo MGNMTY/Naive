@@ -16,7 +16,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files, writeJson } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 
 export const DIR = "packages/daedalus/src/standard/coverage";
 export const LIST = "packages/daedalus/src/standard/coverage.json";
@@ -149,6 +149,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const f = findings(input);
+    if (handOver(f, `${input.indexes.length} standards`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ findings: f }, null, 2));
     else {
       for (const idx of input.indexes) {

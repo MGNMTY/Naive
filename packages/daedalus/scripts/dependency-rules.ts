@@ -39,6 +39,7 @@ import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { handOver } from "../../effect-base/src/run.ts";
 
 export type Bound = { readonly units: readonly string[]; readonly why: string };
 export type ForbiddenBound = { readonly baseline?: string; readonly why: string };
@@ -324,8 +325,9 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
     console.log(`cycles: ${JSON.stringify(cycles(g))}`);
   } else {
     const findings = check(root);
-    for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
-    if (findings.length) process.exit(1);
-    console.log("pass  dependency rules: no new cycle between units, nothing that ships imports a test, leaf folders import nothing else, bounded folders import only the units they name, private folders are imported only through their front door, one version per shared dependency");
+    const asked = handOver(findings.map((f) => `${f.rule}: ${f.detail}`));
+    if (!asked) for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
+    if (!asked && findings.length) process.exit(1);
+    if (!asked) console.log("pass  dependency rules: no new cycle between units, nothing that ships imports a test, leaf folders import nothing else, bounded folders import only the units they name, private folders are imported only through their front door, one version per shared dependency");
   }
 }

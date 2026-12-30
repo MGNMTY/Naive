@@ -26,3 +26,12 @@ export const findingsLine = (findings: readonly Found[], says?: string): string 
 
 /** Reads what a check printed, or undefined when it is not findings. Pure. */
 export const readFindings = (stdout: string): Findings | undefined => Option.getOrUndefined(Schema.decodeUnknownOption(Line)(stdout.trim()));
+
+/** A file named where a finding's words begin, after a rule's name if there is one: `docs/a.md:3: ...` or `present: src/b.ts names ...`. */
+const LEADS = /^(?:[a-z][a-z-]*: )?((?:[\w@~.[\]-]+\/)*[\w@~.[\]-]*\.[A-Za-z][A-Za-z0-9]*)(?::([1-9]\d*))?(?![\w/])/;
+
+/** One finding from the line a check says it in. The words stay whole; the file and line are taken from where they begin. Pure. */
+export const foundAt = (said: string): Found => {
+  const at = LEADS.exec(said);
+  return { message: said, ...(at?.[1] === undefined ? {} : { file: at[1] }), ...(at?.[2] === undefined ? {} : { line: Number(at[2]) }) };
+};

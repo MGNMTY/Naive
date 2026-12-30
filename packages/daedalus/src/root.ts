@@ -7,7 +7,12 @@
 // EE-471 places the canonical Daedalus repository manifest at daedalus.manifest.json at the repo root, so every
 // Daedalus-managed repository may carry that file without adding it to the shrink-only root.json baseline.
 
-import { Schema } from "effect";
+import { join } from "node:path";
+import { Effect, Schema } from "effect";
+import { CannotRun } from "../../effect-base/src/errors.ts";
+import { readJson } from "../../effect-base/src/fs.ts";
+import { runProcess } from "../../effect-base/src/process.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 
 /** The list beside this file. */
 export const ROOT_LIST = "packages/daedalus/src/root.json";
@@ -44,4 +49,23 @@ export function rootErrors(files: readonly string[], list: RootList): string[] {
 /** The folders and files `head` adds to `base`: the list may only shrink, so any is a failure. Pure. */
 export function rootAdded(base: RootList, head: RootList): string[] {
   return [...head.folders.filter((f) => !base.folders.includes(f)), ...head.files.filter((f) => !base.files.includes(f))];
+}
+
+/** The check at `root`: what git lists there, against the list. */
+export const checkRoot = Effect.fn("daedalus.checkRoot")(function* (root: string): Effect.fn.Return<readonly string[], CannotRun, "kernel/Files" | "kernel/Process"> {
+  const cannot = (what: string) => (e: { readonly message: string }) => new CannotRun({ message: `${what}: ${e.message}`, cause: e });
+  const git = yield* runProcess({ feature: "daedalus root", command: "git", args: ["ls-files", "--cached", "--others", "--exclude-standard"], cwd: root }).pipe(Effect.mapError(cannot("git ls-files")));
+  if (git.status !== 0) return yield* new CannotRun({ message: `git ls-files at ${root}: ${git.stderr.trim()}` });
+  const list = yield* readJson(join(root, ROOT_LIST)).pipe(Effect.flatMap(Schema.decodeUnknownEffect(RootList)), Effect.mapError(cannot(ROOT_LIST)));
+  return rootErrors(git.stdout.split("\n").filter(Boolean), list);
+});
+
+if (import.meta.url === `file://${process.argv[1]}`) {
+  await runMain(Effect.gen(function* () {
+    const errors = yield* checkRoot(process.cwd());
+    if (handOver(errors)) return;
+    for (const e of errors) console.error(`FAIL  ${e}`);
+    if (errors.length > 0) process.exitCode = 1;
+    else console.log("pass  every file and folder at the root is one the list names");
+  }));
 }

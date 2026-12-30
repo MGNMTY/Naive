@@ -16,7 +16,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { globRegExp } from "../../naive/src/records/index.ts";
 
 export const MANIFEST = "packages/daedalus/scripts/registries.json";
@@ -139,6 +139,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   const program = Effect.gen(function* () {
     const r = yield* checkRegistries(root, i >= 0 ? args[i + 1] : "origin/main", all);
     if (args.includes("--owed")) { for (const c of new Set(r.owed.map((o) => o.check))) console.log(c); return; }
+    if (!all && handOver([...r.problems.map((p) => ({ message: p, file: MANIFEST })), ...r.unlisted.map((u) => ({ message: `${u.registry}: ${u.file}: ${u.says}`, file: u.file }))], `${r.files} new file(s)`)) return;
     if (args.includes("--json")) console.log(JSON.stringify(r, null, 2));
     else for (const line of report(r, all)) console.log(line);
     if (r.problems.length || (!all && r.unlisted.length)) process.exitCode = 1;

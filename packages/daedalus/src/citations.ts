@@ -19,7 +19,7 @@ import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { readKeyedLists, writeKeyedLists } from "./baseline-shards.ts";
-import { describe, runMain } from "../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../effect-base/src/run.ts";
 import { PATTERNS } from "../../naive/src/terms/standards/check-adopted.ts";
 
 export const MASTER = "docs/master";
@@ -191,6 +191,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const f = findings(input);
+    if (handOver(f, `${input.docs.length} docs and ${input.records.size} records read`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ findings: f }, null, 2));
     else {
       const listed = Object.values(input.baseline.unlinked).reduce((n, c) => n + c.length, 0);

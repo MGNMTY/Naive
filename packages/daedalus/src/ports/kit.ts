@@ -8,7 +8,7 @@ import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { Process } from "../../../effect-base/src/process.ts";
 import { checkConfigManifest, type ManifestFinding } from "../checks/check-config-manifest.ts";
 import { dispatchRule, type Range, rangeProblem, type RuleRunReport } from "../rules/dispatch.ts";
-import { listRules, RULES, type RuleFilter } from "../rules/registry.ts";
+import { findRule, listRules, RULES, type RuleFilter } from "../rules/registry.ts";
 import { type CouldNotRun, sarifOf } from "../rules/sarif.ts";
 import type { Rule } from "../rules/schema.ts";
 import { checkEveryModel, TLC } from "../testing/every-model.ts";
@@ -94,6 +94,15 @@ export const DaedalusKitLive: Layer.Layer<
       );
     };
 
+    /** A check's words may begin with a name that is no file at the root: a decision's id, or a file that is gone. Only a file that is there is an address in the log; the words keep the name. */
+    const whereThere = Effect.fnUntraced(function* (root: string, report: RuleRunReport) {
+      if (report.findings === undefined) return report;
+      const findings = yield* Effect.forEach(report.findings, (f) =>
+        f.file === undefined || f.file.split("/").includes("..") ? Effect.succeed({ message: f.message })
+          : Effect.map(fs.exists(join(root, f.file)), (there) => (there ? f : { message: f.message })));
+      return { ...report, findings };
+    });
+
     const checkRuleAt = (root: string, idOrLocal: string, range?: Range): Effect.Effect<RuleRunReport, CannotRun | Refused> =>
       dispatchRule(idOrLocal, {
         root,
@@ -117,6 +126,7 @@ export const DaedalusKitLive: Layer.Layer<
             ),
         },
       }).pipe(
+        Effect.flatMap((report) => (findRule(idOrLocal)?.run._tag === "command" && report.id !== "daedalus:config-manifest" ? whereThere(root, report) : Effect.succeed(report))),
         Effect.provide(procLayer),
         Effect.withSpan("daedalus.kit.check.run", { attributes: { root, rule: idOrLocal } }),
       );

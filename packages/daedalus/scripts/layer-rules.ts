@@ -23,6 +23,7 @@ import { existsSync, readFileSync, statSync } from "node:fs";
 import { dirname, join, normalize, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import { CODE, specifiers, tracked } from "./dependency-rules.ts";
+import { handOver } from "../../effect-base/src/run.ts";
 
 export type Layer = "A" | "B" | "C" | "D";
 export type LayerMap = {
@@ -133,8 +134,9 @@ if (process.argv[1] && relative(process.argv[1], fileURLToPath(import.meta.url))
     for (const line of report(found, known)) console.log(line);
   } else {
     const findings = check(found, map, known);
-    for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
-    if (findings.length) process.exit(1);
-    console.log(`pass  layer rules: every source file has a layer, and no import goes the wrong way beyond the ${known.edges.length} listed in packages/daedalus/scripts/layer-rules.json`);
+    const asked = handOver(findings.map((f) => `${f.rule}: ${f.detail}`), `${known.edges.length} wrong-way imports listed in packages/daedalus/scripts/layer-rules.json`);
+    if (!asked) for (const f of findings) console.log(`FAIL  ${f.rule}: ${f.detail}`);
+    if (!asked && findings.length) process.exit(1);
+    if (!asked) console.log(`pass  layer rules: every source file has a layer, and no import goes the wrong way beyond the ${known.edges.length} listed in packages/daedalus/scripts/layer-rules.json`);
   }
 }

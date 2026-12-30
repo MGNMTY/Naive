@@ -27,6 +27,7 @@ import { runMain } from "../core/effect/run.ts";
 import { isProposed, isVerified } from "../functions/metamodel/element.ts";
 import { isComputation } from "../records/computation.ts";
 import { isOwed, type Owed } from "../records/record-type.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 
@@ -179,6 +180,7 @@ const check = Effect.fnUntraced(function* (as: "text" | "json" | "report"): Effe
   const files = yield* (yield* VentureFs).list(join(ROOT, TYPES)).pipe(Effect.mapError((e) => new CannotRun({ message: `${TYPES}: ${String(e)}` })));
   const records = new Set(files.flatMap((f) => f.endsWith(".record.ts") ? [f.slice(0, -".record.ts".length)] : []));
   const problems = [...contradictions(uses, { records, computations }), ...staleProblems(yield* readJson<Report>(REPORT), now)];
+  if (handOver(problems)) return;
   const things = thingsOf(uses);
   const kinds = KINDS.map((k) => [k, things.filter((t) => t.kind === k)] as const).filter(([, of]) => of.length > 0);
   if (as === "json") {

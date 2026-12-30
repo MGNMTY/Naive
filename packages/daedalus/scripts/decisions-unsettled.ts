@@ -10,7 +10,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files, readJson, writeJson } from "../../effect-base/src/fs.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 
 export const BASELINE = "packages/daedalus/scripts/decisions-unsettled.json";
 export const DECISIONS = "docs/decisions";
@@ -67,6 +67,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const bad = problems(base.unsettled, now);
+    if (handOver(bad, `${Object.keys(now).length} decision(s) on main not in force`)) return;
     console.log(`decisions unsettled: ${Object.keys(now).length} decision(s) on main not in force; ${bad.length ? "problems below" : `every one listed in ${BASELINE}`}`);
     for (const p of bad) console.log(`  ${p}`);
     process.exitCode = bad.length ? 1 : 0;

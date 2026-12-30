@@ -32,12 +32,13 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { nowIso } from "../../../naive/src/platform/clock.ts";
 import { findPins, formatLock, hashLines, LOCK, matchEntries, repin, stateOf, type LockEntry, type Pin } from "./doc-pins.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const argv = process.argv.slice(2);
 const valued = ["--root", "--by", "--confirm", "--lock", "--pin-root"];
 const opt = (k: string) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
 const repo = opt("--root") ?? new URL("../../../..", import.meta.url).pathname;
-const only = argv.filter((a, i) => !valued.includes(a) && !valued.includes(argv[i - 1]) && a !== "--fix-pins" && a !== "--renumber-pins");
+const only = argv.filter((a, i) => !valued.includes(a) && !valued.includes(argv[i - 1]) && a !== "--fix-pins" && a !== "--renumber-pins" && a !== "--findings");
 const read = (p: string) => readFileSync(join(repo, p), "utf8");
 
 const walk = (d: string): string[] => !existsSync(d) ? [] : readdirSync(d, { withFileTypes: true }).flatMap((e) =>
@@ -265,7 +266,9 @@ if (fixing || renumbering || confirmAt) {
   writeFileSync(lockFile, formatLock([...[...next.values()].filter((e): e is LockEntry => e !== null), ...added]));
 }
 
+if (!handOver(failures, `${claims} claims in ${docs.length} docs, ${pins.length} pinned to lines`)) {
 for (const x of warnings) console.log(`warn  ${x}`);
 for (const x of failures) console.log(x);
 console.log(`${failures.length ? "FAIL" : "pass"}  ${claims} claims in ${docs.length} docs checked against the code, ${pins.length} pinned to lines (${fresh} fresh)${failures.length ? `, ${failures.length} failing` : ""}`);
 process.exit(failures.length ? 1 : 0);
+}

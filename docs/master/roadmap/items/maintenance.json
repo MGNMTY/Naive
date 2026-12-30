@@ -257,7 +257,8 @@
     "pins-left-alone",
     "erased-words-leave-the-files",
     "section-filter",
-    "check-every-design-and-model"
+    "check-every-design-and-model",
+    "each-finding-its-own-result"
   ],
   "agreed_by": "cmsg_01TRojivaFzywKqAKrsycdv8Y179s9CnHEQ6f3bqWdhkTM"
 }

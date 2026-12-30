@@ -13,7 +13,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { readKeyedNumbers, writeKeyedNumbers } from "../baseline-shards.ts";
 import { NOT_VIEWS } from "../manifest.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../../effect-base/src/run.ts";
 
 const root = process.env.EE_ROOT?.replace(/\/?$/, "/") ?? new URL("../../../..", import.meta.url).pathname;
 /** The shrink-only list of oversized files, one shard per file under this directory (baseline-shards.ts). */
@@ -110,6 +110,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const errors = compareBudgets(sizes, listed);
+    if (handOver(errors, `${sizes.size} files under a budget`)) return;
     if (json) console.log(JSON.stringify({ files: sizes.size, listed: Object.keys(listed.over).length, errors }, null, 2));
     else {
       console.log(`context budgets: ${sizes.size} files under a budget, ${Object.keys(listed.over).length} listed over it in ${LIST}${errors.length ? "" : "; pass"}`);

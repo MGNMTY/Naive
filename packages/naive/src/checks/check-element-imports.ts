@@ -21,6 +21,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { elementModules } from "./element-modules.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const FUNCTIONS = "packages/naive/src/functions";
@@ -105,6 +106,7 @@ const check = Effect.fnUntraced(function* (lower: boolean, print: boolean): Effe
   }
   if (print) for (const [fn, n] of Object.entries(now)) yield* out(`${String(n).padStart(5)}  ${fn}`);
   const problems = importProblems(findings, baseline);
+  if (handOver(problems, `${sources.length} element modules`)) return;
   if (problems.length > 0) {
     for (const p of problems.slice(0, 50)) yield* out(`FAIL  ${p}`);
     return yield* new Refused({ rule: "element-imports", message: `${problems.length} element import problems` });

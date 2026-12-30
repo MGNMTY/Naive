@@ -1,0 +1,58 @@
+{
+  "id": "each-finding-its-own-result",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-each-finding-its-own-result",
+  "decisions": [
+    "EE-730",
+    "EE-762",
+    "EE-354"
+  ],
+  "no_design": "It gives every written check the form in which two checks already hand over their findings, and gives the root rule the entry point it lacked. It adds no node kind, statechart, record type or layer of a business, so there is no design module to name.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-730",
+        "case": "a finding's file and line are read from where its words begin, after a rule's name if there is one, and its words stay whole",
+        "test": "packages/daedalus/src/rules/findings-each-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "every rule in force whose check is written gives a result for each finding",
+        "test": "packages/daedalus/src/rules/findings-each-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "a finding keeps its file only when that file is there, and keeps its words either way",
+        "test": "packages/daedalus/src/rules/findings-each-test.ts"
+      },
+      {
+        "source": "EE-354",
+        "case": "the root rule reads the root: a file its list does not name and a listed one that is gone are each a finding",
+        "test": "packages/daedalus/src/rules/findings-each-test.ts"
+      },
+      {
+        "source": "EE-354",
+        "case": "the root rule could not run where git lists nothing for it",
+        "test": "packages/daedalus/src/rules/findings-each-test.ts"
+      },
+      {
+        "source": "EE-730",
+        "case": "a decision taken out and a commit undone are one finding each",
+        "test": "packages/daedalus/src/rules/findings-each-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/rules/findings-each-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/rules/findings-each-test.ts"
+    ],
+    "agreed_by": "EE-730"
+  }
+}

@@ -12,9 +12,10 @@ import { Effect } from "effect";
 import { join } from "node:path";
 import { CannotRun, Refused, type KernelError } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import { COMBINED_LOG, DECISION_DIR, readDecisionLog } from "../../../packages/naive/src/engine/decision-log.ts";
 import { validateValue } from "../../../packages/naive/src/records/validate.ts";
+import { FINDINGS_FLAG } from "../../effect-base/src/findings.ts";
 
 const args = process.argv.slice(2);
 const at = args.indexOf("--root");
@@ -23,15 +24,20 @@ const root = at >= 0 ? args[at + 1] : new URL("../../..", import.meta.url).pathn
 const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
   const fs = yield* Files;
   if (yield* fs.exists(join(root, COMBINED_LOG))) {
+    if (handOver([{ message: `${COMBINED_LOG} is back`, file: COMBINED_LOG }])) return;
     return yield* new Refused({
       rule: "combined-ledger",
       message: `${COMBINED_LOG} is back. Readers compose ${DECISION_DIR}/<id>.json. Delete the combined file.`,
     });
   }
-  const log = yield* readDecisionLog(root);
+  const asked = process.argv.includes(FINDINGS_FLAG);
+  const log = yield* readDecisionLog(root).pipe(Effect.catchTag("CannotRun", (e) => (asked ? Effect.succeed(e.message) : Effect.fail(e))));
+  if (typeof log === "string") { handOver([log]); return; }
   const value: unknown = JSON.parse(log.bytes);
   const checked = validateValue("decision.schema.json", value);
+  if (checked.status !== 0 && handOver([(checked.stdout + checked.stderr).trim()])) return;
   if (checked.status !== 0) return yield* new CannotRun({ message: (checked.stdout + checked.stderr).trim() });
+  if (handOver([], `${log.entries.length} decisions`)) return;
   console.log(`${DECISION_DIR}/ composes ${log.entries.length} decisions`);
 });
 

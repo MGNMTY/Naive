@@ -23,6 +23,7 @@ import { VentureFs } from "../core/effect/fs.ts";
 import { out } from "../core/effect/print.ts";
 import { runMain } from "../core/effect/run.ts";
 import { FUNCTIONS, lowered, processOf, tally, type Places } from "./check-program-places.ts";
+import { handOver } from "../../../effect-base/src/run.ts";
 
 const ROOT = fileURLToPath(new URL("../../../..", import.meta.url));
 export const BASELINE = "packages/naive/src/checks/request-names.json";
@@ -106,6 +107,7 @@ const check = Effect.fnUntraced(function* (lower: boolean): Effect.fn.Return<voi
   const baseline = JSON.parse(yield* io(fs.readText(join(ROOT, BASELINE)))) as Baseline;
   if (lower) return yield* out(JSON.stringify({ ...baseline, names: lowered(tally(found), baseline.names) }, null, 2));
   const problems = nameProblems(found, baseline.names);
+  if (handOver(problems, `${names.length} function files read`)) return;
   for (const p of problems) yield* out(`FAIL  ${p}`);
   if (problems.length > 0) return yield* new Refused({ rule: "request-names", message: `${problems.length} requests not named after the record wanted` });
   yield* out(`pass  ${names.length} function files read; ${found.length} requests are still named another way, all listed in ${BASELINE}`);

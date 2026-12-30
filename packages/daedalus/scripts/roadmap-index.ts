@@ -11,7 +11,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { PATTERNS } from "../../../packages/naive/src/terms/standards/check-adopted.ts";
 import { NodeFs, Files } from "../../effect-base/src/fs.ts";
-import { runMain } from "../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../effect-base/src/run.ts";
 import type { PhaseRead } from "./roadmap-exit.ts";
 import { openText, roadmapState, type Item, type ItemState, type PhaseState, type Roadmap } from "./roadmap-state.ts";
 
@@ -98,6 +98,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       return;
     }
     const committed = (yield* fs.exists(path)) ? yield* fs.readText(path) : "";
+    if (handOver(committed === text ? [] : [`${INDEX} is not the generated master roadmap index. Regenerate it with: node packages/daedalus/scripts/roadmap-index.ts`])) return;
     if (committed === text) { console.log(`pass  ${INDEX} is the generated master roadmap index`); return; }
     console.log(`FAIL  ${INDEX} is not the generated master roadmap index. Regenerate it with: node packages/daedalus/scripts/roadmap-index.ts`);
     process.exitCode = 1;

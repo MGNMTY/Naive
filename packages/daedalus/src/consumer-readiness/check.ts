@@ -7,7 +7,7 @@ import { join } from "node:path";
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 import { edgesOf, readFaces, type Edge } from "../checks/check-view-interfaces.ts";
 import { RULES } from "../rules/registry.ts";
 import {
@@ -248,6 +248,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         return;
       }
 
+      if (handOver(report.findings, `${report.capabilities.length} capabilities`)) return;
       if (args.includes("--json")) {
         console.log(JSON.stringify(report, null, 2));
       } else {

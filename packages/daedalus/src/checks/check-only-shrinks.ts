@@ -19,7 +19,7 @@
 import { Effect } from "effect";
 import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../../effect-base/src/run.ts";
 import { anchorOf, entryId, LEDGER } from "./check-not-built.ts";
 import { MASTER, tablesIn } from "./gap-tables.ts";
 
@@ -142,6 +142,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     const base = flag("--base");
     if (base === undefined) return yield* new Refused({ rule: "usage", message: "name the base with --base", hint: "node packages/daedalus/src/checks/check-only-shrinks.ts --base <ref> [--head <ref>]" });
     const { was, now, added: found } = yield* onlyShrinks(root, base, head);
+    if (handOver(found, `${now.rows.length} open questions and ${now.entries.length} not-built lines at the head`)) return;
     if (found.length === 0) return console.log(`pass  only shrinks: ${was.rows.length} open questions at the base and ${now.rows.length} at the head, ${was.entries.length} not-built lines and ${now.entries.length}, none new`);
     console.log(`FAIL  only shrinks: ${found.length} new open question(s) or line(s) that say a thing is not built`);
     for (const f of found) console.log(`  ${f}`);

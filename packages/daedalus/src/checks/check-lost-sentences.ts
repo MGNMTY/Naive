@@ -25,7 +25,7 @@ import { Effect, Schema } from "effect";
 import { CannotRun, Refused } from "../../../effect-base/src/errors.ts";
 import { Files } from "../../../effect-base/src/fs.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
-import { runMain } from "../../../effect-base/src/run.ts";
+import { handOver, runMain } from "../../../effect-base/src/run.ts";
 import { partitionViewOf } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
 
@@ -248,6 +248,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (base === undefined) return yield* new Refused({ rule: "usage", message: "name the base with --base", hint: "node packages/daedalus/src/checks/check-lost-sentences.ts --base <ref> [--head <ref>] [--body <file>]" });
     const body = file === undefined ? "" : yield* (yield* Files).readText(resolve(file)).pipe(Effect.mapError((e) => new CannotRun({ message: `${file}: ${e.message}` })));
     const r = yield* lostSentencesGate(root, base, flag("--head") ?? "HEAD", body);
+    if (handOver(r.verdict.failing, `${r.lost.length} sentence(s) of the design gone from their view`)) return;
     for (const line of verdictLines(r.lost, r.verdict)) console.log(line);
     if (r.verdict.failing.length > 0) process.exitCode = 1;
   }));

@@ -22,7 +22,7 @@ import { join } from "node:path";
 import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
-import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { describe, handOver, runMain } from "../../../effect-base/src/run.ts";
 
 export const LIST = "packages/daedalus/src/checks/contact-details.json";
 /** Where the product's record schemas live: every `*.schema.json` under this folder, at any depth. */
@@ -159,6 +159,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       console.log(`contact details: --fix lowered ${LIST} to the findings still present; it never adds a line`);
       return;
     }
+    if (handOver(r.errors, `${r.found.length} contact detail field(s) of another shape, listed in ${LIST}`)) return;
     if (args.includes("--json")) console.log(JSON.stringify({ found: r.found, errors: r.errors }, null, 2));
     else {
       console.log(`contact details: ${r.found.length} finding(s); ${r.errors.length ? "new or stale lines below" : `all listed in ${LIST}`}`);
