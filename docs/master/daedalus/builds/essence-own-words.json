@@ -39,7 +39,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/the-standard-test.ts"
     ],
-    "skeleton": "",
+    "skeleton": "d7144e9e089a99dfa1f815d9f9feef7115215a24",
     "frozen": [
       "packages/daedalus/src/essence/the-standard-test.ts"
     ],

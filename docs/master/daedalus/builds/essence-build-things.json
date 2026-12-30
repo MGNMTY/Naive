@@ -80,6 +80,18 @@
         "at": "b6729c94bb1205283d01e9e0c7ea125d5c6a4593",
         "what": "Housekeeping. A build record has fields for the two answers now (EE-742), so the case that said no day is set asks for the day, 2026-12-29, and that a build planned from it is asked and one planned earlier is not. The date is the plan line's, where it was the record's first commit, because EE-742 says so. The case that both answers are open when a record says nothing keeps its assertion and also asks that a record which answers is read as it stands. No case is removed, so nothing is asked less.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "at": "d7144e9e089a99dfa1f815d9f9feef7115215a24",
+        "what": "Housekeeping, and a new line in a list. The items it names are in the standard's own words (EE-788) where they were in ours. The list of items left out gains the one that asks whether a task is for a team, a group or one person, which EE-736 left out and the list lacked. Every case asserts what it asserted before.",
+        "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "d7144e9e089a99dfa1f815d9f9feef7115215a24",
+        "what": "Housekeeping, and extra cases. The items in the printed lines are in the standard's own words (EE-788) where they were in ours. The lines also say how many items of the standard have no answer yet, and the last case compares all of the lines where it compared the first three. No case is removed.",
+        "agreed_by": "EE-689"
       }
     ]
   }
