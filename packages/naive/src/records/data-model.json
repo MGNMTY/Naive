@@ -11939,6 +11939,10 @@
       "reason": "One line of a living doc that says a thing is not built, with its hash and the workstream that owns it. The directory is the ledger, read by packages/daedalus/src/checks/check-not-built.ts, and it may only shrink. One file per line, so two pull requests do not edit one file. Repository tooling, not a record"
     },
     {
+      "path": "packages/naive/src/records/person-acts.json",
+      "reason": "The fields that say who did something and are no person's act, each with the reason, read by packages/naive/src/records/person-acts-test.ts; repository tooling, not a record"
+    },
+    {
       "path": "packages/naive/src/records/schema-catalog-baseline.json",
       "reason": "The findings of checkSchemaCatalog over the real record schemas against main's copies, a list that may only shrink (B1 R5); repository tooling, not a record"
     },

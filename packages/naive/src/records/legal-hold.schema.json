@@ -138,7 +138,8 @@
     "released_on": {
       "type": "string",
       "format": "date",
-      "description": "When the hold was lifted, which only a person does"
+      "description": "When the hold was lifted, which only a person does",
+      "x-person-act": true
     },
     "counsel": {
       "type": "string",

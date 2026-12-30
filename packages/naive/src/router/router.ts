@@ -118,6 +118,7 @@ import { asksForVenture } from "../records/validate.ts";
 import { isComputedOnRead, type ComputedOnRead } from "../records/computed-on-read.ts";
 import { nowMs } from "../platform/clock.ts";
 import { readSchema, schemaNameOf } from "../records/index.ts";
+import { claimsPersonAct, PERSON_ACT } from "../records/person-acts.ts";
 import { migrateDoorWrite } from "../records/door-migration-store.ts";
 import { looseningRefusal, workspaceOf } from "../engine/workspace-rules.ts";
 import type { Bet, TargetArchitecture, DecisionRecord, Goal, NaiveConfig, People, PreRegistration, Request, TeamPlan, Venture, VersionScope, Worker } from "../records/types/records.d.ts";
@@ -1071,7 +1072,20 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
   // What a role may write, a worker and a signing key are admitted against the business's own records (the hooks above),
   // so in another source nothing has judged an agent's write of one, and it is a person's.
   const unjudged = remote && JUDGED_AT_HOME.has(r.record);
+  // Any field a schema marks as a person's act (x-person-act, ../records/person-acts.ts): an agent's write that newly
+  // fills or changes one waits for a person, whatever the record type, so no agent's word stands as a person's.
+  let personAct: string | null = null;
+  if (actor !== "person" && r.schema && !(projector && r.writer === "projection")) {
+    const read = yield* readItem(store, file), schema = readSchema(schemaNameOf(String(r.schema)));
+    let before: unknown = null;
+    try { before = read && JSON.parse(read.content) as unknown; }
+    catch { return { ok: false, error: `${file} does not parse, so who it says did what cannot be read: fix the file before writing it`, gate_rule: PERSON_ACT, ...deprecated }; }
+    personAct = claimsPersonAct(schema, before, rec);
+    // A write that only repeats what the record says is written over the version it was compared with and no later one.
+    if (!personAct && claimsPersonAct(schema, null, rec)) claimBase ??= read?.version ?? null;
+  }
   const settles = decisionHeld
+    || personAct !== null
     || unjudged
     || recordHeld
     || (r.record === "decision" && (rec.status === "decided" || rec.approved_by != null || (isObj(rec.provenance) && rec.provenance.approved_by != null)))
@@ -1094,11 +1108,11 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     : configured ? configured.why
     : commitsVersion ? "only a person commits what a version ships"
     : unjudged ? `an agent's ${r.record} is checked only in the business's own folder`
-    : editHeld ?? (recordHeld ? `only a person moves a ${r.record} that way` : "only a person settles a decision");
+    : editHeld ?? (personAct ? `${personAct} says a person did it, and an agent wrote it` : recordHeld ? `only a person moves a ${r.record} that way` : "only a person settles a decision");
   // A draft waits only in the business's own folder. A source written in place would take an agent's write at once, as
   // if a person had said yes, so what would wait at home is refused there. A pull-request source holds it itself.
   if (mustWait && remote && store.writes === "direct") {
-    return { ok: false, error: `${route} lives in ${src.id}, where a write lands at once and nothing waits for a person, and ${holdWhy}: a person writes it there`, gate_rule: "waits-for-a-person", ...deprecated };
+    return { ok: false, error: `${route} lives in ${src.id}, where a write lands at once and nothing waits for a person, and ${holdWhy}: a person writes it there`, gate_rule: personAct ? PERSON_ACT : "waits-for-a-person", ...deprecated };
   }
   const wouldDraft = !remote && mustWait;
   // The one write past a decision class (EE-531, packages/naive/src/engine/gate-program.ts): a program's own run keeps
@@ -1212,7 +1226,7 @@ const writeRecordInner = Effect.fnUntraced(function* ({ dir, r, route, requested
     yield* writeItem(store, briefFile, briefText);
     briefOut = { brief: { written: briefFile, provenance: (yield* log(briefFile, provenance.activity ?? "write", { derived_from: [file] })).hash } };
   }
-  return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (!ruledDraft ? `built on ${builtOn}, which nobody has accepted yet: written as a draft that waits with it` : configured && !gate?.drafts && !held ? holdWhy : `${holdWhy}: written as a draft for a person to accept${gate?.drafts && programHeld ? `, because ${programHeld}` : ""}`) : "written", ...(held ? { held_by: held.id } : {}), ...(draft && !ruledDraft ? { gate_rule: BUILT_ON_DRAFT } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
+  return { ok: true, result: { ...briefOut, written: held2 ? held2.written : file, draft, gate: gate?.class ?? null, provenance: entry.hash, note: draft ? (!ruledDraft ? `built on ${builtOn}, which nobody has accepted yet: written as a draft that waits with it` : configured && !gate?.drafts && !held ? holdWhy : `${holdWhy}: written as a draft for a person to accept${gate?.drafts && programHeld ? `, because ${programHeld}` : ""}`) : "written", ...(held ? { held_by: held.id } : {}), ...(draft && !ruledDraft ? { gate_rule: BUILT_ON_DRAFT } : {}), ...(draft && personAct ? { gate_rule: PERSON_ACT } : {}), ...(configured ? { gate_rule: configured.rule, ...(configured.owner ? { owner: configured.owner } : {}) } : {}), ...(held2?.variants ? { variant: held2.variant, variants: held2.variants, decision: held2.decision } : {}), ...attributesOut, ...(detector ? { detector } : {}), ...(checked ? { write_check: checked.check } : {}) }, ...deprecated };
 });
 
 /** The record as its own source holds it, or null when there is none. */

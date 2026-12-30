@@ -223,7 +223,8 @@
     },
     "declared_by": {
       "type": "string",
-      "description": "The people id of the person who certified the declaration, or of the person who authorised the broker to"
+      "description": "The people id of the person who certified the declaration, or of the person who authorised the broker to",
+      "x-person-act": true
     },
     "duty_due_on": {
       "type": "string",

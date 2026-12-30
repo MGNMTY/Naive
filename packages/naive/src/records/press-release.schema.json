@@ -59,7 +59,8 @@
         "properties": {
           "said_by": {
             "type": "string",
-            "description": "The person id, or the party id of someone outside"
+            "description": "The person id, or the party id of someone outside",
+            "x-person-act": true
           },
           "text": {
             "type": "string",

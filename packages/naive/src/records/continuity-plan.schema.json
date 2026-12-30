@@ -49,7 +49,8 @@
     },
     "set_by": {
       "type": "string",
-      "description": "The person who set the two figures, by people record id"
+      "description": "The person who set the two figures, by people record id",
+      "x-person-act": true
     },
     "dependencies": {
       "type": "array",

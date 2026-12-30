@@ -281,7 +281,8 @@
           "proven_dead_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "The people record id of whoever tested that it is off"
+            "description": "The people record id of whoever tested that it is off",
+            "x-person-act": true
           },
           "kept_for": {
             "type": "string",

@@ -217,7 +217,8 @@
           },
           "agreed_by": {
             "type": "string",
-            "description": "The person who agreed to it before it was given"
+            "description": "The person who agreed to it before it was given",
+            "x-person-act": true
           },
           "agreed_on": {
             "type": "string",
@@ -488,7 +489,8 @@
         },
         "by": {
           "type": "string",
-          "description": "The person of the business who did it"
+          "description": "The person of the business who did it",
+          "x-person-act": true
         },
         "cleared_up": {
           "type": "array",
@@ -636,7 +638,8 @@
           },
           "person": {
             "type": "string",
-            "description": "The person who signed, when they are one of the business's people"
+            "description": "The person who signed, when they are one of the business's people",
+            "x-person-act": true
           },
           "relationship": {
             "type": "string",

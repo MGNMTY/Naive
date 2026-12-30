@@ -25,7 +25,7 @@
             "type": ["object", "null"],
             "required": ["by", "at"],
             "additionalProperties": false,
-            "properties": { "by": { "type": "string" }, "at": { "type": "string", "format": "date-time" }, "evidence": { "type": "string" } }
+            "properties": { "by": { "x-person-act": true, "type": "string" }, "at": { "type": "string", "format": "date-time" }, "evidence": { "type": "string" } }
           }
         }
       }

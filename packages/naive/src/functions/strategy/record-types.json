@@ -139,7 +139,7 @@
           },
           "description": "What an initiative is scored on, one line a criterion"
         },
-        "set_by": { "type": "string", "minLength": 1, "description": "Who set the weights" }
+        "set_by": { "type": "string", "minLength": 1, "description": "Who set the weights", "x-person-act": true }
       },
       "refs": [],
       "need_now": { "discovery": 0, "validation": 0.1, "beachhead": 0.4, "scale": 0.7, "platform": 0.7 },

@@ -145,7 +145,8 @@
     },
     "done_by": {
       "type": "string",
-      "description": "The person who looks, or who orders the report and reads it"
+      "description": "The person who looks, or who orders the report and reads it",
+      "x-person-act": true
     },
     "firm": {
       "type": "string",
@@ -168,7 +169,8 @@
         },
         "by": {
           "type": "string",
-          "description": "The person who gave the assurance"
+          "description": "The person who gave the assurance",
+          "x-person-act": true
         },
         "of": {
           "type": "array",
@@ -434,7 +436,8 @@
         },
         "by": {
           "type": "string",
-          "description": "The person who did it or saw it done"
+          "description": "The person who did it or saw it done",
+          "x-person-act": true
         },
         "firm": {
           "type": "string",

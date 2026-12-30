@@ -336,7 +336,8 @@
           "accepted_on": {
             "type": "string",
             "format": "date",
-            "description": "The day they accepted it. Left out until they have"
+            "description": "The day they accepted it. Left out until they have",
+            "x-person-act": true
           }
         }
       }

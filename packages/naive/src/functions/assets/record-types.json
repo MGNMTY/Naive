@@ -196,7 +196,7 @@
               "goal": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The goal it serves, by id (strategy/goals/<id>)" },
               "funding": { "enum": ["cash", "finance", "lease", "used", "rent", "defer"], "description": "How it is paid for. Finance a founder must guarantee is a legal-or-terms decision as well as a spend-money one" },
               "replaces": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The register item it replaces, by id" },
-              "guaranteed_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who guarantees the loan or lease with their own money, by people record id, where someone does" },
+              "guaranteed_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who guarantees the loan or lease with their own money, by people record id, where someone does", "x-person-act": true },
               "purchase_orders": { "type": "array", "minItems": 1, "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "The purchase orders placed for it, by id. What they promise and is not paid yet is worked out from them" }
             }
           }
@@ -407,7 +407,7 @@
         "shipped": { "type": "string", "format": "date", "description": "The date a person certified and the transporter took it (item 15)" },
         "received": { "type": "string", "format": "date", "description": "The date the facility signed for it (item 20). This is what settles the manifest" },
         "discrepancy": { "type": "string", "description": "What the facility reported as different from the manifest (item 18)" },
-        "certified_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The person who signed the generator's certification, by people record id. Only a person signs one" },
+        "certified_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The person who signed the generator's certification, by people record id. Only a person signs one", "x-person-act": true },
         "cost": {
           "type": "object", "required": ["value", "currency"], "additionalProperties": false,
           "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } }
@@ -448,8 +448,8 @@
         "hours": { "type": "string", "description": "The days and hours it works, or that it works at all times" },
         "identifier": { "type": "string", "description": "The number stamped on the key, fob or badge. Never the code itself: a door or alarm code is a secret and is never written in a record" },
         "issued": { "type": "string", "format": "date" },
-        "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who issued it, by people record id" },
-        "approved_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who approved it before it was issued, by people record id" },
+        "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who issued it, by people record id", "x-person-act": true },
+        "approved_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who approved it before it was issued, by people record id", "x-person-act": true },
         "acknowledged": { "type": "string", "format": "date", "description": "The day the holder signed for it and accepted the rules" },
         "expires": { "type": "string", "format": "date", "description": "When it should stop working, where it is time limited" },
         "returned": {
@@ -845,7 +845,7 @@
               "due": { "type": "string", "format": "date", "description": "The day it is planned for" },
               "accepted_when": { "type": "string", "minLength": 1, "description": "What must be true for it to be accepted" },
               "signed_off_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who signs it off, by people record id" },
-              "signed_off_on": { "type": "string", "format": "date", "description": "The day they signed it off" },
+              "signed_off_on": { "type": "string", "format": "date", "description": "The day they signed it off", "x-person-act": true },
               "releases": {
                 "type": "array",
                 "description": "The money that is paid out once it is signed off",
@@ -1268,7 +1268,7 @@
             "properties": {
               "container": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The number or name of the container" },
               "why": { "enum": ["used-up", "spoiled", "past-its-date", "not-wanted", "full", "near-a-limit"], "description": "What showed it" },
-              "said_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever said so" },
+              "said_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever said so", "x-person-act": true },
               "said_on": { "type": "string", "format": "date", "description": "The day they said so" },
               "told": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever they told" },
               "go_by": { "type": "string", "format": "date", "description": "The day it must be gone by" }
@@ -1325,7 +1325,7 @@
         "looked_on": { "type": "string", "format": "date", "description": "The day it was looked at" },
         "reason": { "enum": ["due-date", "fault-reported", "sign-of-wear", "after-repair", "before-purchase-or-sale", "after-incident", "change-of-use", "count", "other"], "description": "Why it was looked at on that day" },
         "reason_note": { "type": "string", "minLength": 1, "description": "What set off the look, in a sentence" },
-        "looked_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who looked, by people record id, where it was someone in the business" },
+        "looked_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who looked, by people record id, where it was someone in the business", "x-person-act": true },
         "outside_party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The party id of whoever looked, where it was someone from outside" },
         "found": { "type": "boolean", "description": "Whether it was there to be looked at. False when it was looked for and not found" },
         "where": { "type": "string", "minLength": 1, "description": "Where it was found, by the short name the business uses for the place" },
@@ -1647,7 +1647,7 @@
               "where": { "type": "string", "minLength": 1, "description": "Where it was cut or closed" },
               "supplier_told_on": { "type": "string", "format": "date", "description": "The day the company that supplies it was told" },
               "shut_off_on": { "type": "string", "format": "date", "description": "The day it was shut off" },
-              "proven_dead_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever tested that it is off" },
+              "proven_dead_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The people record id of whoever tested that it is off", "x-person-act": true },
               "kept_for": { "type": "string", "minLength": 1, "description": "What it is kept on for, when it has to stay on for a time" }
             }
           }
@@ -1865,7 +1865,7 @@
       "properties": {
         "construction_plan": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The build the day belongs to, by construction plan id. The plan holds the site" },
         "day": { "type": "string", "format": "date", "description": "The day it tells of" },
-        "kept_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who wrote it, by people record id" },
+        "kept_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who wrote it, by people record id", "x-person-act": true },
         "weather": {
           "type": "object",
           "required": ["seen"],
@@ -1954,7 +1954,7 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the round, unique in the day" },
               "at": { "type": "string", "format": "date-time", "description": "When it was made" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked, by people record id, or by party id for someone outside" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked, by people record id, or by party id for someone outside", "x-person-act": true },
               "fit_because": { "type": "string", "minLength": 1, "description": "What makes them able to see the danger and allowed to act on it at once" },
               "training_records": { "type": "array", "description": "The training that shows it, by training record id", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" } },
               "looked_at": { "type": "array", "description": "What they looked at", "items": { "enum": ["site", "materials", "equipment", "ways-in-and-out"] } }
@@ -1971,7 +1971,7 @@
             "properties": {
               "check": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The check, by its id in the construction plan" },
               "result": { "enum": ["passed", "failed"], "description": "What it showed" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who checked, by people record id, or by party id for someone outside" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who checked, by people record id, or by party id for someone outside", "x-person-act": true },
               "inspection": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The inspection that holds the readings, by id, where one was written" }
             }
           }
@@ -1989,7 +1989,7 @@
               "what": { "type": "string", "minLength": 1, "description": "What was found and where" },
               "task": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The piece of work it touches, by task id in the construction plan" },
               "round": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The round it was found on, by its id in this record, where it was" },
-              "found_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who found it, by people record id, or by party id for someone outside" },
+              "found_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who found it, by people record id, or by party id for someone outside", "x-person-act": true },
               "done_at_once": { "type": "string", "minLength": 1, "description": "What was done about it on the spot" },
               "work_order": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The work order whose defect list takes it on, by id" },
               "corrective_action": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The corrective action that takes it on, by id" },
@@ -2007,7 +2007,7 @@
             "properties": {
               "to": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who was told, by builder id in the construction plan" },
               "said": { "type": "string", "minLength": 1, "description": "What they were told to do or not to do" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who told them, by people record id" }
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who told them, by people record id", "x-person-act": true }
             }
           }
         },
@@ -2023,7 +2023,7 @@
               "what": { "type": "string", "minLength": 1, "description": "Which work was stopped" },
               "task": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The piece of work, by task id in the construction plan" },
               "at": { "type": "string", "format": "date-time", "description": "When it was stopped" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who stopped it, by people record id, or by party id for someone outside" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who stopped it, by people record id, or by party id for someone outside", "x-person-act": true },
               "why": { "type": "string", "minLength": 1, "description": "Why it was stopped" },
               "found": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "What was found that led to it, by its id in this record, where something was" }
             }
@@ -2040,7 +2040,7 @@
               "diary": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The site diary of the day it was stopped, by id, where that was an earlier day" },
               "stop": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The stop it ends, by its id in that day's record" },
               "at": { "type": "string", "format": "date-time", "description": "When it started again" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who said it could, by people record id, or by party id for someone outside" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who said it could, by people record id, or by party id for someone outside", "x-person-act": true },
               "because": { "type": "string", "minLength": 1, "description": "What had been put right" }
             }
           }
@@ -2091,7 +2091,7 @@
           }
         },
         "looked_at": { "type": "string", "format": "date-time", "description": "When the look was made" },
-        "looked_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked, by people record id" },
+        "looked_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked, by people record id", "x-person-act": true },
         "needs": {
           "type": "array",
           "description": "What the job needs: people, tools, material and papers",
@@ -2152,7 +2152,7 @@
               "need": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The need it answers, by its id in this record" },
               "asset": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The register item it is, by fixed asset id, where the business has it" },
               "found": { "enum": ["safe", "unsafe"], "description": "Whether it is safe to use" },
-              "checked_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who checked it, by people record id, or by party id for someone outside" },
+              "checked_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who checked it, by people record id, or by party id for someone outside", "x-person-act": true },
               "fault": { "type": "string", "minLength": 1, "description": "What was wrong with it, where it is unsafe" },
               "put_out_of_use": { "enum": ["tagged", "locked", "taken-away"], "description": "How an unsafe one was kept from being used" }
             }
@@ -2165,7 +2165,7 @@
           "description": "The answer to whether the job may start",
           "properties": {
             "answer": { "enum": ["may-start", "may-start-in-part", "may-not-start"], "description": "What was said" },
-            "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who said so, by people record id" },
+            "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who said so, by people record id", "x-person-act": true },
             "at": { "type": "string", "format": "date-time", "description": "When they said so" },
             "why": { "type": "string", "minLength": 1, "description": "What the answer rests on, or what must be put right first" }
           }
@@ -2225,7 +2225,7 @@
               "risk": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "The risk record it comes from, by id, where there is one" },
               "substance": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The hazardous substance it comes from, by id, where there is one" },
               "guarded_by": { "type": "string", "minLength": 1, "description": "What is done to remove it or keep people from it" },
-              "seen_in_place_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who saw that this was in place before the start, by people record id" }
+              "seen_in_place_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who saw that this was in place before the start, by people record id", "x-person-act": true }
             }
           }
         },
@@ -2263,9 +2263,9 @@
               "key_with": { "type": "array", "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }, "description": "Who holds a key or has their own lock on it, by their short names in the crew" },
               "put_on_at": { "type": "string", "format": "date-time", "description": "When it was shut off and locked" },
               "let_out": { "type": "string", "minLength": 1, "description": "What stored energy or contents were let out, drained or held back, and how" },
-              "tested_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who tested that it was dead, by their short name in the crew" },
+              "tested_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who tested that it was dead, by their short name in the crew", "x-person-act": true },
               "tested_at": { "type": "string", "format": "date-time", "description": "When it was tested" },
-              "taken_off_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who took the lock away, by their short name in the crew" },
+              "taken_off_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who took the lock away, by their short name in the crew", "x-person-act": true },
               "taken_off_at": { "type": "string", "format": "date-time", "description": "When the lock was taken away" }
             }
           }
@@ -2284,7 +2284,7 @@
               "unit": { "type": "string", "minLength": 1, "description": "The unit it is in" },
               "low": { "type": "number", "description": "The lowest figure at which work may go on" },
               "high": { "type": "number", "description": "The highest figure at which work may go on" },
-              "taken_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who took it, by their short name in the crew" },
+              "taken_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who took it, by their short name in the crew", "x-person-act": true },
               "taken_at": { "type": "string", "format": "date-time", "description": "When it was taken" },
               "taken_with": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The instrument, by fixed asset id" }
             }
@@ -2303,7 +2303,7 @@
               "asset": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The tool, by fixed asset id, where it is on the register" },
               "sound": { "type": "boolean", "description": "Whether it was found safe to use" },
               "fault": { "type": "string", "minLength": 1, "description": "What was wrong with it, where it was not sound" },
-              "looked_at_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who looked at it, by people record id" },
+              "looked_at_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who looked at it, by people record id", "x-person-act": true },
               "looked_at_on": { "type": "string", "format": "date", "description": "The day it was looked at" }
             }
           }
@@ -2320,8 +2320,8 @@
         },
         "from": { "type": "string", "format": "date-time", "description": "When the leave begins" },
         "to": { "type": "string", "format": "date-time", "description": "When the leave runs out" },
-        "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who said the job may start, by people record id" },
-        "accepted_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who took charge of the job on those terms, by their short name in the crew" },
+        "issued_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who said the job may start, by people record id", "x-person-act": true },
+        "accepted_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who took charge of the job on those terms, by their short name in the crew", "x-person-act": true },
         "may_stop": {
           "type": "object",
           "additionalProperties": false,
@@ -2338,7 +2338,7 @@
             "properties": {
               "to": { "type": "string", "format": "date-time", "description": "When the leave now runs out" },
               "why": { "type": "string", "minLength": 1, "description": "Why more time was needed" },
-              "agreed_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who agreed after looking at the spot again, by people record id" },
+              "agreed_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who agreed after looking at the spot again, by people record id", "x-person-act": true },
               "agreed_at": { "type": "string", "format": "date-time", "description": "When they agreed" },
               "now_led_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who leads the job from then on, by their short name in the crew" }
             }
@@ -2354,12 +2354,12 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the stop, unique in the permit" },
               "at": { "type": "string", "format": "date-time", "description": "When it was stopped" },
-              "by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who stopped it, by people record id, where they are in the business" },
+              "by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who stopped it, by people record id, where they are in the business", "x-person-act": true },
               "party": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who stopped it, by party id, where they come from outside" },
               "why": { "type": "string", "minLength": 1, "description": "Why it was stopped" },
               "left_safe": { "type": "string", "minLength": 1, "description": "How the spot was left, and which locks stayed on" },
               "again_at": { "type": "string", "format": "date-time", "description": "When work went on, where it did" },
-              "again_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who said it could go on, by people record id" }
+              "again_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who said it could go on, by people record id", "x-person-act": true }
             }
           }
         },
@@ -2373,7 +2373,7 @@
             "guards_on": { "type": "boolean", "description": "Whether every guard was back on" },
             "people_clear": { "type": "boolean", "description": "Whether everyone was clear of the machine" },
             "people_told": { "type": "boolean", "description": "Whether those who work with the machine were told it would start" },
-            "seen_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who looked, by people record id" },
+            "seen_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who looked, by people record id", "x-person-act": true },
             "seen_at": { "type": "string", "format": "date-time", "description": "When they looked" },
             "left_to_do": { "type": "string", "minLength": 1, "description": "What of the job is still to be done, where it is not finished" }
           }
@@ -2599,7 +2599,7 @@
             "first": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The first booking of the row, by id, on each later one" }
           }
         },
-        "asked_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who asked for the time, by people record id" },
+        "asked_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who asked for the time, by people record id", "x-person-act": true },
         "asked_on": { "type": "string", "format": "date", "description": "The day it was asked for" },
         "clashes": {
           "type": "array",
@@ -2616,7 +2616,7 @@
               "gave_way": { "enum": ["this-one", "the-other", "both"], "description": "Which one gave way" },
               "why": { "type": "string", "minLength": 1, "description": "Why that one gave way" },
               "agreement": { "type": "string", "minLength": 1, "description": "The unit agreement whose rule settled it, by unit agreement record id" },
-              "said_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who said so, by people record id" },
+              "said_by": { "type": "string", "pattern": "^[a-z][a-z0-9-]*$", "description": "Who said so, by people record id", "x-person-act": true },
               "said_on": { "type": "string", "format": "date", "description": "The day it was settled" },
               "moved_to": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "The booking that took the place of the one that gave way, by id" }
             }
@@ -2838,7 +2838,7 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "A short name for the look, unique in this study" },
               "scope": { "enum": ["ownership", "allowed-use", "past-use", "ground", "hazardous-materials", "services", "condition"], "description": "What was looked at" },
-              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked, by people record id, or by party id where they are from outside" },
+              "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who looked, by people record id, or by party id where they are from outside", "x-person-act": true },
               "qualification": { "type": "string", "minLength": 1, "description": "What makes them fit to judge it, such as the license they hold" },
               "on": { "type": "string", "format": "date", "description": "The day they looked" },
               "means": { "type": "array", "items": { "enum": ["records", "interview", "walk-through", "sampling", "opening-up"] }, "description": "How they looked" },
@@ -2992,7 +2992,7 @@
         "budget_category": { "type": "string", "minLength": 1, "description": "The category of the lines in that budget that pay for this work" },
         "priced_on": { "type": "string", "format": "date", "description": "The day whose prices the figures are in" },
         "years_after": { "type": "integer", "minimum": 0, "description": "How many years after the opening the running costs are counted for" },
-        "made_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who made the estimate, by people record id, or by party id where they are from outside" },
+        "made_by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who made the estimate, by people record id, or by party id where they are from outside", "x-person-act": true },
         "lines": {
           "type": "array",
           "description": "Every cost, one per line",
@@ -3042,7 +3042,7 @@
           "additionalProperties": false,
           "description": "An estimate of the same work made by someone else",
           "properties": {
-            "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who made it, by people record id, or by party id where they are from outside" },
+            "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who made it, by people record id, or by party id where they are from outside", "x-person-act": true },
             "stake": { "type": "string", "minLength": 1, "description": "What they stand to gain from the work, or that they stand to gain nothing" },
             "on": { "type": "string", "format": "date", "description": "The day they made it" },
             "total": { "type": "object", "required": ["value", "currency"], "additionalProperties": false, "description": "What they say the work costs, over the same stages", "properties": { "value": { "type": "number", "minimum": 0 }, "currency": { "type": "string", "pattern": "^[A-Z]{3}$" } } },
@@ -3134,7 +3134,7 @@
                 }
               }
             },
-            "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who judged it, by people record id" },
+            "by": { "type": "string", "pattern": "^[a-z0-9-]+$", "description": "Who judged it, by people record id", "x-person-act": true },
             "on": { "type": "string", "format": "date", "description": "The day they judged it" }
           }
         },

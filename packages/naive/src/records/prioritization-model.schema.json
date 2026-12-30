@@ -106,7 +106,8 @@
     "set_by": {
       "type": "string",
       "minLength": 1,
-      "description": "Who set the weights"
+      "description": "Who set the weights",
+      "x-person-act": true
     },
     "updated": {
       "type": "string",

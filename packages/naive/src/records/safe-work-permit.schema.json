@@ -132,7 +132,8 @@
           "seen_in_place_by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who saw that this was in place before the start, by people record id"
+            "description": "Who saw that this was in place before the start, by people record id",
+            "x-person-act": true
           }
         }
       }
@@ -259,7 +260,8 @@
           "tested_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who tested that it was dead, by their short name in the crew"
+            "description": "Who tested that it was dead, by their short name in the crew",
+            "x-person-act": true
           },
           "tested_at": {
             "type": "string",
@@ -269,7 +271,8 @@
           "taken_off_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who took the lock away, by their short name in the crew"
+            "description": "Who took the lock away, by their short name in the crew",
+            "x-person-act": true
           },
           "taken_off_at": {
             "type": "string",
@@ -322,7 +325,8 @@
           "taken_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who took it, by their short name in the crew"
+            "description": "Who took it, by their short name in the crew",
+            "x-person-act": true
           },
           "taken_at": {
             "type": "string",
@@ -376,7 +380,8 @@
           "looked_at_by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who looked at it, by people record id"
+            "description": "Who looked at it, by people record id",
+            "x-person-act": true
           },
           "looked_at_on": {
             "type": "string",
@@ -421,12 +426,14 @@
     "issued_by": {
       "type": "string",
       "pattern": "^[a-z][a-z0-9-]*$",
-      "description": "Who said the job may start, by people record id"
+      "description": "Who said the job may start, by people record id",
+      "x-person-act": true
     },
     "accepted_by": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "Who took charge of the job on those terms, by their short name in the crew"
+      "description": "Who took charge of the job on those terms, by their short name in the crew",
+      "x-person-act": true
     },
     "may_stop": {
       "type": "object",
@@ -471,7 +478,8 @@
           "agreed_by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who agreed after looking at the spot again, by people record id"
+            "description": "Who agreed after looking at the spot again, by people record id",
+            "x-person-act": true
           },
           "agreed_at": {
             "type": "string",
@@ -511,7 +519,8 @@
           "by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who stopped it, by people record id, where they are in the business"
+            "description": "Who stopped it, by people record id, where they are in the business",
+            "x-person-act": true
           },
           "party": {
             "type": "string",
@@ -536,7 +545,8 @@
           "again_by": {
             "type": "string",
             "pattern": "^[a-z][a-z0-9-]*$",
-            "description": "Who said it could go on, by people record id"
+            "description": "Who said it could go on, by people record id",
+            "x-person-act": true
           }
         }
       }
@@ -573,7 +583,8 @@
         "seen_by": {
           "type": "string",
           "pattern": "^[a-z][a-z0-9-]*$",
-          "description": "Who looked, by people record id"
+          "description": "Who looked, by people record id",
+          "x-person-act": true
         },
         "seen_at": {
           "type": "string",

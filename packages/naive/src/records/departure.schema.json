@@ -300,7 +300,8 @@
           },
           "by": {
             "type": "string",
-            "description": "The person who explained it"
+            "description": "The person who explained it",
+            "x-person-act": true
           },
           "told_on": {
             "type": "string",
@@ -520,7 +521,8 @@
         },
         "by": {
           "type": "string",
-          "description": "The person who asked"
+          "description": "The person who asked",
+          "x-person-act": true
         },
         "meeting": {
           "type": "string",
@@ -789,7 +791,8 @@
             },
             "decided_by": {
               "type": "string",
-              "description": "The person who decided it"
+              "description": "The person who decided it",
+              "x-person-act": true
             },
             "decided_on": {
               "type": "string",

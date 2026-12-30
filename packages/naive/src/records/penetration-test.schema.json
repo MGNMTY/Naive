@@ -57,7 +57,8 @@
           "given_by": {
             "type": "string",
             "minLength": 1,
-            "description": "The person id or party id of whoever owns that system and gave leave, a host or a supplier included"
+            "description": "The person id or party id of whoever owns that system and gave leave, a host or a supplier included",
+            "x-person-act": true
           },
           "on": {
             "type": "string",

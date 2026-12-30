@@ -21,7 +21,7 @@
       "additionalProperties": false,
       "description": "Who deleted the requirement, when and why. Present exactly when status is deleted",
       "properties": {
-        "by": { "type": "string", "minLength": 1, "description": "The person who deleted it" },
+        "by": { "x-person-act": true, "type": "string", "minLength": 1, "description": "The person who deleted it" },
         "at": { "type": "string", "format": "date-time" },
         "why": { "type": "string", "minLength": 1 },
         "decision": { "type": "string", "description": "The decision that deleted it, when one did" }

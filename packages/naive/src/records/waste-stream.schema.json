@@ -496,7 +496,8 @@
           "said_by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "The people record id of whoever said so"
+            "description": "The people record id of whoever said so",
+            "x-person-act": true
           },
           "said_on": {
             "type": "string",
