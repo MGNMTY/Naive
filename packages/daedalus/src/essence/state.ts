@@ -1,6 +1,5 @@
 // What the state command reads beside git: what GitHub says of a build's pull request, and the small readers the command
-// shares. The command itself is packages/daedalus/scripts/essence-state.ts, a tool of this repository, because it runs
-// the preflight, which is not shipped in the package.
+// shares. The command itself is packages/daedalus/scripts/essence-state.ts.
 import { Effect, Schema } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { runProcess } from "../../../effect-base/src/process.ts";
