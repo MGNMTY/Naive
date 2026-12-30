@@ -61,7 +61,7 @@ A person can put the second case right today by ending the run and running it ag
 
 Also the agents' proposal: with A, a write by a program's run never lets a run out of tries go on, as today, so two runs cannot keep waking each other. The change has to come from a person.
 
-This page covers only a run that stands at a question. What an input asks for when its record changes under a finished run, or under one that is working, is proposed in the pull request that specifies a changed record ([#1848](https://github.com/MGNMTY/Naive/pull/1848)).
+This page covers only a run that stands at a question. What an input asks for when its record changes under a finished run, or under one that is working, is what that input says, as [EE-620](../../decisions/EE-620.json) decides.
 
 ## Statechart and model
 

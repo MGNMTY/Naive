@@ -22,7 +22,7 @@ type State = {
   readonly says: Input["changed"] | null; readonly v: number; readonly byMe: readonly number[]; readonly read: number | null;
   readonly said: number | null; readonly runs: readonly string[]; readonly ranFor: readonly number[]; readonly out: "none" | "draft" | "approved";
   readonly beside: boolean; readonly raised: readonly { readonly item: Owed; readonly phase: number }[]; readonly answers: readonly GateAnswer[];
-  readonly phase: number; readonly replaced: boolean; readonly ranForMine: boolean;
+  readonly asked: readonly number[]; readonly phase: number; readonly replaced: boolean; readonly ranForMine: boolean;
 };
 
 /** The first of the model's rules a state breaks, or null. */
@@ -36,9 +36,9 @@ const broken = (s: State): string | null =>
 
 /** Walks every reachable state and returns the first broken rule, or null, with how many states it saw. */
 const walk = (rules: Rules, name: (n: number) => Version): { readonly broke: string | null; readonly states: number } => {
-  const ask = (s: State): readonly Owed[] => {
+  const ask = (s: State, says: State["says"] = s.says): readonly Owed[] => {
     const change: RecordChange = { ...named("list-a", name(s.v), s.v), by: s.byMe.includes(s.v) ? { element: ME } : { person: "founder" } };
-    return rules.owed(change, [{ element: ME, input: s.says === null ? input : { ...input, changed: s.says! }, read: s.read === null ? null : name(s.read), approved: s.out === "approved" }]);
+    return rules.owed(change, [{ element: ME, input: says === null ? input : { ...input, changed: says! }, read: s.read === null ? null : name(s.read), approved: s.out === "approved" }]);
   };
   const next = (s: State): State[] => {
     const to: State[] = [];
@@ -52,18 +52,24 @@ const walk = (rules: Rules, name: (n: number) => Version): { readonly broke: str
       to.push({ ...wrote, read: mine && got[0]?._tag === "LeftAlone" ? wrote.v : s.read, said: got[0]?.version === name(wrote.v) ? wrote.v : s.said,
         raised: [...s.raised, ...got.filter((o) => o._tag === "RaiseAtGate").map((item) => ({ item, phase: s.phase }))] });
     }
-    // The ask is delivered, any number of times. The run mechanism asks again as it starts and joins runs of one key.
-    if (s.v > 1) for (const o of ask(s)) if (o._tag === "RunAgain" && !s.runs.includes(o.key)) {
+    // The ask is delivered, any number of times: the input's own, or a person's at the gate for a version the element
+    // has not read. The run mechanism asks again as it starts and joins runs of one key.
+    const atGate = s.asked.some((n) => s.read !== null && s.read < n);
+    if (s.v > 1) for (const o of [...ask(s), ...(atGate ? ask(s, "run-again") : [])]) if (o._tag === "RunAgain" && !s.runs.includes(o.key)) {
       to.push({ ...s, runs: [...s.runs, o.key], ranFor: [...s.ranFor, s.v], read: s.v, ranForMine: s.ranForMine || s.byMe.includes(s.v),
         out: s.out === "approved" ? "approved" : "draft", beside: s.beside || o.approved === "wait-beside", replaced: s.replaced || (s.out === "approved" && o.approved !== "wait-beside") });
     }
-    // A person answers one raised item, and the business leaves the phase when none is open.
+    // A person answers one raised item: keep, or run again while the element has not read the version current now
+    // (the model's GateKeeps and GateRunsAgain). The business leaves the phase when none is open.
     const items = s.raised.map((r) => r.item);
-    for (const i of unanswered(items, s.answers)) to.push({ ...s, answers: [...s.answers, keep(i)] });
+    for (const i of unanswered(items, s.answers)) {
+      to.push({ ...s, answers: [...s.answers, keep(i)] });
+      if (s.read !== null && s.read < s.v) to.push({ ...s, answers: [...s.answers, { ...keep(i), answer: "run-again" }], asked: [...new Set([...s.asked, s.v])] });
+    }
     if (s.phase < LAST_PHASE && rules.open(items, s.answers).length === 0) to.push({ ...s, phase: s.phase + 1 });
     return to;
   };
-  const start = [null, ...ON_CHANGE].map((says): State => ({ says, v: 1, byMe: [], read: null, said: null, runs: [], ranFor: [], out: "none", beside: false, raised: [], answers: [], phase: 1, replaced: false, ranForMine: false }));
+  const start = [null, ...ON_CHANGE].map((says): State => ({ says, v: 1, byMe: [], read: null, said: null, runs: [], ranFor: [], out: "none", beside: false, raised: [], answers: [], asked: [], phase: 1, replaced: false, ranForMine: false }));
   const seen = new Set(start.map((s) => JSON.stringify(s)));
   for (let at = start; at.length > 0;) {
     const then: State[] = [];

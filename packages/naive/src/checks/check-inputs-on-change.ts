@@ -20,7 +20,7 @@ import { runMain } from "../core/effect/run.ts";
 import recorded from "./inputs-on-change.json" with { type: "json" };
 import { Input, ON_CHANGE, valueOf, type Element, type InputOnChange, type OnChange } from "../functions/metamodel/element.ts";
 
-/** The inputs that stated nothing when this check started (2026-12-26), held in inputs-on-change.json. It may only shrink. */
+/** How many inputs may state nothing, held in inputs-on-change.json. It may only shrink. */
 export const BASELINE: number = recorded.unstated;
 
 /** The inputs an element's own inputs slot states: declared, proposed or verified. A hole or a rule states none. Pure. */
@@ -70,7 +70,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if (argv.includes("--json")) console.log(JSON.stringify(out, null, 2));
     for (const f of out.failures) console.log(`FAIL ${f}`);
     if (!argv.includes("--json")) {
-      if (!out.statable && c.unstated !== out.baseline) console.log(`the count was ${out.baseline} when this check started; it is reported and not held until an input can state an answer`);
+      if (!out.statable && c.unstated !== out.baseline) console.log(`the baseline is ${out.baseline}; the count is reported and not held until an input can state an answer`);
       console.log(`${c.inputs} inputs on ${c.elements} elements; ${c.unstated} state nothing about a changed record (${c["raise-at-gate"]} raise at the gate, ${c["run-again"]} run again, ${c.leave} leave)`);
     }
     if (out.failures.length > 0) process.exitCode = 1;

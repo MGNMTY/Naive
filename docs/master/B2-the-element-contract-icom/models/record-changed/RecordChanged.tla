@@ -4,7 +4,7 @@
 (*                                                                          *)
 (* A master record is kept as dated versions (B7 4.8), so the store can say *)
 (* "this element read version 1 and the record is now at version 2". Each   *)
-(* input says beside itself what its element does then (proposed):          *)
+(* input says beside itself what its element does then (EE-620):            *)
 (*                                                                          *)
 (*   gate      raise it at the next phase gate, for a person to look at.    *)
 (*   again     run the element again at once.                               *)
