@@ -1,6 +1,6 @@
 # A founder is asked what to do about an overdue bill, and is told what is still owed
 
-Who: a test founder whose customer paid a third of a bill and is late with the rest. Code at `e9eb89e0ba`, on 2026-12-30. 1 of 11 steps did not go as they should.
+Who: a test founder whose customer paid a third of a bill and is late with the rest. Code at `668981199a`, on 2026-12-30. 1 of 11 steps did not go as they should.
 
 ## 1. I start my business
 
@@ -44,7 +44,7 @@ $ sh -c 'printf %s "$1" > record.json; shift; exec "$@"' sh '{"id":"test-bill","
   "written": "finance/invoices/test-bill.json",
   "draft": false,
   "gate": null,
-  "provenance": "04390d885c0f77198852c7fe8517d5a45e50ea2ecc7ed3d695ac8bea07da4faa",
+  "provenance": "7a3dcf97b41765c3333f5d56c9dd5bb3667476d678e1b13352e8266c67b63439",
   "note": "written",
   "changed": {
     "record": {
@@ -85,7 +85,7 @@ $ sh -c 'printf %s "$1" > record.json; shift; exec "$@"' sh '{"id":"test-part","
   "written": "finance/payments/test-part.json",
   "draft": false,
   "gate": "spend-money",
-  "provenance": "6864f6bbc19fa80c6b8e902cc971a25c095627f7ff928f115c191c3c34050821",
+  "provenance": "84ced9f8f1da05446a4d40cc2a9c8379f2db64ec600a45dfb949a9635047ebe8",
   "note": "written",
   "changed": {
     "record": {
@@ -122,7 +122,7 @@ Layers: harness, runtime, rules. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 9.2.4 --fixtures ../answers.json
-Question xyrft. Manage and process collections (9.2.4). Asked on 29 December 2026.
+Question kwhsx. Manage and process collections (9.2.4). Asked on 29 December 2026.
 
   What was said in the meeting on overdue accounts? Write down each thing said, with when it was said, who said it and which bill it was about. For each bill, end with the next step, said by whoever takes it.
 
@@ -132,8 +132,8 @@ Question xyrft. Manage and process collections (9.2.4). Asked on 29 December 202
   With a yes you may fill in:
     minutes (needed)
 
-  naive process yes xyrft --by <you> --set minutes="..."
-  naive process no xyrft --by <you>
+  naive process yes kwhsx --by <you> --set minutes="..."
+  naive process no kwhsx --by <you>
 (exit 5)
 ```
 
@@ -229,7 +229,7 @@ $ sh -c 'printf %s "$1" > record.json; shift; exec "$@"' sh '{"id":"test-more","
   "written": "finance/payments/test-more.json",
   "draft": false,
   "gate": "spend-money",
-  "provenance": "1acebdfa09a9df92339198afa6843f6d4be20b4c27029d9589d17ffd4e4ca436",
+  "provenance": "5af004c900f5a05419cdad9de7fa624a8847cfc7a49c5a50853daa158cccbd7d",
   "note": "written",
   "changed": {
     "record": {
@@ -260,7 +260,7 @@ Layers: harness, runtime. As it should be.
 
 ```
 $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts process 9.2.4 --fixtures ../later.json
-Question xyrft. Manage and process collections (9.2.4). Asked on 29 December 2026.
+Question kwhsx. Manage and process collections (9.2.4). Asked on 29 December 2026.
 
   What was said in the meeting on overdue accounts? Write down each thing said, with when it was said, who said it and which bill it was about. For each bill, end with the next step, said by whoever takes it.
 
@@ -270,8 +270,8 @@ Question xyrft. Manage and process collections (9.2.4). Asked on 29 December 202
   With a yes you may fill in:
     minutes (needed)
 
-  naive process yes xyrft --by <you> --set minutes="..."
-  naive process no xyrft --by <you>
+  naive process yes kwhsx --by <you> --set minutes="..."
+  naive process no kwhsx --by <you>
 (exit 5)
 ```
 
@@ -328,7 +328,7 @@ $ env -C magnanimity node packages/naive/src/interfaces/cli/naive.ts decide over
   "decided": "overdue-test-bill",
   "wording": "own",
   "phase": "discovery",
-  "provenance": "2603f1b133620869f40025be90f04a42407647b8e62eab6a550931f30ce5901f",
+  "provenance": "d44df934f62056dc8ae5bb4812b947e82bcfb560879478e210d4ac891998a9b0",
   "unlocks": [],
   "reasons": 2,
   "cites": []
