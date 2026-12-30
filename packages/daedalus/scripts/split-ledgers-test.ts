@@ -9,7 +9,7 @@ import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { entryId, ledgerBytes, type Entry } from "../src/checks/check-not-built.ts";
-import { formatDecisionLog } from "../../naive/src/engine/decision-log.ts";
+import { formatDecisionLog } from "../../effect-base/src/decision-log.ts";
 
 const repo = new URL("../../..", import.meta.url).pathname;
 const SCRIPT = join(repo, "packages/daedalus/scripts/split-ledgers.ts");

@@ -18,6 +18,7 @@ import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { DaedalusManifest, MANIFEST_PATH } from "./check-config-manifest.ts";
+import { INSTALLED, repository } from "../where.ts";
 
 const START_RE = /^\s*<!--\s*generated:([a-z0-9-]+)\s+start\s*-->\s*$/;
 const END_RE = /^\s*<!--\s*generated:([a-z0-9-]+)\s+end\s*-->\s*$/;
@@ -294,7 +295,8 @@ export const checkGeneratedBlocks = Effect.fnUntraced(function* (
     const content = yield* fs.readText(abs).pipe(
       Effect.mapError((e) => new CannotRun({ message: `${rel}: ${describe(e)}`, cause: e })),
     );
-    if (rel === ROOT_README) findings.push(...rootReadmeFindings(content));
+    // Only Naive's own landing page owes these two blocks (EE-491); another repository's README is its own.
+    if (rel === ROOT_README && !INSTALLED) findings.push(...rootReadmeFindings(content));
     if (!content.includes("<!-- generated:")) continue;
 
     const result = processMarkdown(rel, content, manifest, pluginSkills);
@@ -325,7 +327,7 @@ const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileUR
 if (isMain) {
   const argv = process.argv.slice(2);
   const rootIdx = argv.indexOf("--root");
-  const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : new URL("../../../..", import.meta.url).pathname;
+  const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : repository();
   const asJson = argv.includes("--json");
 
   void runMain(

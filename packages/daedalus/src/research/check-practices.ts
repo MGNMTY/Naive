@@ -15,8 +15,9 @@ import { runMain } from "../../../effect-base/src/run.ts";
 import { readViews, root } from "../checks/check-design-docs-baseline.ts";
 import { readAllPartitionViews } from "../checks/check-view-sections.ts";
 import { againstBaseline, findingsOf, rowOf, tableOf, type Finding, type Research } from "./practice.ts";
+import { listAt } from "../where.ts";
 
-export const BASELINE = "packages/daedalus/src/research/practices.json";
+export const BASELINE = listAt("packages/daedalus/src/research/practices.json");
 const SKIP = new Set(["node_modules", "dist", ".git"]);
 
 /** Every research module under packages/. */

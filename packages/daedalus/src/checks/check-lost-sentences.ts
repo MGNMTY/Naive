@@ -28,6 +28,7 @@ import { runProcess } from "../../../effect-base/src/process.ts";
 import { runMain } from "../../../effect-base/src/run.ts";
 import { partitionViewOf } from "../manifest.ts";
 import { MASTER, viewId } from "./gap-tables.ts";
+import { repository } from "../where.ts";
 
 /** The reasons a line gives for a lost sentence. */
 export const REASONS = ["moved", "superseded", "corrected", "duplicate"] as const;
@@ -240,7 +241,7 @@ export const lostSentencesGate = Effect.fn("lostSentencesGate")(function* (root:
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../../..", import.meta.url).pathname;
+  const root = repository();
   const args = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   await runMain(Effect.gen(function* () {

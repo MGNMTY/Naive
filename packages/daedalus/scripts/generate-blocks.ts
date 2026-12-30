@@ -14,12 +14,13 @@ import { CannotRun } from "../../effect-base/src/errors.ts";
 import { Files } from "../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../effect-base/src/run.ts";
 import { checkGeneratedBlocks, formatBlockFindings } from "../src/checks/check-generated-blocks.ts";
+import { repository } from "../src/where.ts";
 
 const isMain = process.argv[1] !== undefined && import.meta.url === pathToFileURL(process.argv[1]).href;
 if (isMain) {
   const argv = process.argv.slice(2);
   const rootIdx = argv.indexOf("--root");
-  const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : new URL("../../..", import.meta.url).pathname;
+  const root = rootIdx >= 0 && argv[rootIdx + 1] ? argv[rootIdx + 1]! : repository();
 
   void runMain(
     Effect.gen(function* () {

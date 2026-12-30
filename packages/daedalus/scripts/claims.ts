@@ -38,6 +38,7 @@ import {
   CLAIM_REF_PREFIX, Claim, claimGate, claimLines, claimState, isLive, mayRelease, refusalMessage, refuseTake,
   type ChecksState, type CommitClaims, type LiveClaim, type OtherClaim, type PullState, type Releaser,
 } from "../../../packages/naive/src/engine/kinds/claim.ts";
+import { mainRef, repository } from "../src/where.ts";
 
 /** The ref exists: another agent holds the build. */
 export class ClaimTaken extends Data.TaggedError("ClaimTaken")<{ build: string; by: string; message: string }> {}
@@ -470,7 +471,7 @@ export function claimable(r: { readonly state: string; readonly failing: readonl
 const AGENT = /^[a-z0-9][a-z0-9_-]*:[^\s:]+$/;
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../..", import.meta.url).pathname;
+  const root = repository();
   const [command = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const i = args.indexOf(name); return i >= 0 ? args[i + 1] : undefined; };
   const words = args.filter((a, i) => !a.startsWith("--") && !args[i - 1]?.startsWith("--"));
@@ -533,7 +534,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       const proc = yield* Process;
       const resolves = (ref: string) => proc.run({ feature: "claims", command: "git", args: ["rev-parse", "--verify", "--quiet", ref], cwd: root }).pipe(Effect.map((r) => r.status === 0));
       const head = (yield* resolves(branch)) ? branch : (yield* resolves(`origin/${branch}`)) ? `origin/${branch}` : null;
-      const r = head ? yield* preflight(root, "origin/main", head) : null;
+      const r = head ? yield* preflight(root, yield* mainRef(root), head) : null;
       let ready = !r ? `unplanned (no branch ${branch} here or on origin)` : r.builds.includes(build) ? claimable(r) : `unplanned (no ${build}.json in either build folder on ${branch})`;
       if (ready === "ready") {
         let stdout = "";
@@ -548,7 +549,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
         const missing = new Map<string, string[]>();
         for (const v of record.realizes) missing.set(v, []);
         for (const m of sections.misses) if (missing.has(m.view)) missing.get(m.view)!.push(m.section);
-        const listed = yield* proc.run({ feature: "claims", command: "git", args: ["ls-tree", "-r", "--name-only", "origin/main", "docs/master/"], cwd: root });
+        const listed = yield* proc.run({ feature: "claims", command: "git", args: ["ls-tree", "-r", "--name-only", yield* mainRef(root), "docs/master/"], cwd: root });
         const contracts = new Set(lines(listed.stdout).flatMap((f) => { const m = /\/kinds\/([^/]+)\.json$/.exec(f); return m ? [m[1]!] : []; }));
         const gaps = specGaps(record, missing, contracts);
         // EE-415: a builder reads only its context pack, so a pack that misses an entry or passes its budget blocks the claim.

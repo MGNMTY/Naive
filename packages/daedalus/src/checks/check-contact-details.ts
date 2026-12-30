@@ -23,8 +23,9 @@ import { Effect } from "effect";
 import { CannotRun } from "../../../effect-base/src/errors.ts";
 import { readJson, Files, writeJson } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
+import { listAt } from "../where.ts";
 
-export const LIST = "packages/daedalus/src/checks/contact-details.json";
+export const LIST = listAt("packages/daedalus/src/checks/contact-details.json");
 /** Where the product's record schemas live: every `*.schema.json` under this folder, at any depth. */
 export const SCHEMAS = "packages/naive/src/records";
 

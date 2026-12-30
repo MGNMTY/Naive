@@ -32,11 +32,12 @@ import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative } from "node:path";
 import { nowIso } from "../../../naive/src/platform/clock.ts";
 import { findPins, formatLock, hashLines, LOCK, matchEntries, repin, stateOf, type LockEntry, type Pin } from "./doc-pins.ts";
+import { repository } from "../where.ts";
 
 const argv = process.argv.slice(2);
 const valued = ["--root", "--by", "--confirm", "--lock", "--pin-root"];
 const opt = (k: string) => { const i = argv.indexOf(k); return i >= 0 ? argv[i + 1] : undefined; };
-const repo = opt("--root") ?? new URL("../../../..", import.meta.url).pathname;
+const repo = opt("--root") ?? repository();
 const only = argv.filter((a, i) => !valued.includes(a) && !valued.includes(argv[i - 1]) && a !== "--fix-pins" && a !== "--renumber-pins");
 const read = (p: string) => readFileSync(join(repo, p), "utf8");
 

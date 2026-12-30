@@ -31,7 +31,7 @@ const DIST = "dist";
 const STAMP = ".build-stamp";
 
 /** One file of the mirror: its path from the package root, and whether it is compiled or copied. */
-type Entry = { path: string; kind: "compile" | "copy" };
+export type Entry = { path: string; kind: "compile" | "copy" };
 
 /** Whether a shipped file is code to compile. */
 export const isCode = (path: string): boolean =>
@@ -169,6 +169,36 @@ function manifest(root: string): string {
   return JSON.stringify(pkg, null, 2) + "\n";
 }
 
+/** Writes the compiled mirror of `entries` into the empty folder `tmp`: code compiled, data copied, every relative import checked. */
+export function mirror(root: string, tmp: string, entries: readonly Entry[]): void {
+  const code = entries.filter((e) => e.kind === "compile");
+  const clash = code.filter((e) => e.path.endsWith(".ts") && code.some((o) => o.path === outPath(e.path)));
+  if (clash.length) throw new Error(`a .ts and a .mjs file share a name, so both would compile to one file:\n${clash.map((e) => e.path).join("\n")}`);
+  compile(root, tmp, code);
+  // tsc writes x.ts as x.js; the compiled package names it x.mjs (outPath).
+  for (const e of code.filter((x) => x.path.endsWith(".ts"))) {
+    const js = join(tmp, e.path.replace(/\.ts$/, ".js"));
+    if (existsSync(js)) renameSync(js, join(tmp, outPath(e.path)));
+  }
+  // Data after code: tsc also writes the JSON files that code imports, and the copy keeps their bytes exact.
+  const compiled = new Set(code.filter((e) => e.path.endsWith(".ts")).map((e) => e.path));
+  for (const e of entries.filter((x) => x.kind === "copy")) {
+    mkdirSync(dirname(join(tmp, e.path)), { recursive: true });
+    if (e.path.endsWith(".json")) writeFileSync(join(tmp, e.path), rewriteJson(readFileSync(join(root, e.path), "utf8"), compiled));
+    else copyFileSync(join(root, e.path), join(tmp, e.path));
+  }
+  const outputs = new Set(entries.map((e) => (e.kind === "compile" ? outPath(e.path) : e.path)));
+  const missing: string[] = [];
+  for (const e of code) {
+    const file = join(tmp, outPath(e.path));
+    if (!existsSync(file)) { missing.push(`${outPath(e.path)}: tsc wrote nothing`); continue; }
+    const r = rewrite(outPath(e.path), readFileSync(file, "utf8"), compiled, outputs);
+    missing.push(...r.missing);
+    writeFileSync(file, r.text);
+  }
+  if (missing.length) throw new Error(`relative imports that name no file in ${DIST}/:\n${missing.join("\n")}`);
+}
+
 /** Builds dist/ under `root` unless it is current. Returns what it did. */
 export function build(root: string = ROOT): { built: boolean; files: number } {
   const entries = shipped(root);
@@ -180,32 +210,7 @@ export function build(root: string = ROOT): { built: boolean; files: number } {
   const tmp = join(root, `.dist-tmp-${process.pid}`);
   rmSync(tmp, { recursive: true, force: true });
   try {
-    const code = entries.filter((e) => e.kind === "compile");
-    const clash = code.filter((e) => e.path.endsWith(".ts") && code.some((o) => o.path === outPath(e.path)));
-    if (clash.length) throw new Error(`a .ts and a .mjs file share a name, so both would compile to one file:\n${clash.map((e) => e.path).join("\n")}`);
-    compile(root, tmp, code);
-    // tsc writes x.ts as x.js; the compiled package names it x.mjs (outPath).
-    for (const e of code.filter((x) => x.path.endsWith(".ts"))) {
-      const js = join(tmp, e.path.replace(/\.ts$/, ".js"));
-      if (existsSync(js)) renameSync(js, join(tmp, outPath(e.path)));
-    }
-    // Data after code: tsc also writes the JSON files that code imports, and the copy keeps their bytes exact.
-    const compiled = new Set(code.filter((e) => e.path.endsWith(".ts")).map((e) => e.path));
-    for (const e of entries.filter((x) => x.kind === "copy")) {
-      mkdirSync(dirname(join(tmp, e.path)), { recursive: true });
-      if (e.path.endsWith(".json")) writeFileSync(join(tmp, e.path), rewriteJson(readFileSync(join(root, e.path), "utf8"), compiled));
-      else copyFileSync(join(root, e.path), join(tmp, e.path));
-    }
-    const outputs = new Set(entries.map((e) => (e.kind === "compile" ? outPath(e.path) : e.path)));
-    const missing: string[] = [];
-    for (const e of code) {
-      const file = join(tmp, outPath(e.path));
-      if (!existsSync(file)) { missing.push(`${outPath(e.path)}: tsc wrote nothing`); continue; }
-      const r = rewrite(outPath(e.path), readFileSync(file, "utf8"), compiled, outputs);
-      missing.push(...r.missing);
-      writeFileSync(file, r.text);
-    }
-    if (missing.length) throw new Error(`relative imports that name no file in ${DIST}/:\n${missing.join("\n")}`);
+    mirror(root, tmp, entries);
     writeFileSync(join(tmp, "package.json"), manifest(root));
     writeFileSync(join(tmp, STAMP), stamp + "\n");
     // Into place: a parallel build that finished first with the same inputs wins, and a stale dist/ is replaced.

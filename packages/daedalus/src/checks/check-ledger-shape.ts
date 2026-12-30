@@ -14,6 +14,7 @@ import { readJson, Files } from "../../../effect-base/src/fs.ts";
 import { describe, runMain } from "../../../effect-base/src/run.ts";
 import { entryId, LEDGER } from "./check-not-built.ts";
 import { SHARDED } from "../baseline-shards.ts";
+import { repository } from "../where.ts";
 
 /** Combined files that were split. A pull request must not bring one back. */
 export const SPLIT_FILES = ["docs/debt/not-built.json", "docs/decisions/decisions.json", ...SHARDED.map((s) => s.legacy)] as const;
@@ -78,7 +79,7 @@ export const checkLedgerShape = Effect.fnUntraced(function* (root: string): Effe
 });
 
 if (import.meta.url === `file://${process.argv[1]}`) {
-  const root = new URL("../../../..", import.meta.url).pathname;
+  const root = repository();
   const program: Effect.Effect<void, KernelError, "kernel/Files"> = Effect.gen(function* () {
     const errors = yield* checkLedgerShape(root);
     for (const e of errors) console.log(`FAIL  ${e}`);

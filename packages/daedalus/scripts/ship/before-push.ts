@@ -31,6 +31,7 @@ import { repoAt } from "../catch-up.ts";
 import { gateFor } from "../ci-paths.ts";
 import { repoOf } from "../claims.ts";
 import { failedLines } from "../failed-lines.ts";
+import { repository } from "../../src/where.ts";
 
 const SHIP = "packages/daedalus/scripts/ship";
 const SELF = `${SHIP}/before-push.ts`;
@@ -405,7 +406,7 @@ const alsoRead = Effect.fn("beforePush.alsoRead")(function* (root: string, base:
 if (import.meta.url === `file://${process.argv[1]}`) {
   const [verb = "", ...args] = process.argv.slice(2);
   const flag = (name: string) => { const all = [verb, ...args], i = all.indexOf(name); return i >= 0 ? all[i + 1] : undefined; };
-  const root = flag("--root") ?? new URL("../../../..", import.meta.url).pathname.replace(/\/$/, "");
+  const root = flag("--root") ?? repository().replace(/\/$/, "");
   await runMain(Effect.gen(function* () {
     if (verb === "install") return yield* installHook(root);
     if (verb === "guard") {
