@@ -36,6 +36,7 @@ import type { EdgeKind, Effective, NodeId } from "../../statechart/src/machine.t
 import { globRegExp } from "../../../packages/naive/src/records/index.ts";
 import { tlc } from "./tla.ts";
 import { BUILD_DIRS, buildIdOf } from "../src/builds.ts";
+import { ASKED_FROM } from "../src/essence/facts.ts";
 import { PARTITIONS } from "../src/manifest.ts";
 import { rootAdded, ROOT_LIST, RootList } from "../src/root.ts";
 
@@ -688,8 +689,8 @@ export const preflight = Effect.fn("preflight")(function* (root: string, base: s
   return corrections.length > 0 ? { ...ready, corrections } : ready;
 });
 
-/** The first day a build's plan line may carry for the build to be asked the two facts of EE-742: the day after Torian agreed them. */
-export const ASKS_FROM = "2026-12-29";
+/** The first day a build's plan line may carry for the build to be asked the two facts of EE-742. */
+export const ASKS_FROM = ASKED_FROM;
 
 /** The new builds asked the two facts: those whose plan line, on main, is dated on or after `from`. Pure. */
 export function askedByDate(builds: readonly { readonly id: string; readonly five_step: string }[], fresh: ReadonlySet<string>, fiveStep: ReadonlyMap<string, { readonly date: string }>, from: string = ASKS_FROM): Set<string> {

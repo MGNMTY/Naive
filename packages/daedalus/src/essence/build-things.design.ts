@@ -24,7 +24,7 @@ must("function", W, "Given what is seen of a build, the state of each thing is r
 must("function", E, "A change with no build record is in no state of any thing, and the reason is the first checkpoint.", ["thingsOf"], tried(THINGS, "a change with no build record"));
 must("function", G, "A build that talks to no outside system says so, and that is an answer.", ["BuildFacts"], tried(THINGS, "a new build must say where it ranks"));
 not("function", [T, D], "Every function is pure and returns at once. Two calls share nothing, and a call that dies has changed nothing.");
-must("authority", W, "A build recorded before the three new facts could be held in a record is not asked them.", ["factsOf", "ASKED_FROM"], tried(FACTS, "no build is asked the three new facts until"));
+must("authority", W, "A build planned before the day the rule starts is not asked the three new facts.", ["factsOf", "ASKED_FROM"], tried(FACTS, "a build planned from the day the rule starts is asked the three new facts"));
 must("authority", G, "The items of the standard a build is not asked are named, each with its reason, so leaving one out is a written choice.", ["LEFT_OUT"], tried(THINGS, "the items of the standard that are left out"));
 must("authority", E, "Nobody's word makes a state. A state follows from the gates, the checks and the merge alone.", ["factsOf"], missing("No test holds that no fact is read from a field a person or an agent writes as a status."));
 not("authority", [T, D], "It gives nobody a right and decides nothing. It reads.");

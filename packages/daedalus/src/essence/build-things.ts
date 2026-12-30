@@ -8,7 +8,7 @@
 // head, the independent verifier passed the head, it landed) is brought by the caller.
 //
 // Three items had no fact and now ask one of every new build (EE-736): where it ranks against its peers, that buy or
-// build was explored and decided, and that it works with each outside system it talks to. A build recorded before that
+// build was explored and decided, and that it works with each outside system it talks to. A build planned before that
 // rule is not asked them. The items left out are in LEFT_OUT, each with its reason. The standard lets a practice
 // extend these things or leave parts out (A.1.4, A.1.5).
 //
@@ -41,7 +41,7 @@ export interface BuildFacts {
   readonly acceptance: number;
   /** The build kind's state: the first of the six gates it fails, or ready. */
   readonly readiness: BuildState;
-  /** Its record was on main before the three new facts were asked (EE-736), so it is not asked them. */
+  /** Its plan line is older than the rule that asks the three new facts (EE-736, EE-742), so it is not asked them. */
   readonly recordedBeforeTheRule: boolean;
   /** What was looked at before building, and the decision to build or buy. */
   readonly buildOrBuy: { readonly explored: string; readonly decided: string | null } | null;

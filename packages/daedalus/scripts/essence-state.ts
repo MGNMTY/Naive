@@ -6,11 +6,11 @@
 //
 // It runs the preflight for the six gates, reads each build record the change carries at the head, and with --pr asks
 // GitHub whether the build is taken, tested, verified and landed. Without --pr those count as not there, and it says so.
-// It does not work out a build's rank yet, and a record has no field for buy or build or for outside systems.
+// It does not work out a build's rank yet, so a build that is asked where it ranks reads as not answered.
 import { Effect } from "effect";
 import { CannotRun, Refused } from "../../effect-base/src/errors.ts";
 import { runMain } from "../../effect-base/src/run.ts";
-import { BuildRecord, FIVE_STEP, preflight } from "./preflight.ts";
+import { BuildRecord, FIVE_STEP, FiveStepEntry, preflight } from "./preflight.ts";
 import { BUILD_DIRS } from "../src/builds.ts";
 import { thingsOf } from "../src/essence/build-things.ts";
 import { factsOf, linesOf } from "../src/essence/facts.ts";
@@ -35,11 +35,13 @@ if (import.meta.url === `file://${process.argv[1]}`) {
       }
       if (found === undefined) return yield* new CannotRun({ message: `the record of ${id} is not at ${head}` });
       const record = yield* read(BuildRecord, found.path, found.text);
-      const planLine = (yield* run(root, "git", ["cat-file", "-e", `${base}:${FIVE_STEP}/${record.five_step}.json`])).status === 0;
-      const first = (yield* out(root, "git", ["log", "--diff-filter=A", "--format=%cI", head, "--", found.path])).trim().split("\n").at(-1) ?? "";
+      const planPath = `${FIVE_STEP}/${record.five_step}.json`;
+      const planLine = (yield* run(root, "git", ["cat-file", "-e", `${base}:${planPath}`])).status === 0;
+      const plan = yield* run(root, "git", ["show", `${head}:${planPath}`]);
+      const planned = plan.status === 0 ? (yield* read(FiveStepEntry, planPath, plan.stdout)).date : null;
       const repo = arg("--repo") ?? (/github\.com[/:]([^/]+\/[^/]+?)(?:\.git)?\/?$/.exec((yield* out(root, "git", ["remote", "get-url", "origin"])).trim())?.[1] ?? "");
       const github = pr === undefined ? null : yield* onGitHub(root, repo, Number(pr), id);
-      const facts = factsOf({ record, planLine, readiness: ready.state, firstRecorded: first === "" ? null : first, rank: null, github });
+      const facts = factsOf({ record, planLine, readiness: ready.state, planned, rank: null, github });
       for (const line of linesOf(id, thingsOf(facts), github !== null)) console.log(line);
     }
   }));
