@@ -9,7 +9,7 @@
     "EE-683",
     "EE-698"
   ],
-  "no_design": "One rule at the door that already holds what only a person does, reading a mark on fields that already exist. It adds no state, kind or record. The code already existed when the first commit of this branch was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so.",
+  "no_design": "One rule at the door that already holds what only a person does, reading a mark on fields that already exist. It adds no state, kind or record. The code already existed when the first commit of this branch was made, so the order of the commits does not show that the failing test came first; EE-698 lets work that existed on 2026-12-28 merge with its record saying so. Four locked specification files of three finished builds are corrected (EE-689): assets/needed-types-catalog.ts, human-capital/new-record-types.json, supply-chain/new-record-type-shapes.ts and supply-chain/new-record-types.ts. Each field that says what a person did now carries x-person-act there too, so their tests demand the mark of the schema besides everything they asked for before.",
   "spec": {
     "version": 1,
     "kinds": [],

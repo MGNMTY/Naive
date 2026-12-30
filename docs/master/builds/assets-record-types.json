@@ -56,12 +56,6 @@
         "at": "25157313d6c19ae38a5c7188a3562a33d29e5719",
         "what": "Four descriptions said that another record holds more than it does: the money of a build, what became of a load of waste, what a recycler made of a part, and an item that went by a route. Each now says what that record holds. The fields and the cases stay as they were. This is a wrong example, one of the kinds EE-689 names.",
         "agreed_by": "EE-689"
-      },
-      {
-        "file": "packages/naive/src/functions/assets/needed-types-catalog.ts",
-        "at": "8050f698d193845b74e2e769a3188d0cf44be5b4",
-        "what": "Each field that says what a person did carries the mark x-person-act that EE-683 asks for, so the test now demands it of the schema too. Nothing it asked for before is left out.",
-        "agreed_by": "EE-683"
       }
     ]
   }
