@@ -73,6 +73,7 @@ export const REGISTRY: Registry = {
   "packages/naive/src/checks/check-inputs-on-change-test.ts": plain("breaks each counting rule on made-up elements and reads the real elements' counts"),
   "packages/naive/src/checks/check-document-exposure.ts": plain("lists the sections of outside documents that gather a whole record type and reads the data model's refs for whether the type points at a party; it follows references and compares a list, and settles nothing symbolic"),
   "packages/naive/src/checks/check-document-exposure-test.ts": plain("breaks each rule of check-document-exposure.ts on made-up record types and one made-up document, and holds the real catalog to the baseline"),
+  "packages/daedalus/src/checks/check-removals-locale-test.ts": plain("runs check-removals.ts with a stand-in git that writes down its locale, and compares the locale and the exit code"),
   "packages/naive/src/checks/check-document-sources-unread-test.ts": plain("gives check-document-sources.ts made answers, and compares which lines and which exit code come of them"),
   "packages/naive/src/checks/check-documents.ts": plain("the document catalog and the ladder (EE-218): formats, kinds and rungs that resolve, and a rung built only above an approved one; it compares ids and reads approved_by, not a term"),
   "packages/naive/src/checks/check-documents-test.ts": plain("breaks each rule of check-documents.ts on copies and temp ventures"),

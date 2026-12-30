@@ -258,6 +258,7 @@
     "document-sources-too-often",
     "document-sources-says-all",
     "document-sources-unread",
+    "slow-steps-ask-once",
     "records-and-documents",
     "sarif-rule-runs",
     "sarif-validator-check",

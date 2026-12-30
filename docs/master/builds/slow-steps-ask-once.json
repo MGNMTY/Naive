@@ -1,0 +1,65 @@
+{
+  "id": "slow-steps-ask-once",
+  "realizes": [
+    "D11",
+    "D12",
+    "C1"
+  ],
+  "five_step": "2026-12-30-slow-steps-ask-once",
+  "decisions": [
+    "EE-371",
+    "EE-546",
+    "EE-558",
+    "EE-580"
+  ],
+  "no_design": "It takes work out of four steps of the test suite that cannot change whether they pass. No record, state or event of a business changes.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-558",
+        "case": "with a requirement that has no test, the question whether all pass is answered without running a proof",
+        "test": "packages/daedalus/scripts/requirement-settled-test.ts"
+      },
+      {
+        "source": "EE-558",
+        "case": "when every requirement could pass, each proof is run before the answer is yes",
+        "test": "packages/daedalus/scripts/requirement-settled-test.ts"
+      },
+      {
+        "source": "EE-580",
+        "case": "in a UTF-8 locale the removals check has git search in the C locale, and still finds a use beside letters that are not ASCII",
+        "test": "packages/daedalus/src/checks/check-removals-locale-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "of two records that rest on each other, a change to one is told to both",
+        "test": "packages/naive/src/store/postgres/changed-beneath-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "a chain of records is followed for fifty steps",
+        "test": "packages/naive/src/store/postgres/changed-beneath-test.ts"
+      },
+      {
+        "source": "EE-546",
+        "case": "on made-up records with circles the walk that asks each record once says what the walk along every way says",
+        "test": "packages/naive/src/store/postgres/changed-beneath-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/scripts/requirement-settled-test.ts",
+      "packages/daedalus/src/checks/check-removals-locale-test.ts",
+      "packages/naive/src/store/postgres/changed-beneath-test.ts"
+    ],
+    "skeleton": "4edba92644aa710be93d13c593be4ab214f21c62",
+    "frozen": [
+      "packages/daedalus/scripts/requirement-settled-test.ts",
+      "packages/daedalus/src/checks/check-removals-locale-test.ts",
+      "packages/naive/src/store/postgres/changed-beneath-test.ts"
+    ],
+    "agreed_by": "EE-371"
+  }
+}

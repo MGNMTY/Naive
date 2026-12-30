@@ -15,7 +15,7 @@ node packages/daedalus/scripts/roadmap-state.ts --requirements [--run] [--only <
 - With no flag it reads the runs already recorded and prints every requirement under its view or its design, with the run that decided its state: when, on which commit, on which exact code, and how long it took.
 - `--run` first runs each proof that has no run on today's code, four at a time, and records it. It also writes the receipt of each run that reached a real service.
 - `--only` keeps the requirements whose id holds the text.
-- It exits 1 when a requirement is failing and names it. With `--all-passing` it exits 1 when any is not passing: waiting and stand-in only included.
+- It exits 1 when a requirement is failing and names it. With `--all-passing` it exits 1 when any is not passing: waiting and stand-in only included. Asked with `--run`, it runs nothing, and says so, while some requirement cannot pass whatever a run says (its code is not there, nothing here proves it, or its proof only stands in for a service). Leave `--all-passing` out to run every proof.
 
 ## The states
 
