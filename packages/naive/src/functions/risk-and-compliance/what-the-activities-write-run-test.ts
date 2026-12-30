@@ -50,8 +50,6 @@ for (const a of ALL) test(`${a.element} has to open, write and be met in a run o
   const put = (rel: string, v: unknown): void => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), JSON.stringify(v)); };
   try {
     put("venture.json", { id: "test", name: "Test", parent: null, phase: "beachhead", owner: "self", status: "active", departments: ["it", "finance", "risk-and-compliance"], layers: { purpose: true, knowledge: true, operations: true, evidence: true } });
-    // Every process here waits on 11.1.1 having been worked through (EE-217), and a business meets that with a meeting.
-    put("operations/meetings/risk.json", { id: "risk", title: "Test meeting", goal: "Test", outcome_expected: ["Test"], workflow: "risk-and-compliance/11.1.1", called_by: "test-founder", attendees: [{ id: "test-founder", kind: "person" }], status: "closed", agenda: [], outcome: { reached: "yes", summary: "Test" }, opened_at: "2027-05-01T08:00:00Z", closed_at: "2027-05-01T09:00:00Z" });
     for (const [type, rows] of given) for (const row of rows) put(type.paths[0]!.replace("instance/**/", "").replace("*", String(row["id"])), row);
     const before = kept(a, dir), rules = (await Effect.runPromise(a.work(factsOf(given)))).records;
     const trace = await once(p, dir), lines = trace.lines.map((l) => `${l.task ?? l.activity} ${String(l.note)}`).join("\n");

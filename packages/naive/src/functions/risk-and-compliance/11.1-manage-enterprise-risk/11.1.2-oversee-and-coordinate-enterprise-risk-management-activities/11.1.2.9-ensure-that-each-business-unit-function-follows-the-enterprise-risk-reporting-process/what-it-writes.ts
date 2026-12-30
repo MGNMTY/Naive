@@ -1,4 +1,4 @@
-// What activity 11.1.2.9 writes: a finding for each function that never answered the request to look at its risks.
+// What activity 11.1.2.9 writes: a finding for each request to look at a function's risks that was never answered.
 
 import { Effect } from "effect";
 import { AuditFinding } from "../../../../../records/types/audit-finding.record.ts";
@@ -12,7 +12,7 @@ export const UNANSWERED = "request-unanswered-", UNDATED = "request-undated-";
 
 export const findReportsThatNeverCame: WhatItWrites = {
   element: E11_1_2_9,
-  does: "Records a finding for each function whose request to look at its risks is still unanswered once its quarter is over.",
+  does: "Records a finding for each request to look at a function's risks that is still unanswered once its quarter is over.",
   writes: [writing(AuditFinding, "id", "status", "title", "criterion", "condition", "grade")],
   reads: [Request, AuditFinding],
   inputs: {

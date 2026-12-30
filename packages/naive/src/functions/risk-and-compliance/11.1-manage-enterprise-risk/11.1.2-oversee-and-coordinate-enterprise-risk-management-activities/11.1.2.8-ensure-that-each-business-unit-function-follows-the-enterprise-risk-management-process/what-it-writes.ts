@@ -1,4 +1,4 @@
-// What activity 11.1.2.8 writes: a finding for each risk that was not judged or kept the way the risk policy asks.
+// What activity 11.1.2.8 writes: a finding for each risk whose chance has no stated basis or judge, or that is kept as an open decision.
 
 import { Effect } from "effect";
 import { AuditFinding } from "../../../../../records/types/audit-finding.record.ts";

@@ -17,7 +17,7 @@ export const DUTIES_MET = "legal-duties-met", CONTROLS_WORKING = "controls-that-
 /** What one figure counts: how many are good, of how many, and what the share does not show. */
 type Counted = { readonly metric: string; readonly good: number; readonly of: number; readonly note: string };
 
-/** The duties that came up between the first day of the quarter and today. One that is missed or late now is not met, even if it was met earlier in the quarter. */
+/** The duties that came up between the first day of the quarter and today. One whose due day is in the quarter and that is missed or late now is not met, even if it was met earlier in the quarter. */
 const dutiesMet = Effect.fnUntraced(function* (facts: Facts, since: string) {
   const inQuarter = (day: string): boolean => day >= since && day <= facts.today;
   const owed = (yield* held(facts, Obligation)).filter((o) => o.status !== "not-applicable");

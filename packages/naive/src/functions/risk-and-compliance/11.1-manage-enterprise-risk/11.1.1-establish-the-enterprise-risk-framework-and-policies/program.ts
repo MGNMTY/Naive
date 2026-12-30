@@ -28,7 +28,7 @@ const riskPolicyApproved: Guard = {
   holds: (f) => live(f, Policy).some((r) => isApprovedRiskPolicy(r.value)),
 };
 
-/** Opens 11.1.1.5 unless a board is owed the report and no risk is on the register yet. With no board it opens, and finds that nobody is owed one. */
+/** Opens 11.1.1.5 unless a board is owed the report and no risk is on the register yet. With no board it holds, and whether the activity opens is then up to its `when` rule. */
 const riskToReport: Guard = {
   says: "a risk is on the register, or the business has no board to report it to",
   reads: [placeOf(Board), placeOf(Risk)],

@@ -19,7 +19,7 @@ export const findLateTreatments: WhatItWrites = {
   writes: [writing(AuditFinding, "id", "status", "title", "criterion", "condition", "grade", "risk", "owner")],
   reads: [Risk, Control, CorrectiveAction, AuditFinding],
   inputs: {
-    missing: "With no risk under treatment there is nothing to check, and it writes nothing.",
+    missing: "With no live risk, or only accepted ones, there is nothing to check, and it writes nothing.",
     poor: "A risk under treatment with no day it must be done by gets an observation that says so, because whether it is late cannot be known.",
     changed: "A day that was moved on starts a new count. The finding about the old day stays for a person to close.",
     taken_back: "A risk that was closed, or that the business now accepts, gets no finding.",

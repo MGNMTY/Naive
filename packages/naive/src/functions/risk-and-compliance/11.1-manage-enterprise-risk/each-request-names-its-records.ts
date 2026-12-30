@@ -1,4 +1,4 @@
-// The exit check of an activity whose rule raises requests: 11.1.1.4, 11.1.1.5 and 11.1.3.5.
+// The exit check of 11.1.1.4, 11.1.1.5 and 11.1.3.5, whose rules raise requests.
 
 import { Predicate } from "effect";
 import type { ElementId } from "../../../core/element-id.ts";
