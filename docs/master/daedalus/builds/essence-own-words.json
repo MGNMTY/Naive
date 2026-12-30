@@ -1,0 +1,48 @@
+{
+  "id": "essence-own-words",
+  "realizes": [
+    "D11"
+  ],
+  "five_step": "2026-12-30-essence-own-words",
+  "decisions": [
+    "EE-788",
+    "EE-731",
+    "EE-736"
+  ],
+  "no_design": "It puts the standard's words in place of ours in definitions that are already designed in packages/daedalus/src/essence/build-things.design.ts, and names the items nothing answers. It adds no node kind, statechart or record type.",
+  "spec": {
+    "version": 1,
+    "kinds": [],
+    "effect": [],
+    "edge_cases": [
+      {
+        "source": "EE-788",
+        "case": "every state description and checklist item is the standard's, and one changed word fails",
+        "test": "packages/daedalus/src/essence/the-standard-test.ts"
+      },
+      {
+        "source": "EE-788",
+        "case": "the four things carry the standard's states, descriptions and items, and add none of their own",
+        "test": "packages/daedalus/src/essence/the-standard-test.ts"
+      },
+      {
+        "source": "EE-736",
+        "case": "every item is decided by a fact, left out with a reason, or named as having no answer yet",
+        "test": "packages/daedalus/src/essence/the-standard-test.ts"
+      },
+      {
+        "source": "EE-788",
+        "case": "the standard's copyright notice and terms stand beside its words",
+        "test": "packages/daedalus/src/essence/the-standard-test.ts"
+      }
+    ],
+    "acceptance": [
+      "packages/daedalus/src/essence/the-standard-test.ts"
+    ],
+    "skeleton": "",
+    "frozen": [
+      "packages/daedalus/src/essence/the-standard-test.ts"
+    ],
+    "agreed_by": "EE-788"
+  }
+}

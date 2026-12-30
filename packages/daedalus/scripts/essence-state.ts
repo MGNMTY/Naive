@@ -32,7 +32,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
     if ((yield* out(root, "git", ["diff", "--name-only", `${base}...${head}`])).trim() === "") { console.log("not a build (nothing changed): it has none of the four things"); return; }
     const ready = yield* preflight(root, base, head);
     if (ready.state === "exempt") { console.log(`not a build (${ready.kind}): it has none of the four things`); return; }
-    if (ready.builds.length === 0) { console.log("(no build record)\n  Requirement Item: (no state)   Software System Element: (no state)   Task: (no state)\n  Requirement Item::Identified: it is logged: it has no build record"); return; }
+    if (ready.builds.length === 0) { console.log("(no build record)\n  Requirement Item: (no state)   Software System Element: (no state)   Task: (no state)\n  Requirement Item::Identified: \"The Requirement Item is logged.\" it has no build record"); return; }
     const viewRank = rankViews((yield* checkViewInterfaces()).edges);
     for (const id of ready.builds) {
       let found: { readonly path: string; readonly text: string } | undefined;

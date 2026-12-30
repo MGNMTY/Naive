@@ -3,7 +3,7 @@
 // does not give an answer leaves that answer open.
 
 import type { BuildRecord } from "../../scripts/preflight.ts";
-import type { BuildFacts, BuildState, thingsOf } from "./build-things.ts";
+import { UNANSWERED, type BuildFacts, type BuildState, type thingsOf } from "./build-things.ts";
 
 /**
  * The first day a build's plan line may carry for the build to be asked the three new facts (EE-736): the day after
@@ -43,10 +43,12 @@ export const factsOf = (seen: Seen, askedFrom: string = ASKED_FROM): BuildFacts 
   claimed: seen.github?.claimed ?? false, testsPass: seen.github?.testsPass ?? false, verifier: seen.github?.verifier ?? null, merged: seen.github?.merged ?? false,
 });
 
-/** What a person reads for one build: the state of each thing, then every checkpoint in the way. */
+const OPEN = UNANSWERED.filter((u) => u.thing !== "Bug").length;
+/** What a person reads for one build: the state of each thing, how much of the standard nothing answers yet, then every checkpoint in the way. */
 export const linesOf = (id: string, things: ReturnType<typeof thingsOf>, askedGitHub: boolean): string[] => [
   id,
   `  Requirement Item: ${things.requirement ?? "(no state)"}   Software System Element: ${things.element ?? "(no state)"}   Task: ${things.task ?? "(no state)"}`,
   ...(askedGitHub ? [] : ["  GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there"]),
+  `  ${OPEN} items of the standard's checklists for these three have no answer yet, so each state says less than the standard's`,
   ...things.inTheWay.map((w) => `  ${w}`),
 ];

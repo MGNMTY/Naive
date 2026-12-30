@@ -4,13 +4,14 @@ Up: [daedalus](../../README.md)
 
 ## What this is
 
-A build written as the four things OMG Essence 1.2 gives for one (EE-731): a Requirement Item, a Software System Element, a Task and its Bugs, each with the standard's states and a checklist of the standard's items in our own words. It works no fact out. The six gates stay in [the build kind](../../../naive/src/engine/kinds/build.ts), and every other fact is brought by the caller.
+A build written as the four things OMG Essence 1.2 gives for one (EE-731): a Requirement Item, a Software System Element, a Task and its Bugs, each with the standard's states and the standard's checklist, in the standard's own words (EE-788). What is ours is the answer to each item. It works no fact out. The six gates stay in [the build kind](../../../naive/src/engine/kinds/build.ts), and every other fact is brought by the caller.
 
 ## Where things are
 
 | Path | Holds |
 |---|---|
-| [`build-things.ts`](./build-things.ts) | `REQUIREMENT_ITEM`, `SOFTWARE_SYSTEM_ELEMENT`, `TASK` and `BUG`, the four definitions; `BuildFacts` and `BugFacts`, what is known of a build and of a failing check; `thingsOf`, the state of each thing and every checkpoint still in the way; `LEFT_OUT`, the items of the standard a build is not asked, each with its reason. Pure |
+| [`the-standard.ts`](./the-standard.ts), [`the-standard-test.ts`](./the-standard-test.ts) | `ESSENCE`, the state names, state descriptions and checklist items of the four things as Annex A of the standard gives them, never reworded. [`NOTICE.md`](./NOTICE.md) carries the standard's copyright notice and terms |
+| [`build-things.ts`](./build-things.ts) | `REQUIREMENT_ITEM`, `SOFTWARE_SYSTEM_ELEMENT`, `TASK` and `BUG`, the four definitions; `BuildFacts` and `BugFacts`, what is known of a build and of a failing check; `thingsOf`, the state of each thing and every checkpoint still in the way; `LEFT_OUT`, the items of the standard a build is not asked, each with its reason; `UNANSWERED`, the items nothing answers yet; `SAYS_LESS`, the items whose fact decides less than the item asks. Pure |
 | [`build-things-test.ts`](./build-things-test.ts) | Each gate holds a build back at the state it belongs to, what is checked after ready has a state, the three facts a new build must answer, a build planned before that rule is not asked them, and each thing's generated chart lands on its state |
 | [`facts.ts`](./facts.ts), [`facts-test.ts`](./facts-test.ts) | `factsOf`, what is seen of one real build turned into the facts its things are judged on, with nothing guessed; `ASKED_FROM`, the first day a plan line may carry for its build to be asked the three new facts; `linesOf`, what a person reads. Pure |
 | [`build-things.design.ts`](./build-things.design.ts) | The design: what must be true in each aspect, and the run that proves each. [`build-things.use.ts`](./build-things.use.ts) is the command used as a builder would, and [`build-things.recording.md`](./build-things.recording.md) what that showed |

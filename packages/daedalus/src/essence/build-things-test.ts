@@ -59,13 +59,13 @@ test("what Daedalus checks after ready has a state: taken, tested, verified, lan
 });
 
 test("a new build must say where it ranks, that buy or build was explored and decided, and that it works with each outside system it talks to", () => {
-  assert.match(thingsOf(but({ rank: null })).inTheWay.join("\n"), /Requirement Item::Described: it is ranked against its peers: nothing ranks it/);
+  assert.match(thingsOf(but({ rank: null })).inTheWay.join("\n"), /Requirement Item::Described: "The Requirement Item is prioritized relative to its peers\." nothing ranks it/);
   assert.equal(thingsOf(but({ rank: null })).requirement, "Identified");
   assert.equal(thingsOf(but({ buildOrBuy: null })).element, null);
   assert.equal(thingsOf(but({ buildOrBuy: { explored: "two libraries read", decided: null } })).element, "Identified");
   assert.equal(thingsOf(but({ outside: null })).element, "Developed");
   assert.equal(thingsOf(but({ outside: [{ system: "GitHub", provedBy: null }] })).element, "Developed");
-  assert.match(thingsOf(but({ outside: [{ system: "GitHub", provedBy: null }] })).inTheWay.join("\n"), /it works with the outside systems it talks to: no run against GitHub itself is named/);
+  assert.match(thingsOf(but({ outside: [{ system: "GitHub", provedBy: null }] })).inTheWay.join("\n"), /"The Software System Element can interoperate with any external systems it communicates with\." no run against GitHub itself is named/);
   // A build that talks to nothing outside says so, and that is an answer.
   assert.equal(thingsOf(but({ outside: [] })).element, "Ready");
 });
@@ -76,11 +76,12 @@ test("a build recorded before the rule is not asked the three new facts", () => 
 
 test("the items of the standard that are left out are named, each with its reason", () => {
   assert.deepEqual(LEFT_OUT.map((l) => `${l.thing}::${l.state}: ${l.item}`), [
-    "Requirement Item::Described: it does not prescribe a solution",
-    "Task::Identified: the effort is estimated and agreed",
-    "Task::In Progress: a target date is agreed",
-    "Task::In Progress: the effort spent is tracked",
-    "Bug::Located: the cost of fixing it is estimated",
+    "Requirement Item::Described: The Requirement Item does not specify a design or solution.",
+    "Task::Identified: It is clear whether the task is a full team task, group task or individual task.",
+    "Task::Identified: The effort required to complete the task has been estimated and agreed.",
+    "Task::In Progress: A target completion date for the task has been agreed.",
+    "Task::In Progress: The amount of effort required to complete the task is being tracked.",
+    "Bug::Located: The cost of fixing and testing the Bug has been estimated.",
   ]);
   for (const l of LEFT_OUT) assert.ok(l.because.length > 20, l.item);
 });

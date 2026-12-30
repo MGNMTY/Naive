@@ -56,23 +56,25 @@ test("the lines say the state of each thing in the standard's words and every ch
   assert.deepEqual(linesOf("essence-states", thingsOf(f), true), [
     "essence-states",
     "  Requirement Item: Implemented   Software System Element: Developed   Task: In Progress",
-    "  Requirement Item::Verified: tests of acceptable quality were run: the independent verifier has not passed its head",
-    "  Requirement Item::Verified: the report is kept: it is not on main",
-    "  Software System Element::Ready: all the required testing is complete: the independent verifier has not passed its head",
-    "  Software System Element::Ready: it is available for use: it is not on main",
-    "  Task::Done: its finish condition is met as agreed: it is not on main with its acceptance tests passing",
+    "  16 items of the standard's checklists for these three have no answer yet, so each state says less than the standard's",
+    "  Requirement Item::Verified: \"Tests showing that the Requirement Item has been implemented to an acceptable level of quality have been successfully executed.\" the independent verifier has not passed its head",
+    "  Requirement Item::Verified: \"Verification report is stored and available for future reference.\" it is not on main",
+    "  Software System Element::Ready: \"All the required testing on the Software System Element is complete.\" the independent verifier has not passed its head",
+    "  Software System Element::Ready: \"Software System Element is available for use in the live environment.\" it is not on main",
+    "  Task::Done: \"The task is determined to be complete according to its agreed to completion criteria.\" it is not on main with its acceptance tests passing",
   ]);
-  assert.deepEqual(linesOf("x", { requirement: null, element: null, task: null, inTheWay: [] }, false).slice(0, 3), [
+  assert.deepEqual(linesOf("x", { requirement: null, element: null, task: null, inTheWay: [] }, false), [
     "x",
     "  Requirement Item: (no state)   Software System Element: (no state)   Task: (no state)",
     "  GitHub was not asked: whether it is taken, tested, verified or landed is not known here, and counts as not there",
+    "  16 items of the standard's checklists for these three have no answer yet, so each state says less than the standard's",
   ]);
 });
 
 test("only the first gate that fails is named as failing, and a later gate is said not to be judged yet", () => {
   const way = thingsOf(factsOf({ ...seen, readiness: "unplanned", github: null })).inTheWay;
-  assert.ok(way.includes("Requirement Item::Described: it is described clearly and consistently: a view it realizes is missing or not verified"));
-  assert.ok(way.includes("Requirement Item::Described: it is justified as necessary: not judged yet, because an earlier gate fails"));
-  assert.ok(way.includes("Software System Element::Interfaces Agreed: its interfaces are defined and agreed: not judged yet, because an earlier gate fails"));
+  assert.ok(way.includes("Requirement Item::Described: \"The Requirement Item is described clearly, concisely, and consistently.\" a view it realizes is missing or not verified"));
+  assert.ok(way.includes("Requirement Item::Described: \"The Requirement Item is justified as necessary and achievable.\" not judged yet, because an earlier gate fails"));
+  assert.ok(way.includes("Software System Element::Interfaces Agreed: \"Interfaces of the Software System Element with the other system elements are defined.\" not judged yet, because an earlier gate fails"));
   assert.ok(!way.some((w) => w.includes("no person agreed its specification")));
 });
