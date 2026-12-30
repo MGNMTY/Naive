@@ -37,6 +37,11 @@
       "paths": "docs/**",
       "verdict": "keep",
       "why": "The decision, the build record and the two views that say how Daedalus reaches a repository."
+    },
+    {
+      "paths": "packages/naive/src/functions/finance/silent-activities/every-activity-is-run-test.ts",
+      "verdict": "add",
+      "why": "Finance's two long tests run in parts, because a run of the merge queue showed each of them over the plan's limit for one step. This test fails when an activity is in no part or in two."
     }
   ]
 }
