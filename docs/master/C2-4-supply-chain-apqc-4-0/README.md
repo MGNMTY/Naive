@@ -28,7 +28,9 @@ This view is the function's contract. The detail sits on three pages:
 
 No element is added to APQC's tree. Supply chain reads the bill of materials and never writes it: Products owns it. Supply chain writes its own policies and controls. Money is never written here: paying a supplier is a request to Finance.
 
-The code holds the 15 kinds listed under Build contracts, and not yet the whole contract (Implemented, above). Of the 22 processes, 10 write requests, forecasts or decisions, and three list `supplier` or `purchase-order` as theirs to write.
+The counts in the next line are from before 2026-12-29.
+Not built; owner F-master: the re-derived contract of Supply chain, and the switch that code proposes and a person signs. The code today holds the nine kinds listed under Build contracts, and 20 of the 22 processes write only `supplier` or `purchase-order`.
+Now: 15 kinds, and 10 of the 22 write requests, forecasts or decisions.
 
 ## Stakeholders and concerns
 
