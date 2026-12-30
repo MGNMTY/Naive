@@ -93,7 +93,7 @@ test("(a) privacy: a document for Test Client A reads Test Client A's engagement
 // render and the render is refused with the same rule, by name, or the rule refuses nothing and the copy for Test
 // Partner A is word for word the copy of a business in which Test Partner B's sale was never recorded: no row, no
 // file name in a footnote, no count. A refusal the rule did not ask for fails, and so does a copy the rule refuses.
-// Pull request 1856 shows the leak on main: today the render is not refused and the copy shows Test Partner B's sale.
+// Pull request 1856 showed the leak before the filter: the render was not refused and the copy showed Test Partner B's sale.
 test("(a) privacy, a real render: the partner program for one test partner does not show what another test partner referred", () => {
   const AT = "2026-12-26T00:00:00Z";
   const RECORD = "artifacts/partner-program-reading-copy-for-partner.json";
@@ -115,7 +115,7 @@ test("(a) privacy, a real render: the partner program for one test partner does 
     for (const x of sales) {
       const X = x.toUpperCase();
       yield* write(`sales/opportunities/test-referral-${x}.json`, { id: `test-referral-${x}`, title: `Test Client ${X} (a test party), referred by Test Partner ${X}`, source: "partner", pipeline_stage: "qualified", customer: `test-client-${x}` });
-      // A person cleared these fields for a partner, so the field limit, the only limit today, lets them through.
+      // A person cleared these fields for a partner, so the field limit lets them through and only the filter can keep a sale out.
       yield* write(`sales/opportunities/test-referral-${x}.visibility.json`, { fields: Object.fromEntries(["title", "source", "pipeline_stage"].map((f) => [f, { visibility: "partner", approved_by: "Test Person Owner" }])) });
     }
     // The document's own record says who it is for: Test Partner A.
