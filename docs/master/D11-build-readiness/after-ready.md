@@ -15,7 +15,7 @@ The preflight asks both of every new build whose five-step entry is dated 2026-1
 
 ## 2. What a build is after ready
 
-Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked, by `node packages/daedalus/scripts/essence-state.ts`.
+Ready means ready to start. What is checked after it has a state too, in the words of OMG Essence 1.2 (Annex A), on the four things a build is. No state is stored; each is worked out when asked, by `node packages/daedalus/scripts/essence-state.ts`. Asked with `--pr <number>`, it also adds each change of a state to a log in the clone's git folder.
 
 | Thing | States | What moves it on |
 |---|---|---|
@@ -28,7 +28,7 @@ A build that is only a plan names no acceptance test, so its Task is done when i
 
 ## 3. Rank
 
-A build's rank is the number of other views that depend, directly or through others, on the views it realizes. Ties go to the lower pull request number. It is worked out when asked and never written on the build record (EE-742).
+A view's rank is the number of other views that depend on it, directly or through others. A build's rank is the highest rank among the views it realizes. Ties go to the lower pull request number. It is worked out when asked and never written on the build record (EE-742).
 
 ## 4. Gap table
 
@@ -36,7 +36,7 @@ A build's rank is the number of other views that depend, directly or through oth
 |---|---|---|
 | 1 | answered | A changed checklist reaches a build the next time its state is asked, because no state is stored: [the states](#2-what-a-build-is-after-ready) |
 | 2 | answered | The fields are read from the record at the head on each run: [the two answers](#1-two-more-answers-on-a-builds-record) |
-| 3 | answered | A push runs the preflight, and a person or an agent asks for the states; neither writes anything, so neither starts itself: [the two answers](#1-two-more-answers-on-a-builds-record) |
+| 3 | answered | A push runs the preflight, and a person or an agent asks for the states; neither starts itself, and the one thing written is the log of changes of state, which starts nothing: [the two answers](#1-two-more-answers-on-a-builds-record) |
 | 4 | answered | A build that is asked and gives no answer is refused by the name of what is missing: [the two answers](#1-two-more-answers-on-a-builds-record) |
 | 5 | not applicable | It waits on no person: `decided_by` names a message already written |
 | 6 | answered | The same commit gives the same answer, because every part is a function of the record and what GitHub says of the head: [the states](#2-what-a-build-is-after-ready) |
