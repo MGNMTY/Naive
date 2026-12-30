@@ -27,6 +27,7 @@
     "daedalus:gap-table",
     "daedalus:generated-blocks",
     "daedalus:groundwork",
+    "daedalus:inputs-on-change",
     "daedalus:layer-rules",
     "daedalus:ledger-shape",
     "daedalus:lost-sentences",
