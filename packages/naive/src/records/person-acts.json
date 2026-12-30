@@ -6,6 +6,7 @@
       "campaign changes.by",
       "change-request carried_out_by",
       "competitor sources.by",
+      "contact-review marked_by",
       "control-test tested_by",
       "corrective-action verified_by",
       "data-set gathered.by",
@@ -156,6 +157,7 @@
       "timesheet approver",
       "validation-team held.by",
       "variance-explanation action_by",
+      "warranty-claim investigation.by",
       "work-assignment extends.by",
       "work-order assigned_to"
     ],
@@ -259,6 +261,7 @@
       "pre-registration superseded_by",
       "process governed_by",
       "production-strategy capacities.held_back_by",
+      "recall-holder done.shown_by",
       "recruiting-event reach.missed_by",
       "relationship-assessment shown_by",
       "requirement verified_by",
@@ -275,11 +278,13 @@
       "standard used_by",
       "succession-plan people.answers.shown_by",
       "supplier-capacity held_back_by",
+      "supplier-recovery-claim costs.shown_by",
       "survey asked_by",
       "team-plan roles.gap.found_by",
       "training-plan needs.required_by",
       "venture governed_by",
       "version-scope superseded_by",
+      "warranty-claim investigation.shown_by",
       "work-assignment brings.seen_by"
     ],
     "what a person sets or a whole block, with no word in it on who set it, or whose own fields are marked": [
