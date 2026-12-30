@@ -17,5 +17,5 @@ The model holds one change, one file and one function. It leaves out a commit ma
 
 | Action | Code |
 |---|---|
-| `Commit` | [what is staged, as a commit](../../../../../packages/daedalus/scripts/preflight.ts#L746-L751) and [what git is told](../../../../../packages/daedalus/scripts/preflight.ts#L807-L814) |
-| `Land` | [which functions a rule's test ran](../../../../../packages/daedalus/scripts/preflight.ts#L289-L295) |
+| `Commit` | [what is staged, as a commit](../../../../../packages/daedalus/scripts/preflight.ts#L770-L775) and [what git is told](../../../../../packages/daedalus/scripts/preflight.ts#L854-L861) |
+| `Land` | [which functions a rule's test ran](../../../../../packages/daedalus/scripts/preflight.ts#L307-L313) |
