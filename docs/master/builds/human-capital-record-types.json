@@ -36,6 +36,12 @@
         "at": "926c00a9d69daf1cfb215875a58de264d16c8184",
         "what": "One field more. Rule 6 says that waiting on somebody outside always has a last day, and the choice of a benefit waits on its provider. So benefit-enrollment has confirm_by, the last day the provider has to confirm it. No test asks for less.",
         "agreed_by": "EE-633"
+      },
+      {
+        "file": "packages/naive/src/functions/human-capital/new-record-types.json",
+        "at": "8050f698d193845b74e2e769a3188d0cf44be5b4",
+        "what": "Each field that says what a person did carries the mark x-person-act that EE-683 asks for, so the test now demands it of the schema too. Nothing it asked for before is left out.",
+        "agreed_by": "EE-683"
       }
     ]
   }
