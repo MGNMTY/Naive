@@ -70,6 +70,10 @@ example : owner ([["venture", "1.0", "1.1"], ["venture", "1.0", "1.10"]] : List 
 example : lifted ([["venture", "1.0", "1.1"], ["venture", "1.0", "1.10"]] : List (List String)) = some ["venture", "1.0"] := by decide
 example : lcp2 (["venture", "1.0", "1.1"] : List String) ["venture", "1.0", "1.10"] = ["venture", "1.0"] := by decide
 
+-- record type account-reconciliation, written by 9.3.2.6
+example : owner ([["venture", "9.0", "9.3", "9.3.2", "9.3.2.6"]] : List (List String)) = some ["venture", "9.0", "9.3", "9.3.2", "9.3.2.6"] := by decide
+example : lifted ([["venture", "9.0", "9.3", "9.3.2", "9.3.2.6"]] : List (List String)) = some ["venture", "9.0", "9.3"] := by decide
+
 -- record type advice-given, written by 11.3.2, 12.2.1.4, 12.2.1.5
 example : owner ([["venture", "11.0", "11.3", "11.3.2"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.4"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.5"]] : List (List String)) = some ["venture"] := by decide
 example : lifted ([["venture", "11.0", "11.3", "11.3.2"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.4"], ["venture", "12.0", "12.2", "12.2.1", "12.2.1.5"]] : List (List String)) = some ["venture"] := by decide
@@ -174,6 +178,10 @@ example : lcp2 (["venture", "10.0", "10.1", "10.1.2", "10.1.2.2"] : List String)
 example : owner ([["venture", "12.0", "12.4", "12.4.5", "12.4.5.4"]] : List (List String)) = some ["venture", "12.0", "12.4", "12.4.5", "12.4.5.4"] := by decide
 example : lifted ([["venture", "12.0", "12.4", "12.4.5", "12.4.5.4"]] : List (List String)) = some ["venture", "12.0", "12.4"] := by decide
 
+-- record type credit-review, written by 9.2.1.3
+example : owner ([["venture", "9.0", "9.2", "9.2.1", "9.2.1.3"]] : List (List String)) = some ["venture", "9.0", "9.2", "9.2.1", "9.2.1.3"] := by decide
+example : lifted ([["venture", "9.0", "9.2", "9.2.1", "9.2.1.3"]] : List (List String)) = some ["venture", "9.0", "9.2"] := by decide
+
 -- record type crisis-arrangement, written by 8.3.7.2
 example : owner ([["venture", "8.0", "8.3", "8.3.7", "8.3.7.2"]] : List (List String)) = some ["venture", "8.0", "8.3", "8.3.7", "8.3.7.2"] := by decide
 example : lifted ([["venture", "8.0", "8.3", "8.3.7", "8.3.7.2"]] : List (List String)) = some ["venture", "8.0", "8.3"] := by decide
@@ -186,6 +194,10 @@ example : lcp2 (["venture", "3.0", "3.3", "3.3.5", "3.3.5.5"] : List String) ["v
 -- record type customer-merge, written by 3.5.2.5
 example : owner ([["venture", "3.0", "3.5", "3.5.2", "3.5.2.5"]] : List (List String)) = some ["venture", "3.0", "3.5", "3.5.2", "3.5.2.5"] := by decide
 example : lifted ([["venture", "3.0", "3.5", "3.5.2", "3.5.2.5"]] : List (List String)) = some ["venture", "3.0", "3.5"] := by decide
+
+-- record type customs-declaration, written by 9.11.8
+example : owner ([["venture", "9.0", "9.11", "9.11.8"]] : List (List String)) = some ["venture", "9.0", "9.11", "9.11.8"] := by decide
+example : lifted ([["venture", "9.0", "9.11", "9.11.8"]] : List (List String)) = some ["venture", "9.0", "9.11"] := by decide
 
 -- record type data-source-check, written by 8.4.2.3
 example : owner ([["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"]] : List (List String)) = some ["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"] := by decide
@@ -231,6 +243,14 @@ example : owner ([["venture", "12.0", "12.2", "12.2.2", "12.2.2.4"], ["venture",
 example : lifted ([["venture", "12.0", "12.2", "12.2.2", "12.2.2.4"], ["venture", "12.0", "12.5", "12.5.1"]] : List (List String)) = some ["venture", "12.0"] := by decide
 example : lcp2 (["venture", "12.0", "12.2", "12.2.2", "12.2.2.4"] : List String) ["venture", "12.0", "12.5", "12.5.1"] = ["venture", "12.0"] := by decide
 
+-- record type financial-instrument, written by 9.7.5.5
+example : owner ([["venture", "9.0", "9.7", "9.7.5", "9.7.5.5"]] : List (List String)) = some ["venture", "9.0", "9.7", "9.7.5", "9.7.5.5"] := by decide
+example : lifted ([["venture", "9.0", "9.7", "9.7.5", "9.7.5.5"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
+
+-- record type financial-statement, written by 9.3.4.8
+example : owner ([["venture", "9.0", "9.3", "9.3.4", "9.3.4.8"]] : List (List String)) = some ["venture", "9.0", "9.3", "9.3.4", "9.3.4.8"] := by decide
+example : lifted ([["venture", "9.0", "9.3", "9.3.4", "9.3.4.8"]] : List (List String)) = some ["venture", "9.0", "9.3"] := by decide
+
 -- record type fixed-asset, written by 10.2.4.3, 10.4.4, 10.4.5, 10.4.7
 example : owner ([["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"], ["venture", "10.0", "10.4", "10.4.4"], ["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0"] := by decide
 example : lifted ([["venture", "10.0", "10.2", "10.2.4", "10.2.4.3"], ["venture", "10.0", "10.4", "10.4.4"], ["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0"] := by decide
@@ -241,9 +261,17 @@ example : owner ([["venture", "4.0", "4.1", "4.1.2", "4.1.2.1"], ["venture", "4.
 example : lifted ([["venture", "4.0", "4.1", "4.1.2", "4.1.2.1"], ["venture", "4.0", "4.1", "4.1.2", "4.1.2.5"]] : List (List String)) = some ["venture", "4.0", "4.1"] := by decide
 example : lcp2 (["venture", "4.0", "4.1", "4.1.2", "4.1.2.1"] : List String) ["venture", "4.0", "4.1", "4.1.2", "4.1.2.5"] = ["venture", "4.0", "4.1", "4.1.2"] := by decide
 
+-- record type group-company, written by 9.3.4.8
+example : owner ([["venture", "9.0", "9.3", "9.3.4", "9.3.4.8"]] : List (List String)) = some ["venture", "9.0", "9.3", "9.3.4", "9.3.4.8"] := by decide
+example : lifted ([["venture", "9.0", "9.3", "9.3.4", "9.3.4.8"]] : List (List String)) = some ["venture", "9.0", "9.3"] := by decide
+
 -- record type hazardous-substance, written by 10.4.11.3
 example : owner ([["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"] := by decide
 example : lifted ([["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
+
+-- record type hedge-designation, written by 9.7.5.5
+example : owner ([["venture", "9.0", "9.7", "9.7.5", "9.7.5.5"]] : List (List String)) = some ["venture", "9.0", "9.7", "9.7.5", "9.7.5.5"] := by decide
+example : lifted ([["venture", "9.0", "9.7", "9.7.5", "9.7.5.5"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
 
 -- record type incident, written by 8.7.6.8, 8.7.8.6
 example : owner ([["venture", "8.0", "8.7", "8.7.6", "8.7.6.8"], ["venture", "8.0", "8.7", "8.7.8", "8.7.8.6"]] : List (List String)) = some ["venture", "8.0", "8.7"] := by decide
@@ -303,6 +331,11 @@ example : lcp2 (["venture", "7.0", "7.2", "7.2.1", "7.2.1.2"] : List String) ["v
 example : owner ([["venture", "8.0", "8.7", "8.7.6", "8.7.6.2"]] : List (List String)) = some ["venture", "8.0", "8.7", "8.7.6", "8.7.6.2"] := by decide
 example : lifted ([["venture", "8.0", "8.7", "8.7.6", "8.7.6.2"]] : List (List String)) = some ["venture", "8.0", "8.7"] := by decide
 
+-- record type journal-entry, written by 9.3.2.6, 9.7.4.8
+example : owner ([["venture", "9.0", "9.3", "9.3.2", "9.3.2.6"], ["venture", "9.0", "9.7", "9.7.4", "9.7.4.8"]] : List (List String)) = some ["venture", "9.0"] := by decide
+example : lifted ([["venture", "9.0", "9.3", "9.3.2", "9.3.2.6"], ["venture", "9.0", "9.7", "9.7.4", "9.7.4.8"]] : List (List String)) = some ["venture", "9.0"] := by decide
+example : lcp2 (["venture", "9.0", "9.3", "9.3.2", "9.3.2.6"] : List String) ["venture", "9.0", "9.7", "9.7.4", "9.7.4.8"] = ["venture", "9.0"] := by decide
+
 -- record type knowledge-sources, written by 8.4.2.3
 example : owner ([["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"]] : List (List String)) = some ["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"] := by decide
 example : lifted ([["venture", "8.0", "8.4", "8.4.2", "8.4.2.3"]] : List (List String)) = some ["venture", "8.0", "8.4"] := by decide
@@ -323,6 +356,10 @@ example : lifted ([["venture", "10.0", "10.3", "10.3.1", "10.3.1.7"]] : List (Li
 -- record type maintenance-procedure, written by 10.3.1.7
 example : owner ([["venture", "10.0", "10.3", "10.3.1", "10.3.1.7"]] : List (List String)) = some ["venture", "10.0", "10.3", "10.3.1", "10.3.1.7"] := by decide
 example : lifted ([["venture", "10.0", "10.3", "10.3.1", "10.3.1.7"]] : List (List String)) = some ["venture", "10.0", "10.3"] := by decide
+
+-- record type market-rate, written by 9.7.4.8
+example : owner ([["venture", "9.0", "9.7", "9.7.4", "9.7.4.8"]] : List (List String)) = some ["venture", "9.0", "9.7", "9.7.4", "9.7.4.8"] := by decide
+example : lifted ([["venture", "9.0", "9.7", "9.7.4", "9.7.4.8"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
 
 -- record type marketing-plan, written by 3.3.5.5
 example : owner ([["venture", "3.0", "3.3", "3.3.5", "3.3.5.5"]] : List (List String)) = some ["venture", "3.0", "3.3", "3.3.5", "3.3.5.5"] := by decide
@@ -349,6 +386,10 @@ example : lifted ([["venture", "3.0", "3.5", "3.5.3", "3.5.3.6"]] : List (List S
 example : owner ([["venture", "7.0", "7.4", "7.4.3"]] : List (List String)) = some ["venture", "7.0", "7.4", "7.4.3"] := by decide
 example : lifted ([["venture", "7.0", "7.4", "7.4.3"]] : List (List String)) = some ["venture", "7.0", "7.4"] := by decide
 
+-- record type origin-certificate, written by 9.11.8
+example : owner ([["venture", "9.0", "9.11", "9.11.8"]] : List (List String)) = some ["venture", "9.0", "9.11", "9.11.8"] := by decide
+example : lifted ([["venture", "9.0", "9.11", "9.11.8"]] : List (List String)) = some ["venture", "9.0", "9.11"] := by decide
+
 -- record type part-disposition, written by 10.4.5, 10.4.6, 10.4.7
 example : owner ([["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.6"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
 example : lifted ([["venture", "10.0", "10.4", "10.4.5"], ["venture", "10.0", "10.4", "10.4.6"], ["venture", "10.0", "10.4", "10.4.7"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
@@ -357,6 +398,28 @@ example : lcp2 (["venture", "10.0", "10.4", "10.4.5"] : List String) ["venture",
 -- record type partner-course, written by 3.5.5.1
 example : owner ([["venture", "3.0", "3.5", "3.5.5", "3.5.5.1"]] : List (List String)) = some ["venture", "3.0", "3.5", "3.5.5", "3.5.5.1"] := by decide
 example : lifted ([["venture", "3.0", "3.5", "3.5.5", "3.5.5.1"]] : List (List String)) = some ["venture", "3.0", "3.5"] := by decide
+
+-- record type pay-deduction, written by 9.5.2.3
+example : owner ([["venture", "9.0", "9.5", "9.5.2", "9.5.2.3"]] : List (List String)) = some ["venture", "9.0", "9.5", "9.5.2", "9.5.2.3"] := by decide
+example : lifted ([["venture", "9.0", "9.5", "9.5.2", "9.5.2.3"]] : List (List String)) = some ["venture", "9.0", "9.5"] := by decide
+
+-- record type pay-run, written by 9.5.2.3, 9.5.2.4
+example : owner ([["venture", "9.0", "9.5", "9.5.2", "9.5.2.3"], ["venture", "9.0", "9.5", "9.5.2", "9.5.2.4"]] : List (List String)) = some ["venture", "9.0", "9.5", "9.5.2"] := by decide
+example : lifted ([["venture", "9.0", "9.5", "9.5.2", "9.5.2.3"], ["venture", "9.0", "9.5", "9.5.2", "9.5.2.4"]] : List (List String)) = some ["venture", "9.0", "9.5"] := by decide
+example : lcp2 (["venture", "9.0", "9.5", "9.5.2", "9.5.2.3"] : List String) ["venture", "9.0", "9.5", "9.5.2", "9.5.2.4"] = ["venture", "9.0", "9.5", "9.5.2"] := by decide
+
+-- record type payee-account-check, written by 9.7.2.3
+example : owner ([["venture", "9.0", "9.7", "9.7.2", "9.7.2.3"]] : List (List String)) = some ["venture", "9.0", "9.7", "9.7.2", "9.7.2.3"] := by decide
+example : lifted ([["venture", "9.0", "9.7", "9.7.2", "9.7.2.3"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
+
+-- record type payment, written by 9.7.2.3, 9.7.3.4
+example : owner ([["venture", "9.0", "9.7", "9.7.2", "9.7.2.3"], ["venture", "9.0", "9.7", "9.7.3", "9.7.3.4"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
+example : lifted ([["venture", "9.0", "9.7", "9.7.2", "9.7.2.3"], ["venture", "9.0", "9.7", "9.7.3", "9.7.3.4"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
+example : lcp2 (["venture", "9.0", "9.7", "9.7.2", "9.7.2.3"] : List String) ["venture", "9.0", "9.7", "9.7.3", "9.7.3.4"] = ["venture", "9.0", "9.7"] := by decide
+
+-- record type payment-application, written by 9.7.3.4
+example : owner ([["venture", "9.0", "9.7", "9.7.3", "9.7.3.4"]] : List (List String)) = some ["venture", "9.0", "9.7", "9.7.3", "9.7.3.4"] := by decide
+example : lifted ([["venture", "9.0", "9.7", "9.7.3", "9.7.3.4"]] : List (List String)) = some ["venture", "9.0", "9.7"] := by decide
 
 -- record type penetration-test, written by 8.3.8.7
 example : owner ([["venture", "8.0", "8.3", "8.3.8", "8.3.8.7"]] : List (List String)) = some ["venture", "8.0", "8.3", "8.3.8", "8.3.8.7"] := by decide
@@ -535,6 +598,10 @@ example : lifted ([["venture", "1.0", "1.1", "1.1.2", "1.1.2.2"]] : List (List S
 example : owner ([["venture", "1.0", "1.2", "1.2.2", "1.2.2.8"]] : List (List String)) = some ["venture", "1.0", "1.2", "1.2.2", "1.2.2.8"] := by decide
 example : lifted ([["venture", "1.0", "1.2", "1.2.2", "1.2.2.8"]] : List (List String)) = some ["venture", "1.0", "1.2"] := by decide
 
+-- record type variance-explanation, written by 9.4.2.3
+example : owner ([["venture", "9.0", "9.4", "9.4.2", "9.4.2.3"]] : List (List String)) = some ["venture", "9.0", "9.4", "9.4.2", "9.4.2.3"] := by decide
+example : lifted ([["venture", "9.0", "9.4", "9.4.2", "9.4.2.3"]] : List (List String)) = some ["venture", "9.0", "9.4"] := by decide
+
 -- record type vision, written by 1.1.4.1
 example : owner ([["venture", "1.0", "1.1", "1.1.4", "1.1.4.1"]] : List (List String)) = some ["venture", "1.0", "1.1", "1.1.4", "1.1.4.1"] := by decide
 example : lifted ([["venture", "1.0", "1.1", "1.1.4", "1.1.4.1"]] : List (List String)) = some ["venture", "1.0", "1.1"] := by decide
@@ -547,6 +614,10 @@ example : lifted ([["venture", "2.0", "2.3", "2.3.4", "2.3.4.2"]] : List (List S
 example : owner ([["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"], ["venture", "10.0", "10.4", "10.4.11", "10.4.11.5"], ["venture", "10.0", "10.4", "10.4.11", "10.4.11.6"]] : List (List String)) = some ["venture", "10.0", "10.4", "10.4.11"] := by decide
 example : lifted ([["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"], ["venture", "10.0", "10.4", "10.4.11", "10.4.11.5"], ["venture", "10.0", "10.4", "10.4.11", "10.4.11.6"]] : List (List String)) = some ["venture", "10.0", "10.4"] := by decide
 example : lcp2 (["venture", "10.0", "10.4", "10.4.11", "10.4.11.3"] : List String) ["venture", "10.0", "10.4", "10.4.11", "10.4.11.5"] = ["venture", "10.0", "10.4", "10.4.11"] := by decide
+
+-- record type withholding-statement, written by 9.5.2.4
+example : owner ([["venture", "9.0", "9.5", "9.5.2", "9.5.2.4"]] : List (List String)) = some ["venture", "9.0", "9.5", "9.5.2", "9.5.2.4"] := by decide
+example : lifted ([["venture", "9.0", "9.5", "9.5.2", "9.5.2.4"]] : List (List String)) = some ["venture", "9.0", "9.5"] := by decide
 
 -- record type work-assignment, written by 7.6.3.1
 example : owner ([["venture", "7.0", "7.6", "7.6.3", "7.6.3.1"]] : List (List String)) = some ["venture", "7.0", "7.6", "7.6.3", "7.6.3.1"] := by decide

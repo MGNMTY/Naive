@@ -221,6 +221,16 @@
       },
       "description": "What a tax payment covers"
     },
+    "received_on": {
+      "type": "string",
+      "format": "date",
+      "description": "The day it reached the business. value_date is the day the bank counted it"
+    },
+    "bank_batch": {
+      "type": "string",
+      "minLength": 1,
+      "description": "The bank's own reference for the one statement line this payment is part of, for a deposit or a payment run"
+    },
     "updated": {
       "type": "string",
       "format": "date",
