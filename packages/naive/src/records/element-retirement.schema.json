@@ -54,7 +54,8 @@
     "decided_by": {
       "type": "string",
       "minLength": 1,
-      "description": "The person who approved the retirement"
+      "description": "The person who approved the retirement",
+      "x-person-act": true
     },
     "updated": {
       "type": "string",

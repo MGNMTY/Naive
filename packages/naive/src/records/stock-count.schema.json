@@ -76,7 +76,8 @@
     },
     "counted_by": {
       "type": "string",
-      "description": "The person or partner who counted"
+      "description": "The person or partner who counted",
+      "x-person-act": true
     },
     "note": {
       "type": "string"

@@ -46,7 +46,8 @@
     },
     "from": {
       "type": "string",
-      "description": "The person who made it, when it carries a name"
+      "description": "The person who made it, when it carries a name",
+      "x-person-act": true
     },
     "way": {
       "enum": [
@@ -117,7 +118,8 @@
         },
         "by": {
           "type": "string",
-          "description": "The person who answers for the answer"
+          "description": "The person who answers for the answer",
+          "x-person-act": true
         },
         "on": {
           "type": "string",

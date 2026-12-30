@@ -108,7 +108,8 @@
     },
     "approved_by": {
       "type": "string",
-      "description": "The person who approved the revision"
+      "description": "The person who approved the revision",
+      "x-person-act": true
     },
     "supersedes": {
       "type": "string",

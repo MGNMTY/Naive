@@ -14,6 +14,7 @@ import { Files, readJson } from "../../effect-base/src/fs.ts";
 import { runProcess } from "../../effect-base/src/process.ts";
 import { runMain } from "../../effect-base/src/run.ts";
 import { RULES } from "../src/rules/registry.ts";
+import { DECISION_SCHEMA } from "../src/where.ts";
 import { type Entry, isCode, mirror, outPath } from "./build.ts";
 import { specifiers } from "./dependency-rules.ts";
 
@@ -29,7 +30,7 @@ export const FROM_NAIVE: readonly string[] = [
 ];
 
 /** The programs a person starts. */
-const PROGRAMS: readonly string[] = [`${KIT}/src/ports/bin.ts`, `${KIT}/scripts/preflight.ts`, `${KIT}/scripts/claims.ts`, `${KIT}/scripts/essence-state.ts`];
+const PROGRAMS: readonly string[] = [`${KIT}/src/ports/bin.ts`, "packages/daedalus/scripts/preflight.ts", "packages/daedalus/scripts/claims.ts", `${KIT}/scripts/essence-state.ts`];
 
 /** Every file one file reaches through its relative imports, itself included. */
 export const reach = Effect.fnUntraced(function* (root: string, start: string) {
@@ -63,7 +64,7 @@ export const contents = Effect.fn("daedalus.pack.contents")(function* (root: str
     if (more.length > 0) return yield* new CannotRun({ message: `${start} reaches further into Naive than FROM_NAIVE allows: ${more.join(", ")}` });
     for (const f of files) paths.add(f);
   }
-  const listed = yield* started(root, "git", ["ls-files", `${KIT}/src`, `${KIT}/scripts`, `${KIT}/readme-template.md`, "packages/naive/src/records/decision.schema.json"]);
+  const listed = yield* started(root, "git", ["ls-files", `${KIT}/src`, `${KIT}/scripts`, `${KIT}/readme-template.md`, DECISION_SCHEMA]);
   for (const f of listed.split("\n")) if (/\.(json|md)$/.test(f) && !/\/(research|done|method|fixtures)\/|recording|\.before\.json$/.test(f)) paths.add(f);
   return [...paths].sort().map((path): Entry => ({ path, kind: isCode(path) ? "compile" : "copy" }));
 });

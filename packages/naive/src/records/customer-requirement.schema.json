@@ -346,7 +346,8 @@
         "by": {
           "type": "string",
           "description": "Who agreed, by party record id",
-          "pattern": "^[a-z0-9-]+$"
+          "pattern": "^[a-z0-9-]+$",
+          "x-person-act": true
         },
         "interaction": {
           "type": "string",

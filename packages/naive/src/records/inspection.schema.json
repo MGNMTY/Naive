@@ -73,7 +73,8 @@
     },
     "inspected_by": {
       "type": "string",
-      "description": "The person or laboratory who performed it"
+      "description": "The person or laboratory who performed it",
+      "x-person-act": true
     },
     "certificate": {
       "type": "string",
@@ -198,7 +199,8 @@
     },
     "approved_by": {
       "type": "string",
-      "description": "The person who approved the verdict and so released the lot, or allowed it with a concession. It may not be the agent, and inspected_by stays the tester"
+      "description": "The person who approved the verdict and so released the lot, or allowed it with a concession. It may not be the agent, and inspected_by stays the tester",
+      "x-person-act": true
     },
     "quality_standard": {
       "type": "string",
@@ -222,7 +224,8 @@
         "drawn_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person who drew it"
+          "description": "The person who drew it",
+          "x-person-act": true
         },
         "picked": {
           "enum": [

@@ -91,7 +91,8 @@
           "by": {
             "type": "string",
             "pattern": "^[a-z0-9-]+$",
-            "description": "Who looked, by people record id, or by party id where they are from outside"
+            "description": "Who looked, by people record id, or by party id where they are from outside",
+            "x-person-act": true
           },
           "qualification": {
             "type": "string",

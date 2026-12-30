@@ -77,7 +77,7 @@ export const FIELDS: readonly { readonly type: string; readonly at: string; read
   { type: "inspection", at: "", name: "quality_standard", schema: { type: "string", pattern: "^[a-z0-9-]+$", description: "The quality standard id it was tested to. A new version is a new id" } },
   { type: "inspection", at: "", name: "sample", schema: { type: "object", description: "The sample the verdict was read from. sample_size says how many", additionalProperties: false, required: ["drawn_at", "picked"], properties: {
     drawn_at: { type: "string", format: "date-time", description: "When it was drawn" },
-    drawn_by: { type: "string", minLength: 1, description: "The person who drew it" },
+    drawn_by: { type: "string", minLength: 1, description: "The person who drew it", "x-person-act": true },
     picked: { enum: ["random", "every-nth", "by-layer", "first-off", "chosen"], description: "How the units were chosen. Only a sample picked by chance speaks for the lot" },
     place: { type: "string", minLength: 1, description: "Where it was drawn" },
     mark: { type: "string", minLength: 1, description: "The mark that ties it to its lot" },

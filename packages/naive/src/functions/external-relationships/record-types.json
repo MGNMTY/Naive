@@ -150,7 +150,7 @@
           "items": {
             "type": "object", "required": ["said_by", "text"], "additionalProperties": false,
             "properties": {
-              "said_by": { "type": "string", "description": "The person id, or the party id of someone outside" },
+              "said_by": { "type": "string", "description": "The person id, or the party id of someone outside", "x-person-act": true },
               "text": { "type": "string", "minLength": 1 },
               "role": { "type": "string", "description": "The position that makes them worth quoting, as printed" }
             }
@@ -221,8 +221,8 @@
             "properties": {
               "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
               "text": { "type": "string", "minLength": 1 },
-              "moved_by": { "type": "string" },
-              "seconded_by": { "type": "string" },
+              "moved_by": { "type": "string", "x-person-act": true },
+              "seconded_by": { "type": "string", "x-person-act": true },
               "result": { "enum": ["carried", "failed", "withdrawn", "tabled"] },
               "votes": {
                 "type": "object", "additionalProperties": false,
@@ -388,7 +388,7 @@
             "additionalProperties": false,
             "properties": {
               "side": { "enum": ["us", "them"], "description": "The side they signed for" },
-              "person": { "type": "string", "description": "A person id, or the party id of someone outside" },
+              "person": { "type": "string", "description": "A person id, or the party id of someone outside", "x-person-act": true },
               "position": { "type": "string", "description": "The position they signed in" },
               "signed_on": { "type": "string", "format": "date", "description": "The day they signed" }
             }
@@ -794,7 +794,8 @@
         "assessed_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person id of whoever judged it, because a judgement nobody owns is no fact"
+          "description": "The person id of whoever judged it, because a judgement nobody owns is no fact",
+          "x-person-act": true
         },
         "influence": {
           "enum": [
@@ -1062,7 +1063,8 @@
             "set_by": {
               "type": "string",
               "minLength": 1,
-              "description": "The person id of whoever set it, because only a person does"
+              "description": "The person id of whoever set it, because only a person does",
+              "x-person-act": true
             }
           }
         },
@@ -1082,7 +1084,8 @@
             "set_by": {
               "type": "string",
               "minLength": 1,
-              "description": "The person id of whoever set the limit"
+              "description": "The person id of whoever set the limit",
+              "x-person-act": true
             }
           }
         }
@@ -1176,7 +1179,8 @@
         "answered_by": {
           "type": "string",
           "minLength": 1,
-          "description": "The person id of whoever said it was enough, who is never the one who declared it"
+          "description": "The person id of whoever said it was enough, who is never the one who declared it",
+          "x-person-act": true
         }
       },
       "refs": [],

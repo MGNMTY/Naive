@@ -30,6 +30,8 @@ export type AskedFor = {
   /** What each entry of a list, or a part of a record, can't do without once it is there. Every other field inside one may be left out. */
   readonly required_inside?: readonly [string, ...string[]];
   readonly fields: Readonly<Record<string, readonly [Kind, string]>>;
+  /** Fields that say what a person did. The built field carries `x-person-act`, so the router holds a record in which an agent fills one (EE-683). */
+  readonly person_acts?: readonly [string, ...string[]];
   /** Contents of the register that a field holds once the type exists. */
   readonly holds: readonly (Content & { readonly fields: readonly [string, ...string[]] })[];
   /** What the draft of 2026-12-23 stored and this does not, by field, and where the answer comes from instead. */

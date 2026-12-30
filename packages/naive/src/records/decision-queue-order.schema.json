@@ -21,6 +21,7 @@
       "description": "A note per decision id, shown with the queue item that holds the decision"
     },
     "set_by": {
+      "x-person-act": true,
       "type": "object",
       "required": ["person", "at"],
       "additionalProperties": false,

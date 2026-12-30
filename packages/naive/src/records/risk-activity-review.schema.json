@@ -35,7 +35,8 @@
     "reviewed_by": {
       "type": "string",
       "pattern": "^[a-z0-9-]+$",
-      "description": "Who did it"
+      "description": "Who did it",
+      "x-person-act": true
     },
     "activities": {
       "type": "array",

@@ -44,6 +44,7 @@
       "description": "When the plan was made and its eval set frozen"
     },
     "made_by": {
+      "x-person-act": true,
       "type": "object",
       "required": [
         "kind",
