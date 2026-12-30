@@ -15,6 +15,23 @@
       "test": "packages/daedalus/scripts/preflight-bug-first-test.ts"
     }
   ],
+  "buy_or_build": {
+    "explored": [
+      {
+        "name": "Node's own test coverage",
+        "where": "NODE_V8_COVERAGE in Node's documentation",
+        "outcome": "Used. It says which functions a test ran."
+      },
+      {
+        "name": "git's pre-commit hook",
+        "where": "git's documentation of hooks",
+        "outcome": "Used. It asks the preflight before each commit."
+      }
+    ],
+    "decided": "both",
+    "decided_by": "EE-787"
+  },
+  "outside": [],
   "spec": {
     "version": 1,
     "kinds": [],
