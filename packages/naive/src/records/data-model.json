@@ -13500,7 +13500,7 @@
     },
     {
       "path": "packages/daedalus/src/rules/sarif-whole-run.json",
-      "reason": "The rules that still give one SARIF result for a whole run (EE-730), a list that may only shrink, read by packages/daedalus/src/rules/sarif-findings-test.ts; repository tooling, not a record"
+      "reason": "The rules that still give one SARIF result for a whole run (EE-730), a list that may only shrink save for a rule new in a change (EE-784), read by packages/daedalus/src/rules/sarif-findings-test.ts; repository tooling, not a record"
     },
     {
       "path": "packages/daedalus/src/rules/sarif-schema-2.1.0.json",
