@@ -198,8 +198,12 @@ t("a variant field's own wording reaches partner and not the public", visibleTo(
 t("the title block names the audience the copy is for", forAudience("Investor", "partner").includes("\n\nWritten for Investor.\n"), "");
 t("a public field is shown to an investor", investor.includes("## The problem\n\nRunners stop after injury.\n\nSource: `strategy/problem.json` (`statement`)\n"), investor);
 t("a partner field is shown to an investor", investor.includes("- Run a 5k\n"), investor);
-t("an internal field is withheld from an investor, one bullet for the record, with its citation",
-  investor.includes("- Run a 5k\n- _Withheld for Investor._\n\nSource: `service-delivery/offers/a.json`, `service-delivery/offers/b.json` (`promise`)") && !investor.includes("Strength"), investor);
+t("a gathered record withheld whole from an investor leaves no bullet and no file name in the citation",
+  investor.includes("- Run a 5k\n\nSource: `service-delivery/offers/a.json` (`promise`)") && !investor.includes("Strength"), investor);
+t("one record withheld whole and none at all read the same to an investor", (() => {
+  const only = (path: string) => renderSections(c, "plan", (from) => read(true)(from).filter((r) => r.path === path), { audience: { title: "Investor", clearance: "partner", levelOf } }).find((s) => s.id === "offers")?.markdown;
+  return only("service-delivery/offers/b.json") === only("nowhere.json") && only("nowhere.json") !== undefined;
+})(), "");
 t("a partner field is withheld from the public, and a public one shown",
   everyone.includes("## The problem\n\nRunners stop after injury.") && !everyone.includes("Run a 5k") && everyone.includes("| Coaching \\| monthly | _Withheld for Public_ |"), everyone);
 t("a table withholds cell by cell: the investor sees the partner price and not the internal tags",
@@ -210,8 +214,8 @@ t("a withheld map is one row, so its keys do not reach the audience",
   everyone.includes("| _Withheld for Public_ |  |") && !everyone.includes("Primary dark") && investor.includes("| Primary dark | #112233 |"), everyone);
 t("an internal clearance shows every internal field", board.includes("- Strength\n- Mobility\n") && board.includes("| Coaching \\| monthly | 120 | one, two |"), board);
 t("a written section is the person's words for this kind, shown to every audience", everyone.includes("We coach runners back."), everyone);
-t("a withheld value is never blank: the marker carries the footnote of the record it came from",
-  /\n- _Withheld for Investor\._ \[\^(\d+)\]\n[\s\S]*\n\[\^\1\]: Source: `service-delivery\/offers\/a\.json`/.test(forAudience("Investor", "partner")), forAudience("Investor", "partner"));
+t("a withheld value of a record shown in part is never blank: its row carries the marker and the footnote of the record",
+  /\n\| Coaching .* \| 120 \| _Withheld for Investor_ \|\n\| Plan .* \[\^(\d+)\] \|\n[\s\S]*\n\[\^\1\]: Source: `service-delivery\/offers\/a\.json`/.test(forAudience("Investor", "partner")), forAudience("Investor", "partner"));
 t("with no audience nothing is withheld", !md.includes("Withheld"), md);
 t("the read-back takes a withheld marker as a placeholder, not words", passagesFrom("<!-- naive:section x -->\n## X\n\n_Withheld for Investor._\n\n<!-- naive:end -->").get("x") === "", "");
 
