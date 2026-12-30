@@ -92,6 +92,18 @@
         "at": "d7144e9e089a99dfa1f815d9f9feef7115215a24",
         "what": "Housekeeping, and extra cases. The items in the printed lines are in the standard's own words (EE-788) where they were in ours. The lines also say how many items of the standard have no answer yet, and the last case compares all of the lines where it compared the first three. No case is removed.",
         "agreed_by": "EE-689"
+      },
+      {
+        "file": "packages/daedalus/src/essence/build-things-test.ts",
+        "at": "533e3574b113cdd1e04b8cadbb1a500482665252",
+        "what": "A clash with something agreed. The case that lists the items left out asks now that none is, because Torian put them back. A build is Described only once its specification is agreed, because the standard's item on being ready for development is asked now. The bug's case brings the facts of all its items. The fixtures carry the new facts, and there are extra cases for each new answer.",
+        "agreed_by": "EE-789"
+      },
+      {
+        "file": "packages/daedalus/src/essence/facts-test.ts",
+        "at": "533e3574b113cdd1e04b8cadbb1a500482665252",
+        "what": "A clash with something agreed. The printed lines name the one item with no answer and how many the build is not asked, and they hold back on the new facts. The fixtures carry what is newly read, and there are extra cases for judgements, the day the items are asked from and the full list of items.",
+        "agreed_by": "EE-789"
       }
     ]
   }

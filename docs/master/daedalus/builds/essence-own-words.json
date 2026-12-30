@@ -60,6 +60,14 @@
     "frozen": [
       "packages/daedalus/src/essence/the-standard-test.ts"
     ],
-    "agreed_by": "EE-788"
+    "agreed_by": "EE-788",
+    "corrections": [
+      {
+        "file": "packages/daedalus/src/essence/the-standard-test.ts",
+        "at": "533e3574b113cdd1e04b8cadbb1a500482665252",
+        "what": "A clash with something agreed. An item could be left out with a reason, and now none may be. Each item is still held to one of the answers that are left, and an item with no answer has to say what it waits for.",
+        "agreed_by": "EE-789"
+      }
+    ]
   }
 }

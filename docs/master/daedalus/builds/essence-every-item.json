@@ -86,7 +86,7 @@
     "acceptance": [
       "packages/daedalus/src/essence/evidence-test.ts"
     ],
-    "skeleton": "a5ce3a2a771523bf869396b5dad6a30863a3e163",
+    "skeleton": "533e3574b113cdd1e04b8cadbb1a500482665252",
     "frozen": [
       "packages/daedalus/src/essence/evidence-test.ts"
     ],
