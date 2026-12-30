@@ -2,7 +2,6 @@
 // build, so every line counts as one unless it takes the place of a register item, was ordered already, or is leased,
 // rented, bought used or put off.
 import { activity, type Facts } from "../../../../../engine/program/program.ts";
-import { DecisionRecord } from "../../../../../records/types/decision-record.record.ts";
 import { Lease } from "../../../../../records/types/lease.record.ts";
 import { MaintenancePlan } from "../../../../../records/types/maintenance-plan.record.ts";
 import { Risk } from "../../../../../records/types/risk.record.ts";
