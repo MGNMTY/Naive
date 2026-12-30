@@ -13,7 +13,8 @@
     ],
     "about": "box-lifecycle/Box-anysender.cfg breaks PersonActsArePersons. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks PersonActsArePersons"
+    "says": "breaks PersonActsArePersons",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-box-design",
@@ -28,7 +29,8 @@
       "Box-design.cfg"
     ],
     "about": "box-lifecycle/Box-design.cfg holds. docs/master/D13-hosted-platform/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-box-nograce",
@@ -44,7 +46,8 @@
     ],
     "about": "box-lifecycle/Box-nograce.cfg breaks DeletedAfterGrace. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeletedAfterGrace"
+    "says": "breaks DeletedAfterGrace",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-box-oldexport",
@@ -60,7 +63,8 @@
     ],
     "about": "box-lifecycle/Box-oldexport.cfg breaks FinalArchiveBeforeDelete. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks FinalArchiveBeforeDelete"
+    "says": "breaks FinalArchiveBeforeDelete",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-folder-import-design",
@@ -75,7 +79,8 @@
       "FolderImport-design.cfg"
     ],
     "about": "box-lifecycle/FolderImport-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-folder-import-nocheck",
@@ -91,7 +96,8 @@
     ],
     "about": "box-lifecycle/FolderImport-nocheck.cfg breaks NoIllegalState. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoIllegalState"
+    "says": "breaks NoIllegalState",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-folder-import-nosign",
@@ -107,7 +113,8 @@
     ],
     "about": "box-lifecycle/FolderImport-nosign.cfg breaks ApprovedIsSigned. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks ApprovedIsSigned"
+    "says": "breaks ApprovedIsSigned",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-folder-import-twoway",
@@ -123,7 +130,8 @@
     ],
     "about": "box-lifecycle/FolderImport-twoway.cfg breaks NoLostBoxWrite. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLostBoxWrite"
+    "says": "breaks NoLostBoxWrite",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-deleteall",
@@ -140,7 +148,8 @@
     ],
     "about": "box-lifecycle/deleteall.cfg breaks DeletedIsUnreadable. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeletedIsUnreadable"
+    "says": "breaks DeletedIsUnreadable",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-design",
@@ -156,7 +165,8 @@
       "BoxLifecycleDO.tla"
     ],
     "about": "box-lifecycle/design.cfg holds. docs/master/D13-hosted-platform/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-keyinpitr",
@@ -173,7 +183,8 @@
     ],
     "about": "box-lifecycle/keyinpitr.cfg breaks DeletedIsUnreadable. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeletedIsUnreadable"
+    "says": "breaks DeletedIsUnreadable",
+    "kept_for": "every-model"
   },
   {
     "id": "model-box-lifecycle-noexport",
@@ -190,6 +201,7 @@
     ],
     "about": "box-lifecycle/noexport.cfg breaks ExportBeforeDelete. docs/master/D13-hosted-platform/README.md names it.",
     "expect": "fail",
-    "says": "breaks ExportBeforeDelete"
+    "says": "breaks ExportBeforeDelete",
+    "kept_for": "every-model"
   }
 ]

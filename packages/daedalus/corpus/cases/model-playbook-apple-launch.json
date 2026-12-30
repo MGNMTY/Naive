@@ -10,6 +10,7 @@
       "AppleLaunch.cfg"
     ],
     "about": "playbook-apple-launch/AppleLaunch.cfg holds. packages/naive/test/verification/playbook-apple-launch/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

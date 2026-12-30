@@ -10,6 +10,7 @@
       "StripeDocs.cfg"
     ],
     "about": "playbook-stripe-docs/StripeDocs.cfg holds. packages/naive/test/verification/cursor/playbook-stripe-docs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

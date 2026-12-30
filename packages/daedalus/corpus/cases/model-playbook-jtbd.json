@@ -10,7 +10,8 @@
       "JtbdPlaybook.cfg"
     ],
     "about": "playbook-jtbd/JtbdPlaybook.cfg holds. packages/naive/test/verification/playbook-jtbd/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-playbook-jtbd-jtbd-probe",
@@ -24,6 +25,7 @@
     ],
     "about": "playbook-jtbd/JtbdProbe.cfg breaks EveryRouteReal. packages/naive/test/verification/playbook-jtbd/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryRouteReal"
+    "says": "breaks EveryRouteReal",
+    "kept_for": "every-model"
   }
 ]

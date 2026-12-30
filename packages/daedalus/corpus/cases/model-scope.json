@@ -13,7 +13,8 @@
     ],
     "about": "scope/attempt.cfg breaks UsedOpen. docs/master/D1-the-levels-in-effect/README.md names it.",
     "expect": "fail",
-    "says": "breaks UsedOpen"
+    "says": "breaks UsedOpen",
+    "kept_for": "every-model"
   },
   {
     "id": "model-scope-once",
@@ -29,7 +30,8 @@
     ],
     "about": "scope/once.cfg breaks UsedOpen. docs/master/D1-the-levels-in-effect/README.md names it.",
     "expect": "fail",
-    "says": "breaks UsedOpen"
+    "says": "breaks UsedOpen",
+    "kept_for": "every-model"
   },
   {
     "id": "model-scope-replay",
@@ -44,6 +46,7 @@
       "replay.cfg"
     ],
     "about": "scope/replay.cfg holds. docs/master/D1-the-levels-in-effect/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

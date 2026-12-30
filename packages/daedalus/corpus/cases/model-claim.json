@@ -12,7 +12,8 @@
       "design.cfg"
     ],
     "about": "claim/design.cfg holds. docs/master/daedalus/models/claim/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-claim-noatomic",
@@ -28,7 +29,8 @@
     ],
     "about": "claim/noatomic.cfg breaks NeverStolen. docs/master/daedalus/models/claim/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverStolen"
+    "says": "breaks NeverStolen",
+    "kept_for": "every-model"
   },
   {
     "id": "model-claim-noguard",
@@ -44,6 +46,7 @@
     ],
     "about": "claim/noguard.cfg breaks NoOverlap. docs/master/daedalus/models/claim/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoOverlap"
+    "says": "breaks NoOverlap",
+    "kept_for": "every-model"
   }
 ]

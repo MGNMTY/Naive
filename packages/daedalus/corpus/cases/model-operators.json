@@ -13,7 +13,8 @@
     ],
     "about": "operators/cachedRoute.cfg breaks DecidedByHolder. docs/master/B14-operators/README.md names it.",
     "expect": "fail",
-    "says": "breaks DecidedByHolder"
+    "says": "breaks DecidedByHolder",
+    "kept_for": "every-model"
   },
   {
     "id": "model-operators-chart",
@@ -28,7 +29,8 @@
       "chart.cfg"
     ],
     "about": "operators/chart.cfg holds. docs/master/B14-operators/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-operators-design",
@@ -43,7 +45,8 @@
       "design.cfg"
     ],
     "about": "operators/design.cfg holds. docs/master/B14-operators/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-operators-no-cascade",
@@ -59,7 +62,8 @@
     ],
     "about": "operators/noCascade.cfg breaks DelegationCovered. docs/master/B14-operators/README.md names it.",
     "expect": "fail",
-    "says": "breaks DelegationCovered"
+    "says": "breaks DelegationCovered",
+    "kept_for": "every-model"
   },
   {
     "id": "model-operators-no-narrow",
@@ -75,7 +79,8 @@
     ],
     "about": "operators/noNarrow.cfg breaks HoldingWithinRole. docs/master/B14-operators/README.md names it.",
     "expect": "fail",
-    "says": "breaks HoldingWithinRole"
+    "says": "breaks HoldingWithinRole",
+    "kept_for": "every-model"
   },
   {
     "id": "model-operators-no-pin-guard",
@@ -91,7 +96,8 @@
     ],
     "about": "operators/noPinGuard.cfg breaks PinnedLoaded. docs/master/B14-operators/README.md names it.",
     "expect": "fail",
-    "says": "breaks PinnedLoaded"
+    "says": "breaks PinnedLoaded",
+    "kept_for": "every-model"
   },
   {
     "id": "model-operators-role-only",
@@ -107,6 +113,7 @@
     ],
     "about": "operators/roleOnly.cfg breaks DecidedByHolder. docs/master/B14-operators/README.md names it.",
     "expect": "fail",
-    "says": "breaks DecidedByHolder"
+    "says": "breaks DecidedByHolder",
+    "kept_for": "every-model"
   }
 ]

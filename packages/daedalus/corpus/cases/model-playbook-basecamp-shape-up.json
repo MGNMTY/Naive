@@ -10,6 +10,7 @@
       "ShapeUpCycle.cfg"
     ],
     "about": "playbook-basecamp-shape-up/ShapeUpCycle.cfg holds. packages/naive/test/verification/playbook-basecamp-shape-up/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

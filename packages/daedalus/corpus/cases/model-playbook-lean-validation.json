@@ -10,6 +10,7 @@
       "LeanValidation.cfg"
     ],
     "about": "playbook-lean-validation/LeanValidation.cfg holds. packages/naive/test/verification/playbook-lean-validation/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

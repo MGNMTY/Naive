@@ -13,7 +13,8 @@
     ],
     "about": "phase/Phase.cfg breaks OneStepMoves. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneStepMoves"
+    "says": "breaks OneStepMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-phase-phase-lock",
@@ -28,6 +29,7 @@
       "PhaseLock.cfg"
     ],
     "about": "phase/PhaseLock.cfg holds. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

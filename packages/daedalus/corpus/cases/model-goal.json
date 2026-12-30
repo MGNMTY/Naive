@@ -13,7 +13,8 @@
     ],
     "about": "goal/Goal-anyone.cfg breaks AgentNeverMoves. docs/master/C2-1-strategy-apqc-1-0/models/goal/README.md names it.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-goal-goal-design",
@@ -28,6 +29,7 @@
       "Goal-design.cfg"
     ],
     "about": "goal/Goal-design.cfg holds. docs/master/C2-1-strategy-apqc-1-0/models/goal/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

@@ -11,7 +11,8 @@
     ],
     "about": "permission/AgentWidens.cfg breaks OnlyWhatWasGranted. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks OnlyWhatWasGranted"
+    "says": "breaks OnlyWhatWasGranted",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-permission-permission",
@@ -24,6 +25,7 @@
       "Permission.cfg"
     ],
     "about": "permission/Permission.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

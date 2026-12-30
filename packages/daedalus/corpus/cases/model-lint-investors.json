@@ -10,6 +10,7 @@
       "InvestorLint.cfg"
     ],
     "about": "lint-investors/InvestorLint.cfg holds. packages/naive/test/verification/lint-investors/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

@@ -13,7 +13,8 @@
     ],
     "about": "staffing/Apply.cfg breaks AppliedMatchesChoice. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks AppliedMatchesChoice"
+    "says": "breaks AppliedMatchesChoice",
+    "kept_for": "every-model"
   },
   {
     "id": "model-staffing-fixed",
@@ -28,7 +29,8 @@
       "Fixed.cfg"
     ],
     "about": "staffing/Fixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-staffing-staffing",
@@ -44,6 +46,7 @@
     ],
     "about": "staffing/Staffing.cfg breaks DeployedIsTrue. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeployedIsTrue"
+    "says": "breaks DeployedIsTrue",
+    "kept_for": "every-model"
   }
 ]

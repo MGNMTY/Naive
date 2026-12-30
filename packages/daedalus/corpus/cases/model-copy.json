@@ -13,7 +13,8 @@
     ],
     "about": "copy/Copy.cfg breaks AdviceWorks. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks AdviceWorks"
+    "says": "breaks AdviceWorks",
+    "kept_for": "every-model"
   },
   {
     "id": "model-copy-copy-fixed",
@@ -28,7 +29,8 @@
       "CopyFixed.cfg"
     ],
     "about": "copy/CopyFixed.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-copy-copy-record",
@@ -44,6 +46,7 @@
     ],
     "about": "copy/CopyRecord.cfg breaks RecordTrue. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks RecordTrue"
+    "says": "breaks RecordTrue",
+    "kept_for": "every-model"
   }
 ]

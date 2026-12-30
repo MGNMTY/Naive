@@ -12,7 +12,8 @@
       "Design.cfg"
     ],
     "about": "snapshot/Design.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-snapshot-design-locked",
@@ -27,7 +28,8 @@
       "DesignLocked.cfg"
     ],
     "about": "snapshot/DesignLocked.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-snapshot-no-base",
@@ -43,7 +45,8 @@
     ],
     "about": "snapshot/NoBase.cfg breaks NoLostUpdate. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLostUpdate"
+    "says": "breaks NoLostUpdate",
+    "kept_for": "every-model"
   },
   {
     "id": "model-snapshot-no-mark",
@@ -59,7 +62,8 @@
     ],
     "about": "snapshot/NoMark.cfg breaks EditedIsMarked. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks EditedIsMarked"
+    "says": "breaks EditedIsMarked",
+    "kept_for": "every-model"
   },
   {
     "id": "model-snapshot-no-record-auth",
@@ -75,7 +79,8 @@
     ],
     "about": "snapshot/NoRecordAuth.cfg breaks NoUnauthorizedWrite. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoUnauthorizedWrite"
+    "says": "breaks NoUnauthorizedWrite",
+    "kept_for": "every-model"
   },
   {
     "id": "model-snapshot-no-wording-perm",
@@ -91,6 +96,7 @@
     ],
     "about": "snapshot/NoWordingPerm.cfg breaks NoLockedReword. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLockedReword"
+    "says": "breaks NoLockedReword",
+    "kept_for": "every-model"
   }
 ]

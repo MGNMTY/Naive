@@ -10,6 +10,7 @@
       "PeopleLint.cfg"
     ],
     "about": "lint-people/PeopleLint.cfg holds. packages/naive/test/verification/lint-people/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

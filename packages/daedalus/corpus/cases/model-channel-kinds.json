@@ -12,7 +12,8 @@
       "Consent.cfg"
     ],
     "about": "channel-kinds/Consent.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-consent-bug-agent-grants",
@@ -28,7 +29,8 @@
     ],
     "about": "channel-kinds/ConsentBugAgentGrants.cfg breaks GrantFromParty. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks GrantFromParty"
+    "says": "breaks GrantFromParty",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-consent-bug-check-at-intent-only",
@@ -44,7 +46,8 @@
     ],
     "about": "channel-kinds/ConsentBugCheckAtIntentOnly.cfg breaks DeliveredOnlyWithConsent. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeliveredOnlyWithConsent"
+    "says": "breaks DeliveredOnlyWithConsent",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-consent-bug-regrant",
@@ -60,7 +63,8 @@
     ],
     "about": "channel-kinds/ConsentBugRegrant.cfg breaks WithdrawnAbsorbing. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks WithdrawnAbsorbing"
+    "says": "breaks WithdrawnAbsorbing",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-handle-link",
@@ -75,7 +79,8 @@
       "HandleLink.cfg"
     ],
     "about": "channel-kinds/HandleLink.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-handle-link-bug-auto-verify-guess",
@@ -91,7 +96,8 @@
     ],
     "about": "channel-kinds/HandleLinkBugAutoVerifyGuess.cfg breaks GuessNeedsPerson. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks GuessNeedsPerson"
+    "says": "breaks GuessNeedsPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-handle-link-bug-no-one-party",
@@ -107,7 +113,8 @@
     ],
     "about": "channel-kinds/HandleLinkBugNoOneParty.cfg breaks OneParty. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneParty"
+    "says": "breaks OneParty",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-handle-link-bug-repropose",
@@ -123,7 +130,8 @@
     ],
     "about": "channel-kinds/HandleLinkBugRepropose.cfg breaks NoRepropose. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoRepropose"
+    "says": "breaks NoRepropose",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-obligation",
@@ -138,7 +146,8 @@
       "Obligation.cfg"
     ],
     "about": "channel-kinds/Obligation.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-obligation-bug-agent-renegotiates",
@@ -154,7 +163,8 @@
     ],
     "about": "channel-kinds/ObligationBugAgentRenegotiates.cfg breaks OnlyPersonMovesDue. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonMovesDue"
+    "says": "breaks OnlyPersonMovesDue",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-obligation-bug-keep-on-intent",
@@ -170,7 +180,8 @@
     ],
     "about": "channel-kinds/ObligationBugKeepOnIntent.cfg breaks KeptNeedsDelivered. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks KeptNeedsDelivered"
+    "says": "breaks KeptNeedsDelivered",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-obligation-bug-timer-after-keep",
@@ -186,7 +197,8 @@
     ],
     "about": "channel-kinds/ObligationBugTimerAfterKeep.cfg breaks Absorbing. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks Absorbing"
+    "says": "breaks Absorbing",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-question-cluster",
@@ -201,7 +213,8 @@
       "QuestionCluster.cfg"
     ],
     "about": "channel-kinds/QuestionCluster.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-question-cluster-bug-agent-decides",
@@ -217,7 +230,8 @@
     ],
     "about": "channel-kinds/QuestionClusterBugAgentDecides.cfg breaks PersonDecides. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks PersonDecides"
+    "says": "breaks PersonDecides",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-question-cluster-bug-answer-before-publish",
@@ -233,7 +247,8 @@
     ],
     "about": "channel-kinds/QuestionClusterBugAnswerBeforePublish.cfg breaks AnsweredWithApprovedArticle. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks AnsweredWithApprovedArticle"
+    "says": "breaks AnsweredWithApprovedArticle",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-question-cluster-bug-raise-again",
@@ -249,7 +264,8 @@
     ],
     "about": "channel-kinds/QuestionClusterBugRaiseAgain.cfg breaks OneOpenDecision. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneOpenDecision"
+    "says": "breaks OneOpenDecision",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channel-kinds-question-cluster-bug-stale-answer",
@@ -265,6 +281,7 @@
     ],
     "about": "channel-kinds/QuestionClusterBugStaleAnswer.cfg breaks OneOpenDecision. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneOpenDecision"
+    "says": "breaks OneOpenDecision",
+    "kept_for": "every-model"
   }
 ]

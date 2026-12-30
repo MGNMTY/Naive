@@ -4,7 +4,8 @@
 //   node packages/daedalus/src/testing/cli.ts health [--root <dir>] [--repo <owner/name> --run <url>]
 //   node packages/daedalus/src/testing/cli.ts due --event <schedule|workflow_dispatch|push> [--before <n> --after <n>]
 //
-// canary runs every case of this kit's corpus against the checkout at --root (default: the working folder) and checks
+// canary runs every case of this kit's corpus against the checkout at --root (default: the working folder), but those
+// kept for the run over every model, and checks
 // the corpus covers the tree; it exits 1 when a case does not reach its verdict or a gap is found. health does the same
 // and, given --repo, opens, comments on or closes one issue per check (label daedalus-health). due prints due=true or
 // due=false for the workflow. The corpus read is the one beside this file, so a released kit runs its own corpus
@@ -18,7 +19,7 @@ import { coverage } from "./coverage.ts";
 import { carryOut, openIssues } from "./github.ts";
 import { due, issuePlan, type CheckResult, type Trigger } from "./health.ts";
 import { modelConfigs, unspoken } from "./every-model.ts";
-import { coverageCorpus, loadCorpus, readTree, runCorpus } from "./runner.ts";
+import { coverageCorpus, forTheCanary, loadCorpus, readTree, runCorpus } from "./runner.ts";
 
 /** The checkout this kit lives in. */
 const KIT = new URL("../../../../", import.meta.url).pathname;
@@ -33,11 +34,12 @@ const runAll = Effect.fn("daedalus.runAll")(function* () {
   // The kit's cases run; coverage is held to the tree's own corpus and baseline, which change with the tree.
   const mine = yield* coverageCorpus(root, corpus);
   const gaps = [...coverage(yield* readTree(root), mine.entries, mine.cases, mine.baseline), ...unspoken(yield* modelConfigs(root), mine.cases)];
-  const results = yield* runCorpus(root, corpus);
+  const cases = forTheCanary(corpus.cases), results = yield* runCorpus(root, { ...corpus, cases });
   for (const r of results) console.log(lineOf(r));
   for (const g of gaps) console.log(`FAIL  coverage: ${g.about} ${g.problem}`);
   const missed = results.filter((r) => r.outcome !== "ok").length;
   console.log(`${missed + gaps.length === 0 ? "pass " : "FAIL "} ${results.length} cases on ${root}, ${missed} missed their verdict, ${gaps.length} coverage gaps`);
+  if (cases.length < corpus.cases.length) console.log(`note  ${corpus.cases.length - cases.length} cases are kept for the run over every model (check run daedalus:tlc, EE-762)`);
   if (missed + gaps.length > 0) process.exitCode = 1;
   return { corpus, results };
 });

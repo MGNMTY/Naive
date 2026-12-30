@@ -12,7 +12,8 @@
       "om-design.cfg"
     ],
     "about": "owner-migration/om-design.cfg holds. docs/master/B7-ownership-and-master-records/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-owner-migration-om-nomigration",
@@ -28,7 +29,8 @@
     ],
     "about": "owner-migration/om-nomigration.cfg breaks RecordsWithOwner. docs/master/B7-ownership-and-master-records/README.md names it.",
     "expect": "fail",
-    "says": "breaks RecordsWithOwner"
+    "says": "breaks RecordsWithOwner",
+    "kept_for": "every-model"
   },
   {
     "id": "model-owner-migration-om-partial",
@@ -44,6 +46,7 @@
     ],
     "about": "owner-migration/om-partial.cfg breaks DraftWithOwner. docs/master/B7-ownership-and-master-records/README.md names it.",
     "expect": "fail",
-    "says": "breaks DraftWithOwner"
+    "says": "breaks DraftWithOwner",
+    "kept_for": "every-model"
   }
 ]

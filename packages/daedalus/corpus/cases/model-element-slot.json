@@ -13,7 +13,8 @@
     ],
     "about": "element-slot/agentlands.cfg breaks DeclaredByPerson. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeclaredByPerson"
+    "says": "breaks DeclaredByPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-element-slot-chart",
@@ -28,7 +29,8 @@
       "chart.cfg"
     ],
     "about": "element-slot/chart.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-element-slot-design",
@@ -43,7 +45,8 @@
       "design.cfg"
     ],
     "about": "element-slot/design.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-element-slot-level1",
@@ -58,7 +61,8 @@
       "level1.cfg"
     ],
     "about": "element-slot/level1.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-element-slot-noguard",
@@ -74,7 +78,8 @@
     ],
     "about": "element-slot/noguard.cfg breaks ContractByPerson. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks ContractByPerson"
+    "says": "breaks ContractByPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-element-slot-proveproposal",
@@ -90,6 +95,7 @@
     ],
     "about": "element-slot/proveproposal.cfg breaks DeclaredByPerson. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeclaredByPerson"
+    "says": "breaks DeclaredByPerson",
+    "kept_for": "every-model"
   }
 ]

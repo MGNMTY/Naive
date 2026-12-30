@@ -10,6 +10,7 @@
       "StrategyLint.cfg"
     ],
     "about": "lint-strategy/StrategyLint.cfg holds. packages/naive/test/verification/lint-strategy/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

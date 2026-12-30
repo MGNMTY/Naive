@@ -12,7 +12,8 @@
       "Derive.cfg"
     ],
     "about": "derive/Derive.cfg holds. docs/master/B4-output-types-and-derivation/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-derive-derive-key-by-record",
@@ -28,6 +29,7 @@
     ],
     "about": "derive/DeriveKeyByRecord.cfg breaks ReadIsCurrent. docs/master/B4-output-types-and-derivation/README.md names it.",
     "expect": "fail",
-    "says": "breaks ReadIsCurrent"
+    "says": "breaks ReadIsCurrent",
+    "kept_for": "every-model"
   }
 ]

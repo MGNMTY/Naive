@@ -12,7 +12,8 @@
       "Relationship.cfg"
     ],
     "about": "relationship/Relationship.cfg holds. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-relationship-relationship-agent-commits",
@@ -28,7 +29,8 @@
     ],
     "about": "relationship/RelationshipAgentCommits.cfg breaks OnlyPersonCommits. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonCommits"
+    "says": "breaks OnlyPersonCommits",
+    "kept_for": "every-model"
   },
   {
     "id": "model-relationship-relationship-lapse-committed",
@@ -44,7 +46,8 @@
     ],
     "about": "relationship/RelationshipLapseCommitted.cfg breaks NoLapseAfterCommit. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLapseAfterCommit"
+    "says": "breaks NoLapseAfterCommit",
+    "kept_for": "every-model"
   },
   {
     "id": "model-relationship-relationship-stale-coverage",
@@ -60,6 +63,7 @@
     ],
     "about": "relationship/RelationshipStaleCoverage.cfg breaks CoverageHonest. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
     "expect": "fail",
-    "says": "breaks CoverageHonest"
+    "says": "breaks CoverageHonest",
+    "kept_for": "every-model"
   }
 ]

@@ -13,7 +13,8 @@
     ],
     "about": "idea-slot/agentconfirms.cfg breaks ConfirmedByPerson. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
     "expect": "fail",
-    "says": "breaks ConfirmedByPerson"
+    "says": "breaks ConfirmedByPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-idea-slot-chart",
@@ -28,7 +29,8 @@
       "chart.cfg"
     ],
     "about": "idea-slot/chart.cfg holds. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-idea-slot-design",
@@ -43,7 +45,8 @@
       "design.cfg"
     ],
     "about": "idea-slot/design.cfg holds. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-idea-slot-overwrite",
@@ -59,7 +62,8 @@
     ],
     "about": "idea-slot/overwrite.cfg breaks PersonSayStands. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
     "expect": "fail",
-    "says": "breaks PersonSayStands"
+    "says": "breaks PersonSayStands",
+    "kept_for": "every-model"
   },
   {
     "id": "model-idea-slot-unquoted",
@@ -75,7 +79,8 @@
     ],
     "about": "idea-slot/unquoted.cfg breaks InferredQuotesWords. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
     "expect": "fail",
-    "says": "breaks InferredQuotesWords"
+    "says": "breaks InferredQuotesWords",
+    "kept_for": "every-model"
   },
   {
     "id": "model-idea-slot-unsure",
@@ -91,6 +96,7 @@
     ],
     "about": "idea-slot/unsure.cfg breaks KeptReadingSureEnough. docs/master/B5-needs-amendments-and-the-membership-test/models/idea-slot/README.md names it.",
     "expect": "fail",
-    "says": "breaks KeptReadingSureEnough"
+    "says": "breaks KeptReadingSureEnough",
+    "kept_for": "every-model"
   }
 ]

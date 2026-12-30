@@ -13,7 +13,8 @@
     ],
     "about": "loop/Loop.cfg breaks EachAnswerActsOnce. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks EachAnswerActsOnce"
+    "says": "breaks EachAnswerActsOnce",
+    "kept_for": "every-model"
   },
   {
     "id": "model-loop-loop-exact",
@@ -28,7 +29,8 @@
       "LoopExact.cfg"
     ],
     "about": "loop/LoopExact.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-loop-loop-no-journal",
@@ -44,7 +46,8 @@
     ],
     "about": "loop/LoopNoJournal.cfg breaks NoneLost. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoneLost"
+    "says": "breaks NoneLost",
+    "kept_for": "every-model"
   },
   {
     "id": "model-loop-loop-retries-killed",
@@ -60,7 +63,8 @@
     ],
     "about": "loop/LoopRetriesKilled.cfg breaks NoDoubleRun. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoDoubleRun"
+    "says": "breaks NoDoubleRun",
+    "kept_for": "every-model"
   },
   {
     "id": "model-loop-loop-retry-any-failure",
@@ -76,7 +80,8 @@
     ],
     "about": "loop/LoopRetryAnyFailure.cfg breaks NoDoubleRun. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoDoubleRun"
+    "says": "breaks NoDoubleRun",
+    "kept_for": "every-model"
   },
   {
     "id": "model-loop-loop-trusts-exit",
@@ -92,6 +97,7 @@
     ],
     "about": "loop/LoopTrustsExit.cfg breaks NoneLost. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoneLost"
+    "says": "breaks NoneLost",
+    "kept_for": "every-model"
   }
 ]

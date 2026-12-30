@@ -12,7 +12,8 @@
       "PrereqLock.cfg"
     ],
     "about": "prereq-lock/PrereqLock.cfg holds. docs/master/B7-ownership-and-master-records/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-prereq-lock-prereq-lock-only-process",
@@ -28,6 +29,7 @@
     ],
     "about": "prereq-lock/PrereqLockOnlyProcess.cfg breaks NoDeadlock. docs/master/B7-ownership-and-master-records/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoDeadlock"
+    "says": "breaks NoDeadlock",
+    "kept_for": "every-model"
   }
 ]

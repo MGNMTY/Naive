@@ -13,7 +13,8 @@
     ],
     "about": "need/dropResearch.cfg breaks ResearchNeverDropped. docs/master/B5-needs-amendments-and-the-membership-test/README.md names it.",
     "expect": "fail",
-    "says": "breaks ResearchNeverDropped"
+    "says": "breaks ResearchNeverDropped",
+    "kept_for": "every-model"
   },
   {
     "id": "model-need-fresh",
@@ -28,7 +29,8 @@
       "fresh.cfg"
     ],
     "about": "need/fresh.cfg holds. docs/master/B5-needs-amendments-and-the-membership-test/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-need-stale",
@@ -44,6 +46,7 @@
     ],
     "about": "need/stale.cfg breaks NoDuplicateElement. docs/master/B5-needs-amendments-and-the-membership-test/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoDuplicateElement"
+    "says": "breaks NoDuplicateElement",
+    "kept_for": "every-model"
   }
 ]

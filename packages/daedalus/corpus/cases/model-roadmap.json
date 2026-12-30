@@ -12,7 +12,8 @@
       "derived.cfg"
     ],
     "about": "roadmap/derived.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-roadmap-stored",
@@ -28,6 +29,7 @@
     ],
     "about": "roadmap/stored.cfg breaks Truthful. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks Truthful"
+    "says": "breaks Truthful",
+    "kept_for": "every-model"
   }
 ]

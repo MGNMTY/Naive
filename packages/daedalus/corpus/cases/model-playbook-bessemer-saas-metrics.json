@@ -10,6 +10,7 @@
       "BessemerSaasMetrics.cfg"
     ],
     "about": "playbook-bessemer-saas-metrics/BessemerSaasMetrics.cfg holds. packages/naive/test/verification/playbook-bessemer-saas-metrics/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

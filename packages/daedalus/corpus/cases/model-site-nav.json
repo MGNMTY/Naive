@@ -10,6 +10,7 @@
       "SiteNav.cfg"
     ],
     "about": "site-nav/SiteNav.cfg holds. company/site/verification/site-nav/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

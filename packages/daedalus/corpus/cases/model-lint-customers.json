@@ -10,6 +10,7 @@
       "CustomersLint.cfg"
     ],
     "about": "lint-customers/CustomersLint.cfg holds. packages/naive/test/verification/lint-customers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

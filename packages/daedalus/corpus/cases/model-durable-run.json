@@ -12,7 +12,8 @@
       "design.cfg"
     ],
     "about": "durable-run/design.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-durable-run-memory",
@@ -28,7 +29,8 @@
     ],
     "about": "durable-run/memory.cfg breaks AskedOnce. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks AskedOnce"
+    "says": "breaks AskedOnce",
+    "kept_for": "every-model"
   },
   {
     "id": "model-durable-run-onewait",
@@ -44,6 +46,7 @@
     ],
     "about": "durable-run/onewait.cfg breaks RetryOnlyWhenAsked. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks RetryOnlyWhenAsked"
+    "says": "breaks RetryOnlyWhenAsked",
+    "kept_for": "every-model"
   }
 ]

@@ -13,7 +13,8 @@
     ],
     "about": "import-request/AgentProducesPersonRecord.cfg breaks PersonOnlyPerson. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks PersonOnlyPerson"
+    "says": "breaks PersonOnlyPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-cycle",
@@ -29,7 +30,8 @@
     ],
     "about": "import-request/Cycle.cfg breaks deadlock. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks deadlock"
+    "says": "breaks deadlock",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-design",
@@ -44,7 +46,8 @@
       "Design.cfg"
     ],
     "about": "import-request/Design.cfg holds. docs/master/B8-inputs-import-fail-request/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-no-dedupe",
@@ -60,7 +63,8 @@
     ],
     "about": "import-request/NoDedupe.cfg breaks OneRequest. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneRequest"
+    "says": "breaks OneRequest",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-no-lock",
@@ -76,6 +80,7 @@
     ],
     "about": "import-request/NoLock.cfg breaks ProducedWhenReady. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks ProducedWhenReady"
+    "says": "breaks ProducedWhenReady",
+    "kept_for": "every-model"
   }
 ]

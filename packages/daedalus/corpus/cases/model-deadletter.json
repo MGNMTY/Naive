@@ -12,7 +12,8 @@
       "deadline.cfg"
     ],
     "about": "deadletter/deadline.cfg holds. docs/master/D1-the-levels-in-effect/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-deadletter-nodeadline",
@@ -28,6 +29,7 @@
     ],
     "about": "deadletter/nodeadline.cfg breaks NoDeadlock. docs/master/D1-the-levels-in-effect/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoDeadlock"
+    "says": "breaks NoDeadlock",
+    "kept_for": "every-model"
   }
 ]

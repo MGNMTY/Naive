@@ -13,7 +13,8 @@
     ],
     "about": "identity/NoKeepLast.cfg breaks NeverReopens. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverReopens"
+    "says": "breaks NeverReopens",
+    "kept_for": "every-model"
   },
   {
     "id": "model-identity-no-lock",
@@ -29,7 +30,8 @@
     ],
     "about": "identity/NoLock.cfg breaks NeverReopens. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverReopens"
+    "says": "breaks NeverReopens",
+    "kept_for": "every-model"
   },
   {
     "id": "model-identity-no-root-guard",
@@ -45,7 +47,8 @@
     ],
     "about": "identity/NoRootGuard.cfg breaks BootstrapOnlyByRoot. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks BootstrapOnlyByRoot"
+    "says": "breaks BootstrapOnlyByRoot",
+    "kept_for": "every-model"
   },
   {
     "id": "model-identity-signing-key",
@@ -60,6 +63,7 @@
       "SigningKey.cfg"
     ],
     "about": "identity/SigningKey.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

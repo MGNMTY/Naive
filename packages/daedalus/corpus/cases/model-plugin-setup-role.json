@@ -11,7 +11,8 @@
     ],
     "about": "role/AgentPromotes.cfg breaks DurableNeedsPerson. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks DurableNeedsPerson"
+    "says": "breaks DurableNeedsPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-role-role",
@@ -24,6 +25,7 @@
       "Role.cfg"
     ],
     "about": "role/Role.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

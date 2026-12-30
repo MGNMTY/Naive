@@ -10,6 +10,7 @@
       "WriteChain.cfg"
     ],
     "about": "write-chain/WriteChain.cfg holds. packages/naive/test/verification/write-chain/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

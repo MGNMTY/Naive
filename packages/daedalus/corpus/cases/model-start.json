@@ -13,7 +13,8 @@
     ],
     "about": "start/Start.cfg breaks NoHalfBusiness. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoHalfBusiness"
+    "says": "breaks NoHalfBusiness",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-claim-only",
@@ -29,7 +30,8 @@
     ],
     "about": "start/StartClaimOnly.cfg breaks OnlyOneWriterEver. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyOneWriterEver"
+    "says": "breaks OnlyOneWriterEver",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-fixed",
@@ -44,7 +46,8 @@
       "StartFixed.cfg"
     ],
     "about": "start/StartFixed.cfg holds. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-race",
@@ -60,7 +63,8 @@
     ],
     "about": "start/StartRace.cfg breaks OneRunPerFolder. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneRunPerFolder"
+    "says": "breaks OneRunPerFolder",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-stale",
@@ -75,7 +79,8 @@
       "StartStale.cfg"
     ],
     "about": "start/StartStale.cfg holds. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-stuck",
@@ -91,7 +96,8 @@
     ],
     "about": "start/StartStuck.cfg breaks a temporal property. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks a temporal property"
+    "says": "breaks a temporal property",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-take-blind",
@@ -107,7 +113,8 @@
     ],
     "about": "start/StartTakeBlind.cfg breaks OneRunPerFolder. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneRunPerFolder"
+    "says": "breaks OneRunPerFolder",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-take-live",
@@ -123,7 +130,8 @@
     ],
     "about": "start/StartTakeLive.cfg breaks OneRunPerFolder. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneRunPerFolder"
+    "says": "breaks OneRunPerFolder",
+    "kept_for": "every-model"
   },
   {
     "id": "model-start-start-take-norecheck",
@@ -139,6 +147,7 @@
     ],
     "about": "start/StartTakeNorecheck.cfg breaks NeverTouchesStale. docs/master/C1-the-venture-and-the-13-functions/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverTouchesStale"
+    "says": "breaks NeverTouchesStale",
+    "kept_for": "every-model"
   }
 ]

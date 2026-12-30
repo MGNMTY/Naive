@@ -13,7 +13,8 @@
     ],
     "about": "metering/buffer.cfg breaks MeterComplete. docs/master/B11-outcomes-and-cost-metering/README.md names it.",
     "expect": "fail",
-    "says": "breaks MeterComplete"
+    "says": "breaks MeterComplete",
+    "kept_for": "every-model"
   },
   {
     "id": "model-metering-journal",
@@ -28,6 +29,7 @@
       "journal.cfg"
     ],
     "about": "metering/journal.cfg holds. docs/master/B11-outcomes-and-cost-metering/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

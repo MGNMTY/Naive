@@ -10,7 +10,8 @@
       "design.cfg"
     ],
     "about": "model/design.cfg holds. docs/master/daedalus/configuration-management/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-configuration-management-model-drift",
@@ -24,7 +25,8 @@
     ],
     "about": "model/drift.cfg breaks Invariants. docs/master/daedalus/configuration-management/README.md names it.",
     "expect": "fail",
-    "says": "breaks Invariants"
+    "says": "breaks Invariants",
+    "kept_for": "every-model"
   },
   {
     "id": "model-configuration-management-model-dupsource",
@@ -38,6 +40,7 @@
     ],
     "about": "model/dupsource.cfg breaks Invariants. docs/master/daedalus/configuration-management/README.md names it.",
     "expect": "fail",
-    "says": "breaks Invariants"
+    "says": "breaks Invariants",
+    "kept_for": "every-model"
   }
 ]

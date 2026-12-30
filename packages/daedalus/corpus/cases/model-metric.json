@@ -12,7 +12,8 @@
       "MetricBreach.cfg"
     ],
     "about": "metric/MetricBreach.cfg holds. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-metric-metric-breach-every-reading",
@@ -28,7 +29,8 @@
     ],
     "about": "metric/MetricBreachEveryReading.cfg breaks OneRequest. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneRequest"
+    "says": "breaks OneRequest",
+    "kept_for": "every-model"
   },
   {
     "id": "model-metric-metric-breach-stored",
@@ -44,6 +46,7 @@
     ],
     "about": "metric/MetricBreachStored.cfg breaks BreachIsFresh. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
     "expect": "fail",
-    "says": "breaks BreachIsFresh"
+    "says": "breaks BreachIsFresh",
+    "kept_for": "every-model"
   }
 ]

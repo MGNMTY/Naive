@@ -11,7 +11,8 @@
     ],
     "about": "model/caller.cfg breaks CallerNeverPublishes. docs/master/daedalus/interfaces/README.md names it.",
     "expect": "fail",
-    "says": "breaks CallerNeverPublishes"
+    "says": "breaks CallerNeverPublishes",
+    "kept_for": "every-model"
   },
   {
     "id": "model-interfaces-model-design",
@@ -24,7 +25,8 @@
       "design.cfg"
     ],
     "about": "model/design.cfg holds. docs/master/daedalus/interfaces/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-interfaces-model-never",
@@ -38,7 +40,8 @@
     ],
     "about": "model/never.cfg breaks WaitBounded. docs/master/daedalus/interfaces/README.md names it.",
     "expect": "fail",
-    "says": "breaks WaitBounded"
+    "says": "breaks WaitBounded",
+    "kept_for": "every-model"
   },
   {
     "id": "model-interfaces-model-nocheck",
@@ -52,7 +55,8 @@
     ],
     "about": "model/nocheck.cfg breaks NoSilentBreak. docs/master/daedalus/interfaces/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoSilentBreak"
+    "says": "breaks NoSilentBreak",
+    "kept_for": "every-model"
   },
   {
     "id": "model-interfaces-model-rejectkeeps",
@@ -66,7 +70,8 @@
     ],
     "about": "model/rejectkeeps.cfg breaks RejectedLeavesNoUse. docs/master/daedalus/interfaces/README.md names it.",
     "expect": "fail",
-    "says": "breaks RejectedLeavesNoUse"
+    "says": "breaks RejectedLeavesNoUse",
+    "kept_for": "every-model"
   },
   {
     "id": "model-interfaces-model-removenocheck",
@@ -80,7 +85,8 @@
     ],
     "about": "model/removenocheck.cfg breaks NoDanglingUse. docs/master/daedalus/interfaces/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoDanglingUse"
+    "says": "breaks NoDanglingUse",
+    "kept_for": "every-model"
   },
   {
     "id": "model-interfaces-model-removeused",
@@ -93,6 +99,7 @@
       "removeused.cfg"
     ],
     "about": "model/removeused.cfg holds. docs/master/daedalus/interfaces/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

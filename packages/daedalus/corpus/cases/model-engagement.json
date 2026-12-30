@@ -12,7 +12,8 @@
       "Engagement.cfg"
     ],
     "about": "engagement/Engagement.cfg holds. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-engagement-engagement-in-memory",
@@ -28,7 +29,8 @@
     ],
     "about": "engagement/EngagementInMemory.cfg breaks NoStartBeforeFactors. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoStartBeforeFactors"
+    "says": "breaks NoStartBeforeFactors",
+    "kept_for": "every-model"
   },
   {
     "id": "model-engagement-engagement-retry-decline",
@@ -44,7 +46,8 @@
     ],
     "about": "engagement/EngagementRetryDecline.cfg breaks NoStartAfterDecline. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoStartAfterDecline"
+    "says": "breaks NoStartAfterDecline",
+    "kept_for": "every-model"
   },
   {
     "id": "model-engagement-engagement-spacing-only",
@@ -60,6 +63,7 @@
     ],
     "about": "engagement/EngagementSpacingOnly.cfg breaks NoStartBeforeFactors. docs/master/C3-relationships-stakeholder-profiles-and-the-engagem/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoStartBeforeFactors"
+    "says": "breaks NoStartBeforeFactors",
+    "kept_for": "every-model"
   }
 ]

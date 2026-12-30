@@ -10,7 +10,8 @@
       "Decision.cfg"
     ],
     "about": "decision/Decision.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-decision-decision-agent-lands",
@@ -24,6 +25,7 @@
     ],
     "about": "decision/DecisionAgentLands.cfg breaks OnlyPersonDecides. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks OnlyPersonDecides"
+    "says": "breaks OnlyPersonDecides",
+    "kept_for": "every-model"
   }
 ]

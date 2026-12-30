@@ -14,7 +14,8 @@
     ],
     "about": "team-seat/Bug.cfg breaks UniqueIds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks UniqueIds"
+    "says": "breaks UniqueIds",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-bug-seat",
@@ -31,7 +32,8 @@
     ],
     "about": "team-seat/BugSeat.cfg breaks StoredHoldsSeat. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks StoredHoldsSeat"
+    "says": "breaks StoredHoldsSeat",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-fixed",
@@ -47,7 +49,8 @@
       "Seat.tla"
     ],
     "about": "team-seat/Fixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-fixed-seat",
@@ -63,7 +66,8 @@
       "Seat.tla"
     ],
     "about": "team-seat/FixedSeat.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-move-bug",
@@ -79,7 +83,8 @@
     ],
     "about": "team-seat/MoveBug.cfg breaks MadeFromRead. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks MadeFromRead"
+    "says": "breaks MadeFromRead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-move-fixed",
@@ -94,7 +99,8 @@
       "MoveFixed.cfg"
     ],
     "about": "team-seat/MoveFixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-team-both",
@@ -109,7 +115,8 @@
       "TeamBoth.cfg"
     ],
     "about": "team-seat/TeamBoth.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-team-bug",
@@ -125,7 +132,8 @@
     ],
     "about": "team-seat/TeamBug.cfg breaks SeatKept. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks SeatKept"
+    "says": "breaks SeatKept",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-team-bug-rename",
@@ -141,7 +149,8 @@
     ],
     "about": "team-seat/TeamBugRename.cfg breaks RenameKept. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks RenameKept"
+    "says": "breaks RenameKept",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-team-seat",
@@ -156,7 +165,8 @@
       "TeamSeat.cfg"
     ],
     "about": "team-seat/TeamSeat.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-team-seat-team-seat-only",
@@ -172,6 +182,7 @@
     ],
     "about": "team-seat/TeamSeatOnly.cfg breaks SeatKept. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks SeatKept"
+    "says": "breaks SeatKept",
+    "kept_for": "every-model"
   }
 ]

@@ -13,7 +13,8 @@
       "NoneFound.tla"
     ],
     "about": "failure-modes-1-1-1/nonefound-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-failure-modes-1-1-1-nonefound-noperson",
@@ -30,7 +31,8 @@
     ],
     "about": "failure-modes-1-1-1/nonefound-noperson.cfg breaks NoneMetOnlyApproved. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoneMetOnlyApproved"
+    "says": "breaks NoneMetOnlyApproved",
+    "kept_for": "every-model"
   },
   {
     "id": "model-failure-modes-1-1-1-nonefound-today",
@@ -47,7 +49,8 @@
     ],
     "about": "failure-modes-1-1-1/nonefound-today.cfg breaks a temporal property. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
     "expect": "fail",
-    "says": "breaks a temporal property"
+    "says": "breaks a temporal property",
+    "kept_for": "every-model"
   },
   {
     "id": "model-failure-modes-1-1-1-request-design",
@@ -63,7 +66,8 @@
       "ObligationRequest.tla"
     ],
     "about": "failure-modes-1-1-1/request-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-failure-modes-1-1-1-request-today",
@@ -80,7 +84,8 @@
     ],
     "about": "failure-modes-1-1-1/request-today.cfg breaks NamedNeverSilent. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
     "expect": "fail",
-    "says": "breaks NamedNeverSilent"
+    "says": "breaks NamedNeverSilent",
+    "kept_for": "every-model"
   },
   {
     "id": "model-failure-modes-1-1-1-sourcehash-design",
@@ -96,7 +101,8 @@
       "SourceHash.tla"
     ],
     "about": "failure-modes-1-1-1/sourcehash-design.cfg holds. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-failure-modes-1-1-1-sourcehash-today",
@@ -113,6 +119,7 @@
     ],
     "about": "failure-modes-1-1-1/sourcehash-today.cfg breaks MetRestsOnLastRead. docs/master/B16-plans-verbs-and-requirements/README.md names it.",
     "expect": "fail",
-    "says": "breaks MetRestsOnLastRead"
+    "says": "breaks MetRestsOnLastRead",
+    "kept_for": "every-model"
   }
 ]

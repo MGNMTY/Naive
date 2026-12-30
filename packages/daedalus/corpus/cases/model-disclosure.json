@@ -13,7 +13,8 @@
     ],
     "about": "disclosure/AgentApproves.cfg breaks OnlyPersonApproves. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonApproves"
+    "says": "breaks OnlyPersonApproves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-disclosure-deliver-first",
@@ -29,7 +30,8 @@
     ],
     "about": "disclosure/DeliverFirst.cfg breaks NeverUnlogged. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverUnlogged"
+    "says": "breaks NeverUnlogged",
+    "kept_for": "every-model"
   },
   {
     "id": "model-disclosure-design",
@@ -45,7 +47,8 @@
     ],
     "about": "disclosure/Design.cfg breaks deadlock. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
     "expect": "fail",
-    "says": "breaks deadlock"
+    "says": "breaks deadlock",
+    "kept_for": "every-model"
   },
   {
     "id": "model-disclosure-no-filter",
@@ -61,7 +64,8 @@
     ],
     "about": "disclosure/NoFilter.cfg breaks deadlock. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
     "expect": "fail",
-    "says": "breaks deadlock"
+    "says": "breaks deadlock",
+    "kept_for": "every-model"
   },
   {
     "id": "model-disclosure-no-hash-check",
@@ -77,6 +81,7 @@
     ],
     "about": "disclosure/NoHashCheck.cfg breaks SentIsApproved. docs/master/C2-11-risk-and-compliance-apqc-11-0/models/disclosure/README.md names it.",
     "expect": "fail",
-    "says": "breaks SentIsApproved"
+    "says": "breaks SentIsApproved",
+    "kept_for": "every-model"
   }
 ]

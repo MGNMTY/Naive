@@ -12,7 +12,8 @@
       "st-design.cfg"
     ],
     "about": "staleness/st-design.cfg holds. docs/master/B15-programs/models/staleness/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-staleness-st-norequest",
@@ -28,7 +29,8 @@
     ],
     "about": "staleness/st-norequest.cfg breaks StaleHasRequest. docs/master/B15-programs/models/staleness/README.md names it.",
     "expect": "fail",
-    "says": "breaks StaleHasRequest"
+    "says": "breaks StaleHasRequest",
+    "kept_for": "every-model"
   },
   {
     "id": "model-staleness-st-noversions",
@@ -44,6 +46,7 @@
     ],
     "about": "staleness/st-noversions.cfg breaks CurrentMeansFresh. docs/master/B15-programs/models/staleness/README.md names it.",
     "expect": "fail",
-    "says": "breaks CurrentMeansFresh"
+    "says": "breaks CurrentMeansFresh",
+    "kept_for": "every-model"
   }
 ]

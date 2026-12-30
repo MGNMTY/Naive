@@ -285,6 +285,9 @@ export const runCase = Effect.fn("daedalus.runCase")(function* (root: string, en
   return { case: c, observed, outcome: judge(c, observed) };
 });
 
+/** The cases the canary and the health run check: all but those kept for the run over every model. Pure. */
+export const forTheCanary = (cases: readonly Case[]): readonly Case[] => cases.filter((c) => c.kept_for === undefined);
+
 /** How many cases run at once: a hosted runner has four cores, and TLC runs on one worker. */
 const AT_ONCE = 4;
 

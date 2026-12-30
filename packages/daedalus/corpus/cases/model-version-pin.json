@@ -12,7 +12,8 @@
       "vp-design.cfg"
     ],
     "about": "version-pin/vp-design.cfg holds. docs/master/B1-levels-0-to-6/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-version-pin-vp-nocachekey",
@@ -28,7 +29,8 @@
     ],
     "about": "version-pin/vp-nocachekey.cfg breaks DerivedFresh. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks DerivedFresh"
+    "says": "breaks DerivedFresh",
+    "kept_for": "every-model"
   },
   {
     "id": "model-version-pin-vp-noguard",
@@ -44,7 +46,8 @@
     ],
     "about": "version-pin/vp-noguard.cfg breaks RunVersionLoaded. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks RunVersionLoaded"
+    "says": "breaks RunVersionLoaded",
+    "kept_for": "every-model"
   },
   {
     "id": "model-version-pin-vp-nomigration",
@@ -60,7 +63,8 @@
     ],
     "about": "version-pin/vp-nomigration.cfg breaks RecordReadable. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks RecordReadable"
+    "says": "breaks RecordReadable",
+    "kept_for": "every-model"
   },
   {
     "id": "model-version-pin-vp-noupcast",
@@ -76,6 +80,7 @@
     ],
     "about": "version-pin/vp-noupcast.cfg breaks RecordReadable. docs/master/B1-levels-0-to-6/README.md names it.",
     "expect": "fail",
-    "says": "breaks RecordReadable"
+    "says": "breaks RecordReadable",
+    "kept_for": "every-model"
   }
 ]

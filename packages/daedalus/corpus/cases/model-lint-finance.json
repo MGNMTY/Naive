@@ -10,6 +10,7 @@
       "FinanceLint.cfg"
     ],
     "about": "lint-finance/FinanceLint.cfg holds. packages/naive/test/verification/lint-finance/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

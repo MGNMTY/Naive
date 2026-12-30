@@ -13,7 +13,8 @@
     ],
     "about": "system-of-record/SorAgentMoves.cfg breaks OnlyPersonMoves. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonMoves"
+    "says": "breaks OnlyPersonMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-system-of-record-sor-no-drain",
@@ -29,7 +30,8 @@
     ],
     "about": "system-of-record/SorNoDrain.cfg breaks NoLostWrite. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLostWrite"
+    "says": "breaks NoLostWrite",
+    "kept_for": "every-model"
   },
   {
     "id": "model-system-of-record-sor-no-freeze",
@@ -45,7 +47,8 @@
     ],
     "about": "system-of-record/SorNoFreeze.cfg breaks OneWriterInNaive. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneWriterInNaive"
+    "says": "breaks OneWriterInNaive",
+    "kept_for": "every-model"
   },
   {
     "id": "model-system-of-record-sor-no-freeze-loss",
@@ -61,7 +64,8 @@
     ],
     "about": "system-of-record/SorNoFreezeLoss.cfg breaks NoLostWrite. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLostWrite"
+    "says": "breaks NoLostWrite",
+    "kept_for": "every-model"
   },
   {
     "id": "model-system-of-record-system-of-record",
@@ -76,6 +80,7 @@
       "SystemOfRecord.cfg"
     ],
     "about": "system-of-record/SystemOfRecord.cfg holds. docs/master/A3-the-outside-boundary-roles-system-of-record-capabi/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

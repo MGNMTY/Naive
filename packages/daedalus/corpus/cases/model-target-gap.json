@@ -13,7 +13,8 @@
     ],
     "about": "target-gap/tg-agentaccepts.cfg breaks AcceptedByPerson. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
     "expect": "fail",
-    "says": "breaks AcceptedByPerson"
+    "says": "breaks AcceptedByPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-target-gap-tg-agentdecides",
@@ -29,7 +30,8 @@
     ],
     "about": "target-gap/tg-agentdecides.cfg breaks DecidedByPerson. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
     "expect": "fail",
-    "says": "breaks DecidedByPerson"
+    "says": "breaks DecidedByPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-target-gap-tg-design",
@@ -44,7 +46,8 @@
       "tg-design.cfg"
     ],
     "about": "target-gap/tg-design.cfg holds. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-target-gap-tg-noreason",
@@ -60,6 +63,7 @@
     ],
     "about": "target-gap/tg-noreason.cfg breaks TargetChangedHasReason. docs/master/B11-outcomes-and-cost-metering/models/target-gap/README.md names it.",
     "expect": "fail",
-    "says": "breaks TargetChangedHasReason"
+    "says": "breaks TargetChangedHasReason",
+    "kept_for": "every-model"
   }
 ]

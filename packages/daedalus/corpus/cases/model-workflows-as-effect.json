@@ -12,7 +12,8 @@
       "Reason.cfg"
     ],
     "about": "workflows-as-effect/Reason.cfg holds. docs/master/D3-models-and-ai/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflows-as-effect-reason-drop",
@@ -28,7 +29,8 @@
     ],
     "about": "workflows-as-effect/ReasonDrop.cfg breaks EveryRefusalIsSeen. docs/master/D3-models-and-ai/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryRefusalIsSeen"
+    "says": "breaks EveryRefusalIsSeen",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflows-as-effect-run",
@@ -43,7 +45,8 @@
       "Run.cfg"
     ],
     "about": "workflows-as-effect/Run.cfg holds. docs/master/D3-models-and-ai/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflows-as-effect-run-no-check",
@@ -59,7 +62,8 @@
     ],
     "about": "workflows-as-effect/RunNoCheck.cfg breaks AgentStartsOnce. docs/master/D3-models-and-ai/README.md names it.",
     "expect": "fail",
-    "says": "breaks AgentStartsOnce"
+    "says": "breaks AgentStartsOnce",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflows-as-effect-run-plus",
@@ -74,7 +78,8 @@
       "RunPlus.cfg"
     ],
     "about": "workflows-as-effect/RunPlus.cfg holds. docs/master/D3-models-and-ai/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflows-as-effect-run-plus-no-key",
@@ -90,6 +95,7 @@
     ],
     "about": "workflows-as-effect/RunPlusNoKey.cfg breaks OneChildPerStep. docs/master/D3-models-and-ai/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneChildPerStep"
+    "says": "breaks OneChildPerStep",
+    "kept_for": "every-model"
   }
 ]

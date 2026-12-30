@@ -10,7 +10,8 @@
       "design.cfg"
     ],
     "about": "model/design.cfg holds. docs/master/daedalus/standards-coverage/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-standards-coverage-model-skipread",
@@ -24,6 +25,7 @@
     ],
     "about": "model/skipread.cfg breaks SignedMeansTextRead. docs/master/daedalus/standards-coverage/README.md names it.",
     "expect": "fail",
-    "says": "breaks SignedMeansTextRead"
+    "says": "breaks SignedMeansTextRead",
+    "kept_for": "every-model"
   }
 ]

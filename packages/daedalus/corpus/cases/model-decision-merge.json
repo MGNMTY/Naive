@@ -14,7 +14,8 @@
     ],
     "about": "decision-merge/Absorbing.cfg breaks WithdrawnAbsorbing. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks WithdrawnAbsorbing"
+    "says": "breaks WithdrawnAbsorbing",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision",
@@ -30,7 +31,8 @@
     ],
     "about": "decision-merge/Decision.cfg breaks AnswerLive. docs/master/B6-decisions/README.md names it.",
     "expect": "fail",
-    "says": "breaks AnswerLive"
+    "says": "breaks AnswerLive",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race",
@@ -46,7 +48,8 @@
     ],
     "about": "decision-merge/DecisionRace.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks NoLostDecision"
+    "says": "breaks NoLostDecision",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-fixed",
@@ -61,7 +64,8 @@
       "DecisionRaceFixed.cfg"
     ],
     "about": "decision-merge/DecisionRaceFixed.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-merge",
@@ -77,7 +81,8 @@
     ],
     "about": "decision-merge/DecisionRaceMerge.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks NoLostDecision"
+    "says": "breaks NoLostDecision",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-router",
@@ -93,7 +98,8 @@
     ],
     "about": "decision-merge/DecisionRaceRouter.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks NoLostDecision"
+    "says": "breaks NoLostDecision",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-router-fixed",
@@ -108,7 +114,8 @@
       "DecisionRaceRouterFixed.cfg"
     ],
     "about": "decision-merge/DecisionRaceRouterFixed.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-router-merge",
@@ -124,7 +131,8 @@
     ],
     "about": "decision-merge/DecisionRaceRouterMerge.cfg breaks NoLostDecision. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks NoLostDecision"
+    "says": "breaks NoLostDecision",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-shared",
@@ -140,7 +148,8 @@
     ],
     "about": "decision-merge/DecisionRaceShared.cfg breaks MergedMeansWritten. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks MergedMeansWritten"
+    "says": "breaks MergedMeansWritten",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-shared-fixed",
@@ -155,7 +164,8 @@
       "DecisionRaceSharedFixed.cfg"
     ],
     "about": "decision-merge/DecisionRaceSharedFixed.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-decision-race-stale",
@@ -171,7 +181,8 @@
     ],
     "about": "decision-merge/DecisionRaceStale.cfg breaks MergedMeansWritten. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks MergedMeansWritten"
+    "says": "breaks MergedMeansWritten",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-merge-fixed",
@@ -187,6 +198,7 @@
       "Decision.tla"
     ],
     "about": "decision-merge/Fixed.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

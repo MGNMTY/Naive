@@ -10,6 +10,7 @@
       "FounderLedSales.cfg"
     ],
     "about": "playbook-sales-founder-led/FounderLedSales.cfg holds. packages/naive/test/verification/playbook-sales-founder-led/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

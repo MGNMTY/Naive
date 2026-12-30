@@ -13,7 +13,8 @@
     ],
     "about": "record-types/Case-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-case-design",
@@ -28,7 +29,8 @@
       "Case-design.cfg"
     ],
     "about": "record-types/Case-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-commitment-anyone",
@@ -44,7 +46,8 @@
     ],
     "about": "record-types/Commitment-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-commitment-design",
@@ -59,7 +62,8 @@
       "Commitment-design.cfg"
     ],
     "about": "record-types/Commitment-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-document-anyone",
@@ -75,7 +79,8 @@
     ],
     "about": "record-types/Document-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-document-design",
@@ -90,7 +95,8 @@
       "Document-design.cfg"
     ],
     "about": "record-types/Document-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-fixed-asset-anyone",
@@ -106,7 +112,8 @@
     ],
     "about": "record-types/FixedAsset-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-fixed-asset-design",
@@ -121,7 +128,8 @@
       "FixedAsset-design.cfg"
     ],
     "about": "record-types/FixedAsset-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-fixed-asset-logfirst",
@@ -137,7 +145,8 @@
     ],
     "about": "record-types/FixedAsset-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-fixed-asset-norecheck",
@@ -153,7 +162,8 @@
     ],
     "about": "record-types/FixedAsset-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-improvement-anyone",
@@ -169,7 +179,8 @@
     ],
     "about": "record-types/Improvement-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-improvement-design",
@@ -184,7 +195,8 @@
       "Improvement-design.cfg"
     ],
     "about": "record-types/Improvement-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-invoice-payment",
@@ -199,7 +211,8 @@
       "InvoicePayment.cfg"
     ],
     "about": "record-types/InvoicePayment.cfg holds. docs/master/D2-element-and-record-type-modules-in-effect/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-invoice-payment-naive",
@@ -215,7 +228,8 @@
     ],
     "about": "record-types/InvoicePaymentNaive.cfg breaks NeverOverpaid. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks NeverOverpaid"
+    "says": "breaks NeverOverpaid",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-lease-anyone",
@@ -231,7 +245,8 @@
     ],
     "about": "record-types/Lease-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-lease-design",
@@ -246,7 +261,8 @@
       "Lease-design.cfg"
     ],
     "about": "record-types/Lease-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-lease-logfirst",
@@ -262,7 +278,8 @@
     ],
     "about": "record-types/Lease-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-lease-norecheck",
@@ -278,7 +295,8 @@
     ],
     "about": "record-types/Lease-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-mirror-anyone",
@@ -294,7 +312,8 @@
     ],
     "about": "record-types/Mirror-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-mirror-design",
@@ -309,7 +328,8 @@
       "Mirror-design.cfg"
     ],
     "about": "record-types/Mirror-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-obligation-anyone",
@@ -325,7 +345,8 @@
     ],
     "about": "record-types/Obligation-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-obligation-design",
@@ -340,7 +361,8 @@
       "Obligation-design.cfg"
     ],
     "about": "record-types/Obligation-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-obligation-logfirst",
@@ -356,7 +378,8 @@
     ],
     "about": "record-types/Obligation-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-obligation-norecheck",
@@ -372,7 +395,8 @@
     ],
     "about": "record-types/Obligation-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-opening-anyone",
@@ -388,7 +412,8 @@
     ],
     "about": "record-types/Opening-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-opening-design",
@@ -403,7 +428,8 @@
       "Opening-design.cfg"
     ],
     "about": "record-types/Opening-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-opportunity-anyone",
@@ -419,7 +445,8 @@
     ],
     "about": "record-types/Opportunity-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-opportunity-design",
@@ -434,7 +461,8 @@
       "Opportunity-design.cfg"
     ],
     "about": "record-types/Opportunity-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-opportunity-logfirst",
@@ -450,7 +478,8 @@
     ],
     "about": "record-types/Opportunity-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-opportunity-norecheck",
@@ -466,7 +495,8 @@
     ],
     "about": "record-types/Opportunity-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-postmortem-anyone",
@@ -482,7 +512,8 @@
     ],
     "about": "record-types/Postmortem-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-postmortem-design",
@@ -497,7 +528,8 @@
       "Postmortem-design.cfg"
     ],
     "about": "record-types/Postmortem-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-postmortem-logfirst",
@@ -513,7 +545,8 @@
     ],
     "about": "record-types/Postmortem-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-postmortem-norecheck",
@@ -529,7 +562,8 @@
     ],
     "about": "record-types/Postmortem-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-process-anyone",
@@ -545,7 +579,8 @@
     ],
     "about": "record-types/Process-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-process-design",
@@ -560,7 +595,8 @@
       "Process-design.cfg"
     ],
     "about": "record-types/Process-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-process-logfirst",
@@ -576,7 +612,8 @@
     ],
     "about": "record-types/Process-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-process-norecheck",
@@ -592,7 +629,8 @@
     ],
     "about": "record-types/Process-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-product-anyone",
@@ -608,7 +646,8 @@
     ],
     "about": "record-types/Product-anyone.cfg breaks PersonMovesPhase. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks PersonMovesPhase"
+    "says": "breaks PersonMovesPhase",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-product-design",
@@ -623,7 +662,8 @@
       "Product-design.cfg"
     ],
     "about": "record-types/Product-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-product-logfirst",
@@ -639,7 +679,8 @@
     ],
     "about": "record-types/Product-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-product-norecheck",
@@ -655,7 +696,8 @@
     ],
     "about": "record-types/Product-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-program-anyone",
@@ -671,7 +713,8 @@
     ],
     "about": "record-types/Program-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-program-design",
@@ -686,7 +729,8 @@
       "Program-design.cfg"
     ],
     "about": "record-types/Program-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-purchase-order-anyone",
@@ -702,7 +746,8 @@
     ],
     "about": "record-types/PurchaseOrder-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-purchase-order-design",
@@ -717,7 +762,8 @@
       "PurchaseOrder-design.cfg"
     ],
     "about": "record-types/PurchaseOrder-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-purchase-order-logfirst",
@@ -733,7 +779,8 @@
     ],
     "about": "record-types/PurchaseOrder-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-purchase-order-norecheck",
@@ -749,7 +796,8 @@
     ],
     "about": "record-types/PurchaseOrder-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-register-anyone",
@@ -765,7 +813,8 @@
     ],
     "about": "record-types/Register-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-register-design",
@@ -780,7 +829,8 @@
       "Register-design.cfg"
     ],
     "about": "record-types/Register-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-request-anyone",
@@ -796,7 +846,8 @@
     ],
     "about": "record-types/Request-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-request-design",
@@ -811,7 +862,8 @@
       "Request-design.cfg"
     ],
     "about": "record-types/Request-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-risk-anyone",
@@ -827,7 +879,8 @@
     ],
     "about": "record-types/Risk-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-risk-design",
@@ -842,7 +895,8 @@
       "Risk-design.cfg"
     ],
     "about": "record-types/Risk-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-run-anyone",
@@ -858,7 +912,8 @@
     ],
     "about": "record-types/Run-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-run-design",
@@ -873,7 +928,8 @@
       "Run-design.cfg"
     ],
     "about": "record-types/Run-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-anyone",
@@ -889,7 +945,8 @@
     ],
     "about": "record-types/ServiceEngagement-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-design",
@@ -904,7 +961,8 @@
       "ServiceEngagement-design.cfg"
     ],
     "about": "record-types/ServiceEngagement-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-logfirst",
@@ -920,7 +978,8 @@
     ],
     "about": "record-types/ServiceEngagement-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-norecheck",
@@ -936,7 +995,8 @@
     ],
     "about": "record-types/ServiceEngagement-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-changes-anyone",
@@ -952,7 +1012,8 @@
     ],
     "about": "record-types/ServiceEngagementChanges-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-changes-design",
@@ -967,7 +1028,8 @@
       "ServiceEngagementChanges-design.cfg"
     ],
     "about": "record-types/ServiceEngagementChanges-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-changes-logfirst",
@@ -983,7 +1045,8 @@
     ],
     "about": "record-types/ServiceEngagementChanges-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-changes-norecheck",
@@ -999,7 +1062,8 @@
     ],
     "about": "record-types/ServiceEngagementChanges-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-deliverables-anyone",
@@ -1015,7 +1079,8 @@
     ],
     "about": "record-types/ServiceEngagementDeliverables-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-deliverables-design",
@@ -1030,7 +1095,8 @@
       "ServiceEngagementDeliverables-design.cfg"
     ],
     "about": "record-types/ServiceEngagementDeliverables-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-deliverables-logfirst",
@@ -1046,7 +1112,8 @@
     ],
     "about": "record-types/ServiceEngagementDeliverables-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-engagement-deliverables-norecheck",
@@ -1062,7 +1129,8 @@
     ],
     "about": "record-types/ServiceEngagementDeliverables-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-offer-anyone",
@@ -1078,7 +1146,8 @@
     ],
     "about": "record-types/ServiceOffer-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-offer-design",
@@ -1093,7 +1162,8 @@
       "ServiceOffer-design.cfg"
     ],
     "about": "record-types/ServiceOffer-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-offer-logfirst",
@@ -1109,7 +1179,8 @@
     ],
     "about": "record-types/ServiceOffer-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-offer-norecheck",
@@ -1125,7 +1196,8 @@
     ],
     "about": "record-types/ServiceOffer-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-run-anyone",
@@ -1141,7 +1213,8 @@
     ],
     "about": "record-types/ServiceRun-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-service-run-design",
@@ -1156,7 +1229,8 @@
       "ServiceRun-design.cfg"
     ],
     "about": "record-types/ServiceRun-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-supplier-anyone",
@@ -1172,7 +1246,8 @@
     ],
     "about": "record-types/Supplier-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-supplier-design",
@@ -1187,7 +1262,8 @@
       "Supplier-design.cfg"
     ],
     "about": "record-types/Supplier-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-supplier-logfirst",
@@ -1203,7 +1279,8 @@
     ],
     "about": "record-types/Supplier-logfirst.cfg breaks LineIsNeverAhead. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks LineIsNeverAhead"
+    "says": "breaks LineIsNeverAhead",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-supplier-norecheck",
@@ -1219,7 +1296,8 @@
     ],
     "about": "record-types/Supplier-norecheck.cfg breaks EveryMoveHasARow. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks EveryMoveHasARow"
+    "says": "breaks EveryMoveHasARow",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-system-anyone",
@@ -1235,7 +1313,8 @@
     ],
     "about": "record-types/System-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-system-design",
@@ -1250,7 +1329,8 @@
       "System-design.cfg"
     ],
     "about": "record-types/System-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-relationship-anyone",
@@ -1266,7 +1346,8 @@
     ],
     "about": "record-types/Relationship-anyone.cfg breaks AgentNeverMoves. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-record-types-relationship-design",
@@ -1281,6 +1362,7 @@
       "Relationship-design.cfg"
     ],
     "about": "record-types/Relationship-design.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

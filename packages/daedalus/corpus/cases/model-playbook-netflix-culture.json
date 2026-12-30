@@ -10,6 +10,7 @@
       "NetflixCulture.cfg"
     ],
     "about": "playbook-netflix-culture/NetflixCulture.cfg holds. packages/naive/test/verification/playbook-netflix-culture/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

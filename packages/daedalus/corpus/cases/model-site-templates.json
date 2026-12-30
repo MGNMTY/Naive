@@ -10,6 +10,7 @@
       "Templates.cfg"
     ],
     "about": "site-templates/Templates.cfg holds. company/site/verification/site-templates/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

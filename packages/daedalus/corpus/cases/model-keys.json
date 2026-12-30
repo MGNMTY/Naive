@@ -13,7 +13,8 @@
       "KeyRecovery.tla"
     ],
     "about": "keys/Design.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-keys-no-wait",
@@ -30,7 +31,8 @@
     ],
     "about": "keys/NoWait.cfg breaks NoTakeoverBehindFounder. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoTakeoverBehindFounder"
+    "says": "breaks NoTakeoverBehindFounder",
+    "kept_for": "every-model"
   },
   {
     "id": "model-keys-one-key",
@@ -47,7 +49,8 @@
     ],
     "about": "keys/OneKey.cfg breaks NoLockout. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLockout"
+    "says": "breaks NoLockout",
+    "kept_for": "every-model"
   },
   {
     "id": "model-keys-open-enrol",
@@ -64,7 +67,8 @@
     ],
     "about": "keys/OpenEnrol.cfg breaks EveryKeySigned. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryKeySigned"
+    "says": "breaks EveryKeySigned",
+    "kept_for": "every-model"
   },
   {
     "id": "model-keys-revoke",
@@ -80,7 +84,8 @@
       "SessionKey.tla"
     ],
     "about": "keys/Revoke.cfg holds. docs/master/B12-authority-and-threat-model/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-keys-stale",
@@ -97,6 +102,7 @@
     ],
     "about": "keys/Stale.cfg breaks NoActAfterRevoke. docs/master/B12-authority-and-threat-model/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoActAfterRevoke"
+    "says": "breaks NoActAfterRevoke",
+    "kept_for": "every-model"
   }
 ]

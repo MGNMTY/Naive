@@ -13,7 +13,8 @@
     ],
     "about": "bug/Bug-anyone.cfg breaks AgentNeverMoves. docs/master/C2-2-products-apqc-2-0/models/bug/README.md names it.",
     "expect": "fail",
-    "says": "breaks AgentNeverMoves"
+    "says": "breaks AgentNeverMoves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-bug-bug-design",
@@ -28,6 +29,7 @@
       "Bug-design.cfg"
     ],
     "about": "bug/Bug-design.cfg holds. docs/master/C2-2-products-apqc-2-0/models/bug/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

@@ -12,7 +12,8 @@
       "Meeting.cfg"
     ],
     "about": "meetings/Meeting.cfg holds. docs/master/C4-meetings-and-scheduling/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-bug-agent-proposes",
@@ -28,7 +29,8 @@
     ],
     "about": "meetings/MeetingBugAgentProposes.cfg breaks OnlyPersonProposes. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonProposes"
+    "says": "breaks OnlyPersonProposes",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-bug-check-any-booking",
@@ -44,7 +46,8 @@
     ],
     "about": "meetings/MeetingBugCheckAnyBooking.cfg breaks SentToTheMeetingApproved. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks SentToTheMeetingApproved"
+    "says": "breaks SentToTheMeetingApproved",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-bug-silent-miss",
@@ -60,7 +63,8 @@
     ],
     "about": "meetings/MeetingBugSilentMiss.cfg breaks NoSilentMiss. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoSilentMiss"
+    "says": "breaks NoSilentMiss",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-send",
@@ -75,7 +79,8 @@
       "MeetingSend.cfg"
     ],
     "about": "meetings/MeetingSend.cfg holds. docs/master/C4-meetings-and-scheduling/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-walk",
@@ -90,7 +95,8 @@
       "MeetingWalk.cfg"
     ],
     "about": "meetings/MeetingWalk.cfg holds. docs/master/C4-meetings-and-scheduling/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-walk-bug-agent-moves",
@@ -106,7 +112,8 @@
     ],
     "about": "meetings/MeetingWalkBugAgentMoves.cfg breaks OnlyPersonMovesTheMeeting. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonMovesTheMeeting"
+    "says": "breaks OnlyPersonMovesTheMeeting",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-meeting-walk-bug-pending-at-close",
@@ -122,7 +129,8 @@
     ],
     "about": "meetings/MeetingWalkBugPendingAtClose.cfg breaks ClosedLeavesNoPendingItem. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks ClosedLeavesNoPendingItem"
+    "says": "breaks ClosedLeavesNoPendingItem",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-send-agent-approves",
@@ -139,7 +147,8 @@
     ],
     "about": "meetings/SendAgentApproves.cfg breaks OnlyPersonApproves. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPersonApproves"
+    "says": "breaks OnlyPersonApproves",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-send-cancelled",
@@ -156,7 +165,8 @@
     ],
     "about": "meetings/SendCancelled.cfg breaks SentWhatWasApproved. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks SentWhatWasApproved"
+    "says": "breaks SentWhatWasApproved",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-send-log-after",
@@ -173,7 +183,8 @@
     ],
     "about": "meetings/SendLogAfter.cfg breaks SentOnce. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks SentOnce"
+    "says": "breaks SentOnce",
+    "kept_for": "every-model"
   },
   {
     "id": "model-meetings-send-stale",
@@ -190,6 +201,7 @@
     ],
     "about": "meetings/SendStale.cfg breaks SentWhatWasApproved. docs/master/C4-meetings-and-scheduling/README.md names it.",
     "expect": "fail",
-    "says": "breaks SentWhatWasApproved"
+    "says": "breaks SentWhatWasApproved",
+    "kept_for": "every-model"
   }
 ]

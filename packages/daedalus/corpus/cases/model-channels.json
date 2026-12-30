@@ -13,7 +13,8 @@
     ],
     "about": "channels/BugAnswerAnyReply.cfg breaks AnsweredInItsConversation. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks AnsweredInItsConversation"
+    "says": "breaks AnsweredInItsConversation",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channels-bug-cross-party-auto",
@@ -29,7 +30,8 @@
     ],
     "about": "channels/BugCrossPartyAuto.cfg breaks NoAutoCrossParty. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoAutoCrossParty"
+    "says": "breaks NoAutoCrossParty",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channels-bug-grade-by-relay",
@@ -45,7 +47,8 @@
     ],
     "about": "channels/BugGradeByRelay.cfg breaks OriginalOnlyIfFetched. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks OriginalOnlyIfFetched"
+    "says": "breaks OriginalOnlyIfFetched",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channels-bug-join-by-thread-only",
@@ -60,7 +63,8 @@
       "BugJoinByThreadOnly.cfg"
     ],
     "about": "channels/BugJoinByThreadOnly.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channels-bug-move-one-activity",
@@ -76,7 +80,8 @@
     ],
     "about": "channels/BugMoveOneActivity.cfg breaks AnsweredInItsConversation. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks AnsweredInItsConversation"
+    "says": "breaks AnsweredInItsConversation",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channels-channels",
@@ -91,7 +96,8 @@
       "Channels.cfg"
     ],
     "about": "channels/Channels.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-channels-one-thread-reachable",
@@ -107,6 +113,7 @@
     ],
     "about": "channels/OneThreadReachable.cfg breaks NeverOneThread. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverOneThread"
+    "says": "breaks NeverOneThread",
+    "kept_for": "every-model"
   }
 ]

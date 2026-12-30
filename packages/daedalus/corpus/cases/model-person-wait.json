@@ -12,7 +12,8 @@
       "design.cfg"
     ],
     "about": "person-wait/design.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-person-wait-modelanswers",
@@ -28,7 +29,8 @@
     ],
     "about": "person-wait/modelanswers.cfg breaks OnlyPeopleAnswer. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyPeopleAnswer"
+    "says": "breaks OnlyPeopleAnswer",
+    "kept_for": "every-model"
   },
   {
     "id": "model-person-wait-nodeadline",
@@ -44,7 +46,8 @@
     ],
     "about": "person-wait/nodeadline.cfg breaks NeverStuck. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverStuck"
+    "says": "breaks NeverStuck",
+    "kept_for": "every-model"
   },
   {
     "id": "model-person-wait-nodelegate",
@@ -59,7 +62,8 @@
       "nodelegate.cfg"
     ],
     "about": "person-wait/nodelegate.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-person-wait-nolatch",
@@ -75,6 +79,7 @@
     ],
     "about": "person-wait/nolatch.cfg breaks AnsweredOnce. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks AnsweredOnce"
+    "says": "breaks AnsweredOnce",
+    "kept_for": "every-model"
   }
 ]

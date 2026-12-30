@@ -10,6 +10,7 @@
       "Roadmap.cfg"
     ],
     "about": "path/Roadmap.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

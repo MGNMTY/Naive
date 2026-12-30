@@ -13,7 +13,8 @@
     ],
     "about": "master-record/fileLock.cfg breaks NoCrossBlock. docs/master/B7-ownership-and-master-records/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoCrossBlock"
+    "says": "breaks NoCrossBlock",
+    "kept_for": "every-model"
   },
   {
     "id": "model-master-record-no-base",
@@ -29,7 +30,8 @@
     ],
     "about": "master-record/noBase.cfg breaks NoLostUpdate. docs/master/B7-ownership-and-master-records/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoLostUpdate"
+    "says": "breaks NoLostUpdate",
+    "kept_for": "every-model"
   },
   {
     "id": "model-master-record-section",
@@ -44,6 +46,7 @@
       "section.cfg"
     ],
     "about": "master-record/section.cfg holds. docs/master/B7-ownership-and-master-records/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

@@ -12,7 +12,8 @@
       "tc-acyclic.cfg"
     ],
     "about": "trigger-cycle/tc-acyclic.cfg holds. docs/master/B15-programs/models/trigger-cycle/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-trigger-cycle-tc-design",
@@ -27,7 +28,8 @@
       "tc-design.cfg"
     ],
     "about": "trigger-cycle/tc-design.cfg holds. docs/master/B15-programs/models/trigger-cycle/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-trigger-cycle-tc-nocheck",
@@ -43,6 +45,7 @@
     ],
     "about": "trigger-cycle/tc-nocheck.cfg breaks RunsBounded. docs/master/B15-programs/models/trigger-cycle/README.md names it.",
     "expect": "fail",
-    "says": "breaks RunsBounded"
+    "says": "breaks RunsBounded",
+    "kept_for": "every-model"
   }
 ]

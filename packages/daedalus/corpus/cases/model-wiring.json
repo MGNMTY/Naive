@@ -12,7 +12,8 @@
       "durable.cfg"
     ],
     "about": "wiring/durable.cfg holds. docs/master/B10-wiring-hand-off-and-resource-lifetime/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-wiring-memory",
@@ -28,6 +29,7 @@
     ],
     "about": "wiring/memory.cfg breaks SawWhatWasKept. docs/master/B10-wiring-hand-off-and-resource-lifetime/README.md names it.",
     "expect": "fail",
-    "says": "breaks SawWhatWasKept"
+    "says": "breaks SawWhatWasKept",
+    "kept_for": "every-model"
   }
 ]

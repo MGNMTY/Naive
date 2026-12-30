@@ -13,7 +13,8 @@
       "DoorEntity.tla"
     ],
     "about": "door-entity/dedupe.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-door-entity-nodedupe",
@@ -30,7 +31,8 @@
     ],
     "about": "door-entity/nodedupe.cfg breaks OnceOnTimeline. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnceOnTimeline"
+    "says": "breaks OnceOnTimeline",
+    "kept_for": "every-model"
   },
   {
     "id": "model-door-entity-send-hold",
@@ -46,7 +48,8 @@
       "Send.tla"
     ],
     "about": "door-entity/send-hold.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-door-entity-send-keyed",
@@ -62,7 +65,8 @@
       "Send.tla"
     ],
     "about": "door-entity/send-keyed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-door-entity-send-plain",
@@ -79,7 +83,8 @@
     ],
     "about": "door-entity/send-plain.cfg breaks OnceOutside. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnceOutside"
+    "says": "breaks OnceOutside",
+    "kept_for": "every-model"
   },
   {
     "id": "model-door-entity-tick-key",
@@ -95,7 +100,8 @@
       "Tick.tla"
     ],
     "about": "door-entity/tick-key.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-door-entity-tick-nokey",
@@ -112,6 +118,7 @@
     ],
     "about": "door-entity/tick-nokey.cfg breaks OneTickPerSlot. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneTickPerSlot"
+    "says": "breaks OneTickPerSlot",
+    "kept_for": "every-model"
   }
 ]

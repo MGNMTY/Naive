@@ -13,7 +13,8 @@
       "Cache.tla"
     ],
     "about": "graph-propagation/Ahead.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-cache",
@@ -28,7 +29,8 @@
       "Cache.cfg"
     ],
     "about": "graph-propagation/Cache.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-chain",
@@ -44,7 +46,8 @@
       "Propagate.tla"
     ],
     "about": "graph-propagation/Chain.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-diamond",
@@ -60,7 +63,8 @@
       "Propagate.tla"
     ],
     "about": "graph-propagation/Diamond.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-no-clock",
@@ -77,7 +81,8 @@
     ],
     "about": "graph-propagation/NoClock.cfg breaks CacheEqualsReplay. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks CacheEqualsReplay"
+    "says": "breaks CacheEqualsReplay",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-no-head",
@@ -94,7 +99,8 @@
     ],
     "about": "graph-propagation/NoHead.cfg breaks CacheEqualsReplay. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks CacheEqualsReplay"
+    "says": "breaks CacheEqualsReplay",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-no-machine",
@@ -111,7 +117,8 @@
     ],
     "about": "graph-propagation/NoMachine.cfg breaks CacheEqualsReplay. No page names it: the case keeps what TLC finds.",
     "expect": "fail",
-    "says": "breaks CacheEqualsReplay"
+    "says": "breaks CacheEqualsReplay",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-propagate",
@@ -126,7 +133,8 @@
       "Propagate.cfg"
     ],
     "about": "graph-propagation/Propagate.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-graph-propagation-two-cycle",
@@ -142,6 +150,7 @@
       "Propagate.tla"
     ],
     "about": "graph-propagation/TwoCycle.cfg holds. No page names it: the case keeps what TLC finds.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

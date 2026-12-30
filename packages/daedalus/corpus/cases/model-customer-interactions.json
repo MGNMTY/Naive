@@ -12,7 +12,8 @@
       "CustomerInteractions.cfg"
     ],
     "about": "customer-interactions/CustomerInteractions.cfg holds. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-customer-interactions-customer-interactions-current-only",
@@ -28,7 +29,8 @@
     ],
     "about": "customer-interactions/CustomerInteractionsCurrentOnly.cfg breaks EveryInteractionOwned. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryInteractionOwned"
+    "says": "breaks EveryInteractionOwned",
+    "kept_for": "every-model"
   },
   {
     "id": "model-customer-interactions-customer-interactions-no-win-back",
@@ -44,6 +46,7 @@
     ],
     "about": "customer-interactions/CustomerInteractionsNoWinBack.cfg breaks EveryInteractionOwned. docs/master/B17-nouns-definitions-and-metrics/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryInteractionOwned"
+    "says": "breaks EveryInteractionOwned",
+    "kept_for": "every-model"
   }
 ]

@@ -12,7 +12,8 @@
       "fresh.cfg"
     ],
     "about": "decision/fresh.cfg holds. docs/master/B6-decisions/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-decision-stale",
@@ -28,6 +29,7 @@
     ],
     "about": "decision/stale.cfg breaks DecidedOnCurrentFacts. docs/master/B6-decisions/README.md names it.",
     "expect": "fail",
-    "says": "breaks DecidedOnCurrentFacts"
+    "says": "breaks DecidedOnCurrentFacts",
+    "kept_for": "every-model"
   }
 ]

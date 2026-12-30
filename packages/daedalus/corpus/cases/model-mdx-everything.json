@@ -11,7 +11,8 @@
     ],
     "about": "mdx-everything/PublicWords-main.cfg breaks NoInternalWords. packages/naive/test/verification/mdx-everything/README.md names it.",
     "expect": "fail",
-    "says": "breaks NoInternalWords"
+    "says": "breaks NoInternalWords",
+    "kept_for": "every-model"
   },
   {
     "id": "model-mdx-everything-public-words",
@@ -25,6 +26,7 @@
     ],
     "about": "mdx-everything/PublicWords.cfg breaks OnlyAPersonApproves. packages/naive/test/verification/mdx-everything/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyAPersonApproves"
+    "says": "breaks OnlyAPersonApproves",
+    "kept_for": "every-model"
   }
 ]

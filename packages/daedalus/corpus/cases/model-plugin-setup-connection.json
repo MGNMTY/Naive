@@ -11,7 +11,8 @@
     ],
     "about": "connection/BugCallUnchecked.cfg breaks UsedOnlyWhenConnected. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks UsedOnlyWhenConnected"
+    "says": "breaks UsedOnlyWhenConnected",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-connection-bug-nango-connects",
@@ -25,7 +26,8 @@
     ],
     "about": "connection/BugNangoConnects.cfg breaks ConnectOnlyByPerson. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks ConnectOnlyByPerson"
+    "says": "breaks ConnectOnlyByPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-connection-bug-nango-first",
@@ -39,7 +41,8 @@
     ],
     "about": "connection/BugNangoFirst.cfg breaks DeletedOnlyAfterRevoked. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks DeletedOnlyAfterRevoked"
+    "says": "breaks DeletedOnlyAfterRevoked",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-connection-bug-reconnect",
@@ -53,7 +56,8 @@
     ],
     "about": "connection/BugReconnect.cfg breaks RevokedStays. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
     "expect": "fail",
-    "says": "breaks RevokedStays"
+    "says": "breaks RevokedStays",
+    "kept_for": "every-model"
   },
   {
     "id": "model-plugin-setup-connection-connection",
@@ -66,6 +70,7 @@
       "Connection.cfg"
     ],
     "about": "connection/Connection.cfg holds. docs/master/C5-channels-activities-conversations-identity-and-con/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

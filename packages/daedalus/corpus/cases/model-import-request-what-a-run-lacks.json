@@ -11,7 +11,8 @@
     ],
     "about": "what-a-run-lacks/wrl-agent.cfg breaks OnlyAPersonAnswers. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyAPersonAnswers"
+    "says": "breaks OnlyAPersonAnswers",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-what-a-run-lacks-wrl-blindcall",
@@ -25,7 +26,8 @@
     ],
     "about": "what-a-run-lacks/wrl-blindcall.cfg breaks CallsWithATool. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks CallsWithATool"
+    "says": "breaks CallsWithATool",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-what-a-run-lacks-wrl-design",
@@ -38,7 +40,8 @@
       "wrl-design.cfg"
     ],
     "about": "what-a-run-lacks/wrl-design.cfg holds. docs/master/B8-inputs-import-fail-request/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-what-a-run-lacks-wrl-silent",
@@ -52,7 +55,8 @@
     ],
     "about": "what-a-run-lacks/wrl-silent.cfg breaks deadlock. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks deadlock"
+    "says": "breaks deadlock",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-what-a-run-lacks-wrl-stays",
@@ -66,7 +70,8 @@
     ],
     "about": "what-a-run-lacks/wrl-stays.cfg breaks deadlock. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks deadlock"
+    "says": "breaks deadlock",
+    "kept_for": "every-model"
   },
   {
     "id": "model-import-request-what-a-run-lacks-wrl-twice",
@@ -80,6 +85,7 @@
     ],
     "about": "what-a-run-lacks/wrl-twice.cfg breaks OneQuestion. docs/master/B8-inputs-import-fail-request/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneQuestion"
+    "says": "breaks OneQuestion",
+    "kept_for": "every-model"
   }
 ]

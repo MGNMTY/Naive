@@ -12,7 +12,8 @@
       "Fixed.cfg"
     ],
     "about": "hosted-worker/Fixed.cfg holds. docs/master/D4-durability-cluster-and-workers/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-hosted-worker-resume",
@@ -28,7 +29,8 @@
     ],
     "about": "hosted-worker/Resume.cfg breaks EndedLeavesNoSandbox. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks EndedLeavesNoSandbox"
+    "says": "breaks EndedLeavesNoSandbox",
+    "kept_for": "every-model"
   },
   {
     "id": "model-hosted-worker-worker",
@@ -44,6 +46,7 @@
     ],
     "about": "hosted-worker/Worker.cfg breaks EveryLiveSandboxIsLogged. docs/master/D4-durability-cluster-and-workers/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryLiveSandboxIsLogged"
+    "says": "breaks EveryLiveSandboxIsLogged",
+    "kept_for": "every-model"
   }
 ]

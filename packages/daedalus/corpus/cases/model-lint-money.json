@@ -10,6 +10,7 @@
       "MoneyLint.cfg"
     ],
     "about": "lint-money/MoneyLint.cfg holds. packages/naive/test/verification/cursor/lint-money/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   }
 ]

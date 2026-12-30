@@ -13,7 +13,8 @@
       "Recipe.tla"
     ],
     "about": "recipe/Chart.cfg holds. docs/master/B15-programs/models/recipe/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-landing",
@@ -28,7 +29,8 @@
       "Landing.cfg"
     ],
     "about": "recipe/Landing.cfg holds. docs/master/B15-programs/models/recipe/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-landing-any-lock",
@@ -44,7 +46,8 @@
     ],
     "about": "recipe/LandingAnyLock.cfg breaks OneAtATime. docs/master/B15-programs/models/recipe/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneAtATime"
+    "says": "breaks OneAtATime",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-landing-no-journal",
@@ -60,7 +63,8 @@
     ],
     "about": "recipe/LandingNoJournal.cfg breaks EveryLiveRecipeIsLogged. docs/master/B15-programs/models/recipe/README.md names it.",
     "expect": "fail",
-    "says": "breaks EveryLiveRecipeIsLogged"
+    "says": "breaks EveryLiveRecipeIsLogged",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-recipe",
@@ -75,7 +79,8 @@
       "Recipe.cfg"
     ],
     "about": "recipe/Recipe.cfg holds. docs/master/B15-programs/models/recipe/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-shipped-gate",
@@ -92,7 +97,8 @@
     ],
     "about": "recipe/ShippedGate.cfg breaks OnlyAPersonMakesLive. docs/master/B15-programs/models/recipe/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyAPersonMakesLive"
+    "says": "breaks OnlyAPersonMakesLive",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-shipped-mask",
@@ -109,7 +115,8 @@
     ],
     "about": "recipe/ShippedMask.cfg breaks OnlyAPersonMakesLive. docs/master/B15-programs/models/recipe/README.md names it.",
     "expect": "fail",
-    "says": "breaks OnlyAPersonMakesLive"
+    "says": "breaks OnlyAPersonMakesLive",
+    "kept_for": "every-model"
   },
   {
     "id": "model-recipe-shipped-rollback",
@@ -126,6 +133,7 @@
     ],
     "about": "recipe/ShippedRollback.cfg breaks OneOpenRollbackPerLive. docs/master/B15-programs/models/recipe/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneOpenRollbackPerLive"
+    "says": "breaks OneOpenRollbackPerLive",
+    "kept_for": "every-model"
   }
 ]

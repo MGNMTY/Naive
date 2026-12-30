@@ -14,7 +14,8 @@
     ],
     "about": "workflow-run/Concurrent.cfg breaks OneProcessPerRun. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneProcessPerRun"
+    "says": "breaks OneProcessPerRun",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-concurrent-claimed",
@@ -30,7 +31,8 @@
       "WorkflowRun.tla"
     ],
     "about": "workflow-run/ConcurrentClaimed.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-concurrent-claimed-crash",
@@ -46,7 +48,8 @@
       "WorkflowRun.tla"
     ],
     "about": "workflow-run/ConcurrentClaimedCrash.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-concurrent-durable",
@@ -63,7 +66,8 @@
     ],
     "about": "workflow-run/ConcurrentDurable.cfg breaks OneProcessPerRun. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks OneProcessPerRun"
+    "says": "breaks OneProcessPerRun",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-concurrent-durable-claimed",
@@ -79,7 +83,8 @@
       "WorkflowRun.tla"
     ],
     "about": "workflow-run/ConcurrentDurableClaimed.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-run",
@@ -95,7 +100,8 @@
     ],
     "about": "workflow-run/WorkflowRun.cfg breaks HonestRunVerifies. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks HonestRunVerifies"
+    "says": "breaks HonestRunVerifies",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-run-fixed",
@@ -110,7 +116,8 @@
       "WorkflowRunFixed.cfg"
     ],
     "about": "workflow-run/WorkflowRunFixed.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-wait",
@@ -125,7 +132,8 @@
       "WorkflowWait.cfg"
     ],
     "about": "workflow-run/WorkflowWait.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-wait-durable",
@@ -140,7 +148,8 @@
       "WorkflowWaitDurable.cfg"
     ],
     "about": "workflow-run/WorkflowWaitDurable.cfg holds. docs/master/B15-programs/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-wait-no-answer-first",
@@ -156,7 +165,8 @@
     ],
     "about": "workflow-run/WorkflowWaitNoAnswerFirst.cfg breaks NeverWaitsOnAnAnsweredPerson. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverWaitsOnAnAnsweredPerson"
+    "says": "breaks NeverWaitsOnAnAnsweredPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-wait-old-reply",
@@ -172,7 +182,8 @@
     ],
     "about": "workflow-run/WorkflowWaitOldReply.cfg breaks NeverWaitsOnAnAnsweredPerson. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks NeverWaitsOnAnAnsweredPerson"
+    "says": "breaks NeverWaitsOnAnAnsweredPerson",
+    "kept_for": "every-model"
   },
   {
     "id": "model-workflow-run-workflow-wait-skip",
@@ -188,6 +199,7 @@
     ],
     "about": "workflow-run/WorkflowWaitSkip.cfg breaks PersonSettlesTheirStep. docs/master/B15-programs/README.md names it.",
     "expect": "fail",
-    "says": "breaks PersonSettlesTheirStep"
+    "says": "breaks PersonSettlesTheirStep",
+    "kept_for": "every-model"
   }
 ]

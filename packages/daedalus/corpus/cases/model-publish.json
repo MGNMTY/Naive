@@ -12,7 +12,8 @@
       "Publish.cfg"
     ],
     "about": "publish/Publish.cfg holds. docs/master/B9-documents-and-snapshots/README.md names it.",
-    "expect": "pass"
+    "expect": "pass",
+    "kept_for": "every-model"
   },
   {
     "id": "model-publish-publish-no-verify",
@@ -28,6 +29,7 @@
     ],
     "about": "publish/PublishNoVerify.cfg breaks LiveIsServed. docs/master/B9-documents-and-snapshots/README.md names it.",
     "expect": "fail",
-    "says": "breaks LiveIsServed"
+    "says": "breaks LiveIsServed",
+    "kept_for": "every-model"
   }
 ]
