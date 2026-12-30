@@ -4,8 +4,9 @@ import { readsAndWritesExist, servesItsParent } from "../../../metamodel/derivat
 import { type Element, derived, objectOf, proposed } from "../../../metamodel/element.ts";
 import { FinancialPosition } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, NAME_PARSE, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
-import { CommitRelationshipRequest, DebtAndInvestmentReportDocument, FinanceAgent, IntakeFinished, InvestmentPolicyControl, IssuerExposure, IssuerExposureComputation } from "../../../shared/owed.ts";
+import { DebtAndInvestmentReportDocument, FinanceAgent, IntakeFinished, InvestmentPolicyControl, IssuerExposure, IssuerExposureComputation } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
+import { DecisionRecord } from "../../../../records/types/decision-record.record.ts";
 import { CreditReview } from "../../../../records/types/credit-review.record.ts";
 import { DecisionRights } from "../../../../records/types/decision-rights.record.ts";
 import { Exit } from "../../../../records/types/exit.record.ts";
@@ -15,14 +16,19 @@ import { FounderAgreement } from "../../../../records/types/founder-agreement.re
 import { FundTerms } from "../../../../records/types/fund-terms.record.ts";
 import { FundThesis } from "../../../../records/types/fund-thesis.record.ts";
 import { Goal } from "../../../../records/types/goal.record.ts";
+import { Investor } from "../../../../records/types/investor.record.ts";
 import { JournalEntry } from "../../../../records/types/journal-entry.record.ts";
 import { MarketRate } from "../../../../records/types/market-rate.record.ts";
 import { MoneySummary } from "../../../../records/types/money-summary.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { Ownership } from "../../../../records/types/ownership.record.ts";
+import { Partner } from "../../../../records/types/partner.record.ts";
+import { Party } from "../../../../records/types/party.record.ts";
 import { People } from "../../../../records/types/people.record.ts";
+import { PolicyException } from "../../../../records/types/policy-exception.record.ts";
 import { Policy } from "../../../../records/types/policy.record.ts";
 import { Raise } from "../../../../records/types/raise.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
 import { Risk } from "../../../../records/types/risk.record.ts";
 
 const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
@@ -33,7 +39,7 @@ const RestructuringDecided = owed("restructuring-decided", "trigger", "an event 
 // APQC PCF 8.0, element 10761, name: "Manage debt and investment"
 // APQC PCF 8.0, element 10761, definition: "Taking care of the organization's financial position. Manage its loans or debts from different sources and investments. Leverage the most profitable options to balance the financial position in the market."
 // Ours, printed from the slots below, name: "Manage the financial position in what the business borrows, invests and raises from investors"
-// Ours, printed from the slots below, definition: "Manage the financial position in what the business borrows, invests and raises from investors, so that the business can pay what it owes, and is not surprised by a move in what the business borrows, invests and raises from investors. How much is held or owed is stated by the financial instrument record and the ownership record. When it falls due is stated by the financial instrument record. With whom is stated by the financial instrument record and the ownership record. What could change its worth is stated by the risk record and issuer exposure, which activity 9.7.4.4 computes. The limit it stays within is stated by the policy record. What is done to hold it there is stated by the raise record and the financial instrument record. It starts when the intake of a new business is finished, a raise opens, a financial instrument is signed or a restructuring decision is made in Strategy. It reads the money summary, forecast, financial instrument, ownership, raise, relationship, goal, exit, people, risk and obligation records. It is held to the decision rights, founder agreement and investment policy records. The finance agent performs it. It writes the financial instrument, ownership, raise, fund thesis, fund terms, policy, journal entry, credit review and market rate records. It raises a request to commit a relationship with an investor, lender or intermediary. It computes issuer exposure. It compiles debt and investment report."
+// Ours, printed from the slots below, definition: "Manage the financial position in what the business borrows, invests and raises from investors, so that the business can pay what it owes, and is not surprised by a move in what the business borrows, invests and raises from investors. How much is held or owed is stated by the financial instrument record and the ownership record. When it falls due is stated by the financial instrument record. With whom is stated by the financial instrument record and the ownership record. What could change its worth is stated by the risk record and issuer exposure, which activity 9.7.4.4 computes. The limit it stays within is stated by the policy record. What is done to hold it there is stated by the raise record and the financial instrument record. It starts when the intake of a new business is finished, a raise opens, a financial instrument is signed or a restructuring decision is made in Strategy. It reads the money summary, forecast, financial instrument, ownership, raise, relationship, party, partner, investor, journal entry, policy exception, goal, exit, people, risk and obligation records. It is held to the decision rights, founder agreement and investment policy records. The finance agent performs it. It writes the financial instrument, ownership, raise, fund thesis, fund terms, policy, journal entry, decision record, request, credit review and market rate records. It computes issuer exposure. It compiles debt and investment report."
 export const e9_7_4: Element = {
   id: "9.7.4", level: 3, parent: E9_7,
   pcf_id: 10761,
@@ -56,7 +62,8 @@ export const e9_7_4: Element = {
     { record: JournalEntry, type: "stored", place: "inside" },
     { record: IssuerExposure, type: "computed", place: "inside", by: IssuerExposureComputation },
     { record: DebtAndInvestmentReportDocument, type: "compiled", place: "inside" },
-    { record: CommitRelationshipRequest, type: "stored", place: "inside" },
+    { record: DecisionRecord, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
     { record: CreditReview, type: "stored", place: "inside" },
     { record: MarketRate, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
@@ -68,6 +75,11 @@ export const e9_7_4: Element = {
     { record: Ownership, place: "inside" },
     { record: Raise, place: "inside" },
     { record: Relationship, place: "inside" },
+    { record: Party, place: "inside" },
+    { record: Partner, place: "inside" },
+    { record: Investor, place: "inside" },
+    { record: JournalEntry, place: "inside" },
+    { record: PolicyException, place: "inside" },
     { record: Goal, place: "inside" },
     { record: Exit, place: "inside" },
     { record: People, place: "inside" },

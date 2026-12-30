@@ -8,23 +8,27 @@ import { type Element, derived, objectOf, proposed } from "../../../metamodel/el
 import { ReportTemplate } from "../../../metamodel/head-nouns.ts";
 import { JEV_GENERIC_VERB, PAIRWISE_ARROWS, TEMPLATE_DRAFT, VIEW_DRAFT } from "../../../metamodel/sources.ts";
 import { E11_1_2, E11_2_2 } from "../../../risk-and-compliance/handles.ts";
-import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, DeliverReportRequest, FinanceAgent, PeriodEnded } from "../../../shared/owed.ts";
+import { ControlEffectiveness, ControlEffectivenessComputation, ControlsReportDocument, FinanceAgent, PeriodEnded } from "../../../shared/owed.ts";
 import { owed } from "../../../../records/record-type.ts";
 import { Artifact } from "../../../../records/types/artifact.record.ts";
+import { AuditFinding } from "../../../../records/types/audit-finding.record.ts";
+import { Audit } from "../../../../records/types/audit.record.ts";
 import { Board } from "../../../../records/types/board.record.ts";
 import { ControlTest } from "../../../../records/types/control-test.record.ts";
 import { Control } from "../../../../records/types/control.record.ts";
+import { CorrectiveAction } from "../../../../records/types/corrective-action.record.ts";
 import { Obligation } from "../../../../records/types/obligation.record.ts";
 import { PublicationPolicy } from "../../../../records/types/publication-policy.record.ts";
+import { Request } from "../../../../records/types/request.record.ts";
+import { Service } from "../../../../records/types/service.record.ts";
 
-const Relationship = owed("relationship", "record-type", "the function views name it; its schema is not built");
 const AuditorAskedForControlsReport = owed("auditor-asked-for-controls-report", "trigger", "a request with no module yet", "an auditor asks for a report on the controls");
 const RegulatorAskedForControlsReport = owed("regulator-asked-for-controls-report", "trigger", "a request with no module yet", "a regulator asks for a report on the controls");
 
 // APQC PCF 8.0, element 10764, name: "Report on internal controls compliance"
 // APQC PCF 8.0, element 10764, definition: "Reporting on internal controls compliance to the appropriate authority, including IT regulations and pertinent data."
 // Ours, printed from the slots below, name: "Write the report on control over the books and the money"
-// Ours, printed from the slots below, definition: "Write the report on control over the books and the money, so that its readers know how control over the books and the money stands, and can trust the figures without asking again. Who reads it is stated by the artifact record. What they decide with it is stated by nothing, because the design does not say what each reader decides with it. The period it covers is stated by the controls report record. What it says is stated by the controls report record. Its figures come from the control test record and control effectiveness, which activity 9.8.2.1 computes. When it is due is stated by the obligation record. Who stands behind it is stated by the publication policy record. It starts when a period ends, an auditor asks for a report on the controls or a regulator asks for a report on the controls. It reads the control, control test, control effectiveness, board and relationship records. It is held to the publication policy record. The finance agent performs it. It raises a request to deliver a report. It compiles controls report."
+// Ours, printed from the slots below, definition: "Write the report on control over the books and the money, so that its readers know how control over the books and the money stands, and can trust the figures without asking again. Who reads it is stated by the artifact record. What they decide with it is stated by nothing, because the design does not say what each reader decides with it. The period it covers is stated by the controls report record. What it says is stated by the controls report record. Its figures come from the control test record and control effectiveness, which activity 9.8.2.1 computes. When it is due is stated by the obligation record. Who stands behind it is stated by the publication policy record. It starts when a period ends, an auditor asks for a report on the controls or a regulator asks for a report on the controls. It reads the control, control test, board, audit, audit finding, corrective action, obligation, service and request records. It is held to the publication policy record. The finance agent performs it. It writes the request record. It compiles controls report."
 export const e9_8_3: Element = {
   id: "9.8.3", level: 3, parent: E9_8,
   pcf_id: 10764,
@@ -40,15 +44,19 @@ export const e9_8_3: Element = {
   }), TEMPLATE_DRAFT),
   outputs: proposed([
     { record: ControlsReportDocument, type: "compiled", place: "inside" },
-    { record: DeliverReportRequest, type: "stored", place: "inside" },
+    { record: Request, type: "stored", place: "inside" },
   ], VIEW_DRAFT),
   output_types: proposed(["compiled","stored"], VIEW_DRAFT),
   inputs: proposed([
     { record: Control, place: "inside" },
     { record: ControlTest, place: "inside" },
-    { record: ControlEffectiveness, place: "inside" },
     { record: Board, place: "inside" },
-    { record: Relationship, place: "inside" },
+    { record: Audit, place: "inside" },
+    { record: AuditFinding, place: "inside" },
+    { record: CorrectiveAction, place: "inside" },
+    { record: Obligation, place: "inside" },
+    { record: Service, place: "inside" },
+    { record: Request, place: "inside" },
   ], VIEW_DRAFT),
   controls: proposed([{ ref: PublicationPolicy, source: BUSINESS }], VIEW_DRAFT),
   mechanism: proposed({ role: FinanceAgent, place: "inside" }, VIEW_DRAFT),

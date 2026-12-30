@@ -14,9 +14,17 @@ import { Budget } from "../records/types/budget.record.ts";
 import { Forecast } from "../records/types/forecast.record.ts";
 import { Goal } from "../records/types/goal.record.ts";
 import { Handoff } from "../records/types/handoff.record.ts";
+import { BillOfMaterials } from "../records/types/bill-of-materials.record.ts";
 import { Connection } from "../records/types/connection.record.ts";
+import { FinancialStatement } from "../records/types/financial-statement.record.ts";
 import { FixedAsset } from "../records/types/fixed-asset.record.ts";
+import { Interaction } from "../records/types/interaction.record.ts";
+import { Invoice } from "../records/types/invoice.record.ts";
+import { JournalEntry } from "../records/types/journal-entry.record.ts";
 import { Lease } from "../records/types/lease.record.ts";
+import { MetricReading } from "../records/types/metric-reading.record.ts";
+import { Policy } from "../records/types/policy.record.ts";
+import { ProductionOrder } from "../records/types/production-order.record.ts";
 import { Request } from "../records/types/request.record.ts";
 import { ServiceEngagement } from "../records/types/service-engagement.record.ts";
 import { ServiceOffer } from "../records/types/service-offer.record.ts";
@@ -102,8 +110,18 @@ test("the shipped record-state triggers, each listed here, name their record typ
     ["7.7.5", "goal", undefined], ["7.7.5", "metric", undefined],
     ["7.7.7", "goal", undefined],
     ["7.7.8", "research-synthesis", undefined],
+    ["9.1.3", "bill-of-materials", undefined], ["9.1.3", "bill-of-materials", "approved"], ["9.1.3", "financial-statement", "approved"],
+    ["9.1.3", "invoice", undefined], ["9.1.3", "invoice", "issued"], ["9.1.3", "invoice", "void"],
+    ["9.1.3", "journal-entry", undefined], ["9.1.3", "journal-entry", "issued"], ["9.1.3", "journal-entry", "void"], ["9.1.3", "ledger-account", undefined],
+    ["9.1.3", "metric-reading", undefined], ["9.1.3", "metric-reading", "created"], ["9.1.3", "policy", undefined], ["9.1.3", "policy", "approved"],
+    ["9.1.3", "production-order", undefined], ["9.1.3", "production-order", "completed"], ["9.1.3", "purchase-order", undefined],
+    ["9.1.4", "journal-entry", undefined], ["9.1.4", "journal-entry", "issued"], ["9.1.4", "journal-entry", "void"], ["9.1.4", "ledger-account", undefined],
+    ["9.1.4", "metric-reading", undefined], ["9.1.4", "metric-reading", "created"],
+    ["9.2.4", "decision-record", undefined],
+    ["9.2.5", "decision-record", undefined], ["9.2.5", "support-case", "created"],
+    ["9.6.1", "interaction", "created"], ["9.6.1", "invoice", "issued"],
   ]);
-  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, Campaign, Connection, FixedAsset, Handoff, Lease, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
+  for (const [, type, state] of found) if (state !== undefined) assert.equal(type, [Bet, BillOfMaterials, Campaign, Connection, FinancialStatement, FixedAsset, Handoff, Interaction, Invoice, JournalEntry, Lease, MetricReading, Policy, ProductionOrder, Request, ServiceEngagement, ServiceOffer, ServiceRun, ServiceSystem, Supplier, SupportCase].find((h) => h.id === type.id));
 });
 test("every shipped record-state trigger names its record type by handle, and each field it waits for is one the schema has", async () => {
   const found = allPrograms.flatMap((p) => (p.triggers ?? []).flatMap((t) => t.kind === "record-state" ? [{ id: p.id, type: t.type, state: t.state, fields: t.fields }] : []));
